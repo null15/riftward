@@ -44,7 +44,7 @@ export function RosterBar() {
       {placing && (
         <div className="flex items-center gap-2 rounded-md border border-amber-300/50 bg-background/95 px-3 py-1 text-xs text-amber-100 shadow-lg">
           <span>
-            Click a free tile next to the path to {placing.onField ? 'move' : 'place'} <b>{placing.name}</b>.
+            Click a free hero spot to {placing.onField ? 'move' : 'place'} <b>{placing.name}</b>.
           </span>
           <Button size="xs" variant="outline" onClick={() => place(null)}>
             Cancel

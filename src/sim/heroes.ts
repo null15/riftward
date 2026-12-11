@@ -183,11 +183,11 @@ export function placeHero(sim: Sim, heroUid: number, col: number, row: number): 
   if (!Number.isInteger(col) || !Number.isInteger(row) || col < 0 || row < 0 || col >= mapDef.cols || row >= mapDef.rows) {
     return fail('outside the map');
   }
-  if (!sim.map.buildTiles.has(tileKey(mapDef, col, row))) return fail('not a build tile');
+  if (!sim.map.buildTiles.has(tileKey(mapDef, col, row))) return fail('heroes can only stand on a hero spot');
   const benchIndex = s.bench.findIndex((h) => h.uid === heroUid);
   const hero = benchIndex >= 0 ? s.bench[benchIndex]! : s.heroes.find((h) => h.uid === heroUid);
   if (!hero) return fail('no such hero');
-  if (s.heroes.some((h) => h.col === col && h.row === row)) return fail('tile is occupied');
+  if (s.heroes.some((h) => h.col === col && h.row === row)) return fail('that spot is taken');
   if (benchIndex < 0 && s.phase !== 'prep') return fail('heroes can only move between waves');
 
   if (benchIndex >= 0) {
