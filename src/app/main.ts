@@ -1,6 +1,5 @@
 import '@/ui/styles.css';
 import { CONTENT } from '@/data';
-import { STARTER_PLACEMENTS } from '@/data/starters';
 import { createBattlefield } from '@/render/battlefield';
 import { DT, createSim, dispatch, drainEvents, step, type Command, type SimEvent, type WaveMvp } from '@/sim';
 import { mountHud } from '@/ui/mount';
@@ -27,8 +26,6 @@ function boot(): void {
   // The seed is the only randomness that comes from outside the simulation.
   const seed = (Date.now() ^ Math.floor(Math.random() * 0xffffffff)) >>> 0;
   const sim = createSim(CONTENT, seed);
-  // Temporary until the shop and manual placement exist.
-  for (const placement of STARTER_PLACEMENTS) dispatch(sim, { type: 'placeHero', ...placement });
 
   const battlefield = createBattlefield(canvasHost, sim);
   let lastMvp: { wave: number; mvp: WaveMvp } | null = null;

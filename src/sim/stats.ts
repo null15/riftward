@@ -2,13 +2,13 @@ import type { Attribute, BalanceDef, HeroDef, HeroStats, StatKey, StatModifier }
 
 /**
  * The only place hero stats are computed. Level growth, attribute effects and
- * every modifier (items and talents, once they exist) all pass through here.
+ * every modifier (items, talents, auras, buffs) all pass through here.
  *
  * Attribute effects (DESIGN.md section 3.2):
  * - The primary attribute adds attack damage.
- * - Strength adds stun power.
+ * - Strength adds stun and knockback power.
  * - Agility adds attack speed and crit chance.
- * - Intelligence adds ability power.
+ * - Intelligence adds ability power, maximum mana and mana regeneration.
  */
 export function deriveHeroStats(
   def: HeroDef,
@@ -22,7 +22,7 @@ export function deriveHeroStats(
     if (m.add) add[m.stat] = (add[m.stat] ?? 0) + m.add;
     if (m.mul) mul[m.stat] = (mul[m.stat] ?? 0) + m.mul;
   }
-  const apply = (stat: StatKey, base: number): number => (base + (add[stat] ?? 0)) * (1 + (mul[stat] ?? 0));
+  const apply = (stat: StatKey, base: number): number => (base + (add[stat] ?? 0)) * Math.max(0, 1 + (mul[stat] ?? 0));
   const attribute = (a: Attribute): number => apply(a, def.baseAttributes[a] + def.growth[a] * (level - 1));
 
   const str = attribute('str');
@@ -36,12 +36,14 @@ export function deriveHeroStats(
     agi,
     int,
     damage: apply('damage', def.attack.baseDamage + primary * k.damagePerPrimary),
-    attackSpeed: apply('attackSpeed', def.attack.baseSpeed * (1 + agi * k.attackSpeedPerAgi)),
+    attackSpeed: Math.max(0.1, apply('attackSpeed', def.attack.baseSpeed * (1 + agi * k.attackSpeedPerAgi))),
     range: apply('range', def.attack.range),
-    critChance: Math.min(balance.critCap, apply('critChance', balance.baseCrit + agi * k.critPerAgi)),
+    critChance: Math.min(balance.critCap, Math.max(0, apply('critChance', balance.baseCrit + agi * k.critPerAgi))),
     critMultiplier: apply('critMultiplier', balance.critMultiplier),
     abilityPower: apply('abilityPower', int * k.abilityPowerPerInt),
     stunPower: apply('stunPower', 1 + str * k.stunPowerPerStr),
+    maxMana: apply('maxMana', balance.mana.base + int * k.manaPerInt),
+    manaRegen: apply('manaRegen', balance.mana.regenBase + int * k.manaRegenPerInt),
   };
 }
 

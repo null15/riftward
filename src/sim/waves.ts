@@ -1,12 +1,14 @@
+import { tierCountMult, tierHpMult } from './adventure';
 import { nextFloat, nextInt, nextRange, rngSeed, type RngHolder } from './rng';
 import type { Content, EnemyDef, WaveDef, WaveKind, WaveSpawn } from './types';
 
 /**
  * Generates every wave of a run from the threat budget curve. Deterministic for
- * a given content + seed. Elite, boss and final waves follow the fixed schedule
- * in the curve definition; everything else is filled from the regular enemies.
+ * a given content + seed + tier. Elite, boss and final waves follow the fixed
+ * schedule in the curve definition; everything else is filled from the regular
+ * enemies. The Adventure tier multiplies enemy HP and the threat budget.
  */
-export function buildWaves(content: Content, seed: number): WaveDef[] {
+export function buildWaves(content: Content, seed: number, tier = 1): WaveDef[] {
   const curve = content.waves;
   const rng: RngHolder = { rng: rngSeed(seed ^ 0x51ed270b) };
   const regulars = content.enemies.filter((e) => e.kind === 'regular');
@@ -16,12 +18,16 @@ export function buildWaves(content: Content, seed: number): WaveDef[] {
   for (let n = 1; n <= curve.totalWaves; n++) {
     const kind: WaveKind =
       n === curve.finalWave ? 'final' : curve.bossWaves.includes(n) ? 'boss' : curve.eliteWaves.includes(n) ? 'elite' : 'normal';
-    const hpMult = 1 + curve.hpGrowth.linear * (n - 1) + curve.hpGrowth.quadratic * (n - 1) * (n - 1);
-    let budget = curve.budget.base + curve.budget.linear * n + curve.budget.quadratic * n * n;
+    const hpMult = (1 + curve.hpGrowth.linear * (n - 1) + curve.hpGrowth.quadratic * (n - 1) * (n - 1)) * tierHpMult(content, tier);
+    let budget = (curve.budget.base + curve.budget.linear * n + curve.budget.quadratic * n * n) * tierCountMult(content, tier);
     if (kind === 'boss' || kind === 'final') budget *= curve.bossWaveBudgetFactor;
 
     const pool = regulars.filter((e) => e.minWave <= n);
-    const spawns = fillGroups(rng, pool.length > 0 ? pool : regulars, budget, n, curve.spawnInterval, curve.groupGap);
+    // The first waves are spaced wider so a single new hero can keep up.
+    const ease = Math.max(0, 1 - (n - 1) / Math.max(1, curve.earlySpacing.waves));
+    const spacingMult = 1 + (curve.earlySpacing.factor - 1) * ease;
+    const interval = { min: curve.spawnInterval.min * spacingMult, max: curve.spawnInterval.max * spacingMult };
+    const spawns = fillGroups(rng, pool.length > 0 ? pool : regulars, budget, n, interval, curve.groupGap);
     const duration = spawns.length > 0 ? spawns[spawns.length - 1]!.t : 0;
 
     // Scheduled specials arrive in the middle of the wave.

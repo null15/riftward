@@ -1,0 +1,167 @@
+import { OK, fail, type Sim } from './core';
+import { createHero } from './heroes';
+import { giveItem } from './items';
+import { oddsAtWave, rollRarity } from './rarity';
+import { pick } from './rng';
+import type { CommandResult, HeroDef, ShopState } from './types';
+
+export function emptyShop(sim: Sim): ShopState {
+  const shop = sim.content.balance.shop;
+  return {
+    heroes: new Array<null>(shop.heroSlots).fill(null),
+    items: new Array<null>(shop.itemSlots).fill(null),
+    rerolls: 0,
+    rerollCost: shop.reroll.base,
+  };
+}
+
+/** The wave the next shop belongs to: the wave the player is preparing for. */
+function shopWave(sim: Sim): number {
+  return Math.min(sim.state.wave + 1, sim.waves.length);
+}
+
+function ownedHeroCount(sim: Sim): number {
+  return sim.state.heroes.length + sim.state.bench.length;
+}
+
+/** Heroes the shop may still offer: in the run's pool, not owned, not already in a shop slot. */
+function availableHeroes(sim: Sim): HeroDef[] {
+  const s = sim.state;
+  const taken = new Set<string>();
+  for (const h of s.heroes) taken.add(h.defId);
+  for (const h of s.bench) taken.add(h.defId);
+  for (const offer of s.shop.heroes) if (offer) taken.add(offer.heroId);
+  const out: HeroDef[] = [];
+  for (const id of s.heroPool) {
+    const def = sim.heroDefs.get(id);
+    if (def && !taken.has(id)) out.push(def);
+  }
+  return out;
+}
+
+/** Price of the cheapest hero in the run's pool, or 0 when the pool is empty. */
+function cheapestHeroPrice(sim: Sim): number {
+  const s = sim.state;
+  const prices = sim.content.balance.shop.heroPrice;
+  let best = 0;
+  for (const id of s.heroPool) {
+    const def = sim.heroDefs.get(id);
+    if (!def) continue;
+    const price = prices[def.rarity];
+    if (best === 0 || price < best) best = price;
+  }
+  return best;
+}
+
+/**
+ * A player without a hero must keep enough gold for one, so the run cannot be
+ * lost in the shop before the first wave.
+ */
+function wouldStrand(sim: Sim, cost: number): boolean {
+  return ownedHeroCount(sim) === 0 && sim.state.gold - cost < cheapestHeroPrice(sim);
+}
+
+/**
+ * Fills every shop slot that is not locked. Locked offers stay where they are.
+ * While the player owns no hero, at least one hero offer is affordable.
+ */
+export function rollShop(sim: Sim, reroll: boolean): void {
+  const s = sim.state;
+  const def = sim.content.balance.shop;
+  const wave = shopWave(sim);
+  const total = sim.waves.length;
+
+  const heroOdds = oddsAtWave(def.heroOdds, wave, total);
+  for (let slot = 0; slot < def.heroSlots; slot++) {
+    if (s.shop.heroes[slot]?.locked) continue;
+    s.shop.heroes[slot] = null;
+    const available = availableHeroes(sim);
+    const rarity = rollRarity(s, heroOdds, (r) => available.some((h) => h.rarity === r));
+    if (!rarity) continue;
+    const hero = pick(s, available.filter((h) => h.rarity === rarity));
+    s.shop.heroes[slot] = { heroId: hero.id, price: def.heroPrice[hero.rarity], locked: false };
+  }
+
+  if (ownedHeroCount(sim) === 0 && !s.shop.heroes.some((o) => o && o.price <= s.gold)) {
+    const slot = s.shop.heroes.findIndex((o) => !o?.locked);
+    if (slot >= 0) {
+      s.shop.heroes[slot] = null;
+      const affordable = availableHeroes(sim).filter((h) => def.heroPrice[h.rarity] <= s.gold);
+      if (affordable.length > 0) {
+        const hero = pick(s, affordable);
+        s.shop.heroes[slot] = { heroId: hero.id, price: def.heroPrice[hero.rarity], locked: false };
+      }
+    }
+  }
+
+  const itemOdds = oddsAtWave(def.itemOdds, wave, total);
+  for (let slot = 0; slot < def.itemSlots; slot++) {
+    if (s.shop.items[slot]?.locked) continue;
+    const rarity = rollRarity(s, itemOdds, (r) => sim.itemsByRarity[r].length > 0);
+    if (!rarity) {
+      s.shop.items[slot] = null;
+      continue;
+    }
+    const item = pick(s, sim.itemsByRarity[rarity]);
+    s.shop.items[slot] = { itemId: item.id, price: def.itemPrice[item.rarity], locked: false };
+  }
+
+  sim.events.push({ type: 'shopRolled', reroll });
+}
+
+/** The free roll at the start of every prep phase. */
+export function openShop(sim: Sim): void {
+  const s = sim.state;
+  s.shop.rerolls = 0;
+  s.shop.rerollCost = sim.content.balance.shop.reroll.base;
+  rollShop(sim, false);
+}
+
+export function buyHero(sim: Sim, slot: number): CommandResult {
+  const s = sim.state;
+  if (s.phase !== 'prep') return fail('the shop is closed during a wave');
+  const offer = s.shop.heroes[slot];
+  if (!offer) return fail('nothing to buy in that slot');
+  if (s.gold < offer.price) return fail('not enough gold');
+  s.gold -= offer.price;
+  s.shop.heroes[slot] = null;
+  const hero = createHero(sim, offer.heroId);
+  sim.events.push({ type: 'heroBought', heroUid: hero.uid, heroId: hero.defId, price: offer.price });
+  return OK;
+}
+
+export function buyItem(sim: Sim, slot: number): CommandResult {
+  const s = sim.state;
+  if (s.phase !== 'prep') return fail('the shop is closed during a wave');
+  const offer = s.shop.items[slot];
+  if (!offer) return fail('nothing to buy in that slot');
+  if (s.gold < offer.price) return fail('not enough gold');
+  if (wouldStrand(sim, offer.price)) return fail('keep enough gold for your first hero');
+  s.gold -= offer.price;
+  s.shop.items[slot] = null;
+  giveItem(sim, offer.itemId, 'shop');
+  return OK;
+}
+
+export function rerollShop(sim: Sim): CommandResult {
+  const s = sim.state;
+  if (s.phase !== 'prep') return fail('the shop is closed during a wave');
+  const cost = s.shop.rerollCost;
+  if (s.gold < cost) return fail('not enough gold');
+  if (wouldStrand(sim, cost)) return fail('keep enough gold for your first hero');
+  s.gold -= cost;
+  s.shop.rerolls += 1;
+  const def = sim.content.balance.shop.reroll;
+  s.shop.rerollCost = def.base + def.step * s.shop.rerolls;
+  rollShop(sim, true);
+  return OK;
+}
+
+export function lockOffer(sim: Sim, kind: 'hero' | 'item', slot: number, locked: boolean): CommandResult {
+  const s = sim.state;
+  if (s.phase !== 'prep') return fail('the shop is closed during a wave');
+  const offer = kind === 'hero' ? s.shop.heroes[slot] : s.shop.items[slot];
+  if (!offer) return fail('nothing to lock in that slot');
+  offer.locked = locked;
+  return OK;
+}

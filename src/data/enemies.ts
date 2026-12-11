@@ -3,7 +3,8 @@ import type { EnemyDef } from '../sim/types';
 /**
  * Enemy roster. Regular enemies are picked by the wave generator once
  * `minWave` is reached and cost `threat` from the wave budget. Elites and
- * bosses are placed by the schedule in waves.ts.
+ * bosses are placed by the schedule in balance.ts (WAVES) and by portal
+ * contracts. `drop` is the rarity table of the item an elite or boss leaves.
  */
 export const ENEMIES: EnemyDef[] = [
   {
@@ -79,6 +80,7 @@ export const ENEMIES: EnemyDef[] = [
     endsRun: false,
     threat: 0,
     minWave: 0,
+    drop: { uncommon: 55, rare: 40, epic: 5 },
     visual: { color: '#6a2fb8', scale: 1.9 },
   },
   {
@@ -94,6 +96,7 @@ export const ENEMIES: EnemyDef[] = [
     endsRun: true,
     threat: 0,
     minWave: 0,
+    drop: { rare: 50, epic: 45, legendary: 5 },
     visual: { color: '#ff4d6d', scale: 2.6 },
   },
   {
