@@ -2,6 +2,7 @@
 // Dev-time asset pipeline: concept image -> 3D model -> rig -> animation clips, via the Meshy API v2.
 // Never shipped. Needs MESHY_API_KEY in the environment. Every step spends credits, so each
 // finished step is recorded in tools/meshy/state/<id>.json and is skipped on the next run.
+// A file that is missing on disk is downloaded again from the recorded task, at no cost.
 //
 //   node tools/meshy/pipeline.mjs anims <search>          list library animations (find action ids)
 //   node tools/meshy/pipeline.mjs run <briefId> [--to concept|model|rig|anim] [--redo <step>]
@@ -49,6 +50,14 @@ async function runTask(path, body, label) {
   return task;
 }
 
+/** Downloads a finished task's file if it is not on disk yet. Costs no credits. */
+async function fetchOutput(taskId, pick, file) {
+  if (existsSync(file)) return;
+  const { json: task } = await call('GET', `/tasks/${taskId}`);
+  const url = pick(task.output ?? {});
+  if (url) await download(url, file);
+}
+
 async function download(url, file) {
   const res = await fetch(url);
   if (!res.ok) throw new Error(`download ${file} -> ${res.status}`);
@@ -83,8 +92,8 @@ async function run(id, to, redo) {
     }, 'concept');
     state.concept = { task: t.id };
     save();
-    await download(t.output.image_urls[0], join(raw, 'concept.png'));
   }
+  await fetchOutput(state.concept.task, (o) => o.image_urls?.[0], join(raw, 'concept.png'));
   if (last < 1) return;
 
   if (!state.model) {
@@ -98,8 +107,8 @@ async function run(id, to, redo) {
     }, 'model');
     state.model = { task: t.id };
     save();
-    await download(t.output.model_urls.glb, join(raw, 'model.glb'));
   }
+  await fetchOutput(state.model.task, (o) => o.model_urls?.glb, join(raw, 'model.glb'));
   if (last < 2) return;
 
   if (!state.rig) {
@@ -110,19 +119,18 @@ async function run(id, to, redo) {
     }, 'rig');
     state.rig = { task: t.id };
     save();
-    await download(t.output.rigged_character_glb_url, join(raw, 'rigged.glb'));
-    const b = t.output.basic_animations ?? {};
-    if (b.walking_glb_url) await download(b.walking_glb_url, join(raw, 'walking.glb'));
-    if (b.running_glb_url) await download(b.running_glb_url, join(raw, 'running.glb'));
   }
+  await fetchOutput(state.rig.task, (o) => o.rigged_character_glb_url, join(raw, 'rigged.glb'));
+  await fetchOutput(state.rig.task, (o) => o.basic_animations?.walking_glb_url, join(raw, 'walking.glb'));
+  await fetchOutput(state.rig.task, (o) => o.basic_animations?.running_glb_url, join(raw, 'running.glb'));
   if (last < 3 || !brief.actions?.length) return;
 
   if (!state.anim) {
     const t = await runTask('/animations', { rig_task_id: state.rig.task, action_ids: brief.actions }, 'anim');
     state.anim = { task: t.id, actions: brief.actions };
     save();
-    await download(t.output.animation_glb_url, join(raw, 'clips.glb'));
   }
+  await fetchOutput(state.anim.task, (o) => o.animation_glb_url, join(raw, 'clips.glb'));
 }
 
 const [cmd, arg, ...rest] = process.argv.slice(2);

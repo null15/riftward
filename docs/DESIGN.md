@@ -48,8 +48,8 @@ Consequences:
   detailed outfits, in the style of MMD or VRM models. Every hero has visible
   "look" effects: auras, ground glows, weapon trails.
 - **Model source:** Meshy for everything, heroes included (owner, 2026-12-11).
-  VRoid Studio was offered for a cleaner hero look and declined because it is
-  manual work. Known risk: Meshy heroes may look rougher than hand-built models
+  VRoid Studio was offered for a cleaner hero look and the owner chose Meshy.
+  Known risk: Meshy heroes may look rougher than hand-built models
   when the camera is close. Mitigations are toon shading, outlines, effects and
   rig-friendly designs. Last-resort fallback: keep the 3D world and show heroes
   as 2D billboard sprites.
@@ -162,8 +162,10 @@ Everything in this section is **DEFAULT** unless marked otherwise.
 
 ### 3.6 Enemies and waves
 
-- Regular enemies are simple unrigged shapes with coded motion (slimes, wisps,
-  constructs), drawn instanced. Only heroes, elites and bosses are rigged models.
+- Regular enemies are Meshy models without a rig (15 credits each), drawn
+  instanced and moved by code. Their designs need no skeleton: floaters,
+  rollers, crawling masses, constructs. Heroes, elites and bosses are rigged.
+  Plain coded shapes are not acceptable as final art.
 - Enemy traits: fast, armored, swarm, healer, shielded, flying (ignores slows).
 - Waves are generated from a threat budget curve. Elite and boss waves are
   hand-tuned. A headless bot plays the sim to balance the curve.
@@ -195,7 +197,7 @@ src/
   app/      Bootstrap, game loop, screen routing.
 tools/      Dev-time scripts: asset pipeline (Meshy), balance bot.
 public/     Shipped assets: models, textures, audio, fonts.
-docs/       This file, mockups, notes.
+docs/       This file and notes.
 ```
 
 Rules:
@@ -246,9 +248,9 @@ twice. Raw downloads go to `assets-src/` (git-ignored).
 
 | Date | Goal |
 | --- | --- |
-| Dec 11 | Decisions, this document, project scaffold, sim skeleton, UI mockups |
+| Dec 11 | Decisions, this document, project scaffold, sim skeleton |
 | Dec 12 | Full sim loop (shop, items, talents, portal). One-hero art spike. First private preview deploy |
-| Dec 13 | HUD in the chosen mockup direction. Map and terrain. Hero roster data |
+| Dec 13 | Textured console HUD. Map and terrain. Hero roster data |
 | Dec 14 | Enemies, elites, bosses, VFX. Wave generation and balance bot |
 | Dec 15 | Account progression, Adventure tiers, MVP screen, audio |
 | Dec 16 | Polish, performance at all five window sizes, onboarding, balance |
