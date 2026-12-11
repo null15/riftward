@@ -116,7 +116,10 @@ export function createBattlefield(container: HTMLElement, sim: Sim, input: Battl
   renderer.shadowMap.type = PCFShadowMap;
 
   const scene = new Scene();
+  const worldStart = performance.now();
   const world = createWorld(scene, sim.map, lowQuality ? 'low' : 'high');
+  // The textures are baked before the first frame; keep an eye on what that costs.
+  if (import.meta.env.DEV) console.debug(`world built in ${Math.round(performance.now() - worldStart)} ms (${lowQuality ? 'low' : 'high'} quality)`);
 
   // Open on the first hero if there is one, otherwise on the rift where enemies enter.
   const firstHero = sim.state.heroes[0];

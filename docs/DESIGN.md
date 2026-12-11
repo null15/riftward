@@ -253,10 +253,13 @@ twice. Raw downloads go to `assets-src/` (git-ignored).
 - **First hero test (2026-12-11, 35 credits, about 4 minutes):** Kaede went
   through all four steps. Body, outfit, rig and clips are good. The face is
   weak in close-up (eyes are dark blobs) and the dark palette reads poorly at
-  game size. Consequences: close-ups (portraits, shop cards, MVP splash) use
-  the 2D concept art, never the 3D face; concept prompts must ask for bright,
-  saturated colours and a strong silhouette. Open: whether to retexture with
-  `meshy-7` (10 credits) for a sharper face.
+  game size. Proposed, waiting for the owner: close-ups (portraits, shop
+  cards, MVP splash) use the 2D concept art instead of the 3D face, and
+  concept prompts ask for bright, saturated colours and a strong silhouette.
+  Open (owner's call): keep the model as is, retexture with `meshy-7` (10
+  credits) for a sharper face, or fall back to billboards. Not yet seen: the
+  attack clip in combat (the sword stays sheathed while the empty hand
+  swings; a blade on the hand bone or another clip would fix it).
 
 ## 6. Schedule
 
