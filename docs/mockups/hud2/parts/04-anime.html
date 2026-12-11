@@ -1,0 +1,120 @@
+<!-- 04 Arcade orange, after the owner's R11: see-through black panels with scan lines and a thin yellow edge, a slanted black title
+     tab in brush lettering with orange chevrons, orange list text, the chosen row on an orange streak with an orb, white-framed bars,
+     a wide orange band with slanted ends. -->
+<style>
+@font-face { font-family: Brush; font-weight: 400; src: url(FONT:kaushan-script-latin-400-normal.woff2) format('woff2'); }
+@font-face { font-family: Round; font-weight: 500; src: url(FONT:m-plus-rounded-1c-latin-500-normal.woff2) format('woff2'); }
+@font-face { font-family: Round; font-weight: 700; src: url(FONT:m-plus-rounded-1c-latin-700-normal.woff2) format('woff2'); }
+@font-face { font-family: Round; font-weight: 800; src: url(FONT:m-plus-rounded-1c-latin-800-normal.woff2) format('woff2'); }
+@font-face { font-family: Cond; font-weight: 600; src: url(FONT:barlow-condensed-latin-600-normal.woff2) format('woff2'); }
+.stage { position: relative; width: 1280px; height: 720px; overflow: hidden; font: 500 16px/1.2 Round, sans-serif; color: #fff; }
+.stage * { box-sizing: border-box; }
+.abs { position: absolute; }
+.fx { display: flex; align-items: center; }
+.grow { flex: 1; }
+/* Panel: black at about two thirds, fine scan lines, a 1 px yellow edge with a dark line inside. */
+.pan { position: absolute; background: repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.045) 0 1px, rgba(0, 0, 0, 0) 1px 3px), linear-gradient(rgba(22, 23, 25, 0.78), rgba(28, 26, 24, 0.72));
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.6), 0 0 0 2px #c8c6b4, 0 0 0 3px rgba(0, 0, 0, 0.5), 0 8px 22px rgba(0, 0, 0, 0.45); }
+.tab { position: absolute; height: 48px; background: rgba(6, 6, 6, 0.9); box-shadow: 0 2px 0 rgba(255, 255, 255, 0.05); display: flex; align-items: center; padding-left: 26px; }
+.brush { font: 400 28px/1.3 Brush, cursive; color: #fff; -webkit-text-stroke: 1.5px #111; paint-order: stroke fill; text-shadow: 2px 2px 0 #000; letter-spacing: 0.01em; }
+.chev { position: absolute; left: -22px; top: -20px; width: 72px; height: 60px; overflow: visible; }
+.row { height: 30px; line-height: 1.25 !important; display: flex; align-items: center; gap: 10px; padding: 0 16px 0 52px; position: relative; font: 500 17px/1.25 Round, sans-serif; color: #f59a46; text-shadow: 0 1px 0 rgba(0, 0, 0, 0.6); }
+.row .pr { font: 700 17px/1.25 Round, sans-serif; color: #fff; width: 44px; text-align: right; }
+.row.poor { color: #a4703a; }
+.row.poor .pr { color: #ff6b5a; }
+.row.on { color: #fff; background: linear-gradient(90deg, #fc722b 0, #f7863a 30%, rgba(240, 150, 60, 0.75) 62%, rgba(240, 150, 60, 0) 100%); }
+.row.on::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 1px; background: linear-gradient(90deg, transparent, #ffd28a 10%, transparent 80%); }
+.orb { position: absolute; left: 12px; top: 3px; width: 26px; height: 24px; }
+.mini { width: 56px; height: 12px; border: 2px solid #e8e8e8; box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.6); position: relative; background: #111; flex: none; }
+.mini i { position: absolute; left: 1px; top: 1px; bottom: 1px; background: linear-gradient(#ffb85a, #fd9a32 50%, #f08420); }
+.mini.grow { flex: 1; width: 0; }
+.band { position: relative; height: 44px; line-height: 1.25; background: linear-gradient(90deg, rgba(150, 90, 30, 0), rgba(150, 92, 36, 0.92) 16%, rgba(158, 98, 40, 0.95) 50%, rgba(150, 92, 36, 0.92) 84%, rgba(150, 90, 30, 0)); display: flex; align-items: center; justify-content: center; gap: 28px;
+  font: 500 24px/1.25 Round, sans-serif; letter-spacing: 0.02em; text-transform: uppercase; color: #fff; text-shadow: 0 2px 0 rgba(40, 20, 0, 0.6); }
+.st { display: flex; align-items: center; gap: 10px; height: 34px; }
+.st .lb { font: 500 15px/1.25 Round, sans-serif; color: #f59a46; width: 68px; }
+.st .v { font: 500 22px/1.25 Round, sans-serif; width: 52px; text-align: right; text-shadow: 0 2px 0 #000; }
+.sq { width: 38px; height: 38px; border: 1px solid #f4f4f4; box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.7), inset 0 0 0 1px rgba(0, 0, 0, 0.7); background: rgba(0, 0, 0, 0.45); display: grid; place-items: center; position: relative; }
+.sq svg { width: 24px; height: 24px; filter: drop-shadow(0 1px 0 #000); }
+.sq.on { background: linear-gradient(#ffb04a, #e8761a); border-color: #fff3d6; }
+.sq .lv { position: absolute; right: 2px; bottom: 0; font: 600 14px/1 Cond, sans-serif; color: #cfcfcf; }
+.key { display: inline-grid; place-items: center; height: 20px; min-width: 22px; padding: 0 5px; border-radius: 3px; background: #fff; color: #111; font: 800 12px/1 Round, sans-serif; box-shadow: 0 2px 0 #b46a12; }
+.go { height: 52px; line-height: 1.3; background: linear-gradient(90deg, #ffb24a, #ff8a1c); clip-path: polygon(16px 0, 100% 0, calc(100% - 16px) 100%, 0 100%); display: flex; align-items: center; justify-content: center; gap: 10px;
+  font: 400 30px/1 Brush, cursive; color: #fff; -webkit-text-stroke: 1.5px #5a2600; paint-order: stroke fill; text-shadow: 2px 2px 0 #5a2600; }
+.btn { height: 36px; line-height: 1.25; display: flex; align-items: center; justify-content: center; gap: 6px; background: rgba(0, 0, 0, 0.55); box-shadow: 0 0 0 1px #f4f4f4, 0 0 0 2px rgba(0, 0, 0, 0.7); font: 700 15px/1 Round, sans-serif; color: #fff; }
+.btn.on { background: linear-gradient(#ffb04a, #e8761a); }
+.scroll { position: absolute; right: 14px; width: 10px; border: 2px solid #d4d4d0; background: #15171c; }
+.scroll i { position: absolute; left: 1px; right: 1px; top: 1px; height: 45%; background: #fda234; }
+.cursor { position: absolute; width: 22px; height: 22px; fill: #f4f4f4; stroke: #111; stroke-width: 1.2; filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.6)); }
+</style>
+<svg width="0" height="0" style="position:absolute">
+  <symbol id="a-chev" viewBox="0 0 72 60"><g fill="none" stroke-linejoin="miter" opacity="0.88"><path d="M46 6L22 30l24 24" stroke="#2a1404" stroke-width="15"/><path d="M46 6L22 30l24 24" stroke="#f0a038" stroke-width="10"/><path d="M30 6L6 30l24 24" stroke="#2a1404" stroke-width="15"/><path d="M30 6L6 30l24 24" stroke="#f6a640" stroke-width="10"/><path d="M58 18L46 30" stroke="#f0a038" stroke-width="10"/></g></symbol>
+  <symbol id="a-orb" viewBox="0 0 26 24"><circle cx="11" cy="12" r="9.500" fill="#ff8a1c" stroke="#3a1600" stroke-width="1.500"/><circle cx="11" cy="12" r="6" fill="#ffb04a"/><circle cx="8.500" cy="9" r="2.300" fill="#fff3d6"/><path d="M19 6l6 6-6 6z" fill="#fff" stroke="#3a1600" stroke-width="1"/></symbol>
+</svg>
+<div class="stage">
+  <img class="abs" src="art/world.jpg" width="1280" height="720" style="left:0;top:0">
+
+  <!-- Tavern list (R11 left panel): black title band across the top, chevrons on the corner, orange names, white-framed bars. -->
+  <div class="pan" data-box="shop" data-g="shop" style="left:16px;top:20px;width:448px;height:448px">
+    <div class="tab" style="left:10px;right:10px;top:8px"><svg class="chev"><use href="#a-chev"/></svg><span class="brush" style="margin-left:22px">Tavern</span><span class="grow"></span>
+      <span class="fx" style="gap:8px;margin-right:14px;font:500 15px/1.25 Round;color:#f59a46">Reroll <span class="num" style="font:500 19px/1.25 Round;color:#fff">5</span></span></div>
+    <div style="position:absolute;left:0;right:0;top:72px">
+      <div class="row on"><svg class="orb"><use href="#a-orb"/></svg><span class="grow">Brann Ironvow</span><span class="pr num">50</span><span class="mini"><i style="right:1px"></i></span></div>
+      <div class="row"><span class="grow">Hilde Varr</span><span class="pr num">70</span><span class="mini"><i style="right:1px"></i></span></div>
+      <div class="row poor"><span class="grow">Ilyra Venn</span><span class="pr num">130</span><span class="mini"><i style="width:65%"></i></span></div>
+      <div class="row"><span class="grow">Spyglass</span><span class="pr num">15</span><span class="mini"><i style="right:1px"></i></span></div>
+      <div class="row"><span class="grow">Hunting Gloves</span><span class="pr num">15</span><span class="mini"><i style="right:1px"></i></span></div>
+      <div class="row"><span class="grow">Swift Anklet</span><span class="pr num">15</span><span class="mini"><i style="right:1px"></i></span></div>
+      <div class="row"><span class="grow">Serrated Blade</span><span class="pr num">30</span><span class="mini"><i style="right:1px"></i></span></div>
+      <div class="fx" style="height:40px;margin-top:6px;padding:0 16px 0 26px;gap:8px"><span class="brush" style="font-size:22px">Contracts</span><span class="grow"></span><span style="font:500 14px/1.25 Round;color:#f59a46"><span class="num" style="font:500 17px/1.25 Round;color:#fff">1</span> of 3 signed</span></div>
+      <div class="row" style="color:#fff"><svg class="orb" style="opacity:.0"><use href="#a-orb"/></svg><span class="grow">4 Rift Slimes</span><span class="pr num">12</span><span style="font:500 14px/1.25 Round;color:#f59a46;width:30px">gold</span><span class="mini" style="width:22px"><i style="right:1px"></i></span></div>
+      <div class="row"><span class="grow">8 Rift Slimes</span><span class="pr num">22</span><span style="font:500 14px/1.25 Round;color:#c98a52;width:30px">gold</span><span class="mini" style="width:22px"></span></div>
+      <div class="row"><span class="grow">5 Rift Slimes</span><span class="pr num">11</span><span style="font:500 14px/1.25 Round;color:#c98a52;width:30px">xp</span><span class="mini" style="width:22px"></span></div>
+    </div>
+  </div>
+  <svg class="cursor" style="left:236px;top:96px"><use href="#i-cursor"/></svg>
+
+  <!-- Hero (R11 right panel): name on a black strip with an orange rule, big portrait, a wide orange band, two columns of rows with bars. -->
+  <div class="pan" data-box="hero" data-g="hero" style="left:844px;top:20px;width:420px;height:532px;overflow:hidden">
+    <img src="art/kaede.jpg" alt="" style="position:absolute;left:92px;top:0;width:236px;height:212px;object-fit:cover;object-position:50% 34%;-webkit-mask-image:radial-gradient(70% 80% at 50% 40%,#000 55%,transparent 100%);mask-image:radial-gradient(70% 80% at 50% 40%,#000 55%,transparent 100%)">
+    <div class="fx" style="position:absolute;left:8px;right:0;top:12px;height:34px;gap:10px"><span class="brush" style="font-size:22px;background:rgba(6,6,6,.88);padding:0 12px">Kaede Ashwind</span><span class="grow" style="height:3px;background:#f39a32;box-shadow:0 1px 0 rgba(0,0,0,.6)"></span></div>
+    <div class="abs" style="left:20px;top:58px;font:500 15px/1.5 Round;color:#f59a46">Blade Dancer<br><span style="color:#fff">Agility</span></div>
+    <div class="band" style="position:absolute;left:28px;right:28px;top:176px"><span>Level <span class="num">1</span></span><span><span class="num">0 / 30</span> xp</span></div>
+    <div style="position:absolute;left:24px;right:24px;top:232px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:28px">
+      <div class="st"><span class="lb">Damage</span><span class="v num">35</span><span class="mini grow"><i style="width:40%"></i></span></div>
+      <div class="st"><span class="lb">Strength</span><span class="v num">13</span><span class="mini grow"><i style="width:30%"></i></span></div>
+      <div class="st"><span class="lb">Speed</span><span class="v num">1.56</span><span class="mini grow"><i style="width:62%"></i></span></div>
+      <div class="st"><span class="lb">Agility</span><span class="v num" style="color:#ffc56a">25</span><span class="mini grow"><i style="width:72%"></i></span></div>
+      <div class="st"><span class="lb">Range</span><span class="v num">3.5</span><span class="mini grow"><i style="width:48%"></i></span></div>
+      <div class="st"><span class="lb">Intellect</span><span class="v num">9</span><span class="mini grow"><i style="width:22%"></i></span></div>
+      <div class="st"><span class="lb">Critical</span><span class="v num">25%</span><span class="mini grow"><i style="width:25%"></i></span></div>
+      <div class="st"><span class="lb">Mana</span><span class="v num">68</span><span class="mini grow"><i style="right:1px;background:linear-gradient(#9fdcff,#2f8fe0)"></i></span></div>
+    </div>
+    <div class="fx" style="position:absolute;left:24px;right:24px;top:384px;gap:6px">
+      <div class="sq"><svg style="fill:url(#g-orange)"><use href="#i-gloves"/></svg></div><div class="sq"></div><div class="sq"></div><div class="sq"></div><div class="sq"></div><div class="sq"></div>
+      <span class="grow"></span>
+      <div class="sq on"><svg style="fill:#fff"><use href="#i-star"/></svg></div>
+    </div>
+    <div class="fx" style="position:absolute;left:24px;right:24px;top:432px;gap:6px">
+      <div class="sq"><svg style="fill:#8c8c8c;width:16px;height:16px"><use href="#i-lock"/></svg><b class="lv">4</b></div>
+      <div class="sq"><svg style="fill:#8c8c8c;width:16px;height:16px"><use href="#i-lock"/></svg><b class="lv">8</b></div>
+      <div class="sq"><svg style="fill:#8c8c8c;width:16px;height:16px"><use href="#i-lock"/></svg><b class="lv">12</b></div>
+      <span style="width:12px"></span>
+      <div class="btn grow"><span class="key">M</span>Move</div><div class="btn grow"><span class="key">B</span>Bench</div>
+    </div>
+    <div class="fx" style="position:absolute;left:24px;right:24px;top:478px;gap:6px">
+      <div class="btn grow"><span class="key">F</span>Focus</div><div class="btn grow" style="color:#ffb09e"><span class="key">X</span>Sell&nbsp;<span class="num" style="font:500 17px/1.25 Round">25</span></div>
+    </div>
+  </div>
+
+  <!-- Wave and the main action, in the same band and title strip. -->
+  <div class="abs" data-box="wave" style="left:456px;top:604px;width:368px">
+    <div class="band" style="height:40px;font-size:20px;gap:22px"><span>Wave <span class="num">1</span> / 25</span><span><span class="num">13</span> slimes</span><span><svg style="width:16px;height:16px;fill:#fff;vertical-align:-1px"><use href="#i-heart"/></svg> <span class="num">20</span></span></div>
+    <div class="fx" style="gap:8px;margin-top:10px">
+      <div class="btn on" style="width:44px"><span class="num" style="font:500 16px/1.25 Round">1×</span></div><div class="btn" style="width:44px"><span class="num" style="font:500 16px/1.25 Round">2×</span></div><div class="btn" style="width:44px"><span class="num" style="font:500 16px/1.25 Round">3×</span></div>
+      <div class="go grow"><span class="key" style="font-size:11px;-webkit-text-stroke:0;text-shadow:none;box-shadow:0 2px 0 #8a4a0a">Space</span>Start wave!</div>
+    </div>
+  </div>
+  <div class="abs fx" data-box="gold" style="left:16px;top:484px;height:40px;padding:0 18px 0 12px;gap:10px;background:rgba(6,6,6,.85);box-shadow:0 0 0 2px #c8c6b4">
+    <svg style="width:22px;height:22px;fill:url(#g-orange)"><use href="#i-coins"/></svg><span class="num" style="font:500 22px/1.25 Round">85</span><span style="font:500 15px/1.25 Round;color:#f59a46">gold</span>
+  </div>
+</div>

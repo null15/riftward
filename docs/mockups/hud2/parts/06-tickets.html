@@ -1,0 +1,182 @@
+<!-- 06 Paper tickets, after the owner's R9: icy paper tickets with a hand-inked navy outline, round punched notches in the sides,
+     a torn stub, little ink flicks in the corners, portraits held on with tape, bold rounded names with a softer subtitle, and
+     counts drawn as white outlined numerals beside a painted icon. -->
+<style>
+@font-face { font-family: Nun; font-weight: 700; src: url(FONT:nunito-latin-700-normal.woff2) format('woff2'); }
+@font-face { font-family: Nun; font-weight: 900; src: url(FONT:nunito-latin-900-normal.woff2) format('woff2'); }
+.stage { position: relative; width: 1280px; height: 720px; overflow: hidden; font: 700 16px/1.25 Nun, sans-serif; color: #2a4350; }
+.stage * { box-sizing: border-box; }
+.abs { position: absolute; }
+.fx { display: flex; align-items: center; }
+.grow { flex: 1; }
+.tk { position: absolute; filter: drop-shadow(0 3px 2px rgba(6, 12, 34, 0.45)); }
+.tk > .bg { position: absolute; inset: 0; background: url(tex/tk-paper.webp) 0 0 / 512px 512px; }
+.tk > svg.ink { position: absolute; inset: 0; overflow: visible; pointer-events: none; }
+.tk > .in { position: absolute; inset: 0; }
+.tk.dim > .bg { filter: saturate(0.5) brightness(0.88); }
+.nm { font: 900 19px/1.2 Nun, sans-serif; color: #2a4350; }
+.sb { font: 900 15px/1.2 Nun, sans-serif; color: #6f8a98; }
+.cnt { font: 900 24px/1.2 Nun, sans-serif; color: #fff; -webkit-text-stroke: 5px #0e2636; paint-order: stroke fill; display: inline-block; transform: skewX(-7deg); letter-spacing: 0.01em; }
+.cnt small { font-size: 0.72em; margin-right: 2px; }
+.cnt.red { -webkit-text-stroke-color: #7a1820; color: #ffd9d6; }
+.ic { width: 30px; height: 30px; stroke: #0e2636; stroke-width: 1.4; paint-order: stroke; overflow: visible; filter: drop-shadow(0 1px 0 rgba(14, 38, 54, 0.4)); }
+.pic { position: absolute; border-radius: 6px; overflow: hidden; background: #24314a; }
+.pic img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.tape { position: absolute; width: 44px; height: 15px; background: linear-gradient(rgba(236, 246, 255, 0.72), rgba(220, 234, 250, 0.62)); box-shadow: 0 0 0 1px rgba(90, 120, 150, 0.35), inset 0 0 0 1px rgba(255, 255, 255, 0.6); }
+.dot { width: 12px; height: 12px; border-radius: 50%; background: #8eaab7; }
+.key { display: inline-grid; place-items: center; min-width: 26px; height: 26px; padding: 0 6px; border-radius: 6px; background: #2a4350; color: #eaf8fd; font: 900 14px/1 Nun, sans-serif; box-shadow: 0 2px 0 #0e2636; }
+.lift { transform: translate(6px, -2px) rotate(-1.2deg); filter: drop-shadow(0 6px 4px rgba(6, 12, 34, 0.5)); }
+.cursor { position: absolute; width: 22px; height: 22px; fill: #fff; stroke: #0e2636; stroke-width: 1.4; filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.45)); }
+</style>
+<svg width="0" height="0" style="position:absolute">
+  <linearGradient id="t-red" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff7a6a"/><stop offset="1" stop-color="#c8283a"/></linearGradient>
+  <linearGradient id="t-green" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9df0b4"/><stop offset="1" stop-color="#2f9a7a"/></linearGradient>
+  <linearGradient id="t-blue" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9fd6ff"/><stop offset="1" stop-color="#3a72d8"/></linearGradient>
+  <linearGradient id="t-violet" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d9b6ff"/><stop offset="1" stop-color="#7a4ad0"/></linearGradient>
+</svg>
+<div class="stage">
+  <img class="abs" src="art/world.jpg" width="1280" height="720" style="left:0;top:0">
+
+  <!-- Tavern: one ticket per offer (R9 tickets with a taped portrait) -->
+  <div data-box="shop" data-g="shop" class="abs" style="left:16px;top:16px;width:368px;height:604px">
+    <div class="tk lift" data-notch="both" style="left:0;top:0;width:360px;height:88px"><div class="in">
+      <div class="pic" style="left:20px;top:12px;width:64px;height:64px"><img src="art/brann.jpg" alt=""></div>
+      <div class="tape" style="left:10px;top:10px;transform:rotate(-38deg)"></div>
+      <div class="abs" style="left:100px;top:18px"><div class="nm">Brann Ironvow</div><div class="sb">Bulwark Knight</div></div>
+      <div class="abs fx" style="right:30px;top:24px;gap:4px"><svg class="ic" style="fill:url(#g-gold)"><use href="#i-coins"/></svg><span class="cnt num"><small>×</small>50</span></div>
+    </div></div>
+    <div class="tk" data-notch="both" style="left:0;top:96px;width:360px;height:88px"><div class="in">
+      <div class="pic" style="left:20px;top:12px;width:64px;height:64px"><img src="art/hilde.jpg" alt=""></div>
+      <div class="tape" style="left:56px;top:64px;transform:rotate(-38deg)"></div>
+      <div class="abs" style="left:100px;top:18px"><div class="nm">Hilde Varr</div><div class="sb">Rift Breaker</div></div>
+      <div class="abs fx" style="right:30px;top:24px;gap:4px"><svg class="ic" style="fill:url(#g-gold)"><use href="#i-coins"/></svg><span class="cnt num"><small>×</small>70</span></div>
+    </div></div>
+    <div class="tk dim" data-notch="both" style="left:0;top:192px;width:360px;height:88px"><div class="in">
+      <div class="pic" style="left:20px;top:12px;width:64px;height:64px;opacity:.85"><img src="art/ilyra.jpg" alt=""></div>
+      <div class="tape" style="left:10px;top:10px;transform:rotate(-38deg)"></div>
+      <div class="abs" style="left:100px;top:18px"><div class="nm" style="color:#5a6d78">Ilyra Venn</div><div class="sb">Star Lancer</div></div>
+      <div class="abs fx" style="right:30px;top:24px;gap:4px"><svg class="ic" style="fill:url(#g-gold);opacity:.8"><use href="#i-coins"/></svg><span class="cnt red num"><small>×</small>130</span></div>
+    </div></div>
+
+    <div class="tk" data-notch="both" style="left:0;top:296px;width:176px;height:64px"><div class="in fx" style="padding:0 24px 0 24px;gap:8px">
+      <svg class="ic" style="fill:url(#t-blue)"><use href="#i-spyglass"/></svg><span class="nm grow" style="font-size:16px">Spyglass</span><span class="cnt num" style="font-size:20px"><small>×</small>15</span></div></div>
+    <div class="tk" data-notch="both" style="left:184px;top:296px;width:176px;height:64px"><div class="in fx" style="padding:0 24px 0 24px;gap:8px">
+      <svg class="ic" style="fill:url(#g-orange)"><use href="#i-gloves"/></svg><span class="nm grow" style="font-size:16px;line-height:1.05">Hunting<br>Gloves</span><span class="cnt num" style="font-size:20px"><small>×</small>15</span></div></div>
+    <div class="tk" data-notch="both" style="left:0;top:368px;width:176px;height:64px"><div class="in fx" style="padding:0 24px 0 24px;gap:8px">
+      <svg class="ic" style="fill:url(#t-green)"><use href="#i-anklet"/></svg><span class="nm grow" style="font-size:16px;line-height:1.05">Swift<br>Anklet</span><span class="cnt num" style="font-size:20px"><small>×</small>15</span></div></div>
+    <div class="tk" data-notch="both" style="left:184px;top:368px;width:176px;height:64px"><div class="in fx" style="padding:0 24px 0 24px;gap:8px">
+      <svg class="ic" style="fill:url(#g-silver)"><use href="#i-blade"/></svg><span class="nm grow" style="font-size:16px;line-height:1.05">Serrated<br>Blade</span><span class="cnt num" style="font-size:20px"><small>×</small>30</span></div></div>
+
+    <!-- Contracts: stubs; a signed one is taped down. -->
+    <div class="tk" data-notch="none" data-tear="right" style="left:0;top:448px;width:112px;height:76px"><div class="in" style="padding:10px 0 0 16px">
+      <div class="fx" style="gap:2px"><svg class="ic" style="fill:url(#t-violet);width:26px;height:26px"><use href="#i-slime"/></svg><span class="cnt num" style="font-size:20px"><small>×</small>4</span></div>
+      <div class="sb" style="margin-top:4px"><span class="num" style="font-size:15px">12</span> gold</div></div>
+      <div class="tape" style="left:62px;top:-6px;transform:rotate(24deg)"></div>
+      <svg class="abs" style="right:10px;bottom:8px;width:24px;height:24px;fill:none;stroke:#2f9a5a;stroke-width:4;stroke-linecap:round;stroke-linejoin:round" viewBox="0 0 24 24"><path d="M4 13l5 5L20 5"/></svg></div>
+    <div class="tk" data-notch="none" data-tear="right" style="left:124px;top:448px;width:112px;height:76px"><div class="in" style="padding:10px 0 0 16px">
+      <div class="fx" style="gap:2px"><svg class="ic" style="fill:url(#t-violet);width:26px;height:26px"><use href="#i-slime"/></svg><span class="cnt num" style="font-size:20px"><small>×</small>8</span></div>
+      <div class="sb" style="margin-top:4px"><span class="num" style="font-size:15px">22</span> gold</div></div></div>
+    <div class="tk" data-notch="none" data-tear="right" style="left:248px;top:448px;width:112px;height:76px"><div class="in" style="padding:10px 0 0 16px">
+      <div class="fx" style="gap:2px"><svg class="ic" style="fill:url(#t-violet);width:26px;height:26px"><use href="#i-slime"/></svg><span class="cnt num" style="font-size:20px"><small>×</small>5</span></div>
+      <div class="sb" style="margin-top:4px"><span class="num" style="font-size:15px">11</span> xp</div></div></div>
+
+    <div class="tk" data-notch="right" style="left:0;top:540px;width:200px;height:64px"><div class="in fx" style="padding:0 20px;gap:6px">
+      <svg class="ic" style="fill:url(#g-gold);width:34px;height:34px"><use href="#i-coins"/></svg><span class="cnt num" style="font-size:28px"><small>×</small>85</span><span class="sb" style="margin-left:6px">gold</span></div></div>
+    <div class="tk" data-notch="left" style="left:212px;top:540px;width:148px;height:64px"><div class="in fx" style="padding:0 14px 0 26px;gap:8px">
+      <span class="key">R</span><span class="nm" style="font-size:16px">Reroll</span><span class="cnt num" style="font-size:18px"><small>×</small>5</span></div></div>
+  </div>
+  <svg class="cursor" style="left:300px;top:66px"><use href="#i-cursor"/></svg>
+
+  <!-- Selected hero: the big ticket (R9 top ticket), its stub, then slots. -->
+  <div data-box="hero" data-g="hero" class="abs" style="left:884px;top:16px;width:380px;height:572px">
+    <div class="tk" data-notch="both" style="left:0;top:0;width:380px;height:176px"><div class="in">
+      <div class="pic" style="left:26px;top:22px;width:124px;height:132px"><img src="art/kaede.jpg" alt="" style="object-position:50% 30%"></div>
+      <div class="tape" style="left:14px;top:20px;transform:rotate(-40deg)"></div>
+      <div class="tape" style="left:118px;top:138px;transform:rotate(-40deg)"></div>
+      <div class="abs" style="left:170px;top:22px;right:24px;text-align:center"><div class="nm" style="font-size:26px">Kaede</div><div class="sb" style="font-size:18px">Blade Dancer</div></div>
+      <div class="abs fx" style="left:170px;right:28px;top:96px;justify-content:center;gap:16px">
+        <span class="fx" style="gap:2px"><svg class="ic" style="fill:url(#g-gold)"><use href="#i-star"/></svg><span class="cnt num"><small>×</small>1</span></span>
+        <span class="fx" style="gap:2px"><svg class="ic" style="fill:url(#t-blue)"><use href="#i-mana"/></svg><span class="cnt num"><small>×</small>68</span></span>
+      </div>
+      <div class="abs sb" style="left:170px;right:28px;top:138px;text-align:center">Level <span class="num" style="font-size:15px">1</span> · <span class="num" style="font-size:15px">0 / 30</span> xp</div>
+    </div></div>
+    <div class="tk" data-notch="none" data-tear="bottom" style="left:0;top:184px;width:380px;height:148px"><div class="in">
+      <div class="abs" style="left:28px;right:28px;top:18px;display:grid;grid-template-columns:1fr 1fr;row-gap:6px;column-gap:16px">
+        <span class="fx" style="gap:4px"><svg class="ic" style="fill:url(#g-silver)"><use href="#i-sword"/></svg><span class="cnt num"><small>×</small>35</span></span>
+        <span class="fx" style="gap:4px"><svg class="ic" style="fill:url(#g-gold)"><use href="#i-bolt"/></svg><span class="cnt num">1.56</span></span>
+        <span class="fx" style="gap:4px"><svg class="ic" style="fill:url(#t-green)"><use href="#i-range"/></svg><span class="cnt num">3.5</span></span>
+        <span class="fx" style="gap:4px"><svg class="ic" style="fill:url(#t-red)"><use href="#i-crit"/></svg><span class="cnt num">25%</span></span>
+      </div>
+      <div class="abs fx" style="left:28px;right:28px;top:98px;justify-content:space-between">
+        <span class="sb" style="font-size:16px">Str <span class="nm num" style="font-size:18px">13</span></span>
+        <span class="sb" style="font-size:16px;color:#2a4350">Agi <span class="nm num" style="font-size:18px;color:#c26a12">25</span></span>
+        <span class="sb" style="font-size:16px">Int <span class="nm num" style="font-size:18px">9</span></span>
+      </div>
+    </div></div>
+    <div class="tk" data-notch="both" style="left:0;top:344px;width:380px;height:104px"><div class="in">
+      <div class="abs fx" style="left:32px;top:18px;gap:16px">
+        <svg class="ic" style="fill:url(#g-orange);width:28px;height:28px"><use href="#i-gloves"/></svg><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span>
+      </div>
+      <div class="abs fx" style="left:32px;top:60px;gap:14px">
+        <svg class="ic" style="fill:url(#g-gold);width:28px;height:28px"><use href="#i-star"/></svg>
+        <span class="fx sb" style="gap:3px"><svg style="width:16px;height:16px;fill:#8eaab7"><use href="#i-lock"/></svg><span class="num" style="font-size:15px">4</span></span>
+        <span class="fx sb" style="gap:3px"><svg style="width:16px;height:16px;fill:#8eaab7"><use href="#i-lock"/></svg><span class="num" style="font-size:15px">8</span></span>
+        <span class="fx sb" style="gap:3px"><svg style="width:16px;height:16px;fill:#8eaab7"><use href="#i-lock"/></svg><span class="num" style="font-size:15px">12</span></span>
+      </div>
+      <div class="abs sb" style="right:30px;top:22px;text-align:right">Hunting Gloves</div>
+      <div class="abs sb" style="right:30px;top:64px;text-align:right">Talent ready</div>
+    </div></div>
+    <div class="tk" data-notch="none" data-tear="right" style="left:0;top:460px;width:184px;height:52px"><div class="in fx" style="padding-left:18px;gap:10px"><span class="key">M</span><span class="nm" style="font-size:16px">Move</span></div></div>
+    <div class="tk" data-notch="none" data-tear="right" style="left:196px;top:460px;width:184px;height:52px"><div class="in fx" style="padding-left:18px;gap:10px"><span class="key">B</span><span class="nm" style="font-size:16px">Bench</span></div></div>
+    <div class="tk" data-notch="none" data-tear="right" style="left:0;top:520px;width:184px;height:52px"><div class="in fx" style="padding-left:18px;gap:10px"><span class="key">F</span><span class="nm" style="font-size:16px">Focus</span></div></div>
+    <div class="tk" data-notch="none" data-tear="right" style="left:196px;top:520px;width:184px;height:52px"><div class="in fx" style="padding-left:18px;gap:10px"><span class="key">X</span><span class="nm" style="font-size:16px">Sell</span><span class="cnt num" style="font-size:20px"><small>×</small>25</span></div></div>
+  </div>
+
+  <!-- Wave: R9's long ticket with a torn stub at its end. -->
+  <div data-box="wave" class="abs" style="left:420px;top:612px;width:440px;height:96px">
+    <div class="tk" data-notch="left" style="left:0;top:0;width:296px;height:96px"><div class="in">
+      <div class="abs" style="left:40px;top:14px"><div class="nm" style="font-size:24px">Wave <span class="num">1</span></div><div class="sb">of 25</div></div>
+      <div class="abs fx" style="left:150px;top:16px;gap:2px"><svg class="ic" style="fill:url(#t-violet)"><use href="#i-slime"/></svg><span class="cnt num"><small>×</small>13</span></div>
+      <div class="abs fx" style="left:150px;top:52px;gap:2px"><svg class="ic" style="fill:url(#t-red)"><use href="#i-heart"/></svg><span class="cnt num"><small>×</small>20</span></div>
+    </div></div>
+    <div class="tk" data-notch="none" data-tear="right" style="left:300px;top:0;width:140px;height:96px"><div class="in" style="text-align:center;padding-top:14px">
+      <div class="nm" style="font-size:20px">Start</div><div class="fx" style="justify-content:center;margin-top:6px"><span class="key" style="font-size:13px">Space</span></div>
+    </div></div>
+  </div>
+</div>
+<script>
+// Draws each ticket: an inked outline with a little wobble, punched notches, torn edges and ink flicks in two corners.
+(() => {
+  let seed = 7;
+  const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+  for (const tk of document.querySelectorAll('.tk')) {
+    const w = tk.offsetWidth, h = tk.offsetHeight, notch = tk.dataset.notch || 'both', tear = tk.dataset.tear || '';
+    const r = 7, n = Math.min(16, h * 0.2), j = 0.55, pts = [];
+    const line = (x0, y0, x1, y1) => { const L = Math.hypot(x1 - x0, y1 - y0), k = Math.max(1, Math.round(L / 14)); for (let i = 1; i <= k; i++) { const t = i / k, e = i < k ? (rnd() - 0.5) * 2 * j : 0; pts.push(`L${(x0 + (x1 - x0) * t + (y1 - y0) / L * e).toFixed(1)} ${(y0 + (y1 - y0) * t - (x1 - x0) / L * e).toFixed(1)}`); } };
+    const torn = (x0, y0, x1, y1) => { const L = Math.hypot(x1 - x0, y1 - y0), k = Math.round(L / 7), nx = (y1 - y0) / L, ny = -(x1 - x0) / L; for (let i = 1; i <= k; i++) { const t = i / k, d = i < k ? (i % 2 ? 3.2 : 0.4) + rnd() * 1.6 : 0; pts.push(`L${(x0 + (x1 - x0) * t - nx * d).toFixed(1)} ${(y0 + (y1 - y0) * t - ny * d).toFixed(1)}`); } };
+    pts.push(`M${r} 0`);
+    if (tear === 'top') torn(r, 0, w - r, 0); else line(r, 0, w - r, 0);
+    pts.push(`A${r} ${r} 0 0 1 ${w} ${r}`);
+    if (tear === 'right') torn(w, r, w, h - r);
+    else if (notch === 'both' || notch === 'right') { line(w, r, w, h / 2 - n); pts.push(`A${n} ${n} 0 0 0 ${w} ${h / 2 + n}`); line(w, h / 2 + n, w, h - r); }
+    else line(w, r, w, h - r);
+    pts.push(`A${r} ${r} 0 0 1 ${w - r} ${h}`);
+    if (tear === 'bottom') torn(w - r, h, r, h); else line(w - r, h, r, h);
+    pts.push(`A${r} ${r} 0 0 1 0 ${h - r}`);
+    if (tear === 'left') torn(0, h - r, 0, r);
+    else if (notch === 'both' || notch === 'left') { line(0, h - r, 0, h / 2 + n); pts.push(`A${n} ${n} 0 0 0 0 ${h / 2 - n}`); line(0, h / 2 - n, 0, r); }
+    else line(0, h - r, 0, r);
+    pts.push(`A${r} ${r} 0 0 1 ${r} 0Z`);
+    const d = pts.join('');
+    const bg = document.createElement('div'); bg.className = 'bg'; bg.style.clipPath = `path('${d}')`;
+    const flick = (x, y, s) => [0, 1, 2].map((i) => `M${x + s * i * 5} ${y + (i === 2 ? -1 : 0)}l${s * (1.5 + i * 0.6)} ${-(2 + i * 0.8)}`).join('');
+    const ink = `<svg class="ink" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}"><path d="${d}" fill="none" stroke="#0e2636" stroke-width="2.6" stroke-linejoin="round"/>` +
+      `<path d="${flick(9, 12, 1)}${flick(w - 22, h - 7, 1)}" fill="none" stroke="#0e2636" stroke-width="1.6" stroke-linecap="round"/></svg>`;
+    tk.insertBefore(bg, tk.firstChild);
+    tk.insertAdjacentHTML('beforeend', ink);
+    const inner = tk.querySelector('.in'); if (inner) tk.appendChild(inner);
+    for (const t of [...tk.querySelectorAll(':scope > .tape')]) tk.appendChild(t);
+    for (const t of [...tk.querySelectorAll(':scope > svg.abs')]) tk.appendChild(t);
+  }
+})();
+</script>

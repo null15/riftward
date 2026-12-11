@@ -104,19 +104,21 @@ soft-lock.
 
 The world is procedural (`src/render/world.ts`: flat grass island, even grey
 sett road two cells wide with a low dark kerb, bright lawn where heroes can be
-built, a coloured pad under each hero, sun
-shadows, void backdrop). The camera opens on four fifths of the map
+built, sun shadows, void backdrop). Each hero stands on a pad that stays in
+its own cell: a tinted wash, a crisp rim line, and a spill of light only on
+open sides (DESIGN.md section 2, "Hero pads"). The camera opens on four fifths of the map
 (`src/render/camera.ts`). Kaede has a Meshy model with cel shading
 (`src/render/heroes.ts`); the other heroes are capsules and enemies are
 spheres. No props, landmarks, buildings or attack effects yet.
 
 The HUD works but is a plain stub (`src/ui`), and its side panels cover both
-ends of the road. The owner rejected flat UI: the real HUD is a Warcraft III
-style console with ornate textured frames (see DESIGN.md section 2).
-Three mockups of the real HUD, built from baked material skins, are in
-`docs/mockups/hud` (`python3 docs/mockups/hud/make_textures.py` bakes the
-skins, `python3 docs/mockups/hud/build.py` assembles the pages into `out/`).
-The owner has not picked one: write no HUD code before that.
+ends of the road. The owner rejected flat UI and then the first three
+mockups (`docs/mockups/hud`). Ten new mockups, each built faithfully after one
+of the owner's reference images, are in `docs/mockups/hud2`
+(`python3 docs/mockups/hud2/textures.py` bakes the textures,
+`python3 docs/mockups/hud2/build.py` writes the pages into `out/`; each page
+logs a layout check to the console). The owner has not picked one: write no
+HUD code before that.
 
 Selection and placing state live in `src/app/game.ts` and are pushed to the
 view with `select` and `setPlacing`; that bends rule 7 and is accepted for now.

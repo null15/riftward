@@ -1,0 +1,139 @@
+<!-- 02 Gothic ledger, after the owner's R10 (three framed columns, the active one in gold) and R15 (label rows with curls,
+     framed slider boxes, the chosen one in cream and blue-grey). A slate band carries the panels; controls read as a footer. -->
+<style>
+@font-face { font-family: 'EB Garamond'; font-weight: 400; src: url(FONT:eb-garamond-latin-400-normal.woff2) format('woff2'); }
+@font-face { font-family: 'EB Garamond'; font-weight: 500; src: url(FONT:eb-garamond-latin-500-normal.woff2) format('woff2'); }
+@font-face { font-family: 'EB Garamond'; font-weight: 600; src: url(FONT:eb-garamond-latin-600-normal.woff2) format('woff2'); }
+.stage { position: relative; width: 1280px; height: 720px; overflow: hidden; font: 400 16px/1.2 'EB Garamond', serif; color: #e6e4d8; }
+.stage * { box-sizing: border-box; }
+.abs { position: absolute; }
+.fx { display: flex; align-items: center; }
+.grow { flex: 1; }
+.band { position: absolute; left: 0; width: 1280px; background: url(tex/goth-slate.webp) center / cover; }
+.band.top { top: 0; height: 52px; box-shadow: 0 1px 0 #3f4b50, 0 2px 0 #0a0d0e, 0 6px 14px rgba(0, 0, 0, 0.55); }
+.band.bottom { top: 412px; height: 308px; box-shadow: 0 -1px 0 #3f4b50, 0 -2px 0 #0a0d0e, 0 -6px 16px rgba(0, 0, 0, 0.6); }
+.rule { position: absolute; height: 1px; background: linear-gradient(90deg, transparent, #6a7b80 8%, #6a7b80 92%, transparent); }
+.crest { position: absolute; color: #7f9196; }
+.panel { position: absolute; border: 8px solid transparent; border-image: url(tex/goth-frame.webp) 8 repeat; background: url(tex/goth-panel.webp) padding-box;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.5); padding: 8px 16px; }
+.panel.on { border-image: url(tex/goth-frame-gold.webp) 8 repeat; box-shadow: 0 0 28px 4px rgba(232, 190, 104, 0.26), 0 0 4px rgba(255, 220, 150, 0.55), inset 0 0 34px rgba(232, 190, 104, 0.13); }
+.corner { position: absolute; width: 34px; height: 34px; color: #4f5d62; bottom: 2px; }
+.corner.l { left: 2px; transform: scaleY(-1); }
+.corner.r { right: 2px; transform: scale(-1, -1); }
+.panel.on .corner { color: #8a7448; }
+.h { font: 500 20px/1.15 'EB Garamond', serif; color: #ebe7d6; }
+.gold { color: #cdb37c; }
+.tan { color: #a99c7c; }
+.num { font-weight: 500; color: #ece9dc; }
+/* A row: text on a hairline that ends in a curl (R15 left list; R10 rows curl at both ends). */
+.gr { position: relative; height: 24px; display: flex; align-items: flex-end; padding: 0 4px 4px 20px; font-size: 16px; }
+.gr::after { content: ''; position: absolute; left: 16px; right: 0; bottom: 1px; height: 1px; background: linear-gradient(90deg, #5d6a6c, #4a5456 70%, transparent); }
+.gr .c { position: absolute; left: 0; bottom: -4px; width: 22px; height: 7px; color: #5d6a6c; }
+.gr .c.r { left: auto; right: 0; transform: scaleX(-1); }
+.gr.both::after { right: 16px; background: linear-gradient(90deg, #5d6a6c, #5d6a6c); opacity: 0.8; }
+.gr.both { padding: 0 24px 4px 24px; }
+.gr.sel { color: #fdfbe2; text-shadow: 0 0 8px rgba(255, 214, 140, 0.75); }
+.gr.sel::before { content: ''; position: absolute; left: 4%; right: 4%; top: -2px; bottom: -2px; background: radial-gradient(50% 55% at 50% 55%, rgba(214, 170, 90, 0.42), transparent 80%); }
+.gr.dim { color: #77736a; }
+.gr .k { font-size: 15px; }
+.gr.both .grow { display: none; }
+.gr.both > span:first-of-type { flex: 1; text-align: center; padding-left: 34px; }
+.gr.both .num { width: 34px; text-align: right; }
+/* Framed boxes (R15 sliders): thin steel line, the chosen one cream with a blue-grey wash. */
+.box { position: relative; border: 1px solid #4d585c; box-shadow: inset 0 0 0 1px #0b0e0f; background: rgba(10, 12, 13, 0.55); padding: 4px 8px; }
+.box.on { border-color: #d6c79c; box-shadow: inset 0 0 0 1px #0b0e0f, inset 0 0 0 2px #8f8466, 0 0 10px rgba(230, 210, 160, 0.25); background: linear-gradient(#3a4452, #272d36); }
+.track { position: relative; height: 10px; margin-top: 3px; }
+.track::before { content: ''; position: absolute; left: 12px; right: 12px; top: 4.5px; height: 1px; background: #6e7a7e; }
+.track i { position: absolute; top: 0; width: 2px; height: 10px; background: #f4f8ff; box-shadow: 0 0 6px 2px rgba(190, 220, 255, 0.8); }
+.track b { position: absolute; top: 1px; width: 10px; height: 8px; background: #8e9a9e; clip-path: polygon(0 50%, 100% 0, 70% 50%, 100% 100%); }
+.track b.r { right: 0; transform: scaleX(-1); }
+.slot { width: 30px; height: 30px; border: 1px solid #56636a; box-shadow: inset 0 0 0 1px #050707, inset 0 0 8px rgba(0, 0, 0, 0.8); background: #0b0d0e; display: grid; place-items: center; position: relative; }
+.slot svg { width: 20px; height: 20px; }
+.slot.ready { border-color: #cdb37c; box-shadow: inset 0 0 0 1px #050707, 0 0 8px rgba(232, 190, 104, 0.5); }
+.slot .lv { position: absolute; right: 2px; bottom: -1px; font: 500 12px/1 'EB Garamond', serif; color: #8b8676; }
+.cap { display: inline-grid; place-items: center; min-width: 22px; height: 18px; padding: 0 5px; border-radius: 4px; background: linear-gradient(#b9b9b9, #8d8d8d); color: #1d1d1d; font: 600 12px/1 'EB Garamond', serif; box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.5), 0 1px 0 rgba(0, 0, 0, 0.6); margin-right: 4px; }
+.foot { font-size: 17px; color: #c9c6bc; gap: 6px; }
+.foot .sep { width: 18px; }
+.cursor { position: absolute; width: 22px; height: 22px; fill: #f4f4f4; stroke: #111; stroke-width: 1.2; filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.6)); }
+</style>
+<div class="stage">
+  <img class="abs" src="art/world.jpg" width="1280" height="720" style="left:0;top:0">
+
+  <!-- Header band (R10 title strip) -->
+  <div class="band top" data-box="head">
+    <div class="rule" style="left:300px;right:300px;top:7px"></div>
+    <svg class="crest" style="left:580px;top:-3px;width:120px;height:24px"><use href="#o-crest"/></svg>
+    <div class="abs h gold" style="left:0;right:0;top:18px;text-align:center;font-size:22px">Wave <span class="num" style="color:#e2cc96">1</span> of 25</div>
+    <div class="abs fx" style="left:24px;top:14px;gap:22px;font-size:17px">
+      <span><span class="tan">Gold</span>&nbsp; <span class="num" style="font-size:19px">85</span></span>
+      <span><span class="tan">Lives</span>&nbsp; <span class="num" style="font-size:19px">20</span></span>
+    </div>
+    <div class="abs fx" style="right:24px;top:14px;gap:22px;font-size:17px">
+      <span><span class="tan">Rift Slimes</span>&nbsp; <span class="num" style="font-size:19px">13</span></span>
+      <span><span class="tan">Speed</span>&nbsp; <span class="num" style="font-size:19px">1×</span></span>
+    </div>
+  </div>
+
+  <!-- Console band with three framed columns (R10) -->
+  <div class="band bottom"></div>
+
+  <!-- Hero (R15 left list and slider boxes) -->
+  <div class="panel" data-box="hero" data-g="hero" data-a="top:p bottom:p" style="left:16px;top:424px;width:440px;height:248px">
+    <svg class="corner l"><use href="#o-corner"/></svg><svg class="corner r"><use href="#o-corner"/></svg>
+    <div class="gr" style="height:30px;padding-left:20px"><svg class="c"><use href="#o-curl"/></svg><span class="h">Kaede Ashwind</span><span class="grow"></span><span class="tan" style="font-size:16px">Level <span class="num">1</span> Blade Dancer</span></div>
+    <div class="fx" style="align-items:flex-start;gap:14px;margin-top:6px">
+      <div style="width:84px;height:108px;flex:none;border:1px solid #5a5247;box-shadow:inset 0 0 0 1px #0b0b0a, 0 0 0 1px #1c1915;background:#0b0c0c;overflow:hidden"><img src="art/kaede.jpg" alt="" style="width:100%;height:100%;object-fit:cover;opacity:.92"></div>
+      <div class="grow" style="display:grid;grid-template-columns:1fr 1fr;column-gap:12px">
+        <div class="gr" style="height:27px"><svg class="c"><use href="#o-curl"/></svg><span class="tan">Damage</span><span class="grow"></span><span class="num">35</span></div>
+        <div class="gr" style="height:27px"><svg class="c"><use href="#o-curl"/></svg><span class="tan">Strength</span><span class="grow"></span><span class="num">13</span></div>
+        <div class="gr" style="height:27px"><svg class="c"><use href="#o-curl"/></svg><span class="tan">Speed</span><span class="grow"></span><span class="num">1.56</span></div>
+        <div class="gr sel" style="color:#fdfbe2;height:27px"><svg class="c"><use href="#o-curl"/></svg><span>Agility</span><span class="grow"></span><span class="num" style="color:#fdfbe2">25</span></div>
+        <div class="gr" style="height:27px"><svg class="c"><use href="#o-curl"/></svg><span class="tan">Range</span><span class="grow"></span><span class="num">3.5</span></div>
+        <div class="gr" style="height:27px"><svg class="c"><use href="#o-curl"/></svg><span class="tan">Intellect</span><span class="grow"></span><span class="num">9</span></div>
+        <div class="gr" style="height:27px"><svg class="c"><use href="#o-curl"/></svg><span class="tan">Critical</span><span class="grow"></span><span class="num">25%</span></div>
+      </div>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px;margin-left:98px">
+      <div class="box"><div class="fx" style="font-size:14px"><span class="tan">Experience</span><span class="grow"></span><span class="num" style="font-size:14px">0 / 30</span></div><div class="track"><b></b><i style="left:13px"></i><b class="r"></b></div></div>
+      <div class="box"><div class="fx" style="font-size:14px"><span class="tan">Mana</span><span class="grow"></span><span class="num" style="font-size:14px">68 / 68</span></div><div class="track"><b></b><i style="right:13px"></i><b class="r"></b></div></div>
+    </div>
+  </div>
+
+  <!-- Tavern, the active column (R10 centre: gold frame, glowing chosen row) -->
+  <div class="panel on" data-box="shop" data-g="shop" data-a="top:p bottom:p" style="left:468px;top:424px;width:344px;height:248px;padding:6px 12px">
+    <svg class="corner l"><use href="#o-corner"/></svg><svg class="corner r"><use href="#o-corner"/></svg>
+    <div class="fx" style="height:30px"><span class="tan" style="font-size:14px;width:70px">&nbsp;</span><span class="grow h gold" style="text-align:center;font-size:19px">Tavern</span><span class="tan" style="font-size:14px;width:70px;text-align:right">Reroll <span class="num" style="font-size:14px">5</span></span></div>
+    <div class="gr both" style="height:28px;font-size:17px"><svg class="c"><use href="#o-curl"/></svg><svg class="c r"><use href="#o-curl"/></svg><span>Brann Ironvow</span><span class="grow"></span><span class="num">50</span></div>
+    <div class="gr both sel" style="height:28px;font-size:17px"><svg class="c"><use href="#o-curl"/></svg><svg class="c r"><use href="#o-curl"/></svg><span>Hilde Varr</span><span class="grow"></span><span class="num" style="color:#fdfbe2">70</span></div>
+    <div class="gr both dim" style="height:28px;font-size:17px"><svg class="c"><use href="#o-curl"/></svg><svg class="c r"><use href="#o-curl"/></svg><span>Ilyra Venn</span><span class="grow"></span><span class="num" style="color:#b47a6a">130</span></div>
+    <div class="gr both" style="height:28px;font-size:17px"><svg class="c"><use href="#o-curl"/></svg><svg class="c r"><use href="#o-curl"/></svg><span>Spyglass</span><span class="grow"></span><span class="num">15</span></div>
+    <div class="gr both" style="height:28px;font-size:17px"><svg class="c"><use href="#o-curl"/></svg><svg class="c r"><use href="#o-curl"/></svg><span>Hunting Gloves</span><span class="grow"></span><span class="num">15</span></div>
+    <div class="gr both" style="height:28px;font-size:17px"><svg class="c"><use href="#o-curl"/></svg><svg class="c r"><use href="#o-curl"/></svg><span>Swift Anklet</span><span class="grow"></span><span class="num">15</span></div>
+    <div class="gr both" style="height:28px;font-size:17px"><svg class="c"><use href="#o-curl"/></svg><svg class="c r"><use href="#o-curl"/></svg><span>Serrated Blade</span><span class="grow"></span><span class="num">30</span></div>
+  </div>
+  <svg class="cursor" style="left:690px;top:488px"><use href="#i-cursor"/></svg>
+
+  <!-- Contracts, gear and the wave (R10 right column, R15 chosen box for the main action) -->
+  <div class="panel" data-box="side" data-g="side" data-a="top:p bottom:p" style="left:824px;top:424px;width:440px;height:248px">
+    <svg class="corner l"><use href="#o-corner"/></svg><svg class="corner r"><use href="#o-corner"/></svg>
+    <div class="gr" style="height:28px"><svg class="c"><use href="#o-curl"/></svg><span class="h" style="font-size:19px">Contracts</span><span class="grow"></span><span class="tan" style="font-size:15px"><span class="num" style="font-size:15px">1</span> of 3 signed</span></div>
+    <div class="gr" style="height:28px"><svg class="c" style="color:#9c8656"><use href="#o-curl"/></svg><svg style="width:15px;height:15px;fill:#cdb37c;margin-right:6px"><use href="#i-check"/></svg><span style="color:#f1ecd8">Four Rift Slimes</span><span class="grow"></span><span class="num">12</span>&nbsp;<span class="tan">gold</span></div>
+    <div class="gr" style="height:28px"><svg class="c"><use href="#o-curl"/></svg><span class="tan" style="margin-left:21px">Eight Rift Slimes</span><span class="grow"></span><span class="num">22</span>&nbsp;<span class="tan">gold</span></div>
+    <div class="gr" style="height:28px"><svg class="c"><use href="#o-curl"/></svg><span class="tan" style="margin-left:21px">Five Rift Slimes</span><span class="grow"></span><span class="num">11</span>&nbsp;<span class="tan">experience</span></div>
+    <div class="fx" style="gap:5px;margin-top:14px">
+      <div class="slot"><svg style="fill:url(#g-brass)"><use href="#i-gloves"/></svg></div><div class="slot"></div><div class="slot"></div><div class="slot"></div><div class="slot"></div><div class="slot"></div>
+      <span style="width:14px"></span>
+      <div class="slot ready"><svg style="fill:url(#g-gold)"><use href="#i-star"/></svg></div>
+      <div class="slot"><svg style="fill:#4d575b;width:13px;height:13px"><use href="#i-lock"/></svg><b class="lv">4</b></div>
+      <div class="slot"><svg style="fill:#4d575b;width:13px;height:13px"><use href="#i-lock"/></svg><b class="lv">8</b></div>
+      <div class="slot"><svg style="fill:#4d575b;width:13px;height:13px"><use href="#i-lock"/></svg><b class="lv">12</b></div>
+    </div>
+    <div class="box on fx" style="height:38px;margin-top:14px;justify-content:center;gap:8px"><span class="cap" style="position:absolute;left:8px;top:7px">Space</span><span style="font:500 18px/1 'EB Garamond';color:#fbf6e2;text-shadow:0 0 8px rgba(255,220,160,.5)">Start the wave</span></div>
+  </div>
+
+  <!-- Controls (R10 footer) -->
+  <div class="abs fx foot" data-box="foot" style="left:24px;top:682px;height:28px">
+    <span class="cap">1</span><span class="cap">2</span><span class="cap">3</span>: Speed<span class="sep"></span>
+    <span class="cap">M</span>: Move<span class="sep"></span><span class="cap">B</span>: Bench<span class="sep"></span><span class="cap">X</span>: Sell for <span class="num">25</span><span class="sep"></span><span class="cap">F</span>: Focus<span class="sep"></span><span class="cap">Esc</span>: Close
+  </div>
+</div>

@@ -117,7 +117,37 @@ Consequences:
   kerb's inner face. The line shimmers by 3%. Before, after and reference:
   `docs/mockups/hud2/renders/pads-before-after.jpg`. The selection ring and
   the attack range are soft lines over a faint wash.
-- **HUD mockups (2026-12-11, owner's pick is OPEN):** sources in
+- **HUD mockups, round 2 (2026-12-11, owner's pick is OPEN):** the owner
+  rejected round 1 and its kit: "ditch it ALL. I don't like the symbol being
+  reference to rarity, ugly UI. Everything is bland. Use my reference images
+  FAITHFULLY please almost copy paste." Ten mockups in `docs/mockups/hud2`,
+  each built alone after one of the owner's references, renders in
+  `docs/mockups/hud2/renders` (`all-ten.jpg` shows them together).
+  - 01 slate MMO windows (R6, R7), 02 gothic slate bands (R10, R15), 03 navy
+    windows with gold frames (R12, R14), 04 arcade orange on see-through
+    black (R11), 05 watercolour paper (R8, R4), 06 paper tickets (R9),
+    07 black plate with a gold hairline (R5), 08 dark wood console along the
+    bottom (R1), 09 illustrated cards (R13, R3), 10 sepia ink pages with a
+    gold wave road (R2).
+  - Method: each mockup takes its reference's construction, composition and
+    measured values (colours, line widths, spacing) and nothing else. Every
+    icon, ornament, frame and texture is drawn by us; fonts are open
+    (OFL-1.1, licences in `fonts/`); no reference pixels are used, and the
+    reference images are not in the repo. No rarity symbols anywhere.
+  - All ten show the same state: wave 1 of 25 in the prep phase, 13 Rift
+    Slimes, 85 gold, 20 lives; the shop offers Brann (50), Hilde (70),
+    Ilyra (130, too dear), Spyglass, Hunting Gloves, Swift Anklet (15 each)
+    and Serrated Blade (30), reroll 5; one contract of three signed; Kaede
+    selected at level 1 with Hunting Gloves and a talent ready. Hotkeys M
+    (move), B (bench), F (focus), X (sell) and Q/E (cycle heroes, in 05) are
+    proposals.
+  - Tools: `textures.py` bakes each mockup's textures (numpy and PIL) into
+    `tex/`; `build.py` inlines fonts, textures and art into standalone pages
+    in `out/` (not committed) and adds a layout check that logs to the
+    console: 4 px grid, shared edges, clipped text, numbers of 14 px or more,
+    no overlapping regions. All ten pass.
+  - Hero art is still placeholder except Kaede, which limits 03 and 09 most.
+- **HUD mockups, round 1 (2026-12-11, rejected):** sources in
   `docs/mockups/hud`, renders in `docs/mockups/hud/renders`. All three show
   the same state: wave 1, the shop open, Kaede selected.
   - A, Citadel console: the map above, one carved wood and bronze console

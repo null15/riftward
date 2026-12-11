@@ -9,3 +9,4 @@ assets-src/
 
 # Built mockup pages: python3 docs/mockups/hud/build.py makes them again.
 docs/mockups/hud/out/
+docs/mockups/hud2/out/

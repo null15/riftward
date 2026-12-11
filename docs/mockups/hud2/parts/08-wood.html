@@ -1,0 +1,112 @@
+<!-- 08 Dark wood console, after the owner's R1: dark plank panels inside dark iron frames with a bronze lip, tabs on an iron bar
+     (dark plates with a bronze inset line and corner studs, the open tab in gold), square icon buttons built the same way,
+     cards with a thin teal edge that glows when chosen, a bronze crest with a gold number plate, carved arches, uppercase
+     condensed lettering. Laid out as a console along the bottom, Warcraft III style. -->
+<style>
+@font-face { font-family: Cond; font-weight: 600; src: url(FONT:barlow-condensed-latin-600-normal.woff2) format('woff2'); }
+.stage { position: relative; width: 1280px; height: 720px; overflow: hidden; font: 600 16px/1.25 Cond, sans-serif; color: #f2ede6; }
+.stage * { box-sizing: border-box; }
+.abs { position: absolute; }
+.fx { display: flex; align-items: center; }
+.grow { flex: 1; }
+.wf { position: absolute; background: url(tex/wd-plank.webp) 0 0 / 512px 512px, #3a2b22; border: 3px solid #0e0b09;
+  box-shadow: inset 0 0 0 1px #5a4532, inset 0 0 0 5px #3d4046, inset 0 1px 0 5px #575a61, inset 0 0 0 7px #0f0e0d, inset 0 10px 18px rgba(0, 0, 0, 0.45), 0 6px 14px rgba(0, 0, 0, 0.6); }
+.plate { position: relative; --stud: #a8865c; background: radial-gradient(circle at 7px 7px, var(--stud) 1.3px, transparent 2px), radial-gradient(circle at calc(100% - 7px) 7px, var(--stud) 1.3px, transparent 2px),
+  radial-gradient(circle at 7px calc(100% - 7px), var(--stud) 1.3px, transparent 2px), radial-gradient(circle at calc(100% - 7px) calc(100% - 7px), var(--stud) 1.3px, transparent 2px), linear-gradient(#35261f, #2b1f19); border: 1px solid #0c0907; box-shadow: inset 0 0 0 3px #2b1f19, inset 0 0 0 4px #6e5238, 0 1px 0 rgba(255, 220, 170, 0.06); }
+.plate.on { --stud: #6e4f22; background: radial-gradient(circle at 7px 7px, var(--stud) 1.3px, transparent 2px), radial-gradient(circle at calc(100% - 7px) 7px, var(--stud) 1.3px, transparent 2px),
+  radial-gradient(circle at 7px calc(100% - 7px), var(--stud) 1.3px, transparent 2px), radial-gradient(circle at calc(100% - 7px) calc(100% - 7px), var(--stud) 1.3px, transparent 2px), linear-gradient(#d6ae68, #a9894f); box-shadow: inset 0 0 0 3px rgba(0, 0, 0, 0), inset 0 0 0 4px #7c5d2c, 0 0 10px rgba(230, 190, 110, 0.25); }
+.tab { height: 32px; display: flex; align-items: center; justify-content: center; font: 600 18px/1.25 Cond, sans-serif; letter-spacing: 0.03em; text-transform: uppercase; color: #f4efe8; }
+.tab.on { color: #fff; -webkit-text-stroke: 3px #3a2810; paint-order: stroke fill; }
+.sq { width: 36px; height: 36px; display: grid; place-items: center; }
+.sq svg { width: 22px; height: 22px; fill: #c4a06e; }
+.sq.on svg { fill: #1d140c; }
+.sq .lv { position: absolute; right: 4px; bottom: 2px; font: 600 14px/1 Cond, sans-serif; color: #b9a58a; }
+.nm { font: 600 20px/1.2 Cond, sans-serif; letter-spacing: 0.03em; text-transform: uppercase; color: #fff; }
+.sub { font: 500 16px/1.25 Cond, sans-serif; color: #cdccca; }
+.st { display: flex; align-items: center; gap: 6px; height: 28px; }
+.st svg { width: 20px; height: 20px; fill: #c4a06e; filter: drop-shadow(0 1px 0 #000); }
+.st .v { font: 600 19px/1.25 Cond, sans-serif; color: #fff; }
+.card { position: relative; width: 100px; height: 134px; border-radius: 3px; border: 2px solid #25936c; box-shadow: 0 0 0 1px #0b0806, 0 3px 6px rgba(0, 0, 0, 0.6); overflow: hidden; background: #1a2228; }
+.card > img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.card.on { border-color: #5fe0c6; box-shadow: 0 0 0 1px #0b0806, 0 0 14px 3px rgba(70, 220, 190, 0.55); }
+.card.off { border-color: #2d2620; }
+.card.off > img { filter: saturate(0.4) brightness(0.7); }
+.crest { position: absolute; left: 6px; top: 6px; width: 30px; height: 32px; background: linear-gradient(#c9935a, #7a4a26); clip-path: polygon(50% 0, 100% 18%, 100% 62%, 50% 100%, 0 62%, 0 18%); display: grid; place-items: center; }
+.crest svg { width: 16px; height: 16px; fill: #2a1708; margin-top: -2px; }
+.price { position: absolute; left: 7px; top: 38px; min-width: 28px; height: 24px; padding: 0 3px; background: linear-gradient(#f1cf8a, #c99a52); border: 1px solid #2a1708; display: grid; place-items: center; font: 600 18px/1.25 Cond, sans-serif; color: #120a04; }
+.card.off .price { background: linear-gradient(#e7907a, #a84a3a); }
+.plt { position: absolute; left: 0; right: 0; bottom: 0; height: 30px; padding-top: 6px; background: linear-gradient(rgba(10, 7, 5, 0), rgba(10, 7, 5, 0.9) 45%); text-align: center; font: 600 15px/1.25 Cond, sans-serif; letter-spacing: 0.04em; text-transform: uppercase; }
+.btn { height: 30px; display: flex; align-items: center; justify-content: center; gap: 8px; font: 600 16px/1.25 Cond, sans-serif; letter-spacing: 0.03em; text-transform: uppercase; }
+.btn .k { font: 600 14px/1 Cond, sans-serif; color: #c4a06e; }
+.btn.on { color: #fff; -webkit-text-stroke: 3px #3a2810; paint-order: stroke fill; }
+.btn.on .k { color: #3a2810; -webkit-text-stroke: 0; }
+.cursor { position: absolute; width: 22px; height: 22px; fill: #f2ede6; stroke: #111; stroke-width: 1.2; filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.6)); }
+</style>
+<div class="stage">
+  <img class="abs" src="art/world.jpg" width="1280" height="720" style="left:0;top:0">
+
+  <!-- Hero section (R1 left panel: a portrait card, name in capitals, a strip of square buttons, icon and number pairs) -->
+  <div class="wf" data-box="hero" data-g="hero" style="left:8px;top:520px;width:444px;height:192px">
+    <div class="card" style="position:absolute;left:18px;top:18px;width:104px;height:154px;border-color:#6e5238"><img src="art/kaede.jpg" alt="" style="object-position:50% 30%"></div>
+    <div class="abs" style="left:138px;top:16px;right:14px">
+      <div class="fx"><span class="nm grow">Kaede Ashwind</span><span class="sub">Level <span class="num v" style="font:600 18px/1.25 Cond;color:#fff">1</span></span></div>
+      <div class="sub">Blade Dancer · <span class="num" style="font-size:16px">0 / 30</span> xp</div>
+      <div class="fx" style="gap:4px;margin-top:8px">
+        <div class="plate sq"><svg><use href="#i-gloves"/></svg></div>
+        <div class="plate sq"></div><div class="plate sq"></div><div class="plate sq"></div><div class="plate sq"></div><div class="plate sq"></div>
+        <span style="width:6px"></span>
+        <div class="plate sq on"><svg><use href="#i-star"/></svg></div>
+        <div class="plate sq"><svg style="width:16px;height:16px;fill:#7a6650"><use href="#i-lock"/></svg><b class="lv">4</b></div>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(4,1fr);margin-top:6px">
+        <div class="st"><svg><use href="#i-sword"/></svg><span class="v num">35</span></div>
+        <div class="st"><svg><use href="#i-bolt"/></svg><span class="v num">1.56</span></div>
+        <div class="st"><svg><use href="#i-range"/></svg><span class="v num">3.5</span></div>
+        <div class="st"><svg><use href="#i-crit"/></svg><span class="v num">25%</span></div>
+        <div class="st"><span class="sub" style="width:24px">STR</span><span class="v num">13</span></div>
+        <div class="st"><span class="sub" style="width:24px;color:#e8c27a">AGI</span><span class="v num" style="color:#e8c27a">25</span></div>
+        <div class="st"><span class="sub" style="width:24px">INT</span><span class="v num">9</span></div>
+        <div class="st"><svg><use href="#i-mana"/></svg><span class="v num">68</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Shop section (R1 tabs on an iron bar and a grid of cards) -->
+  <div class="abs" data-box="shop" data-g="shop" style="left:456px;top:484px;width:540px;height:228px">
+    <div class="abs fx" style="left:20px;right:20px;top:0;height:42px;padding:5px 6px;gap:6px;background:#0d0b09;border-radius:6px 6px 0 0;box-shadow:inset 0 1px 0 #2a2420, 0 -2px 6px rgba(0,0,0,.4)">
+      <div class="plate tab on grow">Heroes</div><div class="plate tab grow">Items <span class="num" style="font-size:16px;color:#c4a06e;margin-left:6px">4</span></div><div class="plate tab grow">Contracts <span class="num" style="font-size:16px;color:#c4a06e;margin-left:6px">1/3</span></div>
+    </div>
+    <div class="wf" style="left:0;right:0;top:36px;bottom:0">
+      <div class="abs fx" style="left:22px;top:22px;gap:12px">
+        <div class="card on"><img src="art/brann.jpg" alt=""><div class="crest"><svg><use href="#i-coins"/></svg></div><div class="price num">50</div><div class="plt">Brann</div></div>
+        <div class="card"><img src="art/hilde.jpg" alt=""><div class="crest"><svg><use href="#i-coins"/></svg></div><div class="price num">70</div><div class="plt">Hilde</div></div>
+        <div class="card off"><img src="art/ilyra.jpg" alt=""><div class="crest"><svg><use href="#i-coins"/></svg></div><div class="price num">130</div><div class="plt" style="color:#bdb3a6">Ilyra</div></div>
+        <div class="card" style="border-color:#6e5238;background:radial-gradient(70% 60% at 50% 45%,#9a5a2e,#5e3218);display:grid;place-items:center">
+          <svg style="width:54px;height:54px;fill:none;stroke:#e2c08c;stroke-width:4;opacity:.85" viewBox="0 0 54 54"><path d="M27 6l21 21-21 21L6 27z"/><path d="M27 18l9 9-9 9-9-9z"/></svg>
+          <div class="plt" style="background:linear-gradient(rgba(10,7,5,0),rgba(10,7,5,.8) 45%)">Reroll <span class="num" style="color:#f1cf8a">5</span></div>
+        </div>
+      </div>
+      <!-- R1's scrollbar: a gold line with a diamond at each end -->
+      <div class="abs" style="right:22px;top:22px;bottom:22px;width:2px;background:#a8865c"></div>
+      <div class="abs" style="right:18px;top:18px;width:10px;height:10px;background:#d6ae68;transform:rotate(45deg)"></div>
+      <div class="abs" style="right:18px;bottom:18px;width:10px;height:10px;background:#d6ae68;transform:rotate(45deg)"></div>
+      <div class="abs" style="left:470px;top:28px;width:40px;text-align:center"><span class="sub">gold</span><div class="num" style="font:600 24px/1.25 Cond;color:#f1cf8a">85</div></div>
+    </div>
+  </div>
+  <svg class="cursor" style="left:540px;top:576px"><use href="#i-cursor"/></svg>
+
+  <!-- Actions (R1 middle column: carved arches over a stack of plate buttons, the main one in gold) -->
+  <div class="wf" data-box="wave" data-g="wave" style="left:1000px;top:520px;width:272px;height:192px">
+    <svg class="abs" style="left:10px;top:10px;width:252px;height:40px" viewBox="0 0 252 40"><g fill="none" stroke-width="3"><path d="M4 40V22Q4 6 44 6Q84 6 84 22V40M84 22Q84 6 126 6Q168 6 168 22V40M168 22Q168 6 208 6Q248 6 248 22V40" stroke="#1a120d"/><path d="M4 41V23Q4 7 44 7Q84 7 84 23M84 23Q84 7 126 7Q168 7 168 23M168 23Q168 7 208 7Q248 7 248 23V41" stroke="#5a4334" stroke-width="1" transform="translate(0 2)"/></g></svg>
+    <div class="abs fx" style="left:18px;right:18px;top:20px;justify-content:center;gap:12px"><span class="nm" style="font-size:19px">Wave <span class="num">1</span> / 25</span></div>
+    <div class="abs fx sub" style="left:18px;right:18px;top:52px;justify-content:center;gap:16px"><span><span class="num" style="font-size:17px;color:#fff">13</span> Rift Slimes</span><span class="fx" style="gap:4px"><svg style="width:16px;height:16px;fill:#d96a5a"><use href="#i-heart"/></svg><span class="num" style="font-size:17px;color:#fff">20</span></span></div>
+    <div class="abs" style="left:18px;right:18px;top:82px;display:grid;grid-template-columns:1fr 1fr;gap:6px">
+      <div class="plate btn"><span class="k">M</span>Move</div><div class="plate btn"><span class="k">B</span>Bench</div>
+      <div class="plate btn"><span class="k">F</span>Focus</div><div class="plate btn"><span class="k">X</span>Sell <span class="num" style="font-size:16px;color:#e8c27a">25</span></div>
+    </div>
+    <div class="abs fx" style="left:18px;right:18px;top:150px;gap:6px">
+      <div class="plate btn" style="width:34px"><span class="num" style="font-size:16px">1×</span></div>
+      <div class="plate btn on grow" style="height:30px"><span class="k">Space</span>Start wave</div>
+    </div>
+  </div>
+</div>

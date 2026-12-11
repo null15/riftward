@@ -1,0 +1,145 @@
+<!-- 07 Black and gold leaf, after the owner's R5: a near-black plate with a faint diamond damask, rounded corners and a small
+     pointed cusp in the middle of each side, one gold hairline set 6 px inside the edge that follows the cusps, white small capitals
+     over a gold rule that fades out at both ends, a heavy white serif for names, and round medallions ringed in gold dots. -->
+<style>
+@font-face { font-family: SC; font-weight: 700; src: url(FONT:cormorant-sc-latin-700-normal.woff2) format('woff2'); }
+@font-face { font-family: SC; font-weight: 600; src: url(FONT:cormorant-sc-latin-600-normal.woff2) format('woff2'); }
+@font-face { font-family: Ale; font-weight: 800; src: url(FONT:alegreya-latin-800-normal.woff2) format('woff2'); }
+@font-face { font-family: Ale; font-weight: 700; src: url(FONT:alegreya-latin-700-normal.woff2) format('woff2'); }
+.stage { position: relative; width: 1280px; height: 720px; overflow: hidden; font: 800 18px/1.25 Ale, serif; color: #fff; }
+.stage * { box-sizing: border-box; }
+.abs { position: absolute; }
+.fx { display: flex; align-items: center; }
+.grow { flex: 1; }
+.plate { position: absolute; filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.55)); }
+.plate > .bg { position: absolute; inset: 0; background: url(tex/gr-plate.webp) 0 0 / 512px 512px, #121212; }
+.plate > svg.leaf { position: absolute; inset: 0; overflow: visible; pointer-events: none; }
+.plate > .in { position: absolute; inset: 0; }
+.cap { font: 700 18px/1.3 SC, serif; letter-spacing: 0.08em; color: #f4f1ea; text-shadow: 0 1px 2px #000; }
+.rule { height: 1.5px; background: linear-gradient(90deg, rgba(201, 164, 91, 0), #c9a45b 18%, #f1d696 50%, #c9a45b 82%, rgba(201, 164, 91, 0)); }
+.nm { font: 800 19px/1.25 Ale, serif; color: #fff; text-shadow: 0 1px 3px rgba(0, 0, 0, 0.9); }
+.sub { font: 600 16px/1.25 SC, serif; letter-spacing: 0.04em; color: #b3ab9a; }
+.gold { font: 800 20px/1.25 Ale, serif; color: #e6c47e; text-shadow: 0 1px 2px #000; }
+.medal { position: relative; flex: none; display: grid; place-items: center; }
+.medal > img, .medal > .ph { border-radius: 50%; object-fit: cover; display: block; }
+.medal > svg.ring { position: absolute; inset: 0; overflow: visible; pointer-events: none; }
+.medal .ic { width: 55%; height: 55%; }
+.row { display: flex; align-items: center; gap: 12px; position: relative; }
+.row.on::before { content: ''; position: absolute; left: -10px; right: -10px; top: 2px; bottom: 2px; background: radial-gradient(60% 120% at 30% 50%, rgba(230, 190, 110, 0.16), rgba(230, 190, 110, 0)); border-top: 1px solid rgba(201, 164, 91, 0.35); border-bottom: 1px solid rgba(201, 164, 91, 0.35); }
+.btn { height: 32px; display: flex; align-items: center; gap: 8px; padding: 0 10px 0 4px; border: 1.5px solid #c9a45b; border-radius: 16px; background: rgba(0, 0, 0, 0.35); font: 700 16px/1.25 Ale, serif; color: #f4f1ea; }
+.btn .k { display: inline-grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: linear-gradient(#f1d696, #b08a44); color: #141414; font: 800 14px/1 Ale, serif; }
+.btn.go { border-width: 2px; background: radial-gradient(80% 140% at 50% 50%, rgba(240, 200, 120, 0.28), rgba(0, 0, 0, 0.3)); box-shadow: 0 0 14px rgba(240, 200, 120, 0.25); }
+.cursor { position: absolute; width: 22px; height: 22px; fill: #f4f1ea; stroke: #111; stroke-width: 1.2; filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.6)); }
+</style>
+<svg width="0" height="0" style="position:absolute">
+  <linearGradient id="gl" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8f6c2e"/><stop offset="0.3" stop-color="#e8c983"/><stop offset="0.5" stop-color="#b8924c"/><stop offset="0.72" stop-color="#f2d99c"/><stop offset="1" stop-color="#9a773a"/></linearGradient>
+</svg>
+<div class="stage">
+  <img class="abs" src="art/world.jpg" width="1280" height="720" style="left:0;top:0">
+
+  <!-- Tavern plate -->
+  <div class="plate" data-box="shop" data-g="shop" style="left:16px;top:16px;width:368px;height:532px"><div class="in">
+    <div class="cap abs" style="left:0;right:0;top:16px;text-align:center">Tavern</div>
+    <div class="rule abs" style="left:32px;right:32px;top:48px"></div>
+    <div class="abs" style="left:28px;right:28px;top:60px">
+      <div class="row on" style="height:56px"><div class="medal" style="width:48px;height:48px"><img src="art/brann.jpg" alt="" style="width:38px;height:38px"></div>
+        <div class="grow"><div class="nm">Brann Ironvow</div><div class="sub">Bulwark Knight</div></div><span class="gold num">50</span></div>
+      <div class="row" style="height:56px"><div class="medal" style="width:48px;height:48px"><img src="art/hilde.jpg" alt="" style="width:38px;height:38px"></div>
+        <div class="grow"><div class="nm">Hilde Varr</div><div class="sub">Rift Breaker</div></div><span class="gold num">70</span></div>
+      <div class="row" style="height:56px;opacity:.62"><div class="medal" style="width:48px;height:48px"><img src="art/ilyra.jpg" alt="" style="width:38px;height:38px"></div>
+        <div class="grow"><div class="nm">Ilyra Venn</div><div class="sub">Star Lancer</div></div><span class="gold num" style="color:#e07a62">130</span></div>
+    </div>
+    <div class="rule abs" style="left:56px;right:56px;top:236px;opacity:.7"></div>
+    <div class="abs" style="left:28px;right:28px;top:244px">
+      <div class="row" style="height:34px"><div class="medal" style="width:30px;height:30px"><svg class="ic" style="fill:url(#gl)"><use href="#i-spyglass"/></svg></div><span class="nm grow" style="font-size:17px">Spyglass</span><span class="gold num" style="font-size:18px">15</span></div>
+      <div class="row" style="height:34px"><div class="medal" style="width:30px;height:30px"><svg class="ic" style="fill:url(#gl)"><use href="#i-gloves"/></svg></div><span class="nm grow" style="font-size:17px">Hunting Gloves</span><span class="gold num" style="font-size:18px">15</span></div>
+      <div class="row" style="height:34px"><div class="medal" style="width:30px;height:30px"><svg class="ic" style="fill:url(#gl)"><use href="#i-anklet"/></svg></div><span class="nm grow" style="font-size:17px">Swift Anklet</span><span class="gold num" style="font-size:18px">15</span></div>
+      <div class="row" style="height:34px"><div class="medal" style="width:30px;height:30px"><svg class="ic" style="fill:url(#gl)"><use href="#i-blade"/></svg></div><span class="nm grow" style="font-size:17px">Serrated Blade</span><span class="gold num" style="font-size:18px">30</span></div>
+    </div>
+    <div class="abs fx" style="left:28px;right:28px;top:392px;height:28px"><span class="cap" style="font-size:16px">Contracts</span><span class="grow"></span><span class="sub">reroll</span><span class="gold num" style="font-size:17px;margin:0 6px">5</span><span class="btn" style="height:24px;padding:0;border:0;background:none"><span class="k" style="width:22px;height:22px;font-size:13px">R</span></span></div>
+    <div class="rule abs" style="left:32px;right:32px;top:422px"></div>
+    <div class="abs" style="left:28px;right:28px;top:426px">
+      <div class="row" style="height:28px"><svg style="width:18px;height:18px;fill:none;stroke:#e6c47e;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round" viewBox="0 0 18 18"><path d="M3 9.500l4 4L15 4"/></svg><span class="nm grow" style="font-size:16px">4 Rift Slimes</span><span class="gold num" style="font-size:17px">12</span><span class="sub" style="width:40px">gold</span></div>
+      <div class="row" style="height:28px"><span style="width:18px"></span><span class="nm grow" style="font-size:16px;color:#d8d2c6">8 Rift Slimes</span><span class="gold num" style="font-size:17px">22</span><span class="sub" style="width:40px">gold</span></div>
+      <div class="row" style="height:28px"><span style="width:18px"></span><span class="nm grow" style="font-size:16px;color:#d8d2c6">5 Rift Slimes</span><span class="gold num" style="font-size:17px">11</span><span class="sub" style="width:40px">xp</span></div>
+    </div>
+  </div></div>
+  <svg class="cursor" style="left:250px;top:92px"><use href="#i-cursor"/></svg>
+
+  <!-- Hero plate: R5's medallion and name under a rule -->
+  <div class="plate" data-box="hero" data-g="hero" style="left:896px;top:16px;width:368px;height:640px"><div class="in">
+    <div class="cap abs" style="left:0;right:0;top:16px;text-align:center">Kaede Ashwind</div>
+    <div class="rule abs" style="left:32px;right:32px;top:48px"></div>
+    <div class="medal abs" style="left:104px;top:62px;width:160px;height:160px"><img src="art/kaede.jpg" alt="" style="width:132px;height:132px;object-position:50% 30%"></div>
+    <div class="rule abs" style="left:64px;right:64px;top:236px"></div>
+    <div class="nm abs" style="left:0;right:0;top:242px;text-align:center;font-size:25px">Blade Dancer</div>
+    <div class="sub abs" style="left:0;right:0;top:276px;text-align:center">Level <span class="num" style="font-size:16px">1</span> · <span class="num" style="font-size:16px">0 / 30</span> xp · Agility</div>
+    <div class="abs" style="left:32px;right:32px;top:310px;display:grid;grid-template-columns:1fr 1fr;column-gap:28px">
+      <div class="fx" style="height:30px"><span class="sub grow">Damage</span><span class="nm num">35</span></div>
+      <div class="fx" style="height:30px"><span class="sub grow">Strength</span><span class="nm num">13</span></div>
+      <div class="fx" style="height:30px"><span class="sub grow">Speed</span><span class="nm num">1.56</span></div>
+      <div class="fx" style="height:30px"><span class="sub grow">Agility</span><span class="gold num" style="font-size:19px">25</span></div>
+      <div class="fx" style="height:30px"><span class="sub grow">Range</span><span class="nm num">3.5</span></div>
+      <div class="fx" style="height:30px"><span class="sub grow">Intellect</span><span class="nm num">9</span></div>
+      <div class="fx" style="height:30px"><span class="sub grow">Critical</span><span class="nm num">25%</span></div>
+      <div class="fx" style="height:30px"><span class="sub grow">Mana</span><span class="nm num">68</span></div>
+    </div>
+    <div class="rule abs" style="left:32px;right:32px;top:440px;opacity:.7"></div>
+    <div class="abs fx" style="left:32px;right:32px;top:450px;justify-content:space-between">
+      <div class="medal" style="width:44px;height:44px"><svg class="ic" style="fill:url(#gl)"><use href="#i-gloves"/></svg></div>
+      <div class="medal" style="width:44px;height:44px"></div><div class="medal" style="width:44px;height:44px"></div><div class="medal" style="width:44px;height:44px"></div><div class="medal" style="width:44px;height:44px"></div><div class="medal" style="width:44px;height:44px"></div>
+    </div>
+    <div class="abs fx" style="left:32px;right:32px;top:504px;gap:14px">
+      <div class="medal" data-glow="1" style="width:36px;height:36px"><svg class="ic" style="fill:url(#gl)"><use href="#i-star"/></svg></div>
+      <span class="sub" style="color:#e6c47e">Talent ready</span><span class="grow"></span>
+      <span class="fx sub" style="gap:4px"><svg style="width:14px;height:14px;fill:#7d7668"><use href="#i-lock"/></svg><span class="num" style="font-size:15px">4</span></span>
+      <span class="fx sub" style="gap:4px"><svg style="width:14px;height:14px;fill:#7d7668"><use href="#i-lock"/></svg><span class="num" style="font-size:15px">8</span></span>
+      <span class="fx sub" style="gap:4px"><svg style="width:14px;height:14px;fill:#7d7668"><use href="#i-lock"/></svg><span class="num" style="font-size:15px">12</span></span>
+    </div>
+    <div class="abs" style="left:32px;right:32px;top:552px;display:grid;grid-template-columns:1fr 1fr;gap:8px 12px">
+      <div class="btn"><span class="k">M</span>Move</div><div class="btn"><span class="k">B</span>Bench</div>
+      <div class="btn"><span class="k">F</span>Focus</div><div class="btn"><span class="k">X</span>Sell<span class="grow"></span><span class="gold num" style="font-size:17px">25</span></div>
+    </div>
+  </div></div>
+
+  <!-- Wave plate -->
+  <div class="plate" data-box="wave" style="left:436px;top:584px;width:408px;height:124px"><div class="in">
+    <div class="cap abs" style="left:0;right:0;top:12px;text-align:center">Wave <span class="num">1</span> of 25</div>
+    <div class="rule abs" style="left:40px;right:40px;top:44px"></div>
+    <div class="abs fx" style="left:28px;right:28px;top:56px;height:52px;gap:14px">
+      <div><div class="nm" style="font-size:18px"><span class="num">13</span> Rift Slimes</div><div class="sub"><span class="num" style="font-size:15px">20</span> lives · <span class="num" style="font-size:15px">85</span> gold</div></div>
+      <span class="grow"></span>
+      <div class="btn" style="padding:0 8px"><span class="num" style="font-size:16px">1×</span></div>
+      <div class="btn go"><span class="k" style="width:auto;padding:0 6px;border-radius:12px;font-size:12px">Space</span>Start wave</div>
+    </div>
+  </div></div>
+</div>
+<script>
+// Each plate: a clipped black body and a gold-leaf hairline 6 px inside, both with a cusp in the middle of each side (R5).
+(() => {
+  const shape = (x0, y0, x1, y1, r, p) => {
+    const cx = (x0 + x1) / 2, cy = (y0 + y1) / 2, s = 20;
+    return `M${x0 + r} ${y0}L${cx - s} ${y0}Q${cx - 4} ${y0} ${cx} ${y0 - p}Q${cx + 4} ${y0} ${cx + s} ${y0}L${x1 - r} ${y0}Q${x1} ${y0} ${x1} ${y0 + r}` +
+      `L${x1} ${cy - s}Q${x1} ${cy - 4} ${x1 + p} ${cy}Q${x1} ${cy + 4} ${x1} ${cy + s}L${x1} ${y1 - r}Q${x1} ${y1} ${x1 - r} ${y1}` +
+      `L${cx + s} ${y1}Q${cx + 4} ${y1} ${cx} ${y1 + p}Q${cx - 4} ${y1} ${cx - s} ${y1}L${x0 + r} ${y1}Q${x0} ${y1} ${x0} ${y1 - r}` +
+      `L${x0} ${cy + s}Q${x0} ${cy + 4} ${x0 - p} ${cy}Q${x0} ${cy - 4} ${x0} ${cy - s}L${x0} ${y0 + r}Q${x0} ${y0} ${x0 + r} ${y0}Z`;
+  };
+  for (const pl of document.querySelectorAll('.plate')) {
+    const w = pl.offsetWidth, h = pl.offsetHeight;
+    const bg = document.createElement('div'); bg.className = 'bg'; bg.style.clipPath = `path('${shape(0, 0, w, h, 14, 8)}')`;
+    pl.insertBefore(bg, pl.firstChild);
+    pl.insertAdjacentHTML('beforeend', `<svg class="leaf" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}"><path d="${shape(6, 6, w - 6, h - 6, 10, 5)}" fill="none" stroke="url(#gl)" stroke-width="1.7"/></svg>`);
+    pl.appendChild(pl.querySelector('.in'));
+  }
+  // Medallions: an outer gold ring, a ring of gold dots, an inner ring (R5's lock medallion).
+  for (const m of document.querySelectorAll('.medal')) {
+    const d = m.offsetWidth, c = d / 2, big = d > 80;
+    const dots = 2 * Math.PI * (c - (big ? 7 : 4)) / Math.max(14, Math.round(d / 3.2));
+    m.insertAdjacentHTML('beforeend', `<svg class="ring" viewBox="0 0 ${d} ${d}">` +
+      (m.dataset.glow ? `<circle cx="${c}" cy="${c}" r="${c}" fill="rgba(240,200,120,.18)" filter="blur(2px)"/>` : '') +
+      `<circle cx="${c}" cy="${c}" r="${c - 1}" fill="none" stroke="url(#gl)" stroke-width="${big ? 2 : 1.4}"/>` +
+      `<circle cx="${c}" cy="${c}" r="${c - (big ? 7 : 4)}" fill="none" stroke="#d9b66e" stroke-width="${big ? 2.2 : 1.6}" stroke-linecap="round" stroke-dasharray="0 ${dots.toFixed(2)}"/>` +
+      `<circle cx="${c}" cy="${c}" r="${c - (big ? 13 : 7)}" fill="none" stroke="url(#gl)" stroke-width="${big ? 1.4 : 1}"/></svg>`);
+  }
+})();
+</script>

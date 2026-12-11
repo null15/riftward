@@ -1,0 +1,179 @@
+<!-- 01 Slate windows, after the owner's R6 (ranking) and R7 (NPC shop and inventory): dark slate MMO windows
+     with a warm bronze title bar, row lists with grooved gaps, rectangular tabs, slot grids, flat grey buttons. -->
+<style>
+@font-face { font-family: 'Noto Sans'; font-weight: 400; src: url(FONT:noto-sans-latin-400-normal.woff2) format('woff2'); }
+@font-face { font-family: 'Noto Sans'; font-weight: 500; src: url(FONT:noto-sans-latin-500-normal.woff2) format('woff2'); }
+@font-face { font-family: 'Noto Sans'; font-weight: 600; src: url(FONT:noto-sans-latin-600-normal.woff2) format('woff2'); }
+.stage { position: relative; width: 1280px; height: 720px; overflow: hidden; font: 400 14px/1.2 'Noto Sans', sans-serif; color: #e4e4e4; }
+.stage * { box-sizing: border-box; }
+.abs { position: absolute; }
+.row-flex { display: flex; align-items: center; }
+.grow { flex: 1; }
+
+/* Window: 2 px light bronze edge, a dark inner line, slate body with fine grain, rounded top. */
+.win { position: absolute; background: url(tex/mmo-body.webp); border: 2px solid #857a5c; border-radius: 6px 6px 4px 4px;
+  box-shadow: inset 0 0 0 1px #2a292c, 0 8px 22px rgba(0, 0, 0, 0.55); }
+.win > .bar { height: 32px; margin: -1px -1px 0; border-radius: 4px 4px 0 0; background: url(tex/mmo-title.webp) right / cover; display: flex; align-items: center; gap: 8px; padding: 0 10px 0 9px;
+  box-shadow: inset 0 1px 0 rgba(255, 236, 200, 0.22), 0 1px 0 #2a2622; }
+.win > .bar.dark { background: url(tex/mmo-title-dark.webp) left / cover; box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 1px 0 #1f1f22; }
+.bar .t { font: 500 16px/20px 'Noto Sans', sans-serif; color: #fafafa; text-shadow: 0 1px 2px rgba(0, 0, 0, 0.6); }
+.bar .ctl { font: 400 17px/22px 'Noto Sans', sans-serif; color: #d8d2c8; width: 18px; text-align: center; }
+.bar svg { width: 20px; height: 20px; fill: url(#g-brass); filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.6)); }
+
+/* Centre tabs with an underline (R7 shop), and box tabs (R7 inventory). */
+.tabs { display: flex; justify-content: space-around; height: 40px; align-items: stretch; padding: 0 24px; }
+.tabs b { font: 500 14px/40px 'Noto Sans', sans-serif; color: #8d8984; position: relative; padding: 0 14px; }
+.tabs b.on { color: #ece8e2; }
+.tabs b.on::after { content: ''; position: absolute; left: 0; right: 0; bottom: 4px; height: 2px; background: #dcd8d2; box-shadow: 0 0 6px rgba(255, 255, 255, 0.25); }
+.btabs { display: flex; gap: 4px; padding: 6px 8px 0; height: 40px; }
+.btabs b { width: 104px; font: 500 14px/34px 'Noto Sans', sans-serif; text-align: center; color: #9a9792; background: #353539; border-radius: 3px 3px 0 0; box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05); }
+.btabs b.on { color: #ece8e2; background: #4a4a50; box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12); }
+
+/* Lists: rows a shade lighter than the window, grooved apart by the darker well behind them. */
+.list { background: #2b2a2d; padding: 4px; display: flex; flex-direction: column; gap: 4px; border-radius: 3px; box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.5); }
+.item { height: 42px; display: flex; align-items: center; gap: 10px; padding: 0 12px 0 5px; border-radius: 3px; background: url(tex/mmo-body.webp) #3a3a3e; background-blend-mode: lighten;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06), inset 0 -1px 0 rgba(0, 0, 0, 0.25); }
+.item .nm { font: 400 14px/1.1 'Noto Sans', sans-serif; color: #ececec; }
+.item .sb { font: 400 12px/1.2 'Noto Sans', sans-serif; color: #b2b0ad; margin-top: 2px; }
+.item .pr { font: 400 14px/1 'Noto Sans', sans-serif; color: #e8674c; display: flex; align-items: center; gap: 5px; }
+.item.poor .nm, .item.poor .sb { color: #8c8a87; }
+.item.hover { background: #46464b; box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1), inset 0 0 0 1px rgba(255, 255, 255, 0.07); }
+.coins { width: 15px; height: 15px; fill: url(#g-gold); filter: drop-shadow(0 1px 0 rgba(0, 0, 0, 0.7)); }
+
+/* Item and portrait boxes: black square with a thin grey frame; filled slots on a warm tan ground. */
+.ibox { width: 34px; height: 34px; flex: none; border-radius: 2px; background: #141415; box-shadow: inset 0 0 0 1px #5b5a5e; display: grid; place-items: center; overflow: hidden; position: relative; }
+.ibox img { width: 32px; height: 32px; object-fit: cover; }
+.ibox svg { width: 24px; height: 24px; filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.8)); }
+.slot { width: 40px; height: 40px; border-radius: 3px; background: #19191b; box-shadow: inset 0 0 0 1px #2f2f33; display: grid; place-items: center; position: relative; }
+.slot.full { background: linear-gradient(#6f644f, #4f4639); box-shadow: inset 0 0 0 1px #8d8168, inset 0 0 6px rgba(0, 0, 0, 0.4); }
+.slot.full svg { width: 28px; height: 28px; filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.8)); }
+.slot.lock { background: #232326; }
+.slot.lock svg { width: 14px; height: 14px; fill: #4c4c51; }
+.slot .q { position: absolute; right: 3px; bottom: 1px; font: 600 12px/1 'Noto Sans', sans-serif; color: #fff; text-shadow: 0 0 2px #000, 0 0 2px #000; }
+.slot.ready { box-shadow: inset 0 0 0 1px #d9c38c, 0 0 8px rgba(233, 205, 140, 0.45); }
+
+/* Footer rows (R7 "Inventory / Storage"): a checkbox, a label, a number; the chosen one in warm brown. */
+.frow { height: 32px; display: flex; align-items: center; gap: 10px; padding: 0 12px; border-radius: 3px; background: #3c3c40; box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05); font-size: 14px; color: #dcdcdc; }
+.frow.on { background: #54473d; box-shadow: inset 0 1px 0 rgba(255, 226, 190, 0.1); }
+.frow i { width: 12px; height: 12px; border-radius: 2px; background: #202022; box-shadow: inset 0 0 0 1px #5e5c58; }
+.frow.on i { background: #f4ead8; box-shadow: 0 0 6px rgba(255, 236, 200, 0.7); }
+.frow svg { width: 18px; height: 18px; fill: url(#g-brass); }
+
+/* Buttons: flat blue-grey, a hair of light on top. */
+.btn { height: 34px; border-radius: 3px; background: #46464e; box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1), inset 0 -1px 0 rgba(0, 0, 0, 0.3); display: flex; align-items: center; justify-content: center; gap: 6px;
+  font: 500 14px/1 'Noto Sans', sans-serif; color: #ecebea; position: relative; }
+.btn .k { position: absolute; left: 5px; top: 3px; font: 600 10px/1 'Noto Sans', sans-serif; color: #b9b4ab; }
+.btn svg { width: 18px; height: 18px; fill: #d8d8dc; }
+.btn.warm { background: #5a4a3c; box-shadow: inset 0 1px 0 rgba(255, 226, 190, 0.16), inset 0 -1px 0 rgba(0, 0, 0, 0.3), 0 0 10px rgba(240, 190, 120, 0.18); color: #fff4e4; }
+.btn.red { background: linear-gradient(#7a3530, #5a2723); box-shadow: inset 0 1px 0 rgba(255, 200, 190, 0.15), inset 0 0 0 1px rgba(0, 0, 0, 0.3); }
+.btn.red svg { fill: #f2e6e2; }
+.btn.on { background: #5c5c66; color: #fff; box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16), inset 0 0 0 1px rgba(255, 255, 255, 0.12); }
+
+/* Stat panel (R6 left column): darker ground, gold labels in the header, values on the right. */
+.dark { background: #222224; border-radius: 3px; box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.6), 0 1px 0 rgba(255, 255, 255, 0.04); }
+.hd { font: 500 14px/1 'Noto Sans', sans-serif; color: #dcb465; }
+.st { display: flex; justify-content: space-between; align-items: center; height: 22px; font-size: 14px; color: #c9c7c4; }
+.st .num { color: #f2f2f2; font-weight: 500; }
+.st .num.main { color: #9fd36a; }
+.meter { height: 14px; border-radius: 2px; background: #161618; box-shadow: inset 0 0 0 1px #3b3b40; position: relative; overflow: hidden; }
+.meter i { position: absolute; left: 1px; top: 1px; bottom: 1px; border-radius: 1px; }
+.meter b { position: absolute; inset: 0; font: 500 11px/14px 'Noto Sans', sans-serif; text-align: center; color: #fff; text-shadow: 0 0 2px #000; }
+.cursor { position: absolute; width: 22px; height: 22px; fill: #f4f4f4; stroke: #111; stroke-width: 1.2; filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.6)); }
+.tip { position: absolute; background: rgba(20, 20, 22, 0.96); border: 1px solid #5b5a5e; border-radius: 3px; padding: 10px 12px; box-shadow: 0 6px 18px rgba(0, 0, 0, 0.6); }
+.tip .rule { height: 1px; background: linear-gradient(90deg, transparent, #6d6a64 15%, #6d6a64 85%, transparent); margin: 8px 0; }
+</style>
+<div class="stage">
+  <img class="abs" src="art/world.jpg" width="1280" height="720" style="left:0;top:0">
+
+  <!-- Tavern (R7 NPC shop) -->
+  <div class="win" data-box="shop" data-g="shop" style="left:12px;top:60px;width:404px;height:476px">
+    <div class="bar"><svg><use href="#i-bag"/></svg><span class="t">Tavern</span><span class="grow"></span><span class="ctl">?</span><span class="ctl">×</span></div>
+    <div class="tabs"><b class="on">Recruit</b><b>Contracts</b><b>Sell</b></div>
+    <div style="padding:0 8px">
+      <div class="list">
+        <div class="item"><div class="ibox"><img src="art/brann.jpg" alt=""></div><div class="grow"><div class="nm">Brann Ironvow</div><div class="sb">Bulwark Knight</div></div><div class="pr"><span class="num">50</span><svg class="coins"><use href="#i-coins"/></svg></div></div>
+        <div class="item"><div class="ibox"><img src="art/hilde.jpg" alt=""></div><div class="grow"><div class="nm">Hilde Varr</div><div class="sb">Rift Breaker</div></div><div class="pr"><span class="num">70</span><svg class="coins"><use href="#i-coins"/></svg></div></div>
+        <div class="item poor hover"><div class="ibox"><img src="art/ilyra.jpg" alt=""></div><div class="grow"><div class="nm">Ilyra Venn</div><div class="sb">Star Lancer</div></div><div class="pr"><span class="num">130</span><svg class="coins"><use href="#i-coins"/></svg></div></div>
+        <div class="item"><div class="ibox"><svg style="fill:url(#g-silver)"><use href="#i-spyglass"/></svg></div><div class="grow"><div class="nm">Spyglass</div><div class="sb">+0.4 range</div></div><div class="pr"><span class="num">15</span><svg class="coins"><use href="#i-coins"/></svg></div></div>
+        <div class="item"><div class="ibox"><svg style="fill:url(#g-brass)"><use href="#i-gloves"/></svg></div><div class="grow"><div class="nm">Hunting Gloves</div><div class="sb">+10% attack speed</div></div><div class="pr"><span class="num">15</span><svg class="coins"><use href="#i-coins"/></svg></div></div>
+        <div class="item"><div class="ibox"><svg style="fill:url(#g-gold)"><use href="#i-anklet"/></svg></div><div class="grow"><div class="nm">Swift Anklet</div><div class="sb">+6 agility</div></div><div class="pr"><span class="num">15</span><svg class="coins"><use href="#i-coins"/></svg></div></div>
+        <div class="item"><div class="ibox"><svg style="fill:url(#g-silver)"><use href="#i-blade"/></svg></div><div class="grow"><div class="nm" style="color:#a6d46c">Serrated Blade</div><div class="sb">+14 damage, +5% critical</div></div><div class="pr"><span class="num">30</span><svg class="coins"><use href="#i-coins"/></svg></div></div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;grid-template-rows:32px 32px;gap:4px 6px;margin-top:8px">
+        <div class="frow on"><i></i><span class="grow">Bench</span><span class="num">0 / 5</span><svg><use href="#i-chest"/></svg></div>
+        <div class="btn" style="height:32px">Recruit</div>
+        <div class="frow"><i></i><span class="grow">Purse</span><span class="num">85</span><svg class="coins"><use href="#i-coins"/></svg></div>
+        <div class="btn" style="height:32px"><svg><use href="#i-reroll"/></svg>Reroll <span class="num">5</span><svg class="coins"><use href="#i-coins"/></svg></div>
+      </div>
+    </div>
+  </div>
+  <svg class="cursor" style="left:220px;top:228px"><use href="#i-cursor"/></svg>
+
+  <!-- Tooltip over Ilyra -->
+  <div class="tip" data-box="tip" data-tip style="left:424px;top:280px;width:248px">
+    <div style="font:500 15px/1.2 'Noto Sans';color:#e7c16a">Ilyra Venn</div>
+    <div style="font-size:12px;color:#a9a6a1;margin-top:3px">Star Lancer · Intellect</div>
+    <div class="rule"></div>
+    <div style="font-size:13px;line-height:1.35;color:#d6d4d0">Fires a beam of starlight that passes through every enemy in a line.</div>
+    <div class="rule"></div>
+    <div class="row-flex" style="gap:6px;font-size:14px;color:#c9c7c4">Price<span class="grow"></span><span style="color:#e8674c" class="num">130</span><svg class="coins"><use href="#i-coins"/></svg></div>
+  </div>
+
+  <!-- Hero (R7 inventory window, R6 stat column) -->
+  <div class="win" data-box="hero" data-g="hero" style="left:928px;top:60px;width:340px;height:436px">
+    <div class="bar dark"><svg><use href="#who"/></svg><span class="t">Kaede Ashwind</span><span class="grow"></span><span class="ctl">?</span><span class="ctl">×</span></div>
+    <div class="btabs"><b class="on">Hero</b><b>Talents</b></div>
+    <div style="padding:8px 10px 0;border-top:1px solid #4a4a50;margin-top:-1px">
+      <div class="row-flex" style="gap:10px">
+        <div class="slot full" style="width:64px;height:64px;padding:0;overflow:hidden"><img src="art/kaede.jpg" alt="" style="width:62px;height:62px;object-fit:cover;border-radius:2px"></div>
+        <div class="grow" style="display:flex;flex-direction:column;gap:5px">
+          <div class="row-flex" style="gap:8px"><span style="font:500 15px/1 'Noto Sans';color:#f2f2f2">Level <span class="num">1</span></span><span style="font-size:13px;color:#b2b0ad">Blade Dancer</span></div>
+          <div class="meter"><i style="width:4%;background:linear-gradient(#f3c77a,#c88a37)"></i><b>0 / 30</b></div>
+          <div class="meter"><i style="right:1px;background:linear-gradient(#7fb6ff,#3567c4)"></i><b>68 / 68</b></div>
+        </div>
+      </div>
+      <div class="dark" style="margin-top:10px;padding:8px 12px">
+        <div class="row-flex" style="height:20px"><span class="hd grow">Combat</span><span class="hd" style="width:136px">Attributes</span></div>
+        <div style="display:grid;grid-template-columns:1fr 128px;column-gap:20px">
+          <div class="st"><span>Damage</span><span class="num">35</span></div>
+          <div class="st"><span>Strength</span><span class="num">13</span></div>
+          <div class="st"><span>Attack speed</span><span class="num">1.56</span></div>
+          <div class="st"><span>Agility</span><span class="num main">25</span></div>
+          <div class="st"><span>Range</span><span class="num">3.5</span></div>
+          <div class="st"><span>Intellect</span><span class="num">9</span></div>
+          <div class="st"><span>Critical</span><span class="num">25%</span></div>
+        </div>
+      </div>
+      <div class="hd" style="margin:10px 0 6px">Equipment</div>
+      <div style="display:grid;grid-template-columns:repeat(6,40px);gap:0 8px">
+        <div class="slot full"><svg style="fill:url(#g-brass)"><use href="#i-gloves"/></svg></div><div class="slot"></div><div class="slot"></div><div class="slot"></div><div class="slot"></div><div class="slot"></div>
+      </div>
+      <div class="hd" style="margin:10px 0 6px">Talents</div>
+      <div style="display:grid;grid-template-columns:repeat(6,40px);gap:0 8px">
+        <div class="slot full ready"><svg style="fill:url(#g-gold)"><use href="#i-star"/></svg></div>
+        <div class="slot lock"><svg><use href="#i-lock"/></svg><b class="q" style="color:#9a9894">4</b></div>
+        <div class="slot lock"><svg><use href="#i-lock"/></svg><b class="q" style="color:#9a9894">8</b></div>
+        <div class="slot lock"><svg><use href="#i-lock"/></svg><b class="q" style="color:#9a9894">12</b></div>
+      </div>
+    </div>
+  </div>
+  <div class="win" data-box="orders" data-g="orders" style="left:928px;top:504px;width:340px;height:60px;padding:11px 10px">
+    <div style="display:grid;grid-template-columns:repeat(3,1fr) 72px;gap:6px">
+      <div class="btn"><b class="k">M</b><svg><use href="#i-move"/></svg>Move</div>
+      <div class="btn"><b class="k">B</b><svg><use href="#i-bench"/></svg>Bench</div>
+      <div class="btn"><b class="k">F</b><svg><use href="#i-range"/></svg>Focus</div>
+      <div class="btn red"><b class="k" style="color:#e4c9c4">X</b><svg><use href="#i-trash"/></svg><span class="num" style="font-size:14px">25</span></div>
+    </div>
+  </div>
+
+  <!-- Wave (R7 dark window, R6 header gold) -->
+  <div class="win" data-box="wave" data-g="wave" style="left:440px;top:620px;width:400px;height:88px">
+    <div class="bar dark" style="height:30px"><svg><use href="#i-flag"/></svg><span class="t" style="font-size:15px">Wave <span class="num">1</span> / 25</span><span class="grow"></span>
+      <svg style="fill:url(#g-silver);width:16px;height:16px"><use href="#i-slime"/></svg><span style="font-size:14px;color:#d8d6d2"><span class="num">13</span> Rift Slimes</span>
+      <svg style="fill:#e05a4c;width:16px;height:16px;margin-left:10px"><use href="#i-heart"/></svg><span class="num" style="color:#f0f0f0">20</span></div>
+    <div style="display:grid;grid-template-columns:repeat(3,44px) 1fr;gap:6px;padding:10px 10px 0">
+      <div class="btn on"><b class="k">1</b>1×</div><div class="btn"><b class="k">2</b>2×</div><div class="btn"><b class="k">3</b>3×</div>
+      <div class="btn warm"><b class="k" style="color:#d9c2a2">Space</b><svg style="fill:#fff1dc"><use href="#i-play"/></svg>Start wave</div>
+    </div>
+  </div>
+</div>
