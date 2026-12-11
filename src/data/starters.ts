@@ -5,8 +5,8 @@
  * all four heroes instead of feeding the first hero on the path.
  */
 export const STARTER_PLACEMENTS: ReadonlyArray<{ heroId: string; col: number; row: number }> = [
-  { heroId: 'brann', col: 10, row: 4 },
-  { heroId: 'kaede', col: 4, row: 4 },
-  { heroId: 'juno', col: 7, row: 4 },
-  { heroId: 'lysa', col: 6, row: 7 },
+  { heroId: 'brann', col: 11, row: 5 },
+  { heroId: 'juno', col: 13, row: 10 },
+  { heroId: 'lysa', col: 11, row: 11 },
+  { heroId: 'kaede', col: 6, row: 21 },
 ];

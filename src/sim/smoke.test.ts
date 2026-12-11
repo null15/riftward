@@ -8,7 +8,7 @@ it('a bot plays a whole Adventure to a win or a loss', () => {
   const sim = createSim(CONTENT, 20261211);
   for (const p of STARTER_PLACEMENTS) dispatch(sim, { type: 'placeHero', ...p });
 
-  const result = runHeadless(sim, { maxSteps: 400_000 });
+  const result = runHeadless(sim, { maxSteps: 900_000 });
 
   console.info(
     `[smoke] outcome=${result.outcome} wave=${result.wave}/${CONTENT.waves.totalWaves} steps=${result.steps} ` +

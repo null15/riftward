@@ -49,17 +49,26 @@ describe('wave generation', () => {
 describe('map', () => {
   const map = buildMap(CONTENT.map);
 
-  it('matches the mockup layout', () => {
-    expect(map.length).toBe(36); // 37 path cells
-    expect(pointAt(map, 0, { x: 0, y: 0 })).toEqual({ x: 0.5, y: 2.5 });
-    expect(pointAt(map, map.length, { x: 0, y: 0 })).toEqual({ x: 14.5, y: 8.5 });
-    expect(pointAt(map, 11.5, { x: 0, y: 0 })).toEqual({ x: 11.5, y: 3 });
+  it('is the 40 x 28 jam map with one continuous path', () => {
+    expect(map.def).toMatchObject({ cols: 40, rows: 28 });
+    expect(map.length).toBe(104); // 105 path cells
+    expect(pointAt(map, 0, { x: 0, y: 0 })).toEqual({ x: 0.5, y: 4.5 }); // rift on the west edge
+    expect(pointAt(map, map.length, { x: 0, y: 0 })).toEqual({ x: 36.5, y: 10.5 }); // citadel core
+    expect(pointAt(map, 12.5, { x: 0, y: 0 })).toEqual({ x: 12.5, y: 5 }); // half a cell into the first turn
+    expect(pointAt(map, -5, { x: 0, y: 0 })).toEqual({ x: 0.5, y: 4.5 });
+    expect(pointAt(map, 999, { x: 0, y: 0 })).toEqual({ x: 36.5, y: 10.5 });
+    expect(map.pathTiles.size).toBe(105); // the path never crosses itself
   });
 
   it('only allows building next to the path', () => {
-    expect(map.buildTiles.has(tileKey(map.def, 7, 3))).toBe(true);
-    expect(map.buildTiles.has(tileKey(map.def, 5, 2))).toBe(false); // path
-    expect(map.buildTiles.has(tileKey(map.def, 0, 10))).toBe(false); // far corner
+    expect(map.buildTiles.has(tileKey(map.def, 11, 5))).toBe(true); // inside the first corner
+    expect(map.buildTiles.has(tileKey(map.def, 5, 4))).toBe(false); // path
+    expect(map.buildTiles.has(tileKey(map.def, 15, 12))).toBe(false); // two cells from any path
+    expect(map.buildTiles.has(tileKey(map.def, 39, 27))).toBe(false); // far corner
     for (const key of map.buildTiles) expect(map.pathTiles.has(key)).toBe(false);
+  });
+
+  it('rejects a path with a gap', () => {
+    expect(() => buildMap({ id: 'broken', cols: 5, rows: 5, path: [[0, 0], [2, 0]] })).toThrow(/not neighbours/);
   });
 });

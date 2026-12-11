@@ -48,6 +48,13 @@ Consequences:
 - **Setting:** dimensional rift fantasy. A citadel at the crossroads of worlds.
   Heroes are pulled in from different dimensions, enemies pour out of rifts.
 - **Map:** fixed enemy path, heroes placed on build tiles next to it.
+- **Map size and camera:** the map is larger than one screen (about 40 x 28
+  cells, a long winding path). Warcraft III style camera: tilted perspective,
+  pan with WASD or arrow keys, screen-edge scroll and middle-mouse drag, wheel
+  zoom between limits, clamped to the map. At the default zoom a hero is about
+  one eighth of the screen height, because heroes will be detailed anime models
+  with aura effects. Scale: one tile is 2 world units, a hero about 1.7. Heroes
+  are selected with a click and show a selection circle. No minimap yet.
 - **Run length:** 25 waves per Adventure. Elite spawns mid-wave on waves 5 and 15.
   Boss with a small wave on waves 10 and 20. Big final boss on wave 25.
   Wave duration is not fixed and is not a design target.

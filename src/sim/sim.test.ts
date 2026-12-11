@@ -51,15 +51,16 @@ describe('commands', () => {
   it('rejects bad placements and accepts a move only between waves', () => {
     const sim = createSim(CONTENT, 1);
     expect(dispatch(sim, { type: 'placeHero', heroId: 'nobody', col: 7, row: 3 }).ok).toBe(false);
-    expect(dispatch(sim, { type: 'placeHero', heroId: 'kaede', col: 5, row: 2 }).ok).toBe(false); // path
-    expect(dispatch(sim, { type: 'placeHero', heroId: 'kaede', col: 0, row: 10 }).ok).toBe(false); // not next to the path
+    expect(dispatch(sim, { type: 'placeHero', heroId: 'kaede', col: 5, row: 4 }).ok).toBe(false); // path
+    expect(dispatch(sim, { type: 'placeHero', heroId: 'kaede', col: 39, row: 27 }).ok).toBe(false); // not next to the path
+    expect(dispatch(sim, { type: 'placeHero', heroId: 'kaede', col: 40, row: 3 }).ok).toBe(false); // outside the map
     expect(dispatch(sim, { type: 'placeHero', heroId: 'kaede', col: 7, row: 3 }).ok).toBe(true);
     expect(dispatch(sim, { type: 'placeHero', heroId: 'juno', col: 7, row: 3 }).ok).toBe(false); // occupied
 
     // Heroes are unique: placing the same hero again moves it.
-    expect(dispatch(sim, { type: 'placeHero', heroId: 'kaede', col: 7, row: 4 }).ok).toBe(true);
+    expect(dispatch(sim, { type: 'placeHero', heroId: 'kaede', col: 7, row: 5 }).ok).toBe(true);
     expect(sim.state.heroes).toHaveLength(1);
-    expect(sim.state.heroes[0]).toMatchObject({ col: 7, row: 4 });
+    expect(sim.state.heroes[0]).toMatchObject({ col: 7, row: 5 });
 
     expect(dispatch(sim, { type: 'startWave' }).ok).toBe(true);
     expect(dispatch(sim, { type: 'startWave' }).ok).toBe(false);
@@ -106,11 +107,24 @@ describe('leaks', () => {
   });
 });
 
+describe('winning', () => {
+  it('clearing the last wave wins the run', () => {
+    const short: Content = { ...CONTENT, waves: { ...CONTENT.waves, totalWaves: 2, finalWave: 99, eliteWaves: [], bossWaves: [] } };
+    const sim = createSim(short, 3);
+    placeStarters(sim);
+    const result = runHeadless(sim, { maxSteps: 40_000, keepEvents: true });
+    expect(result.outcome).toBe('won');
+    expect(result.events.filter((e) => e.type === 'waveEnd').map((e) => (e.type === 'waveEnd' ? e.wave : 0))).toEqual([1, 2]);
+    expect(result.events.at(-1)).toEqual({ type: 'runWon' });
+    expect(sim.state.baseHp).toBe(CONTENT.balance.baseHp);
+  });
+});
+
 describe('combat rewards', () => {
   it('kills pay gold and XP, and heroes level up', () => {
     const sim = createSim(CONTENT, 42);
     placeStarters(sim);
-    const result = runHeadless(sim, { maxSteps: 40_000, keepEvents: true, stopAfterWave: 4 });
+    const result = runHeadless(sim, { maxSteps: 60_000, keepEvents: true, stopAfterWave: 4 });
     expect(result.outcome).toBe('stopped');
     const kills = result.events.filter((e) => e.type === 'kill');
     expect(kills.length).toBeGreaterThan(20);

@@ -16,18 +16,28 @@ function line(from: readonly [number, number], to: readonly [number, number]): [
 }
 
 /**
- * The jam map. Enemies enter at the rift (top left) and walk an S to the
- * citadel core (bottom right). Same layout as docs/mockups.
+ * The jam map, 40 x 28 cells, larger than one screen. Enemies enter at the rift
+ * on the west edge and wind through nine turns to the citadel core in the east.
+ * Parallel stretches are at least five cells apart, so only long-range heroes
+ * and corner tiles cover two stretches at once.
+ *
+ * To add a map: export another MapDef built the same way and point
+ * CONTENT.map at it (data/index.ts).
  */
 export const CROSSROADS: MapDef = {
   id: 'crossroads',
-  cols: 15,
-  rows: 11,
+  cols: 40,
+  rows: 28,
   path: [
-    ...line([0, 2], [11, 2]),
-    ...line([11, 3], [11, 5]),
-    ...line([10, 5], [3, 5]),
-    ...line([3, 6], [3, 8]),
-    ...line([4, 8], [14, 8]),
+    ...line([0, 4], [12, 4]),
+    ...line([12, 5], [12, 12]),
+    ...line([11, 12], [5, 12]),
+    ...line([5, 13], [5, 22]),
+    ...line([6, 22], [18, 22]),
+    ...line([18, 21], [18, 8]),
+    ...line([19, 8], [28, 8]),
+    ...line([28, 9], [28, 20]),
+    ...line([29, 20], [36, 20]),
+    ...line([36, 19], [36, 10]),
   ],
 };
