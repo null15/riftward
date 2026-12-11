@@ -200,7 +200,9 @@ describe('combat rewards', () => {
   });
 
   it('focus fire overrides the default target', () => {
-    const sim = createSim(CONTENT, 5);
+    // Tough enemies, so several are in range at once.
+    const tough: Content = { ...CONTENT, enemies: CONTENT.enemies.map((e) => ({ ...e, hp: e.hp * 20 })) };
+    const sim = createSim(tough, 5);
     const juno = fieldHero(sim, 'juno', 7, 3);
     dispatch(sim, { type: 'startWave' });
     const inRange = () =>

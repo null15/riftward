@@ -10,7 +10,6 @@ import type { Content, EnemyDef, WaveDef, WaveKind, WaveSpawn } from './types';
  */
 export function buildWaves(content: Content, seed: number, tier = 1): WaveDef[] {
   const curve = content.waves;
-  const rng: RngHolder = { rng: rngSeed(seed ^ 0x51ed270b) };
   const regulars = content.enemies.filter((e) => e.kind === 'regular');
   if (regulars.length === 0) throw new Error('content has no regular enemies');
 
@@ -22,6 +21,8 @@ export function buildWaves(content: Content, seed: number, tier = 1): WaveDef[] 
     let budget = (curve.budget.base + curve.budget.linear * n + curve.budget.quadratic * n * n) * tierCountMult(content, tier);
     if (kind === 'boss' || kind === 'final') budget *= curve.bossWaveBudgetFactor;
 
+    // One generator per wave, so a wave has the same enemy types on every tier and only its size changes.
+    const rng: RngHolder = { rng: rngSeed((seed ^ 0x51ed270b) + Math.imul(n, 0x9e3779b1)) };
     const pool = regulars.filter((e) => e.minWave <= n);
     // The first waves are spaced wider so a single new hero can keep up.
     const ease = Math.max(0, 1 - (n - 1) / Math.max(1, curve.earlySpacing.waves));
@@ -59,15 +60,21 @@ function fillGroups(
     weightSum += w;
   }
 
+  // Draw every group's make-up before any spawn, so the wave's composition does not depend on its size.
   const unused = pool.slice();
+  const groups: { enemy: EnemyDef; spacing: number }[] = [];
+  for (let g = 0; g < groupCount; g++) {
+    const enemy = unused.splice(nextInt(rng, unused.length), 1)[0]!;
+    // Cheap enemies arrive in tight packs, expensive ones are spaced out.
+    groups.push({ enemy, spacing: nextRange(rng, interval.min, interval.max) * Math.sqrt(Math.max(0.25, enemy.threat)) });
+  }
+
   const spawns: WaveSpawn[] = [];
   let t = 0;
   for (let g = 0; g < groupCount; g++) {
-    const enemy = unused.splice(nextInt(rng, unused.length), 1)[0]!;
+    const { enemy, spacing } = groups[g]!;
     const share = (budget * weights[g]!) / weightSum;
     const count = Math.max(1, Math.round(share / enemy.threat));
-    // Cheap enemies arrive in tight packs, expensive ones are spaced out.
-    const spacing = nextRange(rng, interval.min, interval.max) * Math.sqrt(Math.max(0.25, enemy.threat));
     for (let i = 0; i < count; i++) {
       spawns.push({ t: t + nextFloat(rng) * 0.05, enemyId: enemy.id });
       t += spacing;

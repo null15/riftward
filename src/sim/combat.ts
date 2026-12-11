@@ -477,6 +477,8 @@ export function updateEnemies(sim: Sim): void {
       let expired = false;
       for (let i = 0; i < e.statuses.length; i++) {
         const st = e.statuses[i]!;
+        // A status counts for the whole step in which it runs out.
+        if (st.kind === 'slow' && st.value > slow) slow = st.value;
         st.time -= DT;
         const over = st.time <= 1e-9;
         if (st.kind === 'burn') {
@@ -486,8 +488,6 @@ export function updateEnemies(sim: Sim): void {
             dealDamage(sim, burner, e, st.value * st.tick, 'burn', false, 0);
             st.tick = 0;
           }
-        } else if (st.kind === 'slow' && !over && st.value > slow) {
-          slow = st.value;
         }
         if (over) expired = true;
       }
