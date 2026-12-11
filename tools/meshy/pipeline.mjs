@@ -8,6 +8,7 @@
 //   node tools/meshy/pipeline.mjs run <briefId> [--to concept|model|rig|anim] [--redo <step>]
 //   node tools/meshy/pipeline.mjs retex <briefId>         repaint the model with meshy-7, guided by the concept image (10 credits)
 //   node tools/meshy/pipeline.mjs pack <briefId>          shrink clips.glb into public/models/<id>.glb (no key, no credits)
+//        --texture retex                                  use the repainted texture from the retex step
 //
 // The key is read from the environment. On this machine it is stored outside the repo:
 //   node --env-file=/root/.config/riftward/meshy.env tools/meshy/pipeline.mjs run <briefId>
@@ -144,16 +145,63 @@ async function run(id, to, redo) {
  * Makes the shipped model from the raw download: 1024 px WebP texture, resampled
  * clips, unused data removed. About 1.1 MB for an 18k triangle hero.
  */
-function pack(id) {
+function pack(id, texture) {
   const raw = join(ROOT, 'assets-src', id);
   const tmp = join(raw, 'pack.glb');
   const out = join(ROOT, 'public', 'models', `${id}.glb`);
   mkdirSync(dirname(out), { recursive: true });
   const gt = (...args) => execFileSync('corepack', ['npx', '--yes', '@gltf-transform/cli@4.5.1', ...args], { stdio: 'inherit' });
-  gt('resize', join(raw, 'clips.glb'), tmp, '--width', '1024', '--height', '1024');
+  let source = join(raw, 'clips.glb');
+  if (texture) {
+    // The repainted texture was made for model.glb. It fits the rigged model only if rigging kept the texture, and so the UVs.
+    const original = readGlb(readFileSync(join(raw, 'model.glb')));
+    const rigged = readGlb(readFileSync(source));
+    if (!imageBytes(original, 0).equals(imageBytes(rigged, 0))) throw new Error('rigging changed the texture, so the repainted one may not fit');
+    source = join(raw, `clips-${texture}.glb`);
+    writeFileSync(source, withImage(rigged, 0, readFileSync(join(raw, `${texture}.png`))));
+  }
+  gt('resize', source, tmp, '--width', '1024', '--height', '1024');
   gt('webp', tmp, tmp, '--quality', '88');
   gt('resample', tmp, tmp);
   gt('prune', tmp, out);
+}
+
+/** Splits a GLB file into its JSON document and its binary buffer. */
+function readGlb(file) {
+  const jsonLength = file.readUInt32LE(12);
+  const json = JSON.parse(file.subarray(20, 20 + jsonLength).toString('utf8'));
+  const binStart = 20 + jsonLength + 8;
+  return { json, bin: file.subarray(binStart, binStart + file.readUInt32LE(binStart - 8)) };
+}
+function imageBytes({ json, bin }, index) {
+  const view = json.bufferViews[json.images[index].bufferView];
+  return bin.subarray(view.byteOffset ?? 0, (view.byteOffset ?? 0) + view.byteLength);
+}
+/** Returns a GLB file like the given one, with one image replaced by a PNG. */
+function withImage({ json, bin }, index, png) {
+  const target = json.images[index].bufferView;
+  const parts = [];
+  let length = 0;
+  // Lay every buffer view out again, in its old order, each on a 4 byte boundary.
+  const order = json.bufferViews.map((view, i) => ({ view, i })).sort((a, b) => (a.view.byteOffset ?? 0) - (b.view.byteOffset ?? 0));
+  for (const { view, i } of order) {
+    const bytes = i === target ? png : bin.subarray(view.byteOffset ?? 0, (view.byteOffset ?? 0) + view.byteLength);
+    view.byteOffset = length;
+    view.byteLength = bytes.length;
+    const padding = (4 - (bytes.length % 4)) % 4;
+    parts.push(bytes, Buffer.alloc(padding));
+    length += bytes.length + padding;
+  }
+  json.images[index].mimeType = 'image/png';
+  json.buffers[0].byteLength = length;
+  let text = Buffer.from(JSON.stringify(json), 'utf8');
+  text = Buffer.concat([text, Buffer.alloc((4 - (text.length % 4)) % 4, ' ')]);
+  const header = Buffer.alloc(12);
+  header.writeUInt32LE(0x46546c67, 0); // "glTF"
+  header.writeUInt32LE(2, 4);
+  header.writeUInt32LE(12 + 8 + text.length + 8 + length, 8);
+  const chunk = (size, type) => { const b = Buffer.alloc(8); b.writeUInt32LE(size, 0); b.writeUInt32LE(type, 4); return b; };
+  return Buffer.concat([header, chunk(text.length, 0x4e4f534a), text, chunk(length, 0x004e4942), ...parts]);
 }
 
 /**
@@ -209,11 +257,11 @@ const [cmd, arg, ...rest] = process.argv.slice(2);
 const flag = (name) => { const i = rest.indexOf(name); return i >= 0 ? rest[i + 1] : undefined; };
 try {
   if (cmd === 'anims') await listAnims(arg);
-  else if (cmd === 'pack' && arg) pack(arg);
+  else if (cmd === 'pack' && arg) pack(arg, flag('--texture'));
   else if (cmd === 'retex' && arg) await retex(arg);
   else if (cmd === 'run' && arg) {
     const to = flag('--to') ?? 'anim', redo = flag('--redo');
     if (!STEPS.includes(to) || (redo && !STEPS.includes(redo))) throw new Error(`steps are: ${STEPS.join(', ')}`);
     await run(arg, to, redo);
-  } else { console.error('usage: pipeline.mjs anims [search] | run <briefId> [--to step] [--redo step] | retex <briefId> | pack <briefId>'); process.exit(1); }
+  } else { console.error('usage: pipeline.mjs anims [search] | run <briefId> [--to step] [--redo step] | retex <briefId> | pack <briefId> [--texture retex]'); process.exit(1); }
 } catch (e) { console.error(String(e.message ?? e)); process.exit(1); }

@@ -286,8 +286,10 @@ twice. Raw downloads go to `assets-src/` (git-ignored).
   keeping the UVs. Result: flatter, cleaner colours and ink lines, which suit
   cel shading, and a cleaner face; but the eyes are still plain dark shapes
   and the skin turns very pale. Not good enough for portraits, so close-ups
-  stay 2D. Not put in the game yet: the owner decides whether the cleaner
-  texture is worth 10 credits per hero.
+  stay 2D. Kaede uses the repainted texture in game (`pipeline.mjs pack kaede
+  --texture retex`; without the flag the first texture comes back): she reads
+  brighter and cleaner under the toon shader. Open: whether every hero gets
+  the repaint, which makes a hero about 45 credits instead of 35.
 
 ## 6. Schedule
 
@@ -308,7 +310,7 @@ twice. Raw downloads go to `assets-src/` (git-ignored).
 - Hero placement: fixed hero spots (built) or free placement anywhere in the
   pockets beside the road. The owner said "I don't want builder tiles like
   that" about the tile carpet; which of the two they meant is not confirmed.
-- Whether to use the `meshy-7` retexture in game (section 5).
+- Whether every hero gets the `meshy-7` repaint, 10 credits each (section 5).
 - What the buildings on the east and south side are, and how they are used.
 - Item merge rule (section 3.3).
 - Whether to enter the sponsor tracks. Meshy's track needs a post on X about the
