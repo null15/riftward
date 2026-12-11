@@ -114,7 +114,7 @@ Consequences:
   each with its own line. Light spills past the block only on sides with no
   pad and no kerb, diagonals included, fading over about a tenth of a cell
   (`PAD_SPILL` 0.16 is the drawn limit). A pad beside the road stops at the
-  kerb's inner face. The line shimmers by 3%. Before, after and reference:
+  kerb's inner face. The line shimmers by 3%. Before and after:
   `docs/mockups/hud2/renders/pads-before-after.jpg`. The selection ring and
   the attack range are soft lines over a faint wash.
 - **HUD mockups, round 2 (2026-12-11, owner's pick is OPEN):** the owner
@@ -140,7 +140,8 @@ Consequences:
     and Serrated Blade (30), reroll 5; one contract of three signed; Kaede
     selected at level 1 with Hunting Gloves and a talent ready. Hotkeys M
     (move), B (bench), F (focus), X (sell) and Q/E (cycle heroes, in 05) are
-    proposals.
+    proposals. 08 has the Heroes tab open, so its items and contract details sit
+    behind tabs; 09 shows items as cards whose names appear on hover.
   - Tools: `textures.py` bakes each mockup's textures (numpy and PIL) into
     `tex/`; `build.py` inlines fonts, textures and art into standalone pages
     in `out/` (not committed) and adds a layout check that logs to the

@@ -184,7 +184,7 @@ def tickets():
 
 
 def grunge():
-    """Black plate with a faint diamond damask (owner's R5): body (18, 18, 18), diamonds about 6 levels lighter, mottled."""
+    """Black plate with a faint diamond damask (owner's R5): body (18, 18, 18), diamond rims about 11 levels lighter, mottled."""
     h = w = 512
     yy, xx = np.mgrid[0:h, 0:w].astype(float)
     p = 64.0  # diamond pitch, 8 per tile so it repeats
@@ -194,8 +194,8 @@ def grunge():
     rim = np.exp(-((d1 - 0.36) / 0.035) ** 2) + np.exp(-((d2 - 0.36) / 0.035) ** 2)
     core = np.clip(1 - d1 / 0.16, 0, 1) + np.clip(1 - d2 / 0.16, 0, 1)
     mott = noise(h, w, 91, 3.0, 4); fine = noise(h, w, 92, 0.4, 2)
-    fade = np.clip((noise(h, w, 93, 4.0, 2) - 0.3) * 2, 0.2, 1)
-    v = 18 + 6 * rim * fade - 5 * core * fade + (mott - 0.5) * 10 + (fine - 0.5) * 4
+    fade = np.clip((noise(h, w, 93, 4.0, 2) - 0.3) * 2, 0.45, 1)
+    v = 18 + 11 * rim * fade - 7 * core * fade + (mott - 0.5) * 14 + (fine - 0.5) * 4
     v = v + np.random.default_rng(94).normal(0, 1.1, (h, w))
     save('gr-plate.webp', np.dstack([v, v * 0.99, v * 0.98]))
 
@@ -243,7 +243,7 @@ def cards():
 
 
 def sepia():
-    """Sepia ink wash (owner's R2): our own battlefield capture redrawn in ink, from dark (41, 35, 30) to paper (178, 152, 118), and a worn tan frame (128, 100, 74)."""
+    """Sepia ink wash (owner's R2): our own battlefield capture redrawn in ink, from dark (41, 35, 30) to paper (196, 171, 134), and a worn tan frame (128, 100, 74)."""
     src = Image.open(os.path.join(HERE, 'art', 'world.jpg')).convert('L').resize((1280, 720), Image.LANCZOS)
     lum = np.asarray(src).astype(float) / 255
     soft = np.asarray(src.filter(ImageFilter.GaussianBlur(6))).astype(float) / 255
@@ -251,9 +251,9 @@ def sepia():
     h, w = lum.shape
     wash = noise(h, w, 131, 8.0, 4)
     paper = noise(h, w, 132, 0.6, 2)
-    t = np.clip(0.55 * soft + 0.25 * lum + 0.35 * (wash - 0.5) + 0.1, 0, 1)
-    t = np.clip(t - 1.6 * edges, 0, 1) ** 1.1
-    dark = np.array([41, 35, 30.0]); light = np.array([178, 152, 118.0])
+    t = np.clip(0.55 * soft + 0.25 * lum + 0.35 * (wash - 0.5) + 0.22, 0, 1)
+    t = np.clip(t - 1.6 * edges, 0, 1) ** 0.7
+    dark = np.array([41, 35, 30.0]); light = np.array([196, 171, 134.0])
     rgb = dark * (1 - t[..., None]) + light * t[..., None]
     rgb += ((paper - 0.5) * 12)[..., None]
     rgb += np.random.default_rng(133).normal(0, 1.5, (h, w))[..., None]
