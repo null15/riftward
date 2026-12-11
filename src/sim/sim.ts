@@ -63,6 +63,7 @@ export function createSim(content: Content, seed: number, options: SimOptions = 
       spawns: [],
       spawnCursor: 0,
       gold: content.balance.startGold,
+      goldCarry: 0,
       baseHp: content.balance.baseHp,
       speed: 1,
       focusId: null,

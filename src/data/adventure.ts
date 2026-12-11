@@ -2,13 +2,15 @@ import type { AdventureDef } from '../sim/types';
 
 /**
  * Adventure tiers (DESIGN.md section 3.7). Tier N multiplies enemy HP and the
- * wave threat budget. From tier 2 each tier adds one affix, drawn with the run
- * seed, so tier 3 has two different affixes and so on.
+ * wave threat budget; the bonus eases in over the first `rampWaves` waves.
+ * From tier 2 each tier adds one affix, drawn with the run seed, so tier 3 has
+ * two different affixes and so on.
  */
 export const ADVENTURE: AdventureDef = {
   maxTier: 10,
   hpPerTier: 0.4,
   countPerTier: 0.12,
+  rampWaves: 6,
   affixes: [
     { id: 'swift', name: 'Swift', description: 'Enemies move 15% faster.', speed: 0.15 },
     { id: 'plated', name: 'Plated', description: 'Enemies have 4 more armor.', armor: 4 },

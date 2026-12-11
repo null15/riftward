@@ -26,7 +26,8 @@ describe('tier scaling', () => {
     expect([t1.tier, t2.tier, t3.tier]).toEqual([1, 2, 3]);
     expect([t1.state.tier, t3.state.tier]).toEqual([1, 3]);
     const adv = CONTENT.adventure;
-    for (const n of [0, 9, 24]) {
+    // From wave `rampWaves` on the whole tier bonus applies.
+    for (const n of [adv.rampWaves - 1, 9, 24]) {
       expect(t2.waves[n]!.hpMult).toBeCloseTo(t1.waves[n]!.hpMult * (1 + adv.hpPerTier));
       expect(t3.waves[n]!.hpMult).toBeCloseTo(t1.waves[n]!.hpMult * (1 + 2 * adv.hpPerTier));
     }
@@ -35,6 +36,18 @@ describe('tier scaling', () => {
     expect(count(t3)).toBeGreaterThan(count(t2) * 1.05);
     // The schedule of elites and bosses does not move.
     expect(t3.waves.map((w) => w.kind)).toEqual(t1.waves.map((w) => w.kind));
+  });
+
+  it('eases the tier bonus in over the first waves, so every tier opens with a playable wave 1', () => {
+    const adv = CONTENT.adventure;
+    expect(adv.rampWaves).toBeGreaterThan(1);
+    const t1 = createSim(CONTENT, 7);
+    const t3 = createSim(CONTENT, 7, { tier: 3 });
+    for (let n = 1; n <= adv.rampWaves; n++) {
+      const share = n / adv.rampWaves;
+      expect(t3.waves[n - 1]!.hpMult).toBeCloseTo(t1.waves[n - 1]!.hpMult * (1 + 2 * adv.hpPerTier * share));
+    }
+    expect(t3.waves[0]!.spawns.length).toBeLessThanOrEqual(Math.ceil(t1.waves[0]!.spawns.length * (1 + (2 * adv.countPerTier) / adv.rampWaves)) + 1);
   });
 
   it('clamps the tier to the supported range', () => {

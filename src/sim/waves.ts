@@ -17,8 +17,9 @@ export function buildWaves(content: Content, seed: number, tier = 1): WaveDef[] 
   for (let n = 1; n <= curve.totalWaves; n++) {
     const kind: WaveKind =
       n === curve.finalWave ? 'final' : curve.bossWaves.includes(n) ? 'boss' : curve.eliteWaves.includes(n) ? 'elite' : 'normal';
-    const hpMult = (1 + curve.hpGrowth.linear * (n - 1) + curve.hpGrowth.quadratic * (n - 1) * (n - 1)) * tierHpMult(content, tier);
-    let budget = (curve.budget.base + curve.budget.linear * n + curve.budget.quadratic * n * n) * tierCountMult(content, tier);
+    const k = n - 1;
+    const hpMult = (1 + curve.hpGrowth.linear * k + curve.hpGrowth.quadratic * k * k + curve.hpGrowth.cubic * k * k * k) * tierHpMult(content, tier, n);
+    let budget = (curve.budget.base + curve.budget.linear * n + curve.budget.quadratic * n * n) * tierCountMult(content, tier, n);
     if (kind === 'boss' || kind === 'final') budget *= curve.bossWaveBudgetFactor;
 
     // One generator per wave, so a wave has the same enemy types on every tier and only its size changes.
@@ -37,7 +38,7 @@ export function buildWaves(content: Content, seed: number, tier = 1): WaveDef[] 
     if (kind === 'final') spawns.push({ t: duration * 0.5, enemyId: curve.finalBossId });
 
     spawns.sort((a, b) => a.t - b.t);
-    waves.push({ number: n, kind, hpMult, spawns });
+    waves.push({ number: n, kind, hpMult, xpMult: 1 + curve.xpGrowth * (n - 1), bountyMult: 1 + curve.bountyGrowth * (n - 1), spawns });
   }
   return waves;
 }

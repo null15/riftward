@@ -47,7 +47,7 @@ export const HEROES: HeroDef[] = [
     rarity: 'common',
     baseAttributes: { str: 24, agi: 12, int: 8 },
     growth: { str: 3.2, agi: 1.2, int: 0.8 },
-    attack: { baseDamage: 22, baseSpeed: 0.8, range: 1.6 },
+    attack: { baseDamage: 28, baseSpeed: 0.85, range: 1.9 },
     innate: [on('hit', [stun(TARGET, 0.6)], { chance: 0.2 })],
     talents: [
       active('brann.shield-slam', 'Shield Slam', cast(7, 25, 'first', [damage(TARGET, { ad: 1.6 }), stun(TARGET, 1)])),
@@ -265,8 +265,8 @@ export const HEROES: HeroDef[] = [
     rarity: 'rare',
     baseAttributes: { str: 9, agi: 11, int: 26 },
     growth: { str: 0.8, agi: 1.1, int: 3.3 },
-    attack: { baseDamage: 8, baseSpeed: 0.7, range: 3.2 },
-    innate: [on('hit', [damage(circle(1.1, true), { ap: 0.6 })])],
+    attack: { baseDamage: 14, baseSpeed: 0.7, range: 3.2 },
+    innate: [on('hit', [damage(circle(1.3, true), { ap: 0.6 })])],
     talents: [
       active('lysa.void-bolt', 'Void Bolt', cast(6, 35, 'first', [damage(circle(1.3), { ap: 2.2 })])),
       active(

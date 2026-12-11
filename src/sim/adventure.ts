@@ -30,10 +30,15 @@ export function enemyModsOf(affixes: readonly AffixDef[]): EnemyMods {
   return mods;
 }
 
-export function tierHpMult(content: Content, tier: number): number {
-  return 1 + content.adventure.hpPerTier * (tier - 1);
+/** Share of the tier bonus that applies in a wave: it eases in over the first `rampWaves` waves. */
+function ramp(content: Content, wave: number): number {
+  return Math.min(1, wave / Math.max(1, content.adventure.rampWaves));
 }
 
-export function tierCountMult(content: Content, tier: number): number {
-  return 1 + content.adventure.countPerTier * (tier - 1);
+export function tierHpMult(content: Content, tier: number, wave: number): number {
+  return 1 + content.adventure.hpPerTier * (tier - 1) * ramp(content, wave);
+}
+
+export function tierCountMult(content: Content, tier: number, wave: number): number {
+  return 1 + content.adventure.countPerTier * (tier - 1) * ramp(content, wave);
 }

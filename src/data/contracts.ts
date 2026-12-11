@@ -14,7 +14,7 @@ export const CONTRACTS: ContractDef[] = [
     weight: 10,
     enemyId: 'regular',
     size: { base: 3, perWave: 0.9 },
-    reward: { kind: 'gold', base: 16, perWave: 4 },
+    reward: { kind: 'gold', base: 10, perWave: 2 },
   },
   {
     id: 'rift-surge',
@@ -23,7 +23,7 @@ export const CONTRACTS: ContractDef[] = [
     weight: 8,
     enemyId: 'regular',
     size: { base: 6, perWave: 1.8 },
-    reward: { kind: 'gold', base: 30, perWave: 8 },
+    reward: { kind: 'gold', base: 18, perWave: 4 },
   },
   {
     id: 'trial-of-arms',
@@ -32,7 +32,7 @@ export const CONTRACTS: ContractDef[] = [
     weight: 8,
     enemyId: 'regular',
     size: { base: 4, perWave: 1.2 },
-    reward: { kind: 'xp', base: 20, perWave: 8 },
+    reward: { kind: 'xp', base: 8, perWave: 3 },
   },
   {
     id: 'smugglers-cache',
@@ -68,7 +68,7 @@ export const CONTRACTS: ContractDef[] = [
     weight: 5,
     enemyId: 'rift-knight',
     size: { base: 1, perWave: 0 },
-    reward: { kind: 'gold', base: 50, perWave: 10 },
+    reward: { kind: 'gold', base: 30, perWave: 5 },
   },
   {
     id: 'twin-knights',

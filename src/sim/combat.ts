@@ -430,9 +430,15 @@ export function dealDamage(
   });
   if (enemy.hp > 0) return;
 
+  const wave = sim.waves[s.wave - 1];
+  // Bounties may be fractions of a gold piece: pay the whole part and carry the rest.
+  const owed = def.bounty * (wave ? wave.bountyMult : 1) + s.goldCarry;
+  const bounty = Math.floor(owed + 1e-9);
+  s.goldCarry = owed - bounty;
+  const xp = def.xp * (wave ? wave.xpMult : 1);
   s.stats.kills += 1;
-  s.gold += def.bounty;
-  s.stats.goldEarned += def.bounty;
+  s.gold += bounty;
+  s.stats.goldEarned += bounty;
   if (hero) {
     hero.waveKills += 1;
     hero.totalKills += 1;
@@ -442,14 +448,18 @@ export function dealDamage(
     heroUid: hero ? hero.uid : 0,
     enemyId: enemy.id,
     enemyDefId: def.id,
-    gold: def.bounty,
+    gold: bounty,
     x: enemy.x,
     y: enemy.y,
   });
-  // XP is split by damage share, so supports and openers level alongside finishers.
+  // Part of the XP is shared by the whole field, so supports and late arrivals keep up.
+  // The rest is split by damage share.
+  const shared = (xp * sim.content.balance.xpShared) / Math.max(1, s.heroes.length);
+  const earned = xp * (1 - sim.content.balance.xpShared);
   for (const h of s.heroes) {
-    const dealt = enemy.damageBy[h.uid];
-    if (dealt) grantXp(sim, h, (def.xp * Math.min(dealt, enemy.maxHp)) / enemy.maxHp);
+    const dealt = Math.min(enemy.damageBy[h.uid] ?? 0, enemy.maxHp);
+    const amount = shared + (earned * dealt) / enemy.maxHp;
+    if (amount > 0) grantXp(sim, h, amount);
   }
   if (def.drop) dropItem(sim, def.drop);
   if (hero && depth < MAX_TRIGGER_DEPTH) fireTriggers(sim, hero, 'kill', enemy, depth + 1);

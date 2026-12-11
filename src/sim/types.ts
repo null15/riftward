@@ -152,7 +152,7 @@ export interface EnemyDef {
   speed: number;
   /** Flat damage reduction per hit. */
   armor: number;
-  /** Gold paid on kill. */
+  /** Gold paid on kill. May be a fraction: the part below one gold is carried to the next kill. */
   bounty: number;
   /** XP paid on kill, split between heroes by damage share. */
   xp: number;
@@ -199,6 +199,11 @@ export interface BalanceDef {
   /** XP needed for level n+1 = round(xpBase * xpGrowth^(n-1)). */
   xpBase: number;
   xpGrowth: number;
+  /**
+   * Share of every kill's XP that all heroes on the field split equally. The
+   * rest goes to the heroes that damaged the enemy, by damage share.
+   */
+  xpShared: number;
   baseCrit: number;
   critCap: number;
   critMultiplier: number;
@@ -243,8 +248,12 @@ export interface WaveCurveDef {
   totalWaves: number;
   /** Threat budget for wave n = base + linear*n + quadratic*n^2. */
   budget: { base: number; linear: number; quadratic: number };
-  /** Enemy HP multiplier for wave n = 1 + linear*(n-1) + quadratic*(n-1)^2. */
-  hpGrowth: { linear: number; quadratic: number };
+  /** Enemy HP multiplier for wave n = 1 + linear*(n-1) + quadratic*(n-1)^2 + cubic*(n-1)^3. */
+  hpGrowth: { linear: number; quadratic: number; cubic: number };
+  /** Kill XP multiplier for wave n = 1 + xpGrowth*(n-1), so late heroes catch up and levels keep pace with enemy HP. */
+  xpGrowth: number;
+  /** Kill gold multiplier for wave n = 1 + bountyGrowth*(n-1). */
+  bountyGrowth: number;
   /** Waves (1-based) where an elite joins mid-wave. */
   eliteWaves: number[];
   /** Waves (1-based) where a boss arrives with a reduced regular wave. */
@@ -286,6 +295,12 @@ export interface AdventureDef {
   hpPerTier: number;
   /** Wave threat budget multiplier = 1 + countPerTier * (tier - 1). */
   countPerTier: number;
+  /**
+   * The tier multipliers ease in: wave n gets the share n / rampWaves of the
+   * bonus, the full bonus from wave `rampWaves` on. The first minutes of a run
+   * stay friendly on every tier.
+   */
+  rampWaves: number;
   /** From tier 2, each tier adds one of these, drawn with the run seed. */
   affixes: AffixDef[];
   /** Contract size multiplier = 1 + contractSizePerTier * (tier - 1). */
@@ -354,6 +369,8 @@ export interface WaveDef {
   number: number;
   kind: WaveKind;
   hpMult: number;
+  xpMult: number;
+  bountyMult: number;
   /** Sorted by t. */
   spawns: WaveSpawn[];
 }
@@ -539,6 +556,8 @@ export interface SimState {
   /** Index of the next entry in `spawns`. */
   spawnCursor: number;
   gold: number;
+  /** Fraction of a gold piece left over from kill bounties, below 1. */
+  goldCarry: number;
   baseHp: number;
   speed: GameSpeed;
   /** Focus-fire order for every hero without an order of their own. */
