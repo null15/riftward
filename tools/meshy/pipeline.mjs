@@ -6,6 +6,7 @@
 //
 //   node tools/meshy/pipeline.mjs anims <search>          list library animations (find action ids)
 //   node tools/meshy/pipeline.mjs run <briefId> [--to concept|model|rig|anim] [--redo <step>]
+//   node tools/meshy/pipeline.mjs retex <briefId>         repaint the model with meshy-7, guided by the concept image (10 credits)
 //   node tools/meshy/pipeline.mjs pack <briefId>          shrink clips.glb into public/models/<id>.glb (no key, no credits)
 //
 // The key is read from the environment. On this machine it is stored outside the repo:
@@ -155,14 +156,64 @@ function pack(id) {
   gt('prune', tmp, out);
 }
 
+/**
+ * Repaints the model's texture with Meshy 7, which draws faces more sharply than N1.
+ * The mesh and its UV layout are kept, so the new texture fits the rigged model as is.
+ * Saves retex.glb and retex.png next to the other raw files.
+ */
+async function retex(id) {
+  const stateFile = join(HERE, 'state', `${id}.json`);
+  const state = JSON.parse(readFileSync(stateFile, 'utf8'));
+  if (!state.model) throw new Error(`run the model step for "${id}" first`);
+  const raw = join(ROOT, 'assets-src', id);
+  const V1 = 'https://api.meshy.ai/openapi/v1';
+  const v1 = async (method, path, body) => {
+    const res = await fetch(V1 + path, {
+      method,
+      headers: { Authorization: `Bearer ${KEY}`, 'Content-Type': 'application/json' },
+      body: body ? JSON.stringify(body) : undefined,
+    });
+    const text = await res.text();
+    if (!res.ok) throw new Error(`${method} ${path} -> ${res.status}: ${text.slice(0, 400)}`);
+    return JSON.parse(text);
+  };
+  if (!KEY) throw new Error('MESHY_API_KEY is not set');
+  if (!state.retex) {
+    const concept = readFileSync(join(raw, 'concept.png')).toString('base64');
+    const created = await v1('POST', '/retexture', {
+      input_task_id: state.model.task,
+      image_style_url: `data:image/png;base64,${concept}`,
+      ai_model: 'meshy-7',
+      enable_original_uv: true,
+      enable_pbr: false,
+      target_formats: ['glb'],
+    });
+    state.retex = { task: created.result ?? created.id };
+    writeFileSync(stateFile, JSON.stringify(state, null, 2) + '\n');
+    process.stdout.write(`retex: task ${state.retex.task}`);
+  }
+  let task = await v1('GET', `/retexture/${state.retex.task}`);
+  while (!['SUCCEEDED', 'FAILED', 'CANCELED'].includes(task.status)) {
+    await sleep(5000);
+    task = await v1('GET', `/retexture/${state.retex.task}`);
+    process.stdout.write('.');
+  }
+  process.stdout.write(` ${task.status}\n`);
+  if (task.status !== 'SUCCEEDED') throw new Error(`retex ${task.status}: ${task.task_error?.message ?? 'unknown error'}`);
+  if (task.model_urls?.glb && !existsSync(join(raw, 'retex.glb'))) await download(task.model_urls.glb, join(raw, 'retex.glb'));
+  const colour = task.texture_urls?.[0]?.base_color;
+  if (colour && !existsSync(join(raw, 'retex.png'))) await download(colour, join(raw, 'retex.png'));
+}
+
 const [cmd, arg, ...rest] = process.argv.slice(2);
 const flag = (name) => { const i = rest.indexOf(name); return i >= 0 ? rest[i + 1] : undefined; };
 try {
   if (cmd === 'anims') await listAnims(arg);
   else if (cmd === 'pack' && arg) pack(arg);
+  else if (cmd === 'retex' && arg) await retex(arg);
   else if (cmd === 'run' && arg) {
     const to = flag('--to') ?? 'anim', redo = flag('--redo');
     if (!STEPS.includes(to) || (redo && !STEPS.includes(redo))) throw new Error(`steps are: ${STEPS.join(', ')}`);
     await run(arg, to, redo);
-  } else { console.error('usage: pipeline.mjs anims [search] | run <briefId> [--to step] [--redo step] | pack <briefId>'); process.exit(1); }
+  } else { console.error('usage: pipeline.mjs anims [search] | run <briefId> [--to step] [--redo step] | retex <briefId> | pack <briefId>'); process.exit(1); }
 } catch (e) { console.error(String(e.message ?? e)); process.exit(1); }
