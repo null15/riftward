@@ -1,0 +1,112 @@
+# Riftward (working title)
+
+Anime hero tower defense for OpenGame Game Jam #1 (Strategy track). Towers are
+heroes with attributes, levels, items and talents. One Adventure is 25 waves on a
+map larger than the screen, viewed with a Warcraft III style camera.
+
+**Read `docs/DESIGN.md` first.** It is the source of truth for every decision
+(locked, default or open) and for the jam rules. If code changes a decision,
+change that file in the same commit.
+
+## Commands
+
+This machine has Node 22 but no global `npm`. npm runs through corepack, and
+package scripts run with `node --run`.
+
+| Task | Command |
+| --- | --- |
+| Install dependencies | `corepack npm install` |
+| Dev server | `node --run dev` |
+| Typecheck (app, then sim without DOM types) | `node --run typecheck` |
+| Tests | `node --run test` |
+| Production build to `dist/` | `node --run build` |
+| OpenGame packaging check | `corepack npx @opengamehq/cli check . --build` |
+
+Run typecheck, tests and build before every commit. Do not leave a dev server
+running.
+
+The OpenGame CLI installs its own `opengame-*` agent skills into
+`~/.claude/skills` the first time any command runs. `opengame setup --no-skills`
+turns that off. Never run `opengame deploy` or `opengame publish` without the
+owner's explicit yes: deploys are limited to 5 per 24 hours and the owner must
+sign in.
+
+## Architecture
+
+```
+src/sim/     Game rules. Pure TypeScript, no DOM, no Three.js, no React.
+src/data/    Content and every balance number (heroes, enemies, maps, waves).
+src/render/  Three.js battlefield and RTS camera. Reads sim state and events.
+src/ui/      React + Tailwind + shadcn/ui HUD. Reads snapshots, sends commands.
+src/app/     Bootstrap, fixed-step game loop, sim-to-HUD snapshot.
+src/meta/    Account save and progression (not started).
+tools/       Dev-time scripts: asset pipeline, balance bot (not started).
+docs/        DESIGN.md and UI mockups.
+```
+
+Rules. The first one is enforced by `tsconfig.sim.json` and
+`src/sim/architecture.test.ts`.
+
+1. `src/sim` imports only from `src/sim`. `src/data` imports only from
+   `src/data` and `src/sim`. Both must run headless in Node.
+2. Nothing outside the sim mutates sim state. Input goes in through
+   `dispatch(sim, command)`. Output comes back through `sim.state` (read only)
+   and `drainEvents(sim)`.
+3. All gameplay randomness uses the seeded RNG in `src/sim/rng.ts`. The same
+   seed and the same commands must give the same state.
+4. `step(sim)` advances exactly `DT` (1/30 s). Game speed means calling it more
+   often. The prep phase is untimed, so `step` does nothing outside combat.
+5. Hero stats are computed only by `deriveHeroStats` in `src/sim/stats.ts`.
+   Items and talents must enter as `StatModifier` values, never by editing
+   `hero.stats` elsewhere.
+6. React never renders per frame. The loop pushes a `HudSnapshot` into the store
+   on sim events and four times per second.
+7. View state (camera, selected hero) lives in `src/render`, not in the sim.
+8. No network at runtime. Fonts and every asset are bundled.
+9. Sim distances are in map cells. The renderer alone converts to world units
+   (`CELL = 2` in `src/render/battlefield.ts`; a hero is 1.7 units tall).
+
+## Where to add things
+
+- **Hero:** an entry in `src/data/heroes.ts`. A new attack behaviour also needs a
+  field on `HeroDef.attack` (`src/sim/types.ts`) and handling in `heroAct`
+  (`src/sim/sim.ts`).
+- **Enemy:** an entry in `src/data/enemies.ts`. Regular enemies join generated
+  waves from their `minWave`. Elites and bosses are scheduled in
+  `src/data/balance.ts` (`WAVES`).
+- **Map:** a `MapDef` in `src/data/maps.ts`, then point `CONTENT.map` at it in
+  `src/data/index.ts`. Path cells must be orthogonal neighbours.
+- **Balance number:** `src/data/balance.ts`. Formulas live in `src/sim/stats.ts`
+  and `src/sim/sim.ts`.
+- **Item, talent, shop, portal:** not built yet. See DESIGN.md sections 3.3 to
+  3.5. Add commands and events to `src/sim/types.ts`, and tests beside the code.
+- **Headless runs:** `runHeadless` in `src/sim/headless.ts` plays a sim to the
+  end. Use it for tests and for the balance bot.
+
+## Current state
+
+Walking skeleton. Four starter heroes are placed automatically
+(`src/data/starters.ts`) and fight generated waves. Placeholder visuals: capsule
+heroes, sphere enemies. The HUD is a neutral stub until the owner picks a mockup
+direction (`docs/mockups/`). Balance is untuned: the starter four cannot clear
+an Adventure without the shop and items.
+
+## Jam constraints, in five lines
+
+1. Deploy must begin before 2026-12-18 23:59 PT. Solo entrant, Strategy track.
+2. Static build, `index.html` at the root, desktop browser, mouse and keyboard.
+3. No login wall, payments, ads, crypto, API keys in the build, or pre-jam game code.
+4. Fill every window from 1024x640 to 3440x1440. 45+ fps at 1080p, under 50 MB
+   and 10 s to first play, first frame without network.
+5. It must be a complete, polished game. Review playtests judge depth and effort.
+
+## Working agreements
+
+- Commit to `main` in small steps with clear messages. Do not push unless asked.
+- Budget cap is USD 20 to 30 in total. Ask the owner before any spend.
+- Secrets (Meshy, ElevenLabs keys) live in environment variables, never in the
+  repo or the build.
+- Visual checks: the T3 browser preview does not work on this machine (T3 runs
+  as root, so Chrome's sandbox cannot start). Do not run Chrome with
+  `--no-sandbox`. Rendering changes are unverified until the owner looks at
+  them or enables the preview. Say so plainly when reporting.
