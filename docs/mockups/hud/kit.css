@@ -134,3 +134,5 @@
 .card.hot { filter: drop-shadow(0 0 10px rgba(255, 215, 110, 0.85)) drop-shadow(0 10px 12px rgba(0, 0, 0, 0.6)); }
 .slate.tip p { color: #e6d8b8; }
 .card.big .art svg.who { height: 84%; }
+.frame-gold::after { content: ''; position: absolute; inset: -1px; border: 1px solid transparent; border-image: url(tex/card-gold.webp) 40 / 32px / 0 round; pointer-events: none; }
+.frame-gold.s::after { border-image-width: 24px; }
