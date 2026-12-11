@@ -1,0 +1,226 @@
+# Design: Riftward (working title)
+
+Anime hero tower defense for **OpenGame Game Jam #1**, Strategy track.
+This file is the source of truth for decisions. Change it in the same commit as
+the code that changes a decision.
+
+Status legend: **LOCKED** = decided by the owner. **DEFAULT** = chosen by the
+agent, change freely. **OPEN** = needs an owner decision.
+
+## 1. Jam constraints
+
+Source: <https://opengame.io/jam>, <https://opengame.io/rules>,
+<https://docs.opengame.io/llms.txt> (read 2026-12-11).
+
+| Constraint | Value |
+| --- | --- |
+| Deadline | Deploy must begin before 2026-12-18 23:59 PT (2026-12-19 07:59 UTC) |
+| Target submit date | 2026-12-17, one day of buffer |
+| Entrant | Solo, 18+, owner's own OpenGame handle, max 2 entries |
+| Track | Strategy (lists tower defense by name) |
+| Judging, equal weight | Creativity, depth, fun, performance, visual fidelity |
+| Build | Static files, `index.html` at root, deployed with the `opengame` CLI |
+| Platform | Desktop browser, mouse + keyboard. No mobile, no touch-only |
+| Forbidden | Login or email wall, payments, ads, crypto, API keys in the build, pre-jam game code |
+| Completeness | Must be a complete game. Review runs a bot playtest and an agent playtest of "depth and effort" |
+| Window sizes tested | 1920x1080 (primary), 1366x768, 2560x1440, 3440x1440, 1024x640. Fill, never letterbox |
+| Performance targets | 45+ fps median at 1080p, under 50 MB before first frame, under 10 s to playable, under 1.2 GB memory |
+| Hard fail | No first frame within 30 s. Review sandbox has no internet, so the first frame must not need the network |
+| Quotas | 5 deploys per rolling 24 h, 5 reviews per UTC day, 10 playtest runs per 24 h |
+| Evidence | OpenGame may request development history. Commit small and often |
+
+Consequences:
+
+- All assets ship inside the build. No runtime calls to third-party hosts.
+- Account progression is a local save (`localStorage`). The published game origin
+  is stable across releases, so saves survive updates.
+- Generated art, models and audio are produced at dev time by scripts in
+  `tools/`. Keys live in environment variables and never enter the build.
+- Judges and the review playtest see the first 5 to 10 minutes. The first shop,
+  talent pick, portal offer and MVP card must all happen by wave 3.
+
+## 2. Locked decisions (owner answers, 2026-12-11)
+
+- **Genre:** tower defense where towers are heroes. Reference feel: Warcraft III
+  custom tower defense maps (raised build tiles beside a sunken mob path).
+- **Presentation:** 3D, anime style. Three.js. Fallback if generated 3D characters
+  look bad: keep the 3D world and swap characters to 2D billboard sprites.
+- **Setting:** dimensional rift fantasy. A citadel at the crossroads of worlds.
+  Heroes are pulled in from different dimensions, enemies pour out of rifts.
+- **Map:** fixed enemy path, heroes placed on build tiles next to it.
+- **Run length:** 25 waves per Adventure. Elite spawns mid-wave on waves 5 and 15.
+  Boss with a small wave on waves 10 and 20. Big final boss on wave 25.
+  Wave duration is not fixed and is not a design target.
+- **No mid-run save.** Save scumming must not be possible. Only account
+  progression persists.
+- **Hero source:** gold shop with rerolls.
+- **Hero growth:** each hero is unique (owned at most once per run). Heroes earn XP
+  from combat and level up. Levels raise stats and unlock talent slots.
+- **Combat control:** fully automatic attacks and abilities. The player can order
+  focus fire on a chosen enemy.
+- **Attributes:** Strength, Agility, Intelligence. Strength suits warriors, Agility
+  suits deft or fast attackers, Intelligence suits mages.
+- **Items:** hero inventory, item stats that fit some heroes better than others,
+  rarities, and 3-to-1 merging into the next rarity. Full depth for the jam.
+- **Talents:** each hero has an ability bar. Clicking an open slot offers 3
+  hero-specific cards (passive or active). Later slots are locked behind hero
+  level or other requirements. Full depth for the jam.
+- **Portal:** before a wave the player can open an interdimensional portal that
+  adds extra enemies for extra rewards. Full depth for the jam.
+- **Base HP:** leaked enemies cost HP. At zero the run is lost.
+- **Adventures:** clearing Adventure N unlocks Adventure N+1. Same content,
+  harder, better rewards and cosmetics. Comparable to Mythic+ levels.
+- **MVP screen:** after each wave the top hero gets an MVP screen. Simple form for
+  the jam: hero splash art, slanted name banner, stat chips, click to continue.
+  Reference: an anime finisher cut-in with a diagonal letterbox frame.
+- **Budget:** owner's cap is USD 20 to 30 in total. Approved now: Meshy Pro promo
+  (USD 1, 1,000 credits) and the free ElevenLabs Creator month. fal is acceptable
+  later if cheap. Ask the owner before any further spend.
+- **Git:** commit to `main` in small steps. Do not push unless asked.
+
+## 3. Game design defaults
+
+Everything in this section is **DEFAULT** unless marked otherwise.
+
+### 3.1 Run loop
+
+1. **Prep phase**, untimed. Shop, place or move heroes, equip and merge items,
+   pick talents, accept portal contracts. The player presses Start Wave.
+2. **Combat phase.** Heroes act on their own. Player tools: focus fire, pause,
+   speed 1x / 2x / 3x.
+3. **Wave end.** MVP screen, then rewards: gold, portal loot.
+4. After wave 25: victory screen, account rewards, next Adventure unlocked.
+
+### 3.2 Heroes
+
+- Roster target for the jam: 8 heroes, at least 2 per primary attribute.
+- Fields: primary attribute, class, rarity (shop odds and price), base stats,
+  per-level growth, attack type (melee reach, ranged, splash), talent pool.
+- Attribute effects:
+  - **Strength:** attack damage for Strength heroes, plus stun and knockback power.
+  - **Agility:** attack damage for Agility heroes, plus attack speed and crit chance.
+  - **Intelligence:** attack damage for Intelligence heroes, plus ability power and
+    mana regeneration. Mana pays for auto-cast abilities.
+- Heroes cannot be attacked. Enemies only walk the path.
+- XP comes from damage dealt and kills. Level cap 15 per run.
+- Ability bar: 4 slots, unlocked at hero level 1, 4, 8 and 12. Each slot offers 3
+  cards from that hero's pool. Slot 4 offers ultimates only.
+- Inventory: 6 slots (2 by 3), like Warcraft III.
+- Focus fire: select one or more heroes and right-click an enemy. With nothing
+  selected the order applies to every hero in range.
+
+### 3.3 Items
+
+- Rarities: Common, Uncommon, Rare, Epic, Legendary.
+- An item gives flat or percent stats (attributes, damage, attack speed, range,
+  crit, ability power, mana) and from Rare upward one passive effect.
+- Merge: 3 items of the same rarity become 1 random item of the next rarity.
+  **OPEN:** owner may prefer "3 identical items become the same item one rarity
+  higher".
+- Sources: shop, elite and boss drops, portal contracts.
+
+### 3.4 Shop and economy
+
+- Each prep phase the shop shows 3 hero offers and 4 item offers.
+- Reroll costs gold and gets more expensive within one prep phase. Offers can be
+  locked to carry over.
+- Rarity odds improve with wave number.
+- Gold comes from kills, wave clear bonus, and portal contracts.
+- Build tiles are limited, so the number of heroes on the field is limited.
+
+### 3.5 Portal contracts
+
+- Each prep phase offers 3 contracts, for example "5 extra Rift Hounds: +40 gold"
+  or "1 extra elite: Rare item".
+- The player may accept up to 2. Accepted enemies join the next wave.
+- Higher Adventures offer harsher contracts with better loot.
+
+### 3.6 Enemies and waves
+
+- Regular enemies are simple unrigged shapes with coded motion (slimes, wisps,
+  constructs), drawn instanced. Only heroes, elites and bosses are rigged models.
+- Enemy traits: fast, armored, swarm, healer, shielded, flying (ignores slows).
+- Waves are generated from a threat budget curve. Elite and boss waves are
+  hand-tuned. A headless bot plays the sim to balance the curve.
+- Leak cost: regular 1 HP, elite 5 HP, boss ends the run. Base HP 20.
+
+### 3.7 Adventures and account
+
+- Adventure N scales enemy HP and count. From Adventure 2, each tier adds one
+  affix (for example "enemies haste when below half HP").
+- Account save, version-tagged: account level and XP, highest Adventure cleared,
+  heroes unlocked for the shop pool, cosmetics (hero palettes, tile themes,
+  titles), lifetime stats.
+- New accounts start with a small hero pool. Clears and account levels add heroes.
+
+## 4. Architecture
+
+Stack: Vite, TypeScript (strict), Three.js for the battlefield, React + Tailwind
++ shadcn/ui for every menu and HUD element, Vitest for tests.
+
+```
+src/
+  sim/      Pure TypeScript game rules. No DOM, no Three.js, no React.
+            Fixed timestep, seeded RNG, commands in, events out.
+  data/     Typed content: heroes, talents, items, enemies, waves, adventures.
+            Every balance number lives here.
+  render/   Three.js scene. Reads sim state, interpolates, plays VFX from events.
+  ui/       React HUD and screens. Reads throttled snapshots, sends commands.
+  meta/     Account save and progression (localStorage, versioned).
+  app/      Bootstrap, game loop, screen routing.
+tools/      Dev-time scripts: asset pipeline (Meshy), balance bot.
+public/     Shipped assets: models, textures, audio, fonts.
+docs/       This file, mockups, notes.
+```
+
+Rules:
+
+1. `sim/` imports nothing from `render/`, `ui/`, `app/` or any browser API.
+   The same sim must run headless in Node for tests and the balance bot.
+2. The UI and renderer never mutate sim state. They send commands
+   (`buyHero`, `placeHero`, `equipItem`, `pickTalent`, `setFocus`, `startWave`).
+3. The sim reports what happened as events (`damage`, `kill`, `levelUp`,
+   `leak`, `waveEnd`). VFX, sound and the MVP screen are driven by events.
+4. All randomness goes through the seeded RNG in `sim/`.
+5. React never renders per frame. The HUD reads a snapshot store updated a few
+   times per second, or on events.
+6. No content in code: a new hero, item, enemy or talent is a data entry plus
+   assets, not a new code path, unless it needs a new effect type.
+7. No network at runtime. Fonts and all assets are bundled.
+
+## 5. Asset pipeline
+
+- **Concept sheet:** one rig-friendly anime sheet per hero (A-pose, no
+  floor-length hair or skirts), generated through the Meshy image API with one
+  shared style reference.
+- **Model:** Meshy image-to-3D, auto-rig, preset animation clips (idle, attack,
+  cast, death), exported as GLB, then compressed (meshopt or Draco, WebP or
+  KTX2 textures). Target 1 to 2 MB per hero.
+- **Look:** toon shading plus outlines in Three.js so all models read as one style.
+- **2D art:** the same sheet feeds portraits, shop cards and the MVP splash.
+- **Audio:** ElevenLabs for hero barks, announcer and sound effects.
+- **Credit plan (1,000 Meshy credits):** about 53 per hero. 8 heroes ~425,
+  3 bosses + 2 elites ~250, portraits ~100, retries ~225.
+- **First task once a key exists:** push one hero through the whole pipeline and
+  judge it at the in-game camera distance before generating the rest.
+
+## 6. Schedule
+
+| Date | Goal |
+| --- | --- |
+| Dec 11 | Decisions, this document, project scaffold, sim skeleton, UI mockups |
+| Dec 12 | Full sim loop (shop, items, talents, portal). One-hero art spike. First private preview deploy |
+| Dec 13 | HUD in the chosen mockup direction. Map and terrain. Hero roster data |
+| Dec 14 | Enemies, elites, bosses, VFX. Wave generation and balance bot |
+| Dec 15 | Account progression, Adventure tiers, MVP screen, audio |
+| Dec 16 | Polish, performance at all five window sizes, onboarding, balance |
+| Dec 17 | Submit. Game page media (banner, gallery, video). Fix review notes |
+| Dec 18 | Buffer. Deadline 23:59 PT |
+
+## 7. Open questions
+
+- Final game title (3 to 40 characters).
+- Which UI mockup direction (see `docs/mockups/`).
+- Item merge rule (section 3.3).
+- Whether to enter the sponsor tracks. Meshy's track needs a post on X about the
+  game. Each sponsor track needs the email of the owner's account there.
