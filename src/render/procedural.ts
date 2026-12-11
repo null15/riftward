@@ -174,36 +174,39 @@ export function bakeSurface(
   };
 }
 
-/** Worn flagstones with dark mossy joints: the enemy road. */
-export function flagstoneSurface(size: number): SurfaceMaps {
-  // Three stone families so neighbouring slabs differ slightly in hue, not only in brightness.
-  const families = [
-    [0.47, 0.455, 0.44],
-    [0.41, 0.43, 0.47],
-    [0.5, 0.465, 0.41],
-  ] as const;
-  return bakeSurface(size, 5, true, false, (u, v, out) => {
-    const w = worley(u, v, 7, 11);
-    const edge = w.f2 - w.f1;
-    const id = w.id;
-    const stone = smoothstep(0.02, 0.085, edge);
-    const broad = fbm(u, v, 6, 21, 4);
-    const grain = fbm(u, v, 64, 22, 3);
-    const moss = smoothstep(0.5, 0.74, fbm(u, v, 5, 23, 4));
-    const crack = worley(u, v, 3, 31);
-    const cracked = 1 - smoothstep(0.0, 0.014, crack.f2 - crack.f1);
-    const family = families[Math.floor(id * 2.999)]!;
-    // Slab edges are worn lighter; the middle keeps its colour.
-    const worn = 1 + 0.1 * (1 - smoothstep(0.06, 0.2, edge));
-    const tone = (0.78 + 0.26 * id + 0.26 * broad) * (0.84 + 0.32 * grain) * (1 - 0.4 * cracked * stone) * worn;
-    // Joints are dark earth, green where moss grows; moss also creeps a little onto slab edges.
-    const mossOnStone = moss * (1 - smoothstep(0.06, 0.2, edge)) * 0.55;
-    const earth = 0.75 + 0.5 * grain;
-    out.r = mix(mix(0.1, 0.12, moss) * earth, mix(family[0] * tone, 0.2, mossOnStone), stone);
-    out.g = mix(mix(0.085, 0.17, moss) * earth, mix(family[1] * tone, 0.27, mossOnStone), stone);
-    out.b = mix(mix(0.075, 0.08, moss) * earth, mix(family[2] * tone, 0.15, mossOnStone), stone);
-    out.height = stone * (0.7 + 0.3 * broad) - 0.25 * cracked * stone + (1 - stone) * 0.12 * grain;
-    out.rough = mix(0.96, 0.68 + 0.24 * grain, stone);
+/**
+ * Square grey setts laid on the diagonal with thin dark joints: the enemy road.
+ * One even grey, so the road reads as one calm shape and whatever walks on it
+ * stands out. `rows` setts fit along each diagonal of the texture.
+ */
+export function settSurface(size: number, rows = 8): SurfaceMaps {
+  return bakeSurface(size, 4, true, false, (u, v, out) => {
+    // Diagonal lattice. A step of one texture width moves (i, j) by (rows, rows) or (rows, -rows),
+    // so a stone is named by (i + j, i - j) wrapped at 2 * rows and the texture tiles.
+    const a = (u + v) * rows;
+    const b = (u - v) * rows;
+    const i = Math.floor(a);
+    const j = Math.floor(b);
+    const si = wrap(i + j, 2 * rows);
+    const sj = wrap(i - j, 2 * rows);
+    const id = hash(si, sj, 61);
+    // Distance from the stone's rounded edge, inwards, in stone widths.
+    const qx = Math.abs(a - i - 0.5) - 0.34;
+    const qy = Math.abs(b - j - 0.5) - 0.34;
+    const edge = 0.16 - Math.hypot(Math.max(qx, 0), Math.max(qy, 0)) - Math.min(Math.max(qx, qy), 0);
+    const stone = smoothstep(0.02, 0.055, edge);
+    const broad = fbm(u, v, 5, 63, 3);
+    const grain = fbm(u, v, 72, 64, 3);
+    // Stones differ only a little in brightness; edges are worn lighter. The grey leans cool
+    // because the sun is warm: on screen it comes out neutral.
+    const worn = 1 + 0.05 * (1 - smoothstep(0.06, 0.18, edge));
+    const tone = (0.95 + 0.1 * id) * (0.95 + 0.1 * broad) * (0.93 + 0.14 * grain) * worn;
+    const dirt = 0.85 + 0.3 * grain;
+    out.r = mix(0.26 * dirt, 0.43 * tone, stone);
+    out.g = mix(0.26 * dirt, 0.44 * tone, stone);
+    out.b = mix(0.27 * dirt, 0.452 * tone, stone);
+    out.height = stone * (0.72 + 0.2 * smoothstep(0.07, 0.3, edge) + 0.08 * grain) + (1 - stone) * 0.1 * grain;
+    out.rough = mix(0.96, 0.74 + 0.2 * grain, stone);
   });
 }
 
@@ -219,10 +222,10 @@ export function grassSurface(size: number): SurfaceMaps {
     const dry = smoothstep(0.6, 0.85, fbm(u, v, 4, 46, 3)) * 0.5;
     const flower = worley(u, v, 34, 47);
     const bloom = (flower.id > 0.975 ? 1 : 0) * (1 - smoothstep(0.04, 0.09, flower.f1));
-    const shade = (0.66 + 0.34 * tuftId + 0.32 * patch) * (0.7 + 0.6 * speck) * (0.8 + 0.3 * dome) * (0.88 + 0.24 * fine);
-    out.r = mix(mix(0.16, 0.29, dry) * shade, 0.72, bloom);
-    out.g = mix(mix(0.32, 0.33, dry) * shade, 0.64, bloom);
-    out.b = mix(mix(0.14, 0.1, dry) * shade, 0.82, bloom);
+    const shade = (0.8 + 0.2 * tuftId + 0.2 * patch) * (0.8 + 0.4 * speck) * (0.86 + 0.2 * dome) * (0.9 + 0.2 * fine);
+    out.r = mix(mix(0.3, 0.38, dry) * shade, 0.78, bloom);
+    out.g = mix(mix(0.44, 0.43, dry) * shade, 0.7, bloom);
+    out.b = mix(mix(0.17, 0.13, dry) * shade, 0.86, bloom);
     out.height = 0.45 * dome + 0.4 * speck + 0.15 * fine;
     out.rough = 0.84 + 0.14 * speck;
   });
@@ -285,6 +288,30 @@ export function cellFrameTexture(size = 128): CanvasTexture {
     ctx.lineTo(cx, cy + dy * arm);
     ctx.stroke();
   }
+  const texture = new CanvasTexture(canvas);
+  texture.colorSpace = SRGBColorSpace;
+  return texture;
+}
+
+/**
+ * A translucent square with a bright edge, white so the instance colour tints
+ * it: the pad under a hero, in that hero's colour.
+ */
+export function cellPadTexture(size = 128): CanvasTexture {
+  const canvas = document.createElement('canvas');
+  canvas.width = canvas.height = size;
+  const ctx = canvas.getContext('2d')!;
+  const inset = size * 0.035;
+  const side = size - 2 * inset;
+  // Fill, a little denser towards the edge.
+  const fill = ctx.createRadialGradient(size / 2, size / 2, side * 0.15, size / 2, size / 2, side * 0.75);
+  fill.addColorStop(0, 'rgba(255,255,255,0.3)');
+  fill.addColorStop(1, 'rgba(255,255,255,0.5)');
+  ctx.fillStyle = fill;
+  ctx.fillRect(inset, inset, side, side);
+  ctx.strokeStyle = 'rgba(255,255,255,0.95)';
+  ctx.lineWidth = size * 0.045;
+  ctx.strokeRect(inset + ctx.lineWidth / 2, inset + ctx.lineWidth / 2, side - ctx.lineWidth, side - ctx.lineWidth);
   const texture = new CanvasTexture(canvas);
   texture.colorSpace = SRGBColorSpace;
   return texture;

@@ -100,7 +100,9 @@ describe('RTS camera', () => {
       // In these windows the width is the tighter fit.
       expect(groundWidth(rts)).toBeCloseTo(0.8 * 2 * BOUNDS.halfWidth, 3);
       expect(target(rts).x).toBeCloseTo(-2, 6); // the middle of the frame, which is off-centre on the map
-      expect(heroShare(rts)).toBeGreaterThan(1 / 8);
+      // The owner's reference shows about 12 cells across with a standing hero a ninth of the frame tall.
+      // This view shows 13.6 cells, so a hero 1.2 cells tall is a tenth to an eleventh: never under a twelfth.
+      expect(heroShare(rts)).toBeGreaterThan(1 / 12);
       rts.dispose();
     }
     // In a very wide window the depth is the tighter fit.

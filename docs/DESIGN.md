@@ -42,7 +42,7 @@ Consequences:
 ## 2. Locked decisions (owner answers, 2026-12-11)
 
 - **Genre:** tower defense where towers are heroes. Reference feel: Warcraft III
-  custom tower defense maps (large hero towers beside a sunken mob path).
+  custom tower defense maps (hero towers on grass beside a wide paved mob road).
 - **Presentation:** real 3D in Three.js. Heroes are full-proportion anime
   characters (about seven heads tall, not chibi) with clean cel shading and
   detailed outfits, in the style of MMD or VRM models. Every hero has visible
@@ -69,9 +69,10 @@ Consequences:
   hero spots: a hero can be built on any free cell of buildable ground, the
   way Warcraft III maps allow building on one terrain texture only. Buildable
   ground is the lawn (bright grass, `MapDef.buildAreas`); the road is stone;
-  the rest of the island is worn, dark ground. Cells are marked with light
-  only: under a hero, every free lawn cell while a hero is being placed, and
-  the cell under the pointer (green if a hero fits, red if not). Rejected
+  the rest of the island is worn, dark ground. A hero stands on a square pad
+  in its own colour, as in the owner's reference. Free cells are marked with
+  light only, and only while a hero is being placed: every free lawn cell,
+  and the cell under the pointer (green if a hero fits, red if not). Rejected
   earlier the same day: a carpet of stone build tiles along the road, and
   fixed hero spots.
 - **Scale references (owner, 2026-12-11):** two Warcraft III anime tower
@@ -79,17 +80,40 @@ Consequences:
   screen was called "too miniature". Measured on the references and on the
   build of that evening (1280 x 720):
 
-  | | Reference A | Reference B | Riftward |
+  | | Reference A | Reference B | Riftward that evening |
   | --- | --- | --- | --- |
-  | Cells across the screen | about 12.5 | about 17 | about 14 |
-  | Road width in hero cells | about 2.3 | 3 to 4 | 2 |
-  | Road width, share of screen width | about 19% | 20 to 25% | about 15% |
-  | Hero height, share of screen height | about 12% | about 13% | about 20% |
+  | Cells across the screen | about 12 | about 17 | about 14 |
+  | Road width in hero cells | about 2 | 3 to 4 | 2 |
+  | Hero height, share of screen height | 12 to 15% | about 13% | about 20% |
 
-  Heroes stay larger than in the references because the owner asked for
-  larger heroes earlier. If the map still reads as small, the next steps are a
-  road three cells wide and a wider camera angle (the references show more
-  perspective than our 38 degree lens).
+- **Look of the ground: "Try go for this" (owner, 2026-12-11, on Reference
+  A).** Reference A is the target for proportions and for the ground. It was
+  measured again with care (the first table had its road too wide), and the
+  build was matched to it. Each line can be checked on a capture:
+
+  | | Reference A | Riftward |
+  | --- | --- | --- |
+  | Road width | 1.9 hero cells | 2 cells |
+  | Hero height over cell width, on screen | 0.75 to 0.95 | 0.8 standing, 0.9 to 1 in a wide pose |
+  | Cells across the screen | about 12 | 13.6 at the opening view |
+  | Road colour (sRGB mean) | 107, 107, 105 | 113, 110, 116 |
+  | Grass colour (sRGB mean) | 70, 99, 34 | 70, 108, 34 |
+  | Kerb | dark line, 0.12 cell wide | dark stone, 0.11 cell wide |
+
+  - The ground is flat. The road is not sunken and has no walls.
+  - The road is one even grey: square setts on the diagonal, four to a cell,
+    thin dark joints. Nothing on the road is brighter or more colourful than
+    what walks on it.
+  - A low dark kerb outlines the road. Rounded road corners, as in the
+    reference, are not built yet.
+  - Grass is bright and even, without a grid. Lawn is brighter than the
+    ground no hero can stand on.
+  - Each hero stands inside its own cell on a pad in its colour. The front
+    row of a lawn block does not hide the cells of the row behind it.
+  - Not matched on purpose: the view shows 13.6 cells across where the
+    reference shows 12, because the owner asked to see about 80% of the map.
+    `OPENING_SHARE` in `src/render/camera.ts` is the one number for that, and
+    `HERO_HEIGHT` in `src/render/layout.ts` the one number for hero size.
 - **Map size and camera (owner, 2026-12-11):** the map is small: 17 x 12
   cells, road two cells wide (`MapDef.pathWidth`) and 42 cells long, in the
   shape of the owner's sketch: down the west side, a tight U, across the top,
@@ -101,8 +125,9 @@ Consequences:
   perspective, wheel zoom from a close hero to the whole map, panning with
   WASD, arrow keys or middle-mouse drag, never beyond what the furthest zoom
   shows. No screen-edge scrolling and no minimap yet.
-- **Scale (owner, 2026-12-11):** one cell is 2 world units and a hero is 3.8
-  tall and fills a cell. Enemies walk in one line through the middle of the
+- **Scale (owner, 2026-12-11):** one cell is 2 world units and a hero is 2.4
+  tall (1.2 cells; it was 3.8 before the match to Reference A). Enemies walk
+  in one line through the middle of the
   road, so a hero in the first row of lawn is 1.5 cells from them. Hero
   ranges are set for that: the first numbers times 1.35, plus 0.5 (melee 2.7
   cells, ranged up to 5.4). Apply the same rule to every new hero. Heroes are

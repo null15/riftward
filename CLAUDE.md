@@ -66,7 +66,7 @@ Rules. The first one is enforced by `tsconfig.sim.json` and
 7. View state (camera, selected hero) lives in `src/render`, not in the sim.
 8. No network at runtime. Fonts and every asset are bundled.
 9. Sim distances are in map cells. The renderer alone converts to world units
-   (`src/render/layout.ts`: `CELL = 2`, a hero is 3.8 units tall).
+   (`src/render/layout.ts`: `CELL = 2`, a hero is 2.4 units tall).
 
 ## Where to add things
 
@@ -102,8 +102,9 @@ never tuned. Keep the crowd-control limits in
 `src/data/balance.ts` (`stunCap`, `stunGrace`, `knockbackGap`): they prevent a
 soft-lock.
 
-The world is procedural (`src/render/world.ts`: grass island, sunken flagstone
-road two cells wide with kerbs, bright lawn where heroes can be built, sun
+The world is procedural (`src/render/world.ts`: flat grass island, even grey
+sett road two cells wide with a low dark kerb, bright lawn where heroes can be
+built, a coloured pad under each hero, sun
 shadows, void backdrop). The camera opens on four fifths of the map
 (`src/render/camera.ts`). Kaede has a Meshy model with cel shading
 (`src/render/heroes.ts`); the other heroes are capsules and enemies are

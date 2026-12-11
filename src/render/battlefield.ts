@@ -71,7 +71,7 @@ export interface BattlefieldInput {
 }
 
 /** Radius of a scale-1 enemy. */
-const ENEMY_RADIUS = 0.75;
+const ENEMY_RADIUS = 0.62;
 const MAX_ENEMIES = 600;
 const MAX_TRACERS = 256;
 const TRACER_LIFE = 0.12;
@@ -423,7 +423,14 @@ export function createBattlefield(container: HTMLElement, sim: Sim, input: Battl
   }
 
   // ---------- per-frame view of the world ----------
-  const occupied = new Set<number>();
+  /** Cells that hold a hero, with the colour of the pad under it. */
+  const occupied = new Map<number, Color>();
+  const padColors = new Map<string, Color>();
+  const padColor = (defId: string): Color => {
+    let color = padColors.get(defId);
+    if (!color) padColors.set(defId, (color = new Color(sim.heroDefs.get(defId)?.visual.color ?? '#ffffff')));
+    return color;
+  };
   let aspect = 1;
 
   // ---------- sizing ----------
@@ -449,7 +456,7 @@ export function createBattlefield(container: HTMLElement, sim: Sim, input: Battl
       syncHeroes(dt);
       syncSelection();
       occupied.clear();
-      for (const hero of sim.state.heroes) occupied.add(hero.row * cols + hero.col);
+      for (const hero of sim.state.heroes) occupied.set(hero.row * cols + hero.col, padColor(hero.defId));
       let hover: { col: number; row: number } | null = null;
       if (placing && pointer) {
         aim(pointer.x, pointer.y);
