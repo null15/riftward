@@ -18,6 +18,7 @@ import {
   MeshStandardMaterial,
   type Object3D,
   OctahedronGeometry,
+  Plane,
   PlaneGeometry,
   Quaternion,
   Raycaster,
@@ -46,7 +47,24 @@ export interface Battlefield {
    */
   render(alpha: number, dt: number): void;
   onEvents(events: readonly SimEvent[]): void;
+  /** Sets the selected hero from outside the view, for example a roster click in the HUD. */
+  select(heroUid: number | null): void;
+  /** While true, free build tiles are highlighted because the player is placing a hero. */
+  setPlacing(active: boolean): void;
   dispose(): void;
+}
+
+/**
+ * Pointer input the app reacts to. The view reports what was clicked; the app
+ * decides which sim command, if any, to send.
+ */
+export interface BattlefieldInput {
+  /** The selection changed by a left click: a hero, or null for empty ground. */
+  onSelect?(heroUid: number | null): void;
+  /** Left click on a build tile that holds no hero. */
+  onTileClick?(col: number, row: number): void;
+  /** Right click on an enemy (focus fire). */
+  onEnemyClick?(enemyId: number): void;
 }
 
 /** World units per map cell. The sim works in cells; only the renderer knows this scale. */
@@ -63,6 +81,8 @@ const TRACER_LIFE = 0.12;
 const MAX_PIXEL_RATIO = 2;
 /** A press that moves less than this many pixels counts as a click. */
 const CLICK_SLOP = 5;
+/** A right click picks the nearest enemy within this many pixels. */
+const ENEMY_PICK_PIXELS = 36;
 
 const COLORS = {
   sky: '#0c0a15',
@@ -79,7 +99,7 @@ const COLORS = {
   tracerCrit: '#ff8a4d',
 };
 
-export function createBattlefield(container: HTMLElement, sim: Sim): Battlefield {
+export function createBattlefield(container: HTMLElement, sim: Sim, input: BattlefieldInput = {}): Battlefield {
   const { cols, rows } = sim.map.def;
   /** Sim cell coordinates to world X/Z. The map is centred on the origin. */
   const wx = (x: number): number => (x - cols / 2) * CELL;
@@ -148,6 +168,7 @@ export function createBattlefield(container: HTMLElement, sim: Sim): Battlefield
     tileMesh.setMatrixAt(tileIndex++, matrix.makeTranslation(wx(col + 0.5), TILE_HEIGHT / 2, wz(row + 0.5)));
   }
   scene.add(tileMesh);
+  const tileMaterial = tileMesh.material as MeshStandardMaterial;
 
   const exit = sim.map.points[sim.map.points.length - 1]!;
   const rift = new Mesh(
@@ -227,7 +248,8 @@ export function createBattlefield(container: HTMLElement, sim: Sim): Battlefield
 
   const raycaster = new Raycaster();
   const ndc = new Vector2();
-  let press: { x: number; y: number } | null = null;
+  let press: { x: number; y: number; button: number } | null = null;
+  let placing = false;
 
   function heroUnder(clientX: number, clientY: number): number | null {
     const rect = canvas.getBoundingClientRect();
@@ -239,18 +261,63 @@ export function createBattlefield(container: HTMLElement, sim: Sim): Battlefield
     }
     return null;
   }
+  const tilePlane = new Plane(new Vector3(0, 1, 0), -TILE_HEIGHT);
+  const planeHit = new Vector3();
+  /** The build tile under the pointer, or null. Call after heroUnder, which aims the raycaster. */
+  function tileUnder(): { col: number; row: number } | null {
+    if (!raycaster.ray.intersectPlane(tilePlane, planeHit)) return null;
+    const col = Math.floor(planeHit.x / CELL + cols / 2);
+    const row = Math.floor(planeHit.z / CELL + rows / 2);
+    if (col < 0 || row < 0 || col >= cols || row >= rows) return null;
+    return sim.map.buildTiles.has(row * cols + col) ? { col, row } : null;
+  }
+  const projected = new Vector3();
+  const pickPoint = { x: 0, y: 0 };
+  /** The enemy whose body is nearest to the pointer on screen, within a small radius. */
+  function enemyUnder(clientX: number, clientY: number): number | null {
+    const rect = canvas.getBoundingClientRect();
+    let best: number | null = null;
+    let bestDistance = ENEMY_PICK_PIXELS;
+    for (const e of sim.state.enemies) {
+      pointAt(sim.map, e.dist, pickPoint);
+      projected.set(wx(pickPoint.x), ENEMY_RADIUS, wz(pickPoint.y)).project(camera);
+      const sx = rect.left + ((projected.x + 1) / 2) * rect.width;
+      const sy = rect.top + ((1 - projected.y) / 2) * rect.height;
+      const distance = Math.hypot(sx - clientX, sy - clientY);
+      if (distance < bestDistance) {
+        bestDistance = distance;
+        best = e.id;
+      }
+    }
+    return best;
+  }
   function onPointerDown(e: PointerEvent): void {
-    if (e.button === 0) press = { x: e.clientX, y: e.clientY };
+    if (e.button === 0 || e.button === 2) press = { x: e.clientX, y: e.clientY, button: e.button };
   }
   function onPointerUp(e: PointerEvent): void {
-    if (e.button !== 0 || !press) return;
+    if (!press || e.button !== press.button) return;
     const moved = Math.hypot(e.clientX - press.x, e.clientY - press.y);
     press = null;
-    // Left click selects the hero under the pointer, or clears the selection on empty ground.
-    if (moved <= CLICK_SLOP) selectedUid = heroUnder(e.clientX, e.clientY);
+    if (moved > CLICK_SLOP) return;
+    if (e.button === 2) {
+      const enemy = enemyUnder(e.clientX, e.clientY);
+      if (enemy !== null) input.onEnemyClick?.(enemy);
+      return;
+    }
+    // Left click: a hero is selected, a free build tile is reported, empty ground clears.
+    const hero = heroUnder(e.clientX, e.clientY);
+    const tile = hero === null ? tileUnder() : null;
+    if (tile) {
+      input.onTileClick?.(tile.col, tile.row);
+      return;
+    }
+    selectedUid = hero;
+    input.onSelect?.(hero);
   }
+  const onContextMenu = (e: Event): void => e.preventDefault();
   canvas.addEventListener('pointerdown', onPointerDown);
   canvas.addEventListener('pointerup', onPointerUp);
+  canvas.addEventListener('contextmenu', onContextMenu);
 
   // ---------- enemies ----------
   const enemyMesh = new InstancedMesh(
@@ -377,6 +444,8 @@ export function createBattlefield(container: HTMLElement, sim: Sim): Battlefield
       core.rotation.y += dt * 0.8;
       syncHeroes();
       syncSelection();
+      tileMaterial.emissive.set(placing ? COLORS.selection : '#000000');
+      tileMaterial.emissiveIntensity = placing ? 0.12 + Math.sin(clock * 4) * 0.05 : 0;
       syncEnemies(alpha);
       syncTracers(dt);
       renderer.render(scene, camera);
@@ -396,10 +465,19 @@ export function createBattlefield(container: HTMLElement, sim: Sim): Battlefield
       }
     },
 
+    select(heroUid) {
+      selectedUid = heroUid;
+    },
+
+    setPlacing(active) {
+      placing = active;
+    },
+
     dispose() {
       observer.disconnect();
       canvas.removeEventListener('pointerdown', onPointerDown);
       canvas.removeEventListener('pointerup', onPointerUp);
+      canvas.removeEventListener('contextmenu', onContextMenu);
       rts.dispose();
       for (const material of heroMaterials) material.dispose();
       for (const d of disposables) d.dispose();
