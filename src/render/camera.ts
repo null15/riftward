@@ -10,6 +10,10 @@ import { PerspectiveCamera, Vector3 } from 'three';
  */
 export interface RtsCamera {
   readonly camera: PerspectiveCamera;
+  /** The ground point the camera looks at and its distance to it, after smoothing. */
+  readonly view: { readonly x: number; readonly z: number; readonly distance: number };
+  /** Jumps to look at a ground point, for example after a minimap click. */
+  lookAt(x: number, z: number): void;
   /** Applies input and smoothing. Call once per frame with real seconds. */
   update(dt: number): void;
   setViewport(width: number, height: number): void;
@@ -31,7 +35,7 @@ export interface RtsCameraOptions {
 const ELEVATION = (56 * Math.PI) / 180;
 const FOV = 38;
 /** A standing hero fills this share of the screen height: default, closest and furthest zoom. */
-const HERO_SHARE = { start: 1 / 8, closest: 1 / 5, furthest: 1 / 20 };
+const HERO_SHARE = { start: 1 / 7, closest: 1 / 3, furthest: 1 / 18 };
 /** Pan speed in screen heights per second, so it feels the same at every zoom. */
 const PAN_SPEED = 1.4;
 const EDGE_PIXELS = 14;
@@ -179,6 +183,16 @@ export function createRtsCamera(options: RtsCameraOptions): RtsCamera {
 
   return {
     camera,
+    view: now,
+
+    lookAt(x, z) {
+      goal.x = x;
+      goal.z = z;
+      clampGoal();
+      now.x = goal.x;
+      now.z = goal.z;
+      place();
+    },
 
     update(dt) {
       let px = 0;

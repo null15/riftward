@@ -41,7 +41,7 @@ src/ui/      React + Tailwind + shadcn/ui HUD. Reads snapshots, sends commands.
 src/app/     Bootstrap, fixed-step game loop, sim-to-HUD snapshot.
 src/meta/    Account save and progression (not started).
 tools/       Dev-time scripts. `tools/meshy/pipeline.mjs` is the asset pipeline
-             (untested until a Meshy key exists). Balance bot not started.
+             (tested end to end; usage in its header). Balance bot not started.
 docs/        DESIGN.md.
 ```
 
@@ -65,7 +65,7 @@ Rules. The first one is enforced by `tsconfig.sim.json` and
 7. View state (camera, selected hero) lives in `src/render`, not in the sim.
 8. No network at runtime. Fonts and every asset are bundled.
 9. Sim distances are in map cells. The renderer alone converts to world units
-   (`CELL = 2` in `src/render/battlefield.ts`; a hero is 1.7 units tall).
+   (`src/render/layout.ts`: `CELL = 2`, a hero is 2.5 units tall).
 
 ## Where to add things
 
@@ -87,8 +87,11 @@ Rules. The first one is enforced by `tsconfig.sim.json` and
 ## Current state
 
 Walking skeleton. Four starter heroes are placed automatically
-(`src/data/starters.ts`) and fight generated waves. Placeholder visuals: capsule
-heroes, sphere enemies. The HUD is a neutral stub. The owner rejected flat UI:
+(`src/data/starters.ts`) and fight generated waves. The world is procedural
+(`src/render/world.ts`: grass island, sunken flagstone road, rune build slabs,
+sun shadows, void backdrop). Kaede has a Meshy model with cel shading
+(`src/render/heroes.ts`); the other heroes are capsules and enemies are
+spheres. No props, landmarks or attack effects yet. The HUD is a neutral stub. The owner rejected flat UI:
 the real HUD is a Warcraft III style console with ornate textured frames (see
 DESIGN.md section 2). Balance is untuned: the starter four cannot clear an
 Adventure without the shop and items.
@@ -113,5 +116,12 @@ Adventure without the shop and items.
   preview needs `T3CODE_SERVER_BROWSER_SANDBOX=0` (set on 2026-12-11 in
   `~/.config/systemd/user/t3code.service.d/browser-sandbox.conf`, active after
   a T3 restart). If the preview still fails, say plainly that the change is
-  unverified. As of 2026-12-11 nothing in `src/render` or `src/ui` has been
-  seen in a browser.
+  unverified. The preview machine has no GPU (SwiftShader, a few frames per
+  second), so `battlefield.ts` drops to a low quality tier there; frame rate
+  must be measured on real hardware. In dev builds `window.__battlefield`
+  exposes `lookAt(col, row)` to aim the camera for a screenshot.
+- The Meshy key is in `/root/.config/riftward/meshy.env` (outside the repo,
+  expires 2027-01-10). Run the pipeline with
+  `node --env-file=/root/.config/riftward/meshy.env tools/meshy/pipeline.mjs ...`.
+  Generation spends the owner's credits: check the balance and keep to the
+  credit plan in DESIGN.md section 5.

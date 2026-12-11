@@ -70,9 +70,11 @@ Consequences:
   cells, a long winding path). Warcraft III style camera: tilted perspective,
   pan with WASD or arrow keys, screen-edge scroll and middle-mouse drag, wheel
   zoom between limits, clamped to the map. At the default zoom a hero is about
-  one eighth of the screen height, because heroes will be detailed anime models
-  with aura effects. Scale: one tile is 2 world units, a hero about 1.7. Heroes
-  are selected with a click and show a selection circle. No minimap yet.
+  one seventh of the screen height, because heroes are detailed anime models
+  with aura effects. Scale: one tile is 2 world units and a hero is 2.5 (drawn
+  larger than life, as Warcraft III towers are, so the default view still shows
+  about ten cells across). Heroes are selected with a click and show a
+  selection circle. No minimap yet.
 - **Run length:** 25 waves per Adventure. Elite spawns mid-wave on waves 5 and 15.
   Boss with a small wave on waves 10 and 20. Big final boss on wave 25.
   Wave duration is not fixed and is not a design target.
@@ -231,18 +233,30 @@ twice. Raw downloads go to `assets-src/` (git-ignored).
   clean stylized colour.
 - **Rig and clips:** Meshy auto-rig (biped, returns walking and running clips),
   then library animation clips joined into one GLB.
-- **Compression:** meshopt or Draco, WebP or KTX2 textures. Target 1 to 2 MB per
-  hero. Models load after the first frame, never before it.
-- **Loader:** hero visuals sit behind one interface in `src/render`, so a
-  capsule, a GLB or a billboard can be swapped without touching the sim.
-- **Look:** toon shading plus outlines in Three.js so all models read as one style.
+- **Compression:** `pipeline.mjs pack <id>` writes `public/models/<id>.glb`
+  with a 1024 px WebP texture (about 1.1 MB per hero). Meshopt geometry
+  compression is a later option. Models load after the first frame, never
+  before it.
+- **Loader:** `src/render/heroes.ts` maps hero ids to models. A hero without a
+  model, or whose file is still loading, is a capsule.
+- **Look:** two-tone toon shading plus an ink outline, applied in
+  `src/render/heroes.ts`, so all models read as one style.
+- **Viewer:** with the dev server running, `/tools/meshy/view.html?id=<id>`
+  shows a raw result (`cam=front|face|game`, `clip=<name>`, `shots=4`).
+- **World art:** the terrain is procedural (`src/render/world.ts`, textures
+  baked at startup by `src/render/procedural.ts`). It ships no image files.
 - **2D art:** the same sheet feeds portraits, shop cards and the MVP splash.
 - **Audio:** ElevenLabs for hero barks, announcer and sound effects.
 - **Credit plan (1,000 Meshy credits):** concept 6, model 15, rig 5, clips 3
   each, so about 38 per hero with four clips. 8 heroes ~305, 3 bosses + 2
   elites ~190, portraits and UI art ~150, retries ~355.
-- **First task once a key exists:** push one hero through the whole pipeline and
-  judge it at the in-game camera distance before generating the rest.
+- **First hero test (2026-12-11, 35 credits, about 4 minutes):** Kaede went
+  through all four steps. Body, outfit, rig and clips are good. The face is
+  weak in close-up (eyes are dark blobs) and the dark palette reads poorly at
+  game size. Consequences: close-ups (portraits, shop cards, MVP splash) use
+  the 2D concept art, never the 3D face; concept prompts must ask for bright,
+  saturated colours and a strong silhouette. Open: whether to retexture with
+  `meshy-7` (10 credits) for a sharper face.
 
 ## 6. Schedule
 

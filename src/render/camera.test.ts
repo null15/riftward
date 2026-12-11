@@ -6,7 +6,7 @@ import { createRtsCamera, type RtsCamera } from './camera';
  * The camera only needs event targets and a bounding box, so these tests run
  * in Node with minimal stand-ins for window, document and the canvas.
  */
-const HERO_HEIGHT = 1.7;
+const HERO_HEIGHT = 2.5;
 const VIEWPORT = { width: 1920, height: 1080 };
 const BOUNDS = { halfWidth: 40, halfDepth: 28 };
 
@@ -61,9 +61,9 @@ function heroShare(rts: RtsCamera): number {
 }
 
 describe('RTS camera', () => {
-  it('starts with a hero about one eighth of the screen height', () => {
+  it('starts with a hero about one seventh of the screen height', () => {
     const rts = make();
-    expect(heroShare(rts)).toBeCloseTo(1 / 8, 3);
+    expect(heroShare(rts)).toBeCloseTo(1 / 7, 3);
     expect(rts.camera.position.y).toBeGreaterThan(0);
     rts.dispose();
   });
@@ -73,12 +73,12 @@ describe('RTS camera', () => {
     for (let i = 0; i < 60; i++) fire(element, 'wheel', { deltaY: -120, deltaMode: 0 });
     settle(rts);
     const closest = heroShare(rts);
-    expect(closest).toBeCloseTo(1 / 5, 3);
+    expect(closest).toBeCloseTo(1 / 3, 3);
 
     for (let i = 0; i < 120; i++) fire(element, 'wheel', { deltaY: 120, deltaMode: 0 });
     settle(rts);
     const furthest = heroShare(rts);
-    expect(furthest).toBeCloseTo(1 / 20, 3);
+    expect(furthest).toBeCloseTo(1 / 18, 3);
     rts.dispose();
   });
 
