@@ -4,19 +4,14 @@ import { runHeadless } from './headless';
 import { collectModifiers } from './heroes';
 import { createSim, dispatch, drainEvents, step, type Sim } from './sim';
 import { deriveHeroStats, xpToNext } from './stats';
-import { fieldHero, grantHero } from './testkit';
+import { fieldHero, grantHero, heroTiles, plainCell, type Cell } from './testkit';
 import type { Content, SimEvent } from './types';
 
-/** The four heroes of the first build, on tiles that spread kills between them. */
-const STARTERS: ReadonlyArray<{ heroId: string; col: number; row: number }> = [
-  { heroId: 'brann', col: 11, row: 5 },
-  { heroId: 'juno', col: 13, row: 10 },
-  { heroId: 'lysa', col: 11, row: 11 },
-  { heroId: 'kaede', col: 6, row: 21 },
-];
+/** The four heroes of the first build, each on the best free tile of the map. */
+const STARTERS = ['brann', 'juno', 'lysa', 'kaede'];
 
 function placeStarters(sim: Sim): void {
-  for (const p of STARTERS) fieldHero(sim, p.heroId, p.col, p.row);
+  for (const heroId of STARTERS) fieldHero(sim, heroId);
 }
 
 /** Steps until `done` returns true for a drained batch of events. Returns everything seen. */
@@ -58,28 +53,31 @@ describe('commands', () => {
     const sim = createSim(CONTENT, 1);
     const kaede = grantHero(sim, 'kaede');
     const juno = grantHero(sim, 'juno');
+    const [a, b] = heroTiles(sim) as [Cell, Cell];
+    const [roadCol, roadRow] = sim.map.def.path[3]!;
+    const plain = plainCell(sim);
     expect(sim.state.bench.map((h) => h.uid)).toEqual([kaede.uid, juno.uid]);
-    expect(dispatch(sim, { type: 'placeHero', heroUid: 999, col: 7, row: 3 }).ok).toBe(false);
-    expect(dispatch(sim, { type: 'placeHero', heroUid: kaede.uid, col: 5, row: 4 }).ok).toBe(false); // path
-    expect(dispatch(sim, { type: 'placeHero', heroUid: kaede.uid, col: 39, row: 27 }).ok).toBe(false); // not next to the path
-    expect(dispatch(sim, { type: 'placeHero', heroUid: kaede.uid, col: 40, row: 3 }).ok).toBe(false); // outside the map
-    expect(dispatch(sim, { type: 'placeHero', heroUid: kaede.uid, col: 7, row: 3 }).ok).toBe(true);
-    expect(dispatch(sim, { type: 'placeHero', heroUid: juno.uid, col: 7, row: 3 }).ok).toBe(false); // occupied
-    expect(drainEvents(sim)).toEqual([{ type: 'heroPlaced', heroUid: kaede.uid, col: 7, row: 3, fromBench: true }]);
+    expect(dispatch(sim, { type: 'placeHero', heroUid: 999, ...a }).ok).toBe(false);
+    expect(dispatch(sim, { type: 'placeHero', heroUid: kaede.uid, col: roadCol, row: roadRow }).ok).toBe(false); // road
+    expect(dispatch(sim, { type: 'placeHero', heroUid: kaede.uid, ...plain }).ok).toBe(false); // not a hero tile
+    expect(dispatch(sim, { type: 'placeHero', heroUid: kaede.uid, col: sim.map.def.cols, row: 0 }).ok).toBe(false); // outside the map
+    expect(dispatch(sim, { type: 'placeHero', heroUid: kaede.uid, ...a }).ok).toBe(true);
+    expect(dispatch(sim, { type: 'placeHero', heroUid: juno.uid, ...a }).ok).toBe(false); // occupied
+    expect(drainEvents(sim)).toEqual([{ type: 'heroPlaced', heroUid: kaede.uid, ...a, fromBench: true }]);
 
     // Placing a fielded hero again moves it.
-    expect(dispatch(sim, { type: 'placeHero', heroUid: kaede.uid, col: 7, row: 5 }).ok).toBe(true);
+    expect(dispatch(sim, { type: 'placeHero', heroUid: kaede.uid, ...b }).ok).toBe(true);
     expect(sim.state.heroes).toHaveLength(1);
-    expect(sim.state.heroes[0]).toMatchObject({ col: 7, row: 5 });
-    expect(drainEvents(sim)).toEqual([{ type: 'heroPlaced', heroUid: kaede.uid, col: 7, row: 5, fromBench: false }]);
+    expect(sim.state.heroes[0]).toMatchObject(b);
+    expect(drainEvents(sim)).toEqual([{ type: 'heroPlaced', heroUid: kaede.uid, ...b, fromBench: false }]);
 
     expect(dispatch(sim, { type: 'startWave' }).ok).toBe(true);
     expect(dispatch(sim, { type: 'startWave' }).ok).toBe(false);
     // Combat: no moving, no benching, no selling. A benched hero may still join.
-    expect(dispatch(sim, { type: 'placeHero', heroUid: kaede.uid, col: 7, row: 3 }).ok).toBe(false);
+    expect(dispatch(sim, { type: 'placeHero', heroUid: kaede.uid, ...a }).ok).toBe(false);
     expect(dispatch(sim, { type: 'benchHero', heroUid: kaede.uid }).ok).toBe(false);
     expect(dispatch(sim, { type: 'sellHero', heroUid: kaede.uid }).ok).toBe(false);
-    expect(dispatch(sim, { type: 'placeHero', heroUid: juno.uid, col: 7, row: 3 }).ok).toBe(true);
+    expect(dispatch(sim, { type: 'placeHero', heroUid: juno.uid, ...a }).ok).toBe(true);
     expect(sim.state.bench).toHaveLength(0);
     expect(dispatch(sim, { type: 'setSpeed', speed: 3 }).ok).toBe(true);
     expect(sim.state.speed).toBe(3);
@@ -87,7 +85,7 @@ describe('commands', () => {
 
   it('benches a hero between waves and keeps its progress', () => {
     const sim = createSim(CONTENT, 1);
-    const kaede = fieldHero(sim, 'kaede', 7, 3);
+    const kaede = fieldHero(sim, 'kaede');
     expect(dispatch(sim, { type: 'benchHero', heroUid: kaede.uid })).toEqual({ ok: true });
     expect(sim.state.heroes).toHaveLength(0);
     expect(sim.state.bench[0]).toMatchObject({ uid: kaede.uid, col: -1, row: -1 });
@@ -203,7 +201,7 @@ describe('combat rewards', () => {
     // Tough enemies, so several are in range at once.
     const tough: Content = { ...CONTENT, enemies: CONTENT.enemies.map((e) => ({ ...e, hp: e.hp * 20 })) };
     const sim = createSim(tough, 5);
-    const juno = fieldHero(sim, 'juno', 7, 3);
+    const juno = fieldHero(sim, 'juno');
     dispatch(sim, { type: 'startWave' });
     const inRange = () =>
       sim.state.enemies.filter((e) => Math.hypot(e.x - (juno.col + 0.5), e.y - (juno.row + 0.5)) <= juno.stats.range - 0.3);
@@ -217,10 +215,12 @@ describe('combat rewards', () => {
   });
 
   it('focus fire takes one hero, several heroes, or everyone', () => {
-    const sim = createSim(CONTENT, 5);
-    const juno = fieldHero(sim, 'juno', 7, 3);
-    const kaede = fieldHero(sim, 'kaede', 8, 3);
-    const lysa = fieldHero(sim, 'lysa', 9, 3);
+    // Tough enemies, so two are alive at once. They cost no citadel HP, so the wave ends without ending the run.
+    const tough: Content = { ...CONTENT, enemies: CONTENT.enemies.map((e) => ({ ...e, hp: e.hp * 20, leak: 0 })) };
+    const sim = createSim(tough, 5);
+    const juno = fieldHero(sim, 'juno');
+    const kaede = fieldHero(sim, 'kaede');
+    const lysa = fieldHero(sim, 'lysa');
     dispatch(sim, { type: 'startWave' });
     runUntil(sim, () => sim.state.enemies.length >= 2);
     const [a, b] = sim.state.enemies;

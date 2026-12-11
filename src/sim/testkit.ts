@@ -28,10 +28,55 @@ export function grantGold(sim: Sim, amount: number): void {
   sim.state.gold += amount;
 }
 
-/** Buys nothing: grants a hero and puts it on a build tile. */
-export function fieldHero(sim: Sim, heroId: string, col: number, row: number): HeroState {
+export interface Cell {
+  col: number;
+  row: number;
+}
+
+/**
+ * The map's hero tiles, best first: the tile that sees the most road within
+ * `reach` cells leads, and of two equal tiles the one nearer the rift. Tests
+ * take their tiles from here instead of writing coordinates, so they survive
+ * a new map.
+ */
+export function heroTiles(sim: Sim, reach = 2): Cell[] {
+  const { cols } = sim.map.def;
+  const point = { x: 0, y: 0 };
+  const scored = [...sim.map.buildTiles].map((key) => {
+    const cell = { col: key % cols, row: Math.floor(key / cols) };
+    let seen = 0;
+    let first = Infinity;
+    for (let d = 0; d <= sim.map.length; d += 0.5) {
+      pointAt(sim.map, d, point);
+      if (Math.hypot(point.x - (cell.col + 0.5), point.y - (cell.row + 0.5)) > reach) continue;
+      seen += 1;
+      if (first === Infinity) first = d;
+    }
+    return { cell, seen, first, key };
+  });
+  scored.sort((a, b) => b.seen - a.seen || a.first - b.first || a.key - b.key);
+  return scored.map((s) => s.cell);
+}
+
+/** A cell that is neither road nor hero tile, for tests of refused placements. */
+export function plainCell(sim: Sim): Cell {
+  const { cols, rows } = sim.map.def;
+  for (let key = 0; key < cols * rows; key++) {
+    if (!sim.map.pathTiles.has(key) && !sim.map.buildTiles.has(key)) return { col: key % cols, row: Math.floor(key / cols) };
+  }
+  throw new Error('plainCell: every cell is road or hero tile');
+}
+
+/**
+ * Buys nothing: grants a hero and puts it on a build tile. Without a tile the
+ * hero takes the best free one (see heroTiles).
+ */
+export function fieldHero(sim: Sim, heroId: string, col?: number, row?: number): HeroState {
   const hero = grantHero(sim, heroId);
-  const result = placeHero(sim, hero.uid, col, row);
+  let cell: Cell | undefined = col === undefined || row === undefined ? undefined : { col, row };
+  cell ??= heroTiles(sim).find((t) => !sim.state.heroes.some((h) => h.col === t.col && h.row === t.row));
+  if (!cell) throw new Error('fieldHero: no free hero tile');
+  const result = placeHero(sim, hero.uid, cell.col, cell.row);
   if (!result.ok) throw new Error(`fieldHero: ${result.reason}`);
   sim.events = [];
   return hero;
@@ -62,6 +107,9 @@ export function spawnEnemy(sim: Sim, enemyId: string, dist: number, hp?: number)
     x: 0,
     y: 0,
     stun: 0,
+    stunned: 0,
+    stunGrace: 0,
+    pushGate: 0,
     statuses: [],
     contractId: null,
     damageBy: {},
@@ -155,7 +203,7 @@ export function tinyContent(hero: Partial<HeroDef> = {}, over: Partial<Content> 
       inventorySlots: 6,
       mergeCount: 3,
       burnInterval: 0.5,
-      crowdControl: { slowCap: 0.7, bossSlow: 0.5, eliteFactor: 0.5 },
+      crowdControl: { slowCap: 0.7, bossSlow: 0.5, eliteFactor: 0.5, stunCap: 100, stunGrace: 0, knockbackGap: 0 },
       waveClearGold: { base: 10, perWave: 0 },
       shop: {
         heroSlots: 3,

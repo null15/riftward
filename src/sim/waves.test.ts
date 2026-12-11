@@ -49,23 +49,34 @@ describe('wave generation', () => {
 describe('map', () => {
   const map = buildMap(CONTENT.map);
 
-  it('is the 40 x 28 jam map with one continuous path', () => {
-    expect(map.def).toMatchObject({ cols: 40, rows: 28 });
-    expect(map.length).toBe(104); // 105 path cells
-    expect(pointAt(map, 0, { x: 0, y: 0 })).toEqual({ x: 0.5, y: 4.5 }); // rift on the west edge
-    expect(pointAt(map, map.length, { x: 0, y: 0 })).toEqual({ x: 36.5, y: 10.5 }); // citadel core
-    expect(pointAt(map, 12.5, { x: 0, y: 0 })).toEqual({ x: 12.5, y: 5 }); // half a cell into the first turn
-    expect(pointAt(map, -5, { x: 0, y: 0 })).toEqual({ x: 0.5, y: 4.5 });
-    expect(pointAt(map, 999, { x: 0, y: 0 })).toEqual({ x: 36.5, y: 10.5 });
-    expect(map.pathTiles.size).toBe(105); // the path never crosses itself
+  it('is the 18 x 11 jam map with one continuous path', () => {
+    expect(map.def).toMatchObject({ cols: 18, rows: 11 });
+    expect(map.length).toBe(42); // 43 path cells
+    expect(pointAt(map, 0, { x: 0, y: 0 })).toEqual({ x: 1.5, y: 0.5 }); // rift on the north edge
+    expect(pointAt(map, map.length, { x: 0, y: 0 })).toEqual({ x: 13.5, y: 6.5 }); // core
+    expect(pointAt(map, 5.5, { x: 0, y: 0 })).toEqual({ x: 2, y: 5.5 }); // half a cell into the first turn
+    expect(pointAt(map, -5, { x: 0, y: 0 })).toEqual({ x: 1.5, y: 0.5 });
+    expect(pointAt(map, 999, { x: 0, y: 0 })).toEqual({ x: 13.5, y: 6.5 });
+    expect(map.pathTiles.size).toBe(43); // the path never crosses itself
   });
 
-  it('only allows building next to the path', () => {
-    expect(map.buildTiles.has(tileKey(map.def, 11, 5))).toBe(true); // inside the first corner
-    expect(map.buildTiles.has(tileKey(map.def, 5, 4))).toBe(false); // path
-    expect(map.buildTiles.has(tileKey(map.def, 15, 12))).toBe(false); // two cells from any path
-    expect(map.buildTiles.has(tileKey(map.def, 39, 27))).toBe(false); // far corner
+  it('only allows building on the hero spots of the map', () => {
+    expect(map.buildTiles.size).toBe(20);
+    expect(map.buildTiles.has(tileKey(map.def, 2, 3))).toBe(true); // inside the western U
+    expect(map.buildTiles.has(tileKey(map.def, 7, 4))).toBe(false); // path
+    expect(map.buildTiles.has(tileKey(map.def, 4, 2))).toBe(false); // touches the path, but is no spot
+    expect(map.buildTiles.has(tileKey(map.def, 17, 10))).toBe(false); // far corner
     for (const key of map.buildTiles) expect(map.pathTiles.has(key)).toBe(false);
+  });
+
+  it('lets a map without spots build on every cell that touches the path', () => {
+    const open = buildMap({ id: 'open', cols: 5, rows: 3, path: [[0, 1], [1, 1], [2, 1]] });
+    expect(open.buildTiles.has(tileKey(open.def, 3, 0))).toBe(true); // diagonal neighbour
+    expect(open.buildTiles.has(tileKey(open.def, 4, 1))).toBe(false); // two cells away
+  });
+
+  it('rejects a hero spot on the path', () => {
+    expect(() => buildMap({ id: 'bad', cols: 5, rows: 3, path: [[0, 1], [1, 1]], spots: [[1, 1]] })).toThrow(/on the path/);
   });
 
   it('rejects a path with a gap', () => {

@@ -176,6 +176,11 @@ export interface MapDef {
   rows: number;
   /** Ordered path cells as [col, row]. Consecutive cells must be orthogonal neighbours. */
   path: ReadonlyArray<readonly [number, number]>;
+  /**
+   * Cells a hero may stand on, as [col, row], chosen by the map designer.
+   * Without this list every cell that touches the path is buildable.
+   */
+  spots?: ReadonlyArray<readonly [number, number]>;
 }
 
 export interface ShopDef {
@@ -235,6 +240,12 @@ export interface BalanceDef {
     bossSlow: number;
     /** Multiplier on stun time and knockback distance against elites. Bosses are immune. */
     eliteFactor: number;
+    /** Longest unbroken stun in seconds, however many stuns are stacked on top of each other. */
+    stunCap: number;
+    /** Seconds after a stun ends in which the enemy cannot be stunned again. */
+    stunGrace: number;
+    /** Cells an enemy must walk past the spot of its last knockback before it can be knocked back again. */
+    knockbackGap: number;
   };
   waveClearGold: { base: number; perWave: number };
   shop: ShopDef;
@@ -483,6 +494,12 @@ export interface EnemyState {
   y: number;
   /** Seconds of stun left. */
   stun: number;
+  /** Seconds stunned without a break. Limits how long stacked stuns can hold an enemy. */
+  stunned: number;
+  /** Seconds left in which a new stun does nothing. */
+  stunGrace: number;
+  /** Path distance the enemy must reach before a knockback moves it again. */
+  pushGate: number;
   statuses: EnemyStatus[];
   /** Portal contract this enemy belongs to, or null. */
   contractId: number | null;

@@ -42,7 +42,7 @@ Consequences:
 ## 2. Locked decisions (owner answers, 2026-12-11)
 
 - **Genre:** tower defense where towers are heroes. Reference feel: Warcraft III
-  custom tower defense maps (raised build tiles beside a sunken mob path).
+  custom tower defense maps (large hero towers beside a sunken mob path).
 - **Presentation:** real 3D in Three.js. Heroes are full-proportion anime
   characters (about seven heads tall, not chibi) with clean cel shading and
   detailed outfits, in the style of MMD or VRM models. Every hero has visible
@@ -65,14 +65,38 @@ Consequences:
   in-engine with real models.
 - **Setting:** dimensional rift fantasy. A citadel at the crossroads of worlds.
   Heroes are pulled in from different dimensions, enemies pour out of rifts.
-- **Map:** fixed enemy path, heroes placed on build tiles next to it.
-- **Map size and camera:** the map is larger than one screen (about 40 x 28
-  cells, a long winding path). Warcraft III style camera: tilted perspective,
-  pan with WASD or arrow keys, screen-edge scroll and middle-mouse drag, wheel
-  zoom between limits, clamped to the map. At the default zoom a hero is about
-  one eighth of the screen height, because heroes will be detailed anime models
-  with aura effects. Scale: one tile is 2 world units, a hero about 1.7. Heroes
-  are selected with a click and show a selection circle. No minimap yet.
+- **Map:** fixed enemy path. Heroes stand on hero spots that the map lists
+  (`MapDef.spots`): pockets of two or three cells in the grass beside the road,
+  each drawn as a round stone disc whose rune lights up while a hero is being
+  placed and under a placed hero. The owner rejected a carpet of build tiles
+  along the whole road (2026-12-11). A map without `spots` falls back to "every
+  cell that touches the path".
+- **Map size and camera (owner, 2026-12-11):** the map is small. The first map
+  was about 40 x 28 cells and the owner called it too big. Now it is 18 x 11
+  cells with a road of 43 cells, in the shape of the owner's sketch: down the
+  west side, a tight U, across the top, back through the middle, a second U,
+  then the core. The road keeps to 14 x 8 cells, wide and shallow like the
+  screen above the HUD. The default view holds the whole road and every hero
+  spot, as close as the window allows (the owner asked to see about 80% of the
+  map without panning; the rest is the margin kept for buildings, see below).
+  Warcraft III style camera: tilted perspective, wheel zoom from a close hero
+  to the whole map, a little panning with WASD, arrow keys or middle-mouse
+  drag, never beyond what the furthest zoom shows. No screen-edge scrolling:
+  with so little to pan it only gets in the way. No minimap.
+- **Scale (owner, 2026-12-11):** one cell is 2 world units and a hero is 3.8
+  tall, so a hero fills a cell and only two fit above each other in a pocket
+  between two stretches of road. At the default view a hero is between a
+  sixth and a seventh of the screen height. Hero ranges are long to match: 1.35
+  times the first numbers (melee about 2.2 cells, ranged up to 4.9). Apply the
+  same factor to every new hero. Heroes are selected with a click and show a
+  selection circle and their range.
+- **Buildings (reserved, OPEN):** the owner's sketch keeps the east side and
+  the south side of the map for "clickable units for system things" (shop,
+  portal and the like). Column 16 and row 9 of the map are kept free for them.
+  Nothing is built and no click contract exists yet.
+- **HUD and camera (to do):** the Warcraft III console will cover the bottom of
+  the screen. When it exists, the default view must fit the road above it
+  (`fit` in `src/render/camera.ts` takes the screen edges as its limits).
 - **Run length:** 25 waves per Adventure. Elite spawns mid-wave on waves 5 and 15.
   Boss with a small wave on waves 10 and 20. Big final boss on wave 25.
   Wave duration is not fixed and is not a design target.
@@ -231,18 +255,39 @@ twice. Raw downloads go to `assets-src/` (git-ignored).
   clean stylized colour.
 - **Rig and clips:** Meshy auto-rig (biped, returns walking and running clips),
   then library animation clips joined into one GLB.
-- **Compression:** meshopt or Draco, WebP or KTX2 textures. Target 1 to 2 MB per
-  hero. Models load after the first frame, never before it.
-- **Loader:** hero visuals sit behind one interface in `src/render`, so a
-  capsule, a GLB or a billboard can be swapped without touching the sim.
-- **Look:** toon shading plus outlines in Three.js so all models read as one style.
+- **Compression:** `pipeline.mjs pack <id>` writes `public/models/<id>.glb`
+  with a 1024 px WebP texture (about 1.1 MB per hero). Meshopt geometry
+  compression is a later option. Models load after the first frame, never
+  before it.
+- **Loader:** `src/render/heroes.ts` maps hero ids to models. A hero without a
+  model, or whose file is still loading, is a capsule.
+- **Look:** two-tone toon shading plus an ink outline, applied in
+  `src/render/heroes.ts`, so all models read as one style.
+- **Viewer:** with the dev server running, `/tools/meshy/view.html?id=<id>`
+  shows a raw result (`cam=front|face|game`, `clip=<name>`, `shots=4`).
+- **World art:** the terrain is procedural (`src/render/world.ts`, textures
+  baked at startup by `src/render/procedural.ts`). It ships no image files.
 - **2D art:** the same sheet feeds portraits, shop cards and the MVP splash.
 - **Audio:** ElevenLabs for hero barks, announcer and sound effects.
 - **Credit plan (1,000 Meshy credits):** concept 6, model 15, rig 5, clips 3
   each, so about 38 per hero with four clips. 8 heroes ~305, 3 bosses + 2
   elites ~190, portraits and UI art ~150, retries ~355.
-- **First task once a key exists:** push one hero through the whole pipeline and
-  judge it at the in-game camera distance before generating the rest.
+- **First hero test (2026-12-11, 35 credits, about 4 minutes):** Kaede went
+  through all four steps. Body, outfit, rig and clips are good. The face is
+  weak in close-up (eyes are dark blobs) and the dark palette reads poorly at
+  game size. Owner's answers (2026-12-11): the model is good enough in game;
+  the other heroes get brighter and bolder concept designs; close-ups
+  (portraits, shop cards, MVP splash) use the 2D concept art unless a
+  retexture makes the 3D face good enough. Not yet seen: the attack clip in
+  combat (the sword stays sheathed while the empty hand swings; a blade on the
+  hand bone or another clip would fix it).
+- **Retexture test (2026-12-11, 10 credits):** `pipeline.mjs retex kaede`
+  repaints the model with `meshy-7`, using the concept sheet as the style and
+  keeping the UVs. Result: flatter, cleaner colours and ink lines, which suit
+  cel shading, and a cleaner face; but the eyes are still plain dark shapes
+  and the skin turns very pale. Not good enough for portraits, so close-ups
+  stay 2D. Not put in the game yet: the owner decides whether the cleaner
+  texture is worth 10 credits per hero.
 
 ## 6. Schedule
 
@@ -260,8 +305,11 @@ twice. Raw downloads go to `assets-src/` (git-ignored).
 ## 7. Open questions
 
 - Final game title (3 to 40 characters).
-- Whether the first Meshy hero is good enough at the in-game camera. Decide
-  after the one-hero test, before generating the rest.
+- Hero placement: fixed hero spots (built) or free placement anywhere in the
+  pockets beside the road. The owner said "I don't want builder tiles like
+  that" about the tile carpet; which of the two they meant is not confirmed.
+- Whether to use the `meshy-7` retexture in game (section 5).
+- What the buildings on the east and south side are, and how they are used.
 - Item merge rule (section 3.3).
 - Whether to enter the sponsor tracks. Meshy's track needs a post on X about the
   game. Each sponsor track needs the email of the owner's account there.

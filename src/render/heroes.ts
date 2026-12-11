@@ -1,0 +1,252 @@
+import {
+  type AnimationAction,
+  type AnimationClip,
+  AnimationMixer,
+  BackSide,
+  Box3,
+  CapsuleGeometry,
+  DataTexture,
+  DoubleSide,
+  Group,
+  LoopOnce,
+  type Material,
+  Mesh,
+  MeshBasicMaterial,
+  MeshStandardMaterial,
+  MeshToonMaterial,
+  NearestFilter,
+  type Object3D,
+  RedFormat,
+  SkinnedMesh,
+  SphereGeometry,
+  Vector3,
+} from 'three';
+import { type GLTF, GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
+import { clone as cloneSkinned } from 'three/examples/jsm/utils/SkeletonUtils.js';
+import { HERO_HEIGHT } from './layout';
+
+/**
+ * Hero models. Each hero def id maps to a bundled GLB (made by
+ * tools/meshy/pipeline.mjs) with named animation clips. The model is drawn
+ * cel-shaded with an ink outline. A hero without an entry here, or whose file
+ * is still loading, is drawn as a capsule, so the game never waits on a model.
+ */
+const MODELS: Record<string, { file: string; idle: string; attack: string }> = {
+  kaede: { file: 'models/kaede.glb', idle: 'Idle', attack: 'Right_Hand_Sword_Slash' },
+};
+
+/** Outline thickness in model units (the models are about 1.7 units tall before scaling). */
+const OUTLINE = 0.011;
+/** The attack clip starts this far in (skipping the wind-up) and plays this fast, so the swing lands near the hit. */
+const ATTACK_START = 0.28;
+const ATTACK_SPEED = 1.7;
+/** Turn speed towards a target, in radians per second. */
+const TURN_SPEED = 10;
+
+export interface HeroVisual {
+  /** Root object with its origin at the hero's feet. `userData.heroUid` is set for picking. */
+  readonly root: Group;
+  update(dt: number): void;
+  /** Plays the attack swing towards a world position. */
+  attack(targetX: number, targetZ: number): void;
+  dispose(): void;
+}
+
+export interface HeroVisuals {
+  create(defId: string, color: string, uid: number): HeroVisual;
+  dispose(): void;
+}
+
+interface LoadedModel {
+  gltf: GLTF;
+  /** Scale that makes the model HERO_HEIGHT tall, and the lift that puts its feet on y = 0. */
+  scale: number;
+  lift: number;
+  materials: Map<Material, { toon: MeshToonMaterial; outline: MeshBasicMaterial }>;
+}
+
+export function createHeroVisuals(): HeroVisuals {
+  const loader = new GLTFLoader();
+  const loading = new Map<string, Promise<LoadedModel | null>>();
+  const owned: { dispose(): void }[] = [];
+  let disposed = false;
+
+  // Two-tone light ramp for the cel shading: a shadow tone and a lit tone, with a brighter top step.
+  const ramp = new DataTexture(new Uint8Array([132, 132, 232, 255]), 4, 1, RedFormat);
+  ramp.minFilter = ramp.magFilter = NearestFilter;
+  ramp.needsUpdate = true;
+  owned.push(ramp);
+
+  // Shared placeholder parts.
+  const capsule = { height: 1.7, radius: 0.25, length: 0.85, head: 0.18 };
+  const bodyGeometry = new CapsuleGeometry(capsule.radius, capsule.length, 4, 14);
+  const headGeometry = new SphereGeometry(capsule.head, 14, 10);
+  const skinMaterial = new MeshStandardMaterial({ color: '#ffe3cf', roughness: 0.7 });
+  owned.push(bodyGeometry, headGeometry, skinMaterial);
+
+  function load(file: string): Promise<LoadedModel | null> {
+    let pending = loading.get(file);
+    if (!pending) {
+      pending = loader
+        .loadAsync(new URL(file, document.baseURI).href)
+        .then((gltf): LoadedModel => {
+          const box = new Box3().setFromObject(gltf.scene);
+          const size = box.getSize(new Vector3());
+          const scale = HERO_HEIGHT / size.y;
+          const materials = new Map<Material, { toon: MeshToonMaterial; outline: MeshBasicMaterial }>();
+          gltf.scene.traverse((node) => {
+            const mesh = node as Mesh;
+            if (!mesh.isMesh) return;
+            const source = mesh.material as MeshStandardMaterial;
+            if (materials.has(source)) return;
+            // The base colour doubles as a soft glow, which lifts the dark tones the way anime shading does.
+            const toon = new MeshToonMaterial({
+              map: source.map,
+              gradientMap: ramp,
+              emissive: '#ffffff',
+              emissiveMap: source.map,
+              emissiveIntensity: 0.3,
+              side: DoubleSide,
+            });
+            const outline = new MeshBasicMaterial({ color: '#150f1c', side: BackSide });
+            outline.onBeforeCompile = (shader) => {
+              shader.vertexShader = shader.vertexShader.replace(
+                '#include <begin_vertex>',
+                `#include <begin_vertex>\n\ttransformed += normalize( normal ) * ${OUTLINE.toFixed(4)};`,
+              );
+            };
+            materials.set(source, { toon, outline });
+            owned.push(toon, outline, mesh.geometry, source);
+            if (source.map) owned.push(source.map);
+          });
+          return { gltf, scale, lift: -box.min.y * scale, materials };
+        })
+        .catch((error: unknown) => {
+          console.warn(`hero model ${file} failed to load; the capsule stays`, error);
+          return null;
+        });
+      loading.set(file, pending);
+    }
+    return pending;
+  }
+
+  function create(defId: string, color: string, uid: number): HeroVisual {
+    const root = new Group();
+    root.userData.heroUid = uid;
+
+    // Placeholder first; the model replaces it when it is ready.
+    const placeholderMaterial = new MeshStandardMaterial({ color, roughness: 0.6 });
+    const body = new Mesh(bodyGeometry, placeholderMaterial);
+    body.position.y = capsule.length / 2 + capsule.radius;
+    const head = new Mesh(headGeometry, skinMaterial);
+    head.position.y = capsule.height - capsule.head;
+    body.castShadow = head.castShadow = true;
+    const placeholder = new Group();
+    placeholder.add(body, head);
+    placeholder.scale.setScalar(HERO_HEIGHT / capsule.height);
+    root.add(placeholder);
+
+    let mixer: AnimationMixer | null = null;
+    let idle: AnimationAction | null = null;
+    let swing: AnimationAction | null = null;
+    let model: Object3D | null = null;
+    let gone = false;
+    /** Facing as a rotation around Y. Zero faces the camera (+Z). */
+    let yaw = 0.35;
+    let goalYaw = yaw;
+
+    const entry = MODELS[defId];
+    if (entry) {
+      void load(entry.file).then((loaded) => {
+        if (!loaded || gone || disposed) return;
+        const instance = cloneSkinned(loaded.gltf.scene);
+        instance.scale.setScalar(loaded.scale);
+        instance.position.y = loaded.lift;
+        const outlines: SkinnedMesh[] = [];
+        instance.traverse((node) => {
+          const mesh = node as SkinnedMesh;
+          if (!mesh.isMesh) return;
+          const pair = loaded.materials.get(mesh.material as Material);
+          if (!pair) return;
+          mesh.material = pair.toon;
+          mesh.castShadow = true;
+          mesh.frustumCulled = false; // the bounding box is the bind pose; an animated limb can leave it
+          if (mesh.isSkinnedMesh) {
+            // Ink outline: the same mesh again, pushed out along its normals and drawn inside out.
+            const hull = new SkinnedMesh(mesh.geometry, pair.outline);
+            hull.bind(mesh.skeleton, mesh.bindMatrix);
+            hull.frustumCulled = false;
+            outlines.push(hull);
+            mesh.parent!.add(hull);
+            hull.position.copy(mesh.position);
+            hull.quaternion.copy(mesh.quaternion);
+            hull.scale.copy(mesh.scale);
+          }
+        });
+        root.remove(placeholder);
+        root.add(instance);
+        model = instance;
+        mixer = new AnimationMixer(instance);
+        const clip = (name: string): AnimationClip | undefined => loaded.gltf.animations.find((a) => a.name === name);
+        const idleClip = clip(entry.idle);
+        const attackClip = clip(entry.attack);
+        if (idleClip) {
+          idle = mixer.clipAction(idleClip);
+          idle.play();
+          // Heroes of the same kind do not breathe in step.
+          idle.time = (uid * 0.37) % idleClip.duration;
+        }
+        if (attackClip) {
+          swing = mixer.clipAction(attackClip);
+          swing.setLoop(LoopOnce, 1);
+          swing.clampWhenFinished = true; // hold the last pose while it blends back to idle
+          swing.timeScale = ATTACK_SPEED;
+        }
+        mixer.addEventListener('finished', () => {
+          if (idle && swing) {
+            idle.reset().play();
+            idle.crossFadeFrom(swing, 0.18, false);
+          }
+        });
+      });
+    }
+
+    return {
+      root,
+
+      update(dt) {
+        mixer?.update(dt);
+        let turn = goalYaw - yaw;
+        turn = Math.atan2(Math.sin(turn), Math.cos(turn));
+        yaw += turn * Math.min(1, TURN_SPEED * dt);
+        (model ?? placeholder).rotation.y = yaw;
+      },
+
+      attack(targetX, targetZ) {
+        goalYaw = Math.atan2(targetX - root.position.x, targetZ - root.position.z);
+        if (!swing || !idle) return;
+        // A swing that is still in its first half is left alone, so fast attackers do not stutter.
+        if (swing.isRunning() && swing.time < swing.getClip().duration * 0.6) return;
+        swing.reset();
+        swing.time = swing.getClip().duration * ATTACK_START;
+        swing.setEffectiveWeight(1).play();
+        idle.crossFadeTo(swing, 0.08, false);
+      },
+
+      dispose() {
+        gone = true;
+        mixer?.stopAllAction();
+        placeholderMaterial.dispose();
+        root.removeFromParent();
+      },
+    };
+  }
+
+  return {
+    create,
+    dispose() {
+      disposed = true;
+      for (const resource of owned) resource.dispose();
+    },
+  };
+}

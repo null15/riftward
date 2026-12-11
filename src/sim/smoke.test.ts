@@ -2,13 +2,14 @@ import { expect, it } from 'vitest';
 import { CONTENT } from '../data';
 import { runHeadless } from './headless';
 import { createSim, dispatch } from './sim';
+import { heroTiles } from './testkit';
 
-/** The plainest possible player: buys every hero it can afford and lines them up along the first stretch of path. */
+/** The plainest possible player: buys every hero it can afford and puts each on the best free tile. */
 function buyAndPlace(sim: ReturnType<typeof createSim>): void {
   for (let slot = 0; slot < sim.state.shop.heroes.length; slot++) dispatch(sim, { type: 'buyHero', slot });
   for (const hero of [...sim.state.bench]) {
-    for (let col = 3; col < 30; col++) {
-      if (dispatch(sim, { type: 'placeHero', heroUid: hero.uid, col, row: 3 }).ok) break;
+    for (const tile of heroTiles(sim)) {
+      if (dispatch(sim, { type: 'placeHero', heroUid: hero.uid, ...tile }).ok) break;
     }
   }
 }

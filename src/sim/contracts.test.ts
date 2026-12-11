@@ -53,7 +53,7 @@ describe('offers', () => {
     const kinds = new Set<string>();
     for (let seed = 1; seed <= 60; seed++) {
       const sim = createSim(CONTENT, seed);
-      fieldHero(sim, 'brann', 7, 3);
+      fieldHero(sim, 'brann');
       sim.state.wave = 19; // roll as if preparing wave 20
       dispatch(sim, { type: 'startWave' });
       sim.state.enemies = [];
@@ -71,7 +71,7 @@ describe('offers', () => {
 describe('accepting', () => {
   it('the player may accept up to two, and only between waves', () => {
     const sim = createSim(CONTENT, 3);
-    fieldHero(sim, 'brann', 7, 3);
+    fieldHero(sim, 'brann');
     const [a, b, c] = sim.state.contracts;
     expect(dispatch(sim, { type: 'setContract', contractId: a!.id, accepted: true })).toEqual({ ok: true });
     expect(dispatch(sim, { type: 'setContract', contractId: b!.id, accepted: true })).toEqual({ ok: true });

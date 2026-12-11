@@ -1,14 +1,10 @@
 import {
-  BoxGeometry,
+  ACESFilmicToneMapping,
   BufferAttribute,
   BufferGeometry,
-  CapsuleGeometry,
   Color,
-  DirectionalLight,
   DoubleSide,
   DynamicDrawUsage,
-  Group,
-  HemisphereLight,
   InstancedMesh,
   LineBasicMaterial,
   LineSegments,
@@ -18,6 +14,7 @@ import {
   MeshStandardMaterial,
   type Object3D,
   OctahedronGeometry,
+  PCFShadowMap,
   Plane,
   PlaneGeometry,
   Quaternion,
@@ -32,12 +29,16 @@ import {
 } from 'three';
 import { pointAt, type Sim, type SimEvent } from '@/sim';
 import { createRtsCamera } from './camera';
+import { createHeroVisuals, type HeroVisual } from './heroes';
+import { CELL, HERO_HEIGHT, TILE_HEIGHT } from './layout';
+import { createWorld } from './world';
 
 /**
- * Placeholder 3D view of the battlefield. It only reads sim state and reacts
- * to sim events; it never changes the simulation (DESIGN.md section 4, rule 2).
- * Heroes are human-sized capsules and enemies are instanced spheres until real
- * models exist. Hero selection is view state and lives here, not in the sim.
+ * 3D view of the battlefield. It only reads sim state and reacts to sim events;
+ * it never changes the simulation (DESIGN.md section 4, rule 2). The static
+ * scenery, light and shadows come from world.ts and the hero models from
+ * heroes.ts. Enemies are instanced spheres until real models exist. Hero
+ * selection is view state and lives here, not in the sim.
  */
 export interface Battlefield {
   /**
@@ -51,6 +52,8 @@ export interface Battlefield {
   select(heroUid: number | null): void;
   /** While true, free build tiles are highlighted because the player is placing a hero. */
   setPlacing(active: boolean): void;
+  /** Moves the camera to look at a map cell, for example after a minimap click. */
+  lookAt(col: number, row: number): void;
   dispose(): void;
 }
 
@@ -67,14 +70,8 @@ export interface BattlefieldInput {
   onEnemyClick?(enemyId: number): void;
 }
 
-/** World units per map cell. The sim works in cells; only the renderer knows this scale. */
-const CELL = 2;
-/** Build tiles are raised this far above the sunken enemy path. */
-const TILE_HEIGHT = 0.5;
-/** Placeholder hero: capsule body plus head, 1.7 world units tall. */
-const HERO = { height: 1.7, bodyRadius: 0.25, bodyLength: 0.85, headRadius: 0.18 };
 /** Radius of a scale-1 enemy. */
-const ENEMY_RADIUS = 0.45;
+const ENEMY_RADIUS = 0.6;
 const MAX_ENEMIES = 600;
 const MAX_TRACERS = 256;
 const TRACER_LIFE = 0.12;
@@ -85,13 +82,8 @@ const CLICK_SLOP = 5;
 const ENEMY_PICK_PIXELS = 36;
 
 const COLORS = {
-  sky: '#0c0a15',
-  slab: '#33434d',
-  path: '#1f2731',
-  tile: '#5b7568',
   rift: '#b24cff',
   core: '#6fe9ff',
-  skin: '#ffe3cf',
   selection: '#ffd66b',
   hpBack: '#0b0a12',
   hpFill: '#7be07b',
@@ -110,24 +102,46 @@ export function createBattlefield(container: HTMLElement, sim: Sim, input: Battl
   canvas.style.cssText = 'display:block;width:100%;height:100%;touch-action:none;outline:none';
   container.appendChild(canvas);
 
-  const scene = new Scene();
-  scene.background = new Color(COLORS.sky);
-  scene.add(new HemisphereLight(0xbfd4ff, 0x20182e, 1.2));
-  const sun = new DirectionalLight(0xfff1d6, 1.7);
-  sun.position.set(12, 24, 10);
-  scene.add(sun);
+  // A software renderer (no GPU) gets the cheap settings so the game stays usable there.
+  const gl = renderer.getContext();
+  const debugInfo = gl.getExtension('WEBGL_debug_renderer_info');
+  const gpuName = debugInfo ? String(gl.getParameter(debugInfo.UNMASKED_RENDERER_WEBGL)) : '';
+  const lowQuality = /swiftshader|llvmpipe|software/i.test(gpuName);
+  const maxPixelRatio = lowQuality ? 1 : MAX_PIXEL_RATIO;
 
-  // Open on the first hero if there is one, otherwise on the rift where enemies enter.
-  const firstHero = sim.state.heroes[0];
+  // The image is rendered in linear light and tone mapped exactly once, here. There is no post-processing pass.
+  renderer.toneMapping = ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 1.05;
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = PCFShadowMap;
+
+  const scene = new Scene();
+  const worldStart = performance.now();
+  const world = createWorld(scene, sim.map, lowQuality ? 'low' : 'high');
+  // The textures are baked before the first frame; keep an eye on what that costs.
+  if (import.meta.env.DEV) console.debug(`world built in ${Math.round(performance.now() - worldStart)} ms (${lowQuality ? 'low' : 'high'} quality)`);
+
+  // The opening view holds the road with its kerbs, the hero spots, the heads
+  // of heroes standing on them, and the rift.
   const entry = sim.map.points[0]!;
-  const focus = firstHero
-    ? { x: wx(firstHero.col + 0.5), z: wz(firstHero.row + 0.5) }
-    : { x: wx(entry.x), z: wz(entry.y) };
+  const frame: { x: number; y: number; z: number }[] = [{ x: wx(entry.x), y: 3, z: wz(entry.y) }];
+  const frameCell = (c: number, r: number, pad: number): void => {
+    for (const dc of [0, 1]) {
+      for (const dr of [0, 1]) frame.push({ x: wx(c + dc) + (dc * 2 - 1) * pad, y: 0, z: wz(r + dr) + (dr * 2 - 1) * pad });
+    }
+  };
+  for (const [c, r] of sim.map.def.path) frameCell(c, r, 0.4);
+  for (const key of sim.map.buildTiles) {
+    const c = key % cols;
+    const r = Math.floor(key / cols);
+    frameCell(c, r, 0);
+    frame.push({ x: wx(c + 0.5), y: TILE_HEIGHT + HERO_HEIGHT * 1.05, z: wz(r + 0.5) });
+  }
   const rts = createRtsCamera({
     element: canvas,
     bounds: { halfWidth: (cols * CELL) / 2, halfDepth: (rows * CELL) / 2 },
-    start: focus,
-    heroHeight: HERO.height,
+    frame,
+    heroHeight: HERO_HEIGHT,
   });
   const camera = rts.camera;
 
@@ -138,37 +152,6 @@ export function createBattlefield(container: HTMLElement, sim: Sim, input: Battl
     return resource;
   };
   const matrix = new Matrix4();
-
-  const slab = new Mesh(
-    track(new BoxGeometry(cols * CELL + 3, 1.2, rows * CELL + 3)),
-    track(new MeshStandardMaterial({ color: COLORS.slab, roughness: 0.95 })),
-  );
-  slab.position.y = -0.6;
-  scene.add(slab);
-
-  const pathMesh = new InstancedMesh(
-    track(new BoxGeometry(CELL, 0.04, CELL)),
-    track(new MeshStandardMaterial({ color: COLORS.path, roughness: 1 })),
-    sim.map.def.path.length,
-  );
-  sim.map.def.path.forEach(([col, row], i) => {
-    pathMesh.setMatrixAt(i, matrix.makeTranslation(wx(col + 0.5), 0.021, wz(row + 0.5)));
-  });
-  scene.add(pathMesh);
-
-  const tileMesh = new InstancedMesh(
-    track(new BoxGeometry(CELL * 0.92, TILE_HEIGHT, CELL * 0.92)),
-    track(new MeshStandardMaterial({ color: COLORS.tile, roughness: 0.85 })),
-    sim.map.buildTiles.size,
-  );
-  let tileIndex = 0;
-  for (const key of sim.map.buildTiles) {
-    const col = key % cols;
-    const row = Math.floor(key / cols);
-    tileMesh.setMatrixAt(tileIndex++, matrix.makeTranslation(wx(col + 0.5), TILE_HEIGHT / 2, wz(row + 0.5)));
-  }
-  scene.add(tileMesh);
-  const tileMaterial = tileMesh.material as MeshStandardMaterial;
 
   const exit = sim.map.points[sim.map.points.length - 1]!;
   const rift = new Mesh(
@@ -186,48 +169,43 @@ export function createBattlefield(container: HTMLElement, sim: Sim, input: Battl
   scene.add(core);
 
   // ---------- heroes ----------
-  const bodyGeometry = track(new CapsuleGeometry(HERO.bodyRadius, HERO.bodyLength, 4, 14));
-  const headGeometry = track(new SphereGeometry(HERO.headRadius, 14, 10));
-  const skinMaterial = track(new MeshStandardMaterial({ color: COLORS.skin, roughness: 0.7 }));
-  const bodyHeight = HERO.bodyLength + HERO.bodyRadius * 2;
-  const heroGroups = new Map<number, Group>();
-  const heroMaterials: MeshStandardMaterial[] = [];
+  const heroVisuals = createHeroVisuals();
+  const heroViews = new Map<number, HeroVisual>();
+  const seen = new Set<number>();
 
-  function syncHeroes(): void {
+  function syncHeroes(dt: number): void {
+    seen.clear();
     for (const hero of sim.state.heroes) {
-      let group = heroGroups.get(hero.uid);
-      if (!group) {
-        const material = new MeshStandardMaterial({
-          color: sim.heroDefs.get(hero.defId)?.visual.color ?? '#ffffff',
-          roughness: 0.6,
-        });
-        heroMaterials.push(material);
-        const body = new Mesh(bodyGeometry, material);
-        body.position.y = bodyHeight / 2;
-        const head = new Mesh(headGeometry, skinMaterial);
-        head.position.y = HERO.height - HERO.headRadius;
-        group = new Group();
-        group.add(body, head);
-        group.userData.heroUid = hero.uid;
-        heroGroups.set(hero.uid, group);
-        scene.add(group);
+      seen.add(hero.uid);
+      let view = heroViews.get(hero.uid);
+      if (!view) {
+        view = heroVisuals.create(hero.defId, sim.heroDefs.get(hero.defId)?.visual.color ?? '#ffffff', hero.uid);
+        heroViews.set(hero.uid, view);
+        scene.add(view.root);
       }
-      group.position.set(wx(hero.col + 0.5), TILE_HEIGHT, wz(hero.row + 0.5));
+      view.root.position.set(wx(hero.col + 0.5), TILE_HEIGHT, wz(hero.row + 0.5));
+      view.update(dt);
+    }
+    // A hero that left the field (sold, or a new run) takes its model with it.
+    for (const [uid, view] of heroViews) {
+      if (seen.has(uid)) continue;
+      view.dispose();
+      heroViews.delete(uid);
     }
   }
 
   // ---------- selection (view state only) ----------
   let selectedUid: number | null = null;
   const flat = new Quaternion().setFromAxisAngle(new Vector3(1, 0, 0), -Math.PI / 2);
-  const selectionMaterial = track(new MeshBasicMaterial({ color: COLORS.selection, side: DoubleSide }));
-  const selectionRing = new Mesh(track(new RingGeometry(0.56, 0.7, 48)), selectionMaterial);
+  const selectionMaterial = track(new MeshBasicMaterial({ color: COLORS.selection, side: DoubleSide, toneMapped: false }));
+  const selectionRing = new Mesh(track(new RingGeometry(0.93, 1.06, 64)), selectionMaterial);
   selectionRing.quaternion.copy(flat);
   selectionRing.visible = false;
   scene.add(selectionRing);
   // Unit ring scaled to the hero's attack range. Drawn above the tiles so it stays readable.
   const rangeRing = new Mesh(
     track(new RingGeometry(0.992, 1, 128)),
-    track(new MeshBasicMaterial({ color: COLORS.selection, side: DoubleSide, transparent: true, opacity: 0.55 })),
+    track(new MeshBasicMaterial({ color: COLORS.selection, side: DoubleSide, transparent: true, opacity: 0.55, toneMapped: false })),
   );
   rangeRing.quaternion.copy(flat);
   rangeRing.visible = false;
@@ -255,7 +233,9 @@ export function createBattlefield(container: HTMLElement, sim: Sim, input: Battl
     const rect = canvas.getBoundingClientRect();
     ndc.set(((clientX - rect.left) / rect.width) * 2 - 1, -((clientY - rect.top) / rect.height) * 2 + 1);
     raycaster.setFromCamera(ndc, camera);
-    const hit = raycaster.intersectObjects([...heroGroups.values()], true)[0];
+    const roots: Object3D[] = [];
+    for (const view of heroViews.values()) roots.push(view.root);
+    const hit = raycaster.intersectObjects(roots, true)[0];
     for (let node: Object3D | null = hit?.object ?? null; node; node = node.parent) {
       if (typeof node.userData.heroUid === 'number') return node.userData.heroUid;
     }
@@ -326,8 +306,8 @@ export function createBattlefield(container: HTMLElement, sim: Sim, input: Battl
     MAX_ENEMIES,
   );
   const barGeometry = track(new PlaneGeometry(1, 1));
-  const hpBackMesh = new InstancedMesh(barGeometry, track(new MeshBasicMaterial({ color: COLORS.hpBack })), MAX_ENEMIES);
-  const hpFillMesh = new InstancedMesh(barGeometry, track(new MeshBasicMaterial({ color: COLORS.hpFill })), MAX_ENEMIES);
+  const hpBackMesh = new InstancedMesh(barGeometry, track(new MeshBasicMaterial({ color: COLORS.hpBack, toneMapped: false })), MAX_ENEMIES);
+  const hpFillMesh = new InstancedMesh(barGeometry, track(new MeshBasicMaterial({ color: COLORS.hpFill, toneMapped: false })), MAX_ENEMIES);
   for (const mesh of [enemyMesh, hpBackMesh, hpFillMesh]) {
     mesh.instanceMatrix.setUsage(DynamicDrawUsage);
     mesh.frustumCulled = false; // instances move every frame; the bounding sphere would be stale
@@ -335,6 +315,7 @@ export function createBattlefield(container: HTMLElement, sim: Sim, input: Battl
     scene.add(mesh);
   }
   hpFillMesh.renderOrder = 1;
+  enemyMesh.castShadow = true;
 
   const enemyColors = new Map<string, Color>();
   const enemyScales = new Map<string, number>();
@@ -392,7 +373,7 @@ export function createBattlefield(container: HTMLElement, sim: Sim, input: Battl
   const tracerGeometry = track(new BufferGeometry());
   tracerGeometry.setAttribute('position', new BufferAttribute(tracerPositions, 3).setUsage(DynamicDrawUsage));
   tracerGeometry.setAttribute('color', new BufferAttribute(tracerColors, 3).setUsage(DynamicDrawUsage));
-  const tracerMesh = new LineSegments(tracerGeometry, track(new LineBasicMaterial({ vertexColors: true })));
+  const tracerMesh = new LineSegments(tracerGeometry, track(new LineBasicMaterial({ vertexColors: true, toneMapped: false })));
   tracerMesh.frustumCulled = false;
   scene.add(tracerMesh);
   const tracers: { from: Vector3; to: Vector3; life: number; color: Color }[] = [];
@@ -423,29 +404,35 @@ export function createBattlefield(container: HTMLElement, sim: Sim, input: Battl
     tracerGeometry.getAttribute('color').needsUpdate = true;
   }
 
+  // ---------- per-frame view of the world ----------
+  const occupied = new Set<number>();
+  let aspect = 1;
+
   // ---------- sizing ----------
   /** The canvas always fills its container: any window size, no letterbox. */
   function resize(): void {
     const width = Math.max(1, container.clientWidth);
     const height = Math.max(1, container.clientHeight);
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, MAX_PIXEL_RATIO));
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, maxPixelRatio));
     renderer.setSize(width, height, false);
     rts.setViewport(width, height);
+    aspect = width / height;
   }
   const observer = new ResizeObserver(resize);
   observer.observe(container);
   resize();
 
-  return {
+  const api: Battlefield = {
     render(alpha, dt) {
       clock += dt;
       rts.update(dt);
       rift.rotation.x += dt * 1.5;
       core.rotation.y += dt * 0.8;
-      syncHeroes();
+      syncHeroes(dt);
       syncSelection();
-      tileMaterial.emissive.set(placing ? COLORS.selection : '#000000');
-      tileMaterial.emissiveIntensity = placing ? 0.12 + Math.sin(clock * 4) * 0.05 : 0;
+      occupied.clear();
+      for (const hero of sim.state.heroes) occupied.add(hero.row * cols + hero.col);
+      world.update(clock, { x: rts.view.x, z: rts.view.z, distance: rts.view.distance, aspect }, placing, occupied);
       syncEnemies(alpha);
       syncTracers(dt);
       renderer.render(scene, camera);
@@ -453,11 +440,13 @@ export function createBattlefield(container: HTMLElement, sim: Sim, input: Battl
 
     onEvents(events) {
       for (const e of events) {
-        if (e.type !== 'damage' || e.splash || tracers.length >= MAX_TRACERS) continue;
+        if (e.type !== 'damage' || e.splash) continue;
         const hero = sim.state.heroes.find((h) => h.uid === e.heroUid);
         if (!hero) continue;
+        heroViews.get(hero.uid)?.attack(wx(e.x), wz(e.y));
+        if (tracers.length >= MAX_TRACERS) continue;
         tracers.push({
-          from: new Vector3(wx(hero.col + 0.5), TILE_HEIGHT + HERO.height * 0.7, wz(hero.row + 0.5)),
+          from: new Vector3(wx(hero.col + 0.5), TILE_HEIGHT + HERO_HEIGHT * 0.7, wz(hero.row + 0.5)),
           to: new Vector3(wx(e.x), ENEMY_RADIUS, wz(e.y)),
           life: TRACER_LIFE,
           color: e.crit ? tracerCritColor : tracerColor,
@@ -473,16 +462,25 @@ export function createBattlefield(container: HTMLElement, sim: Sim, input: Battl
       placing = active;
     },
 
+    lookAt(col, row) {
+      rts.lookAt(wx(col + 0.5), wz(row + 0.5));
+    },
+
     dispose() {
       observer.disconnect();
       canvas.removeEventListener('pointerdown', onPointerDown);
       canvas.removeEventListener('pointerup', onPointerUp);
       canvas.removeEventListener('contextmenu', onContextMenu);
       rts.dispose();
-      for (const material of heroMaterials) material.dispose();
+      world.dispose();
+      for (const view of heroViews.values()) view.dispose();
+      heroVisuals.dispose();
       for (const d of disposables) d.dispose();
       renderer.dispose();
       canvas.remove();
     },
   };
+  // Dev builds expose the view so a capture script can aim the camera. Not present in production.
+  if (import.meta.env.DEV) (window as unknown as { __battlefield?: Battlefield }).__battlefield = api;
+  return api;
 }

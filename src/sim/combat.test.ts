@@ -276,6 +276,60 @@ describe('enemy statuses', () => {
     expect(other.x).toBe(0.5);
   });
 
+  describe('limits that keep crowd control from holding an enemy for good', () => {
+    const withLimits = (limits: Partial<Content['balance']['crowdControl']>): Partial<Content> => {
+      const balance = tinyContent().balance;
+      return { balance: { ...balance, crowdControl: { ...balance.crowdControl, ...limits } } };
+    };
+    // 2 second stuns from a hero that attacks once per second: without limits the walker never moves again.
+    const stunner: PassiveEffect[] = [onHit([{ do: 'stun', area: TARGET, seconds: 1 }]), { kind: 'stat', mods: [{ stat: 'stunPower', add: 1 }] }];
+
+    it('an unbroken stun is capped, and a grace follows in which stuns do nothing', () => {
+      const { sim } = setup(stunner, { content: withLimits({ stunCap: 1.5, stunGrace: 1 }) });
+      const walker = spawnEnemy(sim, 'walker', 10);
+      run(sim, DT); // hit at 0 s: stunned, but only for the cap of 1.5 s
+      expect(walker.stun).toBeCloseTo(1.5);
+      const held = walker.dist;
+      run(sim, 1.2); // hit at 1 s cannot extend the stun past the cap
+      expect(walker.dist).toBeCloseTo(held);
+      expect(walker.stun).toBeCloseTo(0.3);
+      run(sim, 1.2); // stun over at 1.5 s; the hit at 2 s falls into the grace and does nothing
+      expect(walker.stun).toBe(0);
+      expect(walker.dist - held).toBeGreaterThan(0.8);
+      run(sim, 0.7); // grace over at 2.5 s; the hit at 3 s stuns again
+      expect(walker.stun).toBeGreaterThan(0);
+    });
+
+    it('a knockback needs the enemy to walk past the spot of its last one', () => {
+      const pusher: PassiveEffect[] = [onHit([{ do: 'knockback', area: TARGET, cells: 1 }])];
+      const after = (limits: Partial<Content['balance']['crowdControl']>): number => {
+        const { sim } = setup(pusher, { content: withLimits(limits) });
+        const walker = spawnEnemy(sim, 'walker', 11, 1_000_000);
+        run(sim, 4);
+        return walker.dist;
+      };
+      // Gap 0: the walker must get back to the spot it was pushed from, so every second hit pushes it.
+      const pushedOften = after({ knockbackGap: 0 });
+      expect(pushedOften).toBeLessThan(13.1);
+      // Gap of 5 cells: pushed once at 11, then free until 16, which is outside the hero's reach.
+      expect(after({ knockbackGap: 5 })).toBeGreaterThan(pushedOften + 0.9);
+    });
+
+    it('the strongest stun and knockback team cannot stop an enemy from crossing the lane', () => {
+      const pin: PassiveEffect[] = [
+        ...stunner,
+        onHit([
+          { do: 'stun', area: { shape: 'all' }, seconds: 5 },
+          { do: 'knockback', area: { shape: 'all' }, cells: 5 },
+        ]),
+      ];
+      const { sim } = setup(pin, { content: withLimits({ stunCap: 1, stunGrace: 0.5, knockbackGap: 1 }) });
+      spawnEnemy(sim, 'walker', 0, 1_000_000_000);
+      const events = run(sim, 400);
+      expect(events.some((e) => e.type === 'leak')).toBe(true);
+    });
+  });
+
   it('slow reduces speed, the strongest slow counts, and it wears off', () => {
     const speedOf = (innate: PassiveEffect[], enemyId = 'walker'): number => {
       const { sim } = setup(innate);

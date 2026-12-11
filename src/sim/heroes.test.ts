@@ -3,7 +3,7 @@ import { CONTENT } from '../data';
 import { grantXp } from './heroes';
 import { createSim, dispatch, drainEvents, type Sim } from './sim';
 import { xpToNext } from './stats';
-import { grantHero } from './testkit';
+import { grantHero, heroTiles } from './testkit';
 import type { HeroState, TalentDef } from './types';
 
 const def = (heroId: string) => CONTENT.heroes.find((h) => h.id === heroId)!;
@@ -82,7 +82,7 @@ describe('talent slots', () => {
     const sim = createSim(CONTENT, 5);
     const hero = grantHero(sim, 'orrin');
     const offer = [...hero.offers[0]!];
-    dispatch(sim, { type: 'placeHero', heroUid: hero.uid, col: 7, row: 3 });
+    dispatch(sim, { type: 'placeHero', heroUid: hero.uid, ...heroTiles(sim)[0]! });
     sim.state.gold += 500;
     for (let i = 0; i < 5; i++) dispatch(sim, { type: 'rerollShop' });
     levelTo(sim, hero, 7);

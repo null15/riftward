@@ -27,7 +27,7 @@ export const BALANCE: BalanceDef = {
   inventorySlots: 6,
   mergeCount: 3,
   burnInterval: 0.5,
-  crowdControl: { slowCap: 0.7, bossSlow: 0.5, eliteFactor: 0.5 },
+  crowdControl: { slowCap: 0.7, bossSlow: 0.5, eliteFactor: 0.5, stunCap: 3, stunGrace: 1, knockbackGap: 1.5 },
   waveClearGold: { base: 30, perWave: 1.5 },
   shop: {
     heroSlots: 3,
@@ -53,7 +53,7 @@ export const BALANCE: BalanceDef = {
 export const WAVES: WaveCurveDef = {
   totalWaves: 25,
   budget: { base: 9, linear: 3.4, quadratic: 0.12 },
-  hpGrowth: { linear: 0.2, quadratic: 0.03, cubic: 0.006 },
+  hpGrowth: { linear: 0.2, quadratic: 0.03, cubic: 0.011 },
   xpGrowth: 0.06,
   bountyGrowth: 0,
   eliteWaves: [5, 15],

@@ -5,7 +5,11 @@
       "prompt": "Kaede Ashwind, a blade dancer from a wind-swept eastern realm. Young adult woman, black hair in a high ponytail tied with a red cord, calm confident face. Fitted jade-green short jacket with white trim over a dark teal knee-length split hakama, black leggings, laced boots, red sash, a sheathed katana worn at the hip.",
       "height": 1.7,
       "polycount": 18000,
-      "actions": []
+      "actions": [
+        0,
+        219,
+        242
+      ]
     }
   }
 }

@@ -49,7 +49,7 @@ describe('inventory', () => {
 
   it('heroes level up without losing item bonuses', () => {
     const sim = createSim(CONTENT, 3);
-    const juno = fieldHero(sim, 'juno', 7, 3);
+    const juno = fieldHero(sim, 'juno');
     const stone = grantItem(sim, 'whetstone');
     dispatch(sim, { type: 'equipItem', itemUid: stone.uid, heroUid: juno.uid });
     const withItem = juno.stats.damage;

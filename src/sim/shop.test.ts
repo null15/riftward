@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { CONTENT } from '../data';
 import { oddsAtWave } from './rarity';
 import { createSim, dispatch, drainEvents, step } from './sim';
-import { grantGold, grantHero } from './testkit';
+import { grantGold, grantHero, heroTiles } from './testkit';
 import type { Content, Rarity, SimEvent } from './types';
 
 const shopDef = CONTENT.balance.shop;
@@ -185,7 +185,7 @@ describe('selling a hero', () => {
     dispatch(sim, { type: 'buyItem', slot: 0 });
     const item = sim.state.stash[0]!;
     dispatch(sim, { type: 'equipItem', itemUid: item.uid, heroUid: hero.uid });
-    dispatch(sim, { type: 'placeHero', heroUid: hero.uid, col: 7, row: 3 });
+    dispatch(sim, { type: 'placeHero', heroUid: hero.uid, ...heroTiles(sim)[0]! });
     drainEvents(sim);
 
     const goldBefore = sim.state.gold;

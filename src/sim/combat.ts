@@ -349,17 +349,29 @@ function addBuff(sim: Sim, hero: HeroState, key: number, action: Extract<Action,
 
 // ---------- enemy statuses ----------
 
+/**
+ * Crowd control can never hold an enemy for good: an unbroken stun is capped,
+ * a short grace follows every stun, and a knockback needs the enemy to walk
+ * past the spot of its last one first. Without these limits a stun and
+ * knockback team can pin a regenerating enemy at the rift and the wave never ends.
+ */
 function stunEnemy(sim: Sim, hero: HeroState, enemy: EnemyState, seconds: number): void {
   const kind = sim.enemyDefs.get(enemy.defId)!.kind;
   if (kind === 'boss') return;
-  const factor = kind === 'elite' ? sim.content.balance.crowdControl.eliteFactor : 1;
-  enemy.stun = Math.max(enemy.stun, seconds * hero.stats.stunPower * factor * sim.enemyMods.control);
+  const cc = sim.content.balance.crowdControl;
+  if (enemy.stun <= 0 && enemy.stunGrace > 0) return;
+  const factor = kind === 'elite' ? cc.eliteFactor : 1;
+  const wanted = seconds * hero.stats.stunPower * factor * sim.enemyMods.control;
+  enemy.stun = Math.max(enemy.stun, Math.min(wanted, cc.stunCap - enemy.stunned));
 }
 
 function knockBack(sim: Sim, hero: HeroState, enemy: EnemyState, cells: number): void {
   const kind = sim.enemyDefs.get(enemy.defId)!.kind;
   if (kind === 'boss') return;
-  const factor = kind === 'elite' ? sim.content.balance.crowdControl.eliteFactor : 1;
+  if (enemy.dist < enemy.pushGate) return;
+  const cc = sim.content.balance.crowdControl;
+  const factor = kind === 'elite' ? cc.eliteFactor : 1;
+  enemy.pushGate = enemy.dist + cc.knockbackGap;
   enemy.dist = Math.max(0, enemy.dist - cells * hero.stats.stunPower * factor * sim.enemyMods.control);
   pointAt(sim.map, enemy.dist, enemy);
 }
@@ -509,7 +521,14 @@ export function updateEnemies(sim: Sim): void {
 
     if (e.stun > 0) {
       e.stun = Math.max(0, e.stun - DT);
+      e.stunned += DT;
+      if (e.stun <= 1e-9) {
+        e.stun = 0;
+        e.stunned = 0;
+        e.stunGrace = balance.crowdControl.stunGrace;
+      }
     } else {
+      if (e.stunGrace > 0) e.stunGrace = Math.max(0, e.stunGrace - DT);
       let speed = def.speed * mods.speed;
       if (mods.enrageSpeed > 0 && e.hp < e.maxHp * mods.enrageBelow) speed *= 1 + mods.enrageSpeed;
       if (slow > 0) speed *= 1 - Math.min(balance.crowdControl.slowCap, slow);
