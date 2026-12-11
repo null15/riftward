@@ -6,12 +6,18 @@
 //
 //   node tools/meshy/pipeline.mjs anims <search>          list library animations (find action ids)
 //   node tools/meshy/pipeline.mjs run <briefId> [--to concept|model|rig|anim] [--redo <step>]
+//   node tools/meshy/pipeline.mjs pack <briefId>          shrink clips.glb into public/models/<id>.glb (no key, no credits)
+//
+// The key is read from the environment. On this machine it is stored outside the repo:
+//   node --env-file=/root/.config/riftward/meshy.env tools/meshy/pipeline.mjs run <briefId>
+// Look at a result with the dev server running: /tools/meshy/view.html?id=<briefId>
 //
 // Steps and credit cost (docs.meshy.ai/api/pricing, read 2026-12-11):
 //   concept  text-to-image, nano-banana-2, A-pose            6
 //   model    image-to-3d, meshy-t2.5 mesh + meshy-n1 colour  15
 //   rig      biped auto-rig (also returns walk + run clips)  5
 //   anim     library clips, joined into one GLB              3 per clip
+import { execFileSync } from 'node:child_process';
 import { readFileSync, writeFileSync, mkdirSync, existsSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -21,11 +27,11 @@ const ROOT = join(HERE, '..', '..');
 const API = 'https://api.meshy.ai/openapi/v2';
 const STEPS = ['concept', 'model', 'rig', 'anim'];
 const KEY = process.env.MESHY_API_KEY;
-if (!KEY) { console.error('MESHY_API_KEY is not set'); process.exit(1); }
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 async function call(method, path, body) {
+  if (!KEY) throw new Error('MESHY_API_KEY is not set');
   const res = await fetch(API + path, {
     method,
     headers: { Authorization: `Bearer ${KEY}`, 'Content-Type': 'application/json' },
@@ -133,13 +139,30 @@ async function run(id, to, redo) {
   await fetchOutput(state.anim.task, (o) => o.animation_glb_url, join(raw, 'clips.glb'));
 }
 
+/**
+ * Makes the shipped model from the raw download: 1024 px WebP texture, resampled
+ * clips, unused data removed. About 1.1 MB for an 18k triangle hero.
+ */
+function pack(id) {
+  const raw = join(ROOT, 'assets-src', id);
+  const tmp = join(raw, 'pack.glb');
+  const out = join(ROOT, 'public', 'models', `${id}.glb`);
+  mkdirSync(dirname(out), { recursive: true });
+  const gt = (...args) => execFileSync('corepack', ['npx', '--yes', '@gltf-transform/cli@4.5.1', ...args], { stdio: 'inherit' });
+  gt('resize', join(raw, 'clips.glb'), tmp, '--width', '1024', '--height', '1024');
+  gt('webp', tmp, tmp, '--quality', '88');
+  gt('resample', tmp, tmp);
+  gt('prune', tmp, out);
+}
+
 const [cmd, arg, ...rest] = process.argv.slice(2);
 const flag = (name) => { const i = rest.indexOf(name); return i >= 0 ? rest[i + 1] : undefined; };
 try {
   if (cmd === 'anims') await listAnims(arg);
+  else if (cmd === 'pack' && arg) pack(arg);
   else if (cmd === 'run' && arg) {
     const to = flag('--to') ?? 'anim', redo = flag('--redo');
     if (!STEPS.includes(to) || (redo && !STEPS.includes(redo))) throw new Error(`steps are: ${STEPS.join(', ')}`);
     await run(arg, to, redo);
-  } else { console.error('usage: pipeline.mjs anims [search] | run <briefId> [--to step] [--redo step]'); process.exit(1); }
+  } else { console.error('usage: pipeline.mjs anims [search] | run <briefId> [--to step] [--redo step] | pack <briefId>'); process.exit(1); }
 } catch (e) { console.error(String(e.message ?? e)); process.exit(1); }

@@ -1,0 +1,19 @@
+{
+  "concept": {
+    "task": "01a265e0-2dd7-7219-816e-8a65fcd6bf7a"
+  },
+  "model": {
+    "task": "01a265e1-e4ad-7309-8b83-85d15b8571c7"
+  },
+  "rig": {
+    "task": "01a265e2-8a0f-70b0-b90f-9e05c61ac463"
+  },
+  "anim": {
+    "task": "01a265e2-d0da-713a-bb86-98a3ee945852",
+    "actions": [
+      0,
+      219,
+      242
+    ]
+  }
+}
