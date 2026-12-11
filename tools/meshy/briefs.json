@@ -1,0 +1,11 @@
+{
+  "style": "Original anime character design, single character, full body, front view, standing straight, adult proportions about seven heads tall (not chibi), clean cel-shaded 3D game model look, flat colours with crisp shadow shapes, detailed layered outfit, fully clothed, hair no longer than the shoulder blades, no cape, no floor-length skirt, empty hands, plain background.",
+  "units": {
+    "kaede": {
+      "prompt": "Kaede Ashwind, a blade dancer from a wind-swept eastern realm. Young adult woman, black hair in a high ponytail tied with a red cord, calm confident face. Fitted jade-green short jacket with white trim over a dark teal knee-length split hakama, black leggings, laced boots, red sash, a sheathed katana worn at the hip.",
+      "height": 1.7,
+      "polycount": 18000,
+      "actions": []
+    }
+  }
+}

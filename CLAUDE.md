@@ -40,8 +40,9 @@ src/render/  Three.js battlefield and RTS camera. Reads sim state and events.
 src/ui/      React + Tailwind + shadcn/ui HUD. Reads snapshots, sends commands.
 src/app/     Bootstrap, fixed-step game loop, sim-to-HUD snapshot.
 src/meta/    Account save and progression (not started).
-tools/       Dev-time scripts: asset pipeline, balance bot (not started).
-docs/        DESIGN.md and UI mockups.
+tools/       Dev-time scripts. `tools/meshy/pipeline.mjs` is the asset pipeline
+             (untested until a Meshy key exists). Balance bot not started.
+docs/        DESIGN.md.
 ```
 
 Rules. The first one is enforced by `tsconfig.sim.json` and
@@ -87,9 +88,10 @@ Rules. The first one is enforced by `tsconfig.sim.json` and
 
 Walking skeleton. Four starter heroes are placed automatically
 (`src/data/starters.ts`) and fight generated waves. Placeholder visuals: capsule
-heroes, sphere enemies. The HUD is a neutral stub until the owner picks a mockup
-direction (`docs/mockups/`). Balance is untuned: the starter four cannot clear
-an Adventure without the shop and items.
+heroes, sphere enemies. The HUD is a neutral stub. The owner rejected flat UI:
+the real HUD is a Warcraft III style console with ornate textured frames (see
+DESIGN.md section 2). Balance is untuned: the starter four cannot clear an
+Adventure without the shop and items.
 
 ## Jam constraints, in five lines
 
@@ -106,7 +108,10 @@ an Adventure without the shop and items.
 - Budget cap is USD 20 to 30 in total. Ask the owner before any spend.
 - Secrets (Meshy, ElevenLabs keys) live in environment variables, never in the
   repo or the build.
-- Visual checks: the T3 browser preview does not work on this machine (T3 runs
-  as root, so Chrome's sandbox cannot start). Do not run Chrome with
-  `--no-sandbox`. Rendering changes are unverified until the owner looks at
-  them or enables the preview. Say so plainly when reporting.
+- Visual checks: look at every rendering or UI change in the T3 browser preview
+  before reporting it. The owner rejected work that was shipped unseen. The
+  preview needs `T3CODE_SERVER_BROWSER_SANDBOX=0` (set on 2026-12-11 in
+  `~/.config/systemd/user/t3code.service.d/browser-sandbox.conf`, active after
+  a T3 restart). If the preview still fails, say plainly that the change is
+  unverified. As of 2026-12-11 nothing in `src/render` or `src/ui` has been
+  seen in a browser.

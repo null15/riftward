@@ -43,8 +43,26 @@ Consequences:
 
 - **Genre:** tower defense where towers are heroes. Reference feel: Warcraft III
   custom tower defense maps (raised build tiles beside a sunken mob path).
-- **Presentation:** 3D, anime style. Three.js. Fallback if generated 3D characters
-  look bad: keep the 3D world and swap characters to 2D billboard sprites.
+- **Presentation:** real 3D in Three.js. Heroes are full-proportion anime
+  characters (about seven heads tall, not chibi) with clean cel shading and
+  detailed outfits, in the style of MMD or VRM models. Every hero has visible
+  "look" effects: auras, ground glows, weapon trails.
+- **Model source:** Meshy for everything, heroes included (owner, 2026-12-11).
+  VRoid Studio was offered for a cleaner hero look and declined because it is
+  manual work. Known risk: Meshy heroes may look rougher than hand-built models
+  when the camera is close. Mitigations are toon shading, outlines, effects and
+  rig-friendly designs. Last-resort fallback: keep the 3D world and show heroes
+  as 2D billboard sprites.
+- **Original characters only.** No existing characters, no ripped or downloaded
+  fan models, and never feed third-party character art to a generator.
+  The jam bans sexual content: heroes are clearly adult and fully dressed.
+- **UI taste:** Warcraft III style bottom console with ornate, textured frames:
+  material, grain, bevels, glow, and hero art worked into the frame. Flat
+  coloured panels were rejected as bland. Owner references: custom Warcraft III
+  UI skins and the Boltgun main menu (texture and ornament, not their layout).
+- **No more flat mockups.** Three HTML mockups were rejected on 2026-12-11
+  because they could not show 3D or materials. Visual proposals are shown
+  in-engine with real models.
 - **Setting:** dimensional rift fantasy. A citadel at the crossroads of worlds.
   Heroes are pulled in from different dimensions, enemies pour out of rifts.
 - **Map:** fixed enemy path, heroes placed on build tiles next to it.
@@ -197,17 +215,30 @@ Rules:
 
 ## 5. Asset pipeline
 
-- **Concept sheet:** one rig-friendly anime sheet per hero (A-pose, no
-  floor-length hair or skirts), generated through the Meshy image API with one
-  shared style reference.
-- **Model:** Meshy image-to-3D, auto-rig, preset animation clips (idle, attack,
-  cast, death), exported as GLB, then compressed (meshopt or Draco, WebP or
-  KTX2 textures). Target 1 to 2 MB per hero.
+Script: `tools/meshy/pipeline.mjs`. Briefs (shared style prompt plus one prompt
+per unit): `tools/meshy/briefs.json`. Needs `MESHY_API_KEY` in the environment.
+Finished steps are recorded in `tools/meshy/state/` so credits are never spent
+twice. Raw downloads go to `assets-src/` (git-ignored).
+
+- **Concept:** Meshy text-to-image (`nano-banana-2`, `pose_mode: a-pose`).
+  Rig-friendly designs: A-pose, hair above the shoulder blades, no capes or
+  floor-length skirts, empty hands.
+- **Model:** Meshy image-to-3D with `ai_model: meshy-t2.5` and
+  `texture_model: meshy-n1`. This is the pair Meshy recommends for a game
+  character that will be rigged: a clean triangle mesh at a set face count and
+  clean stylized colour.
+- **Rig and clips:** Meshy auto-rig (biped, returns walking and running clips),
+  then library animation clips joined into one GLB.
+- **Compression:** meshopt or Draco, WebP or KTX2 textures. Target 1 to 2 MB per
+  hero. Models load after the first frame, never before it.
+- **Loader:** hero visuals sit behind one interface in `src/render`, so a
+  capsule, a GLB or a billboard can be swapped without touching the sim.
 - **Look:** toon shading plus outlines in Three.js so all models read as one style.
 - **2D art:** the same sheet feeds portraits, shop cards and the MVP splash.
 - **Audio:** ElevenLabs for hero barks, announcer and sound effects.
-- **Credit plan (1,000 Meshy credits):** about 53 per hero. 8 heroes ~425,
-  3 bosses + 2 elites ~250, portraits ~100, retries ~225.
+- **Credit plan (1,000 Meshy credits):** concept 6, model 15, rig 5, clips 3
+  each, so about 38 per hero with four clips. 8 heroes ~305, 3 bosses + 2
+  elites ~190, portraits and UI art ~150, retries ~355.
 - **First task once a key exists:** push one hero through the whole pipeline and
   judge it at the in-game camera distance before generating the rest.
 
@@ -227,7 +258,8 @@ Rules:
 ## 7. Open questions
 
 - Final game title (3 to 40 characters).
-- Which UI mockup direction (see `docs/mockups/`).
+- Whether the first Meshy hero is good enough at the in-game camera. Decide
+  after the one-hero test, before generating the rest.
 - Item merge rule (section 3.3).
 - Whether to enter the sponsor tracks. Meshy's track needs a post on X about the
   game. Each sponsor track needs the email of the owner's account there.
