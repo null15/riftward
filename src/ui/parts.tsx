@@ -32,7 +32,7 @@ export const formatCompact = (value: number): string => (Math.abs(value) < 10_00
 
 export function Panel({ title, aside, className, children }: { title?: string; aside?: ReactNode; className?: string; children: ReactNode }) {
   return (
-    <section className={cn('pointer-events-auto rounded-md border border-white/15 bg-background/90 p-2 shadow-lg backdrop-blur-sm', className)}>
+    <section className={cn('pointer-events-auto rounded-md border border-white/15 bg-background/90 p-1.5 shadow-lg backdrop-blur-sm', className)}>
       {(title || aside) && (
         <header className="mb-1.5 flex items-center justify-between gap-2">
           {title && <h2 className="text-[0.7rem] font-semibold tracking-wider text-muted-foreground uppercase">{title}</h2>}

@@ -13,14 +13,14 @@ describe('effect text', () => {
 
   it('describes actions with their area', () => {
     expect(actionText({ do: 'damage', area: { shape: 'circle', radius: 1.5 }, amount: { flat: 20, ap: 0.8 } })).toBe(
-      'Deals 20 + 80% of ability power as damage to enemies within 1.5 cells of the target.',
+      'Hits enemies within 1.5 cells of the target for 20 damage + 80% of ability power.',
     );
     expect(actionText({ do: 'stun', area: { shape: 'target' }, seconds: 1 })).toBe('Stuns the target for 1 s.');
     expect(actionText({ do: 'status', area: { shape: 'nova', radius: 1 }, status: 'slow', value: 0.3, seconds: 2 })).toBe(
       'Slows enemies within 1 cell of the hero by 30% for 2 s.',
     );
     expect(actionText({ do: 'damage', area: { shape: 'chain', jumps: 3, radius: 2, falloff: 0.8 }, amount: { ad: 0.5 } })).toBe(
-      'Deals 50% of attack damage as damage to the target and up to 3 nearby enemies, 80% damage per jump.',
+      'Hits the target and up to 3 nearby enemies (each jump deals 80% of the last) for 50% of attack damage.',
     );
     expect(actionText({ do: 'buff', who: 'self', mods: [{ stat: 'attackSpeed', mul: 0.1 }], seconds: 4, maxStacks: 5 })).toBe(
       'The hero gains +10% attacks per second for 4 s, up to 5 stacks.',

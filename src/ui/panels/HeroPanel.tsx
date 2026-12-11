@@ -5,9 +5,9 @@ import { ATTRIBUTE_TEXT, Bar, Dot, Lines, Panel, RARITY_BORDER, RARITY_TEXT } fr
 import type { HeroView, ItemView, TalentSlotView } from '@/ui/store';
 
 const SLOT_HINT: Record<TalentSlotView['state'], (slot: TalentSlotView) => string> = {
-  locked: (slot) => `Unlocks at level ${slot.unlockLevel}`,
-  waiting: () => 'Pick the earlier talent first',
-  offer: () => 'A talent is waiting',
+  locked: (slot) => `unlocks at level ${slot.unlockLevel}`,
+  waiting: () => 'pick the earlier talent first',
+  offer: () => 'a talent is waiting',
   picked: () => '',
 };
 
@@ -19,9 +19,9 @@ function TalentSlot({ heroUid, slot }: { heroUid: number; slot: TalentSlotView }
       <div className={cn('rounded border px-2 py-1', slot.ultimate ? 'border-amber-300/50 bg-amber-300/5' : 'border-white/15 bg-white/5')}>
         <div className="flex items-center justify-between gap-2">
           <span className="truncate text-xs font-semibold">{slot.name}</span>
-          <span className="shrink-0 text-[0.62rem] text-muted-foreground capitalize">
-            {slot.kind}
-            {slot.kind !== 'passive' && slot.cooldown > 0 && ` · ${slot.cooldown} s`}
+          <span className="shrink-0 text-[0.62rem] text-muted-foreground">
+            <span className="capitalize">{slot.kind}</span>
+            {slot.kind !== 'passive' && (slot.cooldown > 0 ? ` · ready in ${slot.cooldown} s` : ' · ready')}
           </span>
         </div>
         <Lines lines={slot.lines} clamp />
@@ -29,11 +29,10 @@ function TalentSlot({ heroUid, slot }: { heroUid: number; slot: TalentSlotView }
     );
   }
   return (
-    <div className="flex items-center justify-between gap-2 rounded border border-dashed border-white/15 px-2 py-1">
-      <div className="min-w-0">
-        <span className="text-xs text-muted-foreground">{label}</span>
-        <p className="truncate text-[0.66rem] text-muted-foreground/80">{SLOT_HINT[slot.state](slot)}</p>
-      </div>
+    <div className="flex min-h-7 items-center justify-between gap-2 rounded border border-dashed border-white/15 px-2 py-0.5">
+      <p className="min-w-0 truncate text-xs text-muted-foreground">
+        {label} <span className="text-[0.66rem] text-muted-foreground/80">· {SLOT_HINT[slot.state](slot)}</span>
+      </p>
       {slot.state === 'offer' && (
         <Button size="xs" onClick={() => openTalent(heroUid, slot.slot)}>
           Choose

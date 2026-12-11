@@ -329,6 +329,23 @@ export function startGame(root: HTMLElement): void {
     if (!document.hidden) last = performance.now();
   });
 
+  if (import.meta.env.DEV) {
+    // Dev server only, never in a build: lets a browser check read the sim and fast-forward a wave.
+    (window as unknown as Record<string, unknown>).__riftward = {
+      get sim() {
+        return run.sim;
+      },
+      /** Plays up to `seconds` of the running wave at once. */
+      advance(seconds: number) {
+        for (let i = 0; i < Math.round(seconds / DT) && run.sim.state.phase === 'combat'; i++) {
+          step(run.sim);
+          flush();
+        }
+        refresh();
+      },
+    };
+  }
+
   run.battlefield.render(1, 0); // first frame before anything else loads
   requestAnimationFrame(frame);
 }

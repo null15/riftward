@@ -27,10 +27,10 @@ export function Hud({ store, actions }: HudProps) {
   const value = useMemo(() => ({ store, actions }), [store, actions]);
   return (
     <HudContext.Provider value={value}>
-      <div className="pointer-events-none absolute inset-0 flex flex-col gap-2 p-2 text-foreground select-none">
+      <div className="pointer-events-none absolute inset-0 flex flex-col gap-2 p-2 text-foreground select-none [@media(max-height:700px)]:gap-1 [@media(max-height:700px)]:p-1">
         <TopBar />
-        <div className="flex min-h-0 flex-1 gap-2">
-          <aside className="flex w-64 shrink-0 flex-col gap-2 overflow-y-auto xl:w-72">
+        <div className="flex min-h-0 flex-1 gap-2 [@media(max-height:700px)]:gap-1">
+          <aside className="flex w-64 shrink-0 flex-col gap-2 overflow-y-auto xl:w-72 [@media(max-height:700px)]:gap-1">
             <ShopPanel />
             <ContractsPanel />
           </aside>
@@ -39,7 +39,7 @@ export function Hud({ store, actions }: HudProps) {
             <span />
             <RosterBar />
           </main>
-          <aside className="flex w-64 shrink-0 flex-col gap-2 overflow-y-auto xl:w-72">
+          <aside className="flex w-64 shrink-0 flex-col gap-2 overflow-y-auto xl:w-72 [@media(max-height:700px)]:gap-1">
             <HeroPanel />
             <StashPanel />
           </aside>

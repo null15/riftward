@@ -20,7 +20,7 @@ export function SummaryCard() {
     >
       <p className="text-xs">
         Wave reward <Gold amount={summary.gold} />
-        {summary.leaks > 0 && <span className="ml-2 text-red-300">{summary.leaks} got through</span>}
+        {summary.leaks > 0 && <span className="text-red-300"> · {summary.leaks} got through</span>}
       </p>
       {summary.mvp && (
         <div className="mt-1.5 rounded border border-amber-300/50 bg-amber-300/10 px-2 py-1">

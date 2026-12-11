@@ -19,11 +19,11 @@ export function ContractsPanel() {
       }
     >
       {contracts.open && (
-        <p className="mb-1 text-[0.68rem] leading-snug text-muted-foreground">
+        <p className="mb-1 text-[0.68rem] leading-snug text-muted-foreground [@media(max-height:820px)]:hidden">
           Extra enemies join the next wave. The reward is paid only if none of them reaches the citadel.
         </p>
       )}
-      <div className="space-y-1">
+      <div className="space-y-0.5">
         {contracts.list.map((c) => (
           <div
             key={c.id}
@@ -32,13 +32,16 @@ export function ContractsPanel() {
               c.leaked ? 'border-red-500/50 bg-red-500/10' : c.accepted ? 'border-amber-300/60 bg-amber-300/10' : 'border-white/10 bg-white/5',
             )}
           >
-            <div className="min-w-0">
-              <p className="truncate text-xs font-semibold">{c.name}</p>
-              <p className="truncate text-[0.68rem] text-muted-foreground">
-                {c.count} × {c.enemyName}
-                {c.enemyKind !== 'regular' && <span className="ml-1 text-red-300 uppercase">{c.enemyKind}</span>}
+            <div className="min-w-0" title="Extra enemies join the next wave. The reward is paid only if none of them reaches the citadel.">
+              <p className="truncate text-xs">
+                <span className="font-semibold">{c.name}</span>
+                <span className="text-muted-foreground">
+                  {' '}
+                  · {c.count} × {c.enemyName}
+                </span>
+                {c.enemyKind !== 'regular' && <span className="ml-1 text-[0.65rem] text-red-300 uppercase">{c.enemyKind}</span>}
               </p>
-              <p className="truncate text-[0.68rem] text-amber-200" title={c.reward}>
+              <p className={cn('truncate text-[0.68rem]', c.leaked ? 'text-red-300' : 'text-amber-200')} title={c.reward}>
                 {c.leaked ? 'Failed: one got through' : `Reward: ${c.reward}`}
               </p>
             </div>

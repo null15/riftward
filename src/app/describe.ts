@@ -46,12 +46,13 @@ export function modText(mod: StatModifier): string {
 
 export const modsText = (mods: readonly StatModifier[]): string => mods.map(modText).join(', ');
 
+/** "20 damage + 80% of ability power", "160% of attack damage". */
 function amountText(amount: Amount): string {
   const parts: string[] = [];
-  if (amount.flat) parts.push(num(amount.flat));
+  if (amount.flat) parts.push(`${num(amount.flat)} damage`);
   if (amount.ad) parts.push(`${percent(amount.ad)} of attack damage`);
   if (amount.ap) parts.push(`${percent(amount.ap)} of ability power`);
-  return parts.length === 0 ? '0' : parts.join(' + ');
+  return parts.length === 0 ? 'no damage' : parts.join(' + ');
 }
 
 function areaText(area: Area): string {
@@ -65,7 +66,7 @@ function areaText(area: Area): string {
     case 'line':
       return `${area.skipTarget ? 'other enemies' : 'enemies'} in a line ${plural(area.length, 'cell')} long`;
     case 'chain': {
-      const falloff = area.falloff !== undefined && area.falloff !== 1 ? `, ${percent(area.falloff)} damage per jump` : '';
+      const falloff = area.falloff !== undefined && area.falloff !== 1 ? ` (each jump deals ${percent(area.falloff)} of the last)` : '';
       const first = area.skipTarget ? 'up to' : 'the target and up to';
       return `${first} ${plural(area.jumps, 'nearby enemy').replace('enemys', 'enemies')}${falloff}`;
     }
@@ -77,7 +78,7 @@ function areaText(area: Area): string {
 export function actionText(action: Action): string {
   switch (action.do) {
     case 'damage':
-      return `Deals ${amountText(action.amount)} as damage to ${areaText(action.area)}.`;
+      return `Hits ${areaText(action.area)} for ${amountText(action.amount)}.`;
     case 'stun':
       return `Stuns ${areaText(action.area)} for ${num(action.seconds)} s.`;
     case 'knockback':
