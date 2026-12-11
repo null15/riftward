@@ -247,7 +247,7 @@ export function createBattlefield(container: HTMLElement, sim: Sim, input: Battl
   }
   const tilePlane = new Plane(new Vector3(0, 1, 0), -TILE_HEIGHT);
   const planeHit = new Vector3();
-  /** The map cell under the pointer, or null. Call after heroUnder, which aims the raycaster. */
+  /** The map cell under the pointer, or null. Call after aim. */
   function cellUnder(): { col: number; row: number } | null {
     if (!raycaster.ray.intersectPlane(tilePlane, planeHit)) return null;
     const col = Math.floor(planeHit.x / CELL + cols / 2);
@@ -295,14 +295,18 @@ export function createBattlefield(container: HTMLElement, sim: Sim, input: Battl
       if (enemy !== null) input.onEnemyClick?.(enemy);
       return;
     }
-    // Left click: a hero is selected. While placing, any map cell is reported (the game says why a
-    // hero cannot stand there); otherwise empty ground clears the selection.
-    const hero = heroUnder(e.clientX, e.clientY);
-    const cell = hero === null && placing ? cellUnder() : null;
-    if (cell) {
-      input.onTileClick?.(cell.col, cell.row);
+    // Left click while placing means the ground cell under the pointer, whatever stands in front of
+    // it: a hero is taller than a cell and covers the lawn behind it. Every map cell is reported and
+    // the game says why a hero cannot stand there. Placement ends with Cancel or Escape, never by a
+    // misclick.
+    if (placing) {
+      aim(e.clientX, e.clientY);
+      const cell = cellUnder();
+      if (cell) input.onTileClick?.(cell.col, cell.row);
       return;
     }
+    // Otherwise a hero is selected and empty ground clears the selection.
+    const hero = heroUnder(e.clientX, e.clientY);
     selectedUid = hero;
     input.onSelect?.(hero);
   }
