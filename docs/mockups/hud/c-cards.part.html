@@ -1,0 +1,97 @@
+<!-- C: Card table. Slate and gold. Heroes for hire are a hand of large cards; the selected hero is a card too. -->
+<div class="stage" id="mock-c">
+  <img class="abs" src="world-1280x720.jpg" width="1280" height="720" style="left:0;top:0">
+  <div class="abs" style="left:0;right:0;bottom:0;height:260px;background:linear-gradient(transparent,rgba(6,6,14,.7))"></div>
+
+  <!-- menu, speed -->
+  <div class="sock abs lift" style="left:10px;top:10px;width:46px;height:46px"><svg class="ic"><use href="#i-menu"/></svg></div>
+  <div class="abs row lift" style="left:64px;top:20px;gap:4px">
+    <div class="btn" style="height:26px;padding:0 9px;color:#fff3b0;box-shadow:0 0 8px rgba(255,200,70,.7)">1×</div>
+    <div class="btn dim" style="height:26px;padding:0 9px">2×</div>
+    <div class="btn dim" style="height:26px;padding:0 9px">3×</div>
+  </div>
+
+  <!-- one plaque: wave, contracts, portal -->
+  <div class="slate thin-gold lift row" style="left:384px;top:8px;width:512px;height:60px;padding:0 24px;gap:8px;white-space:nowrap">
+    <svg class="ic" style="width:20px;height:20px"><use href="#i-flag"/></svg><span class="n" style="font-size:25px">1</span><span class="cap" style="font-size:12px;margin-top:8px">/ 25</span>
+    <svg class="ic" style="margin-left:10px;color:#c58bff;width:22px;height:22px"><use href="#i-slime"/></svg><span class="n" style="font-size:17px">× 13</span>
+    <span style="flex:1"></span>
+    <div class="row" style="gap:3px"><i class="seal" style="width:30px;height:30px"></i><i class="coin" style="width:15px;height:15px"></i><b class="n" style="font-size:14px">12</b></div>
+    <div class="row" style="gap:3px;margin-left:6px"><i class="seal off" style="width:30px;height:30px"></i><i class="coin" style="width:15px;height:15px"></i><b class="n" style="font-size:14px">22</b></div>
+    <div class="row" style="gap:3px;margin-left:6px"><i class="seal off" style="width:30px;height:30px"></i><svg class="ic" style="color:#6fa8ff;width:16px;height:16px"><use href="#i-xp"/></svg><b class="n" style="font-size:14px">11</b></div>
+    <svg class="ic" style="margin-left:12px;width:20px;height:20px;color:#c58bff"><use href="#i-portal"/></svg><span class="n" style="font-size:14px;white-space:nowrap">1 / 2</span>
+  </div>
+
+  <!-- gold, citadel -->
+  <div class="slate thin-gold lift row" style="right:10px;top:8px;height:50px;padding:0 20px;gap:9px">
+    <i class="coin" style="width:24px;height:24px"></i><span class="n" style="font-size:20px">50</span>
+    <svg class="ic" style="margin-left:14px;color:#ff6b6b;width:22px;height:22px"><use href="#i-heart"/></svg><span class="n" style="font-size:20px">20</span>
+  </div>
+
+  <!-- roster -->
+  <div class="abs lift" style="left:10px;top:68px;display:grid;gap:7px">
+    <div class="medal on" style="width:48px;height:48px;--c:#58e39a"><div class="art"><img src="portrait-kaede.jpg" alt=""></div><b class="lv">1</b><i class="new"></i></div>
+    <div class="medal" style="width:48px;height:48px;--c:#b48cff"><div class="art"><svg class="who"><use href="#who"/></svg></div><b class="lv">1</b></div>
+    <div class="medal" style="width:48px;height:48px;--c:#ff7a59"><div class="art"><svg class="who"><use href="#who"/></svg></div><b class="lv">1</b></div>
+    <div class="medal" style="width:48px;height:48px;--c:#f2c14e"><div class="art"><svg class="who"><use href="#who"/></svg></div><b class="lv">1</b></div>
+    <div class="medal" style="width:48px;height:48px;--c:#7aa2ff"><div class="art"><svg class="who"><use href="#who"/></svg></div><b class="lv">1</b></div>
+  </div>
+
+  <!-- the selected hero: its card, and a plate of numbers -->
+  <div class="abs lift row" style="left:214px;top:500px;gap:4px">
+    <div class="sock ready" style="width:44px;height:44px"><svg class="ic"><use href="#i-star"/></svg></div>
+    <div class="sock" style="width:44px;height:44px"><svg class="ic dim"><use href="#i-lock"/></svg><b class="tag">4</b></div>
+    <div class="sock" style="width:44px;height:44px"><svg class="ic dim"><use href="#i-lock"/></svg><b class="tag">8</b></div>
+    <div class="sock" style="width:44px;height:44px"><svg class="ic dim"><use href="#i-lock"/></svg><b class="tag">12</b></div>
+    <span style="width:14px"></span>
+    <div class="sock" style="width:44px;height:44px"><b class="key">M</b><svg class="ic"><use href="#i-move"/></svg></div>
+    <div class="sock" style="width:44px;height:44px"><b class="key">B</b><svg class="ic"><use href="#i-bench"/></svg></div>
+    <div class="sock" style="width:44px;height:44px"><b class="key">X</b><i class="coin" style="width:22px;height:22px"></i><b class="tag">25</b></div>
+  </div>
+  <div class="slate thin-gold lift" style="left:196px;top:550px;width:386px;height:160px">
+    <div class="abs" style="left:28px;top:22px;width:186px">
+      <div class="t" style="font-size:16px;white-space:nowrap">Kaede Ashwind</div>
+      <div class="row" style="gap:6px;margin-top:5px"><i class="gem agi" style="width:9px;height:9px"></i><span class="cap">Blade Dancer</span><span style="flex:1"></span><span class="cap" style="color:#ffe9a8">Lv 1</span></div>
+      <div class="bar xp" style="margin-top:8px;height:10px"><i style="width:0%"></i><b style="line-height:9px">0 / 30</b></div>
+      <div class="bar" style="margin-top:4px"><i style="width:100%"></i><b>66 / 66</b></div>
+      <div class="row" style="gap:6px;margin-top:10px">
+        <i class="gem str"></i><span class="n" style="font-size:15px;width:24px">11</span>
+        <i class="gem agi" style="box-shadow:inset 1.5px 1.5px 0 rgba(255,255,255,.65),inset -2px -2px 2px rgba(0,0,0,.45),0 0 8px 2px rgba(80,230,130,.9)"></i><span class="n" style="font-size:17px;width:30px;color:#b6ffcc">27</span>
+        <i class="gem int"></i><span class="n" style="font-size:15px">9</span>
+      </div>
+      <div class="row" style="gap:5px;margin-top:11px">
+        <svg class="ic" style="width:15px;height:15px"><use href="#i-sword"/></svg><span class="n" style="font-size:13px;width:24px">61</span>
+        <svg class="ic" style="width:15px;height:15px"><use href="#i-bolt"/></svg><span class="n" style="font-size:13px;width:24px">1.3</span>
+        <svg class="ic" style="width:15px;height:15px"><use href="#i-range"/></svg><span class="n" style="font-size:13px;width:24px">3.5</span>
+        <svg class="ic" style="width:15px;height:15px"><use href="#i-crit"/></svg><span class="n" style="font-size:13px">15%</span>
+      </div>
+    </div>
+    <div class="abs" style="left:230px;top:28px;display:grid;grid-template-columns:repeat(3,44px);gap:4px">
+      <div class="sock s" style="height:44px"><svg class="ic"><use href="#i-spyglass"/></svg></div>
+      <div class="sock s" style="height:44px"></div><div class="sock s" style="height:44px"></div>
+      <div class="sock s" style="height:44px"></div><div class="sock s" style="height:44px"></div><div class="sock s" style="height:44px"></div>
+    </div>
+  </div>
+  <div class="card rare big abs lift" style="left:64px;top:514px;width:140px;height:196px;--c:#58e39a"><div class="art"><img src="portrait-kaede.jpg" alt=""></div><i class="gem agi"></i><span class="nm">Kaede</span></div>
+
+  <!-- the tavern: a hand of cards -->
+  <div class="card rare big poor hot abs" style="left:612px;top:470px;width:150px;height:210px;--c:#7aa2ff;transform:rotate(-3deg);z-index:3"><div class="art"><svg class="who"><use href="#who"/></svg></div><i class="gem int"></i><span class="cost bad"><i class="coin"></i>95</span><span class="nm">Lysa</span></div>
+  <div class="card unc big poor abs lift" style="left:752px;top:522px;width:150px;height:210px;--c:#f2c14e;z-index:2"><div class="art"><svg class="who"><use href="#who"/></svg></div><i class="gem agi"></i><span class="cost bad"><i class="coin"></i>70</span><span class="nm">Juno</span></div>
+  <div class="card unc big abs lift" style="left:890px;top:530px;width:150px;height:210px;--c:#e05d8c;transform:rotate(3deg);z-index:1"><div class="art"><svg class="who"><use href="#who"/></svg></div><i class="gem str"></i><span class="cost"><i class="coin"></i>45</span><span class="nm">Hilde</span></div>
+  <svg class="cursor" style="left:700px;top:560px"><use href="#i-cursor"/></svg>
+  <div class="slate thin-gold lift tip" style="left:598px;top:356px;width:288px;padding:22px 26px 24px">
+    <div class="t" style="font-size:15px">Lysa Morrow</div>
+    <div class="cap" style="margin:4px 0 8px">Rift Witch · Rare</div>
+    <p>Slow bolts that burst on impact. Strong against packs, weak against armor.</p>
+  </div>
+
+  <!-- wares, reroll, and the one way forward -->
+  <div class="abs lift" style="left:1062px;top:514px;display:grid;grid-template-columns:repeat(4,48px);gap:5px">
+    <div class="sock" style="height:48px"><svg class="ic"><use href="#i-anklet"/></svg><b class="tag">15</b></div>
+    <div class="sock" style="height:48px"><svg class="ic"><use href="#i-spyglass"/></svg><b class="tag">15</b></div>
+    <div class="sock" style="height:48px"><svg class="ic"><use href="#i-anklet"/></svg><b class="tag">15</b></div>
+    <div class="sock" style="height:48px;box-shadow:0 0 0 1px #46c46a,0 0 8px rgba(70,196,106,.7);border-radius:7px"><svg class="ic" style="color:#9af0b4"><use href="#i-blade"/></svg><b class="tag">30</b></div>
+  </div>
+  <div class="btn abs lift" style="left:1062px;top:572px;height:30px;padding:0 12px"><svg class="ic"><use href="#i-reroll"/></svg><i class="coin"></i>5</div>
+  <div class="btn go abs lift" style="left:1062px;top:646px;width:208px;height:64px;font-size:19px;gap:10px"><svg class="ic" style="width:22px;height:22px"><use href="#i-play"/></svg>Start wave</div>
+</div>

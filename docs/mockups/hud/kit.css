@@ -1,0 +1,136 @@
+/* Shared kit of the HUD mockups. Sizes are pixels on a 1280 x 720 stage; the real HUD will scale them from one unit. */
+@font-face { font-family: Cinzel; font-weight: 700; src: url(FONT:cinzel/files/cinzel-latin-700-normal.woff2) format('woff2'); }
+@font-face { font-family: Cinzel; font-weight: 900; src: url(FONT:cinzel/files/cinzel-latin-900-normal.woff2) format('woff2'); }
+@font-face { font-family: 'Alegreya Sans'; font-weight: 500; src: url(FONT:alegreya-sans/files/alegreya-sans-latin-500-normal.woff2) format('woff2'); }
+@font-face { font-family: 'Alegreya Sans'; font-weight: 700; src: url(FONT:alegreya-sans/files/alegreya-sans-latin-700-normal.woff2) format('woff2'); }
+
+.stage { position: relative; width: 1280px; height: 720px; overflow: hidden; background: #0b0818; font: 500 13px/1.15 'Alegreya Sans', sans-serif; color: #f3e4bf; text-align: left; }
+.stage * { box-sizing: border-box; }
+.stage img { display: block; }
+.stage .abs { position: absolute; }
+.row { display: flex; align-items: center; }
+
+/* ---- materials: nine-slice skins, drawn 1:1 ---- */
+.wood, .slate, .paper, .leather { position: absolute; border: 1px solid transparent; }
+.leather { border-image: url(tex/leather.webp) 64 fill / 64px / 0 round; }
+.leather.fine { border-image-width: 44px; }
+.wood { border-image: url(tex/wood.webp) 64 fill / 64px / 0 round; }
+.slate { border-image: url(tex/slate.webp) 64 fill / 64px / 0 round; }
+.paper { border-image: url(tex/parchment.webp) 64 fill / 64px / 0 round; color: #3b2513; }
+.paper.fine { border-image-width: 40px; }
+.trim::after, .trim-gold::after, .thin::after, .thin-gold::after { content: ''; position: absolute; inset: -1px; border: 1px solid transparent; pointer-events: none; }
+.trim::after { border-image: url(tex/trim-bronze.webp) 64 / 64px / 0 round; }
+.trim-gold::after { border-image: url(tex/trim-gold.webp) 64 / 64px / 0 round; }
+.thin::after { border-image: url(tex/thin-bronze.webp) 24 / 24px / 0 round; }
+.thin-gold::after { border-image: url(tex/thin-gold.webp) 24 / 24px / 0 round; }
+.lift { filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.55)); }
+/* A panel set into another: it lies lower, so its rim throws a shadow on it. */
+.well::before { content: ''; position: absolute; inset: 0; border-radius: 9px; box-shadow: inset 0 4px 10px rgba(0, 0, 0, 0.8), inset 0 0 0 1px rgba(0, 0, 0, 0.55), 0 1px 0 rgba(255, 220, 160, 0.22); pointer-events: none; }
+/* A contract: a slip of parchment. The wax seal is on it once it is signed. */
+.slip { position: relative; width: 62px; height: 70px; border: 1px solid transparent; border-image: url(tex/parchment.webp) 64 fill / 26px / 0 round; color: #3b2513; display: grid; place-items: center; align-content: center; gap: 5px; flex: none; }
+.slip .seal { position: absolute; right: -9px; top: -10px; width: 34px; height: 34px; }
+.slip .ic { color: #5a3a1c; filter: none; width: 16px; height: 16px; }
+.slip .n { color: #3b2513; text-shadow: none; font-size: 13px; }
+.slip.open { filter: saturate(0.7) brightness(0.93); }
+
+/* ---- type ---- */
+.t { font-family: Cinzel, serif; font-weight: 700; letter-spacing: 0.05em; color: #f6dfa6; text-shadow: 0 1px 0 #1a0d04, 0 2px 4px rgba(0, 0, 0, 0.7); }
+.n { font-family: Cinzel, serif; font-weight: 700; font-variant-numeric: tabular-nums lining-nums; color: #fff1cc; text-shadow: 0 1px 0 #1a0d04, 0 2px 4px rgba(0, 0, 0, 0.7); }
+.cap { font: 700 10px/1 Cinzel, serif; letter-spacing: 0.12em; color: #c9ad7a; text-shadow: 0 1px 0 #000; text-transform: uppercase; }
+.paper .t, .paper .n { color: #3b2513; text-shadow: 0 1px 0 rgba(255, 245, 215, 0.55); }
+.paper .cap { color: #7a5630; text-shadow: none; }
+.dim { opacity: 0.45; }
+.bad { color: #ff8a7a !important; }
+
+/* ---- icons ---- */
+.ic { width: 18px; height: 18px; fill: currentColor; color: #f0cf85; flex: none; filter: drop-shadow(0 1px 0 rgba(0, 0, 0, 0.8)); }
+.paper .ic { color: #5a3a1c; filter: none; }
+.coin { width: 20px; height: 20px; background: url(tex/coin.webp) center / 100% 100%; flex: none; }
+.seal { width: 44px; height: 44px; background: url(tex/seal.webp) center / 100% 100%; flex: none; }
+.seal.off { filter: grayscale(1) brightness(1.7) contrast(0.75); opacity: 0.6; }
+
+/* ---- sockets and buttons ---- */
+.sock { position: relative; border: 1px solid transparent; border-image: url(tex/socket.webp) 24 fill / 24px / 0 round; display: grid; place-items: center; flex: none; }
+.sock.s { border-image-width: 18px; }
+.sock .ic { width: 55%; height: 55%; }
+.sock .key { position: absolute; left: 5px; top: 4px; font: 700 9px/1 Cinzel, serif; color: #c9ad7a; }
+.sock .tag { position: absolute; right: 4px; bottom: 3px; font: 700 10px/1 Cinzel, serif; color: #fff1cc; text-shadow: 0 1px 1px #000, 0 0 3px #000; }
+.sock.ready { box-shadow: 0 0 0 1px #ffd76a, 0 0 14px 2px rgba(255, 200, 70, 0.75), inset 0 0 12px rgba(255, 200, 70, 0.35); border-radius: 7px; }
+.sock.ready .ic { color: #ffe08a; filter: drop-shadow(0 0 5px #ffb300); }
+.btn { position: relative; border: 1px solid transparent; border-image: url(tex/button-wood.webp) 12 fill / 12px / 0 round; display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: 30px; padding: 0 14px; font: 700 12px/1 Cinzel, serif; letter-spacing: 0.06em; color: #ffe7b0; text-shadow: 0 1px 0 #2a1304, 0 0 6px rgba(0, 0, 0, 0.6); white-space: nowrap; flex: none; }
+.btn.go { border-image-source: url(tex/button-green.webp); color: #f1ffd9; }
+.btn.sell { border-image-source: url(tex/button-red.webp); }
+.btn .ic { width: 14px; height: 14px; color: inherit; }
+.btn .coin { width: 15px; height: 15px; }
+
+/* ---- bars ---- */
+.bar { position: relative; height: 12px; border-radius: 6px; background: #0c0a10; border: 1px solid #2b1c0e; box-shadow: inset 0 2px 3px #000, 0 1px 0 rgba(255, 220, 150, 0.28); overflow: hidden; }
+.bar i { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 5px; background: linear-gradient(#8fc0ff, #2f6ee0 55%, #1b3f9a); }
+.bar i::after { content: ''; position: absolute; left: 2px; right: 2px; top: 1px; height: 3px; border-radius: 3px; background: rgba(255, 255, 255, 0.45); }
+.bar.xp i { background: linear-gradient(#ffe69a, #e0a21f 55%, #8a5a08); }
+.bar.hp i { background: linear-gradient(#ff9a8a, #d9342b 55%, #7d100c); }
+.bar b { position: absolute; inset: 0; text-align: center; font: 700 9px/11px Cinzel, serif; color: #fff; text-shadow: 0 1px 1px #000, 0 0 3px #000; letter-spacing: 0.04em; }
+.paper .bar { box-shadow: inset 0 2px 3px #000, 0 1px 0 rgba(255, 255, 255, 0.5); }
+
+/* ---- attribute gems ---- */
+.gem { width: 13px; height: 13px; transform: rotate(45deg); border: 1.5px solid #1a0f08; box-shadow: inset 1.5px 1.5px 0 rgba(255, 255, 255, 0.65), inset -2px -2px 2px rgba(0, 0, 0, 0.45), 0 1px 2px #000; flex: none; }
+.gem.str { background: #e5484d; }
+.gem.agi { background: #3fc36b; }
+.gem.int { background: #4d8df0; }
+
+/* ---- hero cards ---- */
+.card { position: relative; flex: none; }
+.card .art, .medal .art { position: absolute; overflow: hidden; background: radial-gradient(circle at 50% 28%, color-mix(in srgb, var(--c) 70%, #fff) 0, var(--c) 34%, color-mix(in srgb, var(--c) 35%, #120c1c) 72%, #120c1c 100%); }
+.card .art { inset: 5px; border-radius: 5px; }
+.art img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 22%; }
+.art svg.who { position: absolute; left: 6%; right: 6%; bottom: -4%; width: 88%; fill: rgba(14, 8, 22, 0.62); }
+.card::after { content: ''; position: absolute; inset: 0; border: 1px solid transparent; border-image: url(tex/card-silver.webp) 40 / 34px / 0 round; pointer-events: none; }
+.card.unc::after { border-image-source: url(tex/card-jade.webp); }
+.card.rare::after { border-image-source: url(tex/card-sapphire.webp); }
+.card.epic::after { border-image-source: url(tex/card-amethyst.webp); }
+.card.leg::after { border-image-source: url(tex/card-gold.webp); }
+.card .nm { position: absolute; left: 5px; right: 5px; bottom: 5px; padding: 20px 3px 15px; border-radius: 0 0 5px 5px; text-align: center; font: 700 13px/1 Cinzel, serif; letter-spacing: 0.05em; color: #fff3d6; background: linear-gradient(transparent, rgba(8, 4, 12, 0.9) 50%); text-shadow: 0 1px 0 #000; }
+.card .cost { position: absolute; z-index: 2; right: 8px; top: 9px; display: flex; align-items: center; gap: 3px; padding: 2px 6px 2px 3px; border-radius: 10px; background: rgba(10, 6, 14, 0.82); box-shadow: 0 0 0 1px rgba(255, 215, 130, 0.55), 0 2px 3px rgba(0, 0, 0, 0.6); font: 700 12px/1 Cinzel, serif; color: #ffe9a8; }
+.card .cost .coin { width: 14px; height: 14px; }
+.card .gem { position: absolute; z-index: 2; left: 11px; top: 11px; }
+.card.poor .art { filter: saturate(0.45) brightness(0.62); }
+
+/* ---- round portraits ---- */
+.medal { position: relative; flex: none; }
+.medal .art { inset: 8%; border-radius: 50%; }
+.medal::after { content: ''; position: absolute; inset: 0; background: url(tex/ring-bronze.webp) center / 100% 100%; pointer-events: none; }
+.medal.on::after { background-image: url(tex/ring-gold.webp); filter: drop-shadow(0 0 6px rgba(255, 205, 90, 0.9)); }
+.medal .lv { position: absolute; z-index: 2; right: -3px; bottom: -3px; min-width: 17px; height: 17px; padding: 0 3px; border-radius: 9px; background: #1a1016; box-shadow: 0 0 0 1.5px #c9973f, 0 1px 2px #000; font: 700 10px/17px Cinzel, serif; text-align: center; color: #ffe9a8; }
+.medal .new { position: absolute; z-index: 2; left: -3px; top: -3px; width: 16px; height: 16px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #fff3b0, #ffb300 60%, #a35f00); box-shadow: 0 0 8px #ffb300, 0 0 0 1px #5a3200; }
+
+/* ---- tooltips ---- */
+.tip p { margin: 0; font: 500 13px/1.25 'Alegreya Sans', sans-serif; color: #4a3018; }
+.cursor { position: absolute; z-index: 9; width: 18px; height: 24px; filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.6)); }
+.note { position: absolute; font: 700 10px/1 'Alegreya Sans', sans-serif; letter-spacing: 0.08em; color: #fff; background: rgba(0, 0, 0, 0.55); padding: 3px 6px; border-radius: 3px; text-transform: uppercase; }
+
+/* ---------- B: posters and pasted portraits ---------- */
+.poster { position: relative; width: 84px; height: 118px; border: 1px solid transparent; border-image: url(tex/parchment.webp) 64 fill / 22px / 0 round; flex: none; color: #3b2513; }
+.poster .face { position: absolute; left: 12px; right: 12px; top: 13px; height: 60px; overflow: hidden; background: color-mix(in srgb, var(--c) 40%, #b99a66); filter: sepia(0.5) saturate(0.85); border: 2px solid var(--r, #5a3a1c); }
+.poster .face .who { position: absolute; left: 6%; top: 8%; width: 88%; height: 100%; fill: rgba(40, 22, 8, 0.6); }
+.poster .nm { position: absolute; left: 0; right: 0; top: 79px; text-align: center; font: 700 12px/1 Cinzel, serif; letter-spacing: 0.04em; }
+.poster .cost { position: absolute; left: 0; right: 0; bottom: 10px; display: flex; justify-content: center; align-items: center; gap: 3px; font: 700 12px/1 Cinzel, serif; }
+.poster .cost .coin { width: 13px; height: 13px; }
+.poster .gem { position: absolute; z-index: 2; left: 8px; top: 9px; width: 11px; height: 11px; }
+.poster.poor { filter: saturate(0.45) brightness(0.78); }
+.pin { position: absolute; z-index: 3; left: 50%; top: 0; width: 10px; height: 10px; margin-left: -5px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #ffe2b0, #b5651d 55%, #4a2508); box-shadow: 0 2px 2px rgba(0, 0, 0, 0.65); }
+.pasted { position: absolute; overflow: hidden; border: 3px solid #e9d9b4; outline: 1px solid rgba(60, 35, 12, 0.55); box-shadow: 0 2px 4px rgba(40, 20, 5, 0.6); transform: rotate(-2.5deg); }
+.pasted img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 12%; filter: sepia(0.25) saturate(0.95); }
+.paper .n { font-size: 15px; }
+.paper .sock .ic { color: #f0cf85; }
+.tab { position: absolute; display: grid; place-items: center; border: 1px solid transparent; border-image: url(tex/leather.webp) 64 fill / 20px / 0 round; }
+.tab .key { position: absolute; left: 6px; top: 5px; font: 700 9px/1 Cinzel, serif; color: #e8c98c; }
+
+/* ---------- C: big cards held in the hand ---------- */
+.card.big::after { border-image-width: 40px; }
+.card.big .nm { font-size: 16px; padding: 30px 4px 18px; }
+.card.big .cost { right: 11px; top: 12px; padding: 3px 8px 3px 4px; font-size: 14px; }
+.card.big .cost .coin { width: 17px; height: 17px; }
+.card.big .gem { left: 15px; top: 15px; width: 15px; height: 15px; }
+.card.hot { filter: drop-shadow(0 0 10px rgba(255, 215, 110, 0.85)) drop-shadow(0 10px 12px rgba(0, 0, 0, 0.6)); }
+.slate.tip p { color: #e6d8b8; }
+.card.big .art svg.who { height: 84%; }

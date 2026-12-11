@@ -113,6 +113,10 @@ spheres. No props, landmarks, buildings or attack effects yet.
 The HUD works but is a plain stub (`src/ui`), and its side panels cover both
 ends of the road. The owner rejected flat UI: the real HUD is a Warcraft III
 style console with ornate textured frames (see DESIGN.md section 2).
+Three mockups of the real HUD, built from baked material skins, are in
+`docs/mockups/hud` (`python3 docs/mockups/hud/make_textures.py` bakes the
+skins, `python3 docs/mockups/hud/build.py` assembles the pages into `out/`).
+The owner has not picked one: write no HUD code before that.
 
 Selection and placing state live in `src/app/game.ts` and are pushed to the
 view with `select` and `setPlacing`; that bends rule 7 and is accepted for now.

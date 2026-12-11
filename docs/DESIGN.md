@@ -60,9 +60,38 @@ Consequences:
   material, grain, bevels, glow, and hero art worked into the frame. Flat
   coloured panels were rejected as bland. Owner references: custom Warcraft III
   UI skins and the Boltgun main menu (texture and ornament, not their layout).
-- **No more flat mockups.** Three HTML mockups were rejected on 2026-12-11
-  because they could not show 3D or materials. Visual proposals are shown
-  in-engine with real models.
+- **Mockups need real materials.** Three flat HTML mockups were rejected on
+  2026-12-11 because they could not show 3D or materials, so world proposals
+  are shown in-engine with real models. Later the same day the owner asked
+  for HUD mockups ("Go for game looking assets, textures etc ... Perhaps make
+  some mockups?"). A HUD mockup is a full-size page over a real screenshot of
+  the game, built from baked material skins. Never flat fills or gradients.
+- **HUD brief (owner, 2026-12-11, on the stub HUD):** "This feels like a dev
+  panel rather than a game panel", and "there is a lot of texts on it, it
+  overwhelms the user with information, not easy to follow and read".
+  Parchment must look like paper, "artifact looking textures, plank, ripples".
+  Rules taken from this: every surface is a material (wood, slate, parchment,
+  leather, metal); numbers and icons replace labels; a long description
+  appears only in a tooltip on hover; one obvious forward button. The stub
+  shows about 190 words at once. The mockups show about 16, plus a 12 word
+  tooltip.
+- **HUD mockups (2026-12-11, owner's pick is OPEN):** sources in
+  `docs/mockups/hud`, renders in `docs/mockups/hud/renders`. All three show
+  the same state: wave 1, the shop open, Kaede selected.
+  - A, Citadel console: the map above, one carved wood and bronze console
+    below with slate wells; the shop is a drawer above the console.
+  - B, Field ledger: no console. Leather and parchment pieces lie over the
+    whole map; the selected hero is an open ledger; the shop is a notice
+    board of posters.
+  - C, Card table: slate and gold. The shop is a hand of large hero cards;
+    the selected hero is a card with a plate of numbers.
+  Method: `make_textures.py` bakes procedural nine-slice skins (WebP, lit
+  height fields, each tiles without a seam) that CSS draws with
+  `border-image`; static images, no runtime filters. `build.py` assembles a
+  standalone page per mockup into `out/` (not committed). Fonts: Cinzel for
+  titles and numbers, Alegreya Sans for small text, both OFL-1.1 and bundled
+  through `@fontsource`. Hero art in the mockups is placeholder: only Kaede
+  has a portrait. No HUD code is written until the owner picks a direction.
 - **Setting:** dimensional rift fantasy. A citadel at the crossroads of worlds.
   Heroes are pulled in from different dimensions, enemies pour out of rifts.
 - **Map and placement (owner, 2026-12-11):** fixed enemy road. There are no
@@ -141,9 +170,11 @@ Consequences:
 - **HUD (state, 2026-12-11):** a working plain HUD exists (shop, portal
   contracts, hero panel, stash, roster, talent cards). It is a stub in the
   flat style the owner rejected, and its side panels, 288 px each, cover both
-  ends of the road. The real HUD is the Warcraft III console at the bottom;
-  when it exists the opening view must be fitted above it (`aimAt` and `fit`
-  in `src/render/camera.ts` take the screen edges as their limits).
+  ends of the road. The owner rejected it again on 2026-12-11 (see the HUD
+  brief above). Three mockups of its replacement wait for the owner's pick.
+  When the real HUD exists the opening view must be fitted to the part of the
+  screen it leaves free (`aimAt` and `fit` in `src/render/camera.ts` take the
+  screen edges as their limits).
 - **Hero cards (reference, 2026-12-11):** the owner sent a collection screen
   from an anime game: tall 2D character cards with a rarity frame (UR, SSR,
   SR, R), level and name. Taken as the model for hero cards in the shop and
