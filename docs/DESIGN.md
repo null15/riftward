@@ -102,13 +102,21 @@ Consequences:
     bottom edges.
   - No solid fills or 1 px solid outlines for state. A glow is a soft
     falloff, never a flat ring.
-- **Hero pads (2026-12-11, on the owner's VFX note):** under each hero a
-  wash in a saturated form of its colour lets the ground show through,
-  densest along the rim; a lighter rim glow spills about a fifth of a cell
-  past the cell. The glow uses normal blending, so where two pads touch the
-  rims overlap instead of adding up to white. The selection ring and the
-  attack range are soft lines over a faint wash. Measured rim saturation
-  (top 5% of pixels): reference 0.72, ours 0.54 over green grass.
+- **Hero pads (2026-12-11, second pass):** the first glow pass was
+  rejected: "nothing like the reference image, like they're overlapping each
+  other". Each pad drew on a quad 1.6 cells wide and painted into its
+  neighbours. Rule now: nothing a pad draws lands in another pad's cell.
+  Numbers measured on the owner's reference (a 90 px cell): a crisp rim line
+  2 to 3 px wide (`PAD_LINE` 0.028 of a cell) in a saturated, lighter form
+  of the hero colour; edge sharpness 1 to 2 px; a wash covering about a
+  third of the ground in the middle, rising to about three quarters over
+  the outer fifth against the line; pads that touch meet at a hard seam,
+  each with its own line. Light spills past the block only on sides with no
+  pad and no kerb, diagonals included, fading over about a tenth of a cell
+  (`PAD_SPILL` 0.16 is the drawn limit). A pad beside the road stops at the
+  kerb's inner face. The line shimmers by 3%. Before, after and reference:
+  `docs/mockups/hud2/renders/pads-before-after.jpg`. The selection ring and
+  the attack range are soft lines over a faint wash.
 - **HUD mockups (2026-12-11, owner's pick is OPEN):** sources in
   `docs/mockups/hud`, renders in `docs/mockups/hud/renders`. All three show
   the same state: wave 1, the shop open, Kaede selected.

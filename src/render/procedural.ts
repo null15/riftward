@@ -293,8 +293,13 @@ export function cellFrameTexture(size = 128): CanvasTexture {
   return texture;
 }
 
-/** How much bigger than a cell the pad glow quad is: the glow spills this far past the cell on each side. */
-export const PAD_GLOW_SPREAD = 1.6;
+/**
+ * A hero pad's rim line, as a fraction of the cell. Measured on the owner's reference (2026-12-11):
+ * 2 to 3 px of a 90 px cell.
+ */
+export const PAD_LINE = 0.028;
+/** How far the light of a pad block spills past its open sides, in cells. */
+export const PAD_SPILL = 0.16;
 
 /** Fills an RGBA canvas from a function of the pixel centre in 0..1, returning [luminance, alpha] in 0..1. */
 function paint(size: number, at: (u: number, v: number) => [number, number]): CanvasTexture {
@@ -317,34 +322,26 @@ function paint(size: number, at: (u: number, v: number) => [number, number]): Ca
 }
 
 /**
- * The colour wash under a hero, one cell. The ground shows through it: thin in the middle, denser in a
- * broad band along the rim, with a little mottling so it reads as light on the ground, not a sticker.
+ * The colour wash under a hero, exactly one cell, so pads that touch meet at a hard seam. The ground
+ * shows through it: about a third covered in the middle, rising to about three quarters against the rim
+ * line over the outer fifth of the cell, with a little mottling so it reads as light on the ground, not
+ * a sticker. The outer edge is crisp.
  */
-export function padTintTexture(size = 128): CanvasTexture {
+export function padTintTexture(size = 256): CanvasTexture {
   return paint(size, (u, v) => {
     const edge = Math.min(u, v, 1 - u, 1 - v);
-    const rim = 1 - smoothstep(0, 0.22, edge);
+    const inner = 1 - smoothstep(PAD_LINE, 0.2, edge);
     const mottle = fbm(u, v, 4, 503, 3);
-    return [1, (0.44 + 0.46 * rim ** 1.6 + 0.12 * (mottle - 0.5)) * smoothstep(0, 0.012, edge)];
+    return [1, (0.36 + 0.38 * inner ** 1.5 + 0.08 * (mottle - 0.5)) * smoothstep(0, 1.5 / size, edge)];
   });
 }
 
-/**
- * Glow along a hero pad's rim, on a quad `PAD_GLOW_SPREAD` cells wide, as alpha over white: densest on
- * the cell's edge, fading over a fifth of a cell inwards and a little less outwards, where it spills onto
- * the road. Drawn with normal blending, so where two pads touch their rims overlap instead of adding up
- * to white.
- */
-export function padGlowTexture(size = 192): CanvasTexture {
-  const half = PAD_GLOW_SPREAD / 2;
+/** The bright rim line just inside a pad's edge, `PAD_LINE` wide, crisp on both sides. */
+export function padLineTexture(size = 256): CanvasTexture {
+  const aa = 1.5 / size;
   return paint(size, (u, v) => {
-    // Signed distance to the cell's outline in cells: negative inside.
-    const qx = Math.abs((u - 0.5) * PAD_GLOW_SPREAD) - 0.5;
-    const qy = Math.abs((v - 0.5) * PAD_GLOW_SPREAD) - 0.5;
-    const d = Math.hypot(Math.max(qx, 0), Math.max(qy, 0)) + Math.min(Math.max(qx, qy), 0);
-    const glow = d < 0 ? Math.exp(-((d / 0.075) ** 2)) * 0.9 + Math.exp(-((d / 0.02) ** 2)) * 0.1 : Math.exp(-((d / 0.07) ** 2));
-    const fade = 1 - smoothstep(half - 0.12, half, Math.max(Math.abs(u - 0.5), Math.abs(v - 0.5)) * PAD_GLOW_SPREAD);
-    return [1, glow * fade];
+    const edge = Math.min(u, v, 1 - u, 1 - v);
+    return [1, 0.95 * smoothstep(0, aa, edge) * (1 - smoothstep(PAD_LINE - aa, PAD_LINE + aa, edge))];
   });
 }
 

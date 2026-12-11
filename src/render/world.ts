@@ -7,12 +7,14 @@ import {
   Float32BufferAttribute,
   Fog,
   HemisphereLight,
+  InstancedBufferAttribute,
   InstancedMesh,
   Matrix4,
   Mesh,
   MeshBasicMaterial,
   MeshStandardMaterial,
   PlaneGeometry,
+  Quaternion,
   type Scene,
   ShaderMaterial,
   Vector2,
@@ -27,9 +29,9 @@ import {
   masonrySurface,
   mix,
   cellFrameTexture,
-  padGlowTexture,
+  PAD_SPILL,
+  padLineTexture,
   padTintTexture,
-  PAD_GLOW_SPREAD,
   settSurface,
   smoothstep,
   type SurfaceMaps,
@@ -380,26 +382,90 @@ export function createWorld(scene: Scene, map: MapRuntime, quality: keyof typeof
   scene.add(marks);
   const markFree = new Color(0.2, 0.5, 0.26);
   const markColor = new Color();
-  // Under each hero, in a saturated form of its colour: a wash the ground shows through, densest along
-  // the rim, and a lighter glow on the rim that spills a little past the cell. Only the first `count`
-  // instances are drawn.
+  // Under each hero, a pad in its colour, matched to the owner's reference: a wash the ground shows
+  // through and a crisp, lighter rim line, both exactly one cell, so pads that touch meet at a hard seam
+  // and never paint into each other. A pad beside the road stops at the kerb. Light spills a little past
+  // the block only on sides with no pad and no kerb. Only the first `count` instances are drawn.
   const padMaterial = track(new MeshBasicMaterial({ map: track(padTintTexture()), transparent: true, depthWrite: false, toneMapped: false }));
   const pads = new InstancedMesh(markGeometry, padMaterial, tileKeys.length);
-  const glowGeometry = track(new PlaneGeometry(CELL * PAD_GLOW_SPREAD, CELL * PAD_GLOW_SPREAD));
-  glowGeometry.rotateX(-Math.PI / 2);
-  const glowMaterial = track(
-    new MeshBasicMaterial({ map: track(padGlowTexture()), transparent: true, depthWrite: false, toneMapped: false }),
+  const lineMaterial = track(new MeshBasicMaterial({ map: track(padLineTexture()), transparent: true, depthWrite: false, toneMapped: false }));
+  const padLines = new InstancedMesh(markGeometry, lineMaterial, tileKeys.length);
+  const spillGeometry = track(new PlaneGeometry(CELL * (1 + 2 * PAD_SPILL), CELL * (1 + 2 * PAD_SPILL)));
+  spillGeometry.rotateX(-Math.PI / 2);
+  /** Per pad: which sides may spill (+x, -x, +z, -z), which corners (+x+z, +x-z, -x+z, -x-z), and the colour. */
+  const spillSides = new InstancedBufferAttribute(new Float32Array(tileKeys.length * 4), 4);
+  const spillCorners = new InstancedBufferAttribute(new Float32Array(tileKeys.length * 4), 4);
+  const spillColors = new InstancedBufferAttribute(new Float32Array(tileKeys.length * 3), 3);
+  for (const attribute of [spillSides, spillCorners, spillColors]) attribute.setUsage(DynamicDrawUsage);
+  spillGeometry.setAttribute('aSides', spillSides);
+  spillGeometry.setAttribute('aCorners', spillCorners);
+  spillGeometry.setAttribute('aColor', spillColors);
+  const spillMaterial = track(
+    new ShaderMaterial({
+      transparent: true,
+      depthWrite: false,
+      fog: false,
+      vertexShader: /* glsl */ `
+        attribute vec4 aSides;
+        attribute vec4 aCorners;
+        attribute vec3 aColor;
+        varying vec2 vLocal;
+        varying vec4 vSides;
+        varying vec4 vCorners;
+        varying vec3 vColor;
+        void main() {
+          vLocal = position.xz / ${CELL.toFixed(1)};
+          vSides = aSides;
+          vCorners = aCorners;
+          vColor = aColor;
+          gl_Position = projectionMatrix * modelViewMatrix * instanceMatrix * vec4(position, 1.0);
+        }`,
+      fragmentShader: /* glsl */ `
+        varying vec2 vLocal;
+        varying vec4 vSides;
+        varying vec4 vCorners;
+        varying vec3 vColor;
+        void main() {
+          // Distance outside the pad's cell, in cells; nothing is drawn inside it.
+          vec2 q = abs(vLocal) - 0.5;
+          if (max(q.x, q.y) <= 0.0) discard;
+          float sx = vLocal.x > 0.0 ? vSides.x : vSides.y;
+          float sz = vLocal.y > 0.0 ? vSides.z : vSides.w;
+          float open;
+          float d;
+          if (q.x > 0.0 && q.y > 0.0) {
+            float corner = vLocal.x > 0.0 ? (vLocal.y > 0.0 ? vCorners.x : vCorners.y) : (vLocal.y > 0.0 ? vCorners.z : vCorners.w);
+            open = sx * sz * corner;
+            d = length(q);
+          } else if (q.x > 0.0) {
+            open = sx;
+            d = q.x;
+          } else {
+            open = sz;
+            d = q.y;
+          }
+          float a = open * 0.55 * exp(-d / 0.045) * (1.0 - smoothstep(${(PAD_SPILL - 0.04).toFixed(3)}, ${PAD_SPILL.toFixed(3)}, d));
+          if (a < 0.004) discard;
+          gl_FragColor = vec4(vColor, a);
+          #include <colorspace_fragment>
+        }`,
+    }),
   );
-  const padGlows = new InstancedMesh(glowGeometry, glowMaterial, tileKeys.length);
-  for (const mesh of [pads, padGlows]) {
+  const padSpill = new InstancedMesh(spillGeometry, spillMaterial, tileKeys.length);
+  for (const mesh of [pads, padLines, padSpill]) {
     mesh.instanceMatrix.setUsage(DynamicDrawUsage);
-    mesh.setColorAt(0, markColor);
-    mesh.instanceColor!.setUsage(DynamicDrawUsage);
     mesh.count = 0;
     mesh.frustumCulled = false;
     scene.add(mesh);
   }
-  // A hero colour's wash, and its lighter glow.
+  for (const mesh of [pads, padLines]) {
+    mesh.setColorAt(0, markColor);
+    mesh.instanceColor!.setUsage(DynamicDrawUsage);
+  }
+  padSpill.renderOrder = 1;
+  pads.renderOrder = 2;
+  padLines.renderOrder = 3;
+  // A hero colour's wash, and its lighter line and spill.
   const padTints = new Map<Color, [Color, Color]>();
   const padTint = (color: Color): [Color, Color] => {
     let tint = padTints.get(color);
@@ -407,11 +473,19 @@ export function createWorld(scene: Scene, map: MapRuntime, quality: keyof typeof
       const hsl = { h: 0, s: 0, l: 0 };
       color.getHSL(hsl);
       const s = Math.min(1, hsl.s * 1.1 + 0.15);
-      padTints.set(color, (tint = [new Color().setHSL(hsl.h, s, Math.min(hsl.l, 0.55)), new Color().setHSL(hsl.h, 1, 0.6)]));
+      padTints.set(color, (tint = [new Color().setHSL(hsl.h, s, 0.6), new Color().setHSL(hsl.h, 1, 0.63)]));
     }
     return tint;
   };
-  const glowColor = new Color();
+  const lineColor = new Color();
+  const padPosition = new Vector3();
+  const padScale = new Vector3();
+  const noTurn = new Quaternion();
+  /** How much of a cell the kerb covers on a lawn cell beside the road. */
+  const kerbInset = KERB.width / CELL;
+  const isPad = (occupied: ReadonlyMap<number, Color>, c: number, r: number): boolean =>
+    c >= 0 && r >= 0 && c < cols && r < rows && occupied.has(r * cols + c);
+  const isRoadCell = (c: number, r: number): boolean => c >= 0 && r >= 0 && c < cols && r < rows && map.pathTiles.has(r * cols + c);
   // The cell under the pointer while placing.
   const hoverMaterial = track(markMaterial.clone());
   const hoverMark = new Mesh(markGeometry, hoverMaterial);
@@ -573,18 +647,41 @@ export function createWorld(scene: Scene, map: MapRuntime, quality: keyof typeof
       let padCount = 0;
       for (const [key, color] of occupied) {
         const [tint, light] = padTint(color);
-        pads.setMatrixAt(padCount, matrix.makeTranslation(wx((key % cols) + 0.5), GROUND_HEIGHT + 0.02, wz(Math.floor(key / cols) + 0.5)));
+        const c = key % cols;
+        const r = Math.floor(key / cols);
+        // Sides beside the road stop at the kerb's inner face and do not spill.
+        const roadE = isRoadCell(c + 1, r), roadW = isRoadCell(c - 1, r), roadS = isRoadCell(c, r + 1), roadN = isRoadCell(c, r - 1);
+        const e = roadE ? kerbInset : 0, w = roadW ? kerbInset : 0, s = roadS ? kerbInset : 0, n = roadN ? kerbInset : 0;
+        padPosition.set(wx(c + 0.5 + (w - e) / 2), GROUND_HEIGHT + 0.02, wz(r + 0.5 + (n - s) / 2));
+        padScale.set(1 - e - w, 1, 1 - s - n);
+        pads.setMatrixAt(padCount, matrix.compose(padPosition, noTurn, padScale));
         pads.setColorAt(padCount, tint);
-        // The glow sits a hair above the wash and above the kerb's top, so it lies over both.
-        padGlows.setMatrixAt(padCount, matrix.makeTranslation(wx((key % cols) + 0.5), GROUND_HEIGHT + 0.035, wz(Math.floor(key / cols) + 0.5)));
-        padGlows.setColorAt(padCount, glowColor.copy(light).multiplyScalar(0.94 + 0.08 * Math.sin(clock * 2.1 + key)));
+        padPosition.y = GROUND_HEIGHT + 0.025;
+        padLines.setMatrixAt(padCount, matrix.compose(padPosition, noTurn, padScale));
+        // A slight shimmer, ±3 %, like a lit tube on the mains.
+        padLines.setColorAt(padCount, lineColor.copy(light).multiplyScalar(0.97 + 0.03 * Math.sin(clock * 2.1 + key)));
+        padSpill.setMatrixAt(padCount, matrix.makeTranslation(wx(c + 0.5), GROUND_HEIGHT + 0.02, wz(r + 0.5)));
+        const openE = !roadE && !isPad(occupied, c + 1, r) ? 1 : 0;
+        const openW = !roadW && !isPad(occupied, c - 1, r) ? 1 : 0;
+        const openS = !roadS && !isPad(occupied, c, r + 1) ? 1 : 0;
+        const openN = !roadN && !isPad(occupied, c, r - 1) ? 1 : 0;
+        spillSides.setXYZW(padCount, openE, openW, openS, openN);
+        spillCorners.setXYZW(
+          padCount,
+          isPad(occupied, c + 1, r + 1) ? 0 : 1,
+          isPad(occupied, c + 1, r - 1) ? 0 : 1,
+          isPad(occupied, c - 1, r + 1) ? 0 : 1,
+          isPad(occupied, c - 1, r - 1) ? 0 : 1,
+        );
+        spillColors.setXYZ(padCount, light.r, light.g, light.b);
         padCount++;
       }
-      for (const mesh of [pads, padGlows]) {
+      for (const mesh of [pads, padLines, padSpill]) {
         mesh.count = padCount;
         mesh.instanceMatrix.needsUpdate = true;
-        mesh.instanceColor!.needsUpdate = true;
       }
+      for (const mesh of [pads, padLines]) mesh.instanceColor!.needsUpdate = true;
+      for (const attribute of [spillSides, spillCorners, spillColors]) attribute.needsUpdate = true;
       hoverMark.visible = placing && hover !== null;
       if (hover && hoverMark.visible) {
         const key = hover.row * cols + hover.col;
@@ -595,7 +692,7 @@ export function createWorld(scene: Scene, map: MapRuntime, quality: keyof typeof
     },
 
     dispose() {
-      scene.remove(grassMesh, roadMesh, wallMesh, marks, pads, padGlows, hoverMark, cliffMesh, voidMesh, sky, sun, sun.target);
+      scene.remove(grassMesh, roadMesh, wallMesh, marks, pads, padLines, padSpill, hoverMark, cliffMesh, voidMesh, sky, sun, sun.target);
       sun.shadow.map?.dispose();
       for (const d of disposables) d.dispose();
     },
