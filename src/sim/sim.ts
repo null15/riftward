@@ -1,72 +1,89 @@
-import { buildMap, pointAt, tileKey, type MapRuntime } from './map';
-import { nextFloat, rngSeed } from './rng';
-import { deriveHeroStats, xpToNext } from './stats';
-import type {
-  Command,
-  CommandResult,
-  Content,
-  EnemyDef,
-  EnemyState,
-  HeroDef,
-  HeroState,
-  SimEvent,
-  SimState,
-  WaveDef,
-  WaveMvp,
-} from './types';
+import { clampTier, enemyModsOf, pickAffixes } from './adventure';
+import { heroAct, updateEnemies } from './combat';
+import { openContracts, rollContracts, setContract, settleContracts } from './contracts';
+import { DT, OK, TICK_RATE, fail, type Sim } from './core';
+import { benchHero, pickTalent, placeHero, recomputeStats, sellHero } from './heroes';
+import { equipItem, mergeItems, sellItem, unequipItem } from './items';
+import { buildMap } from './map';
+import { RARITIES } from './rarity';
+import { rngSeed } from './rng';
+import { buyHero, buyItem, emptyShop, lockOffer, openShop, rerollShop } from './shop';
+import type { Command, CommandResult, Content, ItemDef, Rarity, SimEvent, SimOptions, TalentDef, WaveDef, WaveMvp } from './types';
 import { buildWaves } from './waves';
 
-/** Simulation steps per second of game time. */
-export const TICK_RATE = 30;
-/** Seconds of game time per step. */
-export const DT = 1 / TICK_RATE;
+export { DT, TICK_RATE, type Sim };
 
 /**
- * A running simulation. `state` is plain serializable data. Everything else is
- * derived from content + seed and never changes during a run.
+ * Starts a run in the prep phase of wave 1 with the starting gold, the first
+ * shop and the first portal contracts. Throws when the content is inconsistent.
  */
-export interface Sim {
-  readonly content: Content;
-  readonly map: MapRuntime;
-  readonly waves: readonly WaveDef[];
-  readonly heroDefs: ReadonlyMap<string, HeroDef>;
-  readonly enemyDefs: ReadonlyMap<string, EnemyDef>;
-  readonly state: SimState;
-  /** Events since the last drainEvents call. */
-  events: SimEvent[];
-}
-
-export function createSim(content: Content, seed: number): Sim {
-  const waves = buildWaves(content, seed);
+export function createSim(content: Content, seed: number, options: SimOptions = {}): Sim {
+  const tier = clampTier(content, options.tier);
+  const affixes = pickAffixes(content, tier, seed);
+  const waves = buildWaves(content, seed, tier);
   const enemyDefs = new Map(content.enemies.map((e) => [e.id, e]));
   for (const wave of waves) {
     for (const s of wave.spawns) {
       if (!enemyDefs.has(s.enemyId)) throw new Error(`wave ${wave.number} uses unknown enemy "${s.enemyId}"`);
     }
   }
-  return {
+  const heroDefs = new Map(content.heroes.map((h) => [h.id, h]));
+  const talentDefs = new Map<string, TalentDef>();
+  for (const hero of content.heroes) {
+    for (const talent of hero.talents) {
+      if (talentDefs.has(talent.id)) throw new Error(`duplicate talent id "${talent.id}"`);
+      talentDefs.set(talent.id, talent);
+    }
+  }
+  const itemDefs = new Map(content.items.map((i) => [i.id, i]));
+  const itemsByRarity = {} as Record<Rarity, ItemDef[]>;
+  for (const r of RARITIES) itemsByRarity[r] = content.items.filter((i) => i.rarity === r);
+  const heroPool = (options.heroPool ?? content.heroes.map((h) => h.id)).filter((id) => heroDefs.has(id));
+
+  const sim: Sim = {
     content,
     map: buildMap(content.map),
+    tier,
+    affixes,
+    enemyMods: enemyModsOf(affixes),
     waves,
-    heroDefs: new Map(content.heroes.map((h) => [h.id, h])),
+    heroDefs,
+    talentDefs,
+    itemDefs,
+    itemsByRarity,
     enemyDefs,
     state: {
       tick: 0,
       rng: rngSeed(seed),
       phase: 'prep',
+      tier,
+      affixes: affixes.map((a) => a.id),
       wave: 0,
       waveTime: 0,
+      spawns: [],
       spawnCursor: 0,
       gold: content.balance.startGold,
+      goldCarry: 0,
       baseHp: content.balance.baseHp,
       speed: 1,
       focusId: null,
       nextId: 1,
+      heroPool,
       heroes: [],
+      bench: [],
       enemies: [],
+      stash: [],
+      shop: { heroes: [], items: [], rerolls: 0, rerollCost: 0 },
+      contracts: [],
+      stats: { kills: 0, leaks: 0, damage: 0, goldEarned: 0, itemsMerged: 0, contractsWon: 0, contractsFailed: 0, wavesCleared: 0 },
     },
     events: [],
   };
+  sim.state.shop = emptyShop(sim);
+  openShop(sim);
+  rollContracts(sim);
+  sim.events = []; // the opening rolls are not news
+  return sim;
 }
 
 /** Returns the events produced since the last call and clears the queue. */
@@ -78,75 +95,52 @@ export function drainEvents(sim: Sim): SimEvent[] {
 
 // ---------- commands ----------
 
-const OK: CommandResult = { ok: true };
-const fail = (reason: string): CommandResult => ({ ok: false, reason });
-
 /** The only way the outside world changes the simulation. */
 export function dispatch(sim: Sim, cmd: Command): CommandResult {
   const s = sim.state;
   if (s.phase === 'won' || s.phase === 'lost') return fail('the run is over');
 
   switch (cmd.type) {
-    case 'placeHero': {
-      const def = sim.heroDefs.get(cmd.heroId);
-      if (!def) return fail(`unknown hero "${cmd.heroId}"`);
-      const { def: mapDef } = sim.map;
-      if (cmd.col < 0 || cmd.row < 0 || cmd.col >= mapDef.cols || cmd.row >= mapDef.rows) return fail('outside the map');
-      if (!sim.map.buildTiles.has(tileKey(mapDef, cmd.col, cmd.row))) return fail('not a build tile');
-      if (s.heroes.some((h) => h.col === cmd.col && h.row === cmd.row)) return fail('tile is occupied');
-      const existing = s.heroes.find((h) => h.defId === cmd.heroId);
-      if (existing) {
-        if (s.phase !== 'prep') return fail('heroes can only move between waves');
-        existing.col = cmd.col;
-        existing.row = cmd.row;
-        return OK;
-      }
-      s.heroes.push({
-        uid: s.nextId++,
-        defId: def.id,
-        col: cmd.col,
-        row: cmd.row,
-        level: 1,
-        xp: 0,
-        cooldown: 0,
-        focusId: null,
-        stats: deriveHeroStats(def, 1, sim.content.balance),
-        waveDamage: 0,
-        waveKills: 0,
-        waveTopHit: 0,
-        totalDamage: 0,
-        totalKills: 0,
-      });
-      return OK;
-    }
-
-    case 'startWave': {
-      if (s.phase !== 'prep') return fail('a wave is already running');
-      const wave = sim.waves[s.wave];
-      if (!wave) return fail('no waves left');
-      s.wave += 1;
-      s.phase = 'combat';
-      s.waveTime = 0;
-      s.spawnCursor = 0;
-      for (const h of s.heroes) {
-        h.cooldown = 0;
-        h.waveDamage = 0;
-        h.waveKills = 0;
-        h.waveTopHit = 0;
-      }
-      sim.events.push({ type: 'waveStart', wave: wave.number, kind: wave.kind });
-      return OK;
-    }
+    case 'buyHero':
+      return buyHero(sim, cmd.slot);
+    case 'buyItem':
+      return buyItem(sim, cmd.slot);
+    case 'rerollShop':
+      return rerollShop(sim);
+    case 'lockOffer':
+      return lockOffer(sim, cmd.kind, cmd.slot, cmd.locked);
+    case 'placeHero':
+      return placeHero(sim, cmd.heroUid, cmd.col, cmd.row);
+    case 'benchHero':
+      return benchHero(sim, cmd.heroUid);
+    case 'sellHero':
+      return sellHero(sim, cmd.heroUid);
+    case 'equipItem':
+      return equipItem(sim, cmd.itemUid, cmd.heroUid, cmd.slot);
+    case 'unequipItem':
+      return unequipItem(sim, cmd.heroUid, cmd.slot);
+    case 'mergeItems':
+      return mergeItems(sim, cmd.itemUids);
+    case 'sellItem':
+      return sellItem(sim, cmd.itemUid);
+    case 'pickTalent':
+      return pickTalent(sim, cmd.heroUid, cmd.slot, cmd.talentId);
+    case 'setContract':
+      return setContract(sim, cmd.contractId, cmd.accepted);
+    case 'startWave':
+      return startWave(sim);
 
     case 'setFocus': {
       if (cmd.enemyId !== null && !s.enemies.some((e) => e.id === cmd.enemyId && e.hp > 0)) return fail('no such enemy');
-      if (cmd.heroUid === undefined) {
+      if (cmd.heroUids === undefined || cmd.heroUids.length === 0) {
+        // An order for everyone replaces every personal order.
         s.focusId = cmd.enemyId;
+        for (const h of s.heroes) h.focusId = null;
         return OK;
       }
-      const hero = s.heroes.find((h) => h.uid === cmd.heroUid);
-      if (!hero) return fail('no such hero');
-      hero.focusId = cmd.enemyId;
+      const heroes = cmd.heroUids.map((uid) => s.heroes.find((h) => h.uid === uid));
+      if (heroes.some((h) => !h)) return fail('no such hero on the field');
+      for (const h of heroes) h!.focusId = cmd.enemyId;
       return OK;
     }
 
@@ -156,6 +150,28 @@ export function dispatch(sim: Sim, cmd: Command): CommandResult {
       return OK;
     }
   }
+}
+
+function startWave(sim: Sim): CommandResult {
+  const s = sim.state;
+  if (s.phase !== 'prep') return fail('a wave is already running');
+  const wave = sim.waves[s.wave];
+  if (!wave) return fail('no waves left');
+  s.wave += 1;
+  s.phase = 'combat';
+  s.waveTime = 0;
+  s.spawnCursor = 0;
+  s.spawns = openContracts(sim, wave.spawns);
+  for (const h of s.heroes) {
+    h.cooldown = 0;
+    h.mana = h.stats.maxMana;
+    h.slotCooldowns.fill(0);
+    h.waveDamage = 0;
+    h.waveKills = 0;
+    h.waveTopHit = 0;
+  }
+  sim.events.push({ type: 'waveStart', wave: wave.number, kind: wave.kind, contracts: s.contracts.length });
+  return OK;
 }
 
 // ---------- step ----------
@@ -174,19 +190,20 @@ export function step(sim: Sim): void {
   s.waveTime += DT;
 
   spawnDue(sim, wave);
-  moveEnemies(sim);
+  updateEnemies(sim);
   if (s.phase !== 'combat') return; // a leak ended the run
 
   for (const hero of s.heroes) heroAct(sim, hero);
 
   if (s.enemies.some((e) => e.hp <= 0)) s.enemies = s.enemies.filter((e) => e.hp > 0);
-  if (s.spawnCursor >= wave.spawns.length && s.enemies.length === 0) endWave(sim, wave);
+  if (s.spawnCursor >= s.spawns.length && s.enemies.length === 0) endWave(sim, wave);
 }
 
 function spawnDue(sim: Sim, wave: WaveDef): void {
   const s = sim.state;
-  while (s.spawnCursor < wave.spawns.length && wave.spawns[s.spawnCursor]!.t <= s.waveTime) {
-    const def = sim.enemyDefs.get(wave.spawns[s.spawnCursor]!.enemyId)!;
+  while (s.spawnCursor < s.spawns.length && s.spawns[s.spawnCursor]!.t <= s.waveTime) {
+    const spawn = s.spawns[s.spawnCursor]!;
+    const def = sim.enemyDefs.get(spawn.enemyId)!;
     const hp = Math.round(def.hp * wave.hpMult);
     const start = sim.map.points[0]!;
     s.enemies.push({
@@ -199,134 +216,15 @@ function spawnDue(sim: Sim, wave: WaveDef): void {
       x: start.x,
       y: start.y,
       stun: 0,
+      stunned: 0,
+      stunGrace: 0,
+      pushGate: 0,
+      statuses: [],
+      contractId: spawn.contractId ?? null,
       damageBy: {},
     });
     s.spawnCursor += 1;
   }
-}
-
-function moveEnemies(sim: Sim): void {
-  const s = sim.state;
-  let leaked = false;
-  for (const e of s.enemies) {
-    const def = sim.enemyDefs.get(e.defId)!;
-    e.prevDist = e.dist;
-    if (e.stun > 0) {
-      e.stun = Math.max(0, e.stun - DT);
-    } else {
-      e.dist += def.speed * DT;
-    }
-    if (e.dist < sim.map.length) {
-      pointAt(sim.map, e.dist, e);
-      continue;
-    }
-
-    // Reached the citadel.
-    leaked = true;
-    e.hp = 0;
-    s.baseHp = Math.max(0, s.baseHp - def.leak);
-    sim.events.push({ type: 'leak', enemyId: e.id, enemyDefId: def.id, hpLost: def.leak, baseHp: s.baseHp });
-    if (def.endsRun || s.baseHp <= 0) {
-      s.phase = 'lost';
-      sim.events.push({ type: 'runLost', wave: s.wave, reason: def.endsRun ? 'bossLeaked' : 'baseDestroyed' });
-      return;
-    }
-  }
-  if (leaked) s.enemies = s.enemies.filter((e) => e.hp > 0);
-}
-
-function heroAct(sim: Sim, hero: HeroState): void {
-  hero.cooldown -= DT;
-  if (hero.cooldown > 0) return;
-
-  const target = pickTarget(sim, hero);
-  if (!target) {
-    hero.cooldown = 0; // ready the moment something walks into range
-    return;
-  }
-  hero.cooldown += 1 / hero.stats.attackSpeed;
-
-  const s = sim.state;
-  const def = sim.heroDefs.get(hero.defId)!;
-  const crit = hero.stats.critChance > 0 && nextFloat(s) < hero.stats.critChance;
-  const raw = hero.stats.damage * (crit ? hero.stats.critMultiplier : 1);
-  // Read the impact point first: the target may die from this hit.
-  const tx = target.x;
-  const ty = target.y;
-  dealDamage(sim, hero, target, raw, crit, false);
-
-  const stun = def.attack.stun;
-  if (stun && target.hp > 0 && sim.enemyDefs.get(target.defId)!.kind !== 'boss' && nextFloat(s) < stun.chance) {
-    target.stun = Math.max(target.stun, stun.seconds * hero.stats.stunPower);
-  }
-
-  const splash = def.attack.splash;
-  if (splash) {
-    const r2 = splash.radius * splash.radius;
-    const splashDamage = hero.stats.abilityPower * splash.apRatio;
-    for (const other of s.enemies) {
-      if (other === target || other.hp <= 0) continue;
-      const dx = other.x - tx;
-      const dy = other.y - ty;
-      if (dx * dx + dy * dy <= r2) dealDamage(sim, hero, other, splashDamage, false, true);
-    }
-  }
-}
-
-/** Focus-fire target if it is in range, otherwise the enemy furthest along the path. */
-function pickTarget(sim: Sim, hero: HeroState): EnemyState | null {
-  const s = sim.state;
-  const hx = hero.col + 0.5;
-  const hy = hero.row + 0.5;
-  const r2 = hero.stats.range * hero.stats.range;
-  const focusId = hero.focusId ?? s.focusId;
-  let best: EnemyState | null = null;
-  for (const e of s.enemies) {
-    if (e.hp <= 0) continue;
-    const dx = e.x - hx;
-    const dy = e.y - hy;
-    if (dx * dx + dy * dy > r2) continue;
-    if (e.id === focusId) return e;
-    if (!best || e.dist > best.dist) best = e;
-  }
-  return best;
-}
-
-function dealDamage(sim: Sim, hero: HeroState, enemy: EnemyState, raw: number, crit: boolean, splash: boolean): void {
-  const s = sim.state;
-  const def = sim.enemyDefs.get(enemy.defId)!;
-  const amount = Math.max(sim.content.balance.minDamage, Math.round(raw - def.armor));
-  const credited = Math.min(amount, enemy.hp); // overkill does not count towards MVP or XP
-  enemy.hp -= amount;
-  enemy.damageBy[hero.uid] = (enemy.damageBy[hero.uid] ?? 0) + credited;
-  hero.waveDamage += credited;
-  hero.totalDamage += credited;
-  if (amount > hero.waveTopHit) hero.waveTopHit = amount;
-  sim.events.push({ type: 'damage', heroUid: hero.uid, enemyId: enemy.id, amount, crit, splash, x: enemy.x, y: enemy.y });
-  if (enemy.hp > 0) return;
-
-  hero.waveKills += 1;
-  hero.totalKills += 1;
-  s.gold += def.bounty;
-  sim.events.push({ type: 'kill', heroUid: hero.uid, enemyId: enemy.id, enemyDefId: def.id, gold: def.bounty, x: enemy.x, y: enemy.y });
-  // XP is split by damage share, so supports and openers level alongside finishers.
-  for (const h of s.heroes) {
-    const dealt = enemy.damageBy[h.uid];
-    if (dealt) grantXp(sim, h, (def.xp * dealt) / enemy.maxHp);
-  }
-}
-
-function grantXp(sim: Sim, hero: HeroState, amount: number): void {
-  const balance = sim.content.balance;
-  if (hero.level >= balance.levelCap) return;
-  hero.xp += amount;
-  while (hero.level < balance.levelCap && hero.xp >= xpToNext(hero.level, balance)) {
-    hero.xp -= xpToNext(hero.level, balance);
-    hero.level += 1;
-    hero.stats = deriveHeroStats(sim.heroDefs.get(hero.defId)!, hero.level, balance);
-    sim.events.push({ type: 'levelUp', heroUid: hero.uid, level: hero.level });
-  }
-  if (hero.level >= balance.levelCap) hero.xp = 0;
 }
 
 function endWave(sim: Sim, wave: WaveDef): void {
@@ -334,21 +232,32 @@ function endWave(sim: Sim, wave: WaveDef): void {
   const reward = sim.content.balance.waveClearGold;
   const gold = Math.round(reward.base + reward.perWave * wave.number);
   s.gold += gold;
+  s.stats.goldEarned += gold;
+  s.stats.wavesCleared += 1;
   s.focusId = null;
-  for (const h of s.heroes) h.focusId = null;
+  s.spawns = [];
+  s.spawnCursor = 0;
 
   let mvp: WaveMvp | null = null;
   for (const h of s.heroes) {
+    h.focusId = null;
+    if (h.buffs.length > 0) {
+      h.buffs = [];
+      recomputeStats(sim, h);
+    }
     if (h.waveDamage > 0 && (!mvp || h.waveDamage > mvp.damage)) {
       mvp = { heroUid: h.uid, heroId: h.defId, damage: h.waveDamage, kills: h.waveKills, topHit: h.waveTopHit };
     }
   }
   sim.events.push({ type: 'waveEnd', wave: wave.number, gold, mvp });
+  settleContracts(sim);
 
   if (wave.number >= sim.waves.length) {
     s.phase = 'won';
     sim.events.push({ type: 'runWon' });
-  } else {
-    s.phase = 'prep';
+    return;
   }
+  s.phase = 'prep';
+  openShop(sim);
+  rollContracts(sim);
 }

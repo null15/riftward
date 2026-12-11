@@ -10,13 +10,111 @@
 export type Attribute = 'str' | 'agi' | 'int';
 export type Attributes = Record<Attribute, number>;
 export type Rarity = 'common' | 'uncommon' | 'rare' | 'epic' | 'legendary';
+export type RarityWeights = Record<Rarity, number>;
+
+// ---------- effect vocabulary ----------
+//
+// Hero attack styles, talents and item passives are all written with the types
+// in this block. A new hero, item or talent needs no code unless it needs a new
+// Effect, Action or Area kind.
+
+/** A number built from the acting hero's stats: flat + ad * damage + ap * abilityPower. */
+export interface Amount {
+  flat?: number;
+  /** Share of the hero's attack damage. */
+  ad?: number;
+  /** Share of the hero's ability power. */
+  ap?: number;
+}
+
+/** Which enemies an action reaches. "Target" is the enemy that was hit, killed or chosen by a cast. */
+export type Area =
+  | { shape: 'target' }
+  /** Every enemy within `radius` of the target. */
+  | { shape: 'circle'; radius: number; skipTarget?: boolean }
+  /** Every enemy within `radius` of the hero. */
+  | { shape: 'nova'; radius: number }
+  /** A strip from the hero through the target, `length` long and `width` wide. */
+  | { shape: 'line'; length: number; width: number; skipTarget?: boolean }
+  /** The target, then up to `jumps` more enemies, each within `radius` of the one before. Damage is multiplied by `falloff` per jump. */
+  | { shape: 'chain'; jumps: number; radius: number; falloff?: number; skipTarget?: boolean }
+  /** Every enemy on the map. */
+  | { shape: 'all' };
+
+/** Timed conditions on an enemy. slow: speed share lost. shred: armor removed. mark: extra damage taken share. burn: damage per second. */
+export type EnemyStatusKind = 'slow' | 'shred' | 'mark' | 'burn';
+
+export type Action =
+  | { do: 'damage'; area: Area; amount: Amount }
+  /** Duration scales with the hero's stun power. Bosses are immune. */
+  | { do: 'stun'; area: Area; seconds: number }
+  /** Pushes enemies back along the path. Distance scales with the hero's stun power. Bosses are immune. */
+  | { do: 'knockback'; area: Area; cells: number }
+  | { do: 'status'; area: Area; status: 'slow' | 'shred' | 'mark'; value: number; seconds: number }
+  /** Damage over time. `amount` is per second and ignores armor. */
+  | { do: 'burn'; area: Area; amount: Amount; seconds: number }
+  /** Timed stat modifiers on the hero, or on every hero within `radius` cells of it (the hero included). */
+  | { do: 'buff'; who: 'self' | 'allies'; radius?: number; mods: StatModifier[]; seconds: number; maxStacks?: number }
+  /** Restores mana to the hero. */
+  | { do: 'mana'; amount: number }
+  | { do: 'gold'; amount: number }
+  /** Permanent stat growth for the rest of the run, up to `cap` in total from this effect. */
+  | { do: 'grow'; stat: StatKey; add: number; cap: number };
+
+export type TriggerEvent =
+  /** A basic attack landed. */
+  | 'hit'
+  /** A basic attack landed as a critical hit. */
+  | 'crit'
+  /** The hero killed an enemy (attack, proc, ability or burn). */
+  | 'kill'
+  /** The hero cast an active talent. */
+  | 'cast';
+
+/** How an auto-cast active chooses its target among the enemies in cast range. */
+export type TargetRule =
+  /** The focus-fire target, otherwise the enemy furthest along the path. */
+  | 'first'
+  /** The enemy with the most HP left. */
+  | 'strongest'
+  /** The enemy with the most other enemies near it. */
+  | 'cluster'
+  /** No enemy target (novas and buffs). Still waits for an enemy in range, so the cast is not wasted. */
+  | 'self';
+
+export type Effect =
+  /** Always-on stat modifiers. */
+  | { kind: 'stat'; mods: StatModifier[] }
+  /** Stat modifiers for every hero within `radius` cells. The owner is included unless `self` is false. */
+  | { kind: 'aura'; radius: number; mods: StatModifier[]; self?: boolean }
+  /** Runs the actions when the event happens. `chance` rolls per event, `every` fires on every Nth event. */
+  | { kind: 'trigger'; on: TriggerEvent; chance?: number; every?: number; actions: Action[] }
+  /** Cast automatically when the cooldown is over, the hero has the mana and the target rule finds a target. */
+  | { kind: 'active'; cooldown: number; mana: number; target: TargetRule; /** Cast range in cells. Default: the hero's attack range. */ range?: number; actions: Action[] };
+
+export type PassiveEffect = Exclude<Effect, { kind: 'active' }>;
+
+export type TalentKind = 'passive' | 'active' | 'ultimate';
+
+export interface TalentDef {
+  /** Unique across all heroes, for example "brann.shield-slam". */
+  id: string;
+  name: string;
+  /** Slots 1 to 3 offer passives and actives, slot 4 offers ultimates only. */
+  kind: TalentKind;
+  /** At most one effect may be an `active`. */
+  effects: Effect[];
+}
 
 export interface HeroDef {
   id: string;
   name: string;
   /** Class name shown under the hero name, for example "Blade Dancer". */
   title: string;
+  /** One line for the shop card. */
+  blurb: string;
   primary: Attribute;
+  /** Sets the shop price and how often the shop offers the hero. */
   rarity: Rarity;
   baseAttributes: Attributes;
   /** Attribute gain per hero level. */
@@ -26,13 +124,22 @@ export interface HeroDef {
     /** Attacks per second before Agility is applied. */
     baseSpeed: number;
     range: number;
-    /** Extra hit on every other enemy near the target. Damage = abilityPower * apRatio. */
-    splash?: { radius: number; apRatio: number };
-    /** Chance per hit to stun. Duration scales with the hero's stun power (Strength). Bosses are immune. */
-    stun?: { chance: number; seconds: number };
   };
+  /** The hero's built-in attack style (splash, cleave, chain, stun chance and so on). */
+  innate: PassiveEffect[];
+  /** Talent pool. Needs at least 6 non-ultimates and 4 ultimates so offers vary between runs. */
+  talents: TalentDef[];
   /** Render hints. The sim ignores them. */
   visual: { color: string };
+}
+
+export interface ItemDef {
+  id: string;
+  name: string;
+  rarity: Rarity;
+  mods: StatModifier[];
+  /** Rare and better items carry exactly one passive effect. */
+  passive?: PassiveEffect;
 }
 
 export type EnemyKind = 'regular' | 'elite' | 'boss';
@@ -45,7 +152,7 @@ export interface EnemyDef {
   speed: number;
   /** Flat damage reduction per hit. */
   armor: number;
-  /** Gold paid on kill. */
+  /** Gold paid on kill. May be a fraction: the part below one gold is carried to the next kill. */
   bounty: number;
   /** XP paid on kill, split between heroes by damage share. */
   xp: number;
@@ -57,6 +164,8 @@ export interface EnemyDef {
   threat: number;
   /** First wave (1-based) in which the generator may use this enemy. */
   minWave: number;
+  /** Item dropped into the stash on kill: rarity weights. Absent = no drop. */
+  drop?: Partial<RarityWeights>;
   /** Render hints. The sim ignores them. */
   visual: { color: string; scale: number };
 }
@@ -74,6 +183,20 @@ export interface MapDef {
   spots?: ReadonlyArray<readonly [number, number]>;
 }
 
+export interface ShopDef {
+  heroSlots: number;
+  itemSlots: number;
+  heroPrice: RarityWeights;
+  itemPrice: RarityWeights;
+  /** Share of the price paid back when a hero or an item is sold. */
+  sellRefund: number;
+  /** Cost of the nth reroll inside one prep phase = base + step * (n - 1). */
+  reroll: { base: number; step: number };
+  /** Rarity weights in the first and in the last wave's shop. Waves between are interpolated. */
+  heroOdds: { first: RarityWeights; last: RarityWeights };
+  itemOdds: { first: RarityWeights; last: RarityWeights };
+}
+
 export interface BalanceDef {
   baseHp: number;
   startGold: number;
@@ -81,6 +204,11 @@ export interface BalanceDef {
   /** XP needed for level n+1 = round(xpBase * xpGrowth^(n-1)). */
   xpBase: number;
   xpGrowth: number;
+  /**
+   * Share of every kill's XP that all heroes on the field split equally. The
+   * rest goes to the heroes that damaged the enemy, by damage share.
+   */
+  xpShared: number;
   baseCrit: number;
   critCap: number;
   critMultiplier: number;
@@ -92,16 +220,51 @@ export interface BalanceDef {
     critPerAgi: number;
     stunPowerPerStr: number;
     abilityPowerPerInt: number;
+    manaPerInt: number;
+    manaRegenPerInt: number;
+  };
+  mana: { base: number; regenBase: number };
+  /** Hero level that unlocks each talent slot. The last slot is the ultimate slot. */
+  talentSlotLevels: number[];
+  /** Cards shown per talent offer. */
+  talentOfferSize: number;
+  inventorySlots: number;
+  /** Items of one rarity consumed by a merge. */
+  mergeCount: number;
+  /** Seconds between two damage ticks of a burn. */
+  burnInterval: number;
+  crowdControl: {
+    /** Largest total slow on one enemy. */
+    slowCap: number;
+    /** Multiplier on slow strength against bosses. */
+    bossSlow: number;
+    /** Multiplier on stun time and knockback distance against elites. Bosses are immune. */
+    eliteFactor: number;
+    /** Longest unbroken stun in seconds, however many stuns are stacked on top of each other. */
+    stunCap: number;
+    /** Seconds after a stun ends in which the enemy cannot be stunned again. */
+    stunGrace: number;
+    /** Cells an enemy must walk past the spot of its last knockback before it can be knocked back again. */
+    knockbackGap: number;
   };
   waveClearGold: { base: number; perWave: number };
+  shop: ShopDef;
+  /** Most contracts the player may accept per prep phase. */
+  maxContracts: number;
+  /** Contracts offered per prep phase. */
+  contractOffers: number;
 }
 
 export interface WaveCurveDef {
   totalWaves: number;
   /** Threat budget for wave n = base + linear*n + quadratic*n^2. */
   budget: { base: number; linear: number; quadratic: number };
-  /** Enemy HP multiplier for wave n = 1 + linear*(n-1) + quadratic*(n-1)^2. */
-  hpGrowth: { linear: number; quadratic: number };
+  /** Enemy HP multiplier for wave n = 1 + linear*(n-1) + quadratic*(n-1)^2 + cubic*(n-1)^3. */
+  hpGrowth: { linear: number; quadratic: number; cubic: number };
+  /** Kill XP multiplier for wave n = 1 + xpGrowth*(n-1), so late heroes catch up and levels keep pace with enemy HP. */
+  xpGrowth: number;
+  /** Kill gold multiplier for wave n = 1 + bountyGrowth*(n-1). */
+  bountyGrowth: number;
   /** Waves (1-based) where an elite joins mid-wave. */
   eliteWaves: number[];
   /** Waves (1-based) where a boss arrives with a reduced regular wave. */
@@ -116,14 +279,88 @@ export interface WaveCurveDef {
   spawnInterval: { min: number; max: number };
   /** Pause in seconds between two groups. */
   groupGap: number;
+  /** Spawns are spaced `factor` times wider in wave 1, easing to normal after `waves` waves. */
+  earlySpacing: { waves: number; factor: number };
+}
+
+/** One optional enemy modifier per field. Affixes of a run are added together. */
+export interface AffixDef {
+  id: string;
+  name: string;
+  description: string;
+  /** Flat armor added to every enemy. */
+  armor?: number;
+  /** Speed share added (0.15 = 15% faster). */
+  speed?: number;
+  /** Below `below` share of HP, enemies gain `speed` share of speed. */
+  enrage?: { below: number; speed: number };
+  /** Share of max HP regained per second. */
+  regen?: number;
+  /** Share of every stun, slow and knockback that is ignored (0.4 = 40% shorter). */
+  tenacity?: number;
+}
+
+export interface AdventureDef {
+  maxTier: number;
+  /** Enemy HP multiplier = 1 + hpPerTier * (tier - 1). */
+  hpPerTier: number;
+  /** Wave threat budget multiplier = 1 + countPerTier * (tier - 1). */
+  countPerTier: number;
+  /**
+   * The tier multipliers ease in: wave n gets the share n / rampWaves of the
+   * bonus, the full bonus from wave `rampWaves` on. The first minutes of a run
+   * stay friendly on every tier.
+   */
+  rampWaves: number;
+  /** From tier 2, each tier adds one of these, drawn with the run seed. */
+  affixes: AffixDef[];
+  /** Contract size multiplier = 1 + contractSizePerTier * (tier - 1). */
+  contractSizePerTier: number;
+  /** Contract gold and XP multiplier = 1 + contractRewardPerTier * (tier - 1). */
+  contractRewardPerTier: number;
+  /** From this tier, item rewards of contracts are one rarity better. */
+  contractRarityUpTier: number;
+}
+
+export type ContractRewardDef =
+  | { kind: 'gold'; base: number; perWave: number }
+  | { kind: 'item'; rarity: Rarity }
+  | { kind: 'xp'; base: number; perWave: number };
+
+export interface ContractDef {
+  id: string;
+  name: string;
+  /** First wave (1-based) whose prep phase may offer this contract. */
+  minWave: number;
+  /** Relative chance to be offered. */
+  weight: number;
+  /** A named enemy, or 'regular' for one regular enemy type unlocked at that wave. */
+  enemyId: string;
+  /**
+   * Size for wave n = base + perWave * n. For 'regular' this is a threat budget
+   * (count = size / enemy threat), for a named enemy it is the count.
+   */
+  size: { base: number; perWave: number };
+  reward: ContractRewardDef;
 }
 
 export interface Content {
   heroes: HeroDef[];
+  items: ItemDef[];
   enemies: EnemyDef[];
+  contracts: ContractDef[];
   map: MapDef;
   balance: BalanceDef;
   waves: WaveCurveDef;
+  adventure: AdventureDef;
+}
+
+/** Options of one run. Everything else comes from content and the seed. */
+export interface SimOptions {
+  /** Adventure tier, 1-based. Default 1. */
+  tier?: number;
+  /** Hero ids the shop may offer (the account's unlocked heroes). Default: every hero. */
+  heroPool?: readonly string[];
 }
 
 // ---------- generated waves ----------
@@ -134,6 +371,8 @@ export interface WaveSpawn {
   /** Seconds after the wave started. */
   t: number;
   enemyId: string;
+  /** Set for enemies that belong to an accepted portal contract. */
+  contractId?: number;
 }
 
 export interface WaveDef {
@@ -141,6 +380,8 @@ export interface WaveDef {
   number: number;
   kind: WaveKind;
   hpMult: number;
+  xpMult: number;
+  bountyMult: number;
   /** Sorted by t. */
   spawns: WaveSpawn[];
 }
@@ -155,15 +396,18 @@ export interface HeroStats extends Attributes {
   critChance: number;
   critMultiplier: number;
   abilityPower: number;
-  /** Multiplier on stun durations. */
+  /** Multiplier on stun durations and knockback distances. */
   stunPower: number;
+  maxMana: number;
+  /** Mana per second, in combat only. */
+  manaRegen: number;
 }
 
 export type StatKey = keyof HeroStats;
 
 /**
  * One bonus to one stat. `add` is applied first, then `mul` as an additive
- * percentage (0.1 = +10%). Items and talents will feed these into
+ * percentage (0.1 = +10%). Items, talents, auras and buffs feed these into
  * deriveHeroStats; nothing else may change hero stats.
  */
 export interface StatModifier {
@@ -177,9 +421,24 @@ export interface StatModifier {
 export type Phase = 'prep' | 'combat' | 'won' | 'lost';
 export type GameSpeed = 1 | 2 | 3;
 
+export interface ItemInstance {
+  uid: number;
+  defId: string;
+}
+
+export interface HeroBuff {
+  /** Identifies the effect and action that gave the buff, so a new application refreshes it. */
+  key: number;
+  mods: StatModifier[];
+  /** Seconds left. */
+  time: number;
+  stacks: number;
+}
+
 export interface HeroState {
   uid: number;
   defId: string;
+  /** Build tile. -1 while the hero sits on the bench. */
   col: number;
   row: number;
   level: number;
@@ -187,14 +446,39 @@ export interface HeroState {
   xp: number;
   /** Seconds until the next attack. */
   cooldown: number;
+  mana: number;
   /** Focus-fire order for this hero only. Falls back to the global order. */
   focusId: number | null;
   stats: HeroStats;
+  /** Picked talent id per ability slot, null while empty. */
+  talents: (string | null)[];
+  /** Rolled talent offer per ability slot, null when there is none to pick. */
+  offers: (string[] | null)[];
+  /** Seconds until the active talent in each slot is ready. */
+  slotCooldowns: number[];
+  /** Inventory slots. */
+  items: (ItemInstance | null)[];
+  buffs: HeroBuff[];
+  /** Permanent growth from `grow` actions, by effect key. */
+  grown: Record<number, StatModifier>;
+  /** Event counters for `every` triggers, by effect key. */
+  counters: Record<number, number>;
   waveDamage: number;
   waveKills: number;
   waveTopHit: number;
   totalDamage: number;
   totalKills: number;
+}
+
+export interface EnemyStatus {
+  kind: EnemyStatusKind;
+  value: number;
+  /** Seconds left. */
+  time: number;
+  /** Hero uid that applied it. One status per kind and hero; the strongest slow, shred and mark count, burns add up. */
+  by: number;
+  /** Burn only: seconds since the last damage tick. */
+  tick: number;
 }
 
 export interface EnemyState {
@@ -210,8 +494,66 @@ export interface EnemyState {
   y: number;
   /** Seconds of stun left. */
   stun: number;
+  /** Seconds stunned without a break. Limits how long stacked stuns can hold an enemy. */
+  stunned: number;
+  /** Seconds left in which a new stun does nothing. */
+  stunGrace: number;
+  /** Path distance the enemy must reach before a knockback moves it again. */
+  pushGate: number;
+  statuses: EnemyStatus[];
+  /** Portal contract this enemy belongs to, or null. */
+  contractId: number | null;
   /** Damage dealt per hero uid, used to split XP. */
   damageBy: Record<number, number>;
+}
+
+export interface ShopHeroOffer {
+  heroId: string;
+  price: number;
+  locked: boolean;
+}
+
+export interface ShopItemOffer {
+  itemId: string;
+  price: number;
+  locked: boolean;
+}
+
+export interface ShopState {
+  /** One entry per slot. null = sold or nothing left to offer. */
+  heroes: (ShopHeroOffer | null)[];
+  items: (ShopItemOffer | null)[];
+  /** Rerolls bought in this prep phase. */
+  rerolls: number;
+  rerollCost: number;
+}
+
+export type ContractReward =
+  | { kind: 'gold'; amount: number }
+  | { kind: 'item'; rarity: Rarity }
+  | { kind: 'xp'; amount: number };
+
+export interface ContractState {
+  id: number;
+  defId: string;
+  enemyId: string;
+  count: number;
+  reward: ContractReward;
+  accepted: boolean;
+  /** Set during the wave when one of the contract's enemies reaches the citadel. */
+  leaked: boolean;
+}
+
+/** Totals of the run, for the end screen and the account's lifetime stats. */
+export interface RunStats {
+  kills: number;
+  leaks: number;
+  damage: number;
+  goldEarned: number;
+  itemsMerged: number;
+  contractsWon: number;
+  contractsFailed: number;
+  wavesCleared: number;
 }
 
 /** Plain data only: JSON.stringify(state) is a complete, comparable snapshot. */
@@ -219,30 +561,70 @@ export interface SimState {
   tick: number;
   rng: number;
   phase: Phase;
+  tier: number;
+  /** Ids of this run's affixes. */
+  affixes: string[];
   /** Waves started so far. During combat this is the current wave number (1-based). */
   wave: number;
   /** Seconds since the current wave started. */
   waveTime: number;
-  /** Index of the next entry in the current wave's spawn list. */
+  /** Spawn list of the running wave: the generated wave plus accepted contracts. */
+  spawns: WaveSpawn[];
+  /** Index of the next entry in `spawns`. */
   spawnCursor: number;
   gold: number;
+  /** Fraction of a gold piece left over from kill bounties, below 1. */
+  goldCarry: number;
   baseHp: number;
   speed: GameSpeed;
   /** Focus-fire order for every hero without an order of their own. */
   focusId: number | null;
   nextId: number;
+  /** Hero ids the shop may offer in this run. */
+  heroPool: string[];
+  /** Heroes on the field. */
   heroes: HeroState[];
+  /** Owned heroes that are not on the field. */
+  bench: HeroState[];
   enemies: EnemyState[];
+  /** Items owned but not equipped. */
+  stash: ItemInstance[];
+  shop: ShopState;
+  /** Prep phase: this phase's offers. Combat: the accepted contracts of the running wave. */
+  contracts: ContractState[];
+  stats: RunStats;
 }
 
 // ---------- commands (input) ----------
 
 export type Command =
-  /** Puts a hero on a build tile. A hero that is already on the field moves there (prep phase only). */
-  | { type: 'placeHero'; heroId: string; col: number; row: number }
+  /** Buys the hero in a shop slot. The hero goes to the bench. Prep phase only. */
+  | { type: 'buyHero'; slot: number }
+  /** Buys the item in a shop slot. The item goes to the stash. Prep phase only. */
+  | { type: 'buyItem'; slot: number }
+  /** Replaces every unlocked shop offer. Costs more each time inside one prep phase. */
+  | { type: 'rerollShop' }
+  /** A locked offer survives rerolls and carries over to the next prep phase. */
+  | { type: 'lockOffer'; kind: 'hero' | 'item'; slot: number; locked: boolean }
+  /** Puts an owned hero on a free build tile. From the bench: any time. From another tile: prep phase only. */
+  | { type: 'placeHero'; heroUid: number; col: number; row: number }
+  /** Takes a hero off the field. Prep phase only. */
+  | { type: 'benchHero'; heroUid: number }
+  /** Sells a hero for part of its price. Its items return to the stash. Prep phase only. */
+  | { type: 'sellHero'; heroUid: number }
+  /** Moves an item from the stash into a hero's inventory. Without `slot` the first free slot is used; an occupied slot swaps. */
+  | { type: 'equipItem'; itemUid: number; heroUid: number; slot?: number }
+  | { type: 'unequipItem'; heroUid: number; slot: number }
+  /** Merges stash items of one rarity into one random item of the next rarity. */
+  | { type: 'mergeItems'; itemUids: number[] }
+  | { type: 'sellItem'; itemUid: number }
+  /** Picks one card of the open offer in a hero's ability slot (0-based). */
+  | { type: 'pickTalent'; heroUid: number; slot: number; talentId: string }
+  /** Accepts or declines a portal contract of this prep phase. */
+  | { type: 'setContract'; contractId: number; accepted: boolean }
   | { type: 'startWave' }
-  /** Focus fire. With heroUid the order is for that hero, without it for all heroes. null clears it. */
-  | { type: 'setFocus'; enemyId: number | null; heroUid?: number }
+  /** Focus fire. With heroUids the order is for those heroes, without it for all heroes. null clears it. */
+  | { type: 'setFocus'; enemyId: number | null; heroUids?: number[] }
   | { type: 'setSpeed'; speed: GameSpeed };
 
 export type CommandResult = { ok: true } | { ok: false; reason: string };
@@ -257,12 +639,35 @@ export interface WaveMvp {
   topHit: number;
 }
 
+/** What dealt a hit. Only 'attack' is a hero's own basic attack. */
+export type DamageSource = 'attack' | 'proc' | 'ability' | 'burn';
+export type ItemSource = 'shop' | 'drop' | 'contract' | 'merge';
+
 export type SimEvent =
-  | { type: 'waveStart'; wave: number; kind: WaveKind }
-  | { type: 'damage'; heroUid: number; enemyId: number; amount: number; crit: boolean; splash: boolean; x: number; y: number }
+  | { type: 'waveStart'; wave: number; kind: WaveKind; contracts: number }
+  /**
+   * `splash` is true for every hit that is not the basic attack's own hit on its
+   * target (procs, abilities, burns). heroUid is 0 when the hero is gone (a burn outliving a sold hero).
+   */
+  | { type: 'damage'; heroUid: number; enemyId: number; amount: number; crit: boolean; splash: boolean; source: DamageSource; x: number; y: number }
   | { type: 'kill'; heroUid: number; enemyId: number; enemyDefId: string; gold: number; x: number; y: number }
   | { type: 'leak'; enemyId: number; enemyDefId: string; hpLost: number; baseHp: number }
   | { type: 'levelUp'; heroUid: number; level: number }
   | { type: 'waveEnd'; wave: number; gold: number; mvp: WaveMvp | null }
   | { type: 'runWon' }
-  | { type: 'runLost'; wave: number; reason: 'baseDestroyed' | 'bossLeaked' };
+  | { type: 'runLost'; wave: number; reason: 'baseDestroyed' | 'bossLeaked' }
+  | { type: 'heroBought'; heroUid: number; heroId: string; price: number }
+  | { type: 'heroPlaced'; heroUid: number; col: number; row: number; fromBench: boolean }
+  | { type: 'heroBenched'; heroUid: number }
+  | { type: 'heroSold'; heroUid: number; heroId: string; gold: number }
+  | { type: 'shopRolled'; reroll: boolean }
+  | { type: 'itemGained'; itemUid: number; itemId: string; source: ItemSource }
+  | { type: 'itemsMerged'; consumed: number[]; itemUid: number; itemId: string }
+  | { type: 'itemSold'; itemUid: number; itemId: string; gold: number }
+  /** A talent offer was rolled for an ability slot (0-based). */
+  | { type: 'talentOffered'; heroUid: number; slot: number }
+  | { type: 'talentPicked'; heroUid: number; slot: number; talentId: string }
+  /** An active talent was cast. x, y is the target enemy's position, or the hero's for self casts. */
+  | { type: 'abilityCast'; heroUid: number; talentId: string; slot: number; targetId: number | null; x: number; y: number }
+  /** Paid (or lost) at wave end. */
+  | { type: 'contractResult'; contractId: number; success: boolean; reward: ContractReward };
