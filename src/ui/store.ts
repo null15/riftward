@@ -1,39 +1,293 @@
-import type { GameSpeed, Phase } from '@/sim';
+import type { Attribute, Command, GameSpeed, Phase, Rarity, RunStats, TalentKind, WaveKind } from '@/sim';
 
-/** What the HUD shows. Built from sim state by the app layer; the UI never reads the sim directly. */
-export interface HudSnapshot {
+/**
+ * What the HUD shows. The app layer builds a snapshot from sim state; the UI
+ * never reads the sim. The snapshot is split into sections so a panel only
+ * renders again when its own section changed.
+ */
+
+export interface TopView {
   phase: Phase;
   /** Wave shown to the player: the running wave, or the next one during prep. */
   wave: number;
   totalWaves: number;
+  waveKind: WaveKind;
+  tier: number;
+  affixes: { name: string; description: string }[];
   gold: number;
   baseHp: number;
   maxBaseHp: number;
   speed: GameSpeed;
-  enemiesAlive: number;
-  /** MVP of the last finished wave. */
-  mvp: { wave: number; heroName: string; damage: number; kills: number; topHit: number } | null;
+  paused: boolean;
+  /** Enemies on the path plus enemies still to spawn. */
+  enemiesLeft: number;
+  /** True while any focus-fire order stands. */
+  focus: boolean;
+  /** Owned heroes that are not on the field. A wave started with heroes on the bench is a common mistake. */
+  benched: number;
+  fielded: number;
+  /** Short message about the last command that failed, or a hint. */
+  notice: string | null;
+}
+
+export interface ShopHeroView {
+  slot: number;
+  name: string;
+  title: string;
+  blurb: string;
+  rarity: Rarity;
+  primary: Attribute;
+  color: string;
+  price: number;
+  locked: boolean;
+  affordable: boolean;
+}
+
+export interface ItemView {
+  uid: number;
+  name: string;
+  rarity: Rarity;
+  lines: string[];
+  /** Gold paid when sold from the stash. */
+  sell: number;
+}
+
+export interface ShopItemView {
+  slot: number;
+  name: string;
+  rarity: Rarity;
+  lines: string[];
+  price: number;
+  locked: boolean;
+  affordable: boolean;
+}
+
+export interface ShopView {
+  /** The shop only trades between waves. */
+  open: boolean;
+  heroes: (ShopHeroView | null)[];
+  items: (ShopItemView | null)[];
+  rerollCost: number;
+  canReroll: boolean;
+}
+
+export interface RosterHeroView {
+  uid: number;
+  name: string;
+  rarity: Rarity;
+  primary: Attribute;
+  color: string;
+  level: number;
+  onField: boolean;
+  /** A talent offer waits for a pick. */
+  talentReady: boolean;
+  waveDamage: number;
+  waveKills: number;
+}
+
+export interface RosterView {
+  heroes: RosterHeroView[];
+  selectedUid: number | null;
+  /** Hero waiting for a tile click, or null. */
+  placingUid: number | null;
+  /** Largest wave damage among the heroes, for the damage bars. */
+  topDamage: number;
+}
+
+export interface TalentSlotView {
+  slot: number;
+  unlockLevel: number;
+  ultimate: boolean;
+  /** locked: level too low. waiting: an earlier slot must be picked first. offer: cards wait. picked: has a talent. */
+  state: 'locked' | 'waiting' | 'offer' | 'picked';
+  name: string | null;
+  kind: TalentKind | null;
+  lines: string[];
+  /** Picked actives: seconds until ready, 0 when ready. */
+  cooldown: number;
+}
+
+export interface HeroView {
+  uid: number;
+  name: string;
+  title: string;
+  rarity: Rarity;
+  primary: Attribute;
+  color: string;
+  onField: boolean;
+  level: number;
+  levelCap: number;
+  xp: number;
+  xpNeeded: number;
+  mana: number;
+  maxMana: number;
+  attributes: { key: Attribute; label: string; value: number }[];
+  stats: { label: string; value: string }[];
+  innate: string[];
+  talents: TalentSlotView[];
+  items: (ItemView | null)[];
+  /** Moving, benching and selling are for the prep phase. */
+  prep: boolean;
+  sellValue: number;
+  /** This hero has a focus-fire order of its own. */
+  focus: boolean;
+}
+
+export interface StashView {
+  items: ItemView[];
+  /** One entry per rarity that has enough items for a merge. */
+  merges: { rarity: Rarity; into: Rarity; uids: number[] }[];
+  mergeCount: number;
+  /** Selected hero that an item click equips, or null. */
+  equipTo: { uid: number; name: string; free: boolean } | null;
+}
+
+export interface TalentPickView {
+  heroUid: number;
+  heroName: string;
+  heroLevel: number;
+  slot: number;
+  ultimate: boolean;
+  cards: { id: string; name: string; kind: TalentKind; lines: string[] }[];
+  /** Other offers waiting after this one. */
+  more: number;
+}
+
+export interface ContractView {
+  id: number;
+  name: string;
+  enemyName: string;
+  enemyKind: 'regular' | 'elite' | 'boss';
+  count: number;
+  reward: string;
+  accepted: boolean;
+  leaked: boolean;
+}
+
+export interface ContractsView {
+  /** Offers can be signed between waves. During a wave the list shows the signed ones. */
+  open: boolean;
+  max: number;
+  accepted: number;
+  list: ContractView[];
+}
+
+export interface SummaryView {
+  wave: number;
+  gold: number;
+  mvp: { name: string; color: string; damage: number; kills: number; topHit: number } | null;
+  heroes: { name: string; color: string; damage: number; kills: number }[];
+  contracts: { name: string; success: boolean; reward: string }[];
+  leaks: number;
+}
+
+export interface AccountView {
+  level: number;
+  xp: number;
+  xpNeeded: number;
+  /** Adventure tiers the account may start. */
+  tiers: number[];
+  heroes: { name: string; title: string; color: string; unlocked: boolean; rule: string | null }[];
+  stats: { runs: number; wins: number; kills: number; bestWave: number };
+}
+
+export interface ResultView {
+  won: boolean;
+  tier: number;
+  wavesCleared: number;
+  totalWaves: number;
+  reason: string;
+  stats: RunStats;
+  xp: number;
+  levelBefore: number;
+  levelAfter: number;
+  newHeroes: string[];
+  newTier: number | null;
+  /** False when the browser refused to store the account. */
+  saved: boolean;
+}
+
+export interface MenuView {
+  open: boolean;
+  /** A run is in progress, so starting another one abandons it. */
+  running: boolean;
+}
+
+export interface HudSnapshot {
+  top: TopView;
+  shop: ShopView;
+  roster: RosterView;
+  hero: HeroView | null;
+  stash: StashView;
+  talentPick: TalentPickView | null;
+  contracts: ContractsView;
+  summary: SummaryView | null;
+  result: ResultView | null;
+  account: AccountView;
+  menu: MenuView;
+}
+
+/** Everything the HUD may ask for. Sim commands go through `send`; the rest is view state owned by the app. */
+export interface HudActions {
+  send(command: Command): void;
+  select(heroUid: number | null): void;
+  /** Starts tile placement for a hero, or cancels it with null. */
+  place(heroUid: number | null): void;
+  /** Opens the talent cards of one hero slot. */
+  openTalent(heroUid: number, slot: number): void;
+  /** Hides the talent cards until the next prep phase. */
+  closeTalent(): void;
+  closeSummary(): void;
+  togglePause(): void;
+  setMenu(open: boolean): void;
+  /** Starts a new Adventure. The run in progress, if any, is abandoned. */
+  newRun(tier: number): void;
 }
 
 export interface HudStore {
   get(): HudSnapshot;
-  /** Replaces the snapshot. Subscribers are only notified when a field changed. */
+  /** Replaces the snapshot. A section that did not change keeps its object, and subscribers hear nothing when no section changed. */
   set(next: HudSnapshot): void;
   subscribe(listener: () => void): () => void;
 }
 
+const SECTIONS: (keyof HudSnapshot)[] = [
+  'top',
+  'shop',
+  'roster',
+  'hero',
+  'stash',
+  'talentPick',
+  'contracts',
+  'summary',
+  'result',
+  'account',
+  'menu',
+];
+
 /**
- * Tiny external store for React (useSyncExternalStore). The game loop pushes
- * snapshots a few times per second and on events, so React never renders per frame.
+ * Tiny external store for React (useSyncExternalStore). The game loop pushes a
+ * snapshot on sim events and a few times per second; sections are compared by
+ * value, so React only renders the panels whose data changed, never per frame.
  */
 export function createHudStore(initial: HudSnapshot): HudStore {
   let current = initial;
+  const encoded = new Map<keyof HudSnapshot, string>();
+  for (const key of SECTIONS) encoded.set(key, JSON.stringify(initial[key]));
   const listeners = new Set<() => void>();
   return {
     get: () => current,
     set(next) {
-      if (sameSnapshot(current, next)) return;
-      current = next;
+      let merged: HudSnapshot | null = null;
+      for (const key of SECTIONS) {
+        const text = JSON.stringify(next[key]);
+        if (text === encoded.get(key)) continue;
+        encoded.set(key, text);
+        merged ??= { ...current };
+        (merged as unknown as Record<string, unknown>)[key] = next[key];
+      }
+      if (!merged) return;
+      current = merged;
       for (const listener of listeners) listener();
     },
     subscribe(listener) {
@@ -41,19 +295,4 @@ export function createHudStore(initial: HudSnapshot): HudStore {
       return () => listeners.delete(listener);
     },
   };
-}
-
-function sameSnapshot(a: HudSnapshot, b: HudSnapshot): boolean {
-  return (
-    a.phase === b.phase &&
-    a.wave === b.wave &&
-    a.totalWaves === b.totalWaves &&
-    a.gold === b.gold &&
-    a.baseHp === b.baseHp &&
-    a.maxBaseHp === b.maxBaseHp &&
-    a.speed === b.speed &&
-    a.enemiesAlive === b.enemiesAlive &&
-    a.mvp?.wave === b.mvp?.wave &&
-    a.mvp?.damage === b.mvp?.damage
-  );
 }

@@ -1,0 +1,334 @@
+import { CONTENT } from '@/data';
+import { PROGRESSION } from '@/data/progression';
+import { applyRunResult, highestTier, type Account } from '@/meta/account';
+import { browserStore, loadAccount, saveAccount } from '@/meta/storage';
+import { createBattlefield, type Battlefield } from '@/render/battlefield';
+import { DT, createSim, dispatch, drainEvents, findHero, step, type Command, type GameSpeed, type Sim, type SimEvent } from '@/sim';
+import { mountHud } from '@/ui/mount';
+import { createHudStore, type HudActions, type SummaryView } from '@/ui/store';
+import { rewardText } from './describe';
+import { buildSnapshot, newViewState, type ViewState } from './snapshot';
+
+/** Longest frame time fed into the simulation, so a stall never causes a burst of steps. */
+const MAX_FRAME_SECONDS = 0.1;
+/** Upper bound on sim steps per rendered frame (3x speed at 30 fps needs 3). */
+const MAX_STEPS_PER_FRAME = 12;
+/** How often the HUD snapshot refreshes when no event forced an update. */
+const HUD_REFRESH_SECONDS = 0.25;
+/** How long a notice stays on screen. */
+const NOTICE_SECONDS = 3.5;
+/** Events too frequent to refresh the HUD one by one. The timed refresh covers them. */
+const QUIET_EVENTS = new Set<SimEvent['type']>(['damage', 'kill', 'abilityCast']);
+
+interface Run {
+  sim: Sim;
+  battlefield: Battlefield;
+  view: ViewState;
+  /** Names of the contracts signed for the running wave, by contract id. */
+  signed: Map<number, string>;
+  /** The account reward was applied. */
+  finished: boolean;
+}
+
+const capitalize = (text: string): string => text.charAt(0).toUpperCase() + text.slice(1);
+
+/** The seed is the only randomness that comes from outside the simulation. `?seed=N` in the URL repeats a run. */
+function pickSeed(): number {
+  const fixed = Number(new URLSearchParams(window.location.search).get('seed'));
+  if (Number.isFinite(fixed) && fixed > 0) return fixed >>> 0;
+  return (Date.now() ^ Math.floor(Math.random() * 0xffffffff)) >>> 0;
+}
+
+/**
+ * Owns one browser session: the account, the current run (sim + battlefield),
+ * the view state, the fixed-step loop and the mapping from input to commands.
+ */
+export function startGame(root: HTMLElement): void {
+  root.style.position = 'relative';
+  const canvasHost = document.createElement('div');
+  const hudHost = document.createElement('div');
+  canvasHost.style.cssText = 'position:absolute;inset:0';
+  hudHost.style.cssText = 'position:absolute;inset:0;pointer-events:none';
+  root.append(canvasHost, hudHost);
+
+  const saves = browserStore();
+  let account: Account = loadAccount(saves, PROGRESSION);
+  let noticeUntil = 0;
+
+  function notify(text: string): void {
+    run.view.notice = text;
+    noticeUntil = performance.now() + NOTICE_SECONDS * 1000;
+  }
+
+  function createRun(tier: number, menuOpen: boolean): Run {
+    const sim = createSim(CONTENT, pickSeed(), { tier, heroPool: account.unlockedHeroes });
+    const battlefield = createBattlefield(canvasHost, sim, {
+      onSelect: (heroUid) => actions.select(heroUid),
+      onTileClick: (col, row) => {
+        const uid = run.view.placingUid;
+        if (uid === null) return;
+        actions.send({ type: 'placeHero', heroUid: uid, col, row });
+      },
+      onEnemyClick: (enemyId) => {
+        // With a hero selected the order is for that hero, otherwise for everyone.
+        const selected = run.view.selectedUid;
+        const onField = selected !== null && run.sim.state.heroes.some((h) => h.uid === selected);
+        actions.send({ type: 'setFocus', enemyId, heroUids: onField ? [selected] : undefined });
+      },
+    });
+    return { sim, battlefield, view: { ...newViewState(), menuOpen }, signed: new Map(), finished: false };
+  }
+
+  /** Tells the renderer what the view state says. */
+  function syncView(): void {
+    run.battlefield.select(run.view.selectedUid);
+    run.battlefield.setPlacing(run.view.placingUid !== null);
+  }
+
+  function refresh(): void {
+    syncView();
+    store.set(buildSnapshot(run.sim, run.view, account));
+  }
+
+  function summarize(end: Extract<SimEvent, { type: 'waveEnd' }>, results: Extract<SimEvent, { type: 'contractResult' }>[], leaks: number): SummaryView {
+    const { sim } = run;
+    const hero = (defId: string) => sim.heroDefs.get(defId)!;
+    return {
+      wave: end.wave,
+      gold: end.gold,
+      mvp: end.mvp && {
+        name: hero(end.mvp.heroId).name,
+        color: hero(end.mvp.heroId).visual.color,
+        damage: Math.round(end.mvp.damage),
+        kills: end.mvp.kills,
+        topHit: Math.round(end.mvp.topHit),
+      },
+      heroes: sim.state.heroes
+        .map((h) => ({ name: hero(h.defId).name, color: hero(h.defId).visual.color, damage: Math.round(h.waveDamage), kills: h.waveKills }))
+        .sort((a, b) => b.damage - a.damage),
+      contracts: results.map((r) => ({ name: run.signed.get(r.contractId) ?? 'Contract', success: r.success, reward: rewardText(r.reward) })),
+      leaks,
+    };
+  }
+
+  /** Applies the account reward of a finished run, exactly once. */
+  function finishRun(won: boolean, reason: string): void {
+    if (run.finished) return;
+    run.finished = true;
+    const { sim, view } = run;
+    const stats = sim.state.stats;
+    const outcome = applyRunResult(
+      account,
+      { tier: sim.tier, won, wavesCleared: stats.wavesCleared, kills: stats.kills },
+      PROGRESSION,
+      CONTENT.adventure.maxTier,
+    );
+    account = outcome.account;
+    const saved = saveAccount(saves, account);
+    view.summary = null;
+    view.placingUid = null;
+    view.talentFor = null;
+    view.result = {
+      won,
+      tier: sim.tier,
+      wavesCleared: stats.wavesCleared,
+      totalWaves: sim.waves.length,
+      reason,
+      stats: { ...stats },
+      xp: outcome.reward.xp,
+      levelBefore: outcome.reward.levelBefore,
+      levelAfter: outcome.reward.levelAfter,
+      newHeroes: outcome.reward.newHeroes.map((id) => sim.heroDefs.get(id)?.name ?? id),
+      newTier: outcome.reward.newTier,
+      saved,
+    };
+  }
+
+  let leaksAtWaveStart = 0;
+
+  /** Forwards sim events to the renderer and updates the view state. Returns true when the HUD must refresh now. */
+  function flush(): boolean {
+    const { sim, view } = run;
+    const events = drainEvents(sim);
+    if (events.length === 0) return false;
+    run.battlefield.onEvents(events);
+    let urgent = false;
+    let ended: Extract<SimEvent, { type: 'waveEnd' }> | null = null;
+    const results: Extract<SimEvent, { type: 'contractResult' }>[] = [];
+    for (const e of events) {
+      if (!QUIET_EVENTS.has(e.type)) urgent = true;
+      switch (e.type) {
+        case 'heroBought':
+          // A new hero is ready to be placed right away.
+          view.selectedUid = e.heroUid;
+          view.placingUid = e.heroUid;
+          break;
+        case 'heroPlaced':
+          if (view.placingUid === e.heroUid) view.placingUid = null;
+          view.selectedUid = e.heroUid;
+          break;
+        case 'heroBenched':
+          if (view.selectedUid === e.heroUid) view.placingUid = e.heroUid;
+          break;
+        case 'heroSold':
+          if (view.selectedUid === e.heroUid) view.selectedUid = null;
+          if (view.placingUid === e.heroUid) view.placingUid = null;
+          break;
+        case 'talentPicked':
+          view.talentFor = null;
+          break;
+        case 'waveStart':
+          view.summary = null;
+          view.talentSnoozed = false;
+          leaksAtWaveStart = sim.state.stats.leaks;
+          run.signed = new Map(
+            sim.state.contracts.map((c) => [c.id, sim.content.contracts.find((d) => d.id === c.defId)?.name ?? c.defId]),
+          );
+          break;
+        case 'contractResult':
+          results.push(e);
+          break;
+        case 'waveEnd':
+          ended = e;
+          break;
+        case 'runWon':
+          finishRun(true, 'The rift is sealed.');
+          break;
+        case 'runLost':
+          finishRun(false, e.reason === 'bossLeaked' ? `A boss reached the citadel on wave ${e.wave}.` : `The citadel fell on wave ${e.wave}.`);
+          break;
+        default:
+          break;
+      }
+    }
+    if (ended && !run.finished) view.summary = summarize(ended, results, sim.state.stats.leaks - leaksAtWaveStart);
+    return urgent;
+  }
+
+  const actions: HudActions = {
+    send(command: Command) {
+      const { sim, view } = run;
+      if (view.result) return;
+      const result = dispatch(sim, command);
+      if (!result.ok) notify(capitalize(result.reason) + '.');
+      else if (command.type === 'startWave') view.paused = false;
+      flush();
+      refresh();
+    },
+    select(heroUid) {
+      const { sim, view } = run;
+      view.selectedUid = heroUid;
+      // A benched hero is selected to be placed. Anything else ends placement.
+      view.placingUid = heroUid !== null && sim.state.bench.some((h) => h.uid === heroUid) ? heroUid : null;
+      refresh();
+    },
+    place(heroUid) {
+      const { sim, view } = run;
+      if (heroUid !== null && !findHero(sim, heroUid)) return;
+      view.placingUid = heroUid;
+      if (heroUid !== null) view.selectedUid = heroUid;
+      refresh();
+    },
+    openTalent(heroUid, slot) {
+      run.view.talentFor = { heroUid, slot };
+      run.view.talentSnoozed = false;
+      refresh();
+    },
+    closeTalent() {
+      run.view.talentFor = null;
+      run.view.talentSnoozed = true;
+      refresh();
+    },
+    closeSummary() {
+      run.view.summary = null;
+      refresh();
+    },
+    togglePause() {
+      if (run.sim.state.phase !== 'combat') return;
+      run.view.paused = !run.view.paused;
+      refresh();
+    },
+    setMenu(open) {
+      run.view.menuOpen = open;
+      refresh();
+    },
+    newRun(tier) {
+      const allowed = highestTier(account, CONTENT.adventure.maxTier);
+      const next = Math.max(1, Math.min(allowed, Math.floor(tier)));
+      run.battlefield.dispose();
+      run = createRun(next, false);
+      accumulator = 0;
+      refresh();
+      run.battlefield.render(1, 0);
+    },
+  };
+
+  // A returning player picks the Adventure first. A new account has one choice, so it starts playing at once.
+  let run = createRun(1, highestTier(account, CONTENT.adventure.maxTier) > 1);
+  const store = createHudStore(buildSnapshot(run.sim, run.view, account));
+  syncView();
+  mountHud(hudHost, { store, actions });
+
+  window.addEventListener('keydown', (e) => {
+    if (e.repeat || e.ctrlKey || e.metaKey || e.altKey) return;
+    const { sim, view } = run;
+    if (e.code === 'Escape') {
+      if (view.placingUid !== null) actions.place(null);
+      else if (view.menuOpen) actions.setMenu(false);
+      else if (view.selectedUid !== null) actions.select(null);
+      return;
+    }
+    if (view.menuOpen || view.result) return;
+    if (e.code === 'Space') {
+      e.preventDefault();
+      if (sim.state.phase === 'prep') actions.send({ type: 'startWave' });
+      else actions.togglePause();
+    } else if (e.code === 'Digit1' || e.code === 'Digit2' || e.code === 'Digit3') {
+      actions.send({ type: 'setSpeed', speed: Number(e.code.slice(5)) as GameSpeed });
+    }
+  });
+
+  let last = performance.now();
+  let accumulator = 0;
+  let sinceHudRefresh = 0;
+
+  function frame(now: number): void {
+    const dt = Math.min(MAX_FRAME_SECONDS, Math.max(0, (now - last) / 1000));
+    last = now;
+    const { sim, view } = run;
+
+    const running = !view.paused && !view.menuOpen;
+    if (running) accumulator += dt * sim.state.speed;
+    let steps = 0;
+    while (running && accumulator >= DT && steps < MAX_STEPS_PER_FRAME) {
+      step(sim);
+      accumulator -= DT;
+      steps++;
+    }
+    if (steps === MAX_STEPS_PER_FRAME) accumulator = 0; // too slow to keep up: drop the backlog
+    let urgent = flush();
+
+    if (view.notice !== null && now >= noticeUntil) {
+      view.notice = null;
+      urgent = true;
+    }
+    sinceHudRefresh += dt;
+    if (urgent || sinceHudRefresh >= HUD_REFRESH_SECONDS) {
+      sinceHudRefresh = 0;
+      refresh();
+    }
+
+    // Interpolate between the last two steps during combat (a paused frame keeps its place); otherwise show the latest state.
+    run.battlefield.render(sim.state.phase === 'combat' ? accumulator / DT : 1, dt);
+    requestAnimationFrame(frame);
+  }
+
+  // Browsers stop requestAnimationFrame in hidden tabs. Restart the clock on return
+  // so the time away is not simulated.
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden) last = performance.now();
+  });
+
+  run.battlefield.render(1, 0); // first frame before anything else loads
+  requestAnimationFrame(frame);
+}

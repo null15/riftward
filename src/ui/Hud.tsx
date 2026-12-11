@@ -1,97 +1,53 @@
-import { useEffect, useSyncExternalStore } from 'react';
-import type { Command, GameSpeed } from '@/sim';
-import { Button } from '@/ui/kit/button';
-import type { HudStore } from '@/ui/store';
-
-const SPEEDS: GameSpeed[] = [1, 2, 3];
-const number = new Intl.NumberFormat('en-US');
+import { useMemo } from 'react';
+import { HudContext } from '@/ui/context';
+import { ContractsPanel } from '@/ui/panels/ContractsPanel';
+import { MenuScreen, ResultScreen } from '@/ui/panels/EndScreens';
+import { HeroPanel } from '@/ui/panels/HeroPanel';
+import { RosterBar } from '@/ui/panels/RosterBar';
+import { ShopPanel } from '@/ui/panels/ShopPanel';
+import { StashPanel } from '@/ui/panels/StashPanel';
+import { SummaryCard } from '@/ui/panels/SummaryCard';
+import { TalentDialog } from '@/ui/panels/TalentDialog';
+import { TopBar } from '@/ui/panels/TopBar';
+import type { HudActions, HudStore } from '@/ui/store';
 
 export interface HudProps {
   store: HudStore;
-  /** Sends a command to the simulation. The HUD has no other way to change the game. */
-  send: (command: Command) => void;
-  restart: () => void;
+  /** The HUD has no other way to change the game or the view. */
+  actions: HudActions;
 }
 
-/** Minimal neutral HUD. Replaced once a mockup direction is chosen (docs/mockups). */
-export function Hud({ store, send, restart }: HudProps) {
-  const s = useSyncExternalStore(store.subscribe, store.get);
-  const over = s.phase === 'won' || s.phase === 'lost';
-
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      if (e.repeat) return;
-      if (e.code === 'Space') {
-        e.preventDefault();
-        send({ type: 'startWave' });
-      } else if (e.key === '1' || e.key === '2' || e.key === '3') {
-        send({ type: 'setSpeed', speed: Number(e.key) as GameSpeed });
-      }
-    };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, [send]);
-
+/**
+ * The whole HUD: a plain layout of small panels, each reading one section of
+ * the snapshot. Top bar, shop and contracts on the left, the selected hero and
+ * the stash on the right, the roster at the bottom, dialogs on top. Empty
+ * space lets the pointer through to the battlefield.
+ */
+export function Hud({ store, actions }: HudProps) {
+  const value = useMemo(() => ({ store, actions }), [store, actions]);
   return (
-    <div className="pointer-events-none absolute inset-0 flex flex-col justify-between p-4 text-foreground select-none">
-      <header className="flex items-start justify-between gap-4">
-        <div className="pointer-events-auto flex items-center gap-4 rounded-lg border bg-background/85 px-4 py-2 backdrop-blur">
-          <Stat label="Wave" value={`${s.wave} / ${s.totalWaves}`} />
-          <Stat label="Enemies" value={s.phase === 'combat' ? number.format(s.enemiesAlive) : '–'} />
+    <HudContext.Provider value={value}>
+      <div className="pointer-events-none absolute inset-0 flex flex-col gap-2 p-2 text-foreground select-none">
+        <TopBar />
+        <div className="flex min-h-0 flex-1 gap-2">
+          <aside className="flex w-64 shrink-0 flex-col gap-2 overflow-y-auto xl:w-72">
+            <ShopPanel />
+            <ContractsPanel />
+          </aside>
+          <main className="flex min-w-0 flex-1 flex-col items-center justify-between gap-2 pt-8">
+            <SummaryCard />
+            <span />
+            <RosterBar />
+          </main>
+          <aside className="flex w-64 shrink-0 flex-col gap-2 overflow-y-auto xl:w-72">
+            <HeroPanel />
+            <StashPanel />
+          </aside>
         </div>
-        <div className="pointer-events-auto flex items-center gap-4 rounded-lg border bg-background/85 px-4 py-2 backdrop-blur">
-          <Stat label="Gold" value={number.format(s.gold)} />
-          <Stat label="Base HP" value={`${s.baseHp} / ${s.maxBaseHp}`} />
-          <div className="flex gap-1" role="group" aria-label="Game speed">
-            {SPEEDS.map((speed) => (
-              <Button
-                key={speed}
-                size="sm"
-                variant={s.speed === speed ? 'default' : 'outline'}
-                aria-pressed={s.speed === speed}
-                onClick={() => send({ type: 'setSpeed', speed })}
-              >
-                {speed}×
-              </Button>
-            ))}
-          </div>
-          <Button disabled={s.phase !== 'prep'} onClick={() => send({ type: 'startWave' })}>
-            Start wave
-          </Button>
-        </div>
-      </header>
-
-      <footer className="flex flex-col items-center gap-2">
-        {over && (
-          <div className="pointer-events-auto flex items-center gap-4 rounded-lg border bg-background/90 px-5 py-3 backdrop-blur">
-            <span className="text-lg font-semibold">
-              {s.phase === 'won' ? 'Adventure cleared' : `The citadel fell on wave ${s.wave}`}
-            </span>
-            <Button onClick={restart}>Play again</Button>
-          </div>
-        )}
-        {s.mvp && (
-          <div className="rounded-lg border bg-background/85 px-4 py-2 text-sm backdrop-blur">
-            <span className="text-muted-foreground">Wave {s.mvp.wave} MVP</span>{' '}
-            <span className="font-semibold">{s.mvp.heroName}</span>{' '}
-            <span className="text-muted-foreground">
-              · {number.format(s.mvp.damage)} damage · {s.mvp.kills} kills · top hit {number.format(s.mvp.topHit)}
-            </span>
-          </div>
-        )}
-        {s.phase === 'prep' && (
-          <div className="text-xs text-muted-foreground">Space starts the wave · 1 / 2 / 3 set the speed</div>
-        )}
-      </footer>
-    </div>
-  );
-}
-
-function Stat({ label, value }: { label: string; value: string }) {
-  return (
-    <div className="flex flex-col leading-tight">
-      <span className="text-[0.65rem] tracking-wider text-muted-foreground uppercase">{label}</span>
-      <span className="text-base font-semibold tabular-nums">{value}</span>
-    </div>
+        <TalentDialog />
+        <ResultScreen />
+        <MenuScreen />
+      </div>
+    </HudContext.Provider>
   );
 }
