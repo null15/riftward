@@ -64,7 +64,7 @@ export interface Battlefield {
 export interface BattlefieldInput {
   /** The selection changed by a left click: a hero, or null for empty ground. */
   onSelect?(heroUid: number | null): void;
-  /** Left click on a build tile that holds no hero. */
+  /** Left click on a map cell that holds no hero, while a hero is being placed. The cell may be road or bare ground. */
   onTileClick?(col: number, row: number): void;
   /** Right click on an enemy (focus fire). */
   onEnemyClick?(enemyId: number): void;
@@ -229,10 +229,14 @@ export function createBattlefield(container: HTMLElement, sim: Sim, input: Battl
   let press: { x: number; y: number; button: number } | null = null;
   let placing = false;
 
-  function heroUnder(clientX: number, clientY: number): number | null {
+  /** Points the picking ray through a screen position. */
+  function aim(clientX: number, clientY: number): void {
     const rect = canvas.getBoundingClientRect();
     ndc.set(((clientX - rect.left) / rect.width) * 2 - 1, -((clientY - rect.top) / rect.height) * 2 + 1);
     raycaster.setFromCamera(ndc, camera);
+  }
+  function heroUnder(clientX: number, clientY: number): number | null {
+    aim(clientX, clientY);
     const roots: Object3D[] = [];
     for (const view of heroViews.values()) roots.push(view.root);
     const hit = raycaster.intersectObjects(roots, true)[0];
@@ -249,11 +253,6 @@ export function createBattlefield(container: HTMLElement, sim: Sim, input: Battl
     const col = Math.floor(planeHit.x / CELL + cols / 2);
     const row = Math.floor(planeHit.z / CELL + rows / 2);
     return col < 0 || row < 0 || col >= cols || row >= rows ? null : { col, row };
-  }
-  /** The lawn cell under the pointer, or null. Call after heroUnder. */
-  function tileUnder(): { col: number; row: number } | null {
-    const cell = cellUnder();
-    return cell && sim.map.buildTiles.has(cell.row * cols + cell.col) ? cell : null;
   }
   /** Where the pointer last was over the battlefield, for the placing mark. */
   let pointer: { x: number; y: number } | null = null;
@@ -296,11 +295,12 @@ export function createBattlefield(container: HTMLElement, sim: Sim, input: Battl
       if (enemy !== null) input.onEnemyClick?.(enemy);
       return;
     }
-    // Left click: a hero is selected, a free build tile is reported, empty ground clears.
+    // Left click: a hero is selected. While placing, any map cell is reported (the game says why a
+    // hero cannot stand there); otherwise empty ground clears the selection.
     const hero = heroUnder(e.clientX, e.clientY);
-    const tile = hero === null ? tileUnder() : null;
-    if (tile) {
-      input.onTileClick?.(tile.col, tile.row);
+    const cell = hero === null && placing ? cellUnder() : null;
+    if (cell) {
+      input.onTileClick?.(cell.col, cell.row);
       return;
     }
     selectedUid = hero;
@@ -448,7 +448,7 @@ export function createBattlefield(container: HTMLElement, sim: Sim, input: Battl
       for (const hero of sim.state.heroes) occupied.add(hero.row * cols + hero.col);
       let hover: { col: number; row: number } | null = null;
       if (placing && pointer) {
-        heroUnder(pointer.x, pointer.y); // aims the ray
+        aim(pointer.x, pointer.y);
         hover = cellUnder();
       }
       world.update(clock, { x: rts.view.x, z: rts.view.z, distance: rts.view.distance, aspect }, placing, occupied, hover);

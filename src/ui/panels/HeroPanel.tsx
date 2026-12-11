@@ -63,7 +63,7 @@ function HeroActions({ hero }: { hero: HeroView }) {
     <div className="mt-2 flex flex-wrap gap-1">
       {hero.onField ? (
         <>
-          <Button size="xs" variant="outline" disabled={!hero.prep} title={hero.prep ? undefined : 'Heroes hold their spot during a wave'} onClick={() => place(hero.uid)}>
+          <Button size="xs" variant="outline" disabled={!hero.prep} title={hero.prep ? undefined : 'Heroes hold their ground during a wave'} onClick={() => place(hero.uid)}>
             Move
           </Button>
           <Button size="xs" variant="outline" disabled={!hero.prep} onClick={() => send({ type: 'benchHero', heroUid: hero.uid })}>

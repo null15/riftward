@@ -95,8 +95,10 @@ Rules. The first one is enforced by `tsconfig.sim.json` and
 
 The gameplay loop is built and tested headless: shop, bench and placement,
 items with merging, talents, portal contracts, focus fire, ten Adventure tiers,
-account save, and a balance bot. Balance is rough: tier 1 is tuned, tiers 2 to
-10 and per-hero balance are not. Keep the crowd-control limits in
+account save, and a balance bot. Balance is rough and must be retuned for the
+current map: with the wide road, longer ranges and free placement the bot wins
+tier 1 every time without a leak. Tiers 2 to 10 and per-hero balance were
+never tuned. Keep the crowd-control limits in
 `src/data/balance.ts` (`stunCap`, `stunGrace`, `knockbackGap`): they prevent a
 soft-lock.
 
