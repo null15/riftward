@@ -335,6 +335,8 @@ export function startGame(root: HTMLElement): void {
       get sim() {
         return run.sim;
       },
+      /** Sends a command the way the HUD does. */
+      send: actions.send,
       /** Plays up to `seconds` of the running wave at once. */
       advance(seconds: number) {
         for (let i = 0; i < Math.round(seconds / DT) && run.sim.state.phase === 'combat'; i++) {

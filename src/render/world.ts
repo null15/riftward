@@ -27,17 +27,17 @@ import {
   hash,
   masonrySurface,
   mix,
-  spotSurface,
+  cellFrameTexture,
   smoothstep,
   type SurfaceMaps,
 } from './procedural';
 
 /**
  * The static battlefield: a floating island in the rift void. The enemy road is
- * a sunken flagstone channel at y = 0 with stone walls and kerbs. Everything
- * else is grass at GROUND_HEIGHT. Each hero spot of the map is a round stone
- * disc set flush into the grass; its rune lights up under a hero and while a
- * hero is being placed.
+ * a sunken flagstone channel at y = 0 with stone walls and kerbs. The lawn,
+ * where heroes can be built, is bright grass at GROUND_HEIGHT; the rest of the
+ * island is the same turf worn dark and brown. Single cells are marked only
+ * with light: under a hero, and under the pointer while a hero is being placed.
  *
  * All geometry is generated from the map, so a new MapDef needs no art.
  * The world also owns the lights, the shadow frustum and the void backdrop.
@@ -47,10 +47,11 @@ export interface World {
    * Per-frame update.
    * @param clock seconds since start, for slow animation
    * @param view where the camera looks; the shadow frustum follows it
-   * @param placing true while the player is placing a hero: free hero spots light up
+   * @param placing true while the player is placing a hero: the free lawn cells show
    * @param occupied tile keys (row * cols + col) that hold a hero
+   * @param hover the cell under the pointer, marked while placing: bright if a hero fits there, red if not
    */
-  update(clock: number, view: WorldView, placing: boolean, occupied: ReadonlySet<number>): void;
+  update(clock: number, view: WorldView, placing: boolean, occupied: ReadonlySet<number>, hover: { col: number; row: number } | null): void;
   dispose(): void;
 }
 export interface WorldView {
@@ -65,10 +66,8 @@ export interface WorldView {
 const MARGIN = 5;
 /** Kerb stones along the road: how far they reach into the grass and rise above it. */
 const KERB = { width: 0.26, height: 0.09 };
-/** Side of the square that holds a hero spot's disc, as a share of the cell. */
-const SPOT_SIZE = 0.94;
 /** World units covered by one repeat of each texture. None is a multiple of CELL, so no pattern locks to the grid. */
-const REPEAT = { road: 6.6, grass: 7.3, wall: 1.7, cliff: 9.1 };
+const REPEAT = { road: 4.3, grass: 7.3, wall: 1.7, cliff: 9.1 };
 /** Shadow map resolution and texture filtering per quality tier. `low` is for software renderers. */
 const QUALITY = { high: { shadowMap: 2048, anisotropy: 8 }, low: { shadowMap: 1024, anisotropy: 1 } };
 /** From the ground towards the sun: front left of the camera, so faces are lit and shadows fall away from the viewer. */
@@ -222,15 +221,27 @@ export function createWorld(scene: Scene, map: MapRuntime, quality: keyof typeof
     let r = mix(0.72, 1.12, macro) * mix(0.92, 1.1, warm);
     let g = mix(0.8, 1.06, macro);
     let b = mix(0.8, 0.94, macro) * mix(1.05, 0.88, warm);
-    // Worn, shaded soil where the grass meets stonework.
+    // The cells this vertex belongs to: one inside a cell, two on an edge, four on a corner.
     const c0 = Math.floor(cellC), r0 = Math.floor(cellR);
     const onC = gi % 2 === 0, onR = gj % 2 === 0;
-    const touches =
-      isStone(c0, r0) ||
-      (onC && isStone(c0 - 1, r0)) ||
-      (onR && isStone(c0, r0 - 1)) ||
-      (onC && onR && isStone(c0 - 1, r0 - 1));
-    if (touches) { r *= 0.6; g *= 0.52; b *= 0.5; }
+    const around: (readonly [number, number])[] = [[c0, r0]];
+    if (onC) around.push([c0 - 1, r0]);
+    if (onR) around.push([c0, r0 - 1]);
+    if (onC && onR) around.push([c0 - 1, r0 - 1]);
+    // Lawn is fresh and bright; everything else is worn dark and brown. The two blend over half a cell.
+    let lawn = 0;
+    let turf = 0;
+    for (const [c, rr] of around) {
+      const k = kind(c, rr);
+      if (k === BUILD) lawn++;
+      if (k === BUILD || k === GROUND) turf++;
+    }
+    const fresh = turf > 0 ? lawn / turf : 0;
+    r *= mix(0.6, 1.08, fresh);
+    g *= mix(0.5, 1.14, fresh);
+    b *= mix(0.42, 0.98, fresh);
+    // Shaded soil where the grass meets stonework.
+    if (around.some(([c, rr]) => isStone(c, rr))) { r *= 0.62; g *= 0.55; b *= 0.52; }
     const id = grass.vertex([x, groundY(x, z), z], UP, x / REPEAT.grass, z / REPEAT.grass, [r, g, b]);
     gridIds[slot] = id;
     return id;
@@ -276,7 +287,8 @@ export function createWorld(scene: Scene, map: MapRuntime, quality: keyof typeof
     return grey(k);
   };
   const ROAD_SPLIT = 4;
-  for (const [c, r] of map.def.path) {
+  const roadCells = [...map.pathTiles].map((key) => [key % cols, Math.floor(key / cols)] as const);
+  for (const [c, r] of roadCells) {
     for (let j = 0; j < ROAD_SPLIT; j++) {
       for (let i = 0; i < ROAD_SPLIT; i++) {
         const f0 = i / ROAD_SPLIT, f1 = (i + 1) / ROAD_SPLIT, g0 = j / ROAD_SPLIT, g1 = (j + 1) / ROAD_SPLIT;
@@ -304,7 +316,7 @@ export function createWorld(scene: Scene, map: MapRuntime, quality: keyof typeof
   const kerbTopUv = (p: V3): readonly [number, number] => [p[0] / REPEAT.wall, p[2] / REPEAT.wall];
   const isRoad = (c: number, r: number): boolean => kind(c, r) === PATH;
   const kerbTop = GROUND_HEIGHT + KERB.height;
-  for (const [c, r] of map.def.path) {
+  for (const [c, r] of roadCells) {
     for (const side of SIDES) {
       if (isRoad(c + side.dc, r + side.dr) || kind(c + side.dc, r + side.dr) === VOID) continue;
       // The road edge runs from `a` to `b`; `out` points from the road into the grass.
@@ -342,49 +354,32 @@ export function createWorld(scene: Scene, map: MapRuntime, quality: keyof typeof
   wallMesh.receiveShadow = true;
   scene.add(wallMesh);
 
-  // ---------- hero spots ----------
-  const spotMaps = trackMaps(spotSurface(256));
+  // ---------- cell marks ----------
+  // One additive square per lawn cell, dark unless the cell holds a hero or a hero is being placed.
   const tileKeys = [...map.buildTiles];
-  const spotGeometry = track(new PlaneGeometry(CELL * SPOT_SIZE, CELL * SPOT_SIZE));
-  spotGeometry.rotateX(-Math.PI / 2);
-  const spotMaterial = track(
-    new MeshStandardMaterial({
-      map: spotMaps.map,
-      normalMap: spotMaps.normalMap,
-      roughnessMap: spotMaps.roughnessMap,
-      roughness: 1,
-      alphaTest: 0.5,
-    }),
+  const markGeometry = track(new PlaneGeometry(CELL, CELL));
+  markGeometry.rotateX(-Math.PI / 2);
+  const markMaterial = track(
+    new MeshBasicMaterial({ map: track(cellFrameTexture()), blending: AdditiveBlending, transparent: true, depthWrite: false, toneMapped: false }),
   );
-  const spotMesh = new InstancedMesh(spotGeometry, spotMaterial, tileKeys.length);
+  const marks = new InstancedMesh(markGeometry, markMaterial, tileKeys.length);
   const matrix = new Matrix4();
-  const tint = new Color();
   tileKeys.forEach((key, i) => {
-    const c = key % cols;
-    const r = Math.floor(key / cols);
-    // Each disc gets one of four turns and its own brightness.
-    matrix.makeRotationY((Math.floor(hash(c, r, 103) * 4) * Math.PI) / 2);
-    matrix.setPosition(wx(c + 0.5), GROUND_HEIGHT + 0.02, wz(r + 0.5));
-    spotMesh.setMatrixAt(i, matrix);
-    spotMesh.setColorAt(i, tint.setScalar(0.9 + 0.25 * hash(c, r, 101)));
+    marks.setMatrixAt(i, matrix.makeTranslation(wx((key % cols) + 0.5), GROUND_HEIGHT + 0.03, wz(Math.floor(key / cols) + 0.5)));
+    marks.setColorAt(i, new Color(0, 0, 0));
   });
-  spotMesh.receiveShadow = true;
-  scene.add(spotMesh);
-
-  // Rune light: one additive quad per spot, tinted per spot every frame.
-  const runeMaterial = track(
-    new MeshBasicMaterial({ map: spotMaps.emissiveMap, blending: AdditiveBlending, transparent: true, depthWrite: false, toneMapped: false }),
-  );
-  const runes = new InstancedMesh(spotGeometry, runeMaterial, tileKeys.length);
-  tileKeys.forEach((key, i) => {
-    runes.setMatrixAt(i, matrix.makeTranslation(wx((key % cols) + 0.5), GROUND_HEIGHT + 0.03, wz(Math.floor(key / cols) + 0.5)));
-    runes.setColorAt(i, new Color(0, 0, 0));
-  });
-  runes.instanceColor!.setUsage(DynamicDrawUsage);
-  scene.add(runes);
-  const runeFree = new Color(1.0, 0.8, 0.34);
-  const runeHeld = new Color(0.95, 0.66, 0.26);
-  const runeColor = new Color();
+  marks.instanceColor!.setUsage(DynamicDrawUsage);
+  scene.add(marks);
+  const markFree = new Color(0.2, 0.5, 0.26);
+  const markHeld = new Color(0.95, 0.66, 0.26);
+  const markColor = new Color();
+  // The cell under the pointer while placing.
+  const hoverMaterial = track(markMaterial.clone());
+  const hoverMark = new Mesh(markGeometry, hoverMaterial);
+  hoverMark.visible = false;
+  scene.add(hoverMark);
+  const hoverGood = new Color(0.55, 1.0, 0.5);
+  const hoverBad = new Color(1.0, 0.22, 0.16);
 
   // ---------- cliffs ----------
   const cliffs = new Builder();
@@ -526,22 +521,28 @@ export function createWorld(scene: Scene, map: MapRuntime, quality: keyof typeof
   }
 
   return {
-    update(clock, view, placing, occupied) {
+    update(clock, view, placing, occupied, hover) {
       voidMaterial.uniforms.uTime!.value = clock;
       followShadows(view);
       for (let i = 0; i < tileKeys.length; i++) {
         const key = tileKeys[i]!;
-        const phase = (key % 7) * 0.9;
-        if (occupied.has(key)) runeColor.copy(runeHeld).multiplyScalar(0.8 + 0.12 * Math.sin(clock * 2.2 + phase));
-        else if (placing) runeColor.copy(runeFree).multiplyScalar(0.55 + 0.3 * Math.sin(clock * 4 + phase));
-        else runeColor.setScalar(0); // an empty spot is plain stone
-        runes.setColorAt(i, runeColor);
+        if (occupied.has(key)) markColor.copy(markHeld).multiplyScalar(0.75 + 0.1 * Math.sin(clock * 2.2 + (key % 7) * 0.9));
+        else if (placing) markColor.copy(markFree).multiplyScalar(0.8 + 0.2 * Math.sin(clock * 3));
+        else markColor.setScalar(0);
+        marks.setColorAt(i, markColor);
       }
-      runes.instanceColor!.needsUpdate = true;
+      marks.instanceColor!.needsUpdate = true;
+      hoverMark.visible = placing && hover !== null;
+      if (hover && hoverMark.visible) {
+        const key = hover.row * cols + hover.col;
+        const y = map.pathTiles.has(key) ? 0.04 : GROUND_HEIGHT + 0.05;
+        hoverMark.position.set(wx(hover.col + 0.5), y, wz(hover.row + 0.5));
+        hoverMaterial.color.copy(map.buildTiles.has(key) && !occupied.has(key) ? hoverGood : hoverBad);
+      }
     },
 
     dispose() {
-      scene.remove(grassMesh, roadMesh, wallMesh, spotMesh, runes, cliffMesh, voidMesh, sky, sun, sun.target);
+      scene.remove(grassMesh, roadMesh, wallMesh, marks, hoverMark, cliffMesh, voidMesh, sky, sun, sun.target);
       sun.shadow.map?.dispose();
       for (const d of disposables) d.dispose();
     },

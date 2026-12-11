@@ -2,11 +2,11 @@ import { PerspectiveCamera, Vector3 } from 'three';
 
 /**
  * Warcraft III style camera: fixed tilt, looking down at the map. The map is
- * small: the default view holds the whole road and every hero spot, as close
- * as the window allows, so a battle can be played without moving the camera.
- * The player can still zoom in on a hero, zoom out to the whole map, and pan a
- * little; the view never drifts off the map. All camera state lives here in the
- * render layer; the simulation knows nothing about it.
+ * small: the default view shows about four fifths of it, centred on the road,
+ * so a battle can be played with little camera work. The player can zoom in on
+ * a hero, zoom out to the whole map, and pan to the rest; the view never
+ * drifts off the map. All camera state lives here in the render layer; the
+ * simulation knows nothing about it.
  *
  * Controls: mouse wheel to zoom, WASD or arrow keys and middle-mouse drag to
  * pan. There is no screen-edge scrolling: with so little to pan it only gets
@@ -30,8 +30,8 @@ export interface RtsCameraOptions {
   /** Half extents of the map on the ground, in world units, centred on the origin. */
   bounds: { halfWidth: number; halfDepth: number };
   /**
-   * World points the default view must show: the road, the hero spots and the
-   * heads of heroes standing on them. Must lie inside `bounds`.
+   * World points the default view is centred on: the road, the lawn and the
+   * heads of heroes standing on it. Must lie inside `bounds`.
    */
   frame: ReadonlyArray<{ x: number; y: number; z: number }>;
   /** Height of a hero in world units. The closest zoom is expressed as how tall a hero looks on screen. */
@@ -41,7 +41,9 @@ export interface RtsCameraOptions {
 /** Angle between the view direction and the ground. */
 const ELEVATION = (56 * Math.PI) / 180;
 const FOV = 38;
-/** The default view stands back this much further than the tightest fit of the frame. */
+/** The default view shows at least this share of the map's width and of its depth. */
+const OPENING_SHARE = 0.8;
+/** It never stands back further than this times the tightest view that shows the whole frame. */
 const FRAME_AIR = 1.03;
 /** At the closest zoom a standing hero fills this share of the screen height. */
 const CLOSEST_HERO_SHARE = 1 / 3;
@@ -229,7 +231,13 @@ export function createRtsCamera(options: RtsCameraOptions): RtsCamera {
   }
   /** Sets the zoom limits for the current window shape and, until the player takes over, the default view. */
   function frameView(): void {
-    const opening = fit(options.frame, FRAME_AIR);
+    const tight = fit(options.frame, FRAME_AIR);
+    const share = Math.max(
+      (OPENING_SHARE * bounds.halfWidth) / (tanHalfFov * aspect),
+      (OPENING_SHARE * 2 * bounds.halfDepth) / (farReach + nearReach),
+    );
+    const aim = aimAt(options.frame, share);
+    const opening = share < tight.distance ? { x: aim.x, z: aim.z, distance: share } : tight;
     whole = fit([...corners, ...options.frame], 1);
     if (whole.distance < opening.distance) whole = opening;
     // Closest: a hero fills a third of the screen. Furthest: the whole map is on screen.

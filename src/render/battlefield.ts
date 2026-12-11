@@ -71,7 +71,7 @@ export interface BattlefieldInput {
 }
 
 /** Radius of a scale-1 enemy. */
-const ENEMY_RADIUS = 0.6;
+const ENEMY_RADIUS = 0.75;
 const MAX_ENEMIES = 600;
 const MAX_TRACERS = 256;
 const TRACER_LIFE = 0.12;
@@ -121,8 +121,8 @@ export function createBattlefield(container: HTMLElement, sim: Sim, input: Battl
   // The textures are baked before the first frame; keep an eye on what that costs.
   if (import.meta.env.DEV) console.debug(`world built in ${Math.round(performance.now() - worldStart)} ms (${lowQuality ? 'low' : 'high'} quality)`);
 
-  // The opening view holds the road with its kerbs, the hero spots, the heads
-  // of heroes standing on them, and the rift.
+  // The opening view is centred on the road with its kerbs, the lawn, the heads
+  // of heroes standing on it, and the rift.
   const entry = sim.map.points[0]!;
   const frame: { x: number; y: number; z: number }[] = [{ x: wx(entry.x), y: 3, z: wz(entry.y) }];
   const frameCell = (c: number, r: number, pad: number): void => {
@@ -130,7 +130,7 @@ export function createBattlefield(container: HTMLElement, sim: Sim, input: Battl
       for (const dr of [0, 1]) frame.push({ x: wx(c + dc) + (dc * 2 - 1) * pad, y: 0, z: wz(r + dr) + (dr * 2 - 1) * pad });
     }
   };
-  for (const [c, r] of sim.map.def.path) frameCell(c, r, 0.4);
+  for (const key of sim.map.pathTiles) frameCell(key % cols, Math.floor(key / cols), 0.4);
   for (const key of sim.map.buildTiles) {
     const c = key % cols;
     const r = Math.floor(key / cols);
@@ -243,14 +243,26 @@ export function createBattlefield(container: HTMLElement, sim: Sim, input: Battl
   }
   const tilePlane = new Plane(new Vector3(0, 1, 0), -TILE_HEIGHT);
   const planeHit = new Vector3();
-  /** The build tile under the pointer, or null. Call after heroUnder, which aims the raycaster. */
-  function tileUnder(): { col: number; row: number } | null {
+  /** The map cell under the pointer, or null. Call after heroUnder, which aims the raycaster. */
+  function cellUnder(): { col: number; row: number } | null {
     if (!raycaster.ray.intersectPlane(tilePlane, planeHit)) return null;
     const col = Math.floor(planeHit.x / CELL + cols / 2);
     const row = Math.floor(planeHit.z / CELL + rows / 2);
-    if (col < 0 || row < 0 || col >= cols || row >= rows) return null;
-    return sim.map.buildTiles.has(row * cols + col) ? { col, row } : null;
+    return col < 0 || row < 0 || col >= cols || row >= rows ? null : { col, row };
   }
+  /** The lawn cell under the pointer, or null. Call after heroUnder. */
+  function tileUnder(): { col: number; row: number } | null {
+    const cell = cellUnder();
+    return cell && sim.map.buildTiles.has(cell.row * cols + cell.col) ? cell : null;
+  }
+  /** Where the pointer last was over the battlefield, for the placing mark. */
+  let pointer: { x: number; y: number } | null = null;
+  const onPointerMove = (e: PointerEvent): void => {
+    pointer = { x: e.clientX, y: e.clientY };
+  };
+  const onPointerLeave = (): void => {
+    pointer = null;
+  };
   const projected = new Vector3();
   const pickPoint = { x: 0, y: 0 };
   /** The enemy whose body is nearest to the pointer on screen, within a small radius. */
@@ -298,6 +310,8 @@ export function createBattlefield(container: HTMLElement, sim: Sim, input: Battl
   canvas.addEventListener('pointerdown', onPointerDown);
   canvas.addEventListener('pointerup', onPointerUp);
   canvas.addEventListener('contextmenu', onContextMenu);
+  canvas.addEventListener('pointermove', onPointerMove);
+  canvas.addEventListener('pointerleave', onPointerLeave);
 
   // ---------- enemies ----------
   const enemyMesh = new InstancedMesh(
@@ -432,7 +446,12 @@ export function createBattlefield(container: HTMLElement, sim: Sim, input: Battl
       syncSelection();
       occupied.clear();
       for (const hero of sim.state.heroes) occupied.add(hero.row * cols + hero.col);
-      world.update(clock, { x: rts.view.x, z: rts.view.z, distance: rts.view.distance, aspect }, placing, occupied);
+      let hover: { col: number; row: number } | null = null;
+      if (placing && pointer) {
+        heroUnder(pointer.x, pointer.y); // aims the ray
+        hover = cellUnder();
+      }
+      world.update(clock, { x: rts.view.x, z: rts.view.z, distance: rts.view.distance, aspect }, placing, occupied, hover);
       syncEnemies(alpha);
       syncTracers(dt);
       renderer.render(scene, camera);
@@ -471,6 +490,8 @@ export function createBattlefield(container: HTMLElement, sim: Sim, input: Battl
       canvas.removeEventListener('pointerdown', onPointerDown);
       canvas.removeEventListener('pointerup', onPointerUp);
       canvas.removeEventListener('contextmenu', onContextMenu);
+      canvas.removeEventListener('pointermove', onPointerMove);
+      canvas.removeEventListener('pointerleave', onPointerLeave);
       rts.dispose();
       world.dispose();
       for (const view of heroViews.values()) view.dispose();

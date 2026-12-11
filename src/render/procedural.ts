@@ -256,38 +256,38 @@ export function masonrySurface(size: number): SurfaceMaps {
 }
 
 /**
- * A hero spot: a round, worn stone disc set flush into the grass, with a carved
- * rune circle. Alpha cuts the disc out of its square. The glow map marks the
- * carving so the rune can light up under a hero or while one is being placed.
+ * A square frame with bright corners, for additive marks on one cell: the cell
+ * under the pointer while placing, and the cell a hero stands on.
  */
-export function spotSurface(size: number): SurfaceMaps {
-  return bakeSurface(size, 7, false, true, (u, v, out) => {
-    const x = u - 0.5;
-    const y = v - 0.5;
-    const r = Math.hypot(x, y);
-    const angle = Math.atan2(y, x);
-    const broad = fbm(u, v, 4, 61, 4);
-    const grain = fbm(u, v, 40, 62, 3);
-    // Carved grooves: two rings, eight ticks between them, and a diamond in the centre.
-    const band = (d: number, centre: number, half: number): number => 1 - smoothstep(half * 0.5, half, Math.abs(d - centre));
-    const ring = band(r, 0.33, 0.016);
-    const innerRing = band(r, 0.25, 0.009);
-    const spoke = Math.abs(((angle / (Math.PI / 4)) % 1 + 1) % 1 - 0.5);
-    const ticks = (1 - smoothstep(0.03, 0.07, spoke)) * smoothstep(0.25, 0.26, r) * (1 - smoothstep(0.32, 0.33, r));
-    const diamond = band(Math.abs(x) + Math.abs(y), 0.13, 0.013);
-    const carve = Math.min(1, ring + innerRing + ticks + diamond);
-    // The rim is chipped, and rounded off towards the grass.
-    const rim = 0.45 + 0.03 * (fbm(u, v, 10, 63, 2) - 0.5);
-    const edge = smoothstep(rim - 0.06, rim, r);
-    const tone = (0.74 + 0.36 * broad) * (0.86 + 0.28 * grain) * (1 - 0.55 * carve) * (1 - 0.45 * edge);
-    out.r = 0.5 * tone;
-    out.g = 0.5 * tone;
-    out.b = 0.55 * tone;
-    out.height = 0.6 + 0.2 * broad - 0.5 * carve - 0.6 * edge + 0.06 * grain;
-    out.rough = 0.72 + 0.2 * grain;
-    out.glow = Math.min(1, ring + innerRing * 0.6 + ticks + diamond);
-    out.alpha = r < rim ? 1 : 0;
-  });
+export function cellFrameTexture(size = 128): CanvasTexture {
+  const canvas = document.createElement('canvas');
+  canvas.width = canvas.height = size;
+  const ctx = canvas.getContext('2d')!;
+  ctx.fillStyle = '#000';
+  ctx.fillRect(0, 0, size, size);
+  const inset = size * 0.09;
+  const side = size - 2 * inset;
+  ctx.fillStyle = 'rgba(255,255,255,0.1)';
+  ctx.fillRect(inset, inset, side, side);
+  ctx.shadowColor = '#fff';
+  ctx.shadowBlur = size * 0.07;
+  ctx.strokeStyle = 'rgba(255,255,255,0.45)';
+  ctx.lineWidth = size * 0.022;
+  ctx.strokeRect(inset, inset, side, side);
+  // Brighter brackets in the corners.
+  ctx.strokeStyle = '#fff';
+  ctx.lineWidth = size * 0.045;
+  const arm = side * 0.24;
+  for (const [cx, cy, dx, dy] of [[inset, inset, 1, 1], [size - inset, inset, -1, 1], [inset, size - inset, 1, -1], [size - inset, size - inset, -1, -1]] as const) {
+    ctx.beginPath();
+    ctx.moveTo(cx + dx * arm, cy);
+    ctx.lineTo(cx, cy);
+    ctx.lineTo(cx, cy + dy * arm);
+    ctx.stroke();
+  }
+  const texture = new CanvasTexture(canvas);
+  texture.colorSpace = SRGBColorSpace;
+  return texture;
 }
 
 /** Soft round glow sprite for additive light effects. */

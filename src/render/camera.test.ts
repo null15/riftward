@@ -41,8 +41,8 @@ function fire(on: EventTarget, type: string, props: Record<string, unknown> = {}
   on.dispatchEvent(event);
 }
 
-function make(viewport = VIEWPORT): RtsCamera {
-  const rts = createRtsCamera({ element: element as unknown as HTMLElement, bounds: BOUNDS, frame: FRAME, heroHeight: HERO_HEIGHT });
+function make(viewport = VIEWPORT, frame = FRAME): RtsCamera {
+  const rts = createRtsCamera({ element: element as unknown as HTMLElement, bounds: BOUNDS, frame, heroHeight: HERO_HEIGHT });
   rts.setViewport(viewport.width, viewport.height);
   rts.update(0);
   return rts;
@@ -94,23 +94,41 @@ function reach(rts: RtsCamera, points: ReadonlyArray<{ x: number; y: number; z: 
 }
 
 describe('RTS camera', () => {
-  it('opens on the whole road, as close as the window allows', () => {
-    for (const viewport of [VIEWPORT, { width: 1024, height: 640 }, { width: 3440, height: 1440 }]) {
+  it('opens on four fifths of the map, centred on the road', () => {
+    for (const viewport of [VIEWPORT, { width: 1024, height: 640 }]) {
       const rts = make(viewport);
-      const { x, y } = reach(rts, FRAME);
-      // Everything is on screen, and one direction is filled almost to the edge.
-      expect(Math.max(x, y)).toBeLessThanOrEqual(1);
-      expect(Math.max(x, y)).toBeGreaterThan(0.9);
-      expect(rts.camera.position.y).toBeGreaterThan(0);
+      // In these windows the width is the tighter fit.
+      expect(groundWidth(rts)).toBeCloseTo(0.8 * 2 * BOUNDS.halfWidth, 3);
+      expect(target(rts).x).toBeCloseTo(-2, 6); // the middle of the frame, which is off-centre on the map
+      expect(heroShare(rts)).toBeGreaterThan(1 / 8);
       rts.dispose();
     }
+    // In a very wide window the depth is the tighter fit.
+    const wide = make({ width: 3440, height: 1440 });
+    const edge = (ny: number): number => {
+      const near = new Vector3(0, ny, -1).unproject(wide.camera);
+      const dir = new Vector3(0, ny, 1).unproject(wide.camera).sub(near);
+      return near.z + dir.z * (-near.y / dir.y);
+    };
+    expect(edge(-1) - edge(1)).toBeCloseTo(0.8 * 2 * BOUNDS.halfDepth, 3);
+    expect(groundWidth(wide)).toBeGreaterThan(0.8 * 2 * BOUNDS.halfWidth);
+    wide.dispose();
+  });
+
+  it('comes closer when the road is small enough to fit', () => {
+    const small = [-4, 4].flatMap((x) => [-3, 3].map((z) => ({ x, y: 0, z })));
+    const rts = make(VIEWPORT, small);
+    const { x, y } = reach(rts, small);
+    expect(Math.max(x, y)).toBeLessThanOrEqual(1);
+    expect(Math.max(x, y)).toBeGreaterThan(0.9);
+    rts.dispose();
   });
 
   it('keeps the opening view when the window changes shape, until the player moves the camera', () => {
     const rts = make();
     rts.setViewport(1024, 640);
     rts.update(0);
-    expect(Math.max(...Object.values(reach(rts, FRAME)))).toBeLessThanOrEqual(1);
+    expect(groundWidth(rts)).toBeCloseTo(0.8 * 2 * BOUNDS.halfWidth, 3);
 
     for (let i = 0; i < 4; i++) fire(element, 'wheel', { deltaY: -120, deltaMode: 0 });
     settle(rts);
