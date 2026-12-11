@@ -39,9 +39,10 @@ src/data/    Content and every balance number (heroes, enemies, maps, waves).
 src/render/  Three.js battlefield and RTS camera. Reads sim state and events.
 src/ui/      React + Tailwind + shadcn/ui HUD. Reads snapshots, sends commands.
 src/app/     Bootstrap, fixed-step game loop, sim-to-HUD snapshot.
-src/meta/    Account save and progression (not started).
+src/meta/    Account save: level, tier unlocks, hero unlocks, lifetime stats.
 tools/       Dev-time scripts. `tools/meshy/pipeline.mjs` is the asset pipeline
-             (tested end to end; usage in its header). Balance bot not started.
+             (tested end to end; usage in its header). `tools/balance` is the
+             balance bot: `node --run balance -- --seeds 30 --policy sensible`.
 docs/        DESIGN.md.
 ```
 
@@ -76,28 +77,42 @@ Rules. The first one is enforced by `tsconfig.sim.json` and
   waves from their `minWave`. Elites and bosses are scheduled in
   `src/data/balance.ts` (`WAVES`).
 - **Map:** a `MapDef` in `src/data/maps.ts`, then point `CONTENT.map` at it in
-  `src/data/index.ts`. Path cells must be orthogonal neighbours. `spots` lists
-  the cells heroes may stand on. Keep the road wide and shallow: the default
-  camera view is fitted around the road and the spots.
+  `src/data/index.ts`. Path cells must be orthogonal neighbours. `pathWidth`
+  widens the road to the south-east of each path cell; `buildAreas` are the
+  rectangles of lawn heroes can be built on. Keep the road about 42 cells
+  long, or retune the waves.
 - **Balance number:** `src/data/balance.ts`. Formulas live in `src/sim/stats.ts`
   and `src/sim/sim.ts`.
-- **Item, talent, shop, portal:** not built yet. See DESIGN.md sections 3.3 to
-  3.5. Add commands and events to `src/sim/types.ts`, and tests beside the code.
+- **Item, talent, contract, tier:** `src/data/items.ts`, the talent lists in
+  `src/data/heroes.ts`, `src/data/contracts.ts`, `src/data/adventure.ts`. They
+  share one effect vocabulary (`Effect`, `Action`, `Area` in
+  `src/sim/types.ts`), run by `src/sim/combat.ts`. New commands and events go
+  in `src/sim/types.ts`, tests beside the code.
 - **Headless runs:** `runHeadless` in `src/sim/headless.ts` plays a sim to the
   end. Use it for tests and for the balance bot.
 
 ## Current state
 
-Walking skeleton. Four starter heroes are placed automatically
-(`src/data/starters.ts`) and fight generated waves. The world is procedural
-(`src/render/world.ts`: grass island, sunken flagstone road with kerbs, round
-stone hero spots, sun shadows, void backdrop). The camera opens on the whole
-road (`src/render/camera.ts`). Kaede has a Meshy model with cel shading
+The gameplay loop is built and tested headless: shop, bench and placement,
+items with merging, talents, portal contracts, focus fire, ten Adventure tiers,
+account save, and a balance bot. Balance is rough: tier 1 is tuned, tiers 2 to
+10 and per-hero balance are not. Keep the crowd-control limits in
+`src/data/balance.ts` (`stunCap`, `stunGrace`, `knockbackGap`): they prevent a
+soft-lock.
+
+The world is procedural (`src/render/world.ts`: grass island, sunken flagstone
+road two cells wide with kerbs, bright lawn where heroes can be built, sun
+shadows, void backdrop). The camera opens on four fifths of the map
+(`src/render/camera.ts`). Kaede has a Meshy model with cel shading
 (`src/render/heroes.ts`); the other heroes are capsules and enemies are
-spheres. No props, landmarks or attack effects yet. The HUD is a neutral stub. The owner rejected flat UI:
-the real HUD is a Warcraft III style console with ornate textured frames (see
-DESIGN.md section 2). Balance is untuned: the starter four cannot clear an
-Adventure without the shop and items.
+spheres. No props, landmarks, buildings or attack effects yet.
+
+The HUD works but is a plain stub (`src/ui`), and its side panels cover both
+ends of the road. The owner rejected flat UI: the real HUD is a Warcraft III
+style console with ornate textured frames (see DESIGN.md section 2).
+
+Selection and placing state live in `src/app/game.ts` and are pushed to the
+view with `select` and `setPlacing`; that bends rule 7 and is accepted for now.
 
 ## Jam constraints, in five lines
 
@@ -122,7 +137,9 @@ Adventure without the shop and items.
   unverified. The preview machine has no GPU (SwiftShader, a few frames per
   second), so `battlefield.ts` drops to a low quality tier there; frame rate
   must be measured on real hardware. In dev builds `window.__battlefield`
-  exposes `lookAt(col, row)` to aim the camera for a screenshot.
+  exposes `lookAt(col, row)` to aim the camera for a screenshot, and
+  `window.__riftward` exposes the sim, `send(command)` and `advance(seconds)`.
+  `?seed=N` fixes the run.
 - The Meshy key is in `/root/.config/riftward/meshy.env` (outside the repo,
   expires 2027-01-10). Run the pipeline with
   `node --env-file=/root/.config/riftward/meshy.env tools/meshy/pipeline.mjs ...`.

@@ -65,38 +65,64 @@ Consequences:
   in-engine with real models.
 - **Setting:** dimensional rift fantasy. A citadel at the crossroads of worlds.
   Heroes are pulled in from different dimensions, enemies pour out of rifts.
-- **Map:** fixed enemy path. Heroes stand on hero spots that the map lists
-  (`MapDef.spots`): pockets of two or three cells in the grass beside the road,
-  each drawn as a round stone disc whose rune lights up while a hero is being
-  placed and under a placed hero. The owner rejected a carpet of build tiles
-  along the whole road (2026-12-11). A map without `spots` falls back to "every
-  cell that touches the path".
-- **Map size and camera (owner, 2026-12-11):** the map is small. The first map
-  was about 40 x 28 cells and the owner called it too big. Now it is 18 x 11
-  cells with a road of 43 cells, in the shape of the owner's sketch: down the
-  west side, a tight U, across the top, back through the middle, a second U,
-  then the core. The road keeps to 14 x 8 cells, wide and shallow like the
-  screen above the HUD. The default view holds the whole road and every hero
-  spot, as close as the window allows (the owner asked to see about 80% of the
-  map without panning; the rest is the margin kept for buildings, see below).
-  Warcraft III style camera: tilted perspective, wheel zoom from a close hero
-  to the whole map, a little panning with WASD, arrow keys or middle-mouse
-  drag, never beyond what the furthest zoom shows. No screen-edge scrolling:
-  with so little to pan it only gets in the way. No minimap.
+- **Map and placement (owner, 2026-12-11):** fixed enemy road. There are no
+  hero spots: a hero can be built on any free cell of buildable ground, the
+  way Warcraft III maps allow building on one terrain texture only. Buildable
+  ground is the lawn (bright grass, `MapDef.buildAreas`); the road is stone;
+  the rest of the island is worn, dark ground. Cells are marked with light
+  only: under a hero, every free lawn cell while a hero is being placed, and
+  the cell under the pointer (green if a hero fits, red if not). Rejected
+  earlier the same day: a carpet of stone build tiles along the road, and
+  fixed hero spots.
+- **Scale references (owner, 2026-12-11):** two Warcraft III anime tower
+  defense maps. The version with a road one cell wide and the whole map on
+  screen was called "too miniature". Measured on the references and on the
+  build of that evening (1280 x 720):
+
+  | | Reference A | Reference B | Riftward |
+  | --- | --- | --- | --- |
+  | Cells across the screen | about 12.5 | about 17 | about 14 |
+  | Road width in hero cells | about 2.3 | 3 to 4 | 2 |
+  | Road width, share of screen width | about 19% | 20 to 25% | about 15% |
+  | Hero height, share of screen height | about 12% | about 13% | about 20% |
+
+  Heroes stay larger than in the references because the owner asked for
+  larger heroes earlier. If the map still reads as small, the next steps are a
+  road three cells wide and a wider camera angle (the references show more
+  perspective than our 38 degree lens).
+- **Map size and camera (owner, 2026-12-11):** the map is small: 17 x 12
+  cells, road two cells wide (`MapDef.pathWidth`) and 42 cells long, in the
+  shape of the owner's sketch: down the west side, a tight U, across the top,
+  back through the middle, south to the core. The pockets between two
+  stretches of road are two cells deep, so two heroes fit above each other.
+  The camera opens on at least 80% of the map's width and depth, centred on
+  the road (the owner: "it can see about 80% of the map already"); it comes
+  closer only when a whole road fits. Warcraft III style camera: tilted
+  perspective, wheel zoom from a close hero to the whole map, panning with
+  WASD, arrow keys or middle-mouse drag, never beyond what the furthest zoom
+  shows. No screen-edge scrolling and no minimap yet.
 - **Scale (owner, 2026-12-11):** one cell is 2 world units and a hero is 3.8
-  tall, so a hero fills a cell and only two fit above each other in a pocket
-  between two stretches of road. At the default view a hero is between a
-  sixth and a seventh of the screen height. Hero ranges are long to match: 1.35
-  times the first numbers (melee about 2.2 cells, ranged up to 4.9). Apply the
-  same factor to every new hero. Heroes are selected with a click and show a
-  selection circle and their range.
+  tall and fills a cell. Enemies walk in one line through the middle of the
+  road, so a hero in the first row of lawn is 1.5 cells from them. Hero
+  ranges are set for that: the first numbers times 1.35, plus 0.5 (melee 2.7
+  cells, ranged up to 5.4). Apply the same rule to every new hero. Heroes are
+  selected with a click and show a selection circle and their range.
 - **Buildings (reserved, OPEN):** the owner's sketch keeps the east side and
   the south side of the map for "clickable units for system things" (shop,
-  portal and the like). Column 16 and row 9 of the map are kept free for them.
+  portal and the like). Columns 15 and 16 and rows 10 and 11 of the map are
+  kept free for them. In the references these are buildings beside the lawn
+  with a hotkey label.
   Nothing is built and no click contract exists yet.
-- **HUD and camera (to do):** the Warcraft III console will cover the bottom of
-  the screen. When it exists, the default view must fit the road above it
-  (`fit` in `src/render/camera.ts` takes the screen edges as its limits).
+- **HUD (state, 2026-12-11):** a working plain HUD exists (shop, portal
+  contracts, hero panel, stash, roster, talent cards). It is a stub in the
+  flat style the owner rejected, and its side panels, 288 px each, cover both
+  ends of the road. The real HUD is the Warcraft III console at the bottom;
+  when it exists the opening view must be fitted above it (`aimAt` and `fit`
+  in `src/render/camera.ts` take the screen edges as their limits).
+- **Hero cards (reference, 2026-12-11):** the owner sent a collection screen
+  from an anime game: tall 2D character cards with a rarity frame (UR, SSR,
+  SR, R), level and name. Taken as the model for hero cards in the shop and
+  the roster; not confirmed in words.
 - **Run length:** 25 waves per Adventure. Elite spawns mid-wave on waves 5 and 15.
   Boss with a small wave on waves 10 and 20. Big final boss on wave 25.
   Wave duration is not fixed and is not a design target.
@@ -283,13 +309,13 @@ twice. Raw downloads go to `assets-src/` (git-ignored).
   hand bone or another clip would fix it).
 - **Retexture test (2026-12-11, 10 credits):** `pipeline.mjs retex kaede`
   repaints the model with `meshy-7`, using the concept sheet as the style and
-  keeping the UVs. Result: flatter, cleaner colours and ink lines, which suit
-  cel shading, and a cleaner face; but the eyes are still plain dark shapes
-  and the skin turns very pale. Not good enough for portraits, so close-ups
-  stay 2D. Kaede uses the repainted texture in game (`pipeline.mjs pack kaede
-  --texture retex`; without the flag the first texture comes back): she reads
-  brighter and cleaner under the toon shader. Open: whether every hero gets
-  the repaint, which makes a hero about 45 credits instead of 35.
+  keeping the UVs; `pack kaede --texture retex` puts it in the game. The owner
+  saw it in game and said it looks worse and low quality, so Kaede is back on
+  her first texture. Do not repaint other heroes this way.
+- **Quality split (owner, 2026-12-11):** heroes get the largest share of the
+  credits and the highest quality settings; mobs and props get the cheap
+  treatment. The current Kaede is a placeholder. Raising hero quality is a
+  later tuning job, not to be started without the owner.
 
 ## 6. Schedule
 
@@ -307,10 +333,6 @@ twice. Raw downloads go to `assets-src/` (git-ignored).
 ## 7. Open questions
 
 - Final game title (3 to 40 characters).
-- Hero placement: fixed hero spots (built) or free placement anywhere in the
-  pockets beside the road. The owner said "I don't want builder tiles like
-  that" about the tile carpet; which of the two they meant is not confirmed.
-- Whether every hero gets the `meshy-7` repaint, 10 credits each (section 5).
 - What the buildings on the east and south side are, and how they are used.
 - Item merge rule (section 3.3).
 - Whether to enter the sponsor tracks. Meshy's track needs a post on X about the
