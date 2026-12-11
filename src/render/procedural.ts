@@ -293,28 +293,73 @@ export function cellFrameTexture(size = 128): CanvasTexture {
   return texture;
 }
 
-/**
- * A translucent square with a bright edge, white so the instance colour tints
- * it: the pad under a hero, in that hero's colour.
- */
-export function cellPadTexture(size = 128): CanvasTexture {
+/** How much bigger than a cell the pad glow quad is: the glow spills this far past the cell on each side. */
+export const PAD_GLOW_SPREAD = 1.6;
+
+/** Fills an RGBA canvas from a function of the pixel centre in 0..1, returning [luminance, alpha] in 0..1. */
+function paint(size: number, at: (u: number, v: number) => [number, number]): CanvasTexture {
   const canvas = document.createElement('canvas');
   canvas.width = canvas.height = size;
   const ctx = canvas.getContext('2d')!;
-  const inset = size * 0.035;
-  const side = size - 2 * inset;
-  // Fill, a little denser towards the edge.
-  const fill = ctx.createRadialGradient(size / 2, size / 2, side * 0.15, size / 2, size / 2, side * 0.75);
-  fill.addColorStop(0, 'rgba(255,255,255,0.3)');
-  fill.addColorStop(1, 'rgba(255,255,255,0.5)');
-  ctx.fillStyle = fill;
-  ctx.fillRect(inset, inset, side, side);
-  ctx.strokeStyle = 'rgba(255,255,255,0.95)';
-  ctx.lineWidth = size * 0.045;
-  ctx.strokeRect(inset + ctx.lineWidth / 2, inset + ctx.lineWidth / 2, side - ctx.lineWidth, side - ctx.lineWidth);
+  const image = ctx.createImageData(size, size);
+  for (let y = 0; y < size; y++) {
+    for (let x = 0; x < size; x++) {
+      const [l, a] = at((x + 0.5) / size, (y + 0.5) / size);
+      const i = (y * size + x) * 4;
+      image.data[i] = image.data[i + 1] = image.data[i + 2] = Math.round(Math.min(1, Math.max(0, l)) * 255);
+      image.data[i + 3] = Math.round(Math.min(1, Math.max(0, a)) * 255);
+    }
+  }
+  ctx.putImageData(image, 0, 0);
   const texture = new CanvasTexture(canvas);
   texture.colorSpace = SRGBColorSpace;
   return texture;
+}
+
+/**
+ * The colour wash under a hero, one cell. The ground shows through it: thin in the middle, denser in a
+ * broad band along the rim, with a little mottling so it reads as light on the ground, not a sticker.
+ */
+export function padTintTexture(size = 128): CanvasTexture {
+  return paint(size, (u, v) => {
+    const edge = Math.min(u, v, 1 - u, 1 - v);
+    const rim = 1 - smoothstep(0, 0.22, edge);
+    const mottle = fbm(u, v, 4, 503, 3);
+    return [1, (0.44 + 0.46 * rim ** 1.6 + 0.12 * (mottle - 0.5)) * smoothstep(0, 0.012, edge)];
+  });
+}
+
+/**
+ * Glow along a hero pad's rim, on a quad `PAD_GLOW_SPREAD` cells wide, as alpha over white: densest on
+ * the cell's edge, fading over a fifth of a cell inwards and a little less outwards, where it spills onto
+ * the road. Drawn with normal blending, so where two pads touch their rims overlap instead of adding up
+ * to white.
+ */
+export function padGlowTexture(size = 192): CanvasTexture {
+  const half = PAD_GLOW_SPREAD / 2;
+  return paint(size, (u, v) => {
+    // Signed distance to the cell's outline in cells: negative inside.
+    const qx = Math.abs((u - 0.5) * PAD_GLOW_SPREAD) - 0.5;
+    const qy = Math.abs((v - 0.5) * PAD_GLOW_SPREAD) - 0.5;
+    const d = Math.hypot(Math.max(qx, 0), Math.max(qy, 0)) + Math.min(Math.max(qx, qy), 0);
+    const glow = d < 0 ? Math.exp(-((d / 0.075) ** 2)) * 0.9 + Math.exp(-((d / 0.02) ** 2)) * 0.1 : Math.exp(-((d / 0.07) ** 2));
+    const fade = 1 - smoothstep(half - 0.12, half, Math.max(Math.abs(u - 0.5), Math.abs(v - 0.5)) * PAD_GLOW_SPREAD);
+    return [1, glow * fade];
+  });
+}
+
+/**
+ * A soft ring for additive drawing on a quad whose half width is 1: a bright line at `radius` that falls
+ * off on both sides, over a faint wash inside that grows towards the line. Used for the selection ring
+ * and the attack range.
+ */
+export function ringGlowTexture(size: number, radius: number, width: number, wash: number): CanvasTexture {
+  return paint(size, (u, v) => {
+    const r = Math.hypot(u - 0.5, v - 0.5) * 2;
+    const line = Math.exp(-(((r - radius) / width) ** 2));
+    const inside = r < radius ? wash * (r / radius) ** 3 : 0;
+    return [Math.min(1, line + inside) * (1 - smoothstep(0.97, 1, r)), 1];
+  });
 }
 
 /** Soft round glow sprite for additive light effects. */

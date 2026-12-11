@@ -27,7 +27,9 @@ import {
   masonrySurface,
   mix,
   cellFrameTexture,
-  cellPadTexture,
+  padGlowTexture,
+  padTintTexture,
+  PAD_GLOW_SPREAD,
   settSurface,
   smoothstep,
   type SurfaceMaps,
@@ -378,15 +380,38 @@ export function createWorld(scene: Scene, map: MapRuntime, quality: keyof typeof
   scene.add(marks);
   const markFree = new Color(0.2, 0.5, 0.26);
   const markColor = new Color();
-  // A tinted pad under each hero, in the hero's colour. Only the first `count` instances are drawn.
-  const padMaterial = track(new MeshBasicMaterial({ map: track(cellPadTexture()), transparent: true, depthWrite: false, toneMapped: false }));
+  // Under each hero, in a saturated form of its colour: a wash the ground shows through, densest along
+  // the rim, and a lighter glow on the rim that spills a little past the cell. Only the first `count`
+  // instances are drawn.
+  const padMaterial = track(new MeshBasicMaterial({ map: track(padTintTexture()), transparent: true, depthWrite: false, toneMapped: false }));
   const pads = new InstancedMesh(markGeometry, padMaterial, tileKeys.length);
-  pads.instanceMatrix.setUsage(DynamicDrawUsage);
-  pads.setColorAt(0, markColor);
-  pads.instanceColor!.setUsage(DynamicDrawUsage);
-  pads.count = 0;
-  pads.frustumCulled = false;
-  scene.add(pads);
+  const glowGeometry = track(new PlaneGeometry(CELL * PAD_GLOW_SPREAD, CELL * PAD_GLOW_SPREAD));
+  glowGeometry.rotateX(-Math.PI / 2);
+  const glowMaterial = track(
+    new MeshBasicMaterial({ map: track(padGlowTexture()), transparent: true, depthWrite: false, toneMapped: false }),
+  );
+  const padGlows = new InstancedMesh(glowGeometry, glowMaterial, tileKeys.length);
+  for (const mesh of [pads, padGlows]) {
+    mesh.instanceMatrix.setUsage(DynamicDrawUsage);
+    mesh.setColorAt(0, markColor);
+    mesh.instanceColor!.setUsage(DynamicDrawUsage);
+    mesh.count = 0;
+    mesh.frustumCulled = false;
+    scene.add(mesh);
+  }
+  // A hero colour's wash, and its lighter glow.
+  const padTints = new Map<Color, [Color, Color]>();
+  const padTint = (color: Color): [Color, Color] => {
+    let tint = padTints.get(color);
+    if (!tint) {
+      const hsl = { h: 0, s: 0, l: 0 };
+      color.getHSL(hsl);
+      const s = Math.min(1, hsl.s * 1.1 + 0.15);
+      padTints.set(color, (tint = [new Color().setHSL(hsl.h, s, Math.min(hsl.l, 0.55)), new Color().setHSL(hsl.h, 1, 0.6)]));
+    }
+    return tint;
+  };
+  const glowColor = new Color();
   // The cell under the pointer while placing.
   const hoverMaterial = track(markMaterial.clone());
   const hoverMark = new Mesh(markGeometry, hoverMaterial);
@@ -547,13 +572,19 @@ export function createWorld(scene: Scene, map: MapRuntime, quality: keyof typeof
       marks.instanceColor!.needsUpdate = true;
       let padCount = 0;
       for (const [key, color] of occupied) {
+        const [tint, light] = padTint(color);
         pads.setMatrixAt(padCount, matrix.makeTranslation(wx((key % cols) + 0.5), GROUND_HEIGHT + 0.02, wz(Math.floor(key / cols) + 0.5)));
-        pads.setColorAt(padCount, color);
+        pads.setColorAt(padCount, tint);
+        // The glow sits a hair above the wash and above the kerb's top, so it lies over both.
+        padGlows.setMatrixAt(padCount, matrix.makeTranslation(wx((key % cols) + 0.5), GROUND_HEIGHT + 0.035, wz(Math.floor(key / cols) + 0.5)));
+        padGlows.setColorAt(padCount, glowColor.copy(light).multiplyScalar(0.94 + 0.08 * Math.sin(clock * 2.1 + key)));
         padCount++;
       }
-      pads.count = padCount;
-      pads.instanceMatrix.needsUpdate = true;
-      pads.instanceColor!.needsUpdate = true;
+      for (const mesh of [pads, padGlows]) {
+        mesh.count = padCount;
+        mesh.instanceMatrix.needsUpdate = true;
+        mesh.instanceColor!.needsUpdate = true;
+      }
       hoverMark.visible = placing && hover !== null;
       if (hover && hoverMark.visible) {
         const key = hover.row * cols + hover.col;
@@ -564,7 +595,7 @@ export function createWorld(scene: Scene, map: MapRuntime, quality: keyof typeof
     },
 
     dispose() {
-      scene.remove(grassMesh, roadMesh, wallMesh, marks, pads, hoverMark, cliffMesh, voidMesh, sky, sun, sun.target);
+      scene.remove(grassMesh, roadMesh, wallMesh, marks, pads, padGlows, hoverMark, cliffMesh, voidMesh, sky, sun, sun.target);
       sun.shadow.map?.dispose();
       for (const d of disposables) d.dispose();
     },

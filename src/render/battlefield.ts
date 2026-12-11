@@ -1,7 +1,9 @@
 import {
   ACESFilmicToneMapping,
+  AdditiveBlending,
   BufferAttribute,
   BufferGeometry,
+  type CanvasTexture,
   Color,
   DoubleSide,
   DynamicDrawUsage,
@@ -19,7 +21,6 @@ import {
   PlaneGeometry,
   Quaternion,
   Raycaster,
-  RingGeometry,
   Scene,
   SphereGeometry,
   TorusGeometry,
@@ -31,6 +32,7 @@ import { pointAt, type Sim, type SimEvent } from '@/sim';
 import { createRtsCamera } from './camera';
 import { createHeroVisuals, type HeroVisual } from './heroes';
 import { CELL, HERO_HEIGHT, TILE_HEIGHT } from './layout';
+import { ringGlowTexture } from './procedural';
 import { createWorld } from './world';
 
 /**
@@ -197,16 +199,26 @@ export function createBattlefield(container: HTMLElement, sim: Sim, input: Battl
   // ---------- selection (view state only) ----------
   let selectedUid: number | null = null;
   const flat = new Quaternion().setFromAxisAngle(new Vector3(1, 0, 0), -Math.PI / 2);
-  const selectionMaterial = track(new MeshBasicMaterial({ color: COLORS.selection, side: DoubleSide, toneMapped: false }));
-  const selectionRing = new Mesh(track(new RingGeometry(0.93, 1.06, 64)), selectionMaterial);
+  // Both rings are soft light drawn additively: a line that falls off on both sides, never a flat band.
+  const glowRing = (texture: CanvasTexture, strength: number): MeshBasicMaterial =>
+    track(
+      new MeshBasicMaterial({
+        map: track(texture),
+        color: new Color(COLORS.selection).multiplyScalar(strength),
+        blending: AdditiveBlending,
+        transparent: true,
+        depthWrite: false,
+        side: DoubleSide,
+        toneMapped: false,
+      }),
+    );
+  // The quad's half width is 1.4 units; the ring's line sits at 1 unit, just inside a cell's edge.
+  const selectionRing = new Mesh(track(new PlaneGeometry(2.8, 2.8)), glowRing(ringGlowTexture(256, 1 / 1.4, 0.035, 0.35), 1));
   selectionRing.quaternion.copy(flat);
   selectionRing.visible = false;
   scene.add(selectionRing);
-  // Unit ring scaled to the hero's attack range. Drawn above the tiles so it stays readable.
-  const rangeRing = new Mesh(
-    track(new RingGeometry(0.992, 1, 128)),
-    track(new MeshBasicMaterial({ color: COLORS.selection, side: DoubleSide, transparent: true, opacity: 0.55, toneMapped: false })),
-  );
+  // Unit ring scaled to the hero's attack range: a thin soft line over a faint wash that grows towards it.
+  const rangeRing = new Mesh(track(new PlaneGeometry(2.1, 2.1)), glowRing(ringGlowTexture(1024, 1 / 1.05, 0.006, 0.16), 0.75));
   rangeRing.quaternion.copy(flat);
   rangeRing.visible = false;
   scene.add(rangeRing);

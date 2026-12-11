@@ -75,6 +75,40 @@ Consequences:
   appears only in a tooltip on hover; one obvious forward button. The stub
   shows about 190 words at once. The mockups show about 16, plus a 12 word
   tooltip.
+- **HUD brief, round 2 (owner, 2026-12-11, on mockups A to C):** "the
+  borders are not very subtle"; B's thin bronze board was "the most subtle
+  one", and textures beat solid colour. "Make it dynamic, take it to the next
+  level": the stat numbers on parchment are "hard to see and ugly"; text needs
+  a darkened area of the panel, "pure black is not an option as its solid, it
+  needs texture". The owner's reference is a Warcraft III stat panel marked
+  "texture 1" (frame), "texture 2, divider" and "texture 3, accomodate human
+  readable text" (the dark well). "Our VFX is solid boring colors, and this is
+  a recurring pattern" (hero pads against a reference pad). "Multiple places
+  where the UI dont match each other and alignment and placement are all over
+  the place." Asked for ten mockups that "stand out from each other" to "nail
+  the looks I want". Pass or fail statements for every HUD mockup and the
+  real HUD:
+  - Edges are thin: B's thin bronze is the upper limit. No gems, rivets,
+    corner plates or studs, on hero cards too.
+  - The frame is the dullest thing on screen; text and icons are the
+    brightest.
+  - Three layers: frame material, a divider, and a dark textured well. Every
+    word and number sits in a well. A well is never flat black.
+  - Numbers are light on a dark well, at least 7:1 against the lightest part
+    of the well behind them, and at least 14 px for a stat value.
+  - One family per HUD: every pressable thing shares one rim, one set of
+    sizes and one hotkey corner.
+  - One grid: an 8 px unit. Panels that sit side by side share their top and
+    bottom edges.
+  - No solid fills or 1 px solid outlines for state. A glow is a soft
+    falloff, never a flat ring.
+- **Hero pads (2026-12-11, on the owner's VFX note):** under each hero a
+  wash in a saturated form of its colour lets the ground show through,
+  densest along the rim; a lighter rim glow spills about a fifth of a cell
+  past the cell. The glow uses normal blending, so where two pads touch the
+  rims overlap instead of adding up to white. The selection ring and the
+  attack range are soft lines over a faint wash. Measured rim saturation
+  (top 5% of pixels): reference 0.72, ours 0.54 over green grass.
 - **HUD mockups (2026-12-11, owner's pick is OPEN):** sources in
   `docs/mockups/hud`, renders in `docs/mockups/hud/renders`. All three show
   the same state: wave 1, the shop open, Kaede selected.
