@@ -2,7 +2,7 @@
 
 Anime hero tower defense for OpenGame Game Jam #1 (Strategy track). Towers are
 heroes with attributes, levels, items and talents. One Adventure is 25 waves on a
-map larger than the screen, viewed with a Warcraft III style camera.
+small map that fits the screen, viewed with a Warcraft III style camera.
 
 **Read `docs/DESIGN.md` first.** It is the source of truth for every decision
 (locked, default or open) and for the jam rules. If code changes a decision,
@@ -65,7 +65,7 @@ Rules. The first one is enforced by `tsconfig.sim.json` and
 7. View state (camera, selected hero) lives in `src/render`, not in the sim.
 8. No network at runtime. Fonts and every asset are bundled.
 9. Sim distances are in map cells. The renderer alone converts to world units
-   (`src/render/layout.ts`: `CELL = 2`, a hero is 2.5 units tall).
+   (`src/render/layout.ts`: `CELL = 2`, a hero is 3.8 units tall).
 
 ## Where to add things
 
@@ -76,7 +76,9 @@ Rules. The first one is enforced by `tsconfig.sim.json` and
   waves from their `minWave`. Elites and bosses are scheduled in
   `src/data/balance.ts` (`WAVES`).
 - **Map:** a `MapDef` in `src/data/maps.ts`, then point `CONTENT.map` at it in
-  `src/data/index.ts`. Path cells must be orthogonal neighbours.
+  `src/data/index.ts`. Path cells must be orthogonal neighbours. `spots` lists
+  the cells heroes may stand on. Keep the road wide and shallow: the default
+  camera view is fitted around the road and the spots.
 - **Balance number:** `src/data/balance.ts`. Formulas live in `src/sim/stats.ts`
   and `src/sim/sim.ts`.
 - **Item, talent, shop, portal:** not built yet. See DESIGN.md sections 3.3 to
@@ -88,8 +90,9 @@ Rules. The first one is enforced by `tsconfig.sim.json` and
 
 Walking skeleton. Four starter heroes are placed automatically
 (`src/data/starters.ts`) and fight generated waves. The world is procedural
-(`src/render/world.ts`: grass island, sunken flagstone road, rune build slabs,
-sun shadows, void backdrop). Kaede has a Meshy model with cel shading
+(`src/render/world.ts`: grass island, sunken flagstone road with kerbs, round
+stone hero spots, sun shadows, void backdrop). The camera opens on the whole
+road (`src/render/camera.ts`). Kaede has a Meshy model with cel shading
 (`src/render/heroes.ts`); the other heroes are capsules and enemies are
 spheres. No props, landmarks or attack effects yet. The HUD is a neutral stub. The owner rejected flat UI:
 the real HUD is a Warcraft III style console with ornate textured frames (see

@@ -81,7 +81,7 @@ function worley(u: number, v: number, period: number, seed: number): { f1: numbe
   return cell;
 }
 
-/** One texel of a surface: colour in sRGB 0..1, relief 0..1, roughness 0..1, glow 0..1. */
+/** One texel of a surface: colour in sRGB 0..1, relief 0..1, roughness 0..1, glow 0..1, alpha 0..1 (1 unless set). */
 export interface Texel {
   r: number;
   g: number;
@@ -89,6 +89,7 @@ export interface Texel {
   height: number;
   rough: number;
   glow: number;
+  alpha: number;
 }
 export interface SurfaceMaps {
   map: DataTexture;
@@ -122,17 +123,18 @@ export function bakeSurface(
   const rough = new Uint8Array(count * 4);
   const glow = withGlow ? new Uint8Array(count * 4) : null;
   const heights = new Float32Array(count);
-  const texel: Texel = { r: 0, g: 0, b: 0, height: 0, rough: 1, glow: 0 };
+  const texel: Texel = { r: 0, g: 0, b: 0, height: 0, rough: 1, glow: 0, alpha: 1 };
   const to8 = (x: number): number => Math.max(0, Math.min(255, Math.round(x * 255)));
   for (let y = 0; y < size; y++) {
     for (let x = 0; x < size; x++) {
       texel.glow = 0;
+      texel.alpha = 1;
       shade((x + 0.5) / size, (y + 0.5) / size, texel);
       const i = y * size + x;
       color[i * 4] = to8(texel.r);
       color[i * 4 + 1] = to8(texel.g);
       color[i * 4 + 2] = to8(texel.b);
-      color[i * 4 + 3] = 255;
+      color[i * 4 + 3] = to8(texel.alpha);
       // three.js reads roughness from the green channel.
       rough[i * 4] = 255;
       rough[i * 4 + 1] = to8(texel.rough);
@@ -226,7 +228,7 @@ export function grassSurface(size: number): SurfaceMaps {
   });
 }
 
-/** Coursed stone blocks for walls, curbs, pillars and plinth sides. */
+/** Coursed stone blocks for the road walls, kerbs and cliffs. */
 export function masonrySurface(size: number): SurfaceMaps {
   const rows = 4;
   return bakeSurface(size, 6, true, false, (u, v, out) => {
@@ -254,35 +256,37 @@ export function masonrySurface(size: number): SurfaceMaps {
 }
 
 /**
- * Top of a build plinth: a framed slab with a carved rune circle. The glow map
- * marks the carving so the rune can light up when the player is placing a hero.
+ * A hero spot: a round, worn stone disc set flush into the grass, with a carved
+ * rune circle. Alpha cuts the disc out of its square. The glow map marks the
+ * carving so the rune can light up under a hero or while one is being placed.
  */
-export function plinthSurface(size: number): SurfaceMaps {
+export function spotSurface(size: number): SurfaceMaps {
   return bakeSurface(size, 7, false, true, (u, v, out) => {
     const x = u - 0.5;
     const y = v - 0.5;
-    const square = Math.max(Math.abs(x), Math.abs(y));
     const r = Math.hypot(x, y);
     const angle = Math.atan2(y, x);
     const broad = fbm(u, v, 4, 61, 4);
     const grain = fbm(u, v, 40, 62, 3);
-    // Carved grooves: frame line, rune ring, eight ticks, and a diamond in the centre.
+    // Carved grooves: two rings, eight ticks between them, and a diamond in the centre.
     const band = (d: number, centre: number, half: number): number => 1 - smoothstep(half * 0.5, half, Math.abs(d - centre));
-    const frame = band(square, 0.41, 0.014);
-    const ring = band(r, 0.27, 0.014);
-    const innerRing = band(r, 0.2, 0.008);
+    const ring = band(r, 0.33, 0.016);
+    const innerRing = band(r, 0.25, 0.009);
     const spoke = Math.abs(((angle / (Math.PI / 4)) % 1 + 1) % 1 - 0.5);
-    const ticks = (1 - smoothstep(0.03, 0.07, spoke)) * smoothstep(0.2, 0.21, r) * (1 - smoothstep(0.26, 0.27, r));
-    const diamond = band(Math.abs(x) + Math.abs(y), 0.1, 0.012);
-    const carve = Math.min(1, frame + ring + innerRing + ticks + diamond);
-    const chamfer = smoothstep(0.455, 0.5, square);
-    const tone = (0.74 + 0.36 * broad) * (0.86 + 0.28 * grain) * (1 - 0.55 * carve) * (1 - 0.35 * chamfer);
+    const ticks = (1 - smoothstep(0.03, 0.07, spoke)) * smoothstep(0.25, 0.26, r) * (1 - smoothstep(0.32, 0.33, r));
+    const diamond = band(Math.abs(x) + Math.abs(y), 0.13, 0.013);
+    const carve = Math.min(1, ring + innerRing + ticks + diamond);
+    // The rim is chipped, and rounded off towards the grass.
+    const rim = 0.45 + 0.03 * (fbm(u, v, 10, 63, 2) - 0.5);
+    const edge = smoothstep(rim - 0.06, rim, r);
+    const tone = (0.74 + 0.36 * broad) * (0.86 + 0.28 * grain) * (1 - 0.55 * carve) * (1 - 0.45 * edge);
     out.r = 0.5 * tone;
     out.g = 0.5 * tone;
     out.b = 0.55 * tone;
-    out.height = 0.6 + 0.2 * broad - 0.5 * carve - 0.5 * chamfer + 0.06 * grain;
+    out.height = 0.6 + 0.2 * broad - 0.5 * carve - 0.6 * edge + 0.06 * grain;
     out.rough = 0.72 + 0.2 * grain;
-    out.glow = Math.min(1, ring + innerRing * 0.6 + ticks + diamond + frame * 0.35);
+    out.glow = Math.min(1, ring + innerRing * 0.6 + ticks + diamond);
+    out.alpha = r < rim ? 1 : 0;
   });
 }
 

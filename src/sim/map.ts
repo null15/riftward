@@ -8,7 +8,7 @@ export interface MapRuntime {
   /** Path length in cells from the first to the last cell centre. */
   length: number;
   pathTiles: ReadonlySet<number>;
-  /** Cells heroes may stand on: not path, but touching it (diagonals count). */
+  /** Cells heroes may stand on: the map's `spots`, or every cell touching the path if it lists none. */
   buildTiles: ReadonlySet<number>;
 }
 
@@ -35,7 +35,16 @@ export function buildMap(def: MapDef): MapRuntime {
     points.push({ x: col + 0.5, y: row + 0.5 });
   }
   const buildTiles = new Set<number>();
-  for (const [col, row] of def.path) {
+  for (const [col, row] of def.spots ?? []) {
+    if (col < 0 || row < 0 || col >= def.cols || row >= def.rows) {
+      throw new Error(`map ${def.id}: hero spot ${col},${row} is outside the grid`);
+    }
+    const key = tileKey(def, col, row);
+    if (pathTiles.has(key)) throw new Error(`map ${def.id}: hero spot ${col},${row} is on the path`);
+    if (buildTiles.has(key)) throw new Error(`map ${def.id}: hero spot ${col},${row} is listed twice`);
+    buildTiles.add(key);
+  }
+  for (const [col, row] of def.spots ? [] : def.path) {
     for (let dc = -1; dc <= 1; dc++) {
       for (let dr = -1; dr <= 1; dr++) {
         const c = col + dc;

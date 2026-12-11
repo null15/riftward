@@ -50,21 +50,21 @@ describe('determinism', () => {
 describe('commands', () => {
   it('rejects bad placements and accepts a move only between waves', () => {
     const sim = createSim(CONTENT, 1);
-    expect(dispatch(sim, { type: 'placeHero', heroId: 'nobody', col: 7, row: 3 }).ok).toBe(false);
-    expect(dispatch(sim, { type: 'placeHero', heroId: 'kaede', col: 5, row: 4 }).ok).toBe(false); // path
-    expect(dispatch(sim, { type: 'placeHero', heroId: 'kaede', col: 39, row: 27 }).ok).toBe(false); // not next to the path
+    expect(dispatch(sim, { type: 'placeHero', heroId: 'nobody', col: 9, row: 3 }).ok).toBe(false);
+    expect(dispatch(sim, { type: 'placeHero', heroId: 'kaede', col: 7, row: 4 }).ok).toBe(false); // path
+    expect(dispatch(sim, { type: 'placeHero', heroId: 'kaede', col: 4, row: 2 }).ok).toBe(false); // not a hero spot
     expect(dispatch(sim, { type: 'placeHero', heroId: 'kaede', col: 40, row: 3 }).ok).toBe(false); // outside the map
-    expect(dispatch(sim, { type: 'placeHero', heroId: 'kaede', col: 7, row: 3 }).ok).toBe(true);
-    expect(dispatch(sim, { type: 'placeHero', heroId: 'juno', col: 7, row: 3 }).ok).toBe(false); // occupied
+    expect(dispatch(sim, { type: 'placeHero', heroId: 'kaede', col: 9, row: 3 }).ok).toBe(true);
+    expect(dispatch(sim, { type: 'placeHero', heroId: 'juno', col: 9, row: 3 }).ok).toBe(false); // occupied
 
     // Heroes are unique: placing the same hero again moves it.
-    expect(dispatch(sim, { type: 'placeHero', heroId: 'kaede', col: 7, row: 5 }).ok).toBe(true);
+    expect(dispatch(sim, { type: 'placeHero', heroId: 'kaede', col: 8, row: 5 }).ok).toBe(true);
     expect(sim.state.heroes).toHaveLength(1);
-    expect(sim.state.heroes[0]).toMatchObject({ col: 7, row: 5 });
+    expect(sim.state.heroes[0]).toMatchObject({ col: 8, row: 5 });
 
     expect(dispatch(sim, { type: 'startWave' }).ok).toBe(true);
     expect(dispatch(sim, { type: 'startWave' }).ok).toBe(false);
-    expect(dispatch(sim, { type: 'placeHero', heroId: 'kaede', col: 7, row: 3 }).ok).toBe(false);
+    expect(dispatch(sim, { type: 'placeHero', heroId: 'kaede', col: 9, row: 3 }).ok).toBe(false);
     expect(dispatch(sim, { type: 'setSpeed', speed: 3 }).ok).toBe(true);
     expect(sim.state.speed).toBe(3);
   });
@@ -166,7 +166,7 @@ describe('combat rewards', () => {
 
   it('focus fire overrides the default target', () => {
     const sim = createSim(CONTENT, 5);
-    dispatch(sim, { type: 'placeHero', heroId: 'juno', col: 7, row: 3 });
+    dispatch(sim, { type: 'placeHero', heroId: 'juno', col: 9, row: 3 });
     dispatch(sim, { type: 'startWave' });
     const juno = sim.state.heroes[0]!;
     const inRange = () =>

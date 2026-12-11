@@ -19,7 +19,7 @@ import {
   Vector3,
 } from 'three';
 import type { MapRuntime } from '@/sim';
-import { CELL, GROUND_HEIGHT, TILE_HEIGHT } from './layout';
+import { CELL, GROUND_HEIGHT } from './layout';
 import {
   fbm,
   flagstoneSurface,
@@ -27,16 +27,17 @@ import {
   hash,
   masonrySurface,
   mix,
-  plinthSurface,
+  spotSurface,
   smoothstep,
   type SurfaceMaps,
 } from './procedural';
 
 /**
  * The static battlefield: a floating island in the rift void. The enemy road is
- * a sunken flagstone channel at y = 0. Every cell that touches the road is a
- * carved build slab raised to TILE_HEIGHT; together the slabs form stone
- * terraces along the road. Everything else is grass at GROUND_HEIGHT.
+ * a sunken flagstone channel at y = 0 with stone walls and kerbs. Everything
+ * else is grass at GROUND_HEIGHT. Each hero spot of the map is a round stone
+ * disc set flush into the grass; its rune lights up under a hero and while a
+ * hero is being placed.
  *
  * All geometry is generated from the map, so a new MapDef needs no art.
  * The world also owns the lights, the shadow frustum and the void backdrop.
@@ -46,7 +47,7 @@ export interface World {
    * Per-frame update.
    * @param clock seconds since start, for slow animation
    * @param view where the camera looks; the shadow frustum follows it
-   * @param placing true while the player is placing a hero: free slabs light up
+   * @param placing true while the player is placing a hero: free hero spots light up
    * @param occupied tile keys (row * cols + col) that hold a hero
    */
   update(clock: number, view: WorldView, placing: boolean, occupied: ReadonlySet<number>): void;
@@ -61,9 +62,11 @@ export interface WorldView {
 }
 
 /** Grass continues this many cells beyond the map before the island ends. */
-const MARGIN = 9;
-/** Width of the chamfer around the top of a build slab. */
-const BEVEL = 0.07;
+const MARGIN = 5;
+/** Kerb stones along the road: how far they reach into the grass and rise above it. */
+const KERB = { width: 0.26, height: 0.09 };
+/** Side of the square that holds a hero spot's disc, as a share of the cell. */
+const SPOT_SIZE = 0.94;
 /** World units covered by one repeat of each texture. None is a multiple of CELL, so no pattern locks to the grid. */
 const REPEAT = { road: 6.6, grass: 7.3, wall: 1.7, cliff: 9.1 };
 /** Shadow map resolution and texture filtering per quality tier. `low` is for software renderers. */
@@ -206,7 +209,7 @@ export function createWorld(scene: Scene, map: MapRuntime, quality: keyof typeof
   const gridCols = (cols + 2 * MARGIN) * 2 + 1;
   const gridRows = (rows + 2 * MARGIN) * 2 + 1;
   const gridIds = new Int32Array(gridCols * gridRows).fill(-1);
-  const isStone = (c: number, r: number): boolean => kind(c, r) >= BUILD;
+  const isStone = (c: number, r: number): boolean => kind(c, r) === PATH;
   const grassVertex = (gi: number, gj: number): number => {
     const slot = gj * gridCols + gi;
     if (gridIds[slot]! >= 0) return gridIds[slot]!;
@@ -234,7 +237,8 @@ export function createWorld(scene: Scene, map: MapRuntime, quality: keyof typeof
   };
   for (let r = -MARGIN; r < rows + MARGIN; r++) {
     for (let c = -MARGIN; c < cols + MARGIN; c++) {
-      if (kind(c, r) !== GROUND) continue;
+      const here = kind(c, r);
+      if (here !== GROUND && here !== BUILD) continue;
       const gi = (c + MARGIN) * 2;
       const gj = (r + MARGIN) * 2;
       for (let j = 0; j < 2; j++) {
@@ -294,101 +298,90 @@ export function createWorld(scene: Scene, map: MapRuntime, quality: keyof typeof
   roadMesh.receiveShadow = true;
   scene.add(roadMesh);
 
-  // ---------- build slabs and road walls ----------
-  const tops = new Builder();
+  // ---------- road walls and kerbs ----------
   const walls = new Builder();
   const wallUv = (p: V3): readonly [number, number] => [(p[0] + p[2]) / REPEAT.wall, p[1] / REPEAT.wall];
-  const tileKeys: number[] = [];
-  /** A wall along one side of cell (c, r), from `top` down to `bottom`, facing away from the cell. */
-  const wall = (c: number, r: number, side: (typeof SIDES)[number], top: number, bottom: number, tint: number, outward: boolean): void => {
-    const x0 = wx(c), x1 = wx(c + 1), z0 = wz(r), z1 = wz(r + 1);
-    const along: [number, number, number, number] =
-      side.dc !== 0 ? [side.dc < 0 ? x0 : x1, z0, side.dc < 0 ? x0 : x1, z1] : [x0, side.dr < 0 ? z0 : z1, x1, side.dr < 0 ? z0 : z1];
-    const sign = outward ? 1 : -1;
-    walls.quad(
-      [
-        [along[0], top, along[1]],
-        [along[2], top, along[3]],
-        [along[2], bottom, along[3]],
-        [along[0], bottom, along[1]],
-      ],
-      [side.dc * sign, 0, side.dr * sign],
-      wallUv,
-      [grey(tint), grey(tint), grey(tint * 0.5), grey(tint * 0.5)],
-    );
-  };
-  for (const key of map.buildTiles) {
-    const c = key % cols;
-    const r = Math.floor(key / cols);
-    tileKeys.push(key);
-    const x0 = wx(c), x1 = wx(c + 1), z0 = wz(r), z1 = wz(r + 1);
-    const lip = TILE_HEIGHT - BEVEL;
-    // Each slab gets its own brightness, a slight warm or cool cast, and one of four texture turns.
-    const tone = 0.84 + 0.3 * hash(c, r, 101);
-    const cast = hash(c, r, 102) - 0.5;
-    const shade: V3 = [tone * (1 + 0.07 * cast), tone, tone * (1 - 0.09 * cast)];
-    const turn = Math.floor(hash(c, r, 103) * 4);
-    const topUv = (p: V3): readonly [number, number] => {
-      let u = (p[0] - x0) / CELL - 0.5;
-      let v = (p[2] - z0) / CELL - 0.5;
-      for (let t = 0; t < turn; t++) [u, v] = [-v, u];
-      return [u + 0.5, v + 0.5];
-    };
-    const inner: readonly [V3, V3, V3, V3] = [
-      [x0 + BEVEL, TILE_HEIGHT, z0 + BEVEL],
-      [x0 + BEVEL, TILE_HEIGHT, z1 - BEVEL],
-      [x1 - BEVEL, TILE_HEIGHT, z1 - BEVEL],
-      [x1 - BEVEL, TILE_HEIGHT, z0 + BEVEL],
-    ];
-    const outer: readonly [V3, V3, V3, V3] = [
-      [x0, lip, z0],
-      [x0, lip, z1],
-      [x1, lip, z1],
-      [x1, lip, z0],
-    ];
-    tops.quad(inner, UP, topUv, [shade]);
-    const bevelFacing: readonly V3[] = [[-1, 1, 0], [0, 1, 1], [1, 1, 0], [0, 1, -1]];
-    for (let s = 0; s < 4; s++) {
-      const t = (s + 1) % 4;
-      tops.quad([outer[s]!, outer[t]!, inner[t]!, inner[s]!], bevelFacing[s]!, topUv, [shade]);
-    }
-    for (const side of SIDES) {
-      const neighbour = kind(c + side.dc, r + side.dr);
-      if (neighbour === BUILD) continue; // hidden between two slabs
-      wall(c, r, side, lip, neighbour === PATH ? -0.02 : GROUND_HEIGHT - 0.06, tone, true);
-    }
-  }
-  // Where the road meets plain ground (at the edge of the map) it still needs a wall.
+  const kerbTopUv = (p: V3): readonly [number, number] => [p[0] / REPEAT.wall, p[2] / REPEAT.wall];
+  const isRoad = (c: number, r: number): boolean => kind(c, r) === PATH;
+  const kerbTop = GROUND_HEIGHT + KERB.height;
   for (const [c, r] of map.def.path) {
     for (const side of SIDES) {
-      if (kind(c + side.dc, r + side.dr) === GROUND) wall(c, r, side, GROUND_HEIGHT, -0.02, 0.9, false);
+      if (isRoad(c + side.dc, r + side.dr) || kind(c + side.dc, r + side.dr) === VOID) continue;
+      // The road edge runs from `a` to `b`; `out` points from the road into the grass.
+      const x0 = wx(c), x1 = wx(c + 1), z0 = wz(r), z1 = wz(r + 1);
+      const alongX = side.dr !== 0;
+      const edge = alongX ? (side.dr < 0 ? z0 : z1) : side.dc < 0 ? x0 : x1;
+      const out = alongX ? side.dr : side.dc;
+      // The kerb runs on past each end of the edge to fill the corner, unless the road is there.
+      const before = alongX ? isRoad(c - 1, r + side.dr) : isRoad(c + side.dc, r - 1);
+      const after = alongX ? isRoad(c + 1, r + side.dr) : isRoad(c + side.dc, r + 1);
+      const from = (alongX ? x0 : z0) - (before ? 0 : KERB.width);
+      const to = (alongX ? x1 : z1) + (after ? 0 : KERB.width);
+      const inner = edge;
+      const outer = edge + out * KERB.width;
+      /** A point given along the edge, across it and up. */
+      const at = (along: number, across: number, y: number): V3 => (alongX ? [along, y, across] : [across, y, along]);
+      const facing = (across: number, up: number): V3 => (alongX ? [0, up, across] : [across, up, 0]);
+      const tone = 0.92 + 0.2 * hash(c * 4 + side.dc, r * 4 + side.dr, 111);
+      const lit = grey(tone);
+      const foot = grey(tone * 0.45);
+      // Road wall, from the kerb top down to the road.
+      walls.quad([at(from, inner, kerbTop), at(to, inner, kerbTop), at(to, inner, -0.02), at(from, inner, -0.02)], facing(-out, 0), wallUv, [lit, lit, foot, foot]);
+      // Kerb: top, the side towards the grass, and both ends.
+      walls.quad([at(from, inner, kerbTop), at(to, inner, kerbTop), at(to, outer, kerbTop), at(from, outer, kerbTop)], UP, kerbTopUv, [lit]);
+      walls.quad([at(from, outer, kerbTop), at(to, outer, kerbTop), at(to, outer, GROUND_HEIGHT - 0.05), at(from, outer, GROUND_HEIGHT - 0.05)], facing(out, 0), wallUv, [lit, lit, foot, foot]);
+      for (const [end, dir] of [[from, -1], [to, 1]] as const) {
+        const endFacing: V3 = alongX ? [dir, 0, 0] : [0, 0, dir];
+        walls.quad([at(end, inner, kerbTop), at(end, outer, kerbTop), at(end, outer, GROUND_HEIGHT - 0.05), at(end, inner, GROUND_HEIGHT - 0.05)], endFacing, wallUv, [lit, lit, foot, foot]);
+      }
     }
   }
-  const slabMaps = trackMaps(plinthSurface(256));
   const masonryMaps = trackMaps(masonrySurface(256));
-  const topMesh = new Mesh(track(tops.build()), track(surfaceMaterial(slabMaps, { normalScale: 1.1 })));
   const wallMesh = new Mesh(track(walls.build()), track(surfaceMaterial(masonryMaps, { normalScale: 1.1 })));
-  for (const mesh of [topMesh, wallMesh]) {
-    mesh.castShadow = true;
-    mesh.receiveShadow = true;
-    scene.add(mesh);
-  }
+  wallMesh.castShadow = true;
+  wallMesh.receiveShadow = true;
+  scene.add(wallMesh);
 
-  // Rune light: one additive quad per slab, tinted per slab every frame.
-  const runeGeometry = track(new PlaneGeometry(CELL, CELL));
-  runeGeometry.rotateX(-Math.PI / 2);
-  const runeMaterial = track(
-    new MeshBasicMaterial({ map: slabMaps.emissiveMap, blending: AdditiveBlending, transparent: true, depthWrite: false, toneMapped: false }),
+  // ---------- hero spots ----------
+  const spotMaps = trackMaps(spotSurface(256));
+  const tileKeys = [...map.buildTiles];
+  const spotGeometry = track(new PlaneGeometry(CELL * SPOT_SIZE, CELL * SPOT_SIZE));
+  spotGeometry.rotateX(-Math.PI / 2);
+  const spotMaterial = track(
+    new MeshStandardMaterial({
+      map: spotMaps.map,
+      normalMap: spotMaps.normalMap,
+      roughnessMap: spotMaps.roughnessMap,
+      roughness: 1,
+      alphaTest: 0.5,
+    }),
   );
-  const runes = new InstancedMesh(runeGeometry, runeMaterial, tileKeys.length);
+  const spotMesh = new InstancedMesh(spotGeometry, spotMaterial, tileKeys.length);
   const matrix = new Matrix4();
+  const tint = new Color();
   tileKeys.forEach((key, i) => {
-    runes.setMatrixAt(i, matrix.makeTranslation(wx((key % cols) + 0.5), TILE_HEIGHT + 0.008, wz(Math.floor(key / cols) + 0.5)));
+    const c = key % cols;
+    const r = Math.floor(key / cols);
+    // Each disc gets one of four turns and its own brightness.
+    matrix.makeRotationY((Math.floor(hash(c, r, 103) * 4) * Math.PI) / 2);
+    matrix.setPosition(wx(c + 0.5), GROUND_HEIGHT + 0.02, wz(r + 0.5));
+    spotMesh.setMatrixAt(i, matrix);
+    spotMesh.setColorAt(i, tint.setScalar(0.9 + 0.25 * hash(c, r, 101)));
+  });
+  spotMesh.receiveShadow = true;
+  scene.add(spotMesh);
+
+  // Rune light: one additive quad per spot, tinted per spot every frame.
+  const runeMaterial = track(
+    new MeshBasicMaterial({ map: spotMaps.emissiveMap, blending: AdditiveBlending, transparent: true, depthWrite: false, toneMapped: false }),
+  );
+  const runes = new InstancedMesh(spotGeometry, runeMaterial, tileKeys.length);
+  tileKeys.forEach((key, i) => {
+    runes.setMatrixAt(i, matrix.makeTranslation(wx((key % cols) + 0.5), GROUND_HEIGHT + 0.03, wz(Math.floor(key / cols) + 0.5)));
     runes.setColorAt(i, new Color(0, 0, 0));
   });
   runes.instanceColor!.setUsage(DynamicDrawUsage);
   scene.add(runes);
-  const runeIdle = new Color(0.05, 0.2, 0.26);
   const runeFree = new Color(1.0, 0.8, 0.34);
   const runeHeld = new Color(0.95, 0.66, 0.26);
   const runeColor = new Color();
@@ -541,14 +534,14 @@ export function createWorld(scene: Scene, map: MapRuntime, quality: keyof typeof
         const phase = (key % 7) * 0.9;
         if (occupied.has(key)) runeColor.copy(runeHeld).multiplyScalar(0.8 + 0.12 * Math.sin(clock * 2.2 + phase));
         else if (placing) runeColor.copy(runeFree).multiplyScalar(0.55 + 0.3 * Math.sin(clock * 4 + phase));
-        else runeColor.copy(runeIdle).multiplyScalar(0.8 + 0.2 * Math.sin(clock * 1.1 + phase));
+        else runeColor.setScalar(0); // an empty spot is plain stone
         runes.setColorAt(i, runeColor);
       }
       runes.instanceColor!.needsUpdate = true;
     },
 
     dispose() {
-      scene.remove(grassMesh, roadMesh, topMesh, wallMesh, runes, cliffMesh, voidMesh, sky, sun, sun.target);
+      scene.remove(grassMesh, roadMesh, wallMesh, spotMesh, runes, cliffMesh, voidMesh, sky, sun, sun.target);
       sun.shadow.map?.dispose();
       for (const d of disposables) d.dispose();
     },

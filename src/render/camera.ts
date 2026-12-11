@@ -1,12 +1,16 @@
 import { PerspectiveCamera, Vector3 } from 'three';
 
 /**
- * Warcraft III style camera: fixed tilt, pans over the ground, zooms with the
- * wheel, never leaves the map. All camera state lives here in the render layer;
- * the simulation knows nothing about it.
+ * Warcraft III style camera: fixed tilt, looking down at the map. The map is
+ * small: the default view holds the whole road and every hero spot, as close
+ * as the window allows, so a battle can be played without moving the camera.
+ * The player can still zoom in on a hero, zoom out to the whole map, and pan a
+ * little; the view never drifts off the map. All camera state lives here in the
+ * render layer; the simulation knows nothing about it.
  *
- * Controls: WASD or arrow keys, pointer at a screen edge, middle-mouse drag,
- * mouse wheel.
+ * Controls: mouse wheel to zoom, WASD or arrow keys and middle-mouse drag to
+ * pan. There is no screen-edge scrolling: with so little to pan it only gets
+ * in the way.
  */
 export interface RtsCamera {
   readonly camera: PerspectiveCamera;
@@ -21,24 +25,28 @@ export interface RtsCamera {
 }
 
 export interface RtsCameraOptions {
-  /** Element that receives wheel and drag input and defines the screen edges. */
+  /** Element that receives wheel and drag input. */
   element: HTMLElement;
-  /** Half extents of the ground area the camera target may move over, in world units. */
+  /** Half extents of the map on the ground, in world units, centred on the origin. */
   bounds: { halfWidth: number; halfDepth: number };
-  /** Where the camera looks at first, in world X/Z. */
-  start: { x: number; z: number };
-  /** Height of a hero in world units. Zoom is expressed as how tall a hero looks on screen. */
+  /**
+   * World points the default view must show: the road, the hero spots and the
+   * heads of heroes standing on them. Must lie inside `bounds`.
+   */
+  frame: ReadonlyArray<{ x: number; y: number; z: number }>;
+  /** Height of a hero in world units. The closest zoom is expressed as how tall a hero looks on screen. */
   heroHeight: number;
 }
 
 /** Angle between the view direction and the ground. */
 const ELEVATION = (56 * Math.PI) / 180;
 const FOV = 38;
-/** A standing hero fills this share of the screen height: default, closest and furthest zoom. */
-const HERO_SHARE = { start: 1 / 7, closest: 1 / 3, furthest: 1 / 18 };
+/** The default view stands back this much further than the tightest fit of the frame. */
+const FRAME_AIR = 1.03;
+/** At the closest zoom a standing hero fills this share of the screen height. */
+const CLOSEST_HERO_SHARE = 1 / 3;
 /** Pan speed in screen heights per second, so it feels the same at every zoom. */
-const PAN_SPEED = 1.4;
-const EDGE_PIXELS = 14;
+const PAN_SPEED = 1.1;
 const WHEEL_ZOOM = 0.0014;
 /** Higher is snappier. Applies to pan and zoom smoothing. */
 const SMOOTHING = 14;
@@ -57,26 +65,76 @@ const PAN_KEYS: Record<string, readonly [number, number]> = {
 export function createRtsCamera(options: RtsCameraOptions): RtsCamera {
   const { element, bounds, heroHeight } = options;
   const camera = new PerspectiveCamera(FOV, 1, 0.5, 600);
-  const tanHalfFov = Math.tan((FOV * Math.PI) / 360);
+  const halfFov = (FOV * Math.PI) / 360;
+  const tanHalfFov = Math.tan(halfFov);
   const sinE = Math.sin(ELEVATION);
   const cosE = Math.cos(ELEVATION);
+  // How far the visible ground reaches from the look target, per unit of camera distance:
+  // towards the top of the screen (far) and towards the bottom (near). The tilt makes them unequal.
+  const farReach = sinE / Math.tan(ELEVATION - halfFov) - cosE;
+  const nearReach = cosE - sinE / Math.tan(ELEVATION + halfFov);
+  let aspect = 1;
 
   // Zoom state is the distance from the camera to the ground point it looks at.
   // From this tilt a hero standing at that point covers
   //   heroHeight * cos(elevation) / (2 * tan(fov / 2) * (distance - heroHeight * sin(elevation)))
   // of the screen height; solved for distance below.
-  const distanceFor = (heroShare: number): number =>
-    (heroHeight * cosE) / (2 * tanHalfFov * heroShare) + heroHeight * sinE;
-  const minDistance = distanceFor(HERO_SHARE.closest);
-  const maxDistance = distanceFor(HERO_SHARE.furthest);
+  const distanceForHero = (share: number): number => (heroHeight * cosE) / (2 * tanHalfFov * share) + heroHeight * sinE;
+  type Point = { x: number; y: number; z: number };
+  /**
+   * Where to look from `distance` so that the points are on screen: centred
+   * left to right, and with equal air above and below. `fits` is false when
+   * the distance is too short for that.
+   */
+  function aimAt(points: ReadonlyArray<Point>, distance: number): { x: number; z: number; fits: boolean } {
+    let minX = Infinity;
+    let maxX = -Infinity;
+    let zLow = -Infinity; // the target must be at least this far south for the nearest points
+    let zHigh = Infinity; // and at most this far south for the farthest (or tallest) points
+    for (const p of points) {
+      minX = Math.min(minX, p.x);
+      maxX = Math.max(maxX, p.x);
+      zLow = Math.max(zLow, p.z - (tanHalfFov * distance + p.y * (cosE - tanHalfFov * sinE)) / (sinE + tanHalfFov * cosE));
+      zHigh = Math.min(zHigh, p.z + (tanHalfFov * distance - p.y * (cosE + tanHalfFov * sinE)) / (sinE - tanHalfFov * cosE));
+    }
+    const x = (minX + maxX) / 2;
+    const z = (zLow + zHigh) / 2;
+    let fits = zLow <= zHigh;
+    // Points nearer the camera have less room to the sides.
+    for (const p of points) {
+      const depth = distance - p.y * sinE - (p.z - z) * cosE;
+      if (Math.abs(p.x - x) > tanHalfFov * aspect * depth) fits = false;
+    }
+    return { x, z, fits };
+  }
+  /** The view that shows all the points from as close as possible, times `air`. */
+  function fit(points: ReadonlyArray<Point>, air: number): { x: number; z: number; distance: number } {
+    let lo = 0;
+    let hi = 2000;
+    for (let i = 0; i < 40; i++) {
+      const mid = (lo + hi) / 2;
+      if (aimAt(points, mid).fits) hi = mid;
+      else lo = mid;
+    }
+    const distance = hi * air;
+    const { x, z } = aimAt(points, distance);
+    return { x, z, distance };
+  }
+  const corners: Point[] = [-1, 1].flatMap((sx) => [-1, 1].map((sz) => ({ x: sx * bounds.halfWidth, y: 0, z: sz * bounds.halfDepth })));
   /** World units of ground-level view height (across the view direction) at a distance. */
   const viewHeightAt = (distance: number): number => 2 * tanHalfFov * distance;
-  const goal = { x: options.start.x, z: options.start.z, distance: distanceFor(HERO_SHARE.start) };
+
+  let minDistance = 0;
+  let maxDistance = 0;
+  /** The furthest view: the whole map on screen. Panning never shows ground that this view does not show. */
+  let whole = { x: 0, z: 0, distance: 0 };
+  const goal = { x: 0, z: 0, distance: 0 };
   /** Smoothed values actually applied to the camera. */
   const now = { ...goal };
+  /** Until the player moves or zooms the camera, it returns to the default framing when the window changes shape. */
+  let touched = false;
 
   const held = new Set<string>();
-  const pointer = { x: 0, y: 0, overCanvas: false };
   /** Middle-mouse drag: the ground point that was grabbed stays under the pointer. */
   let drag: { id: number; x: number; z: number } | null = null;
   const rayNear = new Vector3();
@@ -97,10 +155,13 @@ export function createRtsCamera(options: RtsCameraOptions): RtsCamera {
   }
 
   const clamp = (v: number, lo: number, hi: number): number => Math.min(hi, Math.max(lo, v));
+  /** Keeps the zoom inside its limits and the view inside what the furthest view shows. */
   function clampGoal(): void {
-    goal.x = clamp(goal.x, -bounds.halfWidth, bounds.halfWidth);
-    goal.z = clamp(goal.z, -bounds.halfDepth, bounds.halfDepth);
     goal.distance = clamp(goal.distance, minDistance, maxDistance);
+    const spare = maxDistance - goal.distance;
+    const limitX = tanHalfFov * aspect * spare;
+    goal.x = clamp(goal.x, whole.x - limitX, whole.x + limitX);
+    goal.z = clamp(goal.z, whole.z - farReach * spare, whole.z + nearReach * spare);
   }
 
   // ---------- input ----------
@@ -117,24 +178,18 @@ export function createRtsCamera(options: RtsCameraOptions): RtsCamera {
   }
   function releaseAll(): void {
     held.clear();
-    pointer.overCanvas = false;
     drag = null;
   }
   function onPointerMove(e: PointerEvent): void {
-    const rect = element.getBoundingClientRect();
-    pointer.x = e.clientX - rect.left;
-    pointer.y = e.clientY - rect.top;
-    // Edge scrolling only while the pointer is over the battlefield itself, not over a HUD panel.
-    pointer.overCanvas = e.target === element || element.contains(e.target as Node);
-    if (drag && e.pointerId === drag.id) {
-      const under = groundAt(e.clientX, e.clientY);
-      goal.x += drag.x - under.x;
-      goal.z += drag.z - under.z;
-      clampGoal();
-      now.x = goal.x; // dragging is 1:1, no smoothing lag
-      now.z = goal.z;
-      place();
-    }
+    if (!drag || e.pointerId !== drag.id) return;
+    const under = groundAt(e.clientX, e.clientY);
+    goal.x += drag.x - under.x;
+    goal.z += drag.z - under.z;
+    touched = true;
+    clampGoal();
+    now.x = goal.x; // dragging is 1:1, no smoothing lag
+    now.z = goal.z;
+    place();
   }
   function onPointerDown(e: PointerEvent): void {
     if (e.button !== 1) return;
@@ -146,13 +201,11 @@ export function createRtsCamera(options: RtsCameraOptions): RtsCamera {
   function onPointerUp(e: PointerEvent): void {
     if (drag && e.pointerId === drag.id) drag = null;
   }
-  function onPointerLeaveDocument(): void {
-    pointer.overCanvas = false;
-  }
   function onWheel(e: WheelEvent): void {
     e.preventDefault();
     const pixels = e.deltaMode === 1 ? e.deltaY * 32 : e.deltaY;
     goal.distance *= Math.exp(pixels * WHEEL_ZOOM);
+    touched = true;
     clampGoal();
   }
   function onAuxClick(e: MouseEvent): void {
@@ -165,7 +218,6 @@ export function createRtsCamera(options: RtsCameraOptions): RtsCamera {
   window.addEventListener('pointermove', onPointerMove);
   window.addEventListener('pointerup', onPointerUp);
   window.addEventListener('pointercancel', onPointerUp);
-  document.documentElement.addEventListener('pointerleave', onPointerLeaveDocument);
   element.addEventListener('pointerdown', onPointerDown);
   element.addEventListener('wheel', onWheel, { passive: false });
   element.addEventListener('auxclick', onAuxClick);
@@ -175,11 +227,20 @@ export function createRtsCamera(options: RtsCameraOptions): RtsCamera {
     camera.lookAt(now.x, 0, now.z);
     camera.updateMatrixWorld();
   }
-  clampGoal();
-  now.x = goal.x;
-  now.z = goal.z;
-  now.distance = goal.distance;
-  place();
+  /** Sets the zoom limits for the current window shape and, until the player takes over, the default view. */
+  function frameView(): void {
+    const opening = fit(options.frame, FRAME_AIR);
+    whole = fit([...corners, ...options.frame], 1);
+    if (whole.distance < opening.distance) whole = opening;
+    // Closest: a hero fills a third of the screen. Furthest: the whole map is on screen.
+    minDistance = Math.min(distanceForHero(CLOSEST_HERO_SHARE), opening.distance);
+    maxDistance = whole.distance;
+    if (!touched) Object.assign(goal, opening);
+    else clampGoal();
+    Object.assign(now, goal);
+    place();
+  }
+  frameView();
 
   return {
     camera,
@@ -188,6 +249,7 @@ export function createRtsCamera(options: RtsCameraOptions): RtsCamera {
     lookAt(x, z) {
       goal.x = x;
       goal.z = z;
+      touched = true;
       clampGoal();
       now.x = goal.x;
       now.z = goal.z;
@@ -204,17 +266,11 @@ export function createRtsCamera(options: RtsCameraOptions): RtsCamera {
           pz += dir[1];
         }
       }
-      if (pointer.overCanvas && !drag) {
-        const rect = element.getBoundingClientRect();
-        if (pointer.x <= EDGE_PIXELS) px -= 1;
-        else if (pointer.x >= rect.width - EDGE_PIXELS) px += 1;
-        if (pointer.y <= EDGE_PIXELS) pz -= 1;
-        else if (pointer.y >= rect.height - EDGE_PIXELS) pz += 1;
-      }
       if (px !== 0 || pz !== 0) {
         const speed = (viewHeightAt(goal.distance) * PAN_SPEED * dt) / Math.max(1, Math.hypot(px, pz));
         goal.x += px * speed;
         goal.z += (pz * speed) / sinE;
+        touched = true;
         clampGoal();
       }
       const t = 1 - Math.exp(-SMOOTHING * dt);
@@ -225,8 +281,10 @@ export function createRtsCamera(options: RtsCameraOptions): RtsCamera {
     },
 
     setViewport(width, height) {
-      camera.aspect = Math.max(1, width) / Math.max(1, height);
+      aspect = Math.max(1, width) / Math.max(1, height);
+      camera.aspect = aspect;
       camera.updateProjectionMatrix();
+      frameView(); // the default view and the zoom limits depend on the shape of the window
     },
 
     dispose() {
@@ -236,7 +294,6 @@ export function createRtsCamera(options: RtsCameraOptions): RtsCamera {
       window.removeEventListener('pointermove', onPointerMove);
       window.removeEventListener('pointerup', onPointerUp);
       window.removeEventListener('pointercancel', onPointerUp);
-      document.documentElement.removeEventListener('pointerleave', onPointerLeaveDocument);
       element.removeEventListener('pointerdown', onPointerDown);
       element.removeEventListener('wheel', onWheel);
       element.removeEventListener('auxclick', onAuxClick);

@@ -71,7 +71,7 @@ export interface BattlefieldInput {
 }
 
 /** Radius of a scale-1 enemy. */
-const ENEMY_RADIUS = 0.45;
+const ENEMY_RADIUS = 0.6;
 const MAX_ENEMIES = 600;
 const MAX_TRACERS = 256;
 const TRACER_LIFE = 0.12;
@@ -121,16 +121,26 @@ export function createBattlefield(container: HTMLElement, sim: Sim, input: Battl
   // The textures are baked before the first frame; keep an eye on what that costs.
   if (import.meta.env.DEV) console.debug(`world built in ${Math.round(performance.now() - worldStart)} ms (${lowQuality ? 'low' : 'high'} quality)`);
 
-  // Open on the first hero if there is one, otherwise on the rift where enemies enter.
-  const firstHero = sim.state.heroes[0];
+  // The opening view holds the road with its kerbs, the hero spots, the heads
+  // of heroes standing on them, and the rift.
   const entry = sim.map.points[0]!;
-  const focus = firstHero
-    ? { x: wx(firstHero.col + 0.5), z: wz(firstHero.row + 0.5) }
-    : { x: wx(entry.x), z: wz(entry.y) };
+  const frame: { x: number; y: number; z: number }[] = [{ x: wx(entry.x), y: 3, z: wz(entry.y) }];
+  const frameCell = (c: number, r: number, pad: number): void => {
+    for (const dc of [0, 1]) {
+      for (const dr of [0, 1]) frame.push({ x: wx(c + dc) + (dc * 2 - 1) * pad, y: 0, z: wz(r + dr) + (dr * 2 - 1) * pad });
+    }
+  };
+  for (const [c, r] of sim.map.def.path) frameCell(c, r, 0.4);
+  for (const key of sim.map.buildTiles) {
+    const c = key % cols;
+    const r = Math.floor(key / cols);
+    frameCell(c, r, 0);
+    frame.push({ x: wx(c + 0.5), y: TILE_HEIGHT + HERO_HEIGHT * 1.05, z: wz(r + 0.5) });
+  }
   const rts = createRtsCamera({
     element: canvas,
     bounds: { halfWidth: (cols * CELL) / 2, halfDepth: (rows * CELL) / 2 },
-    start: focus,
+    frame,
     heroHeight: HERO_HEIGHT,
   });
   const camera = rts.camera;
@@ -188,7 +198,7 @@ export function createBattlefield(container: HTMLElement, sim: Sim, input: Battl
   let selectedUid: number | null = null;
   const flat = new Quaternion().setFromAxisAngle(new Vector3(1, 0, 0), -Math.PI / 2);
   const selectionMaterial = track(new MeshBasicMaterial({ color: COLORS.selection, side: DoubleSide, toneMapped: false }));
-  const selectionRing = new Mesh(track(new RingGeometry(0.74, 0.9, 48)), selectionMaterial);
+  const selectionRing = new Mesh(track(new RingGeometry(0.93, 1.06, 64)), selectionMaterial);
   selectionRing.quaternion.copy(flat);
   selectionRing.visible = false;
   scene.add(selectionRing);

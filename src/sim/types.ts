@@ -67,6 +67,11 @@ export interface MapDef {
   rows: number;
   /** Ordered path cells as [col, row]. Consecutive cells must be orthogonal neighbours. */
   path: ReadonlyArray<readonly [number, number]>;
+  /**
+   * Cells a hero may stand on, as [col, row], chosen by the map designer.
+   * Without this list every cell that touches the path is buildable.
+   */
+  spots?: ReadonlyArray<readonly [number, number]>;
 }
 
 export interface BalanceDef {
