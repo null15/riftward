@@ -16,55 +16,43 @@ function line(from: readonly [number, number], to: readonly [number, number]): [
 }
 
 /**
- * The jam map, 18 x 11 cells. It is small on purpose: the default camera holds
- * the whole road, and a hero fills a whole cell. Enemies enter at the rift on
- * the north edge (top left), run down the west side, double back through a
- * tight U, cross the top, hook back through the middle, loop through a second
- * U and reach the core.
+ * The jam map, 17 x 12 cells, with a road two cells wide. Enemies enter at the
+ * rift in the north-west corner, run down the west side, double back through a
+ * tight U, cross the top, hook back through the middle, and loop south to the
+ * core.
  *
- * The road keeps to columns 1 to 14 and rows 0 to 7, wide and shallow like the
- * part of the screen above the HUD, and narrower towards the south, where the
- * tilted camera sees less to the sides.
+ * Heroes can stand anywhere on the lawn (`buildAreas`): the strip inside the
+ * western U, the pockets between two stretches of road, which are two cells
+ * deep so two heroes fit above each other, and the ground south-west of the
+ * U. Everything else is road or rough ground.
  *
- * Heroes stand only on `spots`: small pockets of two or three cells. Pockets
- * between two stretches of road are the strong ones; the outer ones see one
- * stretch. Column 16 and row 9 are kept free for clickable buildings (shop,
- * portal and so on; see DESIGN.md).
+ * Columns 15 and 16 and rows 10 and 11 are kept free for clickable buildings
+ * (shop, portal and so on; see DESIGN.md). The road is 42 cells long, the same
+ * as the map before it, so wave pacing carries over.
  *
  * To add a map: export another MapDef built the same way and point
  * CONTENT.map at it (data/index.ts).
  */
 export const CROSSROADS: MapDef = {
   id: 'crossroads',
-  cols: 18,
-  rows: 11,
+  cols: 17,
+  rows: 12,
+  pathWidth: 2,
   path: [
-    ...line([1, 0], [1, 5]),
-    ...line([2, 5], [3, 5]),
-    ...line([3, 4], [3, 1]),
-    ...line([4, 1], [14, 1]),
-    ...line([14, 2], [14, 4]),
-    ...line([13, 4], [7, 4]),
-    ...line([7, 5], [7, 7]),
-    ...line([8, 7], [9, 7]),
-    [9, 6],
-    ...line([10, 6], [13, 6]),
+    ...line([1, 0], [1, 6]),
+    ...line([2, 6], [4, 6]),
+    ...line([4, 5], [4, 0]),
+    ...line([5, 0], [13, 0]),
+    ...line([13, 1], [13, 4]),
+    ...line([12, 4], [8, 4]),
+    ...line([8, 5], [8, 8]),
+    ...line([9, 8], [13, 8]),
   ],
-  spots: [
-    // inside the tight western U: both legs in reach
-    [2, 2], [2, 3],
-    // the open ground between the western U and the middle U
-    [4, 4],
-    [5, 2], [5, 3],
-    [4, 6], [5, 6], [6, 6],
-    // between the top stretch and the middle one: two heroes fit above each other
-    [9, 2], [9, 3],
-    [12, 2], [12, 3],
-    // inside the middle U
-    [8, 5], [8, 6],
-    // between the middle stretch and the last one
-    [10, 5], [11, 5], [12, 5],
-    // south of the last stretch
-    [10, 7], [11, 7], [12, 7],
+  buildAreas: [
+    [3, 0, 3, 5], // inside the western U: both legs in reach
+    [6, 2, 12, 3], // between the top stretch and the middle one
+    [6, 4, 7, 9], // between the western U and the southward stretch
+    [10, 6, 14, 7], // between the middle stretch and the last one
+    [1, 8, 5, 9], // south of the western U
   ],
 };

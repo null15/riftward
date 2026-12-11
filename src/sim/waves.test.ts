@@ -49,34 +49,46 @@ describe('wave generation', () => {
 describe('map', () => {
   const map = buildMap(CONTENT.map);
 
-  it('is the 18 x 11 jam map with one continuous path', () => {
-    expect(map.def).toMatchObject({ cols: 18, rows: 11 });
-    expect(map.length).toBe(42); // 43 path cells
-    expect(pointAt(map, 0, { x: 0, y: 0 })).toEqual({ x: 1.5, y: 0.5 }); // rift on the north edge
-    expect(pointAt(map, map.length, { x: 0, y: 0 })).toEqual({ x: 13.5, y: 6.5 }); // core
-    expect(pointAt(map, 5.5, { x: 0, y: 0 })).toEqual({ x: 2, y: 5.5 }); // half a cell into the first turn
-    expect(pointAt(map, -5, { x: 0, y: 0 })).toEqual({ x: 1.5, y: 0.5 });
-    expect(pointAt(map, 999, { x: 0, y: 0 })).toEqual({ x: 13.5, y: 6.5 });
-    expect(map.pathTiles.size).toBe(43); // the path never crosses itself
+  it('is the 17 x 12 jam map with one continuous road, two cells wide', () => {
+    expect(map.def).toMatchObject({ cols: 17, rows: 12, pathWidth: 2 });
+    expect(map.length).toBe(42); // 43 road squares
+    expect(pointAt(map, 0, { x: 0, y: 0 })).toEqual({ x: 2, y: 1 }); // rift in the north-west corner
+    expect(pointAt(map, map.length, { x: 0, y: 0 })).toEqual({ x: 14, y: 9 }); // core
+    expect(pointAt(map, 6.5, { x: 0, y: 0 })).toEqual({ x: 2.5, y: 7 }); // half a cell into the first turn
+    expect(pointAt(map, -5, { x: 0, y: 0 })).toEqual({ x: 2, y: 1 });
+    expect(pointAt(map, 999, { x: 0, y: 0 })).toEqual({ x: 14, y: 9 });
+    expect(map.pathTiles.size).toBe(88); // no two stretches of road touch
   });
 
-  it('only allows building on the hero spots of the map', () => {
-    expect(map.buildTiles.size).toBe(20);
-    expect(map.buildTiles.has(tileKey(map.def, 2, 3))).toBe(true); // inside the western U
-    expect(map.buildTiles.has(tileKey(map.def, 7, 4))).toBe(false); // path
-    expect(map.buildTiles.has(tileKey(map.def, 4, 2))).toBe(false); // touches the path, but is no spot
-    expect(map.buildTiles.has(tileKey(map.def, 17, 10))).toBe(false); // far corner
+  it('allows building anywhere on the lawn and nowhere else', () => {
+    expect(map.buildTiles.size).toBe(52);
+    expect(map.buildTiles.has(tileKey(map.def, 3, 2))).toBe(true); // inside the western U
+    expect(map.buildTiles.has(tileKey(map.def, 9, 3))).toBe(true); // between two stretches of road
+    expect(map.buildTiles.has(tileKey(map.def, 2, 3))).toBe(false); // road
+    expect(map.buildTiles.has(tileKey(map.def, 0, 3))).toBe(false); // rough ground beside the road
+    expect(map.buildTiles.has(tileKey(map.def, 16, 11))).toBe(false); // far corner
     for (const key of map.buildTiles) expect(map.pathTiles.has(key)).toBe(false);
   });
 
-  it('lets a map without spots build on every cell that touches the path', () => {
+  it('lets a map without build areas build on every cell that touches the road', () => {
     const open = buildMap({ id: 'open', cols: 5, rows: 3, path: [[0, 1], [1, 1], [2, 1]] });
     expect(open.buildTiles.has(tileKey(open.def, 3, 0))).toBe(true); // diagonal neighbour
     expect(open.buildTiles.has(tileKey(open.def, 4, 1))).toBe(false); // two cells away
   });
 
-  it('rejects a hero spot on the path', () => {
-    expect(() => buildMap({ id: 'bad', cols: 5, rows: 3, path: [[0, 1], [1, 1]], spots: [[1, 1]] })).toThrow(/on the path/);
+  it('leaves the road out of a build area', () => {
+    const lawn = buildMap({ id: 'lawn', cols: 5, rows: 3, path: [[0, 1], [1, 1]], buildAreas: [[0, 0, 4, 2]] });
+    expect(lawn.buildTiles.size).toBe(13);
+    expect(lawn.buildTiles.has(tileKey(lawn.def, 1, 1))).toBe(false);
+    expect(() => buildMap({ id: 'bad', cols: 5, rows: 3, path: [[0, 1], [1, 1]], buildAreas: [[3, 0, 5, 2]] })).toThrow(/outside the grid/);
+  });
+
+  it('widens the road to the south-east of the path cells', () => {
+    const wide = buildMap({ id: 'wide', cols: 6, rows: 4, pathWidth: 2, path: [[0, 1], [1, 1], [2, 1]] });
+    expect(wide.points[0]).toEqual({ x: 1, y: 2 });
+    expect(wide.pathTiles.size).toBe(8); // columns 0 to 3, rows 1 and 2
+    expect(wide.buildTiles.has(tileKey(wide.def, 4, 0))).toBe(true); // touches the wide road
+    expect(() => buildMap({ id: 'bad', cols: 6, rows: 4, pathWidth: 2, path: [[4, 1], [5, 1]] })).toThrow(/outside the grid/);
   });
 
   it('rejects a path with a gap', () => {

@@ -24,7 +24,7 @@ export function TopBar() {
   const kind = KIND_LABEL[top.waveKind];
   const noHeroes = prep && top.fielded === 0;
   // A hint only while nothing more specific is on screen: the roster explains placement once a hero is owned.
-  const hint = top.notice ?? (noHeroes && top.benched === 0 ? 'Recruit a hero in the shop, then click a hero spot beside the road.' : combat && top.paused ? 'Paused. Press Space to resume.' : null);
+  const hint = top.notice ?? (noHeroes && top.benched === 0 ? 'Recruit a hero in the shop, then click the lawn beside the road.' : combat && top.paused ? 'Paused. Press Space to resume.' : null);
 
   return (
     <header className="pointer-events-auto relative flex items-center justify-between gap-3 rounded-md border border-white/15 bg-background/90 px-3 py-1.5 shadow-lg backdrop-blur-sm">

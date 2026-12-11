@@ -177,10 +177,18 @@ export interface MapDef {
   /** Ordered path cells as [col, row]. Consecutive cells must be orthogonal neighbours. */
   path: ReadonlyArray<readonly [number, number]>;
   /**
-   * Cells a hero may stand on, as [col, row], chosen by the map designer.
-   * Without this list every cell that touches the path is buildable.
+   * Width of the road in cells, 1 if left out. Each path cell is the north-west
+   * corner of a square of road this wide, and enemies walk through the middle
+   * of the squares. A wide road only keeps heroes further from the enemies:
+   * the enemies still walk in a single line.
    */
-  spots?: ReadonlyArray<readonly [number, number]>;
+  pathWidth?: number;
+  /**
+   * Ground a hero may stand on, as rectangles [col, row, lastCol, lastRow] with
+   * both corners included. Road cells inside a rectangle are left out. Without
+   * this list every cell that touches the road is buildable.
+   */
+  buildAreas?: ReadonlyArray<readonly [number, number, number, number]>;
 }
 
 export interface ShopDef {
