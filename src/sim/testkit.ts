@@ -162,7 +162,7 @@ export function tinyContent(hero: Partial<HeroDef> = {}, over: Partial<Content> 
         attack: { baseDamage: 100, baseSpeed: 1, range: 3 },
         innate: [],
         talents: [],
-        visual: { color: '#ffffff' },
+        visual: { color: '#ffffff', fx: 'slash' },
         ...hero,
       },
     ],

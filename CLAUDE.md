@@ -112,7 +112,9 @@ open sides (DESIGN.md section 2, "Hero pads"). The camera opens on four fifths o
 spheres. Three buildings (Tavern T, Armoury I, Portal P) stand on the
 reserved map edges as placeholder boxes (`src/render/buildings.ts`); each
 opens its own HUD window, and its nameplate clamps to the screen edge when
-the building is off screen. No props, landmarks or attack effects yet.
+the building is off screen. Combat effects (attack strokes and bolts per hero,
+hit flash, death bursts, floating numbers, leak alarm) are in
+`src/render/effects.ts` and `floaters.ts`. No props or landmarks yet.
 
 The HUD is a port of round 4 mockup 01 (`src/ui/hud`, CSS in `hud.css`,
 scaled by window height). Only the menu and result screens keep the old stub

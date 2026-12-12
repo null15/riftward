@@ -1,15 +1,11 @@
 import {
   ACESFilmicToneMapping,
   AdditiveBlending,
-  BufferAttribute,
-  BufferGeometry,
   type CanvasTexture,
   Color,
   DoubleSide,
   DynamicDrawUsage,
   InstancedMesh,
-  LineBasicMaterial,
-  LineSegments,
   Matrix4,
   Mesh,
   MeshBasicMaterial,
@@ -28,9 +24,11 @@ import {
   Vector3,
   WebGLRenderer,
 } from 'three';
-import { pointAt, type Sim, type SimEvent } from '@/sim';
+import { pointAt, type AttackFx, type HeroState as Hero, type Sim, type SimEvent } from '@/sim';
 import { createBuildings, type BuildingId, type BuildingSpec } from './buildings';
 import { createRtsCamera } from './camera';
+import { createEffects } from './effects';
+import { createFloaters } from './floaters';
 import { createHeroVisuals, type HeroVisual } from './heroes';
 import { CELL, HERO_HEIGHT, TILE_HEIGHT } from './layout';
 import { ringGlowTexture } from './procedural';
@@ -87,8 +85,8 @@ export interface BuildingLabel {
 /** Radius of a scale-1 enemy. */
 const ENEMY_RADIUS = 0.62;
 const MAX_ENEMIES = 600;
-const MAX_TRACERS = 256;
-const TRACER_LIFE = 0.12;
+/** How fast an enemy's hit flash fades, per second. */
+const FLASH_FADE = 7;
 const MAX_PIXEL_RATIO = 2;
 /** A press that moves less than this many pixels counts as a click. */
 const CLICK_SLOP = 5;
@@ -101,8 +99,9 @@ const COLORS = {
   selection: '#ffd66b',
   hpBack: '#0b0a12',
   hpFill: '#7be07b',
-  tracer: '#fff3c4',
-  tracerCrit: '#ff8a4d',
+  ember: '#ff8a3d',
+  leak: '#ff3b55',
+  levelUp: '#ffd66b',
 };
 
 export function createBattlefield(
@@ -180,10 +179,12 @@ export function createBattlefield(
   rift.position.set(wx(entry.x), 1.2, wz(entry.y));
   rift.rotation.y = Math.PI / 2;
   scene.add(rift);
-  const core = new Mesh(
-    track(new OctahedronGeometry(0.8)),
-    track(new MeshStandardMaterial({ color: COLORS.core, emissive: COLORS.core, emissiveIntensity: 1.1 })),
-  );
+  const coreMaterial = track(new MeshStandardMaterial({ color: COLORS.core, emissive: COLORS.core, emissiveIntensity: 1.1 }));
+  const core = new Mesh(track(new OctahedronGeometry(0.8)), coreMaterial);
+  const coreColor = new Color(COLORS.core);
+  const leakColor = new Color(COLORS.leak);
+  /** 1 right after a leak, falling to 0: the core swells and burns red. */
+  let coreKick = 0;
   core.position.set(wx(exit.x), 1.5, wz(exit.y));
   scene.add(core);
 
@@ -197,6 +198,9 @@ export function createBattlefield(
   const tagLayer = document.createElement('div');
   tagLayer.className = 'bld-tags';
   tagLayer.style.cssText = 'position:absolute;inset:0;pointer-events:none;overflow:hidden';
+  container.appendChild(tagLayer);
+  // Combat text sits under the nameplates, which stay clickable above it.
+  const floaters = createFloaters(container);
   container.appendChild(tagLayer);
   const tags = new Map<BuildingId, HTMLElement>();
   const tagAnchors = new Map<BuildingId, Vector3>();
@@ -460,6 +464,12 @@ export function createBattlefield(
     enemyScales.set(def.id, def.visual.scale);
   }
   const white = new Color('#ffffff');
+  const flashTint = new Color();
+  /** Enemy id to hit flash strength, 1 on the hit frame and fading to 0. */
+  const flashes = new Map<number, number>();
+  const flash = (enemyId: number, strength: number): void => {
+    flashes.set(enemyId, Math.max(flashes.get(enemyId) ?? 0, strength));
+  };
   const point = { x: 0, y: 0 };
   const position = new Vector3();
   const scale = new Vector3();
@@ -480,8 +490,11 @@ export function createBattlefield(
       const x = wx(point.x);
       const y = ENEMY_RADIUS * k + hop;
       const z = wz(point.y);
-      enemyMesh.setMatrixAt(i, matrix.compose(position.set(x, y, z), noRotation, scale.setScalar(k)));
-      enemyMesh.setColorAt(i, enemyColors.get(e.defId) ?? white);
+      // A hit turns the body white for a moment and puffs it up a little.
+      const hit = flashes.get(e.id) ?? 0;
+      const base = enemyColors.get(e.defId) ?? white;
+      enemyMesh.setMatrixAt(i, matrix.compose(position.set(x, y, z), noRotation, scale.setScalar(k * (1 + 0.12 * hit))));
+      enemyMesh.setColorAt(i, hit > 0 ? flashTint.copy(base).lerp(white, 0.85 * hit) : base);
 
       if (e.hp < e.maxHp) {
         const ratio = Math.max(0, e.hp / e.maxHp);
@@ -503,41 +516,69 @@ export function createBattlefield(
     hpFillMesh.instanceMatrix.needsUpdate = true;
   }
 
-  // ---------- attack tracers ----------
-  const tracerPositions = new Float32Array(MAX_TRACERS * 6);
-  const tracerColors = new Float32Array(MAX_TRACERS * 6);
-  const tracerGeometry = track(new BufferGeometry());
-  tracerGeometry.setAttribute('position', new BufferAttribute(tracerPositions, 3).setUsage(DynamicDrawUsage));
-  tracerGeometry.setAttribute('color', new BufferAttribute(tracerColors, 3).setUsage(DynamicDrawUsage));
-  const tracerMesh = new LineSegments(tracerGeometry, track(new LineBasicMaterial({ vertexColors: true, toneMapped: false })));
-  tracerMesh.frustumCulled = false;
-  scene.add(tracerMesh);
-  const tracers: { from: Vector3; to: Vector3; life: number; color: Color }[] = [];
-  const tracerColor = new Color(COLORS.tracer);
-  const tracerCritColor = new Color(COLORS.tracerCrit);
+  // ---------- combat effects ----------
+  const effects = createEffects(scene, lowQuality ? 'low' : 'high');
+  const emberColor = new Color(COLORS.ember);
+  const levelColor = new Color(COLORS.levelUp);
+  const heroColors = new Map<string, Color>();
+  const heroColor = (defId: string): Color => {
+    let color = heroColors.get(defId);
+    if (!color) heroColors.set(defId, (color = new Color(sim.heroDefs.get(defId)?.visual.color ?? '#ffffff')));
+    return color;
+  };
+  const heroFx = (defId: string): AttackFx => sim.heroDefs.get(defId)?.visual.fx ?? 'slash';
+  const heroByUid = (uid: number): Hero | undefined => sim.state.heroes.find((h) => h.uid === uid);
+  /** Where a hero's attack leaves from: her hands, about chest high. */
+  const hands = (hero: Hero, out: Vector3): Vector3 => out.set(wx(hero.col + 0.5), TILE_HEIGHT + HERO_HEIGHT * 0.62, wz(hero.row + 0.5));
+  const feet = (hero: Hero, out: Vector3): Vector3 => out.set(wx(hero.col + 0.5), TILE_HEIGHT + 0.05, wz(hero.row + 0.5));
+  const head = (hero: Hero, out: Vector3): Vector3 => out.set(wx(hero.col + 0.5), TILE_HEIGHT + HERO_HEIGHT * 1.15, wz(hero.row + 0.5));
+  const scaleOfEnemy = (enemyId: number): number => {
+    const enemy = sim.state.enemies.find((e) => e.id === enemyId);
+    return enemy ? (enemyScales.get(enemy.defId) ?? 1) : 1;
+  };
+  /** The live body position of an enemy, for a bolt in flight. False once it is gone. */
+  const locate = (enemyId: number, out: Vector3): boolean => {
+    const enemy = sim.state.enemies.find((e) => e.id === enemyId);
+    if (!enemy) return false;
+    pointAt(sim.map, enemy.dist, point);
+    out.set(wx(point.x), ENEMY_RADIUS * (enemyScales.get(enemy.defId) ?? 1), wz(point.y));
+    return true;
+  };
+  /** One basic attack and the hits its procs made in the same step (chain jumps, splash, pierce). */
+  interface Strike {
+    hero: Hero;
+    enemyId: number;
+    at: Vector3;
+    crit: boolean;
+    amount: number;
+    procs: { enemyId: number; at: Vector3 }[];
+  }
+  const strikes: Strike[] = [];
+  const lastStrike = new Map<number, Strike>();
+  const above = (at: Vector3, lift: number): Vector3 => at.clone().setY(at.y + lift);
 
-  function syncTracers(dt: number): void {
-    let n = 0;
-    for (let i = tracers.length - 1; i >= 0; i--) {
-      const t = tracers[i]!;
-      t.life -= dt;
-      if (t.life <= 0) {
-        tracers.splice(i, 1);
-        continue;
+  function strike(s: Strike): void {
+    const kind = heroFx(s.hero.defId);
+    const color = heroColor(s.hero.defId);
+    heroViews.get(s.hero.uid)?.attack(s.at.x, s.at.z);
+    effects.attack(kind, hands(s.hero, new Vector3()), s.at, color, s.crit, s.enemyId, () => {
+      flash(s.enemyId, 1);
+      if (s.crit) floaters.pop(above(s.at, 0.9), `${Math.round(s.amount)}`, 'crit');
+      let from = s.at;
+      let fromId = s.enemyId;
+      for (const proc of s.procs) {
+        flash(proc.enemyId, 0.7);
+        if (kind === 'lightning') {
+          if (proc.enemyId !== fromId) effects.arc(from, proc.at, color);
+          from = proc.at;
+          fromId = proc.enemyId;
+        } else {
+          effects.spark(proc.at, color, 0.55);
+        }
       }
-      const fade = t.life / TRACER_LIFE;
-      t.from.toArray(tracerPositions, n * 6);
-      t.to.toArray(tracerPositions, n * 6 + 3);
-      for (let v = 0; v < 2; v++) {
-        tracerColors[n * 6 + v * 3] = t.color.r * fade;
-        tracerColors[n * 6 + v * 3 + 1] = t.color.g * fade;
-        tracerColors[n * 6 + v * 3 + 2] = t.color.b * fade;
-      }
-      n++;
-    }
-    tracerGeometry.setDrawRange(0, n * 2);
-    tracerGeometry.getAttribute('position').needsUpdate = true;
-    tracerGeometry.getAttribute('color').needsUpdate = true;
+      // A blow or bolt whose splash hit something shows the splash as a ring on the ground.
+      if (s.procs.length > 0 && (kind === 'smash' || kind === 'orb')) effects.ring(s.at, color, 1.25 * CELL, 0.32);
+    });
   }
 
   // ---------- per-frame view of the world ----------
@@ -581,27 +622,100 @@ export function createBattlefield(
         hover = cellUnder();
       }
       world.update(clock, { x: rts.view.x, z: rts.view.z, distance: rts.view.distance, aspect }, placing, occupied, hover);
+      for (const [id, value] of flashes) {
+        const next = value - dt * FLASH_FADE;
+        if (next <= 0) flashes.delete(id);
+        else flashes.set(id, next);
+      }
       syncEnemies(alpha);
-      syncTracers(dt);
+      effects.update(dt, camera, locate);
+      if (coreKick > 0) {
+        coreKick = Math.max(0, coreKick - dt * 1.6);
+        core.scale.setScalar(1 + 0.45 * coreKick);
+        coreMaterial.emissive.copy(coreColor).lerp(leakColor, coreKick);
+        coreMaterial.color.copy(coreMaterial.emissive);
+      }
       buildings.update(dt);
       renderer.render(scene, camera);
       placeTags();
+      floaters.update(dt, camera, container.clientWidth, container.clientHeight);
     },
 
     onEvents(events) {
+      strikes.length = 0;
+      lastStrike.clear();
+      const at = (enemyId: number, x: number, y: number): Vector3 => new Vector3(wx(x), ENEMY_RADIUS * scaleOfEnemy(enemyId), wz(y));
       for (const e of events) {
-        if (e.type !== 'damage' || e.splash) continue;
-        const hero = sim.state.heroes.find((h) => h.uid === e.heroUid);
-        if (!hero) continue;
-        heroViews.get(hero.uid)?.attack(wx(e.x), wz(e.y));
-        if (tracers.length >= MAX_TRACERS) continue;
-        tracers.push({
-          from: new Vector3(wx(hero.col + 0.5), TILE_HEIGHT + HERO_HEIGHT * 0.7, wz(hero.row + 0.5)),
-          to: new Vector3(wx(e.x), ENEMY_RADIUS, wz(e.y)),
-          life: TRACER_LIFE,
-          color: e.crit ? tracerCritColor : tracerColor,
-        });
+        switch (e.type) {
+          case 'damage': {
+            if (e.source === 'attack') {
+              const hero = heroByUid(e.heroUid);
+              if (!hero) {
+                flash(e.enemyId, 1);
+                break;
+              }
+              const s: Strike = { hero, enemyId: e.enemyId, at: at(e.enemyId, e.x, e.y), crit: e.crit, amount: e.amount, procs: [] };
+              strikes.push(s);
+              lastStrike.set(hero.uid, s);
+            } else if (e.source === 'proc') {
+              const s = lastStrike.get(e.heroUid);
+              const hit = at(e.enemyId, e.x, e.y);
+              if (s) s.procs.push({ enemyId: e.enemyId, at: hit });
+              else {
+                const hero = heroByUid(e.heroUid);
+                flash(e.enemyId, 0.7);
+                effects.spark(hit, hero ? heroColor(hero.defId) : white, 0.55);
+              }
+            } else if (e.source === 'ability') {
+              const hero = heroByUid(e.heroUid);
+              const hit = at(e.enemyId, e.x, e.y);
+              flash(e.enemyId, 1);
+              effects.spark(hit, hero ? heroColor(hero.defId) : white, 1.2);
+              floaters.pop(above(hit, 0.9), `${Math.round(e.amount)}`, e.crit ? 'crit' : 'ability');
+            } else {
+              // Burns tick quietly: a faint warm flicker, no number.
+              flash(e.enemyId, 0.3);
+              if (Math.random() < 0.5) effects.spark(at(e.enemyId, e.x, e.y), emberColor, 0.4);
+            }
+            break;
+          }
+          case 'kill': {
+            const k = enemyScales.get(e.enemyDefId) ?? 1;
+            const body = new Vector3(wx(e.x), ENEMY_RADIUS * k, wz(e.y));
+            effects.burst(body, enemyColors.get(e.enemyDefId) ?? white, k);
+            if (e.gold > 0) floaters.pop(above(body, ENEMY_RADIUS * k + 0.3), `+${e.gold}`, 'gold');
+            flashes.delete(e.enemyId);
+            break;
+          }
+          case 'leak': {
+            coreKick = 1;
+            floaters.alarm();
+            floaters.pop(above(core.position, 1.4), `−${e.hpLost}`, 'leak');
+            effects.ring(core.position, leakColor, 2.4 * CELL, 0.6);
+            break;
+          }
+          case 'levelUp': {
+            const hero = heroByUid(e.heroUid);
+            if (!hero) break;
+            effects.rise(feet(hero, new Vector3()), levelColor);
+            floaters.pop(head(hero, new Vector3()), `Level ${e.level}`, 'level');
+            break;
+          }
+          case 'abilityCast': {
+            const hero = heroByUid(e.heroUid);
+            if (!hero) break;
+            const color = heroColor(hero.defId);
+            const name = sim.heroDefs.get(hero.defId)?.talents.find((t) => t.id === e.talentId)?.name;
+            if (name) floaters.pop(head(hero, new Vector3()), name, 'cast', sim.heroDefs.get(hero.defId)?.visual.color);
+            effects.rise(feet(hero, new Vector3()), color);
+            if (e.targetId !== null) effects.ring(new Vector3(wx(e.x), 0, wz(e.y)), color, 1.6 * CELL, 0.45);
+            break;
+          }
+          default:
+            break;
+        }
       }
+      for (const s of strikes) strike(s);
     },
 
     select(heroUid) {
@@ -634,6 +748,8 @@ export function createBattlefield(
       rts.dispose();
       world.dispose();
       buildings.dispose();
+      effects.dispose();
+      floaters.dispose();
       tagLayer.remove();
       for (const view of heroViews.values()) view.dispose();
       heroVisuals.dispose();

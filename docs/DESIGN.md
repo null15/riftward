@@ -454,6 +454,18 @@ Everything in this section is **DEFAULT** unless marked otherwise.
 - Inventory: 6 slots (2 by 3), like Warcraft III.
 - Focus fire: select one or more heroes and right-click an enemy. With nothing
   selected the order applies to every hero in range.
+- Combat feedback (DEFAULT, 2026-12-12; `src/render/effects.ts` and
+  `floaters.ts`). Each hero's basic attack has a look, set by `visual.fx` in
+  `src/data/heroes.ts`: slash (Kaede, Brann), smash with a shock ring
+  (Hilde), shot (Juno), orb, a bolt that flies to the target (Lysa, Aurel),
+  beam (Ilyra) and lightning that also arcs between chain hits (Orrin). A
+  bolt carries the hit's feedback to the moment it lands. Every hit flashes
+  the enemy white; a splash that hits something shows a ring at its radius;
+  a kill bursts into shards of the enemy's colour. Numbers float up only for
+  critical hits, ability damage, gold from kills, level ups and cast names;
+  an ordinary hit has no number, so the ones that matter stay readable. A
+  leak flashes the screen edges red once and makes the core swell and burn
+  red.
 
 ### 3.3 Items
 

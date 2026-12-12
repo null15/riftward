@@ -130,8 +130,18 @@ export interface HeroDef {
   /** Talent pool. Needs at least 6 non-ultimates and 4 ultimates so offers vary between runs. */
   talents: TalentDef[];
   /** Render hints. The sim ignores them. */
-  visual: { color: string };
+  visual: { color: string; fx: AttackFx };
 }
+
+/**
+ * How a hero's basic attack is drawn. A render hint only: the sim resolves every
+ * hit at once, whatever the look.
+ * slash: a cut at the target. smash: a blow with a shock ring on the ground.
+ * shot: a thin fast tracer. orb: a bolt that flies to the target and bursts.
+ * beam: a wide ray that runs past the target. lightning: a jagged arc that also
+ * jumps between the enemies a chain hits.
+ */
+export type AttackFx = 'slash' | 'smash' | 'shot' | 'orb' | 'beam' | 'lightning';
 
 export interface ItemDef {
   id: string;

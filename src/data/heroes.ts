@@ -84,7 +84,7 @@ export const HEROES: HeroDef[] = [
         on('hit', [stun(TARGET, 0.8)], { every: 3 }),
       ),
     ],
-    visual: { color: '#ff7a59' },
+    visual: { color: '#ff7a59', fx: 'slash' },
   },
   {
     id: 'orrin',
@@ -123,7 +123,7 @@ export const HEROES: HeroDef[] = [
         on('cast', [mana(15), buffAllies(3, 5, [pct('attackSpeed', 0.2)])]),
       ),
     ],
-    visual: { color: '#b48cff' },
+    visual: { color: '#b48cff', fx: 'lightning' },
   },
   {
     id: 'juno',
@@ -158,7 +158,7 @@ export const HEROES: HeroDef[] = [
         on('hit', [mark(TARGET, 0.12, 3)]),
       ),
     ],
-    visual: { color: '#f2c14e' },
+    visual: { color: '#f2c14e', fx: 'shot' },
   },
   {
     id: 'hilde',
@@ -201,7 +201,7 @@ export const HEROES: HeroDef[] = [
         on('kill', [buffAllies(3, 4, [pct('attackSpeed', 0.1)])]),
       ),
     ],
-    visual: { color: '#e05d8c' },
+    visual: { color: '#e05d8c', fx: 'smash' },
   },
   {
     id: 'kaede',
@@ -254,7 +254,7 @@ export const HEROES: HeroDef[] = [
         on('crit', [damage(chain(2, 2, 1, true), { ad: 0.7 })]),
       ),
     ],
-    visual: { color: '#58e39a' },
+    visual: { color: '#58e39a', fx: 'slash' },
   },
   {
     id: 'lysa',
@@ -296,7 +296,7 @@ export const HEROES: HeroDef[] = [
         cast(28, 85, 'cluster', [knockback(circle(2.2), 3), damage(circle(2.2), { ap: 2.5 }), slow(circle(2.2), 0.6, 4)]),
       ),
     ],
-    visual: { color: '#7aa2ff' },
+    visual: { color: '#7aa2ff', fx: 'orb' },
   },
   {
     id: 'ilyra',
@@ -335,7 +335,7 @@ export const HEROES: HeroDef[] = [
         on('hit', [damage(line(4.5, 0.7, true), { ap: 0.4 })]),
       ),
     ],
-    visual: { color: '#6fe9ff' },
+    visual: { color: '#6fe9ff', fx: 'beam' },
   },
   {
     id: 'aurel',
@@ -371,6 +371,6 @@ export const HEROES: HeroDef[] = [
         aura(3.5, pct('damage', 0.15), pct('attackSpeed', 0.15), add('critChance', 0.1)),
       ),
     ],
-    visual: { color: '#ffd66b' },
+    visual: { color: '#ffd66b', fx: 'orb' },
   },
 ];
