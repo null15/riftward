@@ -1,0 +1,191 @@
+import { describe, expect, it } from 'vitest';
+import { CONTENT } from '@/data';
+import type { SimEvent } from '@/sim/types';
+import { CUES, isCueId } from './assets';
+import { ArrivalWatch, cuesForEvents, deathCue, musicAhead, musicFor, spellCue, viewCues, type AudioLookup, type AudioScene, type AudioView } from './mapping';
+
+/** Hero uid n is the nth hero of the roster. */
+const heroes = CONTENT.heroes;
+const lookup: AudioLookup = {
+  heroDefId: (uid) => heroes[uid - 1]?.id,
+  heroFx: (id) => heroes.find((h) => h.id === id)?.visual.fx,
+  talentKind: (id) => heroes.flatMap((h) => h.talents).find((t) => t.id === id)?.kind,
+  enemy: (id) => {
+    const def = CONTENT.enemies.find((e) => e.id === id);
+    return def && { kind: def.kind, scale: def.visual.scale };
+  },
+};
+const uidOf = (heroId: string) => heroes.findIndex((h) => h.id === heroId) + 1;
+const cues = (...events: SimEvent[]) => cuesForEvents(events, lookup).map((r) => r.cue);
+const hit = (heroUid: number, extra: Partial<Extract<SimEvent, { type: 'damage' }>> = {}): SimEvent => ({
+  type: 'damage',
+  heroUid,
+  enemyId: 1,
+  amount: 10,
+  crit: false,
+  splash: false,
+  source: 'attack',
+  x: 0,
+  y: 0,
+  ...extra,
+});
+
+describe('content coverage', () => {
+  it('gives every hero a hit sound for her attack look', () => {
+    for (const hero of heroes) {
+      const played = cues(hit(uidOf(hero.id)));
+      expect(played, hero.id).toHaveLength(1);
+      expect(played[0]!.startsWith('hit.'), hero.id).toBe(true);
+    }
+  });
+
+  it('gives every active talent a cast and an impact sound', () => {
+    let actives = 0;
+    for (const hero of heroes) {
+      for (const talent of hero.talents) {
+        if (!talent.effects.some((e) => e.kind === 'active')) continue;
+        actives++;
+        expect(spellCue('cast', talent.id, hero.id), talent.id).not.toBeNull();
+        expect(spellCue('impact', talent.id, hero.id), talent.id).not.toBeNull();
+        const played = cues({ type: 'abilityCast', heroUid: uidOf(hero.id), talentId: talent.id, slot: 0, targetId: null, x: 0, y: 0 });
+        expect(played, talent.id).toContain(`spell.cast.${hero.id}`);
+        expect(played, talent.id).toContain(`spell.impact.${hero.id}`);
+        expect(played.includes('spell.ultimate'), talent.id).toBe(talent.kind === 'ultimate');
+      }
+    }
+    expect(actives).toBeGreaterThan(16);
+  });
+
+  it('gives every enemy a death sound by size', () => {
+    for (const enemy of CONTENT.enemies) {
+      const cue = deathCue(lookup.enemy(enemy.id));
+      if (enemy.kind === 'boss') expect(cue, enemy.id).toBe('death.boss');
+      else if (enemy.kind === 'elite') expect(cue, enemy.id).toBe('death.large');
+      else expect(['death.small', 'death.large'], enemy.id).toContain(cue);
+    }
+    expect(deathCue(lookup.enemy('swarmling'))).toBe('death.small');
+    expect(deathCue(lookup.enemy('construct'))).toBe('death.large');
+  });
+
+  it('prefers a talent-specific cue when the asset map has one', () => {
+    expect(spellCue('cast', 'kaede.wind-slash', 'kaede')).toBe('spell.cast.kaede');
+    expect(spellCue('cast', 'nobody.nothing', undefined)).toBeNull();
+  });
+});
+
+describe('event to sound', () => {
+  const kaede = uidOf('kaede');
+
+  it('sounds only a basic attack’s own hit, plus a crit layer', () => {
+    expect(cues(hit(kaede, { splash: true }))).toEqual([]);
+    expect(cues(hit(kaede, { source: 'proc' }))).toEqual([]);
+    expect(cues(hit(kaede, { source: 'burn' }))).toEqual([]);
+    expect(cues(hit(kaede, { source: 'ability' }))).toEqual([]);
+    expect(cues(hit(kaede, { crit: true }))).toEqual(['hit.slash', 'hit.crit']);
+    expect(cues(hit(0))).toEqual([]);
+  });
+
+  it('collapses a batch of 500 hits into one sound per cue', () => {
+    const batch = Array.from({ length: 500 }, (_, i) => hit(1 + (i % heroes.length), { crit: i % 7 === 0 }));
+    const played = cues(...batch);
+    expect(new Set(played).size).toBe(played.length);
+    expect(played.length).toBeLessThanOrEqual(7);
+  });
+
+  it('maps the economy', () => {
+    expect(cues({ type: 'heroBought', heroUid: 1, heroId: 'kaede', price: 3 })).toEqual(['eco.buyHero']);
+    expect(cues({ type: 'itemGained', itemUid: 1, itemId: 'x', source: 'shop' })).toEqual(['eco.buyItem']);
+    expect(cues({ type: 'itemGained', itemUid: 1, itemId: 'x', source: 'drop' })).toEqual(['eco.loot']);
+    expect(cues({ type: 'itemGained', itemUid: 1, itemId: 'x', source: 'merge' })).toEqual([]);
+    expect(cues({ type: 'itemsMerged', consumed: [1, 2, 3], itemUid: 4, itemId: 'x' })).toEqual(['eco.merge']);
+    expect(cues({ type: 'heroSold', heroUid: 1, heroId: 'kaede', gold: 2 })).toEqual(['eco.sell']);
+    expect(cues({ type: 'itemSold', itemUid: 1, itemId: 'x', gold: 2 })).toEqual(['eco.sell']);
+    expect(cues({ type: 'shopRolled', reroll: false })).toEqual([]);
+    expect(cues({ type: 'shopRolled', reroll: true, kind: 'hero' })).toEqual(['eco.reroll']);
+    expect(cues({ type: 'levelUp', heroUid: 1, level: 2 })).toEqual(['eco.levelUp']);
+    expect(cues({ type: 'talentPicked', heroUid: 1, slot: 0, talentId: 'kaede.wind-slash' })).toEqual(['eco.talent']);
+    expect(cues({ type: 'talentOffered', heroUid: 1, slot: 0 })).toEqual([]);
+  });
+
+  it('maps the battle', () => {
+    expect(cues({ type: 'heroPlaced', heroUid: 1, col: 1, row: 1, fromBench: true })).toEqual(['battle.place']);
+    expect(cues({ type: 'heroBenched', heroUid: 1 })).toEqual(['battle.bench']);
+    expect(cues({ type: 'waveStart', wave: 1, kind: 'normal', contracts: 0 })).toEqual(['battle.waveStart']);
+    expect(cues({ type: 'waveStart', wave: 1, kind: 'elite', contracts: 0 })).toEqual(['battle.waveStart']);
+    expect(cues({ type: 'waveStart', wave: 10, kind: 'boss', contracts: 0 })).toEqual(['battle.bossWave']);
+    expect(cues({ type: 'waveStart', wave: 25, kind: 'final', contracts: 0 })).toEqual(['battle.bossWave']);
+    expect(cues({ type: 'leak', enemyId: 1, enemyDefId: 'wisp', hpLost: 1, baseHp: 19 })).toEqual(['battle.leak']);
+    expect(cues({ type: 'kill', heroUid: 1, enemyId: 1, enemyDefId: 'wisp', gold: 1, x: 0, y: 0 })).toEqual(['death.small', 'eco.gold']);
+    expect(cues({ type: 'kill', heroUid: 1, enemyId: 1, enemyDefId: 'wisp', gold: 0, x: 0, y: 0 })).toEqual(['death.small']);
+    expect(cues({ type: 'waveEnd', wave: 1, gold: 5, mvp: null })).toEqual(['battle.waveCleared', 'eco.goldPile']);
+    expect(cues({ type: 'contractResult', contractId: 1, success: true, reward: { kind: 'gold', amount: 3 } })).toEqual(['eco.contractWin']);
+    expect(cues({ type: 'contractResult', contractId: 1, success: false, reward: { kind: 'gold', amount: 3 } })).toEqual(['eco.contractFail']);
+  });
+
+  it('lets the run’s end speak alone', () => {
+    const end = cues(
+      { type: 'waveEnd', wave: 25, gold: 5, mvp: null },
+      { type: 'contractResult', contractId: 1, success: true, reward: { kind: 'gold', amount: 3 } },
+      { type: 'runWon' },
+    );
+    expect(end).toEqual(['run.victory']);
+    expect(cues({ type: 'runLost', wave: 7, reason: 'baseDestroyed' })).toEqual(['run.defeat']);
+  });
+
+  it('delays a spell impact after its cast', () => {
+    const [cast, impact] = cuesForEvents([{ type: 'abilityCast', heroUid: kaede, talentId: 'kaede.wind-slash', slot: 0, targetId: 3, x: 0, y: 0 }], lookup);
+    expect(cast).toEqual({ cue: 'spell.cast.kaede', delay: 0 });
+    expect(impact!.cue).toBe('spell.impact.kaede');
+    expect(impact!.delay).toBeGreaterThan(0);
+  });
+
+  it('only ever names cues that exist', () => {
+    for (const cue of Object.keys(CUES)) expect(isCueId(cue)).toBe(true);
+    expect(isCueId('hit.nothing')).toBe(false);
+  });
+});
+
+describe('arrivals', () => {
+  it('announces an elite or boss once, as it walks on', () => {
+    const watch = new ArrivalWatch();
+    const road = [
+      { id: 1, defId: 'rift-slime' },
+      { id: 2, defId: 'rift-knight' },
+    ];
+    expect(watch.update(road, lookup)).toEqual(['battle.eliteArrive']);
+    expect(watch.update(road, lookup)).toEqual([]);
+    expect(watch.update([...road, { id: 9, defId: 'rift-tyrant' }], lookup)).toEqual(['battle.bossArrive']);
+    expect(watch.update([{ id: 9, defId: 'rift-tyrant' }], lookup)).toEqual([]);
+    watch.reset();
+    expect(watch.update([{ id: 3, defId: 'world-eater' }], lookup)).toEqual(['battle.bossArrive']);
+  });
+});
+
+describe('music and windows', () => {
+  const scene = (over: Partial<AudioScene>): AudioScene => ({ screen: 'run', phase: 'prep', waveKind: 'normal', hushed: false, ...over });
+
+  it('picks a track per scene and decodes the next one ahead', () => {
+    expect(musicFor(scene({ screen: 'title' }))).toBe('title');
+    expect(musicFor(scene({ screen: 'result', phase: 'ended' }))).toBe('title');
+    expect(musicFor(scene({}))).toBe('prep');
+    expect(musicFor(scene({ phase: 'combat' }))).toBe('combat');
+    expect(musicFor(scene({ phase: 'combat', waveKind: 'elite' }))).toBe('combat');
+    expect(musicFor(scene({ phase: 'combat', waveKind: 'boss' }))).toBe('boss');
+    expect(musicFor(scene({ phase: 'combat', waveKind: 'final' }))).toBe('boss');
+    expect(musicAhead(scene({ waveKind: 'boss' }))).toEqual(['boss']);
+    expect(musicAhead(scene({}))).toEqual(['combat']);
+    expect(musicAhead(scene({ screen: 'title' }))).toEqual(['prep']);
+  });
+
+  it('plays one open or close per change of view', () => {
+    const none: AudioView = { building: null, heroUid: null, menu: false, talent: false, summary: false, result: false };
+    expect(viewCues(none, { ...none, building: 'tavern' })).toEqual(['ui.open']);
+    expect(viewCues({ ...none, building: 'tavern' }, none)).toEqual(['ui.close']);
+    expect(viewCues({ ...none, building: 'tavern' }, { ...none, building: 'armoury' })).toEqual(['ui.open']);
+    // Buying a hero closes the Tavern and selects her: one select, no close.
+    expect(viewCues({ ...none, building: 'tavern' }, { ...none, heroUid: 4 })).toEqual(['ui.select']);
+    expect(viewCues({ ...none, heroUid: 4 }, none)).toEqual(['ui.close']);
+    expect(viewCues(none, { ...none, menu: true })).toEqual(['ui.open']);
+    expect(viewCues(none, none)).toEqual([]);
+  });
+});

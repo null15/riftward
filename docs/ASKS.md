@@ -9,7 +9,7 @@ in the game. Newest round first.
 
 | # | Owner's note | Owner | State |
 | --- | --- | --- | --- |
-| 1 | "No music, no vfx no sounds is awful." | audio stream | in progress (free sounds first; ElevenLabs waits on the owner) |
+| 1 | "No music, no vfx no sounds is awful." | audio stream | in progress: a free CC0 pass is in the game (music per scene, UI, economy, hits, deaths, waves, run end), measured but unheard; the owner's ears decide. ElevenLabs waits on the owner |
 | 2 | First playthrough needs a simple tutorial: Tavern, items and so on. "It does not need to be extensive, just simple." | lead, after the economy merge | open |
 | 3 | Clicking Kaede in the Tavern "bombarded with UI, not subtle": hero card, talent picker and stash all opened at once. | lead (HUD) | open |
 | 4 | Hover on the hero card shows a "More" dump. Instead each stat line explains itself on hover (what Agility does; "your main attribute" when it is). | lead (HUD) | open |
@@ -23,7 +23,7 @@ in the game. Newest round first.
 | 12 | "Its piss easy": one Kaede one-shots every mob with no intervention. | economy delegate (steered: a level-1 hero needs 3+ hits on a wave-1 mob, a passive player loses Adventure 1) | in progress |
 | 13 | Portal (contract) enemies must not look like the regular mobs. | waiting on owner (new models or a free variant look) | waiting on owner |
 | 14 | Attacks are instant: heroes such as Kaede need projectiles. | battlefield stream | in progress |
-| 15 | Active spells are boring, silent, and "popped out of nowhere": the caster should visibly cast them. | battlefield stream (cast clip and cast effects), audio stream (sound) | in progress |
+| 15 | Active spells are boring, silent, and "popped out of nowhere": the caster should visibly cast them. | battlefield stream (cast clip and cast effects), audio stream (sound) | in progress (each hero's spells now have a cast and an impact sound, unheard) |
 | 16 | The spawn is a pink oval ring, "not proper". | battlefield stream | in progress |
 | 17 | The end of the road (the mobs' destination) is a flat pale square with no texture. | battlefield stream | in progress |
 | 18 | The generated anime characters look generic. The owner will pick a better tool; Claude does not generate them. | waiting on owner | waiting on owner |

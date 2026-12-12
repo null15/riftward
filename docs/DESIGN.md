@@ -628,8 +628,11 @@ src/
   render/   Three.js scene. Reads sim state, interpolates, plays VFX from events.
   ui/       React HUD and screens. Reads throttled snapshots, sends commands.
   meta/     Account save and progression (localStorage, versioned).
+  audio/    Web Audio: one asset map of named cues, event-to-cue mapping,
+            buses, limiter, voice pool, music per scene. Reads sim events.
   app/      Bootstrap, game loop, screen routing.
-tools/      Dev-time scripts: asset pipeline (Meshy), balance bot.
+tools/      Dev-time scripts: asset pipeline (Meshy), balance bot, audio
+            mastering and meter (`tools/audio`).
 public/     Shipped assets: models, textures, audio, fonts.
 docs/       This file and notes.
 ```
@@ -684,7 +687,21 @@ twice. Raw downloads go to `assets-src/` (git-ignored).
   figure (the MVP cut-in, the title screen) and a head-and-shoulders crop
   (medals: roster, hero card, shop). The prompt must insist on a waist-up
   framing: two of eight first came back full-body and were redrawn.
-- **Audio:** ElevenLabs for hero barks, announcer and sound effects.
+- **Audio (2026-12-12, free first):** every sound is CC0 (Kenney, rubberduck,
+  Juhani Junkala and others on OpenGameArt; the list with links and dates is
+  `docs/AUDIO_CREDITS.md`). `tools/audio/sources.json` names the source files
+  and how each shipped file is mixed from them; `python3 -I
+  tools/audio/master.py --src <download dir>` trims, levels and encodes them
+  into `public/audio/` and rewrites the credits and `docs/AUDIO_LEVELS.md`.
+  One-shots are levelled on their loudest 100 ms, music to about -16.5 LUFS,
+  everything at or under -1.5 dBTP. Format: MP3 (mono 80 kbps for effects,
+  stereo 96 kbps for music), because Safari's `decodeAudioData` is unreliable
+  with Ogg and Opus; the engine trims MP3 lead-in and sets loop points
+  itself. 66 files, 4.8 MB. The game names sounds only through the cue map in
+  `src/audio/assets.ts`, so a file can be swapped without code changes.
+  ElevenLabs (hero barks, announcer, per-spell sounds, a score with stems)
+  waits on the owner's yes: no money is spent on audio until then. Nobody
+  has listened to the mix yet.
 - **Credit plan (1,000 Meshy credits):** concept 6, model 15, rig 5, clips 3
   each, so about 38 per hero with four clips. 8 heroes ~305, 3 bosses + 2
   elites ~190, portraits and UI art ~150, retries ~355.
@@ -739,7 +756,9 @@ enemies are spheres.
 
 Done on 2026-12-12: the tier curve; the three buildings with models, windows
 and nameplates; the real HUD (mockup 01); combat effects and floating
-numbers; the MVP cut-in. Still missing: audio, first-run hints, settings, and fitting the opening view to the screen the HUD leaves
+numbers; the MVP cut-in; a first audio pass from free sounds (measured, not
+yet heard by a person). Still missing: first-run hints, settings (a volume
+slider), and fitting the opening view to the screen the HUD leaves
 free (the camera still frames as if the HUD were absent).
 
 | Date | Goal |
@@ -747,7 +766,7 @@ free (the camera still frames as if the HUD were absent).
 | Dec 12 | Buildings (Tavern, Armoury, Portal) on the reserved ground, each opening its own window; the shop split by building. Real HUD ported from mockup 01. Balance pass on the tier curve (headless, in parallel) |
 | Dec 13 | Combat you can read: an attack effect per attack type, hit flash, death burst, damage numbers, gold pops, leak flash. MVP cut-in after each wave |
 | Dec 14 | Meshy batch for the seven other heroes and the enemies (owner's go needed), building models, title screen |
-| Dec 15 | Audio (ElevenLabs), first-run hints, settings. First private preview deploy (owner's go and sign-in needed) |
+| Dec 15 | Audio (free pass done Dec 12; ElevenLabs only with the owner's yes), first-run hints, settings. First private preview deploy (owner's go and sign-in needed) |
 | Dec 16 | Performance at all five window sizes, polish, final balance |
 | Dec 17 | Submit. Game page media (banner, gallery, video). Fix review notes |
 | Dec 18 | Buffer. Deadline 23:59 PT |

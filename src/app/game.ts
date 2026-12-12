@@ -1,3 +1,4 @@
+import { createAudio, type AudioLookup, type AudioScene } from '@/audio';
 import { CONTENT } from '@/data';
 import { BUILDINGS, isBuildingId } from '@/data/buildings';
 import { PROGRESSION } from '@/data/progression';
@@ -56,6 +57,18 @@ export function startGame(root: HTMLElement): void {
   const saves = browserStore();
   let account: Account = loadAccount(saves, PROGRESSION);
   let noticeUntil = 0;
+  // Sound loads after the first frame and starts on the first key or pointer press.
+  const audio = createAudio(saves);
+  /** How the audio reads the running sim, without changing it. */
+  const lookup: AudioLookup = {
+    heroDefId: (heroUid) => findHero(run.sim, heroUid)?.defId,
+    heroFx: (defId) => run.sim.heroDefs.get(defId)?.visual.fx,
+    talentKind: (talentId) => run.sim.talentDefs.get(talentId)?.kind,
+    enemy: (defId) => {
+      const def = run.sim.enemyDefs.get(defId);
+      return def && { kind: def.kind, scale: def.visual.scale };
+    },
+  };
 
   function notify(text: string): void {
     run.view.notice = text;
@@ -97,9 +110,32 @@ export function startGame(root: HTMLElement): void {
     root.classList.toggle('rw-title', view.titleOpen);
   }
 
+  /** Where the player is, for the music. */
+  function audioScene(): AudioScene {
+    const { sim, view } = run;
+    const combat = sim.state.phase === 'combat';
+    return {
+      screen: view.titleOpen ? 'title' : view.result ? 'result' : 'run',
+      phase: combat ? 'combat' : sim.state.phase === 'prep' ? 'prep' : 'ended',
+      // The running wave in combat, the next one in prep (state.wave counts waves started).
+      waveKind: sim.waves[combat ? sim.state.wave - 1 : sim.state.wave]?.kind ?? null,
+      hushed: view.menuOpen || view.paused,
+    };
+  }
+
   function refresh(): void {
     syncView();
     store.set(buildSnapshot(run.sim, run.view, account));
+    const { view } = run;
+    audio.setView({
+      building: view.building,
+      heroUid: view.selectedUid,
+      menu: view.menuOpen,
+      talent: view.talentFor !== null,
+      summary: view.summary !== null,
+      result: view.result !== null,
+    });
+    audio.setScene(audioScene());
   }
 
   function summarize(end: Extract<SimEvent, { type: 'waveEnd' }>, results: Extract<SimEvent, { type: 'contractResult' }>[], leaks: number): SummaryView {
@@ -164,6 +200,8 @@ export function startGame(root: HTMLElement): void {
   function flush(): boolean {
     const { sim, view } = run;
     const events = drainEvents(sim);
+    // Every frame, events or not: an elite or boss walking onto the road has no event of its own.
+    audio.onSim(events, sim.state.enemies, lookup);
     if (events.length === 0) return false;
     run.battlefield.onEvents(events);
     let urgent = false;
@@ -225,7 +263,10 @@ export function startGame(root: HTMLElement): void {
       const { sim, view } = run;
       if (view.result) return;
       const result = dispatch(sim, command);
-      if (!result.ok) notify(capitalize(result.reason) + '.');
+      if (!result.ok) {
+        notify(capitalize(result.reason) + '.');
+        audio.play('ui.error');
+      }
       else if (command.type === 'startWave') view.paused = false;
       flush();
       refresh();
@@ -291,6 +332,7 @@ export function startGame(root: HTMLElement): void {
       const next = Math.max(1, Math.min(allowed, Math.floor(tier)));
       run.battlefield.dispose();
       run = createRun(next, false);
+      audio.newRun();
       accumulator = 0;
       refresh();
       run.battlefield.render(1, 0);
@@ -310,10 +352,20 @@ export function startGame(root: HTMLElement): void {
   const store = createHudStore(buildSnapshot(run.sim, run.view, account));
   syncView();
   mountHud(hudHost, { store, actions });
+  // After the HUD mounts, so React's click handlers (and the game sounds they cause) run first.
+  audio.attachUi(hudHost);
 
   window.addEventListener('keydown', (e) => {
     if (e.repeat || e.ctrlKey || e.metaKey || e.altKey) return;
     const { sim, view } = run;
+    // M mutes everywhere, except where it already moves the selected hero (prep phase, the hero card's Move).
+    const movesHero =
+      !view.titleOpen && !view.menuOpen && !view.result && sim.state.phase === 'prep' && view.selectedUid !== null && findHero(sim, view.selectedUid) !== undefined;
+    if (e.code === 'KeyM' && !movesHero) {
+      notify(audio.toggleMute() ? 'Sound off. Press M to turn it back on.' : 'Sound on.');
+      refresh();
+      return;
+    }
     // The title screen takes only its own buttons: Enter and Space press the focused one, nothing else acts.
     if (view.titleOpen) return;
     if (e.code === 'Escape') {
