@@ -63,6 +63,10 @@ export function sendExpedition(sim: Sim, heroUid: number, expeditionId: string):
   hero.progress = 0; // back home she starts over, like a benched hero
   hero.focusId = null;
   hero.buffs = [];
+  // Her last wave is counted already: the damage meter must not count it again when she is back.
+  hero.waveDamage = 0;
+  hero.waveKills = 0;
+  hero.waveTopHit = 0;
   if (fieldIndex >= 0) heroLeftOrMoved(sim, hero);
   const returnWave = expeditionReturnWave(sim, def);
   s.expeditions.push({ expeditionId: def.id, hero, sentWave: s.wave + 1, returnWave });

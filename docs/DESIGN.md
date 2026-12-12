@@ -602,15 +602,18 @@ the Builder tip once.
   harder"): level 2 takes 34 XP and each level 40% more than the one before
   (`xpBase`, `xpGrowth`; it was 30 XP and 30%, and 25% before that). The
   balance bot's Kaede on Adventure 1 (median of the runs that reached the
-  wave; "now" is after the retune of section 3.7, 200 seeds, `--hits`;
+  wave; "A27" is after the A27 retune of section 3.7, "now" the A17 to A23
+  retune before it, 200 seeds each, `--hits`;
   "A06 alone" is the steeper curve before the retune, 60 seeds; "before"
   is the old curve):
 
   | Before wave | 5 | 10 | 15 | 25 |
   | --- | --- | --- | --- | --- |
+  | XP only, A27 | 3 | 5 | 9 | 12 |
   | XP only, now | 3 | 5 | 8 | 12 |
   | XP only, A06 alone | 3 | 5 | 8 | 11 |
   | XP only, before | 3 | 5 | 9 | 12 |
+  | Trained, A27 | 3 | 7 | 11 | 15 |
   | Trained, now | 3 | 5 | 10 | 14 |
   | Trained, A06 alone | 3 | 5 | 9 | 13 |
   | Trained, before | 3 | 6 | 12 | 15 |
@@ -618,7 +621,9 @@ the Builder tip once.
   The cap is now a goal, not a certainty: before, a trained hero reached
   level 15 by the last wave in most runs. After the retune the bot signs
   more contracts (any number now, section 3.5), so XP contracts and
-  contract kills give back about one level by wave 25.
+  contract kills give back about one level by wave 25. After ask A27 a
+  trained hero reaches the cap again: the bot trains 15.9 levels a run on
+  Adventure 1 (12.6 before), and expeditions add XP.
 - **Train** (DEFAULT, 2026-12-12; owner: "lvl up Manually"): between waves
   the player buys one level for an owned hero with gold, on the field or on
   the bench. The price rises with her level: 15 gold for level 2, then 14
@@ -1065,7 +1070,7 @@ Numbers in `BALANCE.portal`.
   | 16 | Expedition: Heart of the Rift |
   | 20 | Rift Tithe: contract enemies pay 25% more bounty |
 
-  The sensible bot ends a run with attunement about 29 on Adventure 1, 13 on
+  The sensible bot ends a run with attunement about 29 on Adventure 1, 16 on
   3, 11 on 5 and 6 on 10 (section 3.7), so a hard Adventure opens only the
   first unlocks.
 
@@ -1194,7 +1199,7 @@ rules in `src/sim/expeditions.ts`, numbers in `BALANCE.expedition`.
   seeds) now holds waves 1 and 2, leaks from wave 3 or 4 and loses on wave
   5 or 6 (4.7 waves cleared on average).
 - Hits to kill (balance bot, `--hits`, 200 sensible runs on Adventure 1
-  with a new account's heroes, after the retune of section 3.7): Kaede
+  with a new account's heroes, after the A27 retune of section 3.7): Kaede
   against each regular, one basic hit being her damage minus armor times
   her Light attack against the kind's armour type (Rift Slime 1.1, Swarmling
   0.9, Void Wisp 0.6, Shard Construct 1.5), with no crit and no talent proc.
@@ -1206,25 +1211,26 @@ rules in `src/sim/expeditions.ts`, numbers in `BALANCE.expedition`.
   | Wave | Enemy | HP | Level 1 | XP only | Trained | Equipped |
   | --- | --- | --- | --- | --- | --- | --- |
   | 1 | Rift Slime | 112 | 3 (35) | 3 (L1) | 3 (L1) | 3 (35) |
-  | 5 | Rift Slime | 218 | 6 | 5 (L3) | 5 (L3) | 5 (41) |
-  | 5 | Swarmling | 76 | 3 | 3 | 3 | 3 |
-  | 5 | Void Wisp | 142 | 7 | 6 | 6 | 6 |
-  | 10 | Rift Slime | 413 | 11 | 8 (L5) | 8 (L5) | 6 (71) |
-  | 10 | Swarmling | 145 | 5 | 4 | 4 | 3 |
-  | 10 | Void Wisp | 269 | 13 | 10 | 10 | 7 |
-  | 10 | Shard Construct (4 armor) | 1,137 | 25 | 18 | 18 | 12 |
-  | 15 | Rift Slime | 1,156 | 30 | 19 (L8) | 17 (L10) | 11 (103) |
-  | 15 | Swarmling | 404 | 13 | 9 | 8 | 5 |
-  | 15 | Void Wisp | 751 | 36 | 23 | 21 | 13 |
-  | 15 | Shard Construct | 3,178 | 68 | 41 | 37 | 22 |
-  | 25 | Rift Slime | 4,794 | 123 | 64 (L12) | 60 (L14) | 30 (150) |
-  | 25 | Swarmling | 1,678 | 53 | 28 | 26 | 13 |
-  | 25 | Void Wisp | 3,116 | 149 | 76 | 71 | 35 |
-  | 25 | Shard Construct | 13,183 | 281 | 138 | 126 | 61 |
+  | 5 | Rift Slime | 226 | 6 | 6 (L3) | 6 (L3) | 6 (41) |
+  | 5 | Swarmling | 79 | 3 | 3 | 3 | 3 |
+  | 5 | Void Wisp | 147 | 7 | 6 | 6 | 6 |
+  | 10 | Rift Slime | 457 | 12 | 9 (L5) | 8 (L7) | 6 (80) |
+  | 10 | Swarmling | 160 | 5 | 4 | 4 | 3 |
+  | 10 | Void Wisp | 297 | 15 | 11 | 10 | 7 |
+  | 10 | Shard Construct (4 armor) | 1,257 | 27 | 20 | 17 | 12 |
+  | 15 | Rift Slime | 1,320 | 34 | 21 (L9) | 19 (L11) | 11 (112) |
+  | 15 | Swarmling | 462 | 15 | 9 | 8 | 5 |
+  | 15 | Void Wisp | 858 | 41 | 25 | 22 | 13 |
+  | 15 | Shard Construct | 3,630 | 78 | 44 | 40 | 23 |
+  | 25 | Rift Slime | 5,623 | 145 | 75 (L12) | 67 (L15) | 29 (179) |
+  | 25 | Swarmling | 1,968 | 62 | 33 | 29 | 13 |
+  | 25 | Void Wisp | 3,655 | 175 | 90 | 80 | 35 |
+  | 25 | Shard Construct | 15,464 | 330 | 162 | 141 | 59 |
 
-  Hits rise over the run in every column: enemy HP grows about 43 times from
-  wave 1 to 25 (60 times before the retune), a hero's damage about 2 times
-  from levels alone and 4 times with items and talents. The Light attack
+  Hits rise over the run in every column: enemy HP grows about 50 times from
+  wave 1 to 25 (43 times before the A27 retune, 60 before the A17 to A23
+  one), a hero's damage about 2 times from levels alone and 5 times with
+  items, their rolled stats and talents (4 times before ask A27). The Light attack
   makes Kaede's Void Wisp column the longest and her Shard Construct column
   the shortest; a Spirit-breaking hero (Arcane or Celestial) turns it
   around. Before the tough early mobs a wave-1 Rift Slime had 41 HP and
@@ -1250,11 +1256,11 @@ rules in `src/sim/expeditions.ts`, numbers in `BALANCE.expedition`.
 
   | Adventure | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 |
   | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-  | Enemy HP | 1.00 | 1.38 | 1.57 | 1.55 | 1.52 | 1.48 | 1.53 | 1.57 | 1.62 | 1.70 |
+  | Enemy HP | 1.00 | 1.20 | 1.47 | 1.55 | 1.52 | 1.49 | 1.57 | 1.62 | 1.65 | 1.68 |
   | Affixes | 0 | 1 | 2 | 3 | 4 | 5 | 5 | 5 | 5 | 5 |
 
-  The big steps at Adventures 2 and 3 make up for the heroes a player
-  unlocks there, and since the attack and armour types (section 3.2) for
+  The big steps at Adventures 3 and 4 make up for the heroes a player
+  unlocks there (Aurel on 3, Elowen on 4), and since the attack and armour types (section 3.2) for
   the types they cover. Adventures 4 to 6 each add an affix
   and trim HP a little, because with the tough early mobs (section 3.6) the
   last affixes are the steepest steps: at one shared HP value the bot fell
@@ -1267,6 +1273,10 @@ rules in `src/sim/expeditions.ts`, numbers in `BALANCE.expedition`.
   Adventure 2 on (it was 1.05, 1.21, 1.30, 1.30, 1.28, 1.25, 1.32, 1.36,
   1.42 and 1.45). Adventure 1's own HP moves its win rate little: the
   sensible bot takes on more contracts when the waves are easier.
+  Retuned again for ask A27 (sections 3.3 and 3.5): `hpGrowth.cubic`
+  0.007 to 0.0085 (late waves about 10% more HP, wave 1 unchanged) and the
+  table was 1.38, 1.57, 1.55, 1.52, 1.48, 1.53, 1.57, 1.62 and 1.70 for
+  Adventures 2 to 10.
   The first version was one linear step (1 + 0.065 (N - 1)); it could not
   fit the curve once the player's real hero pool was used. On early waves
   the tier HP multiplier and the early-mob boost do not stack (section
@@ -1306,6 +1316,8 @@ rules in `src/sim/expeditions.ts`, numbers in `BALANCE.expedition`.
   | Adventure | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 |
   | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
   | Target, real | 90% | 75% | 60% | | 40% | | 25% | | | 10 to 15% |
+  | Bot, real (A27 retune) | 94% | 74% | 64% | 49% | 41% | 32% | 27% | 22% | 17% | 13% |
+  | Bot, real, untuned seeds (A27) | 94% | | 63% | | 41% | | | | | 18% |
   | Bot, real (A17 to A23 retune) | 91% | 77% | 61% | 47% | 40% | 33% | 26% | 18% | 19% | 12% |
   | Bot, real, untuned seeds | 92% | 76% | 62% | | 36% | | 27% | | | 13% |
   | Bot, real (before A17) | 90% | 75% | 64% | 52% | 38% | 27% | 22% | 14% | 16% | 13% |
@@ -1313,6 +1325,30 @@ rules in `src/sim/expeditions.ts`, numbers in `BALANCE.expedition`.
   | Bot, all (before A17) | 98% | 88% | 64% | 52% | 38% | 27% | 22% | 14% | 16% | 13% |
   | Bot, real with Elowen (before A17) | | | | 49% | 40% | 35% | 23% | 23% | 12% | 13% |
 
+  - The A27 retune (2026-12-12, after slot levels, expeditions and rolled
+    gear stats; empty loadout): the real row is 600 seeds per cell on
+    Adventures 1, 2, 3, 5, 7 and 10 (bot seeds 1 to 600) and 300 on 4, 6,
+    8 and 9; the untuned row is bot seeds 100001 to 100600. Every target
+    holds within the noise; untuned Adventure 10 is 3 points over the
+    range. The curve falls on every step. On seeds 1 to 200, ask A27 at
+    first took Adventures 1, 3, 5 and 10 from 91, 56, 35 and 9% to 100, 85,
+    81 and 55%. Smaller affixes, a later and rarer rarity step, later perks
+    and rarer Legendaries (the numbers now in sections 3.3 and 3.5) gave 99,
+    72, 66 and 32%; the HP change above did the rest. Switching one system
+    off on Adventure 5 (200 seeds, before the HP change, 66% with all on):
+    no affixes 42%, no expeditions 61%, no perks 66%, none of ask A27 35%.
+    Affixes are the big lever; perks come late, when most runs are won or
+    lost. Per run of the sensible bot (200 seeds) on Adventures 1, 3, 5 and
+    10: attunement 29, 16, 11 and 6; highest slot level 8.9, 5.8, 4.7 and
+    3.5; expeditions 9.0, 10.8, 10.3 and 7.1, of which 1.6 to 2.0 failed;
+    Epic items gained 23, 11, 6.4 and 3.0; Legendaries 2.9, 1.0, 0.65 and
+    0.28 (15 and 1.9 on Adventure 1 before A27). The bot picks items by
+    rarity and slot, not by their affixes, so a player gains more from gear
+    than the bot measures. With every new system off by data and the
+    `no-expeditions` policy, the bot reproduced the old results seed for
+    seed (the gear rolls use their own RNG stream).
+    Passive still loses every run (300 seeds): 8.1 waves cleared on
+    Adventure 1, 6.8 on 3, 6.2 on 5.
   - The A17 to A23 retune (2026-12-12): the real row is 600 seeds per cell
     on Adventures 1, 2, 3, 5, 7 and 10 (bot seeds 1 to 600, the seeds it
     was tuned on) and 300 on 4, 6, 8 and 9. "Untuned seeds" repeats the
@@ -1345,13 +1381,13 @@ rules in `src/sim/expeditions.ts`, numbers in `BALANCE.expedition`.
   - The previous pass (before the tough early mobs of section 3.6) had 93,
     76, 56, 49, 42, 29, 25, 19, 17 and 14%, with HP 1.10, 1.26, 1.39 (3 to
     6), 1.44, 1.51, 1.54 and 1.58.
-  - Adventure 1 lives: the bot's winning runs keep 17.6 of 20 lives on
-    average after the A17 to A23 retune (14.8 before it, 15.7 before
-    Command began at 1). The waves that cost lives are wave 2 (a lone hero),
+  - Adventure 1 lives: the bot's winning runs keep 18.2 of 20 lives on
+    average after the A27 retune (17.6 after the A17 to A23 retune, 14.8
+    before it, 15.7 before Command began at 1). The waves that cost lives are wave 2 (a lone hero),
     the elite wave 5 and the waves after the second boss, where its
     contracts are biggest.
-  - Runs on Adventure 10 clear 17.7 waves on average after the retune (16.7
-    before it).
+  - Runs on Adventure 10 clear 17.7 waves on average after the A17 to A23
+    retune (16.7 before it) and 16.3 after the A27 retune.
   - Run length: about 51 game seconds per wave, 21 minutes a run on
     Adventure 1 (200 seeds, after the retune).
   - Policies on Adventure 1 (30 seeds, a new account's heroes): doing

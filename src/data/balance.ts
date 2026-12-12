@@ -146,7 +146,9 @@ export const WAVES: WaveCurveDef = {
   budget: { base: 2, linear: 3.4, quadratic: 0.12 },
   // Cubic 0.007 (was 0.0102) after asks A17 to A23: no banes, harder levelling and
   // rarer merges made late heroes weaker, so late waves have about 20% less HP.
-  hpGrowth: { linear: 0.2, quadratic: 0.03, cubic: 0.007 },
+  // Cubic 0.0085 after ask A27: rolled gear stats, Portal levels and expeditions make heroes about
+  // 10% stronger, more so late in a run (affixes grow with the item level). Wave 1 is unchanged.
+  hpGrowth: { linear: 0.2, quadratic: 0.03, cubic: 0.0085 },
   // Regular mobs have 2.8x HP on wave 1, fading to 1x on wave 10: a level-1
   // hero needs three hits or more on a wave-1 mob (112 HP against Aurel's 54),
   // and a player who only buys a hero or two leaks from wave 5 and loses

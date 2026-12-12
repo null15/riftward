@@ -59,7 +59,7 @@ describe('sending a hero', () => {
     expect(sim.state.heroes).toEqual([]);
     expect(sim.state.bench.map((h) => h.uid)).toEqual([b.uid]);
     expect(sim.state.expeditions).toEqual([{ expeditionId: 'near', hero: a, sentWave: 1, returnWave: 2 }]);
-    expect([a.col, a.row, a.progress]).toEqual([-1, -1, 0]);
+    expect([a.col, a.row, a.progress, a.waveDamage]).toEqual([-1, -1, 0, 0]);
     expect(awayAt(sim, 'near')?.hero).toBe(a);
     // Her cell and her Command are free for the other hero.
     expect(dispatch(sim, { type: 'placeHero', heroUid: b.uid, col: 10, row: 0 })).toEqual({ ok: true });
