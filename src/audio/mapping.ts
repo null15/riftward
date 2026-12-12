@@ -48,6 +48,12 @@ const HIT: Record<AttackFx, CueId> = {
   lightning: 'hit.lightning',
 };
 
+/** A hero's own hit sound when the asset map has one (`hit.kaede`), else her attack look's. */
+export function hitCue(heroDefId: string, fx: AttackFx): CueId {
+  const own = `hit.${heroDefId}`;
+  return isCueId(own) ? own : HIT[fx];
+}
+
 export function deathCue(enemy: { kind: EnemyKind; scale: number } | undefined): CueId {
   if (!enemy) return 'death.small';
   if (enemy.kind === 'boss') return 'death.boss';
@@ -169,7 +175,7 @@ export function cuesForEvents(events: readonly SimEvent[], lookup: AudioLookup):
 export function cuesForLanding(landing: AudioLanding, lookup: AudioLookup): CueRequest[] {
   switch (landing.kind) {
     case 'strike': {
-      const out: CueRequest[] = [{ cue: HIT[landing.fx], delay: 0 }];
+      const out: CueRequest[] = [{ cue: hitCue(landing.heroDefId, landing.fx), delay: 0 }];
       if (landing.crit) out.push({ cue: 'hit.crit', delay: 0 });
       return out;
     }

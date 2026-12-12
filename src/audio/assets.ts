@@ -3,9 +3,12 @@
  *
  * To replace a sound, put the new file in `public/audio` and change `files`
  * here; no other code names a file. A cue with several files plays them from a
- * shuffled bag, so no take repeats twice in a row. A spell may get its own cue
- * by talent id (`spell.cast.kaede.wind-slash`); without one it uses the hero's
- * (`spell.cast.kaede`).
+ * shuffled bag, so no take repeats twice in a row. A spell has its own impact
+ * cue by talent id (`spell.impact.kaede.wind-slash`) and its hero's cast cue
+ * (`spell.cast.kaede`); `spellCue` in mapping.ts falls back from the first to
+ * the second form. A hero's own hit (`hit.kaede`) wins over her attack look's
+ * (`hit.slash`). Voice lines are `voice.<hero>.<line>` on the voice bus, picked
+ * by the director in voice.ts.
  *
  * Levels: files are mastered by `tools/audio/master.py` to a target per family
  * (docs/AUDIO_LEVELS.md); `gain` here trims a cue in the mix without
@@ -13,7 +16,7 @@
  * made from meter readings.
  */
 
-export type BusName = 'music' | 'sfx' | 'ui';
+export type BusName = 'music' | 'sfx' | 'ui' | 'voice';
 
 export interface CueDef {
   /** Paths under `public/audio`. More than one: a shuffled bag of takes. */
@@ -49,6 +52,13 @@ export interface MusicDef {
   file: string;
   /** The musical loop length of the source, in seconds. Loops at exactly this length. */
   loopSeconds: number;
+  /**
+   * Seconds of the file before the loop starts. A generated track is mastered with a little of the
+   * loop's end before it and of its start after it (`pad` seconds), so the seam sits inside the file,
+   * away from the edges an MP3 decoder rebuilds poorly. Default 0, no pad.
+   */
+  loopStart?: number;
+  pad?: number;
   /** Linear gain on top of the mastered level (-16.5 LUFS). Default 1. */
   gain?: number;
 }
@@ -64,11 +74,50 @@ const ui = (files: string[], rank: 0 | 1 | 2, extra: Partial<CueDef> = {}): CueD
   ...extra,
 });
 
-const spell = <H extends string>(hero: H, castGain = 1, impactGain = 1) => {
-  const cast: CueDef = { files: [`spell/${hero}-cast.mp3`], bus: 'sfx', gain: castGain, pitch: 0.4, maxVoices: 2, minInterval: 0.1, priority: 2 };
-  const impact: CueDef = { files: [`spell/${hero}-impact.mp3`], bus: 'sfx', gain: impactGain, pitch: 0.4, maxVoices: 2, minInterval: 0.15, priority: 2 };
-  return { [`spell.cast.${hero}`]: cast, [`spell.impact.${hero}`]: impact } as Record<`spell.cast.${H}` | `spell.impact.${H}`, CueDef>;
+/** A hero's spells: the charge on her (`spell.cast.<hero>`) and one impact per active talent. */
+const spell = <H extends string, T extends string>(hero: H, talents: readonly T[], castGain = 1) => {
+  const cues: Record<string, CueDef> = {
+    [`spell.cast.${hero}`]: { files: [`spell/${hero}-cast.mp3`], bus: 'sfx', gain: castGain, pitch: 0.3, maxVoices: 2, minInterval: 0.1, priority: 2 },
+  };
+  for (const talent of talents) {
+    cues[`spell.impact.${hero}.${talent}`] = { files: [`spell/${hero}-${talent}.mp3`], bus: 'sfx', pitch: 0.3, maxVoices: 2, minInterval: 0.15, priority: 2 };
+  }
+  return cues as Record<`spell.cast.${H}` | `spell.impact.${H}.${T}`, CueDef>;
 };
+
+/** A hero's basic hit: a bag of takes, so a fast attacker never repeats one. */
+const hit = <H extends string>(hero: H, takes: number, gain = 0.8) => {
+  const cue: CueDef = {
+    files: Array.from({ length: takes }, (_, i) => `hit/${hero}-${i + 1}.mp3`),
+    bus: 'sfx',
+    gain,
+    pitch: 0.6,
+    jitterDb: 1.5,
+    maxVoices: 3,
+    minInterval: 0.07,
+    priority: 1,
+  };
+  return { [`hit.${hero}`]: cue } as Record<`hit.${H}`, CueDef>;
+};
+
+/** A hero's voice lines; `takes` per line, in a bag. Under the effects, and a little over the music. */
+const voice = <H extends string>(hero: H, takes: { hired: number; placed: number; level: number; cast: number }) => {
+  const line = (name: string, n: number): CueDef => ({
+    files: Array.from({ length: n }, (_, i) => `voice/${hero}/${name}-${i + 1}.mp3`),
+    bus: 'voice',
+    maxVoices: 1,
+    minInterval: 0.3,
+    priority: 2,
+    duckMusic: { db: 3, seconds: 1.4 },
+  });
+  return {
+    [`voice.${hero}.hired`]: line('hired', takes.hired),
+    [`voice.${hero}.placed`]: line('placed', takes.placed),
+    [`voice.${hero}.levelUp`]: line('level', takes.level),
+    [`voice.${hero}.cast`]: line('cast', takes.cast),
+  } as Record<`voice.${H}.${'hired' | 'placed' | 'levelUp' | 'cast'}`, CueDef>;
+};
+const LINES = { hired: 2, placed: 2, level: 2, cast: 3 };
 
 export const CUES = {
   // Interface.
@@ -99,8 +148,8 @@ export const CUES = {
   'battle.waveStart': { files: ['battle/wave-start.mp3'], bus: 'sfx', rank: 2, protect: true, priority: 3, minInterval: 1, duckMusic: { db: 4, seconds: 0.8 } },
   'battle.bossWave': { files: ['battle/boss-horn.mp3'], bus: 'sfx', rank: 2, protect: true, priority: 3, minInterval: 2, duckMusic: { db: 7, seconds: 3 } },
   'battle.waveCleared': { files: ['battle/wave-cleared.mp3'], bus: 'sfx', rank: 2, protect: true, priority: 3, minInterval: 1, duckMusic: { db: 5, seconds: 0.8 } },
-  // The Builder's focus order. Shares the select tick until a sound of its own is chosen.
-  'battle.focus': { files: ['ui/select.mp3'], bus: 'sfx', rank: 2, protect: true, priority: 3, pitch: 0.2, maxVoices: 1, minInterval: 0.15 },
+  // The Builder's focus order: a short target lock.
+  'battle.focus': { files: ['battle/focus.mp3'], bus: 'sfx', rank: 2, protect: true, priority: 3, pitch: 0.2, maxVoices: 1, minInterval: 0.15 },
   'battle.leak': { files: ['battle/leak.mp3'], bus: 'sfx', protect: true, priority: 3, maxVoices: 1, minInterval: 1.2 },
   'battle.bossArrive': { files: ['battle/boss-arrive.mp3'], bus: 'sfx', protect: true, priority: 3, minInterval: 2, duckMusic: { db: 6, seconds: 1.2 } },
   'battle.eliteArrive': { files: ['battle/elite-arrive.mp3'], bus: 'sfx', protect: true, priority: 3, minInterval: 2 },
@@ -113,22 +162,35 @@ export const CUES = {
   'hit.beam': { files: ['hit/beam.mp3'], bus: 'sfx', gain: 0.75, pitch: 0.8, jitterDb: 1.5, maxVoices: 2, minInterval: 0.09, priority: 1 },
   'hit.lightning': { files: ['hit/lightning.mp3'], bus: 'sfx', gain: 0.8, pitch: 1, jitterDb: 1.5, maxVoices: 3, minInterval: 0.08, priority: 1 },
   'hit.crit': { files: ['hit/crit.mp3'], bus: 'sfx', gain: 0.8, pitch: 1, jitterDb: 1, maxVoices: 2, minInterval: 0.12, priority: 1 },
+  // A hero's own hits, where a generated take passed the onset check (most peaked 150-200 ms late).
+  ...hit('juno', 3),
+  ...hit('kaede', 3),
 
   // Enemy deaths, by size.
   'death.small': { files: ['death/small-1.mp3', 'death/small-2.mp3'], bus: 'sfx', gain: 0.8, pitch: 1.5, jitterDb: 2, maxVoices: 3, minInterval: 0.07, priority: 1 },
   'death.large': { files: ['death/large-1.mp3', 'death/large-2.mp3'], bus: 'sfx', pitch: 0.8, jitterDb: 1, maxVoices: 2, minInterval: 0.15, priority: 2 },
   'death.boss': { files: ['death/boss.mp3'], bus: 'sfx', protect: true, priority: 3, minInterval: 1, duckMusic: { db: 6, seconds: 1.5 } },
 
-  // Spells: a cast and an impact per hero. Ultimates add a swell under the impact.
-  ...spell('brann'),
-  ...spell('orrin'),
-  ...spell('juno'),
-  ...spell('hilde'),
-  ...spell('kaede'),
-  ...spell('lysa'),
-  ...spell('ilyra'),
-  ...spell('aurel'),
+  // Spells: a cast per hero and an impact per active talent. Ultimates add a swell under the impact.
+  ...spell('brann', ['shield-slam', 'ground-pound', 'earthsplitter', 'avalanche']),
+  ...spell('orrin', ['thunderclap', 'ball-lightning', 'tempest', 'stormcallers-mark']),
+  ...spell('juno', ['piercing-round', 'suppressing-fire', 'bullet-storm', 'rift-rail']),
+  ...spell('hilde', ['breaker-swing', 'war-cry', 'rift-quake', 'gravity-hammer']),
+  ...spell('kaede', ['wind-slash', 'gale-step', 'thousand-cuts', 'storm-of-blades']),
+  ...spell('lysa', ['void-bolt', 'gravity-well', 'rift-collapse', 'entropy', 'event-horizon']),
+  ...spell('ilyra', ['starfall', 'prism', 'blinding-flash', 'supernova', 'lance-of-dawn']),
+  ...spell('aurel', ['sunstrike', 'consecrate', 'dawnbreak', 'solar-avatar']),
   'spell.ultimate': { files: ['spell/ultimate.mp3'], bus: 'sfx', protect: true, priority: 3, minInterval: 0.5, duckMusic: { db: 4, seconds: 1.2 } },
+
+  // The heroes' voices.
+  ...voice('brann', LINES),
+  ...voice('orrin', LINES),
+  ...voice('juno', LINES),
+  ...voice('hilde', LINES),
+  ...voice('kaede', LINES),
+  ...voice('lysa', LINES),
+  ...voice('ilyra', LINES),
+  ...voice('aurel', LINES),
 
   // The end of a run.
   'run.victory': { files: ['run/victory.mp3'], bus: 'sfx', rank: 2, protect: true, priority: 3, minInterval: 2, duckMusic: { db: 12, seconds: 2.5 } },
@@ -139,12 +201,15 @@ export type CueId = keyof typeof CUES;
 
 export const isCueId = (id: string): id is CueId => Object.hasOwn(CUES, id);
 
-/** Loop lengths are the sources' exact lengths, as ffprobe reads them. */
+/**
+ * Original score generated with ElevenLabs (tools/audio/elevenlabs-briefs.json), folded into loops by
+ * tools/audio/master.py: loop lengths and starts are the numbers it prints.
+ */
 export const MUSIC = {
-  title: { file: 'music/title.mp3', loopSeconds: 46.451633 },
-  prep: { file: 'music/prep.mp3', loopSeconds: 71.489365 },
-  combat: { file: 'music/combat.mp3', loopSeconds: 124.235306 },
-  boss: { file: 'music/boss.mp3', loopSeconds: 123.428594, gain: 0.95 },
+  title: { file: 'music/title.mp3', loopStart: 0.1, loopSeconds: 59.551383, pad: 0.1 },
+  prep: { file: 'music/prep.mp3', loopStart: 0.1, loopSeconds: 68.572449, pad: 0.1 },
+  combat: { file: 'music/combat.mp3', loopStart: 0.1, loopSeconds: 111.449796, pad: 0.1 },
+  boss: { file: 'music/boss.mp3', loopStart: 0.1, loopSeconds: 75.602222, pad: 0.1 },
 } satisfies Record<string, MusicDef>;
 
 export type MusicId = keyof typeof MUSIC;

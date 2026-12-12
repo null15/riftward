@@ -103,8 +103,9 @@ describe('event to sound', () => {
   it('leaves hits and kills to their landing, with a crit layer on a critical blow', () => {
     expect(cues(hit(kaede), hit(kaede, { crit: true }), hit(kaede, { source: 'proc' }))).toEqual([]);
     expect(cues({ type: 'kill', heroUid: kaede, enemyId: 1, enemyDefId: 'wisp', gold: 1, x: 0, y: 0 })).toEqual([]);
-    expect(landed(strike('kaede'))).toEqual(['hit.slash']);
-    expect(landed(strike('kaede', true))).toEqual(['hit.slash', 'hit.crit']);
+    // Kaede has hits of her own; Orrin falls back to her attack look's.
+    expect(landed(strike('kaede'))).toEqual(['hit.kaede']);
+    expect(landed(strike('kaede', true))).toEqual(['hit.kaede', 'hit.crit']);
     expect(landed(strike('orrin'))).toEqual(['hit.lightning']);
   });
 
