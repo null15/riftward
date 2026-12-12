@@ -8,7 +8,8 @@ import { PROGRESSION } from './progression';
 /**
  * Whole-game checks with the real content, played by the balance bot's
  * policies (tools/balance). These guard the pacing rule of DESIGN.md section
- * 3.8 and the determinism rule, not exact balance numbers.
+ * 1 (shop, talent, portal offer and MVP by wave 3) and the determinism rule,
+ * not exact balance numbers.
  */
 
 const pool = PROGRESSION.starterHeroes;

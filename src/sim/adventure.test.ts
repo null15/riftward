@@ -32,8 +32,9 @@ describe('tier scaling', () => {
       expect(t3.waves[n]!.hpMult).toBeCloseTo(t1.waves[n]!.hpMult * (1 + 2 * adv.hpPerTier));
     }
     const count = (sim: Sim) => sim.waves.reduce((sum, w) => sum + w.spawns.length, 0);
-    expect(count(t2)).toBeGreaterThan(count(t1) * 1.05);
-    expect(count(t3)).toBeGreaterThan(count(t2) * 1.05);
+    // The first waves get only part of the bonus, so the whole run grows by a little less than countPerTier.
+    expect(count(t2)).toBeGreaterThan(count(t1) * (1 + adv.countPerTier / 2));
+    expect(count(t3)).toBeGreaterThan(count(t2) * (1 + adv.countPerTier / 2));
     // The schedule of elites and bosses does not move.
     expect(t3.waves.map((w) => w.kind)).toEqual(t1.waves.map((w) => w.kind));
   });
