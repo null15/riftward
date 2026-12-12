@@ -74,7 +74,7 @@ def v01():
                 for ox in (0, n, 2 * n):
                     d.line([(x + ox, y + oy), (x + L + ox, y + oy + rng.uniform(-2, 2))], fill=255, width=1)
     lines = wrapped_layer(n, cleave, 0.4)
-    v = 1 + strata * 0.16 + cloud * 0.12 + grain(n, 104) * 0.03 + lines * 0.22
+    v = 1 + strata * 0.3 + cloud * 0.2 + grain(n, 104) * 0.05 + lines * 0.4
     save('v01-body.webp', tint((33, 38, 45), v))
     h, w = 48, 512
     brush = stretched(512, 105, 1, 16, 1.0, 2)[:h] - 0.5
@@ -139,7 +139,7 @@ def v04():
     """Verdigris: a dark green-grey slate body, and a copper edge with patina blooms for the frame band."""
     n = 256
     cloud = noise(n, n, 401, 6, 4) - 0.5
-    save('v04-body.webp', tint((31, 38, 38), 1 + cloud * 0.18 + grain(n, 402) * 0.03))
+    save('v04-body.webp', tint((31, 38, 38), 1 + cloud * 0.34 + grain(n, 402) * 0.05))
     m = 128
     patina = noise(m, m, 403, 1.0, 4)
     p = np.clip((patina - 0.46) * 5, 0, 1)
@@ -160,7 +160,7 @@ def v05():
         dx = np.minimum(abs(xx - cx), n - abs(xx - cx)); dy = np.minimum(abs(yy - cy), n - abs(yy - cy))
         d = np.hypot(dx, dy)
         rip += np.sin(d / rng.uniform(5, 9)) * np.exp(-d / 70)
-    v = 1 + rip * 0.22 + (noise(n, n, 502, 6, 3) - 0.5) * 0.14 + grain(n, 503) * 0.025
+    v = 1 + rip * 0.4 + (noise(n, n, 502, 6, 3) - 0.5) * 0.08 + grain(n, 503) * 0.03
     save('v05-body.webp', tint((17, 15, 23), v))
 
 
@@ -256,7 +256,7 @@ def v10():
             for oy in (0, n, 2 * n):
                 for ox in (0, n, 2 * n):
                     d.line([(x + ox, y + oy), (x + ox + L * np.cos(a), y + oy + L * np.sin(a))], fill=255, width=1)
-    v = 1 + (noise(n, n, 1002, 5, 3) - 0.5) * 0.14 + grain(n, 1003) * 0.03 + wrapped_layer(n, fibres, 0.5) * 0.25
+    v = 1 + (noise(n, n, 1002, 5, 3) - 0.5) * 0.2 + grain(n, 1003) * 0.04 + wrapped_layer(n, fibres, 0.5) * 0.5
     save('v10-body.webp', tint((12, 17, 30), v))
 
 

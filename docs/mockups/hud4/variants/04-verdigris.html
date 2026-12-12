@@ -65,4 +65,6 @@
 .tavern { top: 72px; }
 .tavern::after { content: ''; position: absolute; right: -19px; top: 106px; border: 9px solid transparent; border-left: 10px solid #a0663c; }
 .row .cursor { left: 196px; top: 40px; }
+/* Alegreya draws old-style digits by default, and the font shorthands reset font-variant-numeric: force lining. */
+.stage, .stage * { font-variant-numeric: lining-nums !important; }
 </style>

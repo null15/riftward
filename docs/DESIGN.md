@@ -173,11 +173,21 @@ Consequences:
 
   - Footprint (panels only): nothing selected 6.2 to 10.9% with 11 words;
     Kaede selected 22.3 to 30.4% with 25 to 28 words; Tavern open 20.1 to
-    28.5%. No panel covers Kaede when she is selected, or the rift ring and
-    the core tile otherwise (`build.py` checks the rectangles).
-  - At 1024 by 640 the hero mode of 01, 02, 04, 06, 08 and 09 fits as drawn;
-    03's console needs a narrower column set, 05's card is 4 px too tall, 07's
-    card must clamp to the screen, and 10's strip needs about 16 px less.
+    28.5%. Not comparable with round 3: the top bar now counts as three
+    boxes round its content instead of one full-width box, and 06's hanging
+    plate frame and corner menu are not counted. No panel covers Kaede when
+    she is selected, or the rift ring and the core tile otherwise
+    (`build.py` checks the rectangles). On this camera every variant but 05
+    and 10 cuts into her range ring (01 only with the stash corner).
+  - At 1024 by 640, worked out from the CSS sizes (panels keep their pixel
+    size and their edge): 01, 02, 04 and 06 fit as drawn. 03's console
+    columns need 1248 px, so it needs a narrower set. 05's card ends at
+    644. 07's card must clamp to the screen. 08's panel and stash (976 px
+    together) fit only if centred as a pair. 09's stash ends at 668 and must
+    move beside the card, and its rail runs to 704, so four heroes and Start
+    wave need about 64 px less. 10's strip needs about 35 px less.
+  - Materials at 1x: `docs/mockups/hud4/renders/materials.jpg` shows an
+    empty window of each variant.
   - Tools: `layout.html` holds the content with no positions, `base.css` is
     skin B in round 3's positions, each `variants/*.html` restyles and moves
     it (and may add elements of its own), `textures.py` bakes every variant's
