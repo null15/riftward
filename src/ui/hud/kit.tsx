@@ -17,12 +17,23 @@ export function Icon({ name, className }: { name: string; className?: string }) 
   );
 }
 
-const PORTRAITS = import.meta.glob<string>('./art/*.jpg', { eager: true, query: '?url', import: 'default' });
+const ART = import.meta.glob<string>('./art/*.{jpg,webp}', { eager: true, query: '?url', import: 'default' });
 
-/** Portrait picture of a hero by id, or undefined when there is none yet. */
+/**
+ * Head-and-shoulders picture of a hero by id (for medals), or undefined when there is none yet. The transparent
+ * cut from her 2D portrait (`tools/portraits.py`) wins over an old placeholder JPG.
+ */
 export function portraitUrl(heroId: string): string | undefined {
-  return PORTRAITS[`./art/${heroId}.jpg`];
+  return ART[`./art/${heroId}-head.webp`] ?? ART[`./art/${heroId}.jpg`];
 }
+
+/** The whole transparent waist-up figure of a hero (for the MVP cut-in), or undefined when she has none yet. */
+export function figureUrl(heroId: string): string | undefined {
+  return ART[`./art/${heroId}.webp`];
+}
+
+/** Every figure, so a screen that shows one can decode them all ahead of time and never pop one in late. */
+export const figureUrls = (): string[] => Object.entries(ART).filter(([path]) => path.endsWith('.webp') && !path.endsWith('-head.webp')).map(([, url]) => url);
 
 export function Portrait({ heroId, className, children }: { heroId: string; className?: string; children?: ReactNode }) {
   const url = portraitUrl(heroId);

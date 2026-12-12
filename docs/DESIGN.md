@@ -1,4 +1,4 @@
-# Design: Riftward (working title)
+# Design: Riftward
 
 Anime hero tower defense for **OpenGame Game Jam #1**, Strategy track.
 This file is the source of truth for decisions. Change it in the same commit as
@@ -470,11 +470,16 @@ Everything in this section is **DEFAULT** unless marked otherwise.
   an ordinary hit has no number, so the ones that matter stay readable. A
   leak flashes the screen edges red once and makes the core swell and burn
   red.
-- MVP cut-in (DEFAULT, 2026-12-12; `MvpCutIn` in `src/ui/hud/Moments.tsx`):
-  when a wave is cleared, a slanted graphite band crosses the middle of the
-  screen for 1.9 s with the MVP's portrait, name, class, damage and kills,
-  edged in her colour. It takes no clicks and plays once per wave; reduced
-  motion shows it without movement.
+- MVP cut-in (DEFAULT, 2026-12-12, redone the same day; `MvpCutIn` in
+  `src/ui/hud/Moments.tsx`). The owner rejected the first version ("ugly",
+  "not graphite", "not 2D texture"; "it should be a transparent 2D avatar of
+  the character so it's more sleek and clean"). Now: when a wave is cleared, a
+  straight band of the window material (graphite body, steel edges, a thin
+  line of the hero's colour along the bottom) opens across the upper middle
+  for 2.1 s. The MVP's transparent waist-up portrait stands in it with her
+  head and shoulders above the band, beside her name, class, damage and kills
+  in a dark well. No skew, no speed lines, no gradient fill. It takes no
+  clicks and plays once per wave; reduced motion shows it without movement.
 
 ### 3.3 Items
 
@@ -657,7 +662,13 @@ twice. Raw downloads go to `assets-src/` (git-ignored).
   shows a raw result (`cam=front|face|game`, `clip=<name>`, `shots=4`).
 - **World art:** the terrain is procedural (`src/render/world.ts`, textures
   baked at startup by `src/render/procedural.ts`). It ships no image files.
-- **2D art:** the same sheet feeds portraits, shop cards and the MVP splash.
+- **2D art (2026-12-12):** each hero has a waist-up portrait made from her
+  concept sheet with Meshy Image to Image (`pipeline.mjs portrait <id>`,
+  `nano-banana-2`, 6 credits, transparent background). `tools/portraits.py`
+  cuts two transparent WebP files from it into `src/ui/hud/art/`: the whole
+  figure (the MVP cut-in, the title screen) and a head-and-shoulders crop
+  (medals: roster, hero card, shop). The prompt must insist on a waist-up
+  framing: two of eight first came back full-body and were redrawn.
 - **Audio:** ElevenLabs for hero barks, announcer and sound effects.
 - **Credit plan (1,000 Meshy credits):** concept 6, model 15, rig 5, clips 3
   each, so about 38 per hero with four clips. 8 heroes ~305, 3 bosses + 2
@@ -671,6 +682,15 @@ twice. Raw downloads go to `assets-src/` (git-ignored).
   retexture makes the 3D face good enough. Not yet seen: the attack clip in
   combat (the sword stays sheathed while the empty hand swings; a blade on the
   hand bone or another clip would fix it).
+- **Hero batch (2026-12-12, owner's go, 299 credits, about 15 minutes):**
+  the seven other heroes went through concept, model, rig and three clips
+  each (idle, an attack, a cast or special), plus eight portraits. All eight
+  heroes are adult women, bright and bold, each in her `visual.color`. Ilyra's
+  first concept carried a long lance across her body, which would skin badly,
+  so she was redrawn without a weapon (light wings folded on her back).
+  Balance after the batch: 756 credits. Not yet seen up close: whether each
+  attack clip suits its hero (the clip is chosen per hero in
+  `src/render/heroes.ts`).
 - **Retexture test (2026-12-11, 10 credits):** `pipeline.mjs retex kaede`
   repaints the model with `meshy-7`, using the concept sheet as the style and
   keeping the UVs; `pack kaede --texture retex` puts it in the game. The owner
@@ -712,7 +732,6 @@ free (the camera still frames as if the HUD were absent).
 
 ## 7. Open questions
 
-- Final game title (3 to 40 characters).
 - Item merge rule (section 3.3).
 - Which row of the difficulty targets governs (section 3.7): the starter
   targets for Adventures 5 and 7 and the all-heroes target for Adventure 10

@@ -1,5 +1,8 @@
 {
-  "style": "Original anime character design, single character, full body, front view, standing straight, adult proportions about seven heads tall (not chibi), clean cel-shaded 3D game model look, bright saturated colours with one bold accent colour, flat colour areas with crisp shadow shapes, a strong silhouette that reads from far away, detailed layered outfit, fully clothed, hair no longer than the shoulder blades, no cape, no floor-length skirt, empty hands, plain background.",
+  "styles": {
+    "hero": "Original anime character design, single character, full body, front view, standing straight, adult proportions about seven heads tall (not chibi), clean cel-shaded 3D game model look, bright saturated colours with one bold accent colour, flat colour areas with crisp shadow shapes, a strong silhouette that reads from far away, detailed layered outfit, fully clothed, hair no longer than the shoulder blades, no cape, no floor-length skirt, empty hands, plain background.",
+    "enemy": "Original monster design for a stylized fantasy tower defense game, single creature, full body, three-quarter front view, clean cel-shaded 3D game model look, bright saturated colours, flat colour areas with crisp shadow shapes, a bold simple silhouette that reads at a small size from far above, compact body with no thin dangling parts, no text, plain background."
+  },
   "units": {
     "kaede": {
       "prompt": "Kaede Ashwind, a blade dancer from a wind-swept eastern realm. Young adult woman, black hair in a high ponytail tied with a red cord, calm confident face. Fitted jade-green short jacket with white trim over a dark teal knee-length split hakama, black leggings, laced boots, red sash, a sheathed katana worn at the hip.",
@@ -10,6 +13,125 @@
         219,
         242
       ]
+    },
+    "brann": {
+      "prompt": "Brann Ironvow, a bulwark knight. Adult woman with a strong athletic build, short copper-red hair in a sharp undercut, determined grin, a small scar on one cheek. Bright coral-orange and polished steel plate armour over a cream padded gambeson: big rounded pauldrons, a breastplate with a coral sun crest, armoured gauntlets and greaves, a short coral tabard to mid-thigh. A large round shield strapped flat on her back and a sheathed broadsword at the hip.",
+      "height": 1.7,
+      "polycount": 18000,
+      "actions": [
+        0,
+        97,
+        242
+      ]
+    },
+    "orrin": {
+      "prompt": "Orrin Vasht, a storm scribe. Adult woman, slim, silver-white hair in a chin-length bob with a single violet streak, sharp violet eyes, round spectacles. A violet and deep indigo high-collared scholar's coat cut to the knee with gold lightning-bolt embroidery, fitted white shirt, dark trousers, tall boots, ink-stained fingerless gloves, a thick tome chained to her belt and glowing violet runes on the cuffs.",
+      "height": 1.7,
+      "polycount": 18000,
+      "actions": [
+        0,
+        129,
+        125
+      ]
+    },
+    "juno": {
+      "prompt": "Juno Vale, a gunslinger. Adult woman, tanned, wavy honey-blonde hair tied in a low side ponytail over the shoulder, confident smirk, a wide-brimmed sunflower-yellow hat. Cropped mustard-yellow leather jacket with brass buttons, white shirt, tan corset belt, dark brown fitted trousers, knee-high boots, crossed gun belts with two holstered revolvers on the hips, a red bandana at the neck.",
+      "height": 1.7,
+      "polycount": 18000,
+      "actions": [
+        0,
+        232,
+        236
+      ]
+    },
+    "hilde": {
+      "prompt": "Hilde Varr, a rift breaker. Tall muscular adult woman, rose-pink hair in a thick braid to the shoulder blades, shaved side, bold freckles, fierce expression. Heavy magenta and charcoal armour with chunky rounded plates, a fur-lined collar, bare toned upper arms with bronze arm rings, thick gauntlets, armoured boots, a wide studded belt, and a huge two-handed war hammer strapped across her back.",
+      "height": 1.7,
+      "polycount": 18000,
+      "actions": [
+        0,
+        128,
+        238
+      ]
+    },
+    "lysa": {
+      "prompt": "Lysa Morrow, a rift witch. Adult woman, long wavy cornflower-blue hair to the shoulder blades, gentle mischievous smile, a tall pointed blue witch hat with a silver crescent pin and a star charm. Royal blue and white layered dress with a fitted bodice, puffed sleeves and a knee-length tiered skirt, white stockings, buckled ankle boots, a satchel of glowing potion vials, a small glowing blue orb hanging from her belt.",
+      "height": 1.7,
+      "polycount": 18000,
+      "actions": [
+        0,
+        130,
+        125
+      ]
+    },
+    "ilyra": {
+      "prompt": "Ilyra Venn, a star lancer. Adult woman, slender and tall, ice-white hair in a high bun with two short strands framing her face, calm cool gaze, a silver star-shaped circlet. Sleek cyan and white light armour with glowing cyan seams: fitted bodysuit, angular shoulder guards, a short armoured skirt over leggings, long armoured boots, star motifs on the chest. No weapon: a small silver star emblem on her belt, and short glowing cyan light wings folded flat against her upper back, no longer than her shoulder blades.",
+      "height": 1.7,
+      "polycount": 18000,
+      "actions": [
+        0,
+        240,
+        126
+      ]
+    },
+    "aurel": {
+      "prompt": "Aurel Kestrane, a sunforged templar. Adult woman with a regal heroic presence, golden blonde hair in a short layered cut, warm amber eyes, serene confident smile, a radiant golden sun-ray halo ornament behind her head. Gleaming gold and white ornate plate armour with sun engravings, a white surcoat to the knee with gold trim, gold gauntlets and sabatons, a red gem on the breastplate, a sheathed golden longsword at the hip.",
+      "height": 1.7,
+      "polycount": 18000,
+      "actions": [
+        0,
+        131,
+        221
+      ]
+    },
+    "rift-slime": {
+      "style": "enemy",
+      "pose": null,
+      "rig": false,
+      "prompt": "Rift Slime: a round glossy jelly blob monster, translucent-looking purple body with a darker violet core, two big simple eyes, a small wobbly crest of three drips on top, low and wide like a pudding.",
+      "polycount": 8000
+    },
+    "swarmling": {
+      "style": "enemy",
+      "pose": null,
+      "rig": false,
+      "prompt": "Swarmling: a small pink six-legged beetle-like critter with a round armoured shell, stubby legs tucked close to the body, a short pair of mandibles, two bright eyes, built low to the ground.",
+      "polycount": 6000
+    },
+    "wisp": {
+      "style": "enemy",
+      "pose": null,
+      "rig": false,
+      "prompt": "Void Wisp: a floating spirit made of a glowing cyan orb with a pale mask-like face and three short flame-shaped tails curling below it, no limbs.",
+      "polycount": 6000
+    },
+    "construct": {
+      "style": "enemy",
+      "pose": null,
+      "rig": false,
+      "prompt": "Shard Construct: a heavy squat golem built of slate-grey stone blocks bound by glowing crystal shards, thick round body, very short legs, chunky fists resting on the ground, a single glowing crystal eye.",
+      "polycount": 10000
+    },
+    "world-eater": {
+      "style": "enemy",
+      "pose": null,
+      "rig": false,
+      "prompt": "The World Eater: a colossal floating maw monster, a huge round armoured shell of dark gold plates with a giant toothy mouth on the front, rows of small glowing eyes above the mouth, short tentacles curling underneath, menacing but readable shape.",
+      "polycount": 20000
+    },
+    "rift-knight": {
+      "style": "enemy",
+      "prompt": "Rift Knight: a tall armoured humanoid knight made of dark purple rift metal, horned helmet with a glowing violet visor slit, broad spiked pauldrons, cracked armour leaking violet light, standing upright on two legs, arms at its sides, empty hands, a sheathed greatsword on its back.",
+      "height": 2.2,
+      "polycount": 16000,
+      "actions": []
+    },
+    "rift-tyrant": {
+      "style": "enemy",
+      "prompt": "Rift Tyrant: a huge hulking horned demon brute in crimson and black armour plates, glowing red cracks along the body, thick arms, clawed empty hands, a tattered loincloth with a bone belt, standing upright on two legs in a wide stance.",
+      "height": 2.6,
+      "polycount": 18000,
+      "actions": []
     }
   }
 }

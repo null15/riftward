@@ -33,6 +33,13 @@ import { HERO_HEIGHT } from './layout';
  */
 const MODELS: Record<string, { file: string; idle: string; attack: string }> = {
   kaede: { file: 'models/kaede.glb', idle: 'Idle', attack: 'Right_Hand_Sword_Slash' },
+  brann: { file: 'models/brann.glb', idle: 'Idle', attack: 'Left_Slash' },
+  orrin: { file: 'models/orrin.glb', idle: 'Idle', attack: 'mage_soell_cast' },
+  juno: { file: 'models/juno.glb', idle: 'Idle', attack: 'Cowboy_Quick_Draw_Shooting' },
+  hilde: { file: 'models/hilde.glb', idle: 'Idle', attack: 'Heavy_Hammer_Swing' },
+  lysa: { file: 'models/lysa.glb', idle: 'Idle', attack: 'mage_soell_cast_1' },
+  ilyra: { file: 'models/ilyra.glb', idle: 'Idle', attack: 'Thrust_Slash' },
+  aurel: { file: 'models/aurel.glb', idle: 'Idle', attack: 'mage_soell_cast_2' },
 };
 
 /** Outline thickness in model units (the models are about 1.7 units tall before scaling). */

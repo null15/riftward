@@ -1,4 +1,4 @@
-# Riftward (working title)
+# Riftward
 
 Anime hero tower defense for OpenGame Game Jam #1 (Strategy track). Towers are
 heroes with attributes, levels, items and talents. One Adventure is 25 waves on a
@@ -108,9 +108,9 @@ sett road two cells wide with a low dark kerb, bright lawn where heroes can be
 built, sun shadows, void backdrop). Each hero stands on a pad that stays in
 its own cell: a tinted wash, a crisp rim line, and a spill of light only on
 open sides (DESIGN.md section 2, "Hero pads"). The camera opens on four fifths of the map
-(`src/render/camera.ts`). Kaede has a Meshy model with cel shading
-(`src/render/heroes.ts`); the other heroes are capsules and enemies are
-spheres. Three buildings (Tavern T, Armoury I, Portal P) stand on the
+(`src/render/camera.ts`). All eight heroes have Meshy models with cel shading
+(`src/render/heroes.ts`) and 2D portraits (`src/ui/hud/art`, cut by
+`tools/portraits.py`); enemies are still spheres. Three buildings (Tavern T, Armoury I, Portal P) stand on the
 reserved map edges as procedural models (`src/render/buildings.ts`); each
 opens its own HUD window, and its nameplate clamps to the screen edge when
 the building is off screen. Combat effects (attack strokes and bolts per hero,

@@ -195,34 +195,40 @@
  * MVP cut-in: a slanted graphite band across the middle with speed lines, the hero's portrait in a slanted window
  * and her name. In 220 ms, held, out in 280 ms (CUT_IN_MS in Moments.tsx is the whole run). Pointer-transparent.
  */
-.hud .cutin { position: absolute; left: 0; right: 0; top: 30%; height: 148px; pointer-events: none; }
-.hud .cutin .band { position: absolute; left: -6%; right: -6%; top: 0; bottom: 0; transform: skewY(-3deg); overflow: hidden;
-  background: linear-gradient(90deg, rgba(14, 17, 21, 0.94), rgba(30, 35, 42, 0.94) 55%, rgba(14, 17, 21, 0.9));
-  box-shadow: 0 2px 0 var(--hc), 0 -2px 0 var(--hc), 0 10px 30px rgba(0, 0, 0, 0.55);
-  animation: cutin-band 1900ms cubic-bezier(0.2, 0.8, 0.2, 1) both; }
-.hud .cutin .speed { position: absolute; inset: 0 -200px 0 0; opacity: 0.5;
-  background: repeating-linear-gradient(90deg, transparent 0 36px, rgba(255, 255, 255, 0.07) 36px 38px, transparent 38px 90px, rgba(255, 255, 255, 0.04) 90px 91px);
-  animation: cutin-speed 400ms linear infinite; }
-.hud .cutin .art { position: absolute; right: 16%; top: -26px; width: 210px; height: 200px; overflow: hidden; transform: skewX(-12deg);
-  border-left: 3px solid var(--hc); border-right: 3px solid var(--hc); background: #0c0f12;
-  animation: cutin-art 1900ms cubic-bezier(0.2, 0.8, 0.2, 1) both; }
-.hud .cutin .art img { position: absolute; left: -20%; top: 0; width: 140%; height: 100%; object-fit: cover; object-position: 50% 18%; transform: skewX(12deg); }
-.hud .cutin .text { position: absolute; left: 16%; top: 50%; transform: translateY(-50%); animation: cutin-text 1900ms cubic-bezier(0.2, 0.8, 0.2, 1) both; }
-.hud .cutin .tag { font: 800 15px/1.2 var(--f); letter-spacing: 0.22em; color: var(--gold); text-transform: uppercase; text-shadow: 0 1px 2px #000; }
-.hud .cutin .who { font: 900 46px/1.1 var(--f); letter-spacing: 0.01em; color: #fff; text-shadow: 0 2px 0 rgba(0, 0, 0, 0.6), 0 0 18px rgba(0, 0, 0, 0.5); }
-.hud .cutin .what { margin-top: 4px; font: 700 16px/1.3 var(--f); color: var(--ink); text-shadow: 0 1px 2px #000; }
-.hud .cutin .what .num { color: var(--hc); }
-/* 220 ms of 1900 is 11.6%; the exit starts at 85% and takes 280 ms. */
-@keyframes cutin-band { 0% { transform: skewY(-3deg) translateX(-104%); } 11.6% { transform: skewY(-3deg) translateX(0); }
-  85% { transform: skewY(-3deg) translateX(0); opacity: 1; } 100% { transform: skewY(-3deg) translateX(104%); opacity: 1; } }
-/* The portrait rests inside the screen, so it fades as well as moves: no sliver is left at either end. */
-@keyframes cutin-art { 0%, 4% { transform: skewX(-12deg) translateX(140%); opacity: 0; } 17% { transform: skewX(-12deg) translateX(0); opacity: 1; }
-  85% { transform: skewX(-12deg) translateX(-12px); opacity: 1; } 100% { transform: skewX(-12deg) translateX(160%); opacity: 0; } }
-@keyframes cutin-text { 0%, 6% { transform: translate(-60px, -50%); opacity: 0; } 18% { transform: translate(0, -50%); opacity: 1; }
-  85% { transform: translate(14px, -50%); opacity: 1; } 100% { transform: translate(120%, -50%); opacity: 0; } }
-@keyframes cutin-speed { from { transform: translateX(0); } to { transform: translateX(-182px); } }
+/*
+ * MVP cut-in: a band of the window material (graphite body, steel edges, a thin line of the hero's colour along the
+ * bottom) across the upper middle, the hero's transparent portrait standing in it with her head and shoulders above it,
+ * and her name and numbers in a dark well beside her. No skew, no gradient fills: the same plate as every window.
+ * Timing, of 2100 ms: in by 280 ms (13.3%), hold, out from 1820 ms (86.7%).
+ */
+.hud .cutin { position: absolute; left: 0; right: 0; top: 34%; height: 132px; pointer-events: none; }
+.hud .cutin .band { position: absolute; left: 0; right: 0; top: 0; bottom: 0; background: url(./tex/v01-body.webp) 0 0 / 256px 256px;
+  border-top: 1.5px solid var(--edge); border-bottom: 1.5px solid var(--edge);
+  box-shadow: inset 0 1px 0 #12161a, inset 0 -1px 0 #12161a, inset 0 -3px 0 var(--hc), 0 12px 28px rgba(0, 0, 0, 0.6);
+  transform-origin: 0 50%; animation: cutin-band 2100ms cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+.hud .cutin .fig { position: absolute; bottom: 3px; left: calc(50% - 400px); height: 340px; width: auto; display: block;
+  filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.55));
+  -webkit-mask-image: linear-gradient(#000 82%, transparent); mask-image: linear-gradient(#000 82%, transparent);
+  animation: cutin-fig 2100ms cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+.hud .cutin .text { position: absolute; top: 16px; bottom: 16px; left: calc(50% - 140px); min-width: 420px; padding: 12px 24px 12px 20px; border-radius: 4px;
+  display: flex; flex-direction: column; justify-content: center;
+  background: rgba(6, 8, 10, 0.55); box-shadow: inset 0 0 0 1px #2b323a, inset 0 2px 8px rgba(0, 0, 0, 0.5), inset 3px 0 0 var(--hc);
+  animation: cutin-text 2100ms cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+.hud .cutin:not(.with-art) .text { left: 50%; translate: -50% 0; }
+.hud .cutin .tag { display: flex; align-items: center; gap: 8px; font: 800 13px/1.2 var(--f); letter-spacing: 0.2em; color: var(--gold); text-transform: uppercase; text-shadow: 0 1px 2px #000; }
+.hud .cutin .tag .dot { width: 4px; height: 4px; border-radius: 50%; background: var(--ink-lo); }
+.hud .cutin .who { margin-top: 2px; font: 800 38px/1.1 var(--f); letter-spacing: 0.01em; color: var(--ink-hi); text-shadow: 0 2px 2px rgba(0, 0, 0, 0.7); white-space: nowrap; }
+.hud .cutin .what { margin-top: 6px; display: flex; gap: 18px; font: 700 15px/1.3 var(--f); color: var(--ink-lo); text-shadow: 0 1px 2px #000; white-space: nowrap; }
+.hud .cutin .what .num { color: var(--ink-hi); font-weight: 800; }
+.hud .cutin .what .cls { color: var(--hc); }
+@keyframes cutin-band { 0% { transform: scaleX(0); opacity: 0; } 13.3% { transform: scaleX(1); opacity: 1; }
+  86.7% { transform: scaleX(1); opacity: 1; } 100% { transform: scaleX(1); opacity: 0; } }
+@keyframes cutin-fig { 0%, 4% { transform: translateX(-48px); opacity: 0; } 17% { transform: translateX(0); opacity: 1; }
+  86.7% { transform: translateX(8px); opacity: 1; } 100% { transform: translateX(40px); opacity: 0; } }
+@keyframes cutin-text { 0%, 7% { transform: translateX(32px); opacity: 0; } 19% { transform: translateX(0); opacity: 1; }
+  86.7% { transform: translateX(0); opacity: 1; } 100% { transform: translateX(-24px); opacity: 0; } }
 @media (prefers-reduced-motion: reduce) {
-  .hud .cutin .band, .hud .cutin .art, .hud .cutin .text, .hud .cutin .speed { animation: none; }
+  .hud .cutin .band, .hud .cutin .fig, .hud .cutin .text { animation: none; }
 }
 
 /* Wave summary and MVP, under the top bar. */

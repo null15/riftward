@@ -1,9 +1,9 @@
 import { useEffect, useState, type CSSProperties } from 'react';
 import { useActions, useSection } from '@/ui/context';
-import { Portrait, Window, clearTip, portraitUrl } from './kit';
+import { Portrait, Window, clearTip, figureUrl, figureUrls } from './kit';
 
 /** How long the MVP cut-in stays, entrance and exit included, in wall-clock milliseconds. */
-const CUT_IN_MS = 1900;
+const CUT_IN_MS = 2100;
 
 /** Three talent cards from the hero's own pool, in a strip along the bottom so the hero and her range stay in view. */
 export function TalentPick() {
@@ -83,14 +83,23 @@ export function Summary() {
 }
 
 /**
- * The MVP cut-in: when a wave is cleared, a slanted band crosses the middle of the screen with the best hero's
- * portrait, name and numbers, then leaves. It plays once per wave, never takes a click (the band lets the pointer
- * through) and runs on CSS animations, so React renders it twice: on and off. Reduced motion shows it still.
+ * The MVP cut-in: when a wave is cleared, a graphite band slides across the upper middle of the screen and the best
+ * hero's transparent portrait rises out of it beside her name and numbers, then both leave. It plays once per wave,
+ * never takes a click and runs on CSS animations, so React renders it twice: on and off. Reduced motion shows it
+ * still. A hero without a portrait yet gets the band and the text only.
  */
 export function MvpCutIn() {
   const summary = useSection('summary');
   const wave = summary?.mvp ? summary.wave : null;
   const [shown, setShown] = useState<number | null>(null);
+  useEffect(() => {
+    // Decode every portrait up front, so the first cut-in never shows an empty frame while its picture loads.
+    for (const url of figureUrls()) {
+      const img = new Image();
+      img.src = url;
+      void img.decode().catch(() => undefined);
+    }
+  }, []);
   useEffect(() => {
     if (wave === null) return;
     setShown(wave);
@@ -99,23 +108,24 @@ export function MvpCutIn() {
   }, [wave]);
   const mvp = summary?.mvp;
   if (!mvp || shown === null || shown !== summary.wave) return null;
-  const art = portraitUrl(mvp.heroId);
+  const art = figureUrl(mvp.heroId);
   return (
-    <div className="cutin" key={shown} style={{ '--hc': mvp.color } as CSSProperties} aria-live="polite">
-      <div className="band">
-        <div className="speed" />
-      </div>
-      {art && (
-        <div className="art">
-          <img src={art} alt="" draggable={false} />
-        </div>
-      )}
+    <div className={`cutin ${art ? 'with-art' : ''}`} key={shown} style={{ '--hc': mvp.color } as CSSProperties} aria-live="polite">
+      <div className="band" />
+      {art && <img className="fig" src={art} alt="" draggable={false} />}
       <div className="text">
-        <div className="tag">MVP · Wave {summary.wave}</div>
+        <div className="tag">
+          MVP <span className="dot" /> Wave {summary.wave}
+        </div>
         <div className="who">{mvp.name}</div>
         <div className="what">
-          {mvp.title} · <span className="num">{mvp.damage.toLocaleString('en-US')}</span> damage · <span className="num">{mvp.kills}</span>{' '}
-          {mvp.kills === 1 ? 'kill' : 'kills'}
+          <span className="cls">{mvp.title}</span>
+          <span className="stat">
+            <span className="num">{mvp.damage.toLocaleString('en-US')}</span> damage
+          </span>
+          <span className="stat">
+            <span className="num">{mvp.kills}</span> {mvp.kills === 1 ? 'kill' : 'kills'}
+          </span>
         </div>
       </div>
     </div>

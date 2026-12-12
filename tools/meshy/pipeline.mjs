@@ -6,6 +6,8 @@
 //
 //   node tools/meshy/pipeline.mjs anims <search>          list library animations (find action ids)
 //   node tools/meshy/pipeline.mjs run <briefId> [--to concept|model|rig|anim] [--redo <step>]
+//   node tools/meshy/pipeline.mjs portrait <briefId> [--redo]  2D upper-body portrait from the concept, transparent (6 credits)
+//   node tools/meshy/pipeline.mjs balance                 print the credit balance (free)
 //   node tools/meshy/pipeline.mjs retex <briefId>         repaint the model with meshy-7, guided by the concept image (10 credits)
 //   node tools/meshy/pipeline.mjs pack <briefId>          shrink clips.glb into public/models/<id>.glb (no key, no credits)
 //        --texture retex                                  use the repainted texture from the retex step
@@ -19,8 +21,13 @@
 //   model    image-to-3d, meshy-t2.5 mesh + meshy-n1 colour  15
 //   rig      biped auto-rig (also returns walk + run clips)  5
 //   anim     library clips, joined into one GLB              3 per clip
+//   portrait image-to-image, nano-banana-2, from the concept   6
+//
+// A brief picks its style prompt with `style` (default "hero"), its pose with `pose` (default "a-pose";
+// null for any pose) and stops before rigging with `"rig": false`. Task ids are saved as soon as a task
+// is created, so a run that stops while polling resumes the same task on the next run.
 import { execFileSync } from 'node:child_process';
-import { readFileSync, writeFileSync, mkdirSync, existsSync } from 'node:fs';
+import { readFileSync, writeFileSync, mkdirSync, existsSync, renameSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -44,17 +51,41 @@ async function call(method, path, body) {
   return { json: text ? JSON.parse(text) : null, retryAfter: Number(res.headers.get('retry-after')) || 5 };
 }
 
-/** Creates a task and polls the shared Tasks route until it ends. Returns the finished task. */
-async function runTask(path, body, label) {
-  let { json: task, retryAfter } = await call('POST', path, body);
-  process.stdout.write(`${label}: task ${task.id}`);
+/**
+ * Creates a task, or resumes one created earlier, and polls the shared Tasks route until it ends.
+ * `slot` is the step's record in the state file: the task id is saved there right after the POST,
+ * so a run that dies while polling resumes the same task instead of paying for a new one.
+ * A failed or cancelled task is forgotten, so the next run creates it again.
+ */
+async function runTask(path, body, label, slot, save) {
+  let task, retryAfter = 5;
+  if (slot.task && slot.pending) {
+    ({ json: task, retryAfter } = await call('GET', `/tasks/${slot.task}`));
+    process.stdout.write(`${label}: resuming task ${task.id}`);
+  } else {
+    ({ json: task, retryAfter } = await call('POST', path, body));
+    // The create call answers with the task id, either as `result` or as a whole task.
+    const id = typeof task?.result === 'string' ? task.result : task.id;
+    slot.task = id;
+    slot.pending = true;
+    save();
+    process.stdout.write(`${label}: task ${id}`);
+    if (!task.status) ({ json: task, retryAfter } = await call('GET', `/tasks/${id}`));
+  }
   while (!['SUCCEEDED', 'FAILED', 'CANCELED'].includes(task.status)) {
     await sleep(retryAfter * 1000);
     ({ json: task, retryAfter } = await call('GET', `/tasks/${task.id}`));
     process.stdout.write('.');
   }
   process.stdout.write(` ${task.status}\n`);
-  if (task.status !== 'SUCCEEDED') throw new Error(`${label} ${task.status}: ${task.task_error?.message ?? 'unknown error'}`);
+  if (task.status !== 'SUCCEEDED') {
+    delete slot.task;
+    delete slot.pending;
+    save();
+    throw new Error(`${label} ${task.status}: ${task.task_error?.message ?? 'unknown error'}`);
+  }
+  delete slot.pending;
+  save();
   return task;
 }
 
@@ -80,6 +111,17 @@ async function listAnims(search) {
   for (const a of json.result ?? json.data ?? json) console.log(a.action_id, a.key ?? a.name, '|', a.category ?? '', a.sub_category ?? '');
 }
 
+/** A step is finished when its task id is recorded and no longer marked pending. */
+const done = (slot) => Boolean(slot?.task && !slot.pending);
+
+/** The style prompt for a brief: `briefs.styles[brief.style]`, the hero style by default. */
+function stylePrompt(briefs, brief) {
+  const name = brief.style ?? 'hero';
+  const style = briefs.styles?.[name];
+  if (!style) throw new Error(`no style "${name}" in tools/meshy/briefs.json`);
+  return style;
+}
+
 async function run(id, to, redo) {
   const briefs = JSON.parse(readFileSync(join(HERE, 'briefs.json'), 'utf8'));
   const brief = briefs.units[id];
@@ -90,55 +132,90 @@ async function run(id, to, redo) {
   if (redo) for (const s of STEPS.slice(STEPS.indexOf(redo))) delete state[s];
   const raw = join(ROOT, 'assets-src', id); // raw downloads, git-ignored
   const last = STEPS.indexOf(to);
+  // Heroes are drawn in A-pose for rigging; enemies and props take any pose (`"pose": null` in the brief).
+  const pose = brief.pose === undefined ? 'a-pose' : brief.pose;
 
-  if (!state.concept) {
-    const t = await runTask('/text-to-image', {
+  if (!done(state.concept)) {
+    state.concept ??= {};
+    await runTask('/text-to-image', {
       ai_model: 'nano-banana-2',
-      prompt: `${briefs.style} ${brief.prompt}`,
-      pose_mode: 'a-pose',
+      prompt: `${stylePrompt(briefs, brief)} ${brief.prompt}`,
+      ...(pose ? { pose_mode: pose } : {}),
       background: 'transparent',
-    }, 'concept');
-    state.concept = { task: t.id };
-    save();
+    }, `${id} concept`, state.concept, save);
   }
   await fetchOutput(state.concept.task, (o) => o.image_urls?.[0], join(raw, 'concept.png'));
   if (last < 1) return;
 
-  if (!state.model) {
-    const t = await runTask('/image-to-3d', {
+  if (!done(state.model)) {
+    state.model ??= {};
+    await runTask('/image-to-3d', {
       input_task_id: state.concept.task,
       ai_model: 'meshy-t2.5',
       texture_model: 'meshy-n1',
       target_polycount: brief.polycount ?? 18000,
-      pose_mode: 'a-pose',
+      ...(pose ? { pose_mode: pose } : {}),
       target_formats: ['glb'],
-    }, 'model');
-    state.model = { task: t.id };
-    save();
+    }, `${id} model`, state.model, save);
   }
   await fetchOutput(state.model.task, (o) => o.model_urls?.glb, join(raw, 'model.glb'));
-  if (last < 2) return;
+  // Unrigged units (most enemies) stop at the model: `"rig": false` in the brief.
+  if (last < 2 || brief.rig === false) return;
 
-  if (!state.rig) {
-    const t = await runTask('/rigging', {
+  if (!done(state.rig)) {
+    state.rig ??= {};
+    await runTask('/rigging', {
       input_task_id: state.model.task,
       animation_type: brief.rig ?? 'biped',
       height_meters: brief.height ?? 1.7,
-    }, 'rig');
-    state.rig = { task: t.id };
-    save();
+    }, `${id} rig`, state.rig, save);
   }
   await fetchOutput(state.rig.task, (o) => o.rigged_character_glb_url, join(raw, 'rigged.glb'));
   await fetchOutput(state.rig.task, (o) => o.basic_animations?.walking_glb_url, join(raw, 'walking.glb'));
   await fetchOutput(state.rig.task, (o) => o.basic_animations?.running_glb_url, join(raw, 'running.glb'));
   if (last < 3 || !brief.actions?.length) return;
 
-  if (!state.anim) {
-    const t = await runTask('/animations', { rig_task_id: state.rig.task, action_ids: brief.actions }, 'anim');
-    state.anim = { task: t.id, actions: brief.actions };
-    save();
+  if (!done(state.anim)) {
+    state.anim ??= { actions: brief.actions };
+    await runTask('/animations', { rig_task_id: state.rig.task, action_ids: brief.actions }, `${id} anim`, state.anim, save);
   }
   await fetchOutput(state.anim.task, (o) => o.animation_glb_url, join(raw, 'clips.glb'));
+}
+
+/** The prompt for a hero's 2D portrait, drawn from her concept sheet. */
+const PORTRAIT_PROMPT = 'The same character as in the reference image, same face, hair, outfit and colours. Upper-body portrait from the waist up: the picture shows only her head, shoulders, arms and torso, cut off at the waist, and her legs are not in the picture. '
+  + 'three-quarter view turned slightly to the left, confident heroic pose with one hand raised near the chest, looking at the viewer. '
+  + 'High quality anime key art illustration, clean crisp line art, cel shading with soft highlights, detailed expressive eyes, '
+  + 'sharp focus on the face. Nothing held in the hands, no text, no frame, plain background.';
+
+/**
+ * Draws a hero's 2D portrait from her concept sheet with Image to Image (6 credits) and saves it
+ * with a transparent background to assets-src/<id>/portrait.png. tools/portraits.py cuts the game images from it.
+ */
+async function portrait(id, redo) {
+  const stateFile = join(HERE, 'state', `${id}.json`);
+  const state = JSON.parse(readFileSync(stateFile, 'utf8'));
+  const save = () => writeFileSync(stateFile, JSON.stringify(state, null, 2) + '\n');
+  if (!done(state.concept)) throw new Error(`run the concept step for "${id}" first`);
+  const file = join(ROOT, 'assets-src', id, 'portrait.png');
+  if (redo) { delete state.portrait; save(); if (existsSync(file)) renameSync(file, file.replace('.png', `-${Date.now()}.png`)); }
+  if (!done(state.portrait)) {
+    state.portrait ??= {};
+    await runTask('/image-to-image', {
+      ai_model: 'nano-banana-2',
+      input_task_id: state.concept.task,
+      prompt: PORTRAIT_PROMPT,
+      aspect_ratio: '3:4',
+      background: 'transparent',
+    }, `${id} portrait`, state.portrait, save);
+  }
+  await fetchOutput(state.portrait.task, (o) => o.image_urls?.[0], file);
+}
+
+/** Prints the account's credit balance. Free. */
+async function balance() {
+  const { json } = await call('GET', '/balance');
+  console.log(`credits: ${json.balance}`);
 }
 
 /**
@@ -151,7 +228,9 @@ function pack(id, texture) {
   const out = join(ROOT, 'public', 'models', `${id}.glb`);
   mkdirSync(dirname(out), { recursive: true });
   const gt = (...args) => execFileSync('corepack', ['npx', '--yes', '@gltf-transform/cli@4.5.1', ...args], { stdio: 'inherit' });
-  let source = join(raw, 'clips.glb');
+  // The most finished raw file: clips joined on the rig, the bare rig, or an unrigged model.
+  let source = ['clips.glb', 'rigged.glb', 'model.glb'].map((f) => join(raw, f)).find((f) => existsSync(f));
+  if (!source) throw new Error(`no raw model for "${id}" in assets-src/${id}`);
   if (texture) {
     // The repainted texture was made for model.glb. It fits the rigged model only if rigging kept the texture, and so the UVs.
     const original = readGlb(readFileSync(join(raw, 'model.glb')));
@@ -162,7 +241,7 @@ function pack(id, texture) {
   }
   gt('resize', source, tmp, '--width', '1024', '--height', '1024');
   gt('webp', tmp, tmp, '--quality', '88');
-  gt('resample', tmp, tmp);
+  if (!source.endsWith('model.glb')) gt('resample', tmp, tmp);
   gt('prune', tmp, out);
 }
 
@@ -259,9 +338,11 @@ try {
   if (cmd === 'anims') await listAnims(arg);
   else if (cmd === 'pack' && arg) pack(arg, flag('--texture'));
   else if (cmd === 'retex' && arg) await retex(arg);
+  else if (cmd === 'portrait' && arg) await portrait(arg, rest.includes('--redo'));
+  else if (cmd === 'balance') await balance();
   else if (cmd === 'run' && arg) {
     const to = flag('--to') ?? 'anim', redo = flag('--redo');
     if (!STEPS.includes(to) || (redo && !STEPS.includes(redo))) throw new Error(`steps are: ${STEPS.join(', ')}`);
     await run(arg, to, redo);
-  } else { console.error('usage: pipeline.mjs anims [search] | run <briefId> [--to step] [--redo step] | retex <briefId> | pack <briefId> [--texture retex]'); process.exit(1); }
+  } else { console.error('usage: pipeline.mjs anims [search] | balance | run <briefId> [--to step] [--redo step] | portrait <briefId> [--redo] | retex <briefId> | pack <briefId> [--texture retex]'); process.exit(1); }
 } catch (e) { console.error(String(e.message ?? e)); process.exit(1); }
