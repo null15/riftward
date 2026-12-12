@@ -571,12 +571,12 @@ saved per browser under `riftward.tutorial`, so the tips show once.
   `floaters.ts`). Every hero who hits from cells away launches a projectile
   from hand or weapon height that flies 0.1 to 0.3 s, in her `visual.color`:
   Kaede a wind crescent, Brann a short sword wave (he stands 1.5 cells or more
-  from the road), Hilde a ground shock that runs along the road, Juno a
-  tracer, Orrin ball lightning, Lysa a void orb on a high arc, Ilyra a star
-  lance, Aurel a spinning gold sun-hammer. The sim has already dealt the
-  damage; the hit's flash, sparks, numbers, procs and kill wait until the
-  projectile lands, the HP bar holds until then, and a body killed by a shot
-  in flight stays drawn until it lands. If the target is gone the shot flies
+  from the road), Hilde a ground shock that runs low across the ground to
+  her target, Juno a tracer, Orrin ball lightning, Lysa a void orb on a
+  high arc, Ilyra a star lance, Aurel a spinning gold sun-hammer. The sim
+  has already dealt the damage; the hit's flash, sparks, numbers, procs and
+  kill wait until the projectile lands, the HP bar holds until then, and a
+  body killed by a shot in flight stays drawn until it lands. If the target is gone the shot flies
   to where it was and bursts. Every hit flashes the enemy white; a splash
   that hits something shows a ring at its radius; a kill bursts into shards
   of the enemy's colour. Numbers float up only for critical hits, ability
