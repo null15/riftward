@@ -2,8 +2,9 @@ import { useEffect, useRef, useState } from 'react';
 import { CONTENT } from '@/data';
 import { useActions, useSection } from '@/ui/context';
 import type { AccountView, TierStepView } from '@/ui/store';
-import { AdventureCard, HeroesPane, HistoryPane, LevelsPane, OverviewPane, PrestigePane, ROMAN, Segs, Stars, TalentsPane } from './Account';
-import { Icon } from './kit';
+import { ARMOR_TYPE_NAMES } from '@/data/enemies';
+import { HeroesPane, HistoryPane, LevelsPane, OverviewPane, PrestigePane, ROMAN, RunesPane, Segs, Stars, clock } from './Account';
+import { Icon, tipProps } from './kit';
 
 /**
  * The camp (ask A31): what Play opens before a run. The account in tabs (Adventure, Runes, Progress, Prestige,
@@ -91,7 +92,7 @@ export function Hub() {
             >
               <span className="no num">{i + 1}</span>
               {name}
-              {name === 'Runes' && account.loadout.free > 0 && <i className="dot" aria-label={`${account.loadout.free} free`} />}
+              {name === 'Runes' && (account.runes.free > 0 ? <i className="dot" aria-label={`${account.runes.free} capacity free`} /> : <i className="dot off" aria-hidden="true" />)}
             </button>
           ))}
         </nav>
@@ -99,7 +100,7 @@ export function Hub() {
       </header>
       <main className="hub-body" role="tabpanel" aria-label={TABS[tab]}>
         {tab === 0 && <AdventurePane account={account} tier={tier} onTier={setTier} mapName={top.mapName} />}
-        {tab === 1 && <TalentsPane account={account} />}
+        {tab === 1 && <RunesPane account={account} />}
         {tab === 2 && <LevelsPane account={account} />}
         {tab === 3 && <PrestigePane account={account} />}
         {tab === 4 && <RecordsPane account={account} />}
@@ -159,6 +160,23 @@ function AccountChip({ account }: { account: AccountView }) {
   );
 }
 
+/** The world's ground in numbers: how long the road is and how much of the field takes a hero. */
+const WORLD_FACTS: [string, string][] = (() => {
+  const map = CONTENT.map;
+  const width = map.pathWidth ?? 1;
+  const taken = new Set<string>();
+  for (const [c, r] of map.path) for (let dc = 0; dc < width; dc++) for (let dr = 0; dr < width; dr++) taken.add(`${c + dc},${r + dr}`);
+  const road = taken.size;
+  for (const b of map.buildings ?? []) for (let dc = 0; dc < b.cols; dc++) for (let dr = 0; dr < b.rows; dr++) taken.add(`${b.col + dc},${b.row + dr}`);
+  return [
+    ['Field', `${map.cols} × ${map.rows}`],
+    ['Road', `${map.path.length} cells`],
+    ['Hero ground', `${map.cols * map.rows - taken.size} cells`],
+    ['Road cover', `${Math.round((road / (map.cols * map.rows)) * 100)}%`],
+    ['Buildings', `${(map.buildings ?? []).length}`],
+  ];
+})();
+
 /** The map from above: grass, the road, the buildings. Drawn from the map's data, one square per cell. */
 function MapThumb() {
   const map = CONTENT.map;
@@ -172,8 +190,8 @@ function MapThumb() {
       {(map.buildings ?? []).map((b) => (
         <rect key={b.id} x={b.col + 0.15} y={b.row + 0.15} width={b.cols - 0.3} height={b.rows - 0.3} className="b" />
       ))}
-      <circle cx={map.path[0]![0] + width / 2} cy={map.path[0]![1] + width / 2} r={width * 0.7} className="rift" />
-      <circle cx={map.path[map.path.length - 1]![0] + width / 2} cy={map.path[map.path.length - 1]![1] + width / 2} r={width * 0.7} className="ward" />
+      <circle cx={map.path[0]![0] + width / 2} cy={map.path[0]![1] + width / 2} r={width * 0.42} className="rift" />
+      <circle cx={map.path[map.path.length - 1]![0] + width / 2} cy={map.path[map.path.length - 1]![1] + width / 2} r={width * 0.42} className="ward" />
     </svg>
   );
 }
@@ -188,10 +206,15 @@ function AdventurePane({ account, tier, onTier, mapName }: { account: AccountVie
         <button type="button" className="world on" aria-pressed="true" tabIndex={-1}>
           <MapThumb />
           <span className="wn">{mapName}</span>
-          <span className="wf num">
-            {WAVES} waves · {(CONTENT.map.buildings ?? []).length} buildings
-          </span>
         </button>
+        <dl className="wfacts">
+          {WORLD_FACTS.map(([label, value]) => (
+            <div key={label}>
+              <dt>{label}</dt>
+              <dd className="num">{value}</dd>
+            </div>
+          ))}
+        </dl>
       </section>
       <section className="tlist" role="radiogroup" aria-label="Adventure">
         <span className="fl">Adventure</span>
@@ -199,7 +222,7 @@ function AdventurePane({ account, tier, onTier, mapName }: { account: AccountVie
           <TierRow key={t.tier} t={t} on={t.tier === tier} of={account.ladder.length} onPick={onTier} />
         ))}
       </section>
-      <section className="tdetail">{chosen && <AdventureCard t={chosen} of={account.ladder.length} />}</section>
+      <section className="tdetail">{chosen && <Dossier t={chosen} mapName={mapName} />}</section>
     </div>
   );
 }
@@ -222,6 +245,149 @@ function TierRow({ t, on, of, onPick }: { t: TierStepView; on: boolean; of: numb
       <Segs value={t.tier} max={of} n={of} color="var(--rift)" />
       <span className="ts">{t.state === 'cleared' ? <Icon name="check" /> : locked ? <Icon name="lock" /> : null}</span>
     </button>
+  );
+}
+
+const ENEMY = new Map(CONTENT.enemies.map((e) => [e.id, e]));
+const W = CONTENT.waves;
+/** The waves with a named foe, and what marks each on the timeline. */
+const MARKS = new Map<number, { id: string; kind: 'elite' | 'boss' | 'final' }>([
+  ...W.eliteWaves.map((w) => [w, { id: W.eliteId, kind: 'elite' as const }] as const),
+  ...W.bossWaves.map((w) => [w, { id: W.bossId, kind: 'boss' as const }] as const),
+  [W.finalWave, { id: W.finalBossId, kind: 'final' as const }],
+]);
+const MARK_ICON = { elite: 'sword', boss: 'skull', final: 'crest' } as const;
+/** Regular enemies by the wave they join, then the named ones by their first wave. */
+const ROSTER = [
+  ...CONTENT.enemies.filter((e) => e.kind === 'regular').map((e) => ({ e, waves: `Wave ${e.minWave}+`, kind: 'regular' })),
+  ...[W.eliteId, W.bossId, W.finalBossId].map((id) => {
+    const waves = [...MARKS].filter(([, m]) => m.id === id).map(([w]) => w);
+    return { e: ENEMY.get(id)!, waves: `${waves.length > 1 ? 'Waves' : 'Wave'} ${waves.join(', ')}`, kind: MARKS.get(waves[0]!)!.kind };
+  }),
+];
+const pct = (share: number) => `+${Math.round(share * 100)}%`;
+
+/**
+ * The chosen Adventure's dossier: how hard it hits, the 25 waves with their elites and bosses, what the rift sends,
+ * the affixes a run can draw and the account's record on it. What a clear gives lives on Progress (owner, A31).
+ */
+function Dossier({ t, mapName }: { t: TierStepView; mapName: string }) {
+  const affixes = CONTENT.adventure.affixes;
+  const won = t.wins > 0;
+  return (
+    <div className={`dos ${t.state}`}>
+      <div className="dh">
+        <span className="dno num">{ROMAN[t.tier - 1] ?? t.tier}</span>
+        <span className="dt">
+          <b>Adventure {t.tier}</b>
+          <span>{mapName}</span>
+        </span>
+        <span className="dst">
+          {t.state === 'cleared' ? (
+            <>
+              <Icon name="check" /> Cleared
+            </>
+          ) : (
+            'Uncleared'
+          )}
+        </span>
+      </div>
+      <div className="dstats">
+        <div {...tipProps({ title: 'Enemy HP', lines: ['Every enemy has this much of its base HP.'] })}>
+          <span className="fl">Enemy HP</span>
+          <b className="num">×{t.hp.toFixed(2)}</b>
+        </div>
+        <div {...tipProps({ title: 'Enemies', lines: ['More enemies in each wave than on Adventure I.'] })}>
+          <span className="fl">Enemies</span>
+          <b className="num">{pct(t.enemies)}</b>
+        </div>
+        <div {...tipProps({ title: 'Affixes', lines: ['Each run draws this many affixes from the pool below.'] })}>
+          <span className="fl">Affixes</span>
+          <b className="num">
+            {t.affixes}
+            <small> / {affixes.length}</small>
+          </b>
+        </div>
+        <div>
+          <span className="fl">Waves</span>
+          <b className="num">{WAVES}</b>
+        </div>
+      </div>
+      <div className="dwaves">
+        <span className="fl">
+          Waves
+          <em className="num">{t.bestWave > 0 ? (won ? 'Won' : `Best ${t.bestWave}`) : 'Not played'}</em>
+        </span>
+        <div className="wtl" aria-label={`Best wave ${t.bestWave} of ${WAVES}`}>
+          {Array.from({ length: WAVES }, (_, i) => {
+            const wave = i + 1;
+            const mark = MARKS.get(wave);
+            const foe = mark ? ENEMY.get(mark.id) : undefined;
+            const reached = won || wave <= t.bestWave;
+            return (
+              <span
+                key={wave}
+                className={`wt ${mark?.kind ?? ''} ${reached ? 'on' : ''}`}
+                {...(foe ? tipProps({ title: foe.name, sub: `Wave ${wave} · ${mark!.kind === 'elite' ? 'Elite' : mark!.kind === 'final' ? 'Final boss' : 'Boss'}`, lines: [`${ARMOR_TYPE_NAMES[foe.armorType]} armour`] }) : {})}
+              >
+                {mark && <Icon name={MARK_ICON[mark.kind]} />}
+                <i />
+                {(wave === 1 || wave % 5 === 0) && <span className="wn num">{wave}</span>}
+              </span>
+            );
+          })}
+        </div>
+      </div>
+      <div className="dcols">
+        <div className="droster">
+          <span className="fl">The rift sends</span>
+          {ROSTER.map(({ e, waves, kind }) => (
+            <div key={e.id} className={`dfoe ${kind}`}>
+              <i className="fd" style={{ background: e.visual.color }} />
+              <span className="fn">{e.name}</span>
+              <span className={`tchip arm ${e.armorType}`}>{ARMOR_TYPE_NAMES[e.armorType]}</span>
+              <span className="fw num">{waves}</span>
+            </div>
+          ))}
+        </div>
+        <div className="dside">
+          <div className="daff">
+            <span className="fl">
+              Affix pool
+              <em className="num">{t.affixes === 0 ? 'None drawn' : `Draws ${t.affixes}`}</em>
+            </span>
+            <div className="chips">
+              {affixes.map((a) => (
+                <span key={a.id} className={`afx ${t.affixes > 0 ? 'live' : ''}`} {...tipProps({ title: a.name, lines: [a.description] })}>
+                  {a.name}
+                </span>
+              ))}
+            </div>
+          </div>
+          <div className="drec">
+            <span className="fl">Your record</span>
+            <dl>
+              <div>
+                <dt>Runs</dt>
+                <dd className="num">{t.runs}</dd>
+              </div>
+              <div>
+                <dt>Wins</dt>
+                <dd className="num">{t.wins}</dd>
+              </div>
+              <div>
+                <dt>Best wave</dt>
+                <dd className="num">{t.bestWave > 0 ? `${t.bestWave} / ${WAVES}` : '–'}</dd>
+              </div>
+              <div>
+                <dt>Fastest win</dt>
+                <dd className="num">{t.fastestWin > 0 ? clock(t.fastestWin) : '–'}</dd>
+              </div>
+            </dl>
+          </div>
+        </div>
+      </div>
+    </div>
   );
 }
 

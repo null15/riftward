@@ -1,8 +1,8 @@
 import { CONTENT } from '../../src/data';
 import { PROGRESSION } from '../../src/data/progression';
 import { ARMOR_TYPES, ATTACK_TYPES, DT, buildWaves, createSim, deriveHeroStats, runHeadless, spawnHp, type ArmorType, type Content } from '../../src/sim';
-import { LOADOUT } from '../../src/data/loadout';
-import { runPerks } from '../../src/meta/loadout';
+import { RUNES } from '../../src/data/runes';
+import { runePerks } from '../../src/meta/runes';
 import { NO_PERKS, type RunPerks } from '../../src/sim/perks';
 import { doNothing, passive, sensible, type Policy } from './policy';
 
@@ -29,9 +29,9 @@ import { doNothing, passive, sensible, type Policy } from './policy';
  *   --hits           also print how many basic hits (no crit, no talent procs) Kaede needs on each
  *                    regular of waves 1, 5, 10, 15 and 25 on Adventure 1: at level 1, at the level
  *                    XP alone gives her, with Train, and as the sensible bot equips her
- *   --loadout NAME   the account loadout the runs start with (DESIGN.md 3.7): none (default), coffers,
- *                    command or ward (that branch full, the first of its choice pair), all (the whole tree), or
- *                    talents by id with an optional rank, without their prerequisites: bulwark or war-chest:2,haggler
+ *   --runes IDS      the runes the runs start with (DESIGN.md 3.7), comma separated, for example
+ *                    war-chest,haggler; a school name (coffers, command, ward, rift) takes all of its runes;
+ *                    none (default). Capacity is not checked: the bot measures runes, not legal sets
  *   --set PATH=VALUE try a balance number without editing data, for example
  *                    --set waves.hpGrowth.quadratic=0.08 (repeatable; enemies by id: enemies.world-eater.hp=900;
  *                    a list of numbers by index from 0: adventure.hp.2=1.3 sets tier 3)
@@ -87,33 +87,16 @@ const POLICIES: Record<string, () => Policy> = {
   nothing: () => doNothing,
 };
 
-/** A loadout by name: none, one branch full (the first of its choice pair), or all of it. */
-export function loadoutPerks(name: string): RunPerks {
-  if (name === 'none') return NO_PERKS;
-  // "node:rank,node": the named talents alone, at the given rank or their max (no prerequisites).
-  if (name.includes(':') || LOADOUT.nodes.some((n) => n.id === name.split(',')[0])) {
-    const ranks: Record<string, number> = {};
-    for (const part of name.split(',')) {
-      const [id, rank] = part.split(':');
-      const node = LOADOUT.nodes.find((n) => n.id === id);
-      if (!node) throw new Error(`unknown talent "${id}"`);
-      ranks[node.id] = rank === undefined ? node.maxRank : Number(rank);
-    }
-    return runPerks(LOADOUT, ranks);
+/** Runes by id or by school, comma separated; `none` for no runes. */
+export function runesPerks(spec: string): RunPerks {
+  if (spec === 'none') return NO_PERKS;
+  const ids: string[] = [];
+  for (const part of spec.split(',')) {
+    if (RUNES.schools.some((s) => s.id === part)) ids.push(...RUNES.runes.filter((r) => r.school === part).map((r) => r.id));
+    else if (RUNES.runes.some((r) => r.id === part)) ids.push(part);
+    else throw new Error(`unknown rune or school "${part}"`);
   }
-  const branches = name === 'all' ? LOADOUT.branches.map((b) => b.id) : [name];
-  if (!branches.every((id) => LOADOUT.branches.some((b) => b.id === id))) throw new Error(`unknown loadout "${name}"`);
-  const ranks: Record<string, number> = {};
-  const chosen = new Set<string>();
-  for (const node of LOADOUT.nodes) {
-    if (!branches.includes(node.branch)) continue;
-    if (node.choice) {
-      if (chosen.has(node.choice)) continue;
-      chosen.add(node.choice);
-    }
-    ranks[node.id] = node.maxRank;
-  }
-  return runPerks(LOADOUT, ranks);
+  return runePerks(RUNES, ids);
 }
 
 export function playRun(
@@ -393,9 +376,9 @@ export async function main(args: string[]): Promise<void> {
   const firstSeed = Number(option(args, 'first-seed') ?? 1);
   const policyArg = option(args, 'policy');
   const policyNames = policyArg ? policyArg.split(',') : ['sensible', 'nothing'];
-  const loadoutName = option(args, 'loadout') ?? 'none';
-  const perks = loadoutPerks(loadoutName);
-  if (loadoutName !== 'none') console.log(`loadout: ${loadoutName}`);
+  const runeSpec = option(args, 'runes') ?? 'none';
+  const perks = runesPerks(runeSpec);
+  if (runeSpec !== 'none') console.log(`runes: ${runeSpec}`);
 
   const content = withOverrides(CONTENT, args);
   console.log(`${seeds} seeds per row. s/wave = game seconds per wave played. contracts = paid/failed per run. hp left = citadel HP of won runs.`);

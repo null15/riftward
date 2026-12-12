@@ -3,9 +3,10 @@ import type { BuildingId } from '@/data/buildings';
 import { ARMOR_TYPE_NAMES } from '@/data/enemies';
 import { ATTACK_TYPE_NAMES } from '@/data/heroes';
 import { PROGRESSION } from '@/data/progression';
-import { LOADOUT } from '@/data/loadout';
-import { accountPoints, accountTitle, highestTier, levelRewards, levelXp, prestigeBlocker, ruleText, xpToReach, type Account, type LevelReward } from '@/meta/account';
-import { addBlocker, nodeText, removeBlocker, rowNeeds, spentPoints } from '@/meta/loadout';
+import { RUNES } from '@/data/runes';
+import { accountTitle, everCleared, highestTier, levelRewards, levelXp, prestigeBlocker, runeOwner, ruleText, xpToReach, type Account, type LevelReward } from '@/meta/account';
+import { capacity, equipBlocker, unequipBlocker, unlocked, unlockText, usedCapacity } from '@/meta/runes';
+import { startLives } from '@/sim/perks';
 import {
   RARITIES,
   attacksResistedBy,
@@ -45,7 +46,7 @@ import type {
   HudSnapshot,
   ItemView,
   LevelStepView,
-  LoadoutView,
+  RunesView,
   MatchupView,
   NextWaveView,
   ResultView,
@@ -58,6 +59,7 @@ import type {
   MeterView,
   TalentPickView,
   TalentSlotView,
+  ClearStepView,
   TierStepView,
   TipLine,
   TipTone,
@@ -163,7 +165,7 @@ function topView(sim: Sim, view: ViewState): TopView {
     affixes: sim.affixes.map((a) => ({ name: a.name, description: a.description })),
     gold: s.gold,
     baseHp: s.baseHp,
-    maxBaseHp: sim.content.balance.baseHp,
+    maxBaseHp: startLives(sim.content.balance.baseHp, sim.perks),
     speed: s.speed,
     paused: view.paused,
     enemiesLeft: s.phase === 'prep' ? (upcoming?.spawns.length ?? 0) + signed : s.enemies.length + s.spawns.length - s.spawnCursor,
@@ -526,6 +528,7 @@ export function accountView(account: Account, sim: Sim): AccountView {
     totalXp: xpToReach(PROGRESSION, account.level) + account.xp,
     track: levelTrack(account, sim),
     ladder: tierLadder(account, sim),
+    clears: clearSteps(account, sim),
     history: account.history.map((r) => ({
       ...r,
       heroes: r.heroes.map((h) => ({ heroId: h.id, name: sim.heroDefs.get(h.id)?.name ?? h.id, level: h.level, damage: h.damage })),
@@ -533,19 +536,27 @@ export function accountView(account: Account, sim: Sim): AccountView {
     highestCleared: account.highestCleared,
     prestige: {
       stars: account.prestige,
-      maxStars: LOADOUT.prestige.maxStars,
-      needCleared: LOADOUT.prestige.needCleared,
-      blocker: prestigeBlocker(account, LOADOUT),
+      maxStars: RUNES.prestige.maxStars,
+      needCleared: RUNES.prestige.needCleared,
+      blocker: prestigeBlocker(account, RUNES),
     },
-    loadout: loadoutView(account),
+    runes: runesView(account),
   };
 }
 
 /** Levels shown on the Progression track: from 1 to a few past the account's, and at least to the last title. */
 const TRACK_AHEAD = 6;
 
+/** A rune as a reward chip: its name, icon and school colour. */
+function runeReward(runeId: string): RewardView {
+  const rune = RUNES.runes.find((r) => r.id === runeId);
+  const color = RUNES.schools.find((s) => s.id === rune?.school)?.color;
+  return { kind: 'rune', text: rune?.name ?? runeId, ...(rune ? { icon: rune.icon } : {}), ...(color ? { color } : {}) };
+}
+
 function rewardView(r: LevelReward, sim: Sim): RewardView {
-  if (r.kind === 'points') return { kind: 'points', text: `+${r.count} talent ${r.count === 1 ? 'point' : 'points'}` };
+  if (r.kind === 'capacity') return { kind: 'capacity', text: `+${r.count} rune capacity` };
+  if (r.kind === 'rune') return runeReward(r.runeId);
   if (r.kind === 'hero') return { kind: 'hero', text: sim.heroDefs.get(r.heroId)?.name ?? r.heroId, heroId: r.heroId };
   return { kind: 'title', text: r.name };
 }
@@ -556,7 +567,7 @@ function levelTrack(account: Account, sim: Sim): LevelStepView[] {
   return Array.from({ length: last }, (_, i) => {
     const level = i + 1;
     const state = level < account.level ? 'done' : level === account.level ? 'now' : level === account.level + 1 ? 'next' : 'later';
-    return { level, state, xp: level > 1 ? levelXp(PROGRESSION, level - 1) : 0, rewards: levelRewards(PROGRESSION, LOADOUT, level).map((r) => rewardView(r, sim)) };
+    return { level, state, xp: level > 1 ? levelXp(PROGRESSION, level - 1) : 0, rewards: levelRewards(PROGRESSION, RUNES, level).map((r) => rewardView(r, sim)) };
   });
 }
 
@@ -565,19 +576,13 @@ function tierLadder(account: Account, sim: Sim): TierStepView[] {
   const top = highestTier(account, adv.maxTier);
   return Array.from({ length: adv.maxTier }, (_, i) => {
     const tier = i + 1;
-    const rewards: RewardView[] = [];
-    if (tier < adv.maxTier) rewards.push({ kind: 'tier', text: `Opens Adventure ${tier + 1}` });
-    for (const u of PROGRESSION.heroUnlocks) {
-      if (u.rule.kind === 'clear' && u.rule.tier === tier) rewards.push({ kind: 'hero', text: sim.heroDefs.get(u.heroId)?.name ?? u.heroId, heroId: u.heroId });
-    }
-    if (tier === LOADOUT.prestige.needCleared) rewards.push({ kind: 'prestige', text: 'Prestige' });
     const r = account.tierStats[tier];
     return {
       tier,
       state: tier <= account.highestCleared ? 'cleared' : tier <= top ? 'open' : 'locked',
       hp: adv.hp[tier - 1] ?? 1,
       affixes: Math.min(adv.affixes.length, tier - 1),
-      rewards,
+      enemies: adv.countPerTier * (tier - 1),
       runs: r?.runs ?? 0,
       wins: r?.wins ?? 0,
       bestWave: r?.bestWave ?? 0,
@@ -586,45 +591,57 @@ function tierLadder(account: Account, sim: Sim): TierStepView[] {
   });
 }
 
-function loadoutView(account: Account): LoadoutView {
-  const ranks = account.loadout;
-  const total = accountPoints(account, LOADOUT);
-  const spent = spentPoints(ranks);
-  const toGo = Math.max(0, levelXp(PROGRESSION, account.level) - account.xp);
+/** The Adventures whose first clear gives something: a hero, a rune, or the right to prestige. */
+function clearSteps(account: Account, sim: Sim): ClearStepView[] {
+  const cleared = everCleared(account);
+  const steps: ClearStepView[] = [];
+  for (let tier = 1; tier <= sim.content.adventure.maxTier; tier++) {
+    const rewards: RewardView[] = [];
+    for (const u of PROGRESSION.heroUnlocks)
+      if (u.rule.kind === 'clear' && u.rule.tier === tier) rewards.push({ kind: 'hero', text: sim.heroDefs.get(u.heroId)?.name ?? u.heroId, heroId: u.heroId });
+    for (const r of RUNES.runes) if (r.unlock.kind === 'clear' && r.unlock.tier === tier) rewards.push(runeReward(r.id));
+    if (tier === RUNES.prestige.needCleared) rewards.push({ kind: 'prestige', text: 'Prestige' });
+    if (rewards.length) steps.push({ tier, done: tier <= cleared, rewards });
+  }
+  return steps;
+}
+
+function runesView(account: Account): RunesView {
+  const owner = runeOwner(account);
+  const ids = account.runes;
+  const cap = capacity(RUNES, owner);
+  const used = usedCapacity(RUNES, ids);
   return {
-    total,
-    spent,
-    free: Math.max(0, total - spent),
-    nextPoint: { level: account.level + 1, xp: toGo, waves: Math.max(1, Math.ceil(toGo / PROGRESSION.runXp.perWave)) },
-    branches: LOADOUT.branches.map((branch) => {
-      const nodes = LOADOUT.nodes.filter((n) => n.branch === branch.id);
-      return {
-        id: branch.id,
-        name: branch.name,
-        text: branch.text,
-        color: branch.color,
-        spent: nodes.reduce((sum, n) => sum + (ranks[n.id] ?? 0), 0),
-        gates: [1, 2, 3, 4].map((row) => rowNeeds(LOADOUT, row)),
-        nodes: nodes.map((n) => {
-          const rank = ranks[n.id] ?? 0;
+    capacity: cap,
+    used,
+    free: Math.max(0, cap - used),
+    owned: RUNES.runes.filter((r) => unlocked(r, owner)).length,
+    total: RUNES.runes.length,
+    equipped: [...ids],
+    nextCapacity: RUNES.capacity.levels.find((l) => l > account.level) ?? null,
+    schools: RUNES.schools.map((school) => ({
+      id: school.id,
+      name: school.name,
+      color: school.color,
+      runes: RUNES.runes
+        .filter((r) => r.school === school.id)
+        .map((r) => {
+          const on = ids.includes(r.id);
           return {
-            id: n.id,
-            name: n.name,
-            icon: n.icon,
-            text: nodeText(n, rank),
-            next: rank > 0 && rank < n.maxRank ? nodeText(n, rank + 1) : null,
-            rank,
-            maxRank: n.maxRank,
-            row: n.row,
-            col: n.col,
-            requires: [...n.requires],
-            choice: n.choice ?? null,
-            addBlock: addBlocker(LOADOUT, ranks, n.id, total),
-            removeBlock: removeBlocker(LOADOUT, ranks, n.id),
+            id: r.id,
+            name: r.name,
+            icon: r.icon,
+            color: school.color,
+            cost: r.cost,
+            text: r.text,
+            drawback: r.drawback ?? null,
+            owned: unlocked(r, owner),
+            equipped: on,
+            unlock: unlockText(r),
+            block: on ? unequipBlocker(RUNES, owner, ids, r.id) : equipBlocker(RUNES, owner, ids, r.id),
           };
         }),
-      };
-    }),
+    })),
   };
 }
 

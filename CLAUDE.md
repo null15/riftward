@@ -40,8 +40,8 @@ src/data/    Content and every balance number (heroes, enemies, maps, waves).
 src/render/  Three.js battlefield and RTS camera. Reads sim state and events.
 src/ui/      React + Tailwind + shadcn/ui HUD. Reads snapshots, sends commands.
 src/app/     Bootstrap, fixed-step game loop, sim-to-HUD snapshot.
-src/meta/    Account save (version 2): level, tier unlocks, hero unlocks, lifetime
-             stats, the loadout tree's ranks and prestige stars.
+src/meta/    Account save (version 3): level, tier unlocks, hero unlocks, lifetime
+             stats and records, equipped runes and prestige stars.
 src/audio/   Web Audio. Named cues (`assets.ts`), sim events to cues
              (`mapping.ts`), buses and limiter (`chain.ts`), the engine.
 tools/       Dev-time scripts. `tools/meshy/pipeline.mjs` is the asset pipeline
@@ -122,7 +122,7 @@ Rules. The first one is enforced by `tsconfig.sim.json` and
 The gameplay loop is built and tested headless: shop, bench and placement,
 items with merging (the result's rarity is rolled), talents, a five-slot
 Portal of contracts, focus fire, ten Adventure tiers, seeded random waves,
-attack and armour types, account save with a loadout tree, and a balance
+attack and armour types, account save with runes, and a balance
 bot. The Builder is a sim unit (DESIGN.md 3.2,
 `src/sim/builder.ts`): a hero may stand on any cell off the road and the
 buildings, starts unfinished at 0% (no attacks, no XP) and fights once the
@@ -148,8 +148,8 @@ hero or two, nothing else) loses Adventure 1. The tier curve is
 tuned with the bot for the heroes a player has on each tier (`--pool real`,
 DESIGN.md section 3.7), retuned after asks A17 to A23 (types, Portal,
 merge odds, levelling, random waves): 91% on Adventure 1, 77% on 2, 61% on
-3, 40% on 5, 26% on 7, 12% on 10, with an empty loadout. `--loadout`
-measures a loadout (DESIGN.md 3.7, "Loadout").
+3, 40% on 5, 26% on 7, 12% on 10, with no runes. `--runes`
+measures a rune set (DESIGN.md 3.7, "Runes").
 `--hits` prints hits to kill per wave. Per-hero balance was never tuned. Keep the crowd-control limits in
 `src/data/balance.ts` (`stunCap`, `stunGrace`, `knockbackGap`): they prevent a
 soft-lock.
@@ -207,14 +207,14 @@ scaled by window height). The menu and result screens use the graphite
 plate (`src/ui/hud/Screens.tsx`). Every session opens on the title, its own
 ink skin (`.ink-front`, ask A26, DESIGN.md 3.0): full-bleed key art
 (`src/ui/hud/art/key.webp`, encoded by `tools/art/keyart.py`), a painted
-wordmark image (`src/ui/hud/tex/wordmark.webp`, ask A30), text rows on an
-ink focus stroke (mask from `tools/art/brush.py`) walked with the arrow keys
-(Play focused, Enter starts), and two framed
-sheets: Loadout, the account talent tree (`src/data/loadout.ts`, rules in
-`src/meta/loadout.ts`; DESIGN.md 3.7), and Profile, with stats, hero medals
-and prestige. The loadout's perks
-(`RunPerks`, `src/sim/perks.ts`) reach the sim through `SimOptions.perks`;
-no loadout gives the same run as before the tree.
+wordmark image (`src/ui/hud/tex/wordmark.webp`, ask A30), and Play and
+Settings, nothing else (ask A31). Settings (`Settings.tsx`) holds the sound
+levels, mute, the FPS readout and the controls. Play opens the camp
+(`Hub.tsx`): tabs for Adventure (world, tier and a dossier of the chosen
+Adventure), Runes, Progress, Prestige and Records, and Begin. Runes
+(`src/data/runes.ts`, rules in `src/meta/runes.ts`; DESIGN.md 3.7) are
+equipped under a capacity; their perks (`RunPerks`, `src/sim/perks.ts`) reach
+the sim through `SimOptions.perks`; no runes give the same run as before.
 The talent pick breaks from the plate on purpose: slanted ink plates over a
 scrim with the hero's figure, keys 1 to 3 to pick (DESIGN.md, "Talent pick").
 Since the third playtest: Start wave, speed and the next wave sit in a dock

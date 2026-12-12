@@ -338,7 +338,7 @@ export interface AccountView {
   heroes: AccountHeroView[];
   stats: AccountStatsView;
   prestige: PrestigeView;
-  loadout: LoadoutView;
+  runes: RunesView;
   /** Cosmetic rank from the level (`PROGRESSION.titles`), and the next one with the level that gives it. */
   title: string;
   nextTitle: { level: number; name: string } | null;
@@ -346,8 +346,10 @@ export interface AccountView {
   totalXp: number;
   /** Every level from 1 to a few past the account's, with what each one gives. */
   track: LevelStepView[];
-  /** Every Adventure with its state, its difficulty, what clearing it gives and the account's record on it. */
+  /** Every Adventure with its state, its difficulty and the account's record on it. */
   ladder: TierStepView[];
+  /** What a first clear of an Adventure gives (a hero, a rune, prestige), in tier order. Shown on Progress. */
+  clears: ClearStepView[];
   /** Newest first. */
   history: RunView[];
 }
@@ -389,9 +391,12 @@ export interface AccountHeroView {
 }
 
 export interface RewardView {
-  kind: 'points' | 'hero' | 'title' | 'tier' | 'prestige';
+  kind: 'capacity' | 'rune' | 'hero' | 'title' | 'tier' | 'prestige';
   text: string;
   heroId?: string;
+  /** A rune's icon and its school's colour. */
+  icon?: string;
+  color?: string;
 }
 
 export interface LevelStepView {
@@ -403,6 +408,12 @@ export interface LevelStepView {
   rewards: RewardView[];
 }
 
+export interface ClearStepView {
+  tier: number;
+  done: boolean;
+  rewards: RewardView[];
+}
+
 export interface TierStepView {
   tier: number;
   state: 'cleared' | 'open' | 'locked';
@@ -410,7 +421,8 @@ export interface TierStepView {
   hp: number;
   /** Random affixes the run draws. */
   affixes: number;
-  rewards: RewardView[];
+  /** Extra share of enemies in each wave. */
+  enemies: number;
   runs: number;
   wins: number;
   bestWave: number;
@@ -444,50 +456,44 @@ export interface PrestigeView {
   blocker: string | null;
 }
 
-/** The account talent tree (DESIGN.md section 3.7, "Loadout"). */
-export interface LoadoutView {
-  /** Points from level and prestige. */
-  total: number;
-  spent: number;
+/** The account's runes (DESIGN.md section 3.7, "Runes"). */
+export interface RunesView {
+  capacity: number;
+  /** Capacity the equipped runes take; pacts that give capacity count against it. */
+  used: number;
   free: number;
-  /** The next point: the account level that brings it, the XP still needed and about how many waves of Adventure 1 that is. */
-  nextPoint: { level: number; xp: number; waves: number };
-  branches: LoadoutBranchView[];
+  owned: number;
+  total: number;
+  /** Equipped rune ids in the order they were put on. */
+  equipped: string[];
+  /** The next level that gives capacity, or null past the last one. */
+  nextCapacity: number | null;
+  schools: RuneSchoolView[];
 }
 
-export interface LoadoutBranchView {
+export interface RuneSchoolView {
   id: string;
   name: string;
-  text: string;
   color: string;
-  spent: number;
-  /** Points each row needs spent above it, by row (index 0 = row 1). */
-  gates: number[];
-  nodes: LoadoutNodeView[];
+  runes: RuneView[];
 }
 
-export interface LoadoutNodeView {
+export interface RuneView {
   id: string;
   name: string;
   icon: string;
-  /** What it does at its rank (at rank 1 while it has none). */
+  color: string;
+  /** Capacity it takes; negative for a pact that gives some. */
+  cost: number;
   text: string;
-  /** What the next rank would make it, or null at its highest rank. */
-  next: string | null;
-  rank: number;
-  maxRank: number;
-  /** 1 to 4, top to bottom. */
-  row: number;
-  /** 0 to 2, left to right. */
-  col: number;
-  /** Nodes above it (its edges). */
-  requires: string[];
-  /** Options of one choice node share this id. */
-  choice: string | null;
-  /** Why it cannot take a rank now, or null when it can. */
-  addBlock: string | null;
-  /** Why it cannot give a rank back now, or null when it can. */
-  removeBlock: string | null;
+  /** A pact's price, or null. */
+  drawback: string | null;
+  owned: boolean;
+  equipped: boolean;
+  /** How it is unlocked. */
+  unlock: string;
+  /** Why a click would do nothing now (equip or take off), or null. */
+  block: string | null;
 }
 
 export interface ResultView {
@@ -691,10 +697,10 @@ export interface HudActions {
   setAudio(levels: Partial<Omit<SettingsView, 'fps'>>): void;
   /** Shows or hides the frame-rate readout (F2). Saved at once. */
   toggleFps(): void;
-  /** Adds (1) or takes back (-1) a rank of a loadout node. Saved at once; applies from the next run. */
-  loadout(nodeId: string, delta: 1 | -1): void;
-  /** Takes back every loadout point. */
-  resetLoadout(): void;
+  /** Puts a rune on, or takes it off when it is on. Saved at once; applies from the next run. */
+  toggleRune(runeId: string): void;
+  /** Takes every rune off that may come off. */
+  clearRunes(): void;
   /** Resets the cleared Adventures for a prestige star (DESIGN.md section 3.7). */
   prestige(): void;
 }

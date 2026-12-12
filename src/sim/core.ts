@@ -53,7 +53,7 @@ export interface Sim {
   readonly itemDefs: ReadonlyMap<string, ItemDef>;
   readonly itemsByRarity: Readonly<Record<Rarity, readonly ItemDef[]>>;
   readonly enemyDefs: ReadonlyMap<string, EnemyDef>;
-  /** The loadout's perks for this run; `NO_PERKS` without a loadout. */
+  /** The runes' perks for this run; `NO_PERKS` without runes. */
   readonly perks: RunPerks;
   readonly state: SimState;
   /** Events since the last drainEvents call. */

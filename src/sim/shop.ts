@@ -112,12 +112,12 @@ export function rollShop(sim: Sim, reroll: boolean, kind?: ShopKind): void {
   sim.events.push(kind ? { type: 'shopRolled', reroll, kind } : { type: 'shopRolled', reroll });
 }
 
-/** A Tavern hero's price, after the loadout's Recruiter. */
+/** A Tavern hero's price, after the runes' discount (Recruiter, Glass Edge). */
 function heroPrice(sim: Sim, hero: HeroDef): number {
   return discounted(sim.content.balance.shop.heroPrice[hero.rarity], sim.perks.heroDiscount);
 }
 
-/** The next reroll's price: the loadout's free rerolls first, then the rising price of the phase. */
+/** The next reroll's price: the runes' free rerolls first, then the rising price of the phase. */
 function rerollPrice(sim: Sim): number {
   const def = sim.content.balance.shop.reroll;
   const paid = sim.state.shop.rerolls - sim.perks.freeRerolls;

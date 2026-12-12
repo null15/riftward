@@ -453,7 +453,7 @@ export function dealDamage(
   const wave = sim.waves[s.wave - 1];
   // Bounties may be fractions of a gold piece: pay the whole part and carry the rest.
   const eliteGold = def.kind === 'regular' ? 0 : sim.perks.eliteGold;
-  const owed = def.bounty * (wave ? wave.bountyMult : 1) * (1 + eliteGold) + s.goldCarry;
+  const owed = def.bounty * (wave ? wave.bountyMult : 1) * Math.max(0, 1 + sim.perks.bounty + eliteGold) + s.goldCarry;
   const bounty = Math.floor(owed + 1e-9);
   s.goldCarry = owed - bounty;
   const xp = def.xp * (wave ? wave.xpMult : 1);
@@ -553,7 +553,7 @@ export function updateEnemies(sim: Sim): void {
 
     // Reached the citadel.
     e.hp = 0;
-    // The loadout's Bulwark forgives the first leaks of a wave, never a boss.
+    // The Bulwark rune forgives the first leaks of a wave, never a boss.
     const free = leakIsFree(s.freeLeaksUsed, sim.perks, def.kind === 'boss' || def.endsRun === true);
     if (free) s.freeLeaksUsed += 1;
     const hpLost = free ? 0 : def.leak;

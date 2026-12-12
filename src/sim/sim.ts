@@ -6,7 +6,7 @@ import { DT, OK, TICK_RATE, fail, type Sim } from './core';
 import { buyCommand, trainHero } from './economy';
 import { benchHero, pickTalent, placeHero, recomputeStats, sellHero } from './heroes';
 import { equipItem, giveRandomItem, mergeItems, sellItem, unequipItem } from './items';
-import { NO_PERKS, interestGold, mendedLives } from './perks';
+import { NO_PERKS, interestGold, mendedLives, startLives } from './perks';
 import { buildMap } from './map';
 import { RARITIES } from './rarity';
 import { rngSeed } from './rng';
@@ -74,10 +74,10 @@ export function createSim(content: Content, seed: number, options: SimOptions = 
       waveTime: 0,
       spawns: [],
       spawnCursor: 0,
-      gold: content.balance.startGold + perks.startGold,
+      gold: Math.max(0, content.balance.startGold + perks.startGold),
       goldCarry: 0,
-      command: content.balance.command.start + perks.startCommand,
-      baseHp: content.balance.baseHp + perks.startLives,
+      command: Math.max(1, content.balance.command.start + perks.startCommand),
+      baseHp: startLives(content.balance.baseHp, perks),
       speed: 1,
       focusId: null,
       nextId: 1,
@@ -251,7 +251,7 @@ function spawnDue(sim: Sim, wave: WaveDef): void {
     const spawn = s.spawns[s.spawnCursor]!;
     const def = sim.enemyDefs.get(spawn.enemyId)!;
     const trait = spawn.trait === undefined ? undefined : sim.traitDefs.get(spawn.trait);
-    const hp = spawnHp(def, wave, trait);
+    const hp = spawnHp(def, wave, trait) * (1 + sim.perks.enemyHp);
     const start = sim.map.points[0]!;
     s.enemies.push({
       id: s.nextId++,
@@ -284,7 +284,7 @@ function endWave(sim: Sim, wave: WaveDef): void {
   s.gold += gold;
   s.stats.goldEarned += gold;
   s.stats.wavesCleared += 1;
-  s.baseHp = mendedLives(s.baseHp, sim.content.balance.baseHp + sim.perks.startLives, s.stats.wavesCleared, sim.perks);
+  s.baseHp = mendedLives(s.baseHp, startLives(sim.content.balance.baseHp, sim.perks), s.stats.wavesCleared, sim.perks);
   s.focusId = null;
   s.spawns = [];
   s.spawnCursor = 0;

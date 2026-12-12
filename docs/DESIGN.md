@@ -538,32 +538,49 @@ Consequences:
 
 Everything in this section is **DEFAULT** unless marked otherwise.
 
-### 3.0 Title, menu and result (DEFAULT, 2026-12-12)
+### 3.0 Title, camp and result (DEFAULT, 2026-12-12)
 
 The game is called **Riftward** (owner, 2026-12-12); the name and the line
 under it live in `src/ui/brand.ts`. Every session opens on the title screen
 (`src/ui/hud/Screens.tsx`, ask A26), its own skin rather than graphite: the key
 art full bleed (Kaede before the torn rift in a magenta and violet spirit
 aura, ink-brush anime, ask A30), a dark violet scrim on the left, the name as
-a painted brush wordmark (bone-white letters with a magenta edge, an image in
-`src/ui/hud/tex/wordmark.webp` whose alt text is the name; ask A30 replaced
-the marker font, the flat pink swipe and the seal as too cartoonish), the line
-between gilt diamonds, and a column of text rows in Marcellus SC: Play (with
-the Adventure and its map under it), Loadout (with the free points) and
-Profile. The focused row lies on a dark ink stroke lit magenta at its head,
-with a glowing magenta slash before it, which grows from the left in 160 ms;
-hover focuses a row. Up and Down walk the rows, Left and Right pick the
-Adventure (diamond pips under Play once a second one is open), Enter presses,
-and key hints sit bottom left. The wordmark scales with the window width so it
-never reaches Kaede's face (430 px wide at 1024x640, 560 px at most). The
-stroke is a mask painted by `tools/art/brush.py`. Loadout and Profile open as framed
-sheets (a gilt line, a dark gap, a fainter gilt line) of numbered cards with
-segmented bars. Behind the title the map takes no input (`inert`), the
-building nameplates are hidden and Escape returns focus to Play. Play lifts
-the title over a run that is already built, so there is no second wait. The
-in-run menu and the result screen stay graphite windows over the dimmed game.
-Starting a new Adventure from the menu while a run is going asks for a second
-press within 3 s, since it abandons the run.
+a painted brush wordmark (an image in `src/ui/hud/tex/wordmark.webp` whose alt
+text is the name), and two buttons under it: Play and Settings (owner, ask
+A31: "you only need Play, Settings and thats it"). Nothing else sits on the
+title: no account level, no tagline, no Adventure picker. Behind the title the
+map takes no input (`inert`) and the building nameplates are hidden.
+
+**Settings** (`src/ui/hud/Settings.tsx`) is one framed sheet: Master, Music,
+Effects and Voices sliders, Mute (M) and the frame-rate readout (F2), and the
+controls. Opened from the in-run menu it returns to that menu.
+
+**The camp** (`src/ui/hud/Hub.tsx`, ask A31) is what Play opens, before any
+run: five tabs over the dimmed key art, the account chip (level diamond,
+title, XP bar, stars) at the top right, and a footer with the chosen
+Adventure and Begin. Q and E or 1 to 5 switch tabs, the arrows pick the
+Adventure, Enter begins on the Adventure tab, Escape goes back to the title.
+
+- **Adventure:** the world (one so far: its map drawn from the map data, and
+  its ground in numbers), the ten Adventures as rows, and the chosen one's
+  dossier: enemy HP, extra enemies, affixes drawn and waves; a 25-wave
+  timeline with the elites, bosses and the final boss marked and the best
+  wave reached lit; what the rift sends (each enemy, its armour type and its
+  waves); the affix pool; the account's record on it. What a clear unlocks is
+  not shown here (owner: "stop mixing stuff like adventure 2 saying it
+  unlocks X hero ... All this stuff is in the progression tab"); it lives on
+  Progress.
+- **Runes:** see section 3.7, "Runes".
+- **Progress:** level, title and XP, a track of every level and what each
+  gives (rune capacity, a rune, a hero, a title), and the next capacity,
+  title and hero (a hero a clear unlocks shows here with its Adventure).
+- **Prestige:** the stars, what prestige needs, gives, resets and keeps.
+- **Records:** lifetime numbers, heroes and recent runs.
+
+Begin starts the chosen Adventure on a run that is already built. The in-run
+menu and the result screen stay graphite windows over the dimmed game; the
+menu's Return to camp asks for a second press, and the result screen offers
+Retry and Camp.
 
 ### 3.0.1 First-run tips (DEFAULT, 2026-12-12)
 
@@ -1281,89 +1298,58 @@ LOCKED by the owner (ask A18, 2026-12-12); numbers DEFAULT.
   matchup preference 89 / 63 / 35%, at most one contract 82 / 60 / 31%, no
   contracts 42 / 13 / 6%.
 - Account save, version-tagged: account level and XP, highest Adventure cleared,
-  heroes unlocked for the shop pool, the loadout, prestige, lifetime stats.
-  Version 2 (2026-12-12) added the loadout and prestige; a version 1 save
-  keeps everything and gets its loadout points from its level at once.
-  `migrate` gives a new account for a save newer than the build, so a build
-  that writes version 2 must never be rolled back to one that reads only 1.
+  heroes unlocked for the shop pool, the equipped runes, prestige, lifetime
+  stats, records per hero and per Adventure, and the recent runs. Version 2
+  (2026-12-12) added a talent loadout and prestige; version 3 the records and
+  then (ask A31, before a build shipped it) the runes in place of the
+  loadout: an old loadout is dropped and the runes start empty. `migrate`
+  gives a new account for a save newer than the build, so a build that
+  writes version 3 must never be rolled back to one that reads only 2.
 - New accounts start with a small hero pool. Clears and account levels add heroes.
-- **Loadout** (DEFAULT, 2026-12-12; owner, third playtest, ask A16: "Need
-  more account progression ... new system and UI for like loadout ... every
-  run must not get boring of repeating same thing over and over" and "The
-  account progression could be like that talent system in WoW (see AS3), so
-  its kind of a loadout"). An account talent tree in three branches, chosen
-  on the title screen before a run and changed freely between runs (a
-  respec costs nothing: it is a loadout, not a commitment). The nodes
-  favour the start of a run and the economy over flat stat percentages,
-  because the complaint was the same start every run. Data:
-  `src/data/loadout.ts`; rules: `src/meta/loadout.ts`.
-  - Points: one per account level above 1, plus two per prestige. Account
-    level 6 has 5. The whole tree costs 25, so a player always chooses.
-  - Each branch has four rows. A node needs a point in the node above it
-    (its edge), and row n needs 2 (n - 1) points spent in that branch. The
-    last row of each branch is a choice node: one of two, as in WoW.
-  - Left click adds a rank, right click takes one back (refused while a
-    lower node depends on it or a row gate would break). Reset refunds all.
-  - **Coffers:** War Chest (3 ranks, +8 starting gold each), Haggler (the
-    first reroll of each prep phase is free), Interest (2 ranks, 3% of
-    unspent gold at each wave's end, at most 8 gold per rank), Quartermaster
-    (start with a random Common item), then Recruiter (Tavern heroes 5%
-    cheaper) or Arms Dealer (Armoury items 10% cheaper).
-  - **Command:** Drillmaster (3 ranks, heroes earn 3% more XP each), Field
-    Marshal (start with Command 2), Swift Builder (2 ranks, the Builder walks
-    and builds 15% faster each), Drill Yard (2 ranks, Train 5% cheaper
-    each), then Vanguard (heroes deal 3% more attack damage) or Arcanum
-    (heroes regain mana 10% faster).
-  - **Ward:** Stone Ward (3 ranks, 1 more life each), Pact Broker (2 ranks,
-    contract rewards 6% higher each), Watchtower (heroes +0.2 range),
-    Bulwark (the first 3 enemies through in a run cost no lives), then
-    Bounty Board (elites and bosses give 30% more gold) or Mending (regain
-    a life after every fifth wave, never above the run's starting lives). A
-    boss that leaks always costs its lives, Bulwark or not.
+- **Runes** (DEFAULT, 2026-12-12; owner, ask A31: "instead of talent tree
+  im thinking of runes and u can equip runes/modules instead so it gives more
+  freedom and creativeness on how u wanna play"). They replace the A16 talent
+  tree. Each rune costs capacity; the account equips any owned runes that fit,
+  in the camp's Runes tab, and changes them freely between runs. A run uses
+  the set equipped when it begins. Data: `src/data/runes.ts`; rules:
+  `src/meta/runes.ts`.
+  - Capacity: 3, plus 1 at account levels 3, 6, 9, 12, 15, 18, 21 and 24,
+    plus 2 per prestige star (11 at level 24, 21 with five stars).
+  - 35 runes in four schools. Coffers (gold, prices, rerolls, items),
+    Command (hero XP, Command, the Builder, Train, damage, mana, speed),
+    Ward (lives, free leaks, range, contracts, stuns) and Pacts. A rune is
+    owned from the start, at an account level, on a first clear of an
+    Adventure, or with a prestige star. The Progress track shows which.
+  - **Pacts** trade a price for power: Rift Bargain (free, +60 gold, enemies
+    8% more HP), Greed Pact, Glass Edge, Oath of Haste, Martyr's Oath, and
+    three that give capacity instead of costing it (Blood Pact +1, Hunger
+    Pact +2, Void Pact +3), each with a heavy drawback. A pact whose capacity
+    holds other runes cannot come off until they do.
+  - Runes stack: two runes on one number add. Drawbacks are negative
+    values on the same numbers; the sim clamps the run's start to at least
+    one life, no gold below 0 and Command 1.
+  - A click equips or takes off; a locked rune's tooltip says how to unlock
+    it. A stored set is repaired on load (unknown, locked or unaffordable
+    runes drop, pacts first so their capacity counts).
   - Perks reach the sim as plain numbers on `SimOptions` (`RunPerks` in
     `src/sim/perks.ts`, with the arithmetic beside them); hero perks enter
-    as `StatModifier` values in `deriveHeroStats`. The same seed and loadout
-    give the same run.
-  - The tier targets in section 3.7 assume an empty loadout. A full
-    loadout makes a tier easier on purpose; the balance bot measures by how
-    much (`--loadout`), and the targets are not retuned for it.
-  - Measured (2026-12-12, sensible bot, real pool, 200 seeds per cell,
-    bot seeds 1 to 200; read a cell as plus or minus 5). A branch is all
-    its nodes at full rank with the first of its choice pair, about 8 or 9
-    points (account level 9 or 10); "all" is the whole tree, 25 points.
-
-    | Loadout | Adventure 3 | Adventure 5 | Adventure 10 |
-    | --- | --- | --- | --- |
-    | None | 56% | 35% | 9% |
-    | Coffers | 74% | 53% | 26% |
-    | Command | 79% | 51% | 24% |
-    | Ward | 81% | 60% | 23% |
-    | All | 94% | 81% | 46% |
-
-    The first draft of the values (the larger numbers: +10 gold, 5% XP,
-    6% damage, 2 lives a rank, 10% off Tavern heroes, a free leak every
-    wave) gave 83 to 90% on Adventure 3 per branch and 67% on Adventure 10
-    with the whole tree. Halving the percentages moved the branches little,
-    because a few one-point nodes carried them. Alone on Adventure 3:
-    Recruiter at 10% +20 points, Bulwark at one free leak a wave +12, Field
-    Marshal +8, Mending +7, Quartermaster +3, Haggler +2. Recruiter went to
-    5% and Bulwark to 3 free leaks a run. The rest of the gap is the curve:
-    the outcome is so steep (see above) that a few percent of power moves
-    a middle tier by 15 to 25 points. Accepted (lead, 2026-12-12): a
-    veteran's full tree still loses Adventure 10 about half the time, and
-    each prestige replays the climb with more points on purpose.
+    as `StatModifier` values in `deriveHeroStats`. No runes give the same run
+    as before the runes; the same seed and runes give the same run.
+  - The tier targets in section 3.7 assume no runes. Runes make a tier
+    easier on purpose; the balance bot measures by how much
+    (`--runes war-chest,haggler` or a school name), and the targets are not
+    retuned for it.
 - **Prestige** (DEFAULT, 2026-12-12, ask A16). Once the account has cleared
   Adventure 5, it may prestige: the cleared Adventures go back to none (so
   only Adventure 1 is open again) and the account gains a prestige star,
-  worth two loadout points, up to five stars. Level, XP, heroes, loadout and
-  lifetime stats stay. The climb starts again with more points, so a run on
+  worth two rune capacity (and a rune at stars 1 to 5), up to five stars.
+  Level, XP, heroes, runes and lifetime stats stay. The climb starts again with more points, so a run on
   Adventure 1 after a prestige plays differently from the first one. Each
   star needs a fresh clear of Adventure 5. The button asks for a second
   press.
-- **Account level curve** (2026-12-12, with the loadout): XP for the next
-  level is 100 x 1.2^(level - 1) (was 1.35), so a level, and a loadout point,
-  comes every run or two for the first ten levels and every three or four
-  by level 20. At 1.35 level 15 needed 6,700 XP, about eight winning runs.
+- **Account level curve** (2026-12-12): XP for the next level is
+  100 x 1.2^(level - 1) (was 1.35), so a level comes every run or two for
+  the first ten levels and every three or four by level 20. At 1.35 level 15 needed 6,700 XP, about eight winning runs.
 
 ## 4. Architecture
 
@@ -1711,7 +1697,7 @@ Early mobs take several hits (section 3.6, after the owner's "I pretty
 much oneshot all mobs"), and a passive player loses Adventure 1. The tier
 curve is tuned for the heroes a player has on each tier (section 3.7): the
 bot wins Adventure 1 in 91% of runs, Adventure 2 in 77%, 3 in 61%, 5 in
-40%, 7 in 26% and 10 in 12% with an empty loadout (retuned after asks A17
+40%, 7 in 26% and 10 in 12% with no runes (retuned after asks A17
 to A23). The Builder walks and finishes heroes, who may stand on any
 grass cell, and moving a placed hero costs gold (section 3.2). Per-hero
 balance is not tuned. Only Kaede has a model; seven heroes are capsules and

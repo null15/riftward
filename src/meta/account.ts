@@ -1,6 +1,6 @@
-import type { LoadoutDef } from '@/data/loadout';
 import type { ProgressionDef, UnlockRule } from '@/data/progression';
-import { loadoutPoints, sanitizeRanks, type Ranks } from './loadout';
+import type { RunesDef } from '@/data/runes';
+import { capacity, sanitizeRunes, type RuneOwner } from './runes';
 
 /**
  * The account: what survives between runs (DESIGN.md section 3.7). Pure logic,
@@ -11,7 +11,8 @@ import { loadoutPoints, sanitizeRanks, type Ranks } from './loadout';
 /**
  * Bump when the shape of `Account` changes, and add a step to `migrate`. Version 2 (2026-12-12) added the
  * loadout and prestige; version 3 (2026-12-12, ask A29) the lifetime numbers, the records per hero and per
- * Adventure and the run history. A build must never be rolled back past a version it has written: `migrate`
+ * Adventure and the run history, and (ask A31, before any build shipped it) the equipped runes in place of the
+ * loadout. A build must never be rolled back past a version it has written: `migrate`
  * gives a new account for a save newer than the build.
  */
 export const SAVE_VERSION = 3;
@@ -102,9 +103,9 @@ export interface Account {
   /** Hero ids the shop may offer. */
   unlockedHeroes: string[];
   stats: AccountStats;
-  /** Loadout ranks by node id (`src/data/loadout.ts`); always legal for the account's points. */
-  loadout: Ranks;
-  /** Prestige stars: each one reset the cleared Adventures for loadout points. */
+  /** Equipped rune ids (`src/data/runes.ts`) in the order they were put on; always legal for the account. */
+  runes: readonly string[];
+  /** Prestige stars: each one reset the cleared Adventures for rune capacity and a rune. */
   prestige: number;
   /** By hero id. */
   heroStats: Record<string, HeroRecord>;
@@ -160,7 +161,7 @@ export function newAccount(progression: ProgressionDef): Account {
     highestCleared: 0,
     unlockedHeroes: [...progression.starterHeroes],
     stats: emptyStats(),
-    loadout: {},
+    runes: [],
     prestige: 0,
     heroStats: {},
     tierStats: {},
@@ -198,31 +199,44 @@ function clone(account: Account): Account {
     ...account,
     unlockedHeroes: [...account.unlockedHeroes],
     stats: { ...account.stats },
-    loadout: { ...account.loadout },
+    runes: [...account.runes],
     heroStats,
     tierStats,
     history: account.history.map((r) => ({ ...r, heroes: r.heroes.map((h) => ({ ...h })) })),
   };
 }
 
-/** Loadout points the account has, spent or not. */
-export function accountPoints(account: Account, loadout: LoadoutDef): number {
-  return loadoutPoints(loadout, account.level, account.prestige);
+/** Highest Adventure the account ever won: prestige resets `highestCleared`, not the records. */
+export function everCleared(account: Account): number {
+  let best = account.highestCleared;
+  for (const [tier, r] of Object.entries(account.tierStats)) if (r.wins > 0) best = Math.max(best, Number(tier));
+  return best;
+}
+
+/** What the runes' rules need to know about the account. */
+export function runeOwner(account: Account): RuneOwner {
+  return { level: account.level, prestige: account.prestige, everCleared: everCleared(account) };
+}
+
+/** The account's rune capacity. */
+export function runeCapacity(account: Account, runes: RunesDef): number {
+  return capacity(runes, runeOwner(account));
 }
 
 /** Why the account may not prestige now, or null when it may. */
-export function prestigeBlocker(account: Account, loadout: LoadoutDef): string | null {
-  if (account.prestige >= loadout.prestige.maxStars) return `Every star is taken (${loadout.prestige.maxStars}).`;
-  if (account.highestCleared < loadout.prestige.needCleared) return `Clear Adventure ${loadout.prestige.needCleared} first.`;
+export function prestigeBlocker(account: Account, runes: RunesDef): string | null {
+  if (account.prestige >= runes.prestige.maxStars) return `Every star is taken (${runes.prestige.maxStars}).`;
+  if (account.highestCleared < runes.prestige.needCleared) return `Clear Adventure ${runes.prestige.needCleared} first.`;
   return null;
 }
 
 /**
- * Prestige: the cleared Adventures go back to none and the account gains a star (two loadout points). Level,
- * XP, heroes, loadout and stats stay. Returns a new account, or the same one when it may not prestige.
+ * Prestige: the cleared Adventures go back to none and the account gains a star (more rune capacity, and a rune
+ * at some stars). Level, XP, heroes, runes and stats stay. Returns a new account, or the same one when it may not
+ * prestige.
  */
-export function prestige(account: Account, loadout: LoadoutDef): Account {
-  if (prestigeBlocker(account, loadout) !== null) return account;
+export function prestige(account: Account, runes: RunesDef): Account {
+  if (prestigeBlocker(account, runes) !== null) return account;
   return { ...clone(account), highestCleared: 0, prestige: account.prestige + 1 };
 }
 
@@ -251,13 +265,18 @@ export function accountTitle(progression: ProgressionDef, level: number): string
   return name;
 }
 
-export type LevelReward = { kind: 'points'; count: number } | { kind: 'hero'; heroId: string } | { kind: 'title'; name: string };
+export type LevelReward =
+  | { kind: 'capacity'; count: number }
+  | { kind: 'rune'; runeId: string }
+  | { kind: 'hero'; heroId: string }
+  | { kind: 'title'; name: string };
 
-/** What reaching `level` gives: loadout points, heroes unlocked by level, a title. Level 1 gives the first title. */
-export function levelRewards(progression: ProgressionDef, loadout: LoadoutDef, level: number): LevelReward[] {
+/** What reaching `level` gives: rune capacity, runes and heroes unlocked by level, a title. Level 1 gives the first title. */
+export function levelRewards(progression: ProgressionDef, runes: RunesDef, level: number): LevelReward[] {
   const out: LevelReward[] = [];
-  const points = level > 1 ? loadoutPoints(loadout, level, 0) - loadoutPoints(loadout, level - 1, 0) : 0;
-  if (points > 0) out.push({ kind: 'points', count: points });
+  const more = runes.capacity.levels.filter((l) => l === level).length;
+  if (more > 0) out.push({ kind: 'capacity', count: more });
+  for (const r of runes.runes) if (r.unlock.kind === 'level' && r.unlock.level === level) out.push({ kind: 'rune', runeId: r.id });
   for (const u of progression.heroUnlocks) if (u.rule.kind === 'level' && u.rule.level === level) out.push({ kind: 'hero', heroId: u.heroId });
   for (const t of progression.titles) if (t.level === level) out.push({ kind: 'title', name: t.name });
   return out;
@@ -419,11 +438,11 @@ function runRecord(r: unknown): RunRecord | null {
  * When SAVE_VERSION goes up, convert the older shape here, one version at a
  * time, before the fields are read.
  */
-export function migrate(raw: unknown, progression: ProgressionDef, loadout: LoadoutDef): Account {
+export function migrate(raw: unknown, progression: ProgressionDef, runes: RunesDef): Account {
   const account = newAccount(progression);
   if (!isObject(raw) || typeof raw.version !== 'number' || raw.version < 1 || raw.version > SAVE_VERSION) return account;
-  // Version 1 had no loadout and no prestige: both start empty, and the points come from the level below.
-  const data: Record<string, unknown> = raw.version === 1 ? { ...raw, loadout: {}, prestige: 0 } : raw;
+  // Version 1 had no prestige. A loadout from before the runes is dropped: the runes start empty.
+  const data: Record<string, unknown> = raw.version === 1 ? { ...raw, prestige: 0 } : raw;
   account.level = count(data.level, 1);
   if (raw.version === 1) {
     // Version 2 also flattened the level curve, so a version 1 save's XP may now be worth more levels: keep
@@ -475,8 +494,8 @@ export function migrate(raw: unknown, progression: ProgressionDef, loadout: Load
       if (run && account.history.length < HISTORY_MAX) account.history.push(run);
     }
   }
-  account.prestige = Math.min(loadout.prestige.maxStars, count(data.prestige, 0));
-  account.loadout = sanitizeRanks(loadout, data.loadout, accountPoints(account, loadout));
+  account.prestige = Math.min(runes.prestige.maxStars, count(data.prestige, 0));
+  account.runes = sanitizeRunes(runes, data.runes, runeOwner(account));
   grantUnlocks(account, progression);
   return account;
 }

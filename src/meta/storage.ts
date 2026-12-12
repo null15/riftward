@@ -1,5 +1,5 @@
-import type { LoadoutDef } from '@/data/loadout';
 import type { ProgressionDef } from '@/data/progression';
+import type { RunesDef } from '@/data/runes';
 import { migrate, newAccount, type Account } from './account';
 
 /** The part of `localStorage` the save needs. Tests pass a plain object. */
@@ -11,11 +11,11 @@ export interface KeyValueStore {
 export const SAVE_KEY = 'riftward.account';
 
 /** Reads the account. A missing, unreadable or damaged save gives a new account and never throws. */
-export function loadAccount(store: KeyValueStore, progression: ProgressionDef, loadout: LoadoutDef): Account {
+export function loadAccount(store: KeyValueStore, progression: ProgressionDef, runes: RunesDef): Account {
   try {
     const text = store.getItem(SAVE_KEY);
     if (text === null) return newAccount(progression);
-    return migrate(JSON.parse(text), progression, loadout);
+    return migrate(JSON.parse(text), progression, runes);
   } catch {
     return newAccount(progression);
   }

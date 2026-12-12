@@ -1,18 +1,16 @@
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
-import { LOADOUT } from '@/data/loadout';
+import { RUNES } from '@/data/runes';
 import { useActions } from '@/ui/context';
 import type {
   AccountHeroView,
   AccountView,
   LevelStepView,
-  LoadoutBranchView,
-  LoadoutNodeView,
   RewardView,
+  RuneView,
   RunView,
-  TierStepView,
   TipLine,
 } from '@/ui/store';
-import { Icon, Portrait, figureUrl, tipProps } from './kit';
+import { Icon, Portrait, figureUrl, tipProps, type TipContent } from './kit';
 
 /**
  * The account's panes (asks A29, A31), shown in the camp's tabs (`Hub.tsx`): levels, talents, prestige, lifetime
@@ -56,16 +54,16 @@ export function Stars({ count, max }: { count: number; max?: number }) {
   );
 }
 
-/** One reward as a chip: a talent point, a hero (her portrait), a title, the next Adventure or prestige. */
+/** One reward as a chip: rune capacity, a rune (its icon in its school's colour), a hero (her portrait), a title, the next Adventure or prestige. */
 export function Reward({ r }: { r: RewardView }) {
   return (
-    <span className={`rw ${r.kind}`}>
-      {r.kind === 'hero' && r.heroId ? <Portrait heroId={r.heroId} className="rp" /> : <Icon name={REWARD_ICON[r.kind]} />}
+    <span className={`rw ${r.kind}`} style={r.color ? ({ '--sc': r.color } as CSSProperties) : undefined}>
+      {r.kind === 'hero' && r.heroId ? <Portrait heroId={r.heroId} className="rp" /> : <Icon name={r.icon ?? REWARD_ICON[r.kind]} />}
       <span className="ell">{r.text}</span>
     </span>
   );
 }
-const REWARD_ICON: Record<RewardView['kind'], string> = { points: 'crest', hero: 'crest', title: 'flag', tier: 'portal', prestige: 'star' };
+const REWARD_ICON: Record<RewardView['kind'], string> = { capacity: 'crest', rune: 'crest', hero: 'crest', title: 'flag', tier: 'portal', prestige: 'star' };
 
 /** A label over a number, the sheets' small fact. */
 export function Fact({ label, value, sub, tone }: { label: string; value: ReactNode; sub?: ReactNode; tone?: string }) {
@@ -95,7 +93,7 @@ export function LevelsPane({ account }: { account: AccountView }) {
   const nextTitle = account.nextTitle;
   const heroStep = account.track.find((s) => s.level > account.level && s.rewards.some((r) => r.kind === 'hero'));
   const heroReward = heroStep?.rewards.find((r) => r.kind === 'hero');
-  const clearStep = account.ladder.find((t) => t.state !== 'cleared' && t.rewards.some((r) => r.kind === 'hero'));
+  const clearStep = account.clears.find((c) => !c.done && c.rewards.some((r) => r.kind === 'hero'));
   const clearReward = clearStep?.rewards.find((r) => r.kind === 'hero');
   return (
     <div className="pane levels">
@@ -111,7 +109,7 @@ export function LevelsPane({ account }: { account: AccountView }) {
           </span>
         </div>
         <Fact label="Total XP" value={whole.format(account.totalXp)} />
-        <Fact label="Talent points" value={account.loadout.total} sub={`${account.loadout.free} free`} />
+        <Fact label="Rune capacity" value={account.runes.capacity} sub={`${account.runes.owned} of ${account.runes.total} runes`} />
         <Fact label="Prestige" value={<Stars count={account.prestige.stars} max={account.prestige.maxStars} />} />
       </div>
       <div className="track-well">
@@ -130,7 +128,11 @@ export function LevelsPane({ account }: { account: AccountView }) {
       <div className="nexts">
         <div className="next">
           <Icon name="crest" />
-          <Fact label="Next talent point" value={`Level ${account.loadout.nextPoint.level}`} sub={`${whole.format(account.loadout.nextPoint.xp)} XP`} />
+          {account.runes.nextCapacity ? (
+            <Fact label="Next capacity" value={`Level ${account.runes.nextCapacity}`} sub={`${whole.format(ahead(account.runes.nextCapacity))} XP`} />
+          ) : (
+            <Fact label="Capacity" value={account.runes.capacity} sub="Prestige for more" />
+          )}
         </div>
         <div className="next">
           <Icon name="flag" />
@@ -180,184 +182,99 @@ function LevelCard({ step }: { step: LevelStepView }) {
 }
 
 /** Every Adventure: open or not, how hard, what clearing it gives and the account's record on it. */
-/** Threat is the tier itself: enemy HP alone is not monotonic, since affixes carry the middle tiers. */
-export function AdventureCard({ t, of }: { t: TierStepView; of: number }) {
+/** A rune's cost as capacity pips; a pact that gives capacity shows a plus and its number. */
+function Cost({ cost }: { cost: number }) {
+  if (cost < 0) return <span className="rcost give num">+{-cost}</span>;
+  if (cost === 0) return <span className="rcost free">Free</span>;
   return (
-    <div className={`adv ${t.state}`}>
-      <div className="ah">
-        <span className="ano num">{ROMAN[t.tier - 1] ?? t.tier}</span>
-        <span className="ast">
-          {t.state === 'cleared' ? (
-            <>
-              <Icon name="check" /> Cleared
-            </>
-          ) : t.state === 'open' ? (
-            'Open'
-          ) : (
-            <>
-              <Icon name="lock" /> Locked
-            </>
-          )}
-        </span>
-      </div>
-      <div className="afacts">
-        <span>Threat</span>
-        <Segs value={t.tier} max={of} n={of} color="var(--rift)" />
-        <span>Affixes</span>
-        <b className="num">{t.affixes}</b>
-      </div>
-      <div className="arw">
-        {t.rewards.map((r, i) => (
-          <Reward key={i} r={r} />
-        ))}
-      </div>
-      <div className="arec">
-        {t.runs > 0 ? (
-          <>
-            <span>Wins</span>
-            <b className="num">
-              {t.wins}/{t.runs}
-            </b>
-            <span>Best wave</span>
-            <b className="num">{t.bestWave}</b>
-            <span>Fastest</span>
-            <b className="num">{t.fastestWin > 0 ? clock(t.fastestWin) : '–'}</b>
-          </>
-        ) : (
-          <span className="none">No runs</span>
-        )}
-      </div>
-    </div>
+    <span className="rcost" aria-label={`Costs ${cost}`}>
+      {Array.from({ length: cost }, (_, i) => (
+        <i key={i} />
+      ))}
+    </span>
   );
 }
 
-/** Node size and gaps of the loadout tree, in HUD pixels; the edges are drawn from the same numbers. */
-const NODE = 52;
-const COL_GAP = 30;
-const ROW_GAP = 30;
-const nodeX = (col: number) => col * (NODE + COL_GAP);
-const nodeY = (row: number) => (row - 1) * (NODE + ROW_GAP);
+function runeTip(r: RuneView): TipContent {
+  const lines: TipLine[] = [r.text];
+  if (r.drawback) lines.push({ label: 'Price', value: r.drawback, tone: 'bad' });
+  if (!r.owned) lines.push({ label: 'Locked', value: r.unlock, tone: 'bad' });
+  else if (r.block) lines.push({ hint: r.block });
+  else lines.push({ hint: r.equipped ? 'Click to take it off.' : 'Click to equip.' });
+  return { title: r.name, sub: r.cost < 0 ? `Pact · gives ${-r.cost} capacity` : `${r.drawback ? 'Pact' : 'Rune'} · costs ${r.cost}`, lines };
+}
 
 /**
- * The account talent tree (ask A16): three branches side by side, four rows each, the last a choice of two.
- * Click adds a rank, right-click takes one back. Changes are saved at once and apply from the next run.
+ * The runes (ask A31): capacity at the top, the equipped set on the left, every rune by school on the right.
+ * A click puts a rune on or takes it off; changes are saved at once and apply from the next run.
  */
-export function TalentsPane({ account }: { account: AccountView }) {
-  const { loadout, resetLoadout } = useActions();
-  const view = account.loadout;
+export function RunesPane({ account }: { account: AccountView }) {
+  const { toggleRune, clearRunes } = useActions();
+  const v = account.runes;
+  const all = v.schools.flatMap((s) => s.runes);
+  const equipped = v.equipped.map((id) => all.find((r) => r.id === id)).filter((r): r is RuneView => r !== undefined);
   return (
-    <div className="pane talents">
-      <div className="trees">
-        {view.branches.map((branch, i) => (
-          <Branch key={branch.id} index={i + 1} branch={branch} onRank={loadout} />
-        ))}
-      </div>
-      <div className="foot">
-        <span className="pts">
-          <b className={`num ${view.free > 0 ? 'hot' : ''}`}>{view.free}</b> of {view.total} points free
-        </span>
-        <span
-          className="sub small"
-          {...tipProps({ title: 'Talent points', lines: ['One per account level above 1, two per prestige star.', { hint: 'Click a talent: +1 rank. Right-click: −1.' }] })}
-        >
-          Next at level <b className="num">{view.nextPoint.level}</b> · {whole.format(view.nextPoint.xp)} XP
-        </span>
-        <button type="button" className="btn" aria-disabled={view.spent === 0} onClick={resetLoadout}>
-          Reset
+    <div className="pane runes">
+      <div className="rhead">
+        <div className="rcap">
+          <span className="fl">Capacity</span>
+          <span className="rcv num">
+            <b>{Math.max(0, v.used)}</b> / {v.capacity}
+          </span>
+          <Segs value={Math.max(0, v.used)} max={Math.max(1, v.capacity)} n={Math.max(1, v.capacity)} color="var(--rift)" />
+        </div>
+        <Fact label="Owned" value={`${v.owned} / ${v.total}`} />
+        <Fact label="More capacity" value={v.nextCapacity ? `Level ${v.nextCapacity}` : '–'} sub="and each prestige star" />
+        <button type="button" className="btn" aria-disabled={equipped.length === 0} onClick={clearRunes}>
+          Clear
         </button>
       </div>
-    </div>
-  );
-}
-
-function Branch({ index, branch, onRank }: { index: number; branch: LoadoutBranchView; onRank: (id: string, delta: 1 | -1) => void }) {
-  const byId = new Map(branch.nodes.map((n) => [n.id, n]));
-  // A choice row shows its two options side by side, left and right of the middle.
-  const place = (n: LoadoutNodeView): { x: number; y: number } => {
-    const pair = n.choice ? branch.nodes.filter((o) => o.choice === n.choice) : [];
-    const offset = pair.length === 2 ? (pair[0] === n ? -0.5 : 0.5) * (NODE + COL_GAP * 0.6) : 0;
-    return { x: nodeX(n.col) + offset, y: nodeY(n.row) };
-  };
-  const width = nodeX(2) + NODE;
-  const height = nodeY(4) + NODE;
-  const spentAbove = (row: number) => branch.nodes.filter((n) => n.row < row).reduce((sum, n) => sum + n.rank, 0);
-  // A choice pair takes points in one of its two nodes, so the branch holds the larger of each pair.
-  const pairs = new Map<string, number>();
-  let most = 0;
-  for (const n of branch.nodes) {
-    if (n.choice) pairs.set(n.choice, Math.max(pairs.get(n.choice) ?? 0, n.maxRank));
-    else most += n.maxRank;
-  }
-  for (const m of pairs.values()) most += m;
-  return (
-    <div className="branch" style={{ '--bc': branch.color } as CSSProperties}>
-      <div className="art" aria-hidden="true">
-        <span className="no num">{String(index).padStart(2, '0')}</span>
-        <Icon name={branch.nodes[0]?.icon ?? 'crest'} />
-      </div>
-      <div className="bh">
-        <span className="nm">{branch.name}</span>
-        <span className="sub small num">
-          {branch.spent}/{most}
-        </span>
-      </div>
-      <Segs value={branch.spent} max={most} />
-      <p className="sub small bt">{branch.text}</p>
-      <div className="tree" style={{ width, height }}>
-        <svg className="edges" width={width} height={height} aria-hidden="true">
-          {branch.nodes.flatMap((n) =>
-            n.requires.map((r) => {
-              const parent = byId.get(r);
-              if (!parent) return null;
-              const a = place(parent);
-              const b = place(n);
-              const lit = parent.rank > 0 && (n.rank > 0 || n.addBlock === null);
-              return <line key={`${r}-${n.id}`} className={lit ? 'lit' : ''} x1={a.x + NODE / 2} y1={a.y + NODE} x2={b.x + NODE / 2} y2={b.y} />;
-            }),
-          )}
-        </svg>
-        {[2, 3, 4].map((row) => {
-          const need = branch.gates[row - 1] ?? 0;
-          const met = spentAbove(row) >= need;
-          return (
-            <span key={row} className={`gate num ${met ? 'met' : ''}`} style={{ top: nodeY(row) - ROW_GAP / 2 - 8 }} {...tipProps({ title: `Row ${row}`, lines: [`Needs ${need} points above.`] })}>
-              {need}
-            </span>
-          );
-        })}
-        {branch.nodes.map((n) => {
-          const { x, y } = place(n);
-          const state = n.rank > 0 ? 'taken' : n.addBlock === null ? 'open' : 'locked';
-          const lines: TipLine[] = [n.text];
-          if (n.next) lines.push({ label: 'Next rank', value: n.next });
-          if (n.choice) lines.push('Pick one of the pair.');
-          if (n.addBlock && n.rank < n.maxRank) lines.push({ label: 'Locked', value: n.addBlock, tone: 'bad' });
-          const canAdd = n.addBlock === null;
-          const canTake = n.rank > 0 && n.removeBlock === null;
-          const hint = canAdd && canTake ? 'Click +1 · Right-click −1' : canAdd ? 'Click +1' : canTake ? 'Right-click −1' : null;
-          if (hint) lines.push({ hint });
-          return (
+      <div className="rbody">
+        <section className="requip" aria-label="Equipped">
+          <span className="fl">Equipped</span>
+          {equipped.length === 0 && <span className="none">None</span>}
+          {equipped.map((r) => (
             <button
-              key={n.id}
+              key={r.id}
               type="button"
-              className={`lnode ${state} ${n.rank >= n.maxRank ? 'max' : ''} ${n.choice ? 'choice' : ''}`}
-              style={{ left: x, top: y, width: NODE, height: NODE }}
-              aria-label={`${n.name}, rank ${n.rank} of ${n.maxRank}`}
-              aria-disabled={n.addBlock !== null}
-              onClick={() => onRank(n.id, 1)}
-              onContextMenu={(e) => {
-                e.preventDefault();
-                onRank(n.id, -1);
-              }}
-              {...tipProps({ title: n.name, sub: `Rank ${n.rank} of ${n.maxRank}`, lines })}
+              className={`req ${r.drawback ? 'pact' : ''}`}
+              style={{ '--sc': r.color } as CSSProperties}
+              aria-disabled={r.block !== null}
+              onClick={() => toggleRune(r.id)}
+              {...tipProps(runeTip(r))}
             >
-              <Icon name={n.icon} />
-              <span className="rk num">
-                {n.rank}/{n.maxRank}
+              <Icon name={r.icon} />
+              <span className="rq">
+                <b>{r.name}</b>
+                <span className="ell">{r.text}</span>
+                {r.drawback && <span className="ell bad">{r.drawback}</span>}
               </span>
+              <Cost cost={r.cost} />
             </button>
-          );
-        })}
+          ))}
+        </section>
+        <div className="rschools">
+          {v.schools.map((school) => (
+            <section key={school.id} className="rschool" style={{ '--sc': school.color } as CSSProperties} aria-label={school.name}>
+              <span className="rsn">{school.name}</span>
+              {school.runes.map((r) => (
+                <button
+                  key={r.id}
+                  type="button"
+                  aria-pressed={r.equipped}
+                  aria-disabled={r.block !== null}
+                  className={`rtile ${r.equipped ? 'on' : ''} ${r.owned ? '' : 'locked'}`}
+                  onClick={() => toggleRune(r.id)}
+                  {...tipProps(runeTip(r))}
+                >
+                  <span className="ri">{r.owned ? <Icon name={r.icon} /> : <Icon name="lock" />}</span>
+                  <span className="rn ell">{r.name}</span>
+                  <Cost cost={r.cost} />
+                </button>
+              ))}
+            </section>
+          ))}
+        </div>
       </div>
     </div>
   );
@@ -375,6 +292,7 @@ export function PrestigePane({ account }: { account: AccountView }) {
   const p = account.prestige;
   const cleared = Math.min(account.highestCleared, p.needCleared);
   const full = p.stars >= p.maxStars;
+  const starRune = RUNES.runes.find((r) => r.unlock.kind === 'prestige' && r.unlock.stars === p.stars + 1)?.name;
   return (
     <div className="pane prestige">
       <div className="pstar-row" aria-label={`${p.stars} of ${p.maxStars} stars`}>
@@ -396,9 +314,9 @@ export function PrestigePane({ account }: { account: AccountView }) {
         </span>
       </div>
       <div className="pcols">
-        <PrestigeCol title="Gain" tone="gain" items={['+1 star', `+${LOADOUT.pointsPerPrestige} talent points`]} />
+        <PrestigeCol title="Gain" tone="gain" items={['+1 star', `+${RUNES.capacity.perPrestige} rune capacity`, ...(starRune ? [`Rune: ${starRune}`] : [])]} />
         <PrestigeCol title="Reset" tone="reset" items={['Adventures restart at 1']} />
-        <PrestigeCol title="Keep" tone="keep" items={['Level and XP', 'Heroes', 'Talents', 'Records and history']} />
+        <PrestigeCol title="Keep" tone="keep" items={['Level and XP', 'Heroes', 'Runes', 'Records and history']} />
       </div>
       <button
         type="button"

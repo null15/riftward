@@ -1,9 +1,10 @@
 import type { StatModifier } from './types';
 
 /**
- * What the account's loadout gives one run (DESIGN.md section 3.7, "Loadout"). Plain numbers, so the sim
- * stays free of the account: the app works them out from the loadout (`src/meta/loadout.ts`) and passes them
- * in `SimOptions.perks`. Every field at its `NO_PERKS` value changes nothing.
+ * What the account's runes give one run (DESIGN.md section 3.7, "Runes"). Plain numbers, so the sim stays free
+ * of the account: the app works them out from the equipped runes (`src/meta/runes.ts`) and passes them in
+ * `SimOptions.perks`. Every field at its `NO_PERKS` value changes nothing. A pact's drawback is a negative
+ * value: a share below 0 raises a price or lowers a reward, and fewer lives never go below one.
  */
 export interface RunPerks {
   /** Gold added to the run's starting gold. */
@@ -38,6 +39,10 @@ export interface RunPerks {
   eliteGold: number;
   /** A life comes back after every this many waves cleared; 0 = never. */
   mendEvery: number;
+  /** Extra share of the gold every kill gives. */
+  bounty: number;
+  /** Extra share of every enemy's HP (a pact's drawback). */
+  enemyHp: number;
   /** Stat modifiers every hero gets, applied in `deriveHeroStats`. */
   heroMods: StatModifier[];
 }
@@ -59,24 +64,26 @@ export const NO_PERKS: RunPerks = Object.freeze({
   freeLeaks: 0,
   eliteGold: 0,
   mendEvery: 0,
+  bounty: 0,
+  enemyHp: 0,
   heroMods: Object.freeze([]) as unknown as StatModifier[],
 }) as RunPerks;
 
 /*
- * The loadout's arithmetic, kept here so `sim.ts` only asks these at the moment a price, a reward or a leak
+ * The runes' arithmetic, kept here so `sim.ts` only asks these at the moment a price, a reward or a leak
  * happens. Each one is the identity under `NO_PERKS`.
  */
 
-/** A price with a share taken off: whole gold, never below 1 unless it was free already. */
+/** A price with a share taken off (a negative share adds to it): whole gold, never below 1 unless it was free already. */
 export function discounted(price: number, share: number): number {
-  if (price <= 0 || share <= 0) return price;
+  if (price <= 0 || share === 0) return price;
   return Math.max(1, Math.round(price * (1 - share)));
 }
 
-/** A reward raised by a share: whole gold. */
+/** A reward raised by a share (a negative share lowers it): whole gold, never below 0. */
 export function boosted(amount: number, share: number): number {
-  if (share <= 0) return amount;
-  return Math.round(amount * (1 + share));
+  if (share === 0) return amount;
+  return Math.max(0, Math.round(amount * (1 + share)));
 }
 
 /** Gold the interest pays at a wave's end on the gold left unspent. */
@@ -99,4 +106,9 @@ export function leakIsFree(freeLeaksUsed: number, perks: RunPerks, boss: boolean
 export function mendedLives(lives: number, startLives: number, wavesCleared: number, perks: RunPerks): number {
   if (perks.mendEvery <= 0 || wavesCleared <= 0 || wavesCleared % perks.mendEvery !== 0) return lives;
   return Math.max(lives, Math.min(startLives, lives + 1));
+}
+
+/** The Ward's starting lives: the balance's and the runes', never below one (a pact may take lives). */
+export function startLives(baseHp: number, perks: RunPerks): number {
+  return Math.max(1, baseHp + perks.startLives);
 }

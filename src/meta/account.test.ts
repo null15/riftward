@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { CONTENT } from '@/data';
-import { LOADOUT } from '@/data/loadout';
+import { RUNES } from '@/data/runes';
 import { PROGRESSION, type ProgressionDef } from '@/data/progression';
-import { HISTORY_MAX, SAVE_VERSION, accountPoints, accountTitle, levelRewards, xpToReach, applyRunResult, highestTier, levelXp, migrate as migrateWith, newAccount, prestige, prestigeBlocker, ruleText, runXp, type RunDetail, type RunSummary } from './account';
+import { HISTORY_MAX, SAVE_VERSION, accountTitle, levelRewards, xpToReach, applyRunResult, highestTier, levelXp, migrate as migrateWith, newAccount, prestige, prestigeBlocker, runeCapacity, ruleText, runXp, type RunDetail, type RunSummary } from './account';
 import { SAVE_KEY, loadAccount as loadWith, memoryStore, saveAccount, type KeyValueStore } from './storage';
 
 const P: ProgressionDef = {
@@ -20,9 +20,9 @@ const P: ProgressionDef = {
   ],
 };
 const MAX_TIER = 10;
-const migrate = (raw: unknown, p: ProgressionDef) => migrateWith(raw, p, LOADOUT);
-const loadAccount = (store: KeyValueStore, p: ProgressionDef) => loadWith(store, p, LOADOUT);
-const FRESH = { loadout: {}, prestige: 0, heroStats: {}, tierStats: {}, history: [] };
+const migrate = (raw: unknown, p: ProgressionDef) => migrateWith(raw, p, RUNES);
+const loadAccount = (store: KeyValueStore, p: ProgressionDef) => loadWith(store, p, RUNES);
+const FRESH = { runes: [], prestige: 0, heroStats: {}, tierStats: {}, history: [] };
 const ZERO = {
   runs: 0, wins: 0, kills: 0, bestWave: 0, waves: 0, damage: 0, goldEarned: 0, leaks: 0, itemsMerged: 0, itemsDropped: 0,
   contractsWon: 0, contractsFailed: 0, levelsTrained: 0, seconds: 0, bestKills: 0,
@@ -204,9 +204,9 @@ describe('run records (save version 3)', () => {
 
 describe('level track', () => {
   it('names what each level gives', () => {
-    expect(levelRewards(P, LOADOUT, 1)).toEqual([{ kind: 'title', name: 'One' }]);
-    expect(levelRewards(P, LOADOUT, 2)).toEqual([{ kind: 'points', count: 1 }, { kind: 'hero', heroId: 'c' }]);
-    expect(levelRewards(P, LOADOUT, 3)).toEqual([{ kind: 'points', count: 1 }, { kind: 'title', name: 'Three' }]);
+    expect(levelRewards(P, RUNES, 1)).toEqual([{ kind: 'title', name: 'One' }]);
+    expect(levelRewards(P, RUNES, 2)).toEqual([{ kind: 'rune', runeId: 'swift-builder' }, { kind: 'hero', heroId: 'c' }]);
+    expect(levelRewards(P, RUNES, 3)).toEqual([{ kind: 'capacity', count: 1 }, { kind: 'title', name: 'Three' }]);
   });
 
   it('gives the highest title reached and the XP to reach a level', () => {
@@ -233,52 +233,53 @@ describe('version 1 saves', () => {
     stats: { runs: 14, wins: 6, kills: 5200, bestWave: 25 },
   };
 
-  it('keeps everything and grants loadout points from the level at once', () => {
-    const account = migrateWith(v1, PROGRESSION, LOADOUT);
-    expect(account).toMatchObject({ version: SAVE_VERSION, level: 6, xp: 120, highestCleared: 3, stats: v1.stats, loadout: {}, prestige: 0 });
+  it('keeps everything and gives rune capacity from the level at once', () => {
+    const account = migrateWith(v1, PROGRESSION, RUNES);
+    expect(account).toMatchObject({ version: SAVE_VERSION, level: 6, xp: 120, highestCleared: 3, stats: v1.stats, runes: [], prestige: 0 });
     expect(account.unlockedHeroes).toEqual(v1.unlockedHeroes);
-    expect(accountPoints(account, LOADOUT)).toBe(5);
+    expect(runeCapacity(account, RUNES)).toBe(RUNES.capacity.base + 2);
   });
 
   it('turns XP the flatter curve now counts as levels into levels', () => {
     // Level 6 needs 249 XP on the version 2 curve; 400 is one level and 151 over.
-    const account = migrateWith({ ...v1, xp: 400 }, PROGRESSION, LOADOUT);
+    const account = migrateWith({ ...v1, xp: 400 }, PROGRESSION, RUNES);
     expect(account.level).toBe(7);
     expect(account.xp).toBe(400 - levelXp(PROGRESSION, 6));
   });
 
-  it('drops unknown nodes and ranks the points cannot pay for', () => {
-    const raw = { ...v1, version: 2, prestige: 0, loadout: { 'war-chest': 3, haggler: 1, interest: 2, quartermaster: 1, 'no-such': 4, 'stone-ward': 'x' } };
-    const account = migrateWith(raw, PROGRESSION, LOADOUT);
-    // Five points: War Chest 3, Haggler 1, then one rank of Interest (its row needs 2 above, met).
-    expect(account.loadout).toEqual({ 'war-chest': 3, haggler: 1, interest: 1 });
+  it('drops an old talent loadout: the runes start empty', () => {
+    const raw = { ...v1, version: 2, prestige: 0, loadout: { 'war-chest': 3, haggler: 1 } };
+    const account = migrateWith(raw, PROGRESSION, RUNES);
+    expect(account.runes).toEqual([]);
+    expect('loadout' in account).toBe(false);
   });
 
-  it('drops a node whose edge or row gate is not met', () => {
-    const raw = { ...v1, version: 2, prestige: 0, loadout: { quartermaster: 1, 'stone-ward': 1 } };
-    expect(migrateWith(raw, PROGRESSION, LOADOUT).loadout).toEqual({ 'stone-ward': 1 });
+  it('repairs a stored rune set: unknown, locked and unaffordable runes go', () => {
+    const raw = { ...v1, version: 3, prestige: 0, heroStats: {}, tierStats: {}, history: [], runes: ['war-chest', 'no-such', 'bastion', 'haggler', 'interest', 'stone-ward', 'drillmaster', 'swift-builder'] };
+    // Level 6 (with the version 1 XP): capacity 5. Bastion needs a prestige star.
+    expect(migrateWith(raw, PROGRESSION, RUNES).runes).toEqual(['war-chest', 'haggler', 'interest', 'stone-ward']);
   });
 });
 
 describe('prestige', () => {
-  const ready = { ...newAccount(PROGRESSION), level: 8, highestCleared: 5, loadout: { 'war-chest': 2 } };
+  const ready = { ...newAccount(PROGRESSION), level: 8, highestCleared: 5, runes: ['war-chest'] };
 
   it('needs Adventure 5 cleared', () => {
-    expect(prestigeBlocker({ ...ready, highestCleared: 4 }, LOADOUT)).toBe('Clear Adventure 5 first.');
-    expect(prestige({ ...ready, highestCleared: 4 }, LOADOUT).prestige).toBe(0);
+    expect(prestigeBlocker({ ...ready, highestCleared: 4 }, RUNES)).toBe('Clear Adventure 5 first.');
+    expect(prestige({ ...ready, highestCleared: 4 }, RUNES).prestige).toBe(0);
   });
 
-  it('resets the cleared Adventures for a star worth two points and keeps the rest', () => {
-    const after = prestige(ready, LOADOUT);
-    expect(after).toMatchObject({ level: 8, highestCleared: 0, prestige: 1, loadout: { 'war-chest': 2 } });
-    expect(accountPoints(after, LOADOUT)).toBe(accountPoints(ready, LOADOUT) + 2);
+  it('resets the cleared Adventures for a star worth more capacity and keeps the rest', () => {
+    const after = prestige(ready, RUNES);
+    expect(after).toMatchObject({ level: 8, highestCleared: 0, prestige: 1, runes: ['war-chest'] });
+    expect(runeCapacity(after, RUNES)).toBe(runeCapacity(ready, RUNES) + RUNES.capacity.perPrestige);
     expect(highestTier(after, MAX_TIER)).toBe(1);
   });
 
   it('stops at the last star', () => {
-    const full = { ...ready, prestige: LOADOUT.prestige.maxStars };
-    expect(prestigeBlocker(full, LOADOUT)).not.toBeNull();
-    expect(prestige(full, LOADOUT)).toBe(full);
+    const full = { ...ready, prestige: RUNES.prestige.maxStars };
+    expect(prestigeBlocker(full, RUNES)).not.toBeNull();
+    expect(prestige(full, RUNES)).toBe(full);
   });
 });
 

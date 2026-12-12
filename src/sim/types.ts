@@ -481,7 +481,7 @@ export interface SimOptions {
   tier?: number;
   /** Hero ids the shop may offer (the account's unlocked heroes). Default: every hero. */
   heroPool?: readonly string[];
-  /** What the account's loadout gives this run (DESIGN.md 3.7). Default: nothing. */
+  /** What the account's runes give this run (DESIGN.md 3.7). Default: nothing. */
   perks?: RunPerks;
 }
 
@@ -739,7 +739,7 @@ export interface BuilderState {
 /** Plain data only: JSON.stringify(state) is a complete, comparable snapshot. */
 export interface SimState {
   tick: number;
-  /** Leaks of this run that cost no lives so far (the loadout's Bulwark). */
+  /** Leaks of this run that cost no lives so far (the Bulwark runes). */
   freeLeaksUsed: number;
   rng: number;
   phase: Phase;

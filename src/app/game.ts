@@ -3,10 +3,9 @@ import { createAudio, type AudioLookup, type AudioScene } from '@/audio';
 import { CONTENT } from '@/data';
 import { BUILDINGS, isBuildingId } from '@/data/buildings';
 import { PROGRESSION } from '@/data/progression';
-import { LOADOUT } from '@/data/loadout';
-import { applyRunResult, highestTier, prestige, type Account } from '@/meta/account';
-import { accountPoints } from '@/meta/account';
-import { addRank, removeRank, runPerks, type Ranks } from '@/meta/loadout';
+import { RUNES } from '@/data/runes';
+import { applyRunResult, highestTier, prestige, runeOwner, type Account } from '@/meta/account';
+import { equip, runePerks, unequip } from '@/meta/runes';
 import { browserStore, loadAccount, saveAccount } from '@/meta/storage';
 import { advanceTutorial, currentTip, dismissTip, loadTutorial, saveTutorial, tipLinger, type TipView } from './tutorial';
 import { createBattlefield, type Battlefield } from '@/render/battlefield';
@@ -36,8 +35,8 @@ interface Run {
   signed: Map<number, string>;
   /** The account reward was applied. */
   finished: boolean;
-  /** The loadout the run was made with; its perks are fixed when the sim is created. */
-  loadout: Ranks;
+  /** The runes the run was made with; their perks are fixed when the sim is created. */
+  runes: readonly string[];
 }
 
 const capitalize = (text: string): string => text.charAt(0).toUpperCase() + text.slice(1);
@@ -79,7 +78,7 @@ export function startGame(root: HTMLElement): void {
       // storage blocked: the choice lasts for this visit
     }
   };
-  let account: Account = loadAccount(saves, PROGRESSION, LOADOUT);
+  let account: Account = loadAccount(saves, PROGRESSION, RUNES);
   let noticeUntil = 0;
   // Sound loads after the first frame and starts on the first key or pointer press.
   const audio = createAudio(saves);
@@ -120,7 +119,7 @@ export function startGame(root: HTMLElement): void {
   }
 
   function createRun(tier: number, titleOpen: boolean): Run {
-    const sim = createSim(CONTENT, pickSeed(), { tier, heroPool: account.unlockedHeroes, perks: runPerks(LOADOUT, account.loadout) });
+    const sim = createSim(CONTENT, pickSeed(), { tier, heroPool: account.unlockedHeroes, perks: runePerks(RUNES, account.runes) });
     const battlefield = createBattlefield(canvasHost, sim, BUILDINGS, {
       onSelect: (heroUid) => {
         // A click on empty ground while focus fire is armed only disarms it.
@@ -166,7 +165,7 @@ export function startGame(root: HTMLElement): void {
         return actions.send({ type: 'builderMove', col, row });
       },
     });
-    return { sim, battlefield, view: { ...newViewState(), titleOpen, meter: { ...meterPrefs } }, signed: new Map(), finished: false, loadout: account.loadout };
+    return { sim, battlefield, view: { ...newViewState(), titleOpen, meter: { ...meterPrefs } }, signed: new Map(), finished: false, runes: account.runes };
   }
 
   /** Tells the renderer what the view state says. */
@@ -551,22 +550,24 @@ export function startGame(root: HTMLElement): void {
       const allowed = highestTier(account, CONTENT.adventure.maxTier);
       replaceRun(Math.max(1, Math.min(allowed, Math.floor(tier))), false);
     },
-    loadout(nodeId, delta) {
-      const before = account.loadout;
-      const ranks = delta > 0 ? addRank(LOADOUT, before, nodeId, accountPoints(account, LOADOUT)) : removeRank(LOADOUT, before, nodeId);
-      if (ranks === before) return; // the node is aria-disabled, so the HUD already played the error sound
-      account = { ...account, loadout: ranks };
+    toggleRune(runeId) {
+      const before = account.runes;
+      const owner = runeOwner(account);
+      const ids = before.includes(runeId) ? unequip(RUNES, owner, before, runeId) : equip(RUNES, owner, before, runeId);
+      if (ids === before) return; // the rune is aria-disabled, so the HUD already played the error sound
+      account = { ...account, runes: ids };
       saveAccount(saves, account);
       refresh();
     },
-    resetLoadout() {
-      if (Object.keys(account.loadout).length === 0) return;
-      account = { ...account, loadout: {} };
+    clearRunes() {
+      // Taking every rune off at once is always legal: nothing is left to need a pact's capacity.
+      if (account.runes.length === 0) return;
+      account = { ...account, runes: [] };
       saveAccount(saves, account);
       refresh();
     },
     prestige() {
-      const next = prestige(account, LOADOUT);
+      const next = prestige(account, RUNES);
       if (next === account) return;
       account = next;
       saveAccount(saves, account);
@@ -576,8 +577,8 @@ export function startGame(root: HTMLElement): void {
     },
     play(tier) {
       // The world behind the camp is already the chosen Adventure's first prep phase: Begin only lifts the front
-      // screens, unless the loadout changed since that run was made (its perks are fixed when the sim is created).
-      if (run.view.titleOpen && run.sim.tier === tier && run.sim.state.wave === 0 && run.loadout === account.loadout) {
+      // screens, unless the runes changed since that run was made (their perks are fixed when the sim is created).
+      if (run.view.titleOpen && run.sim.tier === tier && run.sim.state.wave === 0 && run.runes === account.runes) {
         run.view.titleOpen = false;
         refresh();
       } else actions.newRun(tier);

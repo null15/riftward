@@ -8,7 +8,7 @@ import { createSim, dispatch, drainEvents, step, type Sim } from './sim';
 import { fieldHero, grantGold, grantHero, spawnEnemy, startEmptyWave } from './testkit';
 import type { SimEvent } from './types';
 
-/** The loadout's perks in the sim (DESIGN.md 3.7, "Loadout"): each one where it happens, and none without a loadout. */
+/** The runes' perks in the sim (DESIGN.md 3.7, "Runes"): each one where it happens, and none without runes. */
 
 const perks = (over: Partial<RunPerks>): RunPerks => ({ ...NO_PERKS, ...over });
 
@@ -26,8 +26,8 @@ function stepUntil(sim: Sim, done: (e: SimEvent) => boolean, maxSteps = 2_000): 
   throw new Error('stepUntil: no such event');
 }
 
-describe('loadout perks in the sim', () => {
-  it('no loadout plays exactly as before, and the same seed and loadout give the same run', () => {
+describe('rune perks in the sim', () => {
+  it('no runes play exactly as before, and the same seed and runes give the same run', () => {
     const plain = createSim(CONTENT, 9);
     const none = createSim(CONTENT, 9, { perks: NO_PERKS });
     play(plain, 3);
@@ -77,7 +77,7 @@ describe('loadout perks in the sim', () => {
     expect(sim.state.shop.rerollCost).toBe(CONTENT.balance.shop.reroll.base);
   });
 
-  it('gives heroes more XP and the loadout stat modifiers', () => {
+  it('gives heroes more XP and the runes\' stat modifiers', () => {
     const plain = createSim(CONTENT, 4);
     const sim = createSim(CONTENT, 4, { perks: perks({ heroXp: 0.1, heroMods: [{ stat: 'damage', mul: 0.06 }] }) });
     const a = grantHero(plain, 'kaede');
@@ -131,6 +131,42 @@ describe('loadout perks in the sim', () => {
       if (a.kind === 'item' || b.kind === 'item') continue;
       expect(b.amount).toBe(Math.round(a.amount * 1.5));
     }
+  });
+
+  it('pays more gold for each kill', () => {
+    const killGold = (bounty: number): number => {
+      const sim = createSim(CONTENT, 4, { perks: perks({ bounty }) });
+      fieldHero(sim, 'kaede');
+      startEmptyWave(sim);
+      spawnEnemy(sim, 'construct', 2, 1);
+      spawnEnemy(sim, 'construct', 2.2, 1);
+      let gold = 0;
+      for (let i = 0; i < 2; i++) gold += (stepUntil(sim, (e) => e.type === 'kill') as Extract<SimEvent, { type: 'kill' }>).gold;
+      return gold;
+    };
+    expect(killGold(1)).toBe(killGold(0) * 2);
+  });
+
+  it('spawns enemies with more HP', () => {
+    const firstHp = (enemyHp: number): number => {
+      const sim = createSim(CONTENT, 4, { perks: perks({ enemyHp }) });
+      dispatch(sim, { type: 'startWave' });
+      for (let i = 0; i < 2_000 && sim.state.enemies.length === 0; i++) step(sim);
+      return sim.state.enemies[0]!.maxHp;
+    };
+    expect(firstHp(0.1)).toBeCloseTo(firstHp(0) * 1.1);
+  });
+
+  it('a pact takes away, but never below one life, no gold or one Command', () => {
+    const sim = createSim(CONTENT, 4, { perks: perks({ startLives: -500, startGold: -500, startCommand: -5, heroDiscount: -0.2, trainDiscount: -0.2 }) });
+    expect(sim.state.baseHp).toBe(1);
+    expect(sim.state.gold).toBe(0);
+    expect(sim.state.command).toBe(1);
+    const shop = CONTENT.balance.shop;
+    for (const offer of sim.state.shop.heroes) {
+      if (offer) expect(offer.price).toBe(Math.round(shop.heroPrice[sim.heroDefs.get(offer.heroId)!.rarity] * 1.2));
+    }
+    expect(trainPrice(sim, grantHero(sim, 'kaede'))).toBe(Math.round(CONTENT.balance.train.base * 1.2));
   });
 
   it('finishes heroes sooner with a faster Builder', () => {
