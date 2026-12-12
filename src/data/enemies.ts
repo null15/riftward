@@ -90,7 +90,7 @@ export const ENEMIES: EnemyDef[] = [
     name: 'Rift Knight',
     kind: 'elite',
     armorType: 'fortified',
-    // Tough enough to leak now and then on Adventure 1 (5 lives each, mostly on wave 15):
+    // Tough enough to leak now and then on Adventure 1 (5 lives each, mostly on wave 5):
     // the elite is where a sensible player loses a few lives without losing the run.
     // 1000 (was 1400) since banes went (ask A17): Fortified resists piercing and arcane.
     hp: 1000,

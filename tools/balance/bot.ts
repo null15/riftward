@@ -52,6 +52,8 @@ export interface RunResult {
   goldContracts: number;
   commandBought: number;
   levelsTrained: number;
+  /** Items merged (three into one). */
+  merges: number;
   /** Items regular enemies dropped, and how many of them a hero wore at some point. */
   regularDrops: number;
   dropsWorn: number;
@@ -86,6 +88,7 @@ export function playRun(content: Content, seed: number, tier: number, heroPool: 
   const waveSeconds: number[] = [];
   const waveLeaks: number[] = [];
   const gold = { kills: 0, waves: 0, contracts: 0 };
+  let merges = 0;
   const regularDrops = new Set<number>();
   const worn = new Set<number>();
   /** Each fielded hero's latest `totalDamage`, by uid, so a hero sold mid-run still counts. */
@@ -110,6 +113,7 @@ export function playRun(content: Content, seed: number, tier: number, heroPool: 
             hpByArmor[trait?.armorType ?? def.armorType] += spawnHp(def, wave, trait);
           }
         }
+        if (e.type === 'itemsMerged') merges += 1;
         if (e.type === 'kill') gold.kills += e.gold;
         else if (e.type === 'contractResult' && e.success && e.reward.kind === 'gold') gold.contracts += e.reward.amount;
         else if (e.type === 'itemDropped' && s.enemyDefs.get(e.enemyDefId)!.kind === 'regular') regularDrops.add(e.itemUid);
@@ -148,6 +152,7 @@ export function playRun(content: Content, seed: number, tier: number, heroPool: 
     goldContracts: gold.contracts,
     commandBought: s.stats.commandBought,
     levelsTrained: s.stats.levelsTrained,
+    merges,
     regularDrops: regularDrops.size,
     dropsWorn: worn.size,
     strongShare: s.stats.damage > 0 ? s.stats.strongDamage / s.stats.damage : 0,
@@ -214,6 +219,7 @@ export function summarizeUsage(label: string, runs: RunResult[]): string {
     pad(avg((r) => r.goldContracts, 0), 7),
     pad(avg((r) => r.commandBought), 8),
     pad(avg((r) => r.levelsTrained), 8),
+    pad(avg((r) => r.merges), 7),
     pad(`${avg((r) => r.dropsWorn)}/${avg((r) => r.regularDrops)}`, 10),
     pad(`${(100 * mean(runs.map((r) => r.strongShare))).toFixed(1)}%`, 7),
     pad(`${(100 * mean(runs.map((r) => r.weakShare))).toFixed(1)}%`, 7),
@@ -227,6 +233,7 @@ export const USAGE_HEADER = [
   pad('g contr', 7),
   pad('command', 8),
   pad('trained', 8),
+  pad('merges', 7),
   pad('drops', 10),
   pad('strong', 7),
   pad('weak', 7),
@@ -367,7 +374,7 @@ export async function main(args: string[]): Promise<void> {
     }
   }
   if (usage) {
-    console.log('\nPer run: gold from kills, wave clears and contract rewards; Command bought; levels trained; regular drops worn/dropped; damage share dealt strong (type beats armour) and weak (armour resists).');
+    console.log('\nPer run: gold from kills, wave clears and contract rewards; Command bought; levels trained; items merged; regular drops worn/dropped; damage share dealt strong (type beats armour) and weak (armour resists).');
     console.log(USAGE_HEADER);
     for (const line of usageLines) console.log(line);
   }

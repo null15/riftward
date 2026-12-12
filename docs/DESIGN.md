@@ -614,12 +614,14 @@ the Builder tip once.
   another; every armour type has a strong answer among the starter five
   (Brann, Orrin, Juno, Kaede, Lysa); Light beats Heavy (the owner's example);
   and the Fortified elites and bosses take at most 30% more from any type, so
-  no hero is a boss killer by type. Over the enemy HP of a run, traits
-  included (bot, Adventures 1 and 5, 40 seeds, `--types`: about 27%
-  Unarmoured, 19% Light, 23% Heavy, 20% Spirit, 3% Flying, 8% Fortified),
-  each attack type averages 0.99 (Heavy) to 1.08 (Arcane). Heavy and Arcane
-  were 0.96 and 1.10 before Heavy gained on Unarmoured and Spirit and Arcane
-  lost on Heavy and Spirit.
+  no hero is a boss killer by type. Over the enemy HP of a run, traits and
+  contract enemies included (bot, Adventures 1 and 5, 40 seeds, `--types`,
+  after the retune of section 3.7: about 30% Unarmoured, 21% Light, 22%
+  Heavy, 20% Spirit, 2% Flying, 5% Fortified), each attack type averages
+  0.99 (Heavy) to 1.08 (Piercing); before the portal and the retune it was
+  0.99 (Heavy) to 1.08 (Arcane). Heavy and Arcane were 0.96 and 1.10 before
+  Heavy gained on Unarmoured and Spirit and Arcane lost on Heavy and
+  Spirit.
   The first draft resisted Light (0.8), Piercing (0.6) and Arcane (0.8) on
   Fortified: four of the starter five then dealt less to the Rift Knight,
   who leaked on wave 5 in 57% of the bot's runs, and Adventure 1 fell from
@@ -1035,8 +1037,7 @@ LOCKED by the owner (ask A18, 2026-12-12); numbers DEFAULT.
 
   The big steps at Adventures 2 and 3 make up for the heroes a player
   unlocks there, and since the attack and armour types (section 3.2) for
-  the types they cover: a new account's five have no Celestial attack, so
-  Spirit packs are hard on Adventure 1. Adventures 4 to 6 each add an affix
+  the types they cover. Adventures 4 to 6 each add an affix
   and trim HP a little, because with the tough early mobs (section 3.6) the
   last affixes are the steepest steps: at one shared HP value the bot fell
   from 42% on Adventure 5 to 20% on 6. A tier never trims more than 0.05 (a
@@ -1101,9 +1102,13 @@ LOCKED by the owner (ask A18, 2026-12-12); numbers DEFAULT.
     saw: every target holds within the noise (Adventure 5 is 4 points
     under). Adventures 8 and 9 are within the noise of each other. The
     starter and all rows were not measured again; the older rows stay for
-    history. The retune began from 27%, 30% and 12% on Adventures 1, 3 and
-    5 (100 seeds) once the five asks were in, against 90%, 64% and 38%
-    before them; the steps are in the table of economy systems below.
+    history. Each ask moved Adventures 1, 3 and 5 before the retune (100
+    seeds, bot seeds 1 to 100; the bot already used the types for hiring):
+    90, 64 and 38% before; 71, 52 and 19% with types instead of banes
+    (A17); 42, 42 and 8% with the merge odds (A21); 13, 17 and 4% with the
+    harder levelling (A06); 21, 24 and 3% with random waves (A23); 27, 30
+    and 12% with the five-slot portal and the bot's new contract policy
+    (A18).
 
   - Elowen joined on 2026-12-12 (real pool from Adventure 4; 300 seeds per
     cell, seeds 1 to 300). The targets on 5, 7 and 10 still hold (40, 23
@@ -1147,9 +1152,12 @@ LOCKED by the owner (ask A18, 2026-12-12); numbers DEFAULT.
   sensible policy on Adventure 1 (200 seeds): Command bought 4.0 on top of
   the one a run starts with; levels trained 12.6; regular-enemy drops 14.9,
   of which a hero wore 5.6 at some point; contracts paid 27.8 and failed
-  0.3; 56% of the damage dealt with a strong matchup (attack type over 1
-  against the armour) and 26% with a weak one (under 1). Win rate with one
-  system switched off:
+  0.3; items merged 52 (100 seeds; 12 on Adventure 3, 9.5 on 5, where
+  more heroes hold more items; the results follow the merge odds of
+  section 3.3: Commons gave 65% Common, 30% Uncommon, 5% Rare); 56% of the
+  damage dealt with a strong matchup (attack type over 1 against the
+  armour) and 26% with a weak one (under 1). Win rate with one system
+  switched off:
 
   | Adventure | 1 | 3 | 5 |
   | --- | --- | --- | --- |
@@ -1163,12 +1171,14 @@ LOCKED by the owner (ask A18, 2026-12-12); numbers DEFAULT.
   | No contracts | 67% | 17% | 8% |
   | Passive | 0% | 0% | 0% |
 
-  A cell is plus or minus 5. Every system matters from Adventure 3. On
-  Adventure 1, Train is inside the noise: a new account's five heroes hold
-  it without trained levels. The type table helps the sensible player by 4
-  to 6 points against a flat table: types make the right hire matter, and
-  the bot only hires by them. Its preference for matching heroes (hiring,
-  Train, items) is worth 2 to 8 points. Contracts are the biggest lever
+  A cell is plus or minus 5. Command, Train, drops and contracts each
+  matter from Adventure 3; the type table, the bot's matchup preference and
+  at most one contract a wave are inside the noise there and show on
+  Adventure 5. On Adventure 1, Train is inside the noise: a new account's
+  five heroes hold it without trained levels. The type table helps the
+  sensible player by 4 to 6 points against a flat table: types make the
+  right hire matter. The bot's preference for matching heroes (hiring,
+  Train, items) is worth 0 to 8 points. Contracts are the biggest lever
   (24 to 41 points): any number may be signed now, and a sensible player
   signs about one a wave. Before asks A17 to A23 (300 seeds, Command at 4
   for all but the Command row): sensible 92 / 64 / 39%, no Train 91 / 50 /
