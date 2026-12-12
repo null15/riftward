@@ -209,15 +209,10 @@ export interface MapDef {
    */
   pathWidth?: number;
   /**
-   * Ground a hero may stand on, as rectangles [col, row, lastCol, lastRow] with
-   * both corners included. Road cells inside a rectangle are left out. Without
-   * this list every cell that touches the road is buildable.
-   */
-  buildAreas?: ReadonlyArray<readonly [number, number, number, number]>;
-  /**
-   * Clickable buildings, each on its own ground outside the road and the build
-   * areas: the building's id, its north-west cell and its size in cells. The
-   * sim ignores them; each opens a window of the HUD (DESIGN.md, "Buildings").
+   * Clickable buildings, each on its own ground off the road: the building's id,
+   * its north-west cell and its size in cells. No hero stands and the Builder
+   * never walks on a building; each opens a window of the HUD (DESIGN.md,
+   * "Buildings"). Every other cell off the road is ground a hero may stand on.
    */
   buildings?: ReadonlyArray<MapBuilding>;
   /**

@@ -40,10 +40,11 @@ import {
 /**
  * The static battlefield: a floating island in the rift void. The ground is
  * flat. The enemy road is even grey setts at y = 0, edged by a low dark kerb.
- * The lawn, where heroes can be built, is bright grass a kerb's lip higher; the
- * rest of the island is the same turf worn dark and brown. A hero stands on a
- * pad in its own colour. Free cells are marked only with light, and only while
- * a hero is being placed.
+ * Every cell of the map off the road and the buildings is ground a hero may
+ * stand on: the same bright grass a kerb's lip higher, with no slots. The
+ * island outside the map is the same turf worn dark and brown. A hero stands
+ * on a pad in its own colour. Free cells are marked only with light, and only
+ * while a hero is being placed.
  *
  * All geometry is generated from the map, so a new MapDef needs no art.
  * The world also owns the lights, the shadow frustum and the void backdrop.
@@ -53,7 +54,7 @@ export interface World {
    * Per-frame update.
    * @param clock seconds since start, for slow animation
    * @param view where the camera looks; the shadow frustum follows it
-   * @param placing true while the player is placing a hero: the free lawn cells show
+   * @param placing true while the player is placing a hero: every free cell a hero may stand on shows
    * @param occupied tile keys (row * cols + col) that hold a hero, with the colour of that hero's pad
    * @param hover the cell under the pointer, marked while placing: bright if a hero fits there, red if not
    */

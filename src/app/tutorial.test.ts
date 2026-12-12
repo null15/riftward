@@ -30,8 +30,7 @@ describe('first-run tips', () => {
     expect(advanceTutorial(state, sim)).toBe(true);
     expect(currentTip(state, sim)?.id).toBe('place');
 
-    const lawn = sim.map.def.buildAreas![0]!;
-    expect(dispatch(sim, { type: 'placeHero', heroUid: uid, col: lawn[0], row: lawn[1] }).ok).toBe(true);
+    expect(dispatch(sim, { type: 'placeHero', heroUid: uid, col: 3, row: 3 }).ok).toBe(true);
     advanceTutorial(state, sim);
     expect(currentTip(state, sim)).toMatchObject({ id: 'start', anchor: 'start', step: 3 });
 
@@ -43,8 +42,7 @@ describe('first-run tips', () => {
   it('teaches Train once gold buys a level, and Command later at the Tavern', () => {
     const sim = newSim();
     const uid = buyCheapest(sim);
-    const lawn = sim.map.def.buildAreas![0]!;
-    expect(dispatch(sim, { type: 'placeHero', heroUid: uid, col: lawn[0], row: lawn[1] }).ok).toBe(true);
+    expect(dispatch(sim, { type: 'placeHero', heroUid: uid, col: 3, row: 3 }).ok).toBe(true);
     // Test set-up only: the run stands between waves 2 and 3 with gold to spend.
     sim.state.wave = 2;
     sim.state.gold = 500;

@@ -200,7 +200,9 @@ export function placeHero(sim: Sim, heroUid: number, col: number, row: number): 
   if (!Number.isInteger(col) || !Number.isInteger(row) || col < 0 || row < 0 || col >= mapDef.cols || row >= mapDef.rows) {
     return fail('outside the map');
   }
-  if (!sim.map.buildTiles.has(tileKey(mapDef, col, row))) return fail('heroes can only stand on the lawn');
+  const key = tileKey(mapDef, col, row);
+  if (sim.map.pathTiles.has(key)) return fail('heroes cannot stand on the road');
+  if (!sim.map.buildTiles.has(key)) return fail('a building stands there');
   const benchIndex = s.bench.findIndex((h) => h.uid === heroUid);
   const hero = benchIndex >= 0 ? s.bench[benchIndex]! : s.heroes.find((h) => h.uid === heroUid);
   if (!hero) return fail('no such hero');

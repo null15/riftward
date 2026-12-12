@@ -173,9 +173,15 @@ export function createBattlefield(
     }
   };
   for (const key of sim.map.pathTiles) frameCell(key % cols, Math.floor(key / cols), 0.4);
+  // Heroes may stand anywhere off the road; the view frames the cells beside it, where they fight from.
+  const besideRoad = (c: number, r: number): boolean => {
+    for (let dc = -1; dc <= 1; dc++) for (let dr = -1; dr <= 1; dr++) if (sim.map.pathTiles.has((r + dr) * cols + c + dc) && c + dc >= 0 && c + dc < cols) return true;
+    return false;
+  };
   for (const key of sim.map.buildTiles) {
     const c = key % cols;
     const r = Math.floor(key / cols);
+    if (!besideRoad(c, r)) continue;
     frameCell(c, r, 0);
     frame.push({ x: wx(c + 0.5), y: TILE_HEIGHT + HERO_HEIGHT * 1.05, z: wz(r + 0.5) });
   }

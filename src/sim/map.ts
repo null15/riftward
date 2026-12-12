@@ -9,7 +9,7 @@ export interface MapRuntime {
   length: number;
   /** Every cell of the road. */
   pathTiles: ReadonlySet<number>;
-  /** Cells heroes may stand on: the map's build areas without the road, or every cell touching the road if it lists none. */
+  /** Cells heroes may stand on: every cell that is not road and not under a building. */
   buildTiles: ReadonlySet<number>;
   /** Cells under a building. Nothing stands or walks there. */
   buildingTiles: ReadonlySet<number>;
@@ -44,46 +44,23 @@ export function buildMap(def: MapDef): MapRuntime {
     }
     points.push({ x: col + width / 2, y: row + width / 2 });
   }
-  const buildTiles = new Set<number>();
-  if (def.buildAreas) {
-    for (const [col, row, lastCol, lastRow] of def.buildAreas) {
-      if (!inside(col, row) || !inside(lastCol, lastRow) || lastCol < col || lastRow < row) {
-        throw new Error(`map ${def.id}: build area ${col},${row} to ${lastCol},${lastRow} is outside the grid`);
-      }
-      for (let c = col; c <= lastCol; c++) {
-        for (let r = row; r <= lastRow; r++) {
-          const key = tileKey(def, c, r);
-          if (!pathTiles.has(key)) buildTiles.add(key);
-        }
-      }
-    }
-  } else {
-    for (const tile of pathTiles) {
-      const col = tile % def.cols;
-      const row = Math.floor(tile / def.cols);
-      for (let dc = -1; dc <= 1; dc++) {
-        for (let dr = -1; dr <= 1; dr++) {
-          if (!inside(col + dc, row + dr)) continue;
-          const key = tileKey(def, col + dc, row + dr);
-          if (!pathTiles.has(key)) buildTiles.add(key);
-        }
-      }
-    }
-  }
-  // Buildings stand on their own ground: never on the road, a build area or each other.
+  // Buildings stand on their own ground: never on the road or each other.
   const taken = new Set<number>();
   for (const b of def.buildings ?? []) {
     for (let c = b.col; c < b.col + b.cols; c++) {
       for (let r = b.row; r < b.row + b.rows; r++) {
         const key = tileKey(def, c, r);
         if (!inside(c, r)) throw new Error(`map ${def.id}: building ${b.id} is outside the grid`);
-        if (pathTiles.has(key) || buildTiles.has(key) || taken.has(key)) {
-          throw new Error(`map ${def.id}: building ${b.id} covers cell ${c},${r}, which is road, lawn or another building`);
+        if (pathTiles.has(key) || taken.has(key)) {
+          throw new Error(`map ${def.id}: building ${b.id} covers cell ${c},${r}, which is road or another building`);
         }
         taken.add(key);
       }
     }
   }
+  // A hero may stand on any cell that is not road and not under a building (owner, 2026-12-12: no set slots).
+  const buildTiles = new Set<number>();
+  for (let key = 0; key < def.cols * def.rows; key++) if (!pathTiles.has(key) && !taken.has(key)) buildTiles.add(key);
   let builderStart = -1;
   if (def.builder) {
     const [col, row] = def.builder;

@@ -85,9 +85,10 @@ Rules. The first one is enforced by `tsconfig.sim.json` and
   `src/data/balance.ts` (`WAVES`).
 - **Map:** a `MapDef` in `src/data/maps.ts`, then point `CONTENT.map` at it in
   `src/data/index.ts`. Path cells must be orthogonal neighbours. `pathWidth`
-  widens the road to the south-east of each path cell; `buildAreas` are the
-  rectangles of lawn heroes can be built on. Keep the road about 42 cells
-  long, or retune the waves.
+  widens the road to the south-east of each path cell. A hero may stand on
+  any cell that is not road and not under one of `buildings`; `builder` is
+  the Builder's start cell. Keep the road about 42 cells long, or retune the
+  waves.
 - **Balance number:** `src/data/balance.ts`. Formulas live in `src/sim/stats.ts`
   and `src/sim/sim.ts`.
 - **Item, talent, contract, tier:** `src/data/items.ts`, the talent lists in

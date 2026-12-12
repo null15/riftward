@@ -21,10 +21,10 @@ function line(from: readonly [number, number], to: readonly [number, number]): [
  * tight U, cross the top, hook back through the middle, and loop south to the
  * core.
  *
- * Heroes can stand anywhere on the lawn (`buildAreas`): the strip inside the
- * western U, the pockets between two stretches of road, which are two cells
- * deep so two heroes fit above each other, and the ground south-west of the
- * U. Everything else is road or rough ground.
+ * A hero can stand on any cell that is not road and not under a building
+ * (owner, 2026-12-12: "you can place the hero on ANY tile, dont make
+ * pre-determined slots"). The pockets between two stretches of road are two
+ * cells deep, so two heroes fit above each other.
  *
  * Columns 15 and 16 and rows 10 and 11 are kept free for clickable buildings
  * (shop, portal and so on; see DESIGN.md). The road is 42 cells long, the same
@@ -49,17 +49,10 @@ export const CROSSROADS: MapDef = {
     ...line([8, 5], [8, 8]),
     ...line([9, 8], [13, 8]),
   ],
-  buildAreas: [
-    [3, 0, 3, 5], // inside the western U: both legs in reach
-    [6, 2, 12, 3], // between the top stretch and the middle one
-    [6, 4, 7, 9], // between the western U and the southward stretch
-    [10, 6, 14, 7], // between the middle stretch and the last one
-    [1, 8, 5, 9], // south of the western U
-  ],
   buildings: [
     { id: 'tavern', col: 15, row: 2, cols: 2, rows: 2 }, // east edge, beside the top stretch
     { id: 'armoury', col: 2, row: 10, cols: 2, rows: 2 }, // south-west, below the lawn south of the U
     { id: 'portal', col: 10, row: 10, cols: 2, rows: 2 }, // south, beside the last stretch and the core
   ],
-  builder: [15, 6], // east edge, on the rough ground between the Tavern and the core
+  builder: [15, 6], // the Builder's start: east edge, between the Tavern and the core
 };

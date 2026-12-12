@@ -58,7 +58,7 @@ export function heroTiles(sim: Sim, reach = 2): Cell[] {
   return scored.map((s) => s.cell);
 }
 
-/** A cell that is neither road nor hero tile, for tests of refused placements. */
+/** A cell that is neither road nor hero tile (under a building), for tests of refused placements. */
 export function plainCell(sim: Sim): Cell {
   const { cols, rows } = sim.map.def;
   for (let key = 0; key < cols * rows; key++) {

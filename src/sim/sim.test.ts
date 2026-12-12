@@ -83,6 +83,26 @@ describe('commands', () => {
     expect(sim.state.speed).toBe(3);
   });
 
+  it('places a hero on any cell but the road and the buildings, and says why not', () => {
+    const sim = createSim(CONTENT, 1);
+    const { cols, rows } = sim.map.def;
+    sim.state.command = 8;
+    const kaede = grantHero(sim, 'kaede');
+    let placed = 0;
+    for (let key = 0; key < cols * rows; key++) {
+      const cell = { col: key % cols, row: Math.floor(key / cols) };
+      const result = dispatch(sim, { type: 'placeHero', heroUid: kaede.uid, ...cell });
+      if (sim.map.pathTiles.has(key)) expect(result).toEqual({ ok: false, reason: 'heroes cannot stand on the road' });
+      else if (sim.map.buildingTiles.has(key)) expect(result).toEqual({ ok: false, reason: 'a building stands there' });
+      else {
+        expect(result).toEqual({ ok: true });
+        placed += 1;
+        dispatch(sim, { type: 'benchHero', heroUid: kaede.uid });
+      }
+    }
+    expect(placed).toBe(sim.map.buildTiles.size);
+  });
+
   it('benches a hero between waves and keeps its progress', () => {
     const sim = createSim(CONTENT, 1);
     const kaede = fieldHero(sim, 'kaede');

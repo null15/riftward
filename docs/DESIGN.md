@@ -290,16 +290,18 @@ Consequences:
   has a portrait. No HUD code is written until the owner picks a direction.
 - **Setting:** dimensional rift fantasy. A citadel at the crossroads of worlds.
   Heroes are pulled in from different dimensions, enemies pour out of rifts.
-- **Map and placement (owner, 2026-12-11):** fixed enemy road. There are no
-  hero spots: a hero can be built on any free cell of buildable ground, the
-  way Warcraft III maps allow building on one terrain texture only. Buildable
-  ground is the lawn (bright grass, `MapDef.buildAreas`); the road is stone;
-  the rest of the island is worn, dark ground. A hero stands on a square pad
-  in its own colour, as in the owner's reference. Free cells are marked with
-  light only, and only while a hero is being placed: every free lawn cell,
-  and the cell under the pointer (green if a hero fits, red if not). Rejected
-  earlier the same day: a carpet of stone build tiles along the road, and
-  fixed hero spots.
+- **Map and placement (owner, 2026-12-11; widened 2026-12-12):** fixed enemy
+  road. There are no hero spots. Since the second playtest (owner,
+  2026-12-12: "you can place the hero on ANY tile, dont make pre-determined
+  slots to build") a hero can stand on any cell of the map that is not road
+  and not under a building (`MapDef.buildAreas` is gone). All of that ground
+  is the same bright grass; the road is stone; the island outside the map is
+  worn, dark ground. A hero stands on a square pad in its own colour, as in
+  the owner's reference. Free cells are marked with light only, and only
+  while a hero is being placed: every free cell a hero may stand on, and the
+  cell under the pointer (green if a hero fits, red if not). Rejected on
+  2026-12-11: a carpet of stone build tiles along the road, fixed hero
+  spots; and on 2026-12-12, lawn areas that limited where heroes go.
 - **Scale references (owner, 2026-12-11):** two Warcraft III anime tower
   defense maps. The version with a road one cell wide and the whole map on
   screen was called "too miniature". Measured on the references and on the
@@ -331,8 +333,8 @@ Consequences:
     what walks on it.
   - A low dark kerb outlines the road. Rounded road corners, as in the
     reference, are not built yet.
-  - Grass is bright and even, without a grid. Lawn is brighter than the
-    ground no hero can stand on.
+  - Grass is bright and even, without a grid. The map's grass is brighter
+    than the island's ground outside the map, where no hero can stand.
   - Each hero stands inside its own cell on a pad in its colour. The front
     row of a lawn block does not hide the cells of the row behind it.
   - Not matched on purpose: the view shows 13.6 cells across where the
