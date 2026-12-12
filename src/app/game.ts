@@ -4,9 +4,9 @@ import { BUILDINGS, isBuildingId } from '@/data/buildings';
 import { PROGRESSION } from '@/data/progression';
 import { applyRunResult, highestTier, type Account } from '@/meta/account';
 import { browserStore, loadAccount, saveAccount } from '@/meta/storage';
-import { advanceTutorial, currentTip, dismissTip, loadTutorial, saveTutorial } from './tutorial';
+import { advanceTutorial, currentTip, dismissTip, loadTutorial, saveTutorial, tipLinger, type TipView } from './tutorial';
 import { createBattlefield, type Battlefield } from '@/render/battlefield';
-import { DT, createSim, dispatch, drainEvents, findHero, step, type Command, type GameSpeed, type Sim, type SimEvent } from '@/sim';
+import { DT, createSim, dispatch, drainEvents, findHero, movePrice, step, type Command, type GameSpeed, type Sim, type SimEvent } from '@/sim';
 import { GAME_NAME } from '@/ui/brand';
 import { mountHud } from '@/ui/mount';
 import { createHudStore, type HudActions, type SummaryView } from '@/ui/store';
@@ -150,9 +150,25 @@ export function startGame(root: HTMLElement): void {
 
   // First-run tips: one place in the list per browser, shared by every run.
   const tutorial = loadTutorial(saves);
+  // A tip that ends by itself, without the player acting (the Builder finishing her), stays up for its linger
+  // time so it can be read. "Got it", Skip tips and the wave starting end it at once.
+  let shownTip: { tip: TipView; at: number } | null = null;
   function syncTip(): void {
     if (advanceTutorial(tutorial, run.sim)) saveTutorial(saves, tutorial);
-    run.view.tip = currentTip(tutorial, run.sim);
+    const tip = currentTip(tutorial, run.sim);
+    const now = performance.now();
+    if (
+      shownTip !== null &&
+      tip?.id !== shownTip.tip.id &&
+      !tutorial.off &&
+      run.sim.state.phase === 'prep' &&
+      now - shownTip.at < tipLinger(shownTip.tip.id) * 1000
+    ) {
+      run.view.tip = shownTip.tip;
+      return;
+    }
+    if (tip?.id !== shownTip?.tip.id) shownTip = tip ? { tip, at: now } : null;
+    run.view.tip = tip;
   }
 
   function refresh(): void {
@@ -393,7 +409,15 @@ export function startGame(root: HTMLElement): void {
     },
     place(heroUid) {
       const { sim, view } = run;
-      if (heroUid !== null && !findHero(sim, heroUid)) return;
+      const hero = heroUid === null ? undefined : findHero(sim, heroUid);
+      if (heroUid !== null && !hero) return;
+      // A move costs gold: say so at once, the way the sim would refuse it, instead of arming a move that fails.
+      if (hero && sim.state.heroes.includes(hero) && sim.state.phase === 'prep' && sim.state.gold < movePrice(sim, hero)) {
+        audio.onCommand({ type: 'placeHero', heroUid: hero.uid, col: hero.col, row: hero.row }, false);
+        notify(`Not enough gold: moving her costs ${movePrice(sim, hero)}.`);
+        refresh();
+        return;
+      }
       view.placingUid = heroUid;
       if (heroUid !== null) view.selectedUid = heroUid;
       refresh();
@@ -409,7 +433,9 @@ export function startGame(root: HTMLElement): void {
       refresh();
     },
     dismissTip() {
-      dismissTip(tutorial, run.sim);
+      // A held tip has already ended in the list: "Got it" only lets the next one show.
+      if (shownTip === null || currentTip(tutorial, run.sim)?.id === shownTip.tip.id) dismissTip(tutorial, run.sim);
+      shownTip = null;
       saveTutorial(saves, tutorial);
       refresh();
     },

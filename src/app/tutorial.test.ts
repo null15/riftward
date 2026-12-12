@@ -4,7 +4,7 @@ import { PROGRESSION } from '@/data/progression';
 import { newAccount } from '@/meta/account';
 import { memoryStore } from '@/meta/storage';
 import { createSim, dispatch, finishHeroes, step, type Sim } from '@/sim';
-import { advanceTutorial, currentTip, dismissTip, loadTutorial, saveTutorial } from './tutorial';
+import { advanceTutorial, currentTip, dismissTip, loadTutorial, saveTutorial, tipLinger } from './tutorial';
 
 const account = newAccount(PROGRESSION);
 const newSim = (): Sim => createSim(CONTENT, 5, { heroPool: account.unlockedHeroes });
@@ -134,9 +134,30 @@ describe('first-run tips', () => {
     expect(loadTutorial(store)).toEqual({ next: 0, off: false, early: [] });
   });
 
-  it('reads a save from before early tips', () => {
+  it('moves a save from the first list (before the Builder tips) to this one', () => {
     const store = memoryStore();
+    // Hire, place, start and focus were done; Items was next.
     store.setItem('riftward.tutorial', JSON.stringify({ next: 4, off: false }));
-    expect(loadTutorial(store)).toEqual({ next: 4, off: false, early: [] });
+    expect(loadTutorial(store)).toEqual({ next: 2, off: false, early: ['start', 'focus'] });
+    // Every tip was done: only the new Builder tip is left.
+    store.setItem('riftward.tutorial', JSON.stringify({ next: 10, off: true }));
+    const done = loadTutorial(store);
+    expect(done).toMatchObject({ next: 2, off: true });
+
+    const sim = newSim();
+    done.off = false;
+    const uid = buyCheapest(sim);
+    expect(dispatch(sim, { type: 'placeHero', heroUid: uid, col: 3, row: 3 }).ok).toBe(true);
+    advanceTutorial(done, sim);
+    expect(currentTip(done, sim)?.id).toBe('finish');
+    finishHeroes(sim);
+    advanceTutorial(done, sim);
+    expect(currentTip(done, sim)).toBeNull();
+    expect(done.next).toBe(11);
+  });
+
+  it('holds only the Builder tip, which ends without the player acting', () => {
+    expect(tipLinger('finish')).toBeGreaterThanOrEqual(8);
+    expect(tipLinger('place')).toBe(0);
   });
 });

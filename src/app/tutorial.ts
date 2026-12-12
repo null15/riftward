@@ -49,6 +49,11 @@ interface Tip {
   done(sim: Sim): boolean;
   /** May show ahead of its place in the list (see the note at the top). */
   early?: boolean;
+  /**
+   * Seconds the tip stays up at least, once shown, when it ends by itself without the player acting (the
+   * Builder finishing her). The app holds it (`tipLinger`); "Got it" and the wave starting end it at once.
+   */
+  linger?: number;
 }
 
 const owned = (sim: Sim): number => sim.state.heroes.length + sim.state.bench.length;
@@ -79,6 +84,8 @@ const TIPS: readonly Tip[] = [
     anchor: 'builder',
     show: (sim) => prep(sim) && sim.state.heroes.some((h) => !isFinished(h)),
     done: (sim) => sim.state.wave > 0 || sim.state.heroes.some(isFinished),
+    // The Builder may finish her in four seconds: too soon to read three sentences.
+    linger: 9,
   },
   {
     id: 'start',
@@ -156,12 +163,27 @@ const TIPS: readonly Tip[] = [
 
 export const TUTORIAL_KEY = 'riftward.tutorial';
 
+/**
+ * The list before the Builder tips (2026-12-12). A save without `early` counts its place in this list:
+ * the tips before it are done, wherever they stand now.
+ */
+const FIRST_LIST = ['hire', 'place', 'start', 'focus', 'items', 'equip', 'talent', 'train', 'portal', 'command'];
+
+/** A save from the first list, moved to this one: the first tip not done is next, and done tips past it are skipped. */
+function fromFirstList(next: number, off: boolean): TutorialState {
+  const done = FIRST_LIST.slice(0, next);
+  let at = 0;
+  while (at < TIPS.length && done.includes(TIPS[at]!.id)) at++;
+  return { next: at, off, early: done.filter((id) => TIPS.findIndex((t) => t.id === id) > at) };
+}
+
 export function loadTutorial(store: KeyValueStore): TutorialState {
   try {
     const raw = JSON.parse(store.getItem(TUTORIAL_KEY) ?? 'null') as Partial<TutorialState> | null;
     if (raw && typeof raw.next === 'number') {
-      const early = Array.isArray(raw.early) ? raw.early.filter((id): id is string => typeof id === 'string') : [];
-      return { next: Math.max(0, Math.floor(raw.next)), off: raw.off === true, early };
+      const next = Math.max(0, Math.floor(raw.next));
+      if (!Array.isArray(raw.early)) return fromFirstList(next, raw.off === true);
+      return { next, off: raw.off === true, early: raw.early.filter((id): id is string => typeof id === 'string') };
     }
   } catch {
     // A damaged entry starts the tips again.
@@ -217,6 +239,11 @@ export function currentTip(state: TutorialState, sim: Sim): TipView | null {
   const tip = TIPS[index]!;
   if (early < 0 && !tip.show(sim)) return null;
   return { id: tip.id, title: tip.title, text: tip.text, anchor: tip.anchor, step: index + 1, total: TIPS.length };
+}
+
+/** Seconds a tip stays up at least, once shown, when it ends by itself (see `Tip.linger`); 0 for most. */
+export function tipLinger(id: string): number {
+  return TIPS.find((t) => t.id === id)?.linger ?? 0;
 }
 
 export const TIP_COUNT = TIPS.length;

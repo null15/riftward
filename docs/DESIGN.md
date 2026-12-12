@@ -369,8 +369,8 @@ Consequences:
   `src/data/buildings.ts`. The Tavern (T) sells heroes, the Armoury (I)
   sells items and forges three into one, the Portal (P) holds the contracts.
   The Armoury opens with I, for items, because A pans the camera. `buildMap`
-  refuses a building on the road, the lawn, another building or off the
-  grid. One window is open at a time; opening one deselects the hero,
+  refuses a building on the road, on another building or off the grid; the
+  cells under a building are the only grass a hero cannot stand on. One window is open at a time; opening one deselects the hero,
   selecting a hero closes it, and hiring a hero closes the Tavern so her
   card can open. Each window has its own Reroll, which rerolls only that
   building's offers; both share one price that rises within a prep phase.
@@ -485,6 +485,11 @@ all. The place in the list is saved per browser under `riftward.tutorial`,
 so the tips show once. Command is an early tip (2026-12-12, after Command
 began at 1): it shows right after wave 1, or sooner, ahead of its place in
 the list, the moment a hero waits on the bench while the field is full.
+The Builder tip ends by itself when the Builder finishes her, which can
+take four seconds, so the game keeps it up at least 9 seconds unless the
+player presses "Got it" or starts the wave. A save from the first list
+(before the Builder tip) keeps the tips it had done; each such player sees
+the Builder tip once.
 
 ### 3.1 Run loop
 
@@ -896,8 +901,9 @@ the list, the moment a hero waits on the bench while the field is full.
   - Retuned on 2026-12-12 when Command began at 1 (section 3.4), by
     Command's prices only. The real row's 600-seed cells are Adventures 1,
     2, 3, 5, 7 and 10; 4, 6, 8 and 9 are 300 seeds. Before (Command 4,
-    same seeds): real 91, 76, 63, 51, 39, 29, 22, 16, 14 and 12%; starter
-    91, 55, 26, 22, 16, 12, 8, 4, 2 and 5%; all 98% and 90% on 1 and 2.
+    the same seeds for every cell): real 91, 76, 63, 48, 39, 28, 22, 15,
+    12 and 11%; starter 91, 55, 26, 22, 16, 12, 8, 4, 2 and 5%; all 98%
+    and 90% on 1 and 2.
   - Met, within the noise: every real target. Adventure 3 is 4 points easy.
     Adventures 8 and 9 (14 and 16%, 300 seeds) are within the noise of each
     other; the starter row's last four cells are too.
