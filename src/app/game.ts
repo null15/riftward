@@ -545,10 +545,13 @@ export function startGame(root: HTMLElement): void {
     } else if (e.code === 'Digit1' || e.code === 'Digit2' || e.code === 'Digit3') {
       const digit = Number(e.code.slice(5));
       // While talent cards are open, 1, 2 and 3 pick a card (each card shows its key); otherwise they set the speed.
+      // A held key's repeats do nothing, so the key that picked a card cannot then change the speed.
       const offer = openOffer();
       const talentId = offer?.cards[digit - 1];
-      if (offer && talentId) actions.send({ type: 'pickTalent', heroUid: offer.heroUid, slot: offer.slot, talentId });
-      else actions.send({ type: 'setSpeed', speed: digit as GameSpeed });
+      if (e.repeat) return;
+      if (offer) {
+        if (talentId) actions.send({ type: 'pickTalent', heroUid: offer.heroUid, slot: offer.slot, talentId });
+      } else actions.send({ type: 'setSpeed', speed: digit as GameSpeed });
     }
   });
 
