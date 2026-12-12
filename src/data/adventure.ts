@@ -5,20 +5,28 @@ import type { AdventureDef } from '../sim/types';
  * wave threat budget; the bonus eases in over the first `rampWaves` waves.
  * From tier 2 each tier adds one affix, drawn with the run seed, so tier 3 has
  * two different affixes and so on.
+ *
+ * Tuned with the balance bot (tools/balance) for a steady fall in win rate
+ * from tier to tier. The steps are small because the outcome is steep: on
+ * Adventure 1, 30% more enemy HP takes a sensible player from about 95% wins
+ * to about 45%. Each affix costs about as much as one tier of HP. Tiers 7 to
+ * 10 add no affix (there are five), so HP alone carries them.
  */
 export const ADVENTURE: AdventureDef = {
   maxTier: 10,
-  hpPerTier: 0.4,
-  countPerTier: 0.12,
+  hpPerTier: 0.065,
+  countPerTier: 0.02,
   rampWaves: 6,
   affixes: [
-    { id: 'swift', name: 'Swift', description: 'Enemies move 15% faster.', speed: 0.15 },
-    { id: 'plated', name: 'Plated', description: 'Enemies have 4 more armor.', armor: 4 },
-    { id: 'frenzied', name: 'Frenzied', description: 'Enemies below half HP move 35% faster.', enrage: { below: 0.5, speed: 0.35 } },
-    { id: 'regenerating', name: 'Regenerating', description: 'Enemies regain 1.5% of their HP every second.', regen: 0.015 },
-    { id: 'unyielding', name: 'Unyielding', description: 'Stuns, slows and knockbacks are 40% weaker.', tenacity: 0.4 },
+    { id: 'swift', name: 'Swift', description: 'Enemies move 8% faster.', speed: 0.08 },
+    { id: 'plated', name: 'Plated', description: 'Enemies have 5 more armor.', armor: 5 },
+    { id: 'frenzied', name: 'Frenzied', description: 'Enemies below half HP move 12% faster.', enrage: { below: 0.5, speed: 0.12 } },
+    { id: 'regenerating', name: 'Regenerating', description: 'Enemies regain 0.15% of their HP every second.', regen: 0.0015 },
+    { id: 'unyielding', name: 'Unyielding', description: 'Stuns, slows and knockbacks are 12% weaker.', tenacity: 0.12 },
   ],
-  contractSizePerTier: 0.2,
-  contractRewardPerTier: 0.3,
-  contractRarityUpTier: 3,
+  contractSizePerTier: 0.05,
+  contractRewardPerTier: 0.05,
+  // Past maxTier, so off. One rarity better on every item contract was worth
+  // more than two tiers of difficulty and made Adventure 3 easier than 2.
+  contractRarityUpTier: 11,
 };

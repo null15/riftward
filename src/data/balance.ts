@@ -53,7 +53,7 @@ export const BALANCE: BalanceDef = {
 export const WAVES: WaveCurveDef = {
   totalWaves: 25,
   budget: { base: 9, linear: 3.4, quadratic: 0.12 },
-  hpGrowth: { linear: 0.2, quadratic: 0.03, cubic: 0.011 },
+  hpGrowth: { linear: 0.2, quadratic: 0.03, cubic: 0.0102 },
   xpGrowth: 0.06,
   bountyGrowth: 0,
   eliteWaves: [5, 15],

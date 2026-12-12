@@ -71,7 +71,9 @@ export const ENEMIES: EnemyDef[] = [
     id: 'rift-knight',
     name: 'Rift Knight',
     kind: 'elite',
-    hp: 260,
+    // Tough enough to leak now and then on Adventure 1 (5 lives each, mostly on wave 15):
+    // the elite is where a sensible player loses a few lives without losing the run.
+    hp: 1400,
     speed: 0.8,
     armor: 3,
     bounty: 25,

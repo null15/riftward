@@ -462,7 +462,14 @@ Everything in this section is **DEFAULT** unless marked otherwise.
 - Each prep phase offers 3 contracts, for example "5 extra Rift Hounds: +40 gold"
   or "1 extra elite: Rare item".
 - The player may accept up to 2. Accepted enemies join the next wave.
-- Higher Adventures offer harsher contracts with better loot.
+- Higher Adventures offer harsher contracts with better loot: per tier, 5%
+  more contract enemies and 5% more gold and XP. Item rewards keep their
+  rarity on every tier (2026-12-12). The old upgrade, one rarity better
+  from Adventure 3, was worth more than two tiers of difficulty and made
+  Adventure 3 easier than Adventure 2 in the balance bot.
+- Contracts are most of a sensible player's income: the bot signs about 35
+  per run, and on Adventure 1 it wins 9 runs in 10 with them and about 1 in
+  5 without them.
 
 ### 3.6 Enemies and waves
 
@@ -474,11 +481,59 @@ Everything in this section is **DEFAULT** unless marked otherwise.
 - Waves are generated from a threat budget curve. Elite and boss waves are
   hand-tuned. A headless bot plays the sim to balance the curve.
 - Leak cost: regular 1 HP, elite 5 HP, boss ends the run. Base HP 20.
+- The elite (Rift Knight, 1,400 HP before the wave's HP multiplier) is tough
+  enough to leak now and then on Adventure 1, mostly on wave 15. That is
+  where a sensible player loses a few lives without losing the run. Regular
+  enemies do not leak a few at a time: a team either holds a wave or the
+  run collapses within about two waves.
 
 ### 3.7 Adventures and account
 
-- Adventure N scales enemy HP and count. From Adventure 2, each tier adds one
-  affix (for example "enemies haste when below half HP").
+- Adventure N multiplies enemy HP by 1 + 0.065 (N - 1) and the wave threat
+  budget (the enemy count) by 1 + 0.02 (N - 1). The bonus eases in over the
+  first six waves. From Adventure 2 each tier adds one affix, drawn with the
+  run seed; there are five, so Adventure 6 and up have all of them. Each
+  costs about as much as one tier of HP:
+
+  | Affix | Effect |
+  | --- | --- |
+  | Swift | Enemies move 8% faster |
+  | Plated | Enemies have 5 more armor |
+  | Frenzied | Enemies below half HP move 12% faster |
+  | Regenerating | Enemies regain 0.15% of their HP every second |
+  | Unyielding | Stuns, slows and knockbacks are 12% weaker |
+
+- The steps are small because the outcome is steep. On Adventure 1, 30% more
+  enemy HP takes the bot from about 95% wins to about 45%, and twice the HP
+  to almost none.
+- **DEFAULT difficulty targets** (agent, 2026-12-12; the owner has set no
+  numbers). Measured with the balance bot's sensible policy, 150 seeds per
+  cell (`node --run balance -- --seeds 150 --tiers 1,2,3,4,5,6,7,8,9,10
+  --policy sensible`). "Starter" is a new account's five heroes, "all" is
+  all eight.
+
+  | Adventure | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 |
+  | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+  | Target, starter | 90 to 100% | 80% | 65% | | 45% | | 30% | | | |
+  | Target, all | | | | | | | | | | 10 to 20% |
+  | Bot, starter | 92% | 89% | 69% | 46% | 31% | 17% | 9% | 9% | 5% | 5% |
+  | Bot, all | 100% | 98% | 99% | 88% | 75% | 51% | 31% | 36% | 20% | 16% |
+
+  - Adventure 1: the bot wins with 17.5 of 20 lives left on average (target
+    12 to 17). Losing runs on Adventure 10 (all heroes) reach wave 21
+    (median; target 12 or more).
+  - Starter Adventures 5 and 7 fall short of their targets on purpose. The
+    three heroes outside the starter pool add about 40 to 50 points in the
+    middle of the curve, so starter 45% and 30% there would leave Adventure
+    10 at about 40% with all heroes. A player has all eight by Adventure 3
+    (Aurel unlocks on clearing Adventure 2, Hilde at account level 2), so
+    from there the "all" row is the curve a player meets.
+  - Tiers 7 to 10 add no affix, so they climb by HP alone; within the bot's
+    noise (about 4 points at 150 seeds) the "all" row is flat between 7 and
+    8.
+  - Policies: doing nothing loses on wave 2 on every tier. Without contracts
+    and with heroes only (no items, talents or rerolls) the bot does far
+    worse than the sensible policy on every tier.
 - Account save, version-tagged: account level and XP, highest Adventure cleared,
   heroes unlocked for the shop pool, cosmetics (hero palettes, tile themes,
   titles), lifetime stats.
@@ -577,9 +632,11 @@ Rewritten on 2026-12-12 after a seeded run and a balance bot pass, when the
 owner closed the HUD mockups. The sim loop, account save and tiers exist;
 what a player sees does not.
 
-State on 2026-12-12: the bot wins Adventure 1 every time with 19.6 of 20
-lives left, wins Adventure 3 in 10 to 50% of runs and never wins Adventure 5
-(it falls near wave 13) or 10 (wave 4). Only Kaede has a model; seven heroes
+State on 2026-12-12: the tier curve is tuned (section 3.7). With a new
+account's heroes the bot wins Adventure 1 in 92% of runs with 17.5 of 20
+lives left, Adventure 3 in 69% and Adventure 5 in 31%; with all eight heroes
+it wins Adventure 10 in 16% and its losing runs reach wave 21. Per-hero
+balance is not tuned. Only Kaede has a model; seven heroes
 are capsules and enemies are spheres. The only attack effect is a tracer
 line. No buildings, no audio, no title screen, and the stub HUD crowds the
 1024 by 640 view into a close-up of the road.
