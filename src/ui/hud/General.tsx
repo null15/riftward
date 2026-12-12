@@ -22,7 +22,10 @@ export function Roster() {
             lines: [hero.talentReady ? 'A talent is waiting.' : '', hero.onField ? '' : 'Click, then click the lawn to place her.'].filter(Boolean),
           })}
         >
-          <Portrait heroId={hero.heroId} className={`chip ${hero.onField ? '' : 'bench'} ${roster.placingUid === hero.uid ? 'placing' : ''}`}>
+          <Portrait
+            heroId={hero.heroId}
+            className={`chip ${hero.onField ? '' : 'bench'} ${roster.placingUid === hero.uid || roster.groupUids.includes(hero.uid) ? 'placing' : ''}`}
+          >
             <span className="lv num">{hero.level}</span>
             {hero.talentReady && <Icon name="star" className="tstar" />}
           </Portrait>
@@ -43,6 +46,37 @@ export function PlacingPrompt() {
       <div>
         <div className="cap">Place {hero.name}</div>
         <div className="sub">Click a lit lawn tile. Esc keeps her on the bench.</div>
+      </div>
+    </div>
+  );
+}
+
+/** Heroes picked with a drag box: their portraits; a click narrows the selection to one. */
+export function GroupPanel() {
+  const roster = useSection('roster');
+  const { select } = useActions();
+  const group = roster.heroes.filter((h) => roster.groupUids.includes(h.uid));
+  if (group.length < 2) return null;
+  return (
+    <div className="plate pe group-panel" role="group" aria-label={`${group.length} heroes selected`}>
+      <div className="sub">
+        <span className="num">{group.length}</span> heroes · right-click an enemy: they focus it
+      </div>
+      <div className="row-chips">
+        {group.map((hero) => (
+          <button
+            key={hero.uid}
+            type="button"
+            className="chip-btn"
+            aria-label={hero.name}
+            onClick={() => select(hero.uid)}
+            {...tipProps({ title: hero.name, sub: `Level ${hero.level}`, lines: ['Click to select only her.'] })}
+          >
+            <Portrait heroId={hero.heroId} className="chip">
+              <span className="lv num">{hero.level}</span>
+            </Portrait>
+          </button>
+        ))}
       </div>
     </div>
   );

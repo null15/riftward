@@ -66,6 +66,7 @@ export function startGame(root: HTMLElement): void {
     const sim = createSim(CONTENT, pickSeed(), { tier, heroPool: account.unlockedHeroes });
     const battlefield = createBattlefield(canvasHost, sim, BUILDINGS, {
       onSelect: (heroUid) => actions.select(heroUid),
+      onBoxSelect: (heroUids) => selectGroup(heroUids),
       onTileClick: (col, row) => {
         const uid = run.view.placingUid;
         if (uid === null) return;
@@ -76,10 +77,12 @@ export function startGame(root: HTMLElement): void {
         actions.openBuilding(run.view.building === id ? null : id);
       },
       onEnemyClick: (enemyId) => {
-        // With a hero selected the order is for that hero, otherwise for everyone.
-        const selected = run.view.selectedUid;
-        const onField = selected !== null && run.sim.state.heroes.some((h) => h.uid === selected);
-        actions.send({ type: 'setFocus', enemyId, heroUids: onField ? [selected] : undefined });
+        // With a hero or a drag-box group selected the order is for them, otherwise for everyone.
+        const { view, sim } = run;
+        const group = view.groupUids.filter((uid) => sim.state.heroes.some((h) => h.uid === uid));
+        const selected = view.selectedUid;
+        const onField = selected !== null && sim.state.heroes.some((h) => h.uid === selected);
+        actions.send({ type: 'setFocus', enemyId, heroUids: group.length > 0 ? group : onField ? [selected] : undefined });
       },
     });
     return { sim, battlefield, view: { ...newViewState(), titleOpen }, signed: new Map(), finished: false };
@@ -89,6 +92,7 @@ export function startGame(root: HTMLElement): void {
   function syncView(): void {
     const { view } = run;
     run.battlefield.select(view.selectedUid);
+    run.battlefield.selectGroup(view.groupUids);
     run.battlefield.setPlacing(view.placingUid !== null);
     run.battlefield.setOpenBuilding(view.building);
     // A full-screen screen (title, menu, result) owns the input: the map behind it takes no clicks or focus,
@@ -221,6 +225,20 @@ export function startGame(root: HTMLElement): void {
     return urgent;
   }
 
+  /** A drag box on the field: one hero selects her, two or more form a group, none clears the selection. */
+  function selectGroup(heroUids: number[]): void {
+    const { view } = run;
+    if (heroUids.length < 2) {
+      actions.select(heroUids[0] ?? null);
+      return;
+    }
+    view.groupUids = heroUids;
+    view.selectedUid = null;
+    view.placingUid = null;
+    view.building = null;
+    refresh();
+  }
+
   const actions: HudActions = {
     send(command: Command) {
       const { sim, view } = run;
@@ -234,6 +252,7 @@ export function startGame(root: HTMLElement): void {
     select(heroUid) {
       const { sim, view } = run;
       view.selectedUid = heroUid;
+      view.groupUids = [];
       // A hero's card and a building's window never show together.
       if (heroUid !== null) view.building = null;
       // A benched hero is selected to be placed. Anything else ends placement.
@@ -321,7 +340,7 @@ export function startGame(root: HTMLElement): void {
       if (view.placingUid !== null) actions.place(null);
       else if (view.menuOpen) actions.setMenu(false);
       else if (view.building !== null) actions.openBuilding(null);
-      else if (view.selectedUid !== null) actions.select(null);
+      else if (view.selectedUid !== null || view.groupUids.length > 0) actions.select(null);
       return;
     }
     if (view.menuOpen || view.result) return;

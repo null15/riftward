@@ -89,6 +89,8 @@
 .hud .placing-tip { position: absolute; left: 50%; bottom: 76px; transform: translateX(-50%); display: flex; align-items: center; gap: 12px; padding: 8px 16px 8px 8px; white-space: nowrap; }
 .hud .placing-tip .chip { width: 40px; height: 40px; }
 .hud .placing-tip .cap { font-size: 16px; }
+.hud .group-panel { position: absolute; left: 50%; bottom: 76px; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 8px 12px; white-space: nowrap; }
+.hud .group-panel .row-chips { display: flex; gap: 8px; }
 .hud .go { position: absolute; left: 50%; bottom: 16px; transform: translateX(-50%); width: 280px; height: 48px; display: flex; gap: 8px; }
 .hud .go .start { flex: 1; height: 48px; }
 .hud .go .speed { width: 48px; height: 48px; }

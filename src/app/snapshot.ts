@@ -22,6 +22,8 @@ import { effectText, itemIcon, itemLines, num, percent, rewardText, talentLines 
 /** View state owned by the app: everything the HUD shows that is not sim state. */
 export interface ViewState {
   selectedUid: number | null;
+  /** Heroes picked together with a drag box (two or more), or empty. */
+  groupUids: number[];
   /** The building whose window is open. */
   building: BuildingId | null;
   /** Hero waiting for a tile click. */
@@ -42,6 +44,7 @@ export interface ViewState {
 export function newViewState(): ViewState {
   return {
     selectedUid: null,
+    groupUids: [],
     building: null,
     placingUid: null,
     paused: false,
@@ -167,6 +170,7 @@ function rosterView(sim: Sim, view: ViewState): RosterView {
   return {
     heroes,
     selectedUid: view.selectedUid,
+    groupUids: view.groupUids.filter((uid) => s.heroes.some((h) => h.uid === uid)),
     placingUid: view.placingUid,
     topDamage: heroes.reduce((max, h) => Math.max(max, h.waveDamage), 0),
   };

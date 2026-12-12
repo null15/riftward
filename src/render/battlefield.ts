@@ -51,6 +51,8 @@ export interface Battlefield {
   onEvents(events: readonly SimEvent[]): void;
   /** Sets the selected hero from outside the view, for example a roster click in the HUD. */
   select(heroUid: number | null): void;
+  /** Marks a group of heroes picked with a drag box (two or more), or none with an empty list. */
+  selectGroup(heroUids: readonly number[]): void;
   /** While true, free build tiles are highlighted because the player is placing a hero. */
   setPlacing(active: boolean): void;
   /** Moves the camera to look at a map cell, for example after a minimap click. */
@@ -71,6 +73,8 @@ export interface BattlefieldInput {
   onTileClick?(col: number, row: number): void;
   /** Right click on an enemy (focus fire). */
   onEnemyClick?(enemyId: number): void;
+  /** Left drag on the field, as in Warcraft III: the heroes on the field inside the box, maybe none. */
+  onBoxSelect?(heroUids: number[]): void;
   /** Left click on a building or its nameplate. */
   onBuildingClick?(id: string): void;
 }
@@ -92,6 +96,8 @@ const MAX_PIXEL_RATIO = 2;
 const CLICK_SLOP = 5;
 /** A right click picks the nearest enemy within this many pixels. */
 const ENEMY_PICK_PIXELS = 36;
+/** Height above the tile, in world units, of the point a drag box must enclose to take a hero (a hero is 2.4 tall). */
+const HERO_CHEST = 1.2;
 
 const COLORS = {
   rift: '#b24cff',
@@ -311,7 +317,33 @@ export function createBattlefield(
   rangeRing.visible = false;
   scene.add(rangeRing);
 
+  // Drag-box groups: one plain ring per hero, no range ring (that belongs to a single selection).
+  let groupUids: readonly number[] = [];
+  const groupRings: Mesh[] = [];
+  function syncGroup(): void {
+    let used = 0;
+    if (groupUids.length > 1) {
+      const pulse = 1 + Math.sin(clock * 5) * 0.04;
+      for (const hero of sim.state.heroes) {
+        if (!groupUids.includes(hero.uid)) continue;
+        let ring = groupRings[used];
+        if (!ring) {
+          ring = new Mesh(selectionRing.geometry, selectionRing.material);
+          ring.quaternion.copy(flat);
+          scene.add(ring);
+          groupRings.push(ring);
+        }
+        ring.visible = true;
+        ring.position.set(wx(hero.col + 0.5), TILE_HEIGHT + 0.03, wz(hero.row + 0.5));
+        ring.scale.setScalar(pulse);
+        used++;
+      }
+    }
+    for (let i = used; i < groupRings.length; i++) groupRings[i]!.visible = false;
+  }
+
   function syncSelection(): void {
+    syncGroup();
     const hero = selectedUid === null ? undefined : sim.state.heroes.find((h) => h.uid === selectedUid);
     selectionRing.visible = rangeRing.visible = hero !== undefined;
     if (!hero) return;
@@ -366,8 +398,50 @@ export function createBattlefield(
   }
   /** Where the pointer last was over the battlefield, for the placing mark. */
   let pointer: { x: number; y: number } | null = null;
+  // The drag box is a plain DOM rectangle over the canvas: drawn only while a left drag is under way.
+  const dragBox = document.createElement('div');
+  dragBox.className = 'drag-box';
+  Object.assign(dragBox.style, {
+    position: 'fixed',
+    display: 'none',
+    pointerEvents: 'none',
+    zIndex: '2',
+    border: '1px solid rgba(120, 230, 200, 0.9)',
+    background: 'rgba(120, 230, 200, 0.12)',
+    boxShadow: '0 0 0 1px rgba(0, 0, 0, 0.35)',
+  });
+  container.appendChild(dragBox);
+  let dragging = false;
+  function drawDragBox(x: number, y: number): void {
+    if (!press) return;
+    dragBox.style.display = 'block';
+    dragBox.style.left = `${Math.min(press.x, x)}px`;
+    dragBox.style.top = `${Math.min(press.y, y)}px`;
+    dragBox.style.width = `${Math.abs(x - press.x)}px`;
+    dragBox.style.height = `${Math.abs(y - press.y)}px`;
+  }
+  /** Heroes on the field whose body, at chest height, is inside a screen rectangle. */
+  function heroesInBox(x0: number, y0: number, x1: number, y1: number): number[] {
+    const rect = canvas.getBoundingClientRect();
+    const left = Math.min(x0, x1);
+    const right = Math.max(x0, x1);
+    const top = Math.min(y0, y1);
+    const bottom = Math.max(y0, y1);
+    const inside: number[] = [];
+    for (const hero of sim.state.heroes) {
+      projected.set(wx(hero.col + 0.5), TILE_HEIGHT + HERO_CHEST, wz(hero.row + 0.5)).project(camera);
+      const sx = rect.left + ((projected.x + 1) / 2) * rect.width;
+      const sy = rect.top + ((1 - projected.y) / 2) * rect.height;
+      if (sx >= left && sx <= right && sy >= top && sy <= bottom) inside.push(hero.uid);
+    }
+    return inside;
+  }
   const onPointerMove = (e: PointerEvent): void => {
     pointer = { x: e.clientX, y: e.clientY };
+    if (press && press.button === 0 && !placing && (dragging || Math.hypot(e.clientX - press.x, e.clientY - press.y) > CLICK_SLOP)) {
+      dragging = true;
+      drawDragBox(e.clientX, e.clientY);
+    }
     const building = press || placing ? null : buildingUnder(e.clientX, e.clientY);
     if (building !== hoverBuilding) {
       hoverBuilding = building;
@@ -401,11 +475,26 @@ export function createBattlefield(
   }
   function onPointerDown(e: PointerEvent): void {
     if (e.button === 0 || e.button === 2) press = { x: e.clientX, y: e.clientY, button: e.button };
+    // The drag box keeps following the pointer over the HUD and past the window edge.
+    if (e.button === 0) {
+      try {
+        canvas.setPointerCapture(e.pointerId);
+      } catch {
+        // A pointer the browser no longer tracks (or a scripted event) cannot be captured; the box still works over the canvas.
+      }
+    }
   }
   function onPointerUp(e: PointerEvent): void {
     if (!press || e.button !== press.button) return;
     const moved = Math.hypot(e.clientX - press.x, e.clientY - press.y);
+    const from = press;
     press = null;
+    if (dragging) {
+      dragging = false;
+      dragBox.style.display = 'none';
+      input.onBoxSelect?.(heroesInBox(from.x, from.y, e.clientX, e.clientY));
+      return;
+    }
     if (moved > CLICK_SLOP) return;
     if (e.button === 2) {
       const enemy = enemyUnder(e.clientX, e.clientY);
@@ -728,6 +817,10 @@ export function createBattlefield(
       selectedUid = heroUid;
     },
 
+    selectGroup(heroUids) {
+      groupUids = [...heroUids];
+    },
+
     setPlacing(active) {
       placing = active;
     },
@@ -757,6 +850,7 @@ export function createBattlefield(
       effects.dispose();
       floaters.dispose();
       tagLayer.remove();
+      dragBox.remove();
       for (const view of heroViews.values()) view.dispose();
       heroVisuals.dispose();
       bodies.dispose();

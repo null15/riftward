@@ -18,7 +18,7 @@ in the game. Newest round first.
 | 7 | "Neither do I see where I buy items." (The Armoury sells them; nobody tells the player.) | lead (HUD, tutorial) | open |
 | 8 | Merging takes any three items of a rarity: the player must choose which three. | lead (HUD) | done (seen in the preview): the Armoury forge shows the stash; the player picks the items |
 | 9 | No Builder. A Builder unit owns focus fire: every hero attacks the enemy the Builder marks. A plain stickman for now; cosmetics later, not now. | lead, after the economy merge | open |
-| 10 | Drag-select like Warcraft III. | lead | open |
+| 10 | Drag-select like Warcraft III. | lead | done (seen in the preview): left-drag draws a box; one hero selects her, two or more form a group with a ring each and a portrait strip; a right-clicked enemy becomes the group's focus |
 | 11 | Enemies cannot be clicked to see their stats, armour, traits. | lead, after the economy merge | open |
 | 12 | "Its piss easy": one Kaede one-shots every mob with no intervention. | economy delegate (steered: a level-1 hero needs 3+ hits on a wave-1 mob, a passive player loses Adventure 1) | in progress |
 | 13 | Portal (contract) enemies must not look like the regular mobs. | waiting on owner (new models or a free variant look) | waiting on owner |
@@ -28,4 +28,3 @@ in the game. Newest round first.
 | 17 | The end of the road (the mobs' destination) is a flat pale square with no texture. | battlefield stream | in progress |
 | 18 | The generated anime characters look generic. The owner will pick a better tool; Claude does not generate them. | waiting on owner | waiting on owner |
 | 19 | Deploy to the owner's Nightveil domain as development goes. | lead | waiting on owner (DNS record, public or password) |
-

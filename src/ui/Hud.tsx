@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { HudContext, useSection } from '@/ui/context';
 import { BuildingWindow } from '@/ui/hud/Buildings';
-import { Go, PlacingPrompt, Roster } from '@/ui/hud/General';
+import { Go, GroupPanel, PlacingPrompt, Roster } from '@/ui/hud/General';
 import { HeroCard, Stash } from '@/ui/hud/HeroCard';
 import { IconSheet, Tooltip } from '@/ui/hud/kit';
 import { MvpCutIn, Summary, TalentPick } from '@/ui/hud/Moments';
@@ -70,6 +70,7 @@ function Modes() {
         <>
           <Roster />
           <PlacingPrompt />
+          <GroupPanel />
           <Go />
           {building && <BuildingWindow />}
         </>

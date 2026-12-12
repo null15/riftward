@@ -394,7 +394,11 @@ Consequences:
   cards never open by themselves, a star on the roster and the card marks
   them; an empty stash is hidden; each number on the hero card explains
   itself on hover (what the attribute does, and "her main attribute" when it
-  is); the Armoury forge lets the player pick which items to forge. Item icons come from the first stat an item
+  is); the Armoury forge lets the player pick which items to forge.
+  Left-drag on the field draws a selection box as in Warcraft III: one hero
+  inside selects her, two or more form a group (a ring on each, a strip of
+  portraits above Start wave; a portrait narrows the selection to her), and
+  a right-clicked enemy becomes the group's focus-fire target. Item icons come from the first stat an item
   changes (`itemIcon` in `src/app/describe.ts`). Hero portraits are
   placeholders until the Meshy batch. The old stub panels are deleted; the
   menu and result screens still use the stub style.

@@ -101,6 +101,8 @@ export interface RosterHeroView {
 export interface RosterView {
   heroes: RosterHeroView[];
   selectedUid: number | null;
+  /** Heroes on the field picked together with a drag box; two or more, or empty. */
+  groupUids: number[];
   /** Hero waiting for a tile click, or null. */
   placingUid: number | null;
   /** Largest wave damage among the heroes, for the damage bars. */
