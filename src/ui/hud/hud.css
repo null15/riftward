@@ -8,8 +8,7 @@
 @font-face { font-family: 'Mulish HUD'; font-weight: 600; font-display: block; src: url(./fonts/mulish-latin-600-normal.woff2) format('woff2'); }
 @font-face { font-family: 'Mulish HUD'; font-weight: 700; font-display: block; src: url(./fonts/mulish-latin-700-normal.woff2) format('woff2'); }
 @font-face { font-family: 'Mulish HUD'; font-weight: 800 900; font-display: block; src: url(./fonts/mulish-latin-800-normal.woff2) format('woff2'); }
-/* The title's faces (ask A26): Permanent Marker for the brush wordmark (Apache 2.0), Marcellus SC for its menu (OFL). */
-@font-face { font-family: 'Riftward Brush'; font-weight: 400; font-display: block; src: url(./fonts/permanent-marker-latin-400-normal.woff2) format('woff2'); }
+/* The title's menu face (ask A26): Marcellus SC (OFL). The wordmark is a painted image (ask A30). */
 @font-face { font-family: 'Riftward Serif'; font-weight: 400; font-display: block; src: url(./fonts/marcellus-sc-latin-400-normal.woff2) format('woff2'); }
 
 .hud, .bld-tags {
@@ -509,11 +508,12 @@
 .hud .pstars .ico { width: 16px; height: 16px; fill: #3a424c; filter: drop-shadow(0 1px 1px #000); }
 .hud .pstars .ico.on { fill: var(--gold); }
 
-/* The ink title (ask A26). Its own skin, not graphite: void violet, the rift's magenta as the brush ink, thin gilt
- * lines and diamonds. A brush wordmark on a magenta swipe, text rows whose focused row lies on the same stroke, key
- * hints at the bottom. Loadout and Profile open as framed sheets of numbered cards with segmented bars. Text and
- * rows never move once in place; the swipe draws in once and the focus stroke grows from the left in 160 ms. */
-.hud .ink-front { --brush: 'Riftward Brush', 'Mulish HUD', sans-serif; --serif: 'Riftward Serif', Georgia, serif;
+/* The ink title (asks A26, A30). Its own skin, not graphite: void violet, the rift's magenta as ink, thin gilt
+ * lines and diamonds. A painted brush wordmark (an image, its alt text the game's name), text rows whose focused
+ * row lies on a dark ink stroke lit magenta at its head, key hints at the bottom. Loadout and Profile open as framed
+ * sheets of numbered cards with segmented bars. Text and rows never move once in place; the focus stroke grows
+ * from the left in 160 ms. */
+.hud .ink-front { --serif: 'Riftward Serif', Georgia, serif;
   --ivory: #f4eee3; --rift: #e23fc6; --rift-rgb: 226, 63, 198; --gilt: #d9b66b; --gilt-rgb: 217, 182, 107; --void: #0c0914;
   background: var(--void); container-type: size; }
 .hud .ink-front .scrim { background: linear-gradient(90deg, rgba(9, 6, 16, 0.9), rgba(9, 6, 16, 0.64) 30%, rgba(9, 6, 16, 0) 54%),
@@ -523,17 +523,9 @@
 .hud .ink-front .col > :nth-child(2) { animation-delay: 60ms; }
 .hud .ink-front .col > :nth-child(3) { animation-delay: 120ms; }
 .hud .ink-front .col > :nth-child(4) { animation-delay: 180ms; }
-.hud .ink-front .mark { position: relative; display: inline-block; padding: 0 34px 0 4px; }
-.hud .ink-front .word { position: relative; z-index: 1; margin: 0; font: 400 min(120px, 8.6cqw)/1.05 var(--brush); text-transform: uppercase; color: var(--ivory);
-  white-space: nowrap; transform: rotate(-3deg); transform-origin: 0 60%; text-shadow: 0 5px 0 rgba(12, 4, 20, 0.65), 0 0 30px rgba(12, 4, 20, 0.6); }
-.hud .ink-front .swipe { position: absolute; z-index: 0; left: -30px; right: -46px; top: 42%; height: 62%;
-  background: linear-gradient(90deg, rgba(var(--rift-rgb), 0.96), rgba(150, 40, 190, 0.92));
-  -webkit-mask: url(./tex/brush-swipe.webp) 0 0 / 100% 100% no-repeat; mask: url(./tex/brush-swipe.webp) 0 0 / 100% 100% no-repeat;
-  transform: rotate(-3deg); transform-origin: 0 50%; animation: swipe-in 320ms cubic-bezier(0.2, 0.8, 0.2, 1) 140ms both; }
-@keyframes swipe-in { from { transform: rotate(-3deg) scaleX(0); } to { transform: rotate(-3deg) scaleX(1); } }
-.hud .ink-front .seal { position: absolute; z-index: 2; right: 0; top: 2px; width: 38px; height: 38px; display: grid; place-items: center;
-  border: 2px solid var(--gilt); transform: rotate(45deg); background: rgba(12, 9, 20, 0.7); box-shadow: 0 0 14px rgba(var(--gilt-rgb), 0.35); }
-.hud .ink-front .seal .ico { width: 22px; height: 22px; fill: var(--gilt); transform: rotate(-45deg); }
+.hud .ink-front .mark { margin: 0 0 0 -18px; line-height: 0; }
+.hud .ink-front .word { display: block; width: min(560px, 42cqw); height: auto; user-select: none;
+  filter: drop-shadow(0 6px 10px rgba(6, 2, 12, 0.9)) drop-shadow(0 0 26px rgba(var(--rift-rgb), 0.22)); }
 .hud .ink-front .tagline { display: flex; align-items: center; gap: 10px; width: max-content; max-width: 100%; margin: 22px 0 30px; padding: 0 0 10px;
   font: 400 17px/1.25 var(--serif); letter-spacing: 0.07em; color: #ddd5e8; text-shadow: 0 1px 2px #000;
   background: linear-gradient(90deg, rgba(var(--gilt-rgb), 0.75), rgba(var(--gilt-rgb), 0)) 0 100% / 100% 1px no-repeat; }
@@ -543,16 +535,16 @@
 .hud .ink-front .trow { position: relative; isolation: isolate; display: flex; align-items: center; gap: 14px; min-width: 300px; padding: 6px 30px 8px 26px;
   color: #c3bad2; outline: none; }
 .hud .ink-front .trow.play { flex-direction: column; align-items: flex-start; gap: 0; padding-bottom: 12px; }
-.hud .ink-front .trow::before { content: ''; position: absolute; z-index: -1; left: -16px; right: -34px; top: 4px; bottom: 0;
-  background: linear-gradient(90deg, rgba(var(--rift-rgb), 0.94), rgba(130, 36, 172, 0.88));
+.hud .ink-front .trow::before { content: ''; position: absolute; z-index: -1; left: -16px; right: -60px; top: 4px; bottom: 0;
+  background: linear-gradient(90deg, rgba(var(--rift-rgb), 0.62), rgba(96, 22, 132, 0.42) 38%, rgba(30, 10, 46, 0.5) 70%, rgba(12, 6, 20, 0));
   -webkit-mask: url(./tex/brush-swipe.webp) 0 0 / 100% 100% no-repeat; mask: url(./tex/brush-swipe.webp) 0 0 / 100% 100% no-repeat;
   transform: scaleX(0); transform-origin: 0 50%; transition: transform 160ms cubic-bezier(0.2, 0.8, 0.2, 1); }
-.hud .ink-front .trow::after { content: ''; position: absolute; left: 6px; top: 50%; width: 8px; height: 8px; margin-top: -4px; background: var(--ivory);
-  transform: rotate(45deg) scale(0); transition: transform 120ms ease-out; }
-.hud .ink-front .trow.play::after { top: 34px; }
+.hud .ink-front .trow::after { content: ''; position: absolute; left: 4px; top: 12px; bottom: 10px; width: 3px; background: #ffd2f4;
+  box-shadow: 0 0 6px rgba(var(--rift-rgb), 1), 0 0 16px rgba(var(--rift-rgb), 0.8); transform: skewX(-14deg) scaleY(0); transition: transform 140ms ease-out; }
 .hud .ink-front .trow:focus { color: #fff; }
+.hud .ink-front .trow:focus .lbl { text-shadow: 0 2px 3px rgba(0, 0, 0, 0.8), 0 0 18px rgba(var(--rift-rgb), 0.55); }
 .hud .ink-front .trow:focus::before { transform: scaleX(1); }
-.hud .ink-front .trow:focus::after { transform: rotate(45deg) scale(1); }
+.hud .ink-front .trow:focus::after { transform: skewX(-14deg) scaleY(1); }
 .hud .ink-front .trow:focus-visible { outline: none; }
 .hud .ink-front .trow .lbl { font: 400 34px/1.15 var(--serif); letter-spacing: 0.12em; text-transform: uppercase; text-shadow: 0 2px 3px rgba(0, 0, 0, 0.8); }
 .hud .ink-front .trow.play .lbl { font-size: 46px; }
@@ -619,7 +611,7 @@
 .hud .segs > i { flex: 1; min-width: 0; background: rgba(255, 255, 255, 0.09); transform: skewX(-24deg); }
 .hud .segs > i.on { background: var(--sc, var(--bc, #d9b66b)); box-shadow: 0 0 6px color-mix(in srgb, var(--sc, var(--bc, #d9b66b)) 55%, transparent); }
 @media (prefers-reduced-motion: reduce) {
-  .hud .ink-front .col > *, .hud .ink-front .swipe { animation: none; }
+  .hud .ink-front .col > * { animation: none; }
   .hud .ink-front .trow::before { transition: none; }
 }
 

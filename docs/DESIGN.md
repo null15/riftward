@@ -543,17 +543,20 @@ Everything in this section is **DEFAULT** unless marked otherwise.
 The game is called **Riftward** (owner, 2026-12-12); the name and the line
 under it live in `src/ui/brand.ts`. Every session opens on the title screen
 (`src/ui/hud/Screens.tsx`, ask A26), its own skin rather than graphite: the key
-art full bleed (Kaede before the torn rift, ink-brush anime), a dark violet
-scrim on the left, the name as live type in a brush face (Permanent Marker) on
-a magenta brush swipe with a gilt diamond seal, the line between gilt
-diamonds, and a column of text rows in Marcellus SC: Play (with the Adventure
-and its map under it), Loadout (with the free points) and Profile. The focused
-row lies on the same magenta brush stroke, which grows from the left in 160 ms;
+art full bleed (Kaede before the torn rift in a magenta and violet spirit
+aura, ink-brush anime, ask A30), a dark violet scrim on the left, the name as
+a painted brush wordmark (bone-white letters with a magenta edge, an image in
+`src/ui/hud/tex/wordmark.webp` whose alt text is the name; ask A30 replaced
+the marker font, the flat pink swipe and the seal as too cartoonish), the line
+between gilt diamonds, and a column of text rows in Marcellus SC: Play (with
+the Adventure and its map under it), Loadout (with the free points) and
+Profile. The focused row lies on a dark ink stroke lit magenta at its head,
+with a glowing magenta slash before it, which grows from the left in 160 ms;
 hover focuses a row. Up and Down walk the rows, Left and Right pick the
 Adventure (diamond pips under Play once a second one is open), Enter presses,
 and key hints sit bottom left. The wordmark scales with the window width so it
-never reaches Kaede's face (88 px at 1024x640, 120 px from 1080p). The stroke
-is a mask painted by `tools/art/brush.py`. Loadout and Profile open as framed
+never reaches Kaede's face (430 px wide at 1024x640, 560 px at most). The
+stroke is a mask painted by `tools/art/brush.py`. Loadout and Profile open as framed
 sheets (a gilt line, a dark gap, a fainter gilt line) of numbered cards with
 segmented bars. Behind the title the map takes no input (`inert`), the
 building nameplates are hidden and Escape returns focus to Play. Play lifts

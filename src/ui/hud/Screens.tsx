@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, type CSSProperties, type PointerEvent as R
 import { GAME_NAME, TAGLINE } from '@/ui/brand';
 import { useActions, useSection } from '@/ui/context';
 import type { AccountView, LoadoutBranchView, LoadoutNodeView, TipLine } from '@/ui/store';
-import { Icon, KEY_ART, Portrait, tipProps } from './kit';
+import { Icon, KEY_ART, Portrait, WORDMARK, tipProps } from './kit';
 
 /** Full-screen screens in the graphite skin: the title at boot, the menu from the top bar, the result of a run. */
 
@@ -143,13 +143,9 @@ export function Title() {
       <img className="key" src={KEY_ART.large} srcSet={`${KEY_ART.small} 1280w, ${KEY_ART.large} 2560w`} sizes="100vw" alt="" draggable={false} />
       <div className="scrim" />
       <div className="col">
-        <div className="mark">
-          <span className="swipe" aria-hidden="true" />
-          <h1 className="word">{GAME_NAME}</h1>
-          <span className="seal" aria-hidden="true">
-            <Icon name="crest" />
-          </span>
-        </div>
+        <h1 className="mark">
+          <img className="word" src={WORDMARK} alt={GAME_NAME} draggable={false} />
+        </h1>
         <p className="tagline">
           <i className="dia" />
           <span>{TAGLINE}</span>

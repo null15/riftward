@@ -367,5 +367,26 @@ prompt describes Riftward's own scene.
   and `VfmcBXNl0NUNuwubVkte`. 424 credits each.
 - **Encode:** `python3 -I tools/art/keyart.py a1.png` (no shift): 534 KB and
   166 KB. A26 art spent 3,244 credits in all.
-- **Type:** Permanent Marker (Apache 2.0) and Marcellus SC (OFL), the Latin
-  woff2 files from Fontsource, licences beside them in `src/ui/hud/fonts`.
+- **Type:** Marcellus SC (OFL), the Latin woff2 file from Fontsource, its
+  licence beside it in `src/ui/hud/fonts`. Permanent Marker was dropped in
+  A30 for the painted wordmark.
+
+### A30: aura and wordmark (2026-12-12)
+
+- **Owner:** "background does not look sick enough that aura feel and the UI
+  to the left looks too cartoonish".
+- **Aura:** an edit of the shipped v5 take (node `dvTeHlwLadqgpBC2SzKb`,
+  GPT Image 2.6 edit, 350 credits a take) that keeps the woman, her pose and
+  clothes exactly and adds a magenta and violet spirit aura with lightning,
+  a white-hot rift crack and deeper ink blacks, the left 45% kept calm for
+  the menu. Takes `1D4x90p1rvk214Obu3Yg` (shipped) and
+  `ZZEVR6TPjNeWABz6hYrB`. Both keep her anatomy; the shipped one has the
+  hotter rift. Encoded with `python3 -I tools/art/keyart.py e1.png`: 622 KB
+  and 195 KB.
+- **Wordmark:** node `z6v6sbCzOEFYnCZP9TLu` (sumi-ink brush calligraphy
+  "RIFTWARD", bone white, magenta edge glow, transparent, 3:1; 190 credits a
+  take). Takes `zP47Hp4SUF8KjCkiaQgd` and `7SUCbIhQX9Zaa8E55H5G` (shipped,
+  the more legible). Trimmed to its alpha box and encoded 1200 x 364 at
+  136 KB as `src/ui/hud/tex/wordmark.webp`.
+- **UI:** no seal and no flat pink swipe; the focus stroke is dark ink lit
+  magenta at its head with a glowing slash. A30 spent 1,080 credits.

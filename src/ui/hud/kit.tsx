@@ -43,6 +43,9 @@ export const figureUrls = (): string[] =>
 /** The title's key art (ask A25): 2560 by 1440, and a 1280 by 720 copy for small windows. */
 export const KEY_ART = { large: ART['./art/key.webp']!, small: ART['./art/key-small.webp']! };
 
+/** The title's painted wordmark (ask A30): bone-white brush letters with a magenta edge, 1200 by 364, transparent. */
+export { default as WORDMARK } from './tex/wordmark.webp';
+
 /** An item's painted icon (`src/ui/hud/items`), or its glyph from the icon sheet while it has none. */
 export function ItemPic({ id, icon }: { id: string; icon: string }) {
   const url = ITEM_ICONS[id];
