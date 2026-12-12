@@ -56,7 +56,7 @@ export interface RunResult {
   dropsWorn: number;
   /** Share of all damage dealt with a bane bonus. */
   baneShare: number;
-  /** Damage dealt by each hero, by hero id (from `damage` events). */
+  /** Damage each hero dealt (the sim's `totalDamage`, overkill excluded), by hero id. */
   damageByHero: Record<string, number>;
 }
 
@@ -84,7 +84,8 @@ export function playRun(content: Content, seed: number, tier: number, heroPool: 
   const gold = { kills: 0, waves: 0, contracts: 0 };
   const regularDrops = new Set<number>();
   const worn = new Set<number>();
-  const damageByHero: Record<string, number> = {};
+  /** Each fielded hero's latest `totalDamage`, by uid, so a hero sold mid-run still counts. */
+  const fielded = new Map<number, { defId: string; total: number }>();
   const result = runHeadless(sim, {
     maxSteps: 2_000_000,
     onPrep: (s) => {
@@ -94,11 +95,8 @@ export function playRun(content: Content, seed: number, tier: number, heroPool: 
     },
     onEvents: (s, events) => {
       if (s.state.enemies.length > peakEnemies) peakEnemies = s.state.enemies.length;
+      for (const h of s.state.heroes) fielded.set(h.uid, { defId: h.defId, total: h.totalDamage });
       for (const e of events) {
-        if (e.type === 'damage') {
-          const defId = s.state.heroes.find((h) => h.uid === e.heroUid)?.defId;
-          if (defId) damageByHero[defId] = (damageByHero[defId] ?? 0) + e.amount;
-        }
         if (e.type === 'kill') gold.kills += e.gold;
         else if (e.type === 'contractResult' && e.success && e.reward.kind === 'gold') gold.contracts += e.reward.amount;
         else if (e.type === 'itemDropped' && s.enemyDefs.get(e.enemyDefId)!.kind === 'regular') regularDrops.add(e.itemUid);
@@ -116,6 +114,9 @@ export function playRun(content: Content, seed: number, tier: number, heroPool: 
     },
   });
   const s = sim.state;
+  for (const h of s.heroes) fielded.set(h.uid, { defId: h.defId, total: h.totalDamage });
+  const damageByHero: Record<string, number> = {};
+  for (const { defId, total } of fielded.values()) damageByHero[defId] = (damageByHero[defId] ?? 0) + total;
   return {
     won: result.outcome === 'won',
     cleared: s.stats.wavesCleared,
@@ -370,12 +371,20 @@ export async function main(args: string[]): Promise<void> {
   }
   if (args.includes('--hits')) hitsReport(content, firstSeed, seeds);
   if (args.includes('--share')) {
-    console.log('\nShare of the team\'s damage by hero, all runs of a row summed.');
+    console.log('\nShare of the team\'s damage by hero (overkill excluded), all runs of a row summed, and the share of runs that fielded her.');
     for (const [label, runs] of perWave) {
       const total: Record<string, number> = {};
-      for (const r of runs) for (const [id, d] of Object.entries(r.damageByHero)) total[id] = (total[id] ?? 0) + d;
+      const runsWith: Record<string, number> = {};
+      for (const r of runs) {
+        for (const [id, d] of Object.entries(r.damageByHero)) {
+          total[id] = (total[id] ?? 0) + d;
+          runsWith[id] = (runsWith[id] ?? 0) + 1;
+        }
+      }
       const sum = Object.values(total).reduce((a, b) => a + b, 0);
-      const parts = Object.entries(total).sort((a, b) => b[1] - a[1]).map(([id, d]) => `${id} ${((100 * d) / sum).toFixed(1)}%`);
+      const parts = Object.entries(total)
+        .sort((a, b) => b[1] - a[1])
+        .map(([id, d]) => `${id} ${((100 * d) / sum).toFixed(1)}% (in ${Math.round((100 * runsWith[id]!) / runs.length)}% of runs)`);
       console.log(`${label}: ${parts.join(', ')}`);
     }
   }

@@ -559,7 +559,12 @@ the Builder tip once.
   ninth hero, unlocked by clearing Adventure 3) shares Elites with Hilde;
   with the real pool on Adventures 4 and 7 (100 seeds, `--share`) she deals
   12.7% and 12.2% of the team's damage, fourth and fifth of nine, behind
-  Hilde (17.8, 18.9), Kaede (15.7, 15.5) and Lysa or Juno. The player plans from the
+  Hilde (17.9, 19.0), Kaede (15.5, 15.3) and Lysa or Juno. Command caps
+  the field at eight, so with nine heroes one is left out: the bot, which
+  never sells, fills its eight seats before the legendary Aurel appears in
+  the shop, and fields her in 12 to 26% of runs from Adventure 3 on with
+  Elowen in the pool, against 82% without her. A player can sell a hero to
+  make room. The player plans from the
   coming wave's make-up (`waveMakeup` in `src/sim/economy.ts`).
 - Ability bar: 4 slots, unlocked at hero level 1, 4, 8 and 12. Each slot offers 3
   cards from that hero's pool. Slot 4 offers ultimates only.
@@ -1257,8 +1262,8 @@ twice. Raw downloads go to `assets-src/` (git-ignored).
   `tools/meshy/concepts/elowen/prompt.md`, about 2,000 ElevenLabs credits for
   four variations); the portrait closes her neckline, the model does not.
   Her voice, nine lines, a cast sound, five impacts and two arrow hits are
-  ElevenLabs takes (about 1,200 credits), screened by measurement and not
-  yet heard by a person. The model is 40,226 triangles and 4.4 MB.
+  ElevenLabs takes (about 360 credits, plus about 50 for transcripts that
+  checked the words), screened by measurement and not yet heard by a person. The model is 40,226 triangles and 4.4 MB.
 
 ## 6. Schedule
 

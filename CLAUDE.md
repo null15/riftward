@@ -173,7 +173,7 @@ Audio (`src/audio`, DESIGN.md section 5) mixes free CC0 sounds (the first
 pass, measured, then heard and liked by the owner on 2026-12-12) with an
 ElevenLabs pass: an original score for title, prep, combat and boss (each a
 seamless loop), a cast sound per hero and an impact per active talent, and
-eight hero voices. The ElevenLabs pass is measured but has not been heard by
+nine hero voices. The ElevenLabs pass is measured but has not been heard by
 a person yet. The loop feeds it the sim's
 events (`flush` in `src/app/game.ts`), each command's result (a refusal
 beeps, the Builder's focus order has its own sound) and the scene (title,
