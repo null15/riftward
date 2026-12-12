@@ -934,8 +934,9 @@ twice. Raw downloads go to `assets-src/` (git-ignored).
   with Ogg and Opus; the engine trims MP3 lead-in and sets loop points
   itself. 66 files, 4.8 MB. The game names sounds only through the cue map in
   `src/audio/assets.ts`, so a file can be swapped without code changes.
-  ElevenLabs (hero barks, announcer, per-spell sounds, a score with stems)
-  waits on the owner's yes: no money is spent on audio until then. Nobody
+  ElevenLabs (hero barks, announcer, per-spell sounds, a score with stems):
+  the free Creator month is approved (section 2), but it needs the owner's
+  account and key, and anything past the free month needs the owner's yes. Nobody
   has listened to the mix yet.
 - **Credit plan (1,000 Meshy credits):** concept 6, model 15, rig 5, clips 3
   each, so about 38 per hero with four clips. 8 heroes ~305, 3 bosses + 2

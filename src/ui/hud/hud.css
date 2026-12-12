@@ -391,6 +391,7 @@
 .hud .builder-chip svg { width: 32px; height: 32px; fill: none; stroke: #ece6da; stroke-width: 2.2; stroke-linecap: round; filter: drop-shadow(0 1px 1px #000); }
 .hud .builder-chip svg circle { fill: #ece6da; }
 .hud .tipcallout[data-side='right']::after { display: block; left: -17px; top: calc(var(--ay, 50%) - 8px); border-right-color: rgba(var(--accent-rgb), 0.8); }
+.hud .tipcallout[data-side='left']::after { display: block; left: auto; right: -17px; top: calc(var(--ay, 50%) - 8px); border-left-color: rgba(var(--accent-rgb), 0.8); }
 
 /* Economy (DESIGN.md 3.2, 3.4): a hero's bane on her card and offer, the next wave above Start wave. */
 .hud .bane { color: #8fd6c8; }

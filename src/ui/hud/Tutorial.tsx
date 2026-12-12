@@ -11,7 +11,9 @@ function findAnchor(anchor: NonNullable<TipView['anchor']>): HTMLElement | null 
     builder: '.hud .builder-chip',
     stash: '.hud .stash',
   };
-  const selector = HUD_ANCHORS[anchor] ?? `.bld-tag[data-building="${anchor}"]`;
+  // A building's tip points at its window while the window is open: the nameplate is then beside it, and a
+  // plate placed under the nameplate would cover the very offers the tip is about.
+  const selector = HUD_ANCHORS[anchor] ?? (document.querySelector(`.hud .win.${anchor}`) ? `.hud .win.${anchor}` : `.bld-tag[data-building="${anchor}"]`);
   const el = document.querySelector<HTMLElement>(selector);
   if (!el) return null;
   const r = el.getBoundingClientRect();
@@ -77,12 +79,35 @@ export function TipCallout() {
           y = bottom + 14;
           side = 'below';
         } else {
-          y = top - 14 - h;
+          // Above the target; for Start wave, above the next-wave plate that sits on it too.
+          const nw = document.querySelector('.hud .nextwave')?.getBoundingClientRect();
+          const stacked = nw && nw.height > 0 && nw.bottom / zoom <= top + 1 && nw.right / zoom > left && nw.left / zoom < right;
+          y = (stacked ? nw.top / zoom : top) - 14 - h;
           side = 'above';
         }
         if (side !== 'right') {
-          x = clamp(cx - w / 2, 8, width - w - 8);
+          // Right of the roster column, whose portraits stay clickable under a tip.
+          const roster = document.querySelector('.hud .roster')?.getBoundingClientRect();
+          const minX = roster && roster.width > 0 ? roster.right / zoom + 8 : 8;
+          x = clamp(cx - w / 2, minX, width - w - 8);
           arrowX = clamp(cx - x, 16, w - 16);
+        }
+        // Never over an open window (a building, a card): the plate moves to the window's left, its arrow
+        // pointing right at the target.
+        const py = clamp(y, 8, height - h - 8);
+        for (const win of document.querySelectorAll<HTMLElement>('.hud .win')) {
+          const b = win.getBoundingClientRect();
+          const wl = b.left / zoom;
+          const wt = b.top / zoom;
+          const wr = b.right / zoom;
+          const wb = b.bottom / zoom;
+          if (x < wr && x + w > wl && py < wb && py + h > wt) {
+            x = Math.max(8, wl - w - 14);
+            y = clamp((top + bottom) / 2 - h / 2, TOP_BAR, height - h - 8);
+            arrowY = clamp((Math.max(top, wt) + Math.min(bottom, wb)) / 2 - y, 16, h - 16);
+            side = 'left';
+            break;
+          }
         }
         halo.style.display = 'block';
         halo.style.transform = `translate(${left - 6}px, ${top - 6}px)`;
