@@ -1,0 +1,73 @@
+<!-- 09 Moss rail. Grey-green slate with lichen rosettes, soft round corners and pill buttons, a sage accent, Nunito.
+     Everything general lives in one slim rail down the left edge: menu, resources stacked, the hero row, Start wave
+     at the foot. The wave hangs as a tab at the top centre, with the place under it. Windows slide out of the rail
+     as drawers: a selected hero's card, and the Tavern. -->
+<style>
+@font-face { font-family: Nun; font-weight: 400 800; src: url(FONT:nunito-latin-700-normal.woff2) format('woff2'); }
+@font-face { font-family: Nun; font-weight: 850 900; src: url(FONT:nunito-latin-900-normal.woff2) format('woff2'); }
+.stage { --f-head: Nun, sans-serif; --f-body: Nun, sans-serif; --f-num: Nun, sans-serif;
+  --accent: #a6d77f; --accent-rgb: 166, 215, 127; --accent-deep: #5d8f3e; --accent-darker: #3b6127;
+  --ink: #eef0ea; --ink-hi: #f6f7f3; --ink-lo: #aab3a3; --edge: #6c7666; --edge-lo: #565f52; --btn-hi: #414a40; --btn-lo: #2e352e; --btn-edge: #626d5e; }
+.cap { font-weight: 900; }
+.sub { font-weight: 700; }
+.topfade { display: none; }
+
+/* The rail */
+.tbstrip { display: block; left: 0; top: 0; width: 88px; height: 720px; background: url(tex/v09-body.webp) 0 0 / 256px 256px;
+  box-shadow: inset -1.5px 0 0 #6c7666, inset -3px 0 0 #161a15, 6px 0 16px rgba(0, 0, 0, 0.45); }
+.tb { display: contents; }
+.tb-right { position: absolute; left: 0; top: 12px; width: 88px; flex-direction: column; gap: 12px; }
+.menu { order: -1; margin: 0; }
+.tb-res { flex-direction: column; gap: 8px; }
+.tb-left { position: absolute; left: 448px; top: 42px; width: 384px; justify-content: center; z-index: 2; }
+.tb-place .emblem, .tb-badges { display: none; }
+.tb-txt { display: flex; gap: 8px; align-items: baseline; }
+.tb-txt .cap { font-size: 16px; font-weight: 800; color: #d9dfd2; }
+.tb-title { position: absolute; left: 448px; top: 0; width: 384px; height: 72px; padding-top: 4px; justify-content: flex-start;
+  background: url(tex/v09-body.webp) 0 0 / 256px 256px; border: 1.5px solid #6c7666; border-top: 0; border-radius: 0 0 18px 18px; box-shadow: inset 0 -1px 0 #161a15, 0 8px 18px rgba(0, 0, 0, 0.5); }
+.tb-title .title { font-size: 28px; line-height: 1.25; }
+
+.roster { left: 20px; top: 288px; gap: 12px; }
+.chip, .medal { border-radius: 12px; }
+.medal > img { border-radius: 11px; }
+.chip .lv { border-radius: 8px; }
+.go { left: 8px; top: 560px; width: 72px; height: 144px; flex-direction: column; }
+.go .start { flex-direction: column; gap: 6px; padding: 8px 4px; font-size: 15px; line-height: 1.2; text-align: center; border-radius: 16px; }
+.go .speed { width: 72px; height: 40px; border-radius: 14px; }
+.sq { border-radius: 12px; }
+.btn { border-radius: 16px; }
+.k { left: 10px; }
+.btn { padding-left: 28px; }
+.btn.start { border-color: #cbeab0; }
+.tag { border-radius: 16px; background: rgba(36, 42, 35, 0.92); }
+.tag .k { border-radius: 10px; }
+
+.plate { background: url(tex/v09-body.webp) 0 0 / 256px 256px; border-color: #6c7666; border-radius: 18px; }
+.plate > .hd { border-radius: 16px 16px 0 0; background: linear-gradient(#3e473c, #2c332b); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 1px 0 #161a15, 0 2px 0 rgba(var(--accent-rgb), 0.55); }
+.row { border-radius: 12px; }
+.well { border-radius: 12px; background: rgba(10, 12, 9, 0.5); }
+.xp { border-radius: 4px; }
+
+/* Drawers out of the rail */
+.card, .tavern, .stash { border-left: 0; border-radius: 0 18px 18px 0; }
+.card > .hd, .tavern > .hd, .stash > .hd { border-radius: 0 16px 0 0; }
+.card { left: 88px; top: 76px; width: 352px; height: 480px; grid-template-columns: 112px minmax(0, 1fr); column-gap: 16px;
+  grid-template-rows: 64px 48px auto auto auto; grid-template-areas: "port cls" "port lvl" "stats stats" "inv tal" "inv ord"; }
+.c-port .big { width: 112px; height: 112px; }
+.c-cls { text-align: left; margin-top: 4px; }
+.c-cls .cls { font-size: 22px; }
+.c-cls .sub { display: block; }
+.c-lvl { align-self: end; margin: 0; }
+.c-inv { display: grid; grid-template-columns: repeat(2, 44px); gap: 8px; justify-content: start; margin-top: 16px; }
+.c-tal { flex-wrap: wrap; gap: 4px 8px; margin-top: 16px; align-content: start; }
+.c-tal .hot { order: -1; flex: 0 0 100%; height: 20px; line-height: 20px; }
+.c-ord { gap: 8px; margin-top: 8px; }
+.c-ord .btn { padding-right: 8px; }
+.stash { left: 88px; top: 572px; width: 128px; height: 96px; }
+.tavern { left: 88px; top: 120px; }
+.row .cursor { left: 196px; top: 40px; }
+</style>
+<script>
+// The place line is set inside the wave tab, so it may overlap it.
+document.querySelectorAll('.tb-left').forEach((el) => el.setAttribute('data-under', ''));
+</script>

@@ -1,0 +1,82 @@
+<!-- 10 Midnight ink. The quietest: deep blue-black panels like dark rag paper, hairline edges, no title strips, a rose
+     accent, M PLUS Rounded. No bar at all: the wave is a large readout in the top-left corner with the place under
+     it, the resources are large numbers in the top-right corner, the hero row is a column of round chips, Start wave
+     a hairline button bottom right. A selected hero opens as a full-height strip on the right edge, clear of her
+     range ring; her stats read as a list with dotted leaders. -->
+<style>
+@font-face { font-family: Mpr; font-weight: 400 600; src: url(FONT:m-plus-rounded-1c-latin-500-normal.woff2) format('woff2'); }
+@font-face { font-family: Mpr; font-weight: 700; src: url(FONT:m-plus-rounded-1c-latin-700-normal.woff2) format('woff2'); }
+@font-face { font-family: Mpr; font-weight: 800 900; src: url(FONT:m-plus-rounded-1c-latin-800-normal.woff2) format('woff2'); }
+.stage { --f-head: Mpr, sans-serif; --f-body: Mpr, sans-serif; --f-num: Mpr, sans-serif;
+  --accent: #f28bb0; --accent-rgb: 242, 139, 176; --accent-deep: #b84f78; --accent-darker: #7d3150;
+  --ink: #e6eaf4; --ink-hi: #f3f5fa; --ink-lo: #8f9ab2; --edge: rgba(170, 185, 220, 0.3); --edge-lo: rgba(170, 185, 220, 0.24); --shadow: rgba(0, 0, 0, 0.4);
+  --btn-hi: rgba(170, 185, 220, 0.08); --btn-lo: rgba(170, 185, 220, 0.04); --btn-edge: rgba(170, 185, 220, 0.3); }
+.topfade { height: 128px; background: linear-gradient(rgba(6, 9, 18, 0.78), rgba(6, 9, 18, 0.45) 55%, rgba(6, 9, 18, 0)); }
+
+/* Corner readouts */
+.tb { display: contents; }
+.tb-title { position: absolute; left: 24px; top: 8px; align-items: flex-start; }
+.tb-title .title { font-size: 34px; font-weight: 800; letter-spacing: 0.01em; line-height: 1.2; }
+.tb-left { position: absolute; left: 24px; top: 58px; }
+.tb-place .emblem, .tb-badges { display: none; }
+.tb-place .cap { font-size: 16px; font-weight: 700; color: #cfd6e6; line-height: 1.3; }
+.tb-right { position: absolute; right: 16px; top: 12px; gap: 20px; }
+.tb-res { gap: 22px; align-items: center; }
+.res { flex-direction: row; width: auto; gap: 8px; align-items: center; }
+.res .n { font-size: 22px; font-weight: 800; }
+.r-gold .n { font-size: 30px; color: var(--gold); }
+.r-gold svg { width: 28px; height: 28px; }
+.menu { margin: 0; background: rgba(10, 14, 26, 0.7); }
+
+.roster { left: 24px; top: 132px; gap: 12px; }
+.chip { width: 44px; height: 44px; border-radius: 50%; }
+.chip > img { border-radius: 50%; }
+.chip .lv { border-radius: 10px; right: -6px; }
+.roster .chip { border: 1.5px solid rgba(220, 228, 245, 0.75); box-shadow: 0 2px 8px rgba(0, 0, 0, 0.6); }
+.go { left: 984px; top: 664px; height: 40px; }
+.go .start { height: 40px; background: rgba(10, 14, 26, 0.82); border: 1px solid var(--accent); color: #fff; box-shadow: inset 0 0 0 1px rgba(var(--accent-rgb), 0.25), 0 0 14px rgba(var(--accent-rgb), 0.25); font-weight: 800; }
+.go .speed { width: 40px; height: 40px; background: rgba(10, 14, 26, 0.82); }
+.k.wide { background: rgba(var(--accent-rgb), 0.18); color: #ffd9e6; }
+.tag { background: rgba(10, 14, 26, 0.86); border-color: rgba(170, 185, 220, 0.35); }
+.tag .k { background: transparent; }
+
+/* Panels: ink paper, hairlines, no strips */
+.plate { background: url(tex/v10-body.webp) 0 0 / 256px 256px; border: 1px solid rgba(170, 185, 220, 0.28); border-radius: 3px; box-shadow: 0 14px 34px rgba(0, 0, 0, 0.55); }
+.plate > .hd { background: none; box-shadow: inset 0 -1px 0 rgba(170, 185, 220, 0.16); }
+.medal { background: rgba(170, 185, 220, 0.05); box-shadow: none; border-color: rgba(170, 185, 220, 0.26); }
+.medal.slot.full { background: rgba(170, 185, 220, 0.12); border-color: rgba(220, 228, 245, 0.6); }
+.medal.node.ready { box-shadow: 0 0 12px rgba(var(--accent-rgb), 0.45); }
+.row { background: rgba(170, 185, 220, 0.045); box-shadow: none; }
+.row.on { box-shadow: inset 2px 0 0 var(--accent); }
+.btn { box-shadow: none; }
+.xp { background: rgba(170, 185, 220, 0.12); box-shadow: none; }
+
+/* The hero strip on the right edge */
+.card { left: 1000px; top: 64px; width: 280px; height: 656px; border-width: 0 0 0 1px; border-radius: 0; padding: 12px 20px 16px; column-gap: 14px;
+  grid-template-columns: 72px minmax(0, 1fr); grid-template-rows: 36px 40px 32px auto auto auto auto;
+  grid-template-areas: "hd hd" "port cls" "port lvl" "stats stats" "inv inv" "tal tal" "ord ord"; }
+.card > .c-hd { grid-area: hd; position: static; height: auto; padding: 0; box-shadow: none; }
+.card > .c-hd .cap { font-size: 20px; }
+.c-port { margin-top: 4px; }
+.c-port .big { width: 72px; height: 72px; border-radius: 50%; border: 1.5px solid rgba(220, 228, 245, 0.75); }
+.c-port .big > img { border-radius: 50%; }
+.c-cls { margin: 4px 0 0; text-align: left; align-self: center; }
+.c-cls .cls { font-size: 18px; color: var(--accent); }
+.c-lvl { margin: 0; gap: 8px; }
+.c-stats { grid-template-columns: 1fr; margin-top: 16px; padding: 0; background: none; box-shadow: none; }
+.c-stats > div { height: 22px; background-image: radial-gradient(circle, rgba(170, 185, 220, 0.35) 1px, transparent 1.5px); background-size: 6px 6px; background-position: 0 15px; background-repeat: repeat-x; }
+.c-stats > div > span { background: #0d1220; padding: 0 4px; }
+.c-stats > div > span:first-child { padding-left: 0; }
+.c-stats > div > span:last-child { padding-right: 0; }
+.c-inv { display: grid; grid-template-columns: repeat(3, 44px); gap: 10px; margin-top: 16px; }
+.c-tal { flex-wrap: wrap; gap: 4px 8px; margin-top: 16px; align-content: start; }
+.c-tal .hot { order: -1; flex: 0 0 100%; height: 20px; line-height: 20px; }
+.c-tal .ready { width: 40px; height: 40px; }
+.c-tal .locked { width: 32px; height: 32px; }
+.c-ord { margin-top: 16px; gap: 8px; }
+.c-ord .btn { padding-right: 8px; }
+.stash { left: 856px; top: 608px; width: 128px; height: 96px; }
+.stash > .hd { height: 32px; }
+
+.tavern { top: 80px; }
+</style>

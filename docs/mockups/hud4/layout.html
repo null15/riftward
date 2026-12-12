@@ -1,0 +1,103 @@
+<!-- Round 4 layout: the content every slate variant shows, with no positions. base.css places it as round 3 did;
+     each variant in variants/ moves, reshapes and restyles it, and may add elements of its own at the EXTRA marker.
+     States (set by build.py on .stage[data-state]): general (nothing selected), hero (Kaede selected), tavern (Tavern
+     building clicked). Elements list the states they show in with data-states. -->
+<div class="stage" data-state="STATE">
+  <img class="bgimg" data-states="general tavern" src="art/world-free.jpg" width="1280" height="720" alt="">
+  <img class="bgimg" data-states="hero" src="art/world-hero.jpg" width="1280" height="720" alt="">
+  <div class="topfade"></div>
+  <div class="tbstrip" data-box="strip" data-under></div>
+
+  <!-- Top bar, every state: place and Adventure tier, talents waiting, the wave, resources, the menu. -->
+  <div class="tb" data-g="top">
+    <div class="tb-left" data-box="top-l">
+      <div class="tb-place"><div class="medal emblem"><svg class="ic"><use href="#i-crest"/></svg></div>
+        <div class="tb-txt"><div class="cap">The Crossroads</div><div class="sub">Adventure <span class="num">1</span></div></div></div>
+      <div class="tb-badges">
+        <div class="pennant"><svg viewBox="0 0 36 46"><path class="p-body" d="M2 2h32v30L18 44 2 32z"/><path class="p-line" d="M5 5h26v25L18 40 5 30z" fill="none"/></svg><span class="cap num">1</span></div>
+        <div class="hexb"><svg viewBox="0 0 46 46"><path class="h-body" d="M23 3l17 10v20L23 43 6 33V13z"/><path class="h-line" d="M23 8l13 7.500v15L23 38 10 30.500v-15z" fill="none"/></svg><span class="cap num">1</span><svg class="star"><use href="#i-star"/></svg></div>
+      </div>
+    </div>
+    <div class="tb-title" data-box="top-c"><span class="cap title">Wave <span class="num">1</span> of 25</span><span class="sub tb-next"><span class="num">13</span> Rift Slimes</span></div>
+    <div class="tb-right" data-box="top-r">
+      <div class="tb-res">
+        <div class="res r-gold"><svg><use href="#i-coins"/></svg><span class="n num">85</span></div>
+        <div class="res r-life"><svg><use href="#i-heart"/></svg><span class="n num">20</span></div>
+        <div class="res r-foe"><svg><use href="#i-slime"/></svg><span class="n num">13</span></div>
+        <div class="res r-deal"><svg><use href="#i-portal"/></svg><span class="n num">1/2</span></div>
+      </div>
+      <div class="sq menu"><svg><use href="#i-menu"/></svg></div>
+    </div>
+  </div>
+
+  <!-- Hero column or row (general, tavern): every owned hero; click selects. Level at the foot, a star when a talent waits. -->
+  <div class="roster" data-states="general tavern" data-box="roster" data-g="roster">
+    <div class="medal chip"><img src="art/kaede.jpg" alt=""><span class="lv num">1</span><svg class="tstar"><use href="#i-star"/></svg></div>
+    <div class="medal chip"><img src="art/juno.jpg" alt=""><span class="lv num">1</span></div>
+    <div class="medal chip"><img src="art/lysa.jpg" alt=""><span class="lv num">1</span></div>
+    <div class="medal chip"><img src="art/orrin.jpg" alt=""><span class="lv num">1</span></div>
+  </div>
+
+  <!-- Nameplates on the reserved building ground (general, tavern). The buildings are not modelled yet. -->
+  <div class="tag t-tavern" data-states="general tavern" data-box="b-tavern"><span class="k">T</span><span class="t">Tavern</span></div>
+  <div class="tag t-armoury" data-states="general tavern" data-box="b-armoury"><span class="k">A</span><span class="t">Armoury</span></div>
+  <div class="tag t-portal" data-states="general tavern" data-box="b-portal"><span class="k">P</span><span class="t">Portal</span></div>
+
+  <!-- Start wave and speed (general, tavern). -->
+  <div class="go" data-states="general tavern" data-box="go" data-g="go">
+    <div class="btn start"><span class="k wide">Space</span><span>Start wave</span></div>
+    <div class="sq speed"><span class="n num">1×</span></div>
+  </div>
+
+  <!-- Tavern window (tavern): heroes only, opened from the Tavern building. -->
+  <div class="plate tavern" data-states="tavern" data-box="tavern" data-g="tavern">
+    <div class="hd"><svg class="hd-ic"><use href="#i-crest"/></svg><span class="cap">Tavern</span><span class="x"></span></div>
+    <div class="body">
+      <div class="row on"><div class="medal port"><img src="art/brann.jpg" alt=""></div>
+        <div class="grow"><div class="nm">Brann Ironvow</div><div class="sub">Bulwark Knight</div></div><span class="price"><svg class="coin"><use href="#i-coins"/></svg><span class="gold num">50</span></span>
+        <svg class="cursor"><use href="#i-cursor"/></svg></div>
+      <div class="row"><div class="medal port"><img src="art/hilde.jpg" alt=""></div>
+        <div class="grow"><div class="nm">Hilde Varr</div><div class="sub">Rift Breaker</div></div><span class="price"><svg class="coin"><use href="#i-coins"/></svg><span class="gold num">70</span></span></div>
+      <div class="row dear"><div class="medal port"><img src="art/ilyra.jpg" alt=""></div>
+        <div class="grow"><div class="nm">Ilyra Venn</div><div class="sub">Star Lancer</div></div><span class="price"><svg class="coin"><use href="#i-coins"/></svg><span class="gold num">130</span></span></div>
+    </div>
+    <div class="ft"><div class="btn"><span class="k">R</span><span>Reroll</span><span class="grow"></span><svg class="coin"><use href="#i-coins"/></svg><span class="gold num">5</span></div></div>
+  </div>
+
+  <!-- Hero card (hero): the hero, level and experience, stats, items, talents, orders. Its parts are grid items, so a
+       part can rearrange them (a column, a console, a strip). -->
+  <div class="plate card" data-states="hero" data-box="hero" data-g="hero">
+    <div class="c-hd hd"><span class="cap">Kaede Ashwind</span><span class="x"></span></div>
+    <div class="c-port"><div class="medal port big"><img src="art/kaede.jpg" alt=""></div></div>
+    <div class="c-cls"><div class="nm cls">Blade Dancer</div><div class="sub">Agility</div></div>
+    <div class="c-lvl"><span class="sub">Level</span><span class="nm num">1</span><div class="xp"><i></i></div><span class="sub num">0 / 30</span></div>
+    <div class="c-stats well">
+      <div><span class="sub">Damage</span><span class="nm num">35</span></div><div><span class="sub">Strength</span><span class="nm num">13</span></div>
+      <div><span class="sub">Speed</span><span class="nm num">1.56</span></div><div class="hi"><span class="sub">Agility</span><span class="nm num">25</span></div>
+      <div><span class="sub">Range</span><span class="nm num">3.5</span></div><div><span class="sub">Intellect</span><span class="nm num">9</span></div>
+      <div><span class="sub">Critical</span><span class="nm num">25%</span></div><div><span class="sub">Mana</span><span class="nm num">68</span></div>
+    </div>
+    <div class="c-inv">
+      <div class="medal slot full"><svg class="ic"><use href="#i-gloves"/></svg></div>
+      <div class="medal slot"></div><div class="medal slot"></div><div class="medal slot"></div><div class="medal slot"></div><div class="medal slot"></div>
+    </div>
+    <div class="c-tal">
+      <div class="medal node ready"><svg class="ic"><use href="#i-star"/></svg></div>
+      <span class="sub hot">Talent ready</span>
+      <div class="medal node locked"><span class="num">4</span></div>
+      <div class="medal node locked"><span class="num">8</span></div>
+      <div class="medal node locked"><span class="num">12</span></div>
+    </div>
+    <div class="c-ord">
+      <div class="btn"><span class="k">M</span><span>Move</span></div><div class="btn"><span class="k">B</span><span>Bench</span></div>
+      <div class="btn"><span class="k">F</span><span>Focus</span></div><div class="btn"><span class="k">X</span><span>Sell</span><span class="grow"></span><span class="gold num">25</span></div>
+    </div>
+  </div>
+
+  <!-- Stash (hero): items no hero carries; click one to give it to the selected hero. -->
+  <div class="plate stash" data-states="hero" data-box="stash" data-g="stash">
+    <div class="hd"><span class="cap">Stash</span></div>
+    <div class="body"><div class="medal slot full"><svg class="ic"><use href="#i-spyglass"/></svg></div></div>
+  </div>
+<!--EXTRA-->
+</div>

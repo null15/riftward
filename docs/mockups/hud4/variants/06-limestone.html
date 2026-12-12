@@ -1,0 +1,68 @@
+<!-- 06 Limestone wings. Dark slate wells set in pale limestone frames, as if carved into a wall; titles are cut into a
+     stone lintel in dark ink; a cobalt accent; Alegreya Sans SC for titles. The top bar is one plate hanging from the
+     middle of the top edge, the menu alone in the corner. A selected hero opens as two wings in the bottom corners:
+     who she is on the left (portrait, class, level, stats), what she does on the right (items, talents, orders). The
+     middle of the map stays open, and so does the top. The Tavern opens centred under the top plate. -->
+<!--EXTRA-->
+  <div class="plate wing wing-l" data-states="hero" data-box="hero-left" data-g="wing-l"></div>
+  <div class="plate wing wing-r" data-states="hero" data-box="hero-right" data-g="wing-r"></div>
+<!--/EXTRA-->
+<style>
+@font-face { font-family: AlSC; font-weight: 400 600; src: url(FONT:alegreya-sans-sc-latin-700-normal.woff2) format('woff2'); }
+@font-face { font-family: AlSC; font-weight: 700 900; src: url(FONT:alegreya-sans-sc-latin-800-normal.woff2) format('woff2'); }
+@font-face { font-family: AlS; font-weight: 400 500; src: url(FONT:alegreya-sans-latin-500-normal.woff2) format('woff2'); }
+@font-face { font-family: AlS; font-weight: 600 900; src: url(FONT:alegreya-sans-latin-700-normal.woff2) format('woff2'); }
+.stage { --f-head: AlSC, sans-serif; --f-body: AlS, sans-serif; --f-num: AlS, sans-serif;
+  --accent: #5c98ff; --accent-rgb: 92, 152, 255; --accent-deep: #2d62c4; --accent-darker: #1d418a; --ink-lo: #a3adb8; }
+.cap { font-size: 19px; letter-spacing: 0.03em; }
+.sub { font-size: 16px; } .nm { font-size: 18px; }
+.topfade { display: none; }
+
+/* Limestone frame round a slate well: the stone shows through a transparent border. */
+.plate, .tb { border: 10px solid transparent; border-radius: 12px;
+  background: url(tex/sl-body.webp) 0 0 / 256px 256px padding-box, url(tex/v06-stone.webp) 0 0 / 256px 256px border-box;
+  box-shadow: 0 0 0 1px rgba(46, 40, 32, 0.9), 0 10px 24px rgba(0, 0, 0, 0.55), inset 0 0 0 1px rgba(0, 0, 0, 0.7), inset 0 3px 8px rgba(0, 0, 0, 0.5); }
+/* The lintel: the title cut into stone. */
+.plate > .hd { height: 36px; border-radius: 0; background: url(tex/v06-stone.webp) 40px 0 / 256px 256px; box-shadow: 0 2px 0 rgba(0, 0, 0, 0.5), 0 3px 0 rgba(var(--accent-rgb), 0.55); }
+.plate > .hd .cap { color: #34302a; text-shadow: 0 1px 0 rgba(255, 255, 255, 0.5); }
+.plate .x::before, .plate .x::after { background: #4a443c; }
+.plate > .body { top: 48px; }
+.btn.start { border-color: #9cc0ff; }
+.tag { background: rgba(28, 31, 36, 0.92); border: 2px solid #c9c2b2; }
+.stage[data-state=tavern] .t-tavern { border-color: var(--accent); }
+
+/* The hanging top plate */
+.tb { left: 296px; top: 0; width: 688px; height: 64px; border-top-width: 0; border-radius: 0 0 16px 16px; padding: 0 16px; }
+.tb-place .emblem { width: 36px; height: 36px; }
+.tb-place .cap { font-size: 18px; line-height: 1.15; }
+.tb-place .sub { line-height: 1.2; }
+.tb-badges { display: none; }
+.tb-title .title { font-size: 28px; line-height: 1.2; }
+.tb-res { gap: 8px; }
+.res { width: 44px; }
+.menu { position: absolute; left: 918px; top: 12px; margin: 0; border: 2px solid #c9c2b2; }
+
+.card { display: contents; }
+.wing { position: absolute; }
+.wing-l { left: 16px; top: 408px; width: 368px; height: 296px; }
+.wing-r { left: 896px; top: 488px; width: 368px; height: 216px; }
+.card > * { position: absolute; margin: 0; z-index: 2; }
+.card > .c-hd { left: 26px; top: 418px; width: 348px; right: auto; }
+.c-port { left: 34px; top: 462px; }
+.c-port .big { width: 104px; height: 104px; }
+.c-cls { left: 152px; top: 462px; width: 214px; text-align: left; }
+.c-cls .cls { font-size: 22px; }
+.c-cls .sub { display: block; }
+.c-lvl { left: 152px; top: 534px; width: 214px; }
+.c-stats { left: 34px; top: 578px; width: 332px; padding: 6px 12px; }
+.c-stats > div { height: 25px; }
+.c-inv { left: 922px; top: 508px; width: 316px; }
+.c-tal { left: 922px; top: 564px; width: 316px; }
+.c-ord { left: 922px; top: 620px; width: 316px; }
+.stash { left: 760px; top: 600px; width: 128px; height: 104px; }
+.stash > .hd { height: 28px; }
+.stash > .body { top: 36px; }
+
+/* The Tavern, centred under the top plate. */
+.tavern { left: 456px; top: 80px; width: 368px; height: 348px; }
+</style>

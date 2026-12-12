@@ -1,0 +1,71 @@
+<!-- 05 Rift obsidian. Black volcanic glass with a soft diagonal sheen and faint conchoidal ripples, a violet seam that
+     glows like the rift, Marcellus for names over Mulish for numbers. A thin glass band runs along the top. Heroes in
+     the roster are cut as diamond shards. The hero card opens with her portrait full bleed, fading into the glass,
+     her name set over it; the Tavern rows show each hero's picture edge to edge. -->
+<style>
+@font-face { font-family: Mar; font-weight: 100 900; src: url(FONT:marcellus-latin-400-normal.woff2) format('woff2'); }
+.stage { --f-head: Mar, serif; --accent: #b77cff; --accent-rgb: 183, 124, 255; --accent-deep: #7a3fd0; --accent-darker: #4b2285;
+  --ink: #ece8f4; --ink-hi: #f6f3fb; --ink-lo: #a59eb6; --edge: #4a4160; --edge-lo: #3d3650; --btn-hi: #2a2535; --btn-lo: #18151f; --btn-edge: #4a4160; }
+.cap { font-weight: 400; letter-spacing: 0.04em; }
+.title { letter-spacing: 0.06em; }
+.topfade { display: none; }
+
+/* Glass band along the top, with the rift seam under it */
+.tbstrip { display: block; left: 0; right: 0; top: 0; height: 48px; background: linear-gradient(100deg, rgba(255, 255, 255, 0.06), rgba(255, 255, 255, 0) 30%), url(tex/v05-body.webp) 0 0 / 256px 256px;
+  box-shadow: 0 1px 0 #b77cff, 0 0 14px rgba(183, 124, 255, 0.55), 0 4px 14px rgba(0, 0, 0, 0.5); }
+.tb { top: 0; height: 48px; }
+.tb-place .emblem { width: 36px; height: 36px; }
+.tb-place .cap { font-size: 18px; line-height: 1.2; }
+.tb-place .sub { line-height: 1.2; }
+.tb-title .title { font-size: 26px; }
+.res { flex-direction: row; width: auto; gap: 6px; }
+.menu { width: 36px; height: 36px; }
+.medal.emblem { background: linear-gradient(#3a2560, #1c1230); border-color: #b77cff; }
+.p-body { fill: #2a1a46; } .p-line { stroke: #b77cff; }
+.h-body { fill: #1d1a26; }
+
+.plate { background: linear-gradient(135deg, rgba(255, 255, 255, 0.075), rgba(255, 255, 255, 0) 36%), url(tex/v05-body.webp) 0 0 / 256px 256px;
+  border: 1px solid #4a4160; border-radius: 4px; box-shadow: inset 0 0 0 1px rgba(183, 124, 255, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.12), 0 12px 28px rgba(0, 0, 0, 0.65); }
+.plate > .hd { background: linear-gradient(#1f1b29, #121019); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 1px 0 #b77cff, 0 0 10px rgba(183, 124, 255, 0.5); }
+.row { background: rgba(4, 3, 8, 0.5); }
+.medal { background: linear-gradient(#15121c, #0a080e); border-color: #3d3650; }
+.well { background: rgba(3, 2, 6, 0.55); box-shadow: inset 0 0 0 1px #2c2638, inset 0 2px 8px rgba(0, 0, 0, 0.6); }
+.btn.start { font-family: Mar, serif; font-weight: 400; letter-spacing: 0.06em; border-color: #b77cff; background: linear-gradient(#2a2238, #16111f);
+  box-shadow: 0 0 0 1px #000, inset 0 1px 0 rgba(255, 255, 255, 0.12), 0 0 18px rgba(183, 124, 255, 0.45); }
+.k.wide { background: rgba(183, 124, 255, 0.18); color: #e4d4ff; }
+.tag { background: rgba(12, 10, 17, 0.9); border-color: #4a4160; }
+
+/* Diamond shards for the roster */
+.roster { left: 24px; top: 76px; gap: 24px; }
+.chip { width: 40px; height: 40px; transform: rotate(45deg); border-color: #8a78b0; }
+.chip .clip { position: absolute; inset: 0; overflow: hidden; border-radius: 3px; }
+.chip .clip > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transform: rotate(-45deg) scale(1.45); }
+.chip .lv { transform: rotate(-45deg); right: -10px; bottom: auto; top: 26px; }
+.chip .tstar { transform: rotate(-45deg); right: auto; left: -8px; top: -8px; }
+
+/* Hero card: portrait full bleed at the top, fading into the glass, name over it. */
+.card { left: 912px; top: 64px; width: 352px; height: 580px; padding: 212px 16px 16px; grid-template-areas: "lvl" "stats" "inv" "tal" "ord"; }
+.c-port { position: absolute; left: 0; top: 0; right: 0; height: 200px; overflow: hidden; border-radius: 3px 3px 0 0;
+  box-shadow: 0 1px 0 #b77cff, 0 0 12px rgba(183, 124, 255, 0.55); }
+.c-port .big { width: 100%; height: 100%; border: none; border-radius: 0; box-shadow: none; }
+.c-port .big > img { border-radius: 0; object-position: 50% 58%; }
+.c-port::after { content: ''; position: absolute; inset: 0; background: linear-gradient(rgba(10, 8, 14, 0) 45%, rgba(10, 8, 14, 0.94)); }
+.card > .c-hd { top: 128px; height: 36px; background: none; box-shadow: none; z-index: 2; }
+.card > .c-hd .cap { font-size: 26px; }
+.card > .c-hd .x { position: absolute; right: 10px; top: -118px; }
+.card > .c-hd .x::before, .card > .c-hd .x::after { background: #fff; box-shadow: 0 0 3px #000; }
+.c-cls { position: absolute; left: 16px; top: 164px; margin: 0; text-align: left; z-index: 2; display: flex; gap: 8px; align-items: baseline; }
+.c-cls .cls { font: 400 18px/1.3 Mar, serif; color: #d9c4ff; letter-spacing: 0.04em; }
+.c-lvl { margin: 0; }
+.c-stats > div { height: 26px; }
+.stash { left: 768px; top: 548px; }
+
+/* Tavern rows: each picture edge to edge on the left. */
+.tavern .row { padding: 0 12px 0 0; overflow: hidden; }
+.tavern .row .port { width: 72px; height: 72px; border: none; border-right: 1px solid #4a4160; border-radius: 3px 0 0 3px; box-shadow: none; }
+.row .cursor { left: 40px; top: 40px; }
+</style>
+<script>
+// A clipping box for each diamond's picture, so the picture can turn upright inside it while the badges stay outside.
+document.querySelectorAll('.chip > img').forEach((img) => { const c = document.createElement('span'); c.className = 'clip'; img.replaceWith(c); c.append(img); });
+</script>

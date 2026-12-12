@@ -1,0 +1,70 @@
+<!-- 07 Gunmetal, floating. Brushed dark metal in a frame with cut corners (a nine-slice image, no clip-path), a lime
+     accent, Barlow Condensed italic for titles over Noto Sans. Windows open next to what opened them: a selected hero's
+     card floats beside her, tied to her pad by a leader line, with lock brackets round the pad; the Tavern floats
+     beside its nameplate, tied to it the same way. Start wave hangs under the wave title. -->
+<!--EXTRA-->
+  <svg class="lead" data-states="hero" width="1280" height="720" viewBox="0 0 1280 720">
+    <path d="M472 364H526" /><circle cx="526" cy="364" r="3.5" />
+    <path class="br" d="M528 344v-12h12M594 332h12v12M606 392v12h-12M540 404h-12v-12" />
+  </svg>
+  <svg class="lead" data-states="tavern" width="1280" height="720" viewBox="0 0 1280 720">
+    <path d="M1104 200H1144" /><circle cx="1144" cy="200" r="3.5" />
+  </svg>
+<!--/EXTRA-->
+<style>
+@font-face { font-family: Bci; font-weight: 400 900; font-style: italic; src: url(FONT:barlow-condensed-latin-600-italic.woff2) format('woff2'); }
+@font-face { font-family: Noto; font-weight: 400 500; src: url(FONT:noto-sans-latin-500-normal.woff2) format('woff2'); }
+@font-face { font-family: Noto; font-weight: 600; src: url(FONT:noto-sans-latin-600-normal.woff2) format('woff2'); }
+@font-face { font-family: Noto; font-weight: 700 900; src: url(FONT:noto-sans-latin-700-normal.woff2) format('woff2'); }
+.stage { --f-head: Bci, sans-serif; --f-body: Noto, sans-serif; --f-num: Noto, sans-serif;
+  --accent: #b4e33d; --accent-rgb: 180, 227, 61; --accent-deep: #6f9a1c; --accent-darker: #456312;
+  --ink: #eceeef; --ink-hi: #f6f7f8; --ink-lo: #a0a7ad; --edge: #7a828a; --edge-lo: #555c63; --btn-hi: #4a5056; --btn-lo: #33383d; --btn-edge: #6a7279; }
+.cap { font-style: italic; font-size: 20px; text-transform: uppercase; letter-spacing: 0.05em; }
+.title { font-size: 30px; }
+.title .num { font-family: inherit; }
+.topfade { height: 124px; background: linear-gradient(rgba(12, 14, 16, 0.9), rgba(12, 14, 16, 0.7) 48%, rgba(12, 14, 16, 0)); }
+.medal.emblem { background: linear-gradient(#59732a, #2f4214); border-color: #b4e33d; }
+.p-body { fill: #3d5216; } .p-line { stroke: #b4e33d; }
+
+/* Brushed gunmetal in a cut-corner frame */
+.plate { border: 10px solid transparent; border-radius: 0; border-image: url(tex/v07-frame.webp) 14 / 10px / 0 stretch;
+  background: url(tex/v07-body.webp) 0 0 / 256px 256px padding-box; box-shadow: none; }
+.plate > .hd { height: 36px; border-radius: 0; background: linear-gradient(#5d646b, #40464c); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18), 0 1px 0 #111, 0 2px 0 rgba(var(--accent-rgb), 0.7); }
+.plate > .body { top: 46px; }
+.medal { border-radius: 2px; }
+.btn { border-radius: 2px; }
+.btn.start { color: #10160a; text-shadow: none; border-color: #d4f57a; background: linear-gradient(#b4e33d, #7fae22); font-style: italic; font-family: Bci, sans-serif; font-size: 22px; text-transform: uppercase; }
+.k.wide { background: rgba(0, 0, 0, 0.25); color: #10160a; font-style: normal; }
+.tag { border-radius: 2px; }
+.lead { position: absolute; left: 0; top: 0; pointer-events: none; z-index: 5; overflow: visible; }
+.lead path { fill: none; stroke: #b4e33d; stroke-width: 2.5; stroke-linecap: square; filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.8)); }
+.lead circle { fill: #b4e33d; }
+
+/* Start wave under the wave title */
+.go { left: 512px; top: 64px; width: 256px; height: 44px; }
+.go .start { height: 44px; } .go .speed { width: 44px; height: 44px; }
+
+/* The floating hero card */
+.card { left: 128px; top: 240px; width: 344px; height: 460px; padding: 46px 12px 12px; column-gap: 12px;
+  grid-template-columns: 80px minmax(0, 1fr); grid-template-rows: 40px 40px auto auto auto auto;
+  grid-template-areas: "port cls" "port lvl" "stats stats" "inv inv" "tal tal" "ord ord"; }
+.c-port .big { width: 80px; height: 80px; }
+.c-cls { margin: 0; text-align: left; align-self: center; }
+.c-cls .cls { font-size: 22px; font-family: Bci, sans-serif; font-style: italic; text-transform: uppercase; letter-spacing: 0.04em; color: var(--accent); }
+.c-lvl { margin: 0; align-self: center; }
+.c-stats { margin-top: 10px; padding: 6px 12px; }
+.c-stats > div { height: 24px; }
+.c-inv { margin-top: 10px; }
+.c-inv .slot { width: 40px; height: 40px; }
+.c-tal { margin-top: 10px; gap: 8px; }
+.c-tal .ready { width: 40px; height: 40px; }
+.c-tal .locked { width: 32px; height: 32px; }
+.c-ord { margin-top: 12px; gap: 8px; }
+.stash { left: 504px; top: 600px; width: 128px; height: 96px; }
+.stash > .hd { height: 28px; } .stash > .body { top: 30px; }
+
+/* The floating Tavern */
+.tavern { left: 760px; top: 112px; width: 344px; height: 348px; }
+.tavern .row .port { width: 52px; height: 52px; }
+.row { gap: 12px; }
+</style>

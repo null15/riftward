@@ -1,0 +1,22 @@
+<!-- 01 Graphite, cleaved. The pick, refined rather than changed: round 3's places and colours, a slate with visible
+     strata and cleavage hairlines, and a shorter card. The portrait sits beside the name; the inventory is 2 by 3 as
+     DESIGN.md 3.2 says, with talents and orders beside it like a command card. The card fits a 640 px tall window. -->
+<style>
+.plate { background: url(tex/v01-body.webp) 0 0 / 256px 256px; }
+.plate > .hd { background: url(tex/v01-strip.webp) 0 0 / 512px 100%; }
+.topfade { height: 80px; }
+
+.card { top: 72px; height: 480px; grid-template-columns: 112px minmax(0, 1fr); column-gap: 16px;
+  grid-template-rows: 64px 48px auto auto auto; grid-template-areas: "port cls" "port lvl" "stats stats" "inv tal" "inv ord"; }
+.c-port .big { width: 112px; height: 112px; }
+.c-cls { text-align: left; margin-top: 4px; }
+.c-cls .sub { display: block; }
+.c-lvl { align-self: end; margin-top: 0; }
+.c-stats { margin-top: 12px; }
+.c-inv { display: grid; grid-template-columns: repeat(2, 44px); gap: 8px; justify-content: start; margin-top: 16px; }
+.c-tal { flex-wrap: wrap; gap: 4px 12px; margin-top: 16px; align-content: start; }
+.c-tal .hot { order: -1; flex: 0 0 100%; height: 20px; line-height: 20px; }
+.c-ord { gap: 8px; margin-top: 8px; }
+.c-ord .btn { padding-right: 8px; }
+.stash { top: 456px; }
+</style>

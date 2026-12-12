@@ -116,12 +116,13 @@ ends of the road. The owner rejected flat UI, then the first three mockups
 (`docs/mockups/hud`), then gave notes on ten more (`docs/mockups/hud2`). The
 owner's rules now: a small general HUD with nothing selected; selecting a hero
 swaps it for her card; each building on the map (Tavern and so on) opens its
-own window; no rarity symbols (DESIGN.md, "HUD brief, round 3"). Round 3 is
-one layout in three skins and four states in `docs/mockups/hud3`
-(`python3 docs/mockups/hud3/textures.py` bakes skin B's texture,
-`python3 docs/mockups/hud3/build.py` writes every skin in every state into
-`out/`; each page logs a layout check and its screen footprint to the
-console). The owner has not picked a skin: write no HUD code before that.
+own window; no rarity symbols (DESIGN.md, "HUD brief, round 3"). Of round
+3's three skins (`docs/mockups/hud3`) the owner picked B, slate. Round 4 is
+ten variations of it in `docs/mockups/hud4`, each in three states
+(`python3 docs/mockups/hud4/textures.py` bakes the textures,
+`python3 docs/mockups/hud4/build.py` writes every variant into `out/`; each
+page logs a layout check and its screen footprint to the console). The owner
+has not picked a variant: write no HUD code before that.
 
 Selection and placing state live in `src/app/game.ts` and are pushed to the
 view with `select` and `setPlacing`; that bends rule 7 and is accepted for now.

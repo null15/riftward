@@ -130,6 +130,12 @@ Consequences:
   - No emblem that is not a control or a number. No rarity symbol, gem or
     winged badge.
   - A skin takes a reference's construction but not its exact colours.
+- **HUD pick, round 3 (owner, 2026-12-12):** "B Slate best. Now 10 mockups
+  of it with varying colors, textures, placements, creativeness and more. Be
+  free in expressing your creativeness." Skin B (slate) is the family: a
+  window with a title strip, rows as darker slabs with grooved gaps, square
+  slots, flat buttons with the key in a corner. Its colours, textures and
+  placements are open again in round 4.
 - **Hero pads (2026-12-11, second pass):** the first glow pass was
   rejected: "nothing like the reference image, like they're overlapping each
   other". Each pad drew on a quad 1.6 cells wide and painted into its
@@ -145,7 +151,39 @@ Consequences:
   kerb's inner face. The line shimmers by 3%. Before and after:
   `docs/mockups/hud2/renders/pads-before-after.jpg`. The selection ring and
   the attack range are soft lines over a faint wash.
-- **HUD mockups, round 3 (2026-12-12, owner's pick is OPEN):** one layout
+- **HUD mockups, round 4 (2026-12-12, owner's pick is OPEN):** ten
+  variations of skin B in `docs/mockups/hud4`, each in three states (nothing
+  selected, Kaede selected, Tavern clicked); renders in
+  `docs/mockups/hud4/renders` (`all-general.jpg`, `all-hero.jpg` and
+  `all-tavern.jpg` show the ten side by side). Every pair differs in at least
+  two of placement, material, accent and type.
+
+  | # | Name | Material and accent | Type | Placement and idea |
+  | --- | --- | --- | --- | --- |
+  | 01 | Graphite | cleaved graphite, teal | Mulish | Round 3 refined: shorter card, portrait beside the name, 2 by 3 inventory beside talents and orders |
+  | 02 | Frost | the only light skin: pale rime slate, dark ink, ice blue | Noto Sans | Mirrored: resources left, place and hero row right, card left, Start wave bottom right |
+  | 03 | Basalt | pitted black basalt, crimson | Barlow Condensed capitals | Console along the bottom with the portrait in a raised hump; with nothing selected it sinks to a ledge; the Tavern is a wide shelf |
+  | 04 | Verdigris | copper frame gone to patina, mint | Alegreya Sans | No bar: place plate, a wave tab naming the coming wave, a resources plate; wide card bottom right |
+  | 05 | Obsidian | black glass with a violet rift seam | Marcellus names, Mulish numbers | Glass band on top; diamond hero chips; card opens with her portrait full bleed |
+  | 06 | Limestone | slate wells in pale limestone frames, titles cut in a stone lintel, cobalt | Alegreya Sans SC | One plate hanging from the top centre; the card split into two wings in the bottom corners |
+  | 07 | Gunmetal | brushed metal, cut-corner frame (nine-slice), lime | Barlow Condensed italic over Noto Sans | Windows float beside what opened them, tied by a leader line; lock brackets round the hero's pad; Start wave under the wave title |
+  | 08 | Storm | blue slate with rain streaks, electric blue | Noto Sans | Top of the screen left free: the bar runs along the bottom; the hero panel sits above it, built round her portrait |
+  | 09 | Moss | lichen slate, round corners, pill buttons, sage | Nunito | Everything general in one rail down the left edge; cards and the Tavern slide out of it as drawers |
+  | 10 | Ink | blue-black rag paper, hairlines, no title strips, rose | M PLUS Rounded | No bar: a large wave readout top left, large resource numbers top right, round chips; the card is a full-height strip on the right |
+
+  - Footprint (panels only): nothing selected 6.2 to 10.9% with 11 words;
+    Kaede selected 22.3 to 30.4% with 25 to 28 words; Tavern open 20.1 to
+    28.5%. No panel covers Kaede when she is selected, or the rift ring and
+    the core tile otherwise (`build.py` checks the rectangles).
+  - At 1024 by 640 the hero mode of 01, 02, 04, 06, 08 and 09 fits as drawn;
+    03's console needs a narrower column set, 05's card is 4 px too tall, 07's
+    card must clamp to the screen, and 10's strip needs about 16 px less.
+  - Tools: `layout.html` holds the content with no positions, `base.css` is
+    skin B in round 3's positions, each `variants/*.html` restyles and moves
+    it (and may add elements of its own), `textures.py` bakes every variant's
+    texture losslessly (lossy WebP flattened the dark grain), `build.py`
+    writes each state and a three-state sheet to `out/` and logs the checks.
+- **HUD mockups, round 3 (2026-12-12, owner picked skin B):** one layout
   in three skins, each shown in four states, in `docs/mockups/hud3`; renders
   in `docs/mockups/hud3/renders` (`all-twelve.jpg` shows them together).
   - Layout: mockup 10's top bar (the place and Adventure tier, a pennant for
@@ -301,7 +339,8 @@ Consequences:
   contracts, hero panel, stash, roster, talent cards). It is a stub in the
   flat style the owner rejected, and its side panels, 288 px each, cover both
   ends of the road. The owner rejected it again on 2026-12-11 (see the HUD
-  brief above). Round 3 mockups of its replacement wait for the owner's pick.
+  brief above). Round 4 mockups of its replacement (ten variations of
+  skin B) wait for the owner's pick.
   When the real HUD exists the opening view must be fitted to the part of the
   screen it leaves free (`aimAt` and `fit` in `src/render/camera.ts` take the
   screen edges as their limits).

@@ -1,0 +1,68 @@
+<!-- 04 Verdigris, split corners. A dark green-grey slate in a copper frame gone to patina, a mint accent, Alegreya
+     Sans. No bar across the top: the place is a plate in the top-left corner with the hero row under it, the wave hangs
+     from the top edge as a tab that also names the coming wave, and the resources are a plate in the top-right
+     corner. Start wave sits bottom left. A selected hero opens as a wide card in the bottom-right corner (portrait,
+     talents and the 3 by 2 inventory on top, stats across, orders in one row), so the map's middle stays open. -->
+<style>
+@font-face { font-family: AlS; font-weight: 400 500; src: url(FONT:alegreya-sans-latin-500-normal.woff2) format('woff2'); }
+@font-face { font-family: AlS; font-weight: 600 900; src: url(FONT:alegreya-sans-latin-700-normal.woff2) format('woff2'); }
+.stage { --f-head: AlS, sans-serif; --f-body: AlS, sans-serif; --f-num: AlS, sans-serif;
+  --accent: #5fe0b5; --accent-rgb: 95, 224, 181; --accent-deep: #2f9c7c; --accent-darker: #1d644f; --ink: #ecefe9; --ink-hi: #f4f6f2; --ink-lo: #a3b3ac;
+  --edge: #7a5a3e; --edge-lo: #4a5a55; --btn-hi: #34403d; --btn-lo: #232c2a; --btn-edge: #5b6b66; }
+.cap { font-weight: 700; font-size: 18px; letter-spacing: 0.01em; }
+.sub { font-size: 16px; } .nm { font-size: 18px; }
+.topfade { display: none; }
+
+/* Copper frame with patina: the edge texture shows through a transparent border. */
+.plate, .tb-left, .tb-title, .tb-right { border: 6px solid transparent; border-radius: 8px;
+  background: url(tex/v04-body.webp) 0 0 / 256px 256px padding-box, url(tex/v04-edge.webp) 0 0 / 128px 128px border-box;
+  box-shadow: 0 0 0 1px #0d100f, inset 0 0 0 1px #0b0f0e, inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 8px 20px rgba(0, 0, 0, 0.55); }
+.plate > .hd { border-radius: 2px 2px 0 0; background: linear-gradient(#2e3a37, #222b29); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.07), 0 1px 0 #0b0f0e, 0 2px 0 rgba(var(--accent-rgb), 0.45); }
+.medal { border-color: #55645f; }
+.medal.emblem { background: linear-gradient(#3a7d6a, #1f4a3f); border-color: #8fd8c0; }
+
+/* Three corner pieces instead of a bar */
+.tb { display: contents; }
+.tb-left { position: absolute; left: 16px; top: 4px; height: 52px; padding: 0 14px 0 6px; }
+.tb-place { gap: 10px; }
+.tb-place .emblem { width: 34px; height: 34px; }
+.tb-place .cap { font-size: 18px; line-height: 1.15; }
+.tb-place .sub { line-height: 1.15; }
+.tb-badges { display: none; }
+.tb-title { position: absolute; left: 508px; top: 0; width: 264px; height: 72px; border-top-width: 0; padding-top: 2px; justify-content: center; border-radius: 0 0 14px 14px; }
+.tb-title .title { font-size: 26px; line-height: 1.2; }
+.tb-next { display: block; font-size: 16px; line-height: 1.2; color: #b7c9c1; }
+.tb-right { position: absolute; left: 924px; top: 4px; width: 340px; height: 52px; padding: 0 6px 0 14px; justify-content: space-between; gap: 12px; }
+.tb-res { gap: 18px; }
+.res { flex-direction: row; width: auto; gap: 6px; }
+.res svg { width: 22px; height: 22px; }
+.r-foe { display: none; }
+.menu { margin: 0; width: 36px; height: 36px; }
+
+.roster { top: 72px; flex-direction: row; }
+.go { left: 16px; top: 664px; height: 40px; }
+.go .start { height: 40px; } .go .speed { width: 40px; height: 40px; }
+.btn.start { border-color: #8fe8cb; }
+
+/* The hero card: bottom right, landscape. */
+.card { left: 688px; top: 400px; width: 576px; height: 304px; padding: 52px 16px 16px; column-gap: 12px; row-gap: 4px;
+  grid-template-columns: 96px minmax(0, 1fr) 148px; grid-template-rows: 24px 24px 40px auto auto;
+  grid-template-areas: "port cls inv" "port lvl inv" "port tal inv" "stats stats stats" "ord ord ord"; }
+.c-port .big { width: 96px; height: 96px; }
+.c-cls { margin: 0; text-align: left; display: flex; align-items: baseline; gap: 10px; }
+.c-cls .cls { font-size: 20px; line-height: 1.2; }
+.c-cls .sub { display: block; font-size: 16px; }
+.c-lvl { margin: 0; }
+.c-tal { margin: 0; gap: 8px; }
+.c-tal .ready { width: 40px; height: 40px; }
+.c-tal .locked { width: 32px; height: 32px; }
+.c-inv { display: grid; grid-template-columns: repeat(3, 44px); gap: 8px; margin: 0; }
+.c-stats { grid-template-columns: repeat(4, minmax(0, 1fr)); column-gap: 16px; margin-top: 12px; }
+.c-ord { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin-top: 12px; }
+.stash { left: 1136px; top: 288px; height: 100px; }
+
+/* Tavern beside its nameplate, with a notch pointing at it. */
+.tavern { top: 72px; }
+.tavern::after { content: ''; position: absolute; right: -19px; top: 106px; border: 9px solid transparent; border-left: 10px solid #a0663c; }
+.row .cursor { left: 196px; top: 40px; }
+</style>

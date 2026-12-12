@@ -1,0 +1,79 @@
+<!-- 02 Frost, mirrored. The only light skin: pale blue-grey slate with rime specks and dark ink, under a steel-blue
+     title strip, and a deep ice-blue accent. Everything is mirrored: resources and menu top left, the place top right
+     with the hero row under it, Start wave bottom right, and the hero card in the left column, so the right half of
+     the map, where the road ends, stays clear. -->
+<style>
+@font-face { font-family: Noto; font-weight: 400 500; src: url(FONT:noto-sans-latin-500-normal.woff2) format('woff2'); }
+@font-face { font-family: Noto; font-weight: 600; src: url(FONT:noto-sans-latin-600-normal.woff2) format('woff2'); }
+@font-face { font-family: Noto; font-weight: 700 900; src: url(FONT:noto-sans-latin-700-normal.woff2) format('woff2'); }
+.stage { --f-head: Noto, sans-serif; --f-body: Noto, sans-serif; --f-num: Noto, sans-serif;
+  --accent: #0b7fb3; --accent-rgb: 11, 127, 179; --accent-deep: #2a9bd0; --accent-darker: #11678f; --edge: #8aa0b5; --edge-lo: #8aa0b5; --shadow: #33465a;
+  --btn-hi: #f6f9fb; --btn-lo: #d2dde7; --btn-edge: #8aa0b5; }
+.topfade { background: linear-gradient(rgba(14, 24, 36, 0.88), rgba(14, 24, 36, 0.66) 56%, rgba(14, 24, 36, 0)); }
+.cap { letter-spacing: 0.01em; }
+
+/* Mirrored top bar */
+.tb-left { grid-column: 3; grid-row: 1; justify-self: end; flex-direction: row-reverse; }
+.tb-place { flex-direction: row-reverse; text-align: right; }
+.tb-right { grid-column: 1; grid-row: 1; justify-self: start; flex-direction: row-reverse; }
+.menu { margin: 0 8px 0 0; }
+.medal.emblem { background: linear-gradient(#e7eff6, #c2d2e0); border-color: #8aa0b5; }
+.medal.emblem .ic { fill: #23435f; filter: none; }
+.p-body { fill: #d6e3ee; } .p-line { stroke: #4f7898; } .pennant .cap { color: #17324a; text-shadow: none; }
+.h-body { fill: #d6e3ee; } .h-line { stroke: #4f7898; } .hexb .cap { color: #17324a; text-shadow: none; }
+.sq svg { fill: #23435f; }
+.sq .n { color: #17222e; text-shadow: none; }
+
+.roster { left: auto; right: 16px; top: 72px; flex-direction: row-reverse; }
+.go { left: 984px; top: 664px; height: 40px; }
+.go .start { height: 40px; } .go .speed { width: 40px; height: 40px; }
+.btn.start { color: #fff; border-color: #0d5f86; text-shadow: 0 1px 1px rgba(0, 0, 0, 0.35); }
+.k.wide { background: rgba(255, 255, 255, 0.22); color: #fff; }
+
+/* Light windows: frost body, dark ink; the strip stays dark with light text. */
+.plate { background: url(tex/v02-body.webp) 0 0 / 256px 256px; border: 1.5px solid #e9f1f8; border-radius: 6px;
+  box-shadow: 0 0 0 1px #3a5068, inset 0 0 0 1px rgba(255, 255, 255, 0.5), 0 10px 24px rgba(0, 0, 0, 0.5);
+  --ink-hi: #17222e; --ink-lo: #4f6070; color: #17222e; }
+.plate .cap, .plate .sub { text-shadow: none; }
+.plate > .hd { --ink-hi: #f2f7fb; background: url(tex/v02-strip.webp) 0 0 / 512px 100%; box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18), 0 1px 0 #24384c, 0 2px 0 rgba(120, 210, 255, 0.6); }
+.plate > .hd .cap { text-shadow: 0 1px 2px rgba(0, 0, 0, 0.5); }
+.plate .x::before, .plate .x::after { background: #dce8f2; }
+.row { background: rgba(255, 255, 255, 0.38); box-shadow: inset 0 0 0 1px rgba(60, 86, 112, 0.18); }
+.row.on { background: linear-gradient(90deg, rgba(120, 210, 255, 0.55), rgba(120, 210, 255, 0.12) 60%), rgba(255, 255, 255, 0.38); box-shadow: inset 3px 0 0 var(--accent), inset 0 0 0 1px rgba(60, 86, 112, 0.25); }
+.row.dear .gold { color: #c23b2a; }
+.plate .gold { color: #8a5a00; }
+.coin { fill: #b07a10; }
+.medal { background: linear-gradient(#eef4f9, #cbd8e4); border-color: #8aa0b5; box-shadow: 0 0 0 1px rgba(51, 70, 90, 0.5), inset 0 1px 3px rgba(51, 70, 90, 0.25); }
+.medal .ic { fill: #23435f; filter: none; }
+.medal.slot.full { background: radial-gradient(circle at 50% 40%, #ffffff, #c4d3e0); border-color: #5f7f9c; }
+.medal.node.ready { background: radial-gradient(circle at 50% 40%, #ffffff, #bfe7fb); }
+.medal.node.ready .ic { fill: #b07a10; }
+.medal.node.locked .num { color: #6b7c8c; }
+.medal.port.big, .row .port, .chip { border-color: #e9f1f8; box-shadow: 0 0 0 1px #3a5068; }
+.chip .lv { background: #e9f1f8; color: #17222e; border-color: #8aa0b5; }
+.xp { background: #c3d0dc; box-shadow: inset 0 0 0 1px #8aa0b5; }
+.btn { color: #17222e; }
+.k { color: #4f6070; }
+.tag { background: rgba(232, 240, 246, 0.94); border-color: #e9f1f8; box-shadow: 0 0 0 1px #3a5068, 0 4px 10px rgba(0, 0, 0, 0.45); }
+.tag .t { color: #17222e; } .tag .k { background: #fff; color: #23435f; }
+
+/* Card in the left column: portrait beside the name, stats as tiles. */
+.card { left: 16px; top: 72px; height: 484px; grid-template-columns: 96px minmax(0, 1fr); column-gap: 16px;
+  grid-template-rows: 56px 40px auto auto auto auto; grid-template-areas: "port cls" "port lvl" "stats stats" "inv inv" "tal tal" "ord ord"; }
+.c-port .big { width: 96px; height: 96px; }
+.c-cls { text-align: left; margin-top: 4px; }
+.c-cls .cls { font-size: 22px; }
+.c-cls .sub { display: block; }
+.c-lvl { align-self: end; margin: 0; }
+.c-stats { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; padding: 0; margin-top: 12px; background: none; box-shadow: none; }
+.c-stats > div { height: 52px; flex-direction: column; align-items: flex-start; justify-content: center; padding: 0 8px; border-radius: 4px;
+  background: rgba(255, 255, 255, 0.42); box-shadow: inset 0 0 0 1px rgba(60, 86, 112, 0.2); }
+.c-stats .sub { font-size: 14px; line-height: 1.2; }
+.c-stats .nm { font-size: 18px; line-height: 1.25; }
+.c-stats .hi { background: rgba(120, 210, 255, 0.4); }
+.stash { left: 400px; top: 460px; }
+.stash > .body { top: 40px; }
+
+/* Tavern under the place, clear of the core tile. */
+.tavern { left: 768px; top: 124px; }
+</style>

@@ -1,0 +1,64 @@
+<!-- 08 Storm, bottom bar. Blue slate with slanting rain, a pale electric accent, Noto Sans with capital titles. The
+     top of the screen is left completely free: the bar with the place, the wave and the resources runs along the
+     bottom edge instead, Start wave stands on it in the middle and the hero row at its left end. A selected hero
+     opens as a wide panel in the middle above the bar, built round her portrait: stats on the left, items and
+     orders on the right. The Tavern opens at the top right, where nothing else is. -->
+<style>
+@font-face { font-family: Noto; font-weight: 400 500; src: url(FONT:noto-sans-latin-500-normal.woff2) format('woff2'); }
+@font-face { font-family: Noto; font-weight: 600; src: url(FONT:noto-sans-latin-600-normal.woff2) format('woff2'); }
+@font-face { font-family: Noto; font-weight: 700 900; src: url(FONT:noto-sans-latin-700-normal.woff2) format('woff2'); }
+.stage { --f-head: Noto, sans-serif; --f-body: Noto, sans-serif; --f-num: Noto, sans-serif;
+  --accent: #9fd8ff; --accent-rgb: 159, 216, 255; --accent-deep: #3a6bd1; --accent-darker: #213f86;
+  --ink: #e8eef6; --ink-hi: #f4f7fb; --ink-lo: #93a3b8; --edge: #6f86a8; --edge-lo: #4b5d78; --btn-hi: #36455c; --btn-lo: #243043; --btn-edge: #5a6f8e; }
+.plate .cap, .tb .cap { text-transform: uppercase; letter-spacing: 0.06em; font-size: 16px; }
+.tb .title { font-size: 22px; letter-spacing: 0.08em; }
+.sub { font-size: 14px; }
+.topfade { display: none; }
+
+/* The bar along the bottom */
+.tbstrip { display: block; left: 0; right: 0; top: 672px; height: 48px; background: url(tex/v08-body.webp) 0 0 / 256px 256px;
+  box-shadow: 0 -1px 0 rgba(159, 216, 255, 0.75), 0 -2px 0 #0b1018, 0 -8px 18px rgba(0, 0, 0, 0.5); }
+.tb { top: 672px; height: 48px; }
+.tb-place .emblem { width: 36px; height: 36px; }
+.tb-place .cap { font-size: 16px; line-height: 1.25; }
+.tb-place .sub { line-height: 1.25; }
+.pennant { display: none; }
+.hexb { width: 36px; height: 36px; } .hexb > svg:first-child { width: 36px; height: 36px; } .hexb .cap { width: 36px; top: 7px; font-size: 16px; } .hexb .star { left: 24px; }
+.res { flex-direction: row; width: auto; gap: 6px; }
+.tb-res { gap: 20px; }
+.menu { width: 36px; height: 36px; }
+.medal.emblem { background: linear-gradient(#2c4a7c, #172a4a); border-color: #9fd8ff; }
+.h-body { fill: #243043; }
+
+.roster { left: 16px; top: 612px; flex-direction: row; }
+.go { left: 508px; top: 612px; width: 264px; height: 48px; }
+.btn.start { border-color: #bfe6ff; box-shadow: 0 0 0 1px #0b1018, inset 0 1px 0 rgba(255, 255, 255, 0.22), 0 0 18px rgba(120, 180, 255, 0.45); }
+
+.plate { background: url(tex/v08-body.webp) 0 0 / 256px 256px; border-color: #6f86a8; border-radius: 4px; }
+.plate > .hd { height: 36px; background: linear-gradient(#34455f, #243145); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1), 0 1px 0 #0b1018, 0 2px 0 rgba(var(--accent-rgb), 0.6); }
+.plate > .body { top: 48px; }
+.medal { background: linear-gradient(#162033, #0c1220); border-color: #4b5d78; }
+.well { background: rgba(5, 9, 16, 0.5); }
+.tag { background: rgba(20, 28, 42, 0.92); border-color: #6f86a8; }
+
+/* Hero panel: middle, above the bar */
+.card { left: 224px; top: 452px; width: 832px; height: 212px; padding: 44px 16px 12px; column-gap: 16px; row-gap: 8px;
+  grid-template-columns: 232px 112px 148px minmax(0, 1fr); grid-template-rows: 112px 36px;
+  grid-template-areas: "stats port inv ord" "stats lvl lvl tal"; }
+.c-cls { position: absolute; right: 52px; top: 6px; margin: 0; z-index: 2; }
+.c-cls .cls { font-size: 16px; color: var(--accent); text-transform: uppercase; letter-spacing: 0.06em; }
+.c-port .big { width: 112px; height: 112px; }
+.c-stats { margin: 0; padding: 6px 12px; align-self: stretch; column-gap: 16px; }
+.c-stats > div { height: 34px; }
+.c-lvl { margin: 0; align-self: center; }
+.c-inv { display: grid; grid-template-columns: repeat(3, 44px); gap: 8px; margin: 0; }
+.c-ord { margin: 0; gap: 8px; grid-auto-rows: 44px; }
+.c-ord .btn { height: 44px; }
+.c-tal { margin: 0; gap: 8px; }
+.c-tal .ready { width: 36px; height: 36px; }
+.c-tal .locked { width: 32px; height: 32px; }
+.stash { left: 1072px; top: 568px; width: 128px; height: 96px; }
+.stash > .hd { height: 28px; } .stash > .body { top: 34px; }
+
+.tavern { left: 768px; top: 16px; height: 340px; }
+</style>
