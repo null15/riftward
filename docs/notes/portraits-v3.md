@@ -29,8 +29,11 @@ from pose, expression, values and gimmicks:
 So the redraw fixes causes, not symptoms:
 
 1. **Pose with attitude:** a clear twist (shoulders one way, hips the other),
-   a slightly low camera, and one hand doing the hero's own action near her
-   face or upper body, so the hand frames the face.
+   an eye-level camera with the head turned three-quarters and tilted, and
+   one hand doing the hero's own action near her face or upper body, so the
+   hand frames the face. (The plan first said a slightly low camera; Aurel's
+   first take showed that it gives a straight-on, symmetric face, so the
+   other four were drawn at eye level. Section 5.)
 2. **A specific, asymmetric expression** for each hero, written as what she
    is thinking, never "calm", "serene" or "grin" alone.
 3. **A dark value anchor by the face** and darker, cooler shadow shapes, most
@@ -59,9 +62,13 @@ reserve, so this whole job may spend about 3,460. Estimates on the v3 flow
 | 16:9, 2K, high, opaque | 275 |
 
 At 2K transparent the budget buys seven pictures, so the portraits are drawn
-at 1K, high, transparent, and the key art at 16:9 2K opaque. Split: about
-2,400 for the portraits (two takes per hero), about 1,000 for the key art
-and the icons.
+at 1K, high, transparent, and the key art at 16:9 2K opaque. With the
+turnaround sheet wired in as the reference, a 1K portrait costs 312, not
+237; the key art with two references costs 424, and each icon sheet 275.
+The estimates matched the charges every time. That leaves one take per
+hero and one or two retakes, not the two takes per hero first planned, so
+each prompt was revised after the first take (Aurel) before the other four
+were drawn. What was spent, take by take, is in section 5.
 
 ## 3. Title key art (A25)
 
@@ -78,21 +85,28 @@ lines, for the title and menu.
   portrait. Its palette (red, black, cream), its star motif and its layout
   are not used: the prompt forbids stars and large red, black or cream
   fields, and asks for graphite and teal with amber-gold as the one warm
-  accent (eyes, embroidery, guard, the glint). Her crimson sash stays,
-  because it is part of her model; it covers about 6% of the frame.
+  accent (eyes, embroidery, guard, the glint). Her crimson sash, scabbard,
+  hair cord and tassel stay, because they are part of her model; measured,
+  saturated crimson covers 4.0% of the frame. That is a second warm accent
+  against the brief's "one warm accent": the sash is the only large patch
+  (lower middle). It was left as drawn rather than recoloured off her model.
 - **Prompt:** in the "Title key art" node of the flow "Riftward art v3",
   quoted in full below. GPT Image 2.6 Sunburst, 16:9, 2K, high, opaque, the
   Kaede v2 sheet and her v2 portrait wired as references. One take
   (generation `kBazQIoIxsffeb37dn1c`, 424 credits), kept.
 - **Calm area.** As drawn, the left 32% was empty but her fist and the hilt
   reached 46% of the width. `tools/art/keyart.py --shift 180` moves the
-  picture 180 source pixels right (cutting the end of her right sleeve and
-  a little hair at the right edge) and widens the graphite field, fading
-  the old left edge in over 160 px. Now the hilt's pommel ends at 40%; with
+  picture 180 source pixels right and widens the graphite field, fading
+  the old left edge in over 160 px. The cost is at the right edge: the
+  blade's tip and its white-gold glint, the end of her left sleeve and some
+  hair are cut off, so the blade now runs out of the frame. Now the hilt's
+  pommel ends at 40%; with
   `object-fit: cover` anchored right, the clear band is the left 40% at
   16:9 and wider screens, and the left 34% at 1024x640, where the hilt and
   the sleeve edge sit at 34% to 40% of the width, in the lower middle
-  (`tools/art/sheets/key-crop-1024x640.webp`). Her face, hands and blade sit
+  (`tools/art/sheets/key-crop-1024x640.webp`). `--shift 0` keeps the blade
+  tip and the glint, with the pommel at 32% and her fist reaching 46%. Her
+  face, hands and blade sit
   in the middle three quarters of the height, so the 3440x1440 crop keeps
   all of them (`key-crop-3440x1440.webp`).
 - **Encoding:** Lanczos 2048 to 2560 plus a light unsharp mask, WebP
@@ -171,3 +185,94 @@ Sheet B prompt: the same first two paragraphs for "8 inventory item icons ...
 
 > Row 1: 1. a small round-bellied glass flask of glowing bright blue mana liquid, a cork stopper and a leather tie at the neck; 2. a slim corked glass vial of glowing bright blue liquid with a silver cap, standing upright; 3. a dark slate whetstone with a short steel blade being drawn along it, bright orange sparks flying; 4. a colossal ornate greatsword, its broad blade split down the middle by a glowing molten-orange fissure, a heavy gold crossguard.
 > Row 2: 5. a curved short sword with a saw-toothed edge and a red-wrapped grip; 6. an ornate brass eyepiece lens with a glowing golden eye shape in the glass; 7. a bronze emblem shaped like a hawk's head with two crossed arrows behind it; 8. a massive armoured war belt of overlapping iron plates with a large golden lion-head buckle.
+
+## 5. Portraits v3 (A24)
+
+Brann, Orrin, Ilyra, Aurel and Hilde are redrawn. Juno, Kaede and Lysa are
+kept as they were, and Elowen (not judged) is untouched. The HUD files keep
+their names and sizes (`src/ui/hud/art/<id>.webp`, the figure at 900 px
+tall, and `<id>-head.webp`, 320 x 400), so nothing that uses them changes.
+
+- **Sheets:** `tools/art/sheets/portraits-v3-compare.webp` shows each of the
+  five, old beside new, with the head crop at 160, 96 and 64 px.
+  `tools/art/sheets/portraits-v3-set.webp` shows all nine in a row.
+- **Model and settings:** GPT Image 2.6 Sunburst, 3:4, 1K (768 x 1024), high,
+  transparent, with the hero's v2 turnaround sheet wired in as the reference
+  image, one take per run (312 credits). The v2 portraits were drawn at 2K.
+  At 1K the 900 px figure is cut from a 1024 px source, and the head crop
+  (about 280 x 350 px of source) is scaled up a little, by about 1.15, to
+  320 x 400. At the sizes the HUD shows (up to 96 px for a medal) this does
+  not show. Alpha tops out at 253 to 254, as in the v2 set. All five were
+  checked over dark, mid-grey and cream backgrounds: no fringe, no holes.
+- **Prompts:** every prompt, word for word, is in
+  `tools/meshy/concepts/<id>-v2/prompt.md` under "Portrait v3", and the
+  picked source is beside it as `portrait-v3.webp`. The originals (PNG) are
+  in `/root/.local/share/riftward/art-src/portraits/`, outside the repo.
+- **What the prompts share:** the v2 design paragraph (the sheet's outfit,
+  hair, colours and props), then six changes from section 1:
+  - "An eye-level camera. Her head is turned three-quarters and tilted a
+    little, never a straight-on frontal face."
+  - "The top of her hair is the highest point of the picture; nothing reaches
+    higher, and nothing sticks out far to the sides". This keeps the head
+    crop on the face.
+  - a twist through the shoulders and hips;
+  - one hand doing something of her own near the face;
+  - the expression written as what she is thinking;
+  - a "Colour and value" paragraph that puts a dark mass under the face and
+    asks for cooler shadows on pale and gold surfaces.
+
+  In the style paragraph, "clean dark brown line art with varied line
+  weight" became "a thick outer contour around the whole figure and
+  thinner, tapered inner lines". It also adds "Big, simple shapes; detail
+  only where it says something". The constraints add "nothing floating".
+- **What changed, honestly:** pose, gesture, expression and the loss of the
+  floating effects changed a lot. The line is only a little heavier than in
+  v2: the model draws much the same line whatever the prompt says. The set
+  still reads as one with Juno, Kaede and Lysa.
+
+| Hero | Generation | Pose and expression | Head box |
+| --- | --- | --- | --- |
+| Brann | `oe5HypzmHZIQXXHRomTb` | Shield lowered at her side; flicks her nose with her thumb, a brawler's gesture; one eyebrow up, a closed-lip grin; the scar shows. Reads as an adult woman now, not a boy. | (0.46, 0.0, 0.34) |
+| Orrin | `gkK025OGIIK1EAZBQrnQ` | Pushes her spectacles up with one finger (a glint on one lens); the tome open in her other hand with violet lightning rising out of its pages, attached to the book; a sly half-smile over the rims. | (0.50, 0.0, 0.34) |
+| Ilyra | `scoFSdMkSnbmenpxTpXg` | A two-finger salute at the star on her circlet; the light javelin held low at her side; one eye narrowed, a cool smirk. | (0.52, 0.04, 0.33): starts below the top of the bun, so the face is not pushed to the bottom of the medal |
+| Aurel | `NgJHINcuyibyVLD3J4rX` | Sword resting on her shoulder, a hand on her hip; head three-quarters, chin up, one eyebrow higher, a crooked closed smile. | (0.47, 0.04, 0.31): trims the top of the sun rays, so the face fills more of the medal |
+| Hilde | `YXb6UQdO8PecQc3ZLiMK` | Hammer resting on her shoulder; beckons with her free hand ("come on"); half-lidded eyes, a lopsided grin; freckles and the shaved side clear. | (0.52, 0.0, 0.34) |
+
+Head boxes are `HEAD_BOXES` in `tools/portraits.py`: (centre x, top,
+height) as fractions of the source picture. Each medal was looked at, at 96
+and 64 px, beside Juno's, Kaede's and Lysa's.
+
+How it went:
+
+1. **Ilyra first, on the plan's prompt (slightly low camera, javelin raised
+   above her shoulder).** Generation `4wVimbXVDCvYLKbdj14l` never finished.
+   It sat in "generating" for over half an hour, though 312 credits were
+   charged. It was not run again as it was.
+2. **Aurel as a second pilot.** Generation `R8e0KB3V4yqozJ2vnm0r` was bolder
+   than v2, but the low camera gave a straight-on, symmetric face with a
+   smug closed mouth. It was not kept. From this take came the eye-level,
+   three-quarter line and the "highest point" line.
+3. **Brann, Orrin and Hilde on the revised prompts.** One take each, all
+   three kept.
+4. **Ilyra on a revised prompt.** The javelin moved low, a salute was added,
+   and the camera went to eye level. One take, kept.
+5. **Aurel retaken on the revised prompt.** Kept. It is clearly better than
+   her first take, though her head is still a little small in the figure.
+
+Credits for the whole job (A24, A25 and A13), at the estimates, which
+matched what was charged:
+
+| Item | Credits |
+| --- | --- |
+| Ilyra, first take (never finished) | 312 |
+| Item icons, sheet A | 275 |
+| Title key art | 424 |
+| Item icons, sheet B | 275 |
+| Aurel, first take (not kept) | 312 |
+| Brann, Orrin, Hilde | 936 |
+| Ilyra, revised | 312 |
+| Aurel, retake | 312 |
+| **Total** | **3,158** |
+
+Usage went from 28,539 to 31,697 of 40,000. That leaves 8,303 credits
+(20.8% of the month), above the 8,000 reserve.
