@@ -44,7 +44,7 @@ interface ModelEntry {
   release: number;
 }
 const MODELS: Record<string, ModelEntry> = {
-  kaede: { file: 'models/kaede.glb', idle: 'Idle', attack: 'Right_Hand_Sword_Slash', cast: 'Charged_Slash', release: 1.1 },
+  kaede: { file: 'models/kaede-v2.glb', idle: 'Idle', attack: 'Right_Hand_Sword_Slash', cast: 'Charged_Slash', release: 1.1 },
   brann: { file: 'models/brann.glb', idle: 'Idle', attack: 'Left_Slash', cast: 'Charged_Slash', release: 1.1 },
   orrin: { file: 'models/orrin.glb', idle: 'Idle', attack: 'mage_soell_cast', cast: 'Charged_Spell_Cast', release: 1.4 },
   juno: { file: 'models/juno.glb', idle: 'Idle', attack: 'Cowboy_Quick_Draw_Shooting', cast: 'Draw_and_Shoot_Left', release: 1.6 },

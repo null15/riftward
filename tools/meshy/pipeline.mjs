@@ -6,6 +6,9 @@
 //
 //   node tools/meshy/pipeline.mjs anims <search>          list library animations (find action ids)
 //   node tools/meshy/pipeline.mjs run <briefId> [--to concept|model|rig|anim] [--redo <step>]
+//        A brief with `"views": [front, side, back...]` (image files under the repo, front first) skips the concept
+//        task: the views are concept sheets drawn elsewhere (DESIGN.md section 5), and the model step sends them to
+//        Multi-Image to 3D, with the brief's `"model"` options (ai_model, geometry_resolution, texture_resolution...).
 //   node tools/meshy/pipeline.mjs portrait <briefId> [--redo]  2D upper-body portrait from the concept, transparent (6 credits)
 //   node tools/meshy/pipeline.mjs balance                 print the credit balance (free)
 //   node tools/meshy/pipeline.mjs retex <briefId>         repaint the model with meshy-7, guided by the concept image (10 credits)
@@ -19,6 +22,7 @@
 // Steps and credit cost (docs.meshy.ai/api/pricing, read 2026-12-11):
 //   concept  text-to-image, nano-banana-2, A-pose            6
 //   model    image-to-3d, meshy-t2.5 mesh + meshy-n1 colour  15
+//            multi-image-to-3d (views), meshy-7.5 mesh, 4K texture 30, Ultra geometry +5
 //   rig      biped auto-rig (also returns walk + run clips)  5
 //   anim     library clips, joined into one GLB              3 per clip
 //   portrait image-to-image, nano-banana-2, from the concept   6
@@ -27,21 +31,22 @@
 // null for any pose) and stops before rigging with `"rig": false`. Task ids are saved as soon as a task
 // is created, so a run that stops while polling resumes the same task on the next run.
 import { execFileSync } from 'node:child_process';
-import { readFileSync, writeFileSync, mkdirSync, existsSync, renameSync } from 'node:fs';
-import { dirname, join } from 'node:path';
+import { readFileSync, writeFileSync, mkdirSync, existsSync, renameSync, copyFileSync } from 'node:fs';
+import { dirname, extname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const ROOT = join(HERE, '..', '..');
 const API = 'https://api.meshy.ai/openapi/v2';
+const API_V1 = 'https://api.meshy.ai/openapi/v1';
 const STEPS = ['concept', 'model', 'rig', 'anim'];
 const KEY = process.env.MESHY_API_KEY;
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
-async function call(method, path, body) {
+async function call(method, path, body, base = API) {
   if (!KEY) throw new Error('MESHY_API_KEY is not set');
-  const res = await fetch(API + path, {
+  const res = await fetch(base + path, {
     method,
     headers: { Authorization: `Bearer ${KEY}`, 'Content-Type': 'application/json' },
     body: body ? JSON.stringify(body) : undefined,
@@ -57,108 +62,115 @@ async function call(method, path, body) {
  * so a run that dies while polling resumes the same task instead of paying for a new one.
  * A failed or cancelled task is forgotten, so the next run creates it again.
  */
-async function runTask(path, body, label, slot, save) {
+async function runTask(path, body, label, slot, save, base = API) {
+  // The v2 API polls every task on one route; v1 polls each kind of task on its own.
+  const poll = (id) => (base === API ? `/tasks/${id}` : `${path}/${id}`);
   let task, retryAfter = 5;
   if (slot.task && slot.pending) {
-    ({ json: task, retryAfter } = await call('GET', `/tasks/${slot.task}`));
+    ({ json: task, retryAfter } = await call('GET', poll(slot.task), undefined, base));
     process.stdout.write(`${label}: resuming task ${task.id}`);
   } else {
-    ({ json: task, retryAfter } = await call('POST', path, body));
-    // The create call answers with the task id, either as `result` or as a whole task.
-    const id = typeof task?.result === 'string' ? task.result : task.id;
-    slot.task = id;
-    slot.pending = true;
-    save();
-    process.stdout.write(`${label}: task ${id}`);
-    if (!task.status) ({ json: task, retryAfter } = await call('GET', `/tasks/${id}`));
-  }
-  while (!['SUCCEEDED', 'FAILED', 'CANCELED'].includes(task.status)) {
-    await sleep(retryAfter * 1000);
-    ({ json: task, retryAfter } = await call('GET', `/tasks/${task.id}`));
-    process.stdout.write('.');
-  }
-  process.stdout.write(` ${task.status}\n`);
-  if (task.status !== 'SUCCEEDED') {
-    delete slot.task;
+      ({ json: task, retryAfter } = await call('POST', path, body, base));
+      // The create call answers with the task id, either as `result` or as a whole task.
+      const id = typeof task?.result === 'string' ? task.result : task.id;
+      slot.task = id;
+      slot.pending = true;
+      save();
+      process.stdout.write(`${label}: task ${id}`);
+      if (!task.status) ({ json: task, retryAfter } = await call('GET', poll(id), undefined, base));
+    }
+    while (!['SUCCEEDED', 'FAILED', 'CANCELED'].includes(task.status)) {
+      await sleep(retryAfter * 1000);
+      ({ json: task, retryAfter } = await call('GET', poll(task.id), undefined, base));
+      process.stdout.write('.');
+    }
+    process.stdout.write(` ${task.status}\n`);
+    if (task.status !== 'SUCCEEDED') {
+      delete slot.task;
+      delete slot.pending;
+      save();
+      throw new Error(`${label} ${task.status}: ${task.task_error?.message ?? 'unknown error'}`);
+    }
     delete slot.pending;
     save();
-    throw new Error(`${label} ${task.status}: ${task.task_error?.message ?? 'unknown error'}`);
+    return task;
   }
-  delete slot.pending;
-  save();
-  return task;
-}
 
-/** Downloads a finished task's file if it is not on disk yet. Costs no credits. */
-async function fetchOutput(taskId, pick, file) {
-  if (existsSync(file)) return;
-  const { json: task } = await call('GET', `/tasks/${taskId}`);
-  const url = pick(task.output ?? {});
-  if (url) await download(url, file);
-}
-
-async function download(url, file) {
-  const res = await fetch(url);
-  if (!res.ok) throw new Error(`download ${file} -> ${res.status}`);
-  mkdirSync(dirname(file), { recursive: true });
-  writeFileSync(file, Buffer.from(await res.arrayBuffer()));
-  console.log('  saved', file.replace(ROOT + '/', ''));
-}
-
-async function listAnims(search) {
-  const q = search ? `?search=${encodeURIComponent(search)}` : '';
-  const { json } = await call('GET', `/animations/library${q}`);
-  for (const a of json.result ?? json.data ?? json) console.log(a.action_id, a.key ?? a.name, '|', a.category ?? '', a.sub_category ?? '');
-}
-
-/** A step is finished when its task id is recorded and no longer marked pending. */
-const done = (slot) => Boolean(slot?.task && !slot.pending);
-
-/** The style prompt for a brief: `briefs.styles[brief.style]`, the hero style by default. */
-function stylePrompt(briefs, brief) {
-  const name = brief.style ?? 'hero';
-  const style = briefs.styles?.[name];
-  if (!style) throw new Error(`no style "${name}" in tools/meshy/briefs.json`);
-  return style;
-}
-
-async function run(id, to, redo) {
-  const briefs = JSON.parse(readFileSync(join(HERE, 'briefs.json'), 'utf8'));
-  const brief = briefs.units[id];
-  if (!brief) throw new Error(`no brief "${id}" in tools/meshy/briefs.json`);
-  const stateFile = join(HERE, 'state', `${id}.json`);
-  const state = existsSync(stateFile) ? JSON.parse(readFileSync(stateFile, 'utf8')) : {};
-  const save = () => { mkdirSync(dirname(stateFile), { recursive: true }); writeFileSync(stateFile, JSON.stringify(state, null, 2) + '\n'); };
-  if (redo) for (const s of STEPS.slice(STEPS.indexOf(redo))) delete state[s];
-  const raw = join(ROOT, 'assets-src', id); // raw downloads, git-ignored
-  const last = STEPS.indexOf(to);
-  // Heroes are drawn in A-pose for rigging; enemies and props take any pose (`"pose": null` in the brief).
-  const pose = brief.pose === undefined ? 'a-pose' : brief.pose;
-
-  if (!done(state.concept)) {
-    state.concept ??= {};
-    await runTask('/text-to-image', {
-      ai_model: 'nano-banana-2',
-      prompt: `${stylePrompt(briefs, brief)} ${brief.prompt}`,
-      ...(pose ? { pose_mode: pose } : {}),
-      background: 'transparent',
-    }, `${id} concept`, state.concept, save);
+  /** Downloads a finished task's file if it is not on disk yet. Costs no credits. */
+  async function fetchOutput(taskId, pick, file) {
+    if (existsSync(file)) return;
+    const { json: task } = await call('GET', `/tasks/${taskId}`);
+    const url = pick(task.output ?? {});
+    if (url) await download(url, file);
   }
-  await fetchOutput(state.concept.task, (o) => o.image_urls?.[0], join(raw, 'concept.png'));
+
+  async function download(url, file) {
+    const res = await fetch(url);
+    if (!res.ok) throw new Error(`download ${file} -> ${res.status}`);
+    mkdirSync(dirname(file), { recursive: true });
+    writeFileSync(file, Buffer.from(await res.arrayBuffer()));
+    console.log('  saved', file.replace(ROOT + '/', ''));
+  }
+
+  async function listAnims(search) {
+    const q = search ? `?search=${encodeURIComponent(search)}` : '';
+    const { json } = await call('GET', `/animations/library${q}`);
+    for (const a of json.result ?? json.data ?? json) console.log(a.action_id, a.key ?? a.name, '|', a.category ?? '', a.sub_category ?? '');
+  }
+
+  /** A step is finished when its task id is recorded and no longer marked pending. */
+  const done = (slot) => Boolean(slot?.task && !slot.pending);
+
+  /** The style prompt for a brief: `briefs.styles[brief.style]`, the hero style by default. */
+  function stylePrompt(briefs, brief) {
+    const name = brief.style ?? 'hero';
+    const style = briefs.styles?.[name];
+    if (!style) throw new Error(`no style "${name}" in tools/meshy/briefs.json`);
+    return style;
+  }
+
+  async function run(id, to, redo) {
+    const briefs = JSON.parse(readFileSync(join(HERE, 'briefs.json'), 'utf8'));
+    const brief = briefs.units[id];
+    if (!brief) throw new Error(`no brief "${id}" in tools/meshy/briefs.json`);
+    const stateFile = join(HERE, 'state', `${id}.json`);
+    const state = existsSync(stateFile) ? JSON.parse(readFileSync(stateFile, 'utf8')) : {};
+    const save = () => { mkdirSync(dirname(stateFile), { recursive: true }); writeFileSync(stateFile, JSON.stringify(state, null, 2) + '\n'); };
+    if (redo) for (const s of STEPS.slice(STEPS.indexOf(redo))) delete state[s];
+    const raw = join(ROOT, 'assets-src', id); // raw downloads, git-ignored
+    const last = STEPS.indexOf(to);
+    // Heroes are drawn in A-pose for rigging; enemies and props take any pose (`"pose": null` in the brief).
+    const pose = brief.pose === undefined ? 'a-pose' : brief.pose;
+
+    if (brief.views) {
+      await modelFromViews(id, brief, state, save, raw, pose, last);
+    } else {
+    if (!done(state.concept)) {
+      state.concept ??= {};
+      await runTask('/text-to-image', {
+        ai_model: 'nano-banana-2',
+        prompt: `${stylePrompt(briefs, brief)} ${brief.prompt}`,
+        ...(pose ? { pose_mode: pose } : {}),
+        background: 'transparent',
+      }, `${id} concept`, state.concept, save);
+    }
+    await fetchOutput(state.concept.task, (o) => o.image_urls?.[0], join(raw, 'concept.png'));
+    if (last < 1) return;
+
+    if (!done(state.model)) {
+      state.model ??= {};
+      await runTask('/image-to-3d', {
+        input_task_id: state.concept.task,
+        ai_model: 'meshy-t2.5',
+        texture_model: 'meshy-n1',
+        target_polycount: brief.polycount ?? 18000,
+        ...(pose ? { pose_mode: pose } : {}),
+        target_formats: ['glb'],
+      }, `${id} model`, state.model, save);
+    }
+    await fetchOutput(state.model.task, (o) => o.model_urls?.glb, join(raw, 'model.glb'));
+  }
   if (last < 1) return;
-
-  if (!done(state.model)) {
-    state.model ??= {};
-    await runTask('/image-to-3d', {
-      input_task_id: state.concept.task,
-      ai_model: 'meshy-t2.5',
-      texture_model: 'meshy-n1',
-      target_polycount: brief.polycount ?? 18000,
-      ...(pose ? { pose_mode: pose } : {}),
-      target_formats: ['glb'],
-    }, `${id} model`, state.model, save);
-  }
-  await fetchOutput(state.model.task, (o) => o.model_urls?.glb, join(raw, 'model.glb'));
   // Unrigged units (most enemies) stop at the model: `"rig": false` in the brief.
   if (last < 2 || brief.rig === false) return;
 
@@ -180,6 +192,38 @@ async function run(id, to, redo) {
     await runTask('/animations', { rig_task_id: state.rig.task, action_ids: brief.actions }, `${id} anim`, state.anim, save);
   }
   await fetchOutput(state.anim.task, (o) => o.animation_glb_url, join(raw, 'clips.glb'));
+}
+
+/**
+ * The concept and model steps for a brief whose concept views were drawn outside Meshy: the front view is
+ * copied to concept.<its extension>, and the views go to Multi-Image to 3D (v1 API) with the brief's `model` options.
+ * The v1 task id is recorded like any other, so rigging takes it as its input task.
+ */
+async function modelFromViews(id, brief, state, save, raw, pose, last) {
+  const files = brief.views.map((v) => join(ROOT, v));
+  for (const f of files) if (!existsSync(f)) throw new Error(`${id}: view ${f.replace(ROOT + '/', '')} is missing`);
+  mkdirSync(raw, { recursive: true });
+  const concept = join(raw, `concept${extname(files[0])}`);
+  if (!existsSync(concept)) copyFileSync(files[0], concept);
+  if (last < 1) return;
+  if (!done(state.model)) {
+    state.model ??= { api: 'v1/multi-image-to-3d' };
+    const mime = (f) => (f.endsWith('.png') ? 'image/png' : f.endsWith('.webp') ? 'image/webp' : 'image/jpeg');
+    await runTask('/multi-image-to-3d', {
+      image_urls: files.map((f) => `data:${mime(f)};base64,${readFileSync(f).toString('base64')}`),
+      ai_model: 'meshy-7.5',
+      ...(brief.model ?? {}),
+      ...(pose ? { pose_mode: pose } : {}),
+      target_formats: ['glb'],
+    }, `${id} model`, state.model, save, API_V1);
+  }
+  const file = join(raw, 'model.glb');
+  if (!existsSync(file)) {
+    const { json: task } = await call('GET', `/multi-image-to-3d/${state.model.task}`, undefined, API_V1);
+    if (task.model_urls?.glb) await download(task.model_urls.glb, file);
+    // Kept in case the remesh face count was a poor guess: a remesh of this costs less than a new model.
+    if (task.model_urls?.pre_remeshed_glb) await download(task.model_urls.pre_remeshed_glb, join(raw, 'pre-remeshed.glb'));
+  }
 }
 
 /** The prompt for a hero's 2D portrait, drawn from her concept sheet. */
@@ -239,7 +283,9 @@ function pack(id, texture) {
     source = join(raw, `clips-${texture}.glb`);
     writeFileSync(source, withImage(rigged, 0, readFileSync(join(raw, `${texture}.png`))));
   }
-  gt('resize', source, tmp, '--width', '1024', '--height', '1024');
+  // Heroes are the main attraction (owner, 2026-12-12): a brief may keep a larger texture with `"texture": 2048`.
+  const size = String(JSON.parse(readFileSync(join(HERE, 'briefs.json'), 'utf8')).units[id]?.texture ?? 1024);
+  gt('resize', source, tmp, '--width', size, '--height', size);
   gt('webp', tmp, tmp, '--quality', '88');
   if (!source.endsWith('model.glb')) gt('resample', tmp, tmp);
   // Many copies on screen at once (regular enemies): fewer triangles, set per brief with `"simplify": <ratio>`.

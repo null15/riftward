@@ -175,6 +175,28 @@
       "height": 2.2,
       "polycount": 16000,
       "actions": []
+    },
+    "kaede-v2": {
+      "views": [
+        "tools/meshy/concepts/kaede-v2/front.webp",
+        "tools/meshy/concepts/kaede-v2/side.webp",
+        "tools/meshy/concepts/kaede-v2/back.webp"
+      ],
+      "model": {
+        "geometry_resolution": "4k",
+        "texture_model": "meshy-n1",
+        "should_remesh": true,
+        "target_polycount": 40000,
+        "save_pre_remeshed_model": true,
+        "image_enhancement": false
+      },
+      "height": 1.7,
+      "actions": [
+        0,
+        219,
+        242
+      ],
+      "texture": 2048
     }
   }
 }

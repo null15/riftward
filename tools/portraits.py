@@ -25,6 +25,9 @@ HEAD_SIZE = (320, 400)
 # it starts, and how tall it is (head and shoulders of a waist-up portrait).
 HEAD_MARGIN = 0.03
 HEAD_HEIGHT = 0.46
+# Portraits drawn to mid-thigh (the GPT Image 2.6 pass, tools/meshy/concepts/<id>-v2) are taller, so the
+# head and shoulders are a smaller share of the figure.
+HEAD_HEIGHTS = {'kaede': 0.34}
 
 
 def solid_rows(alpha: Image.Image) -> list[int]:
@@ -66,7 +69,7 @@ def cut(hero: str) -> None:
 
     rows = solid_rows(alpha)
     top = next((y for y, n in enumerate(rows) if n > 0), 0)
-    crop_h = round(h * HEAD_HEIGHT)
+    crop_h = round(h * HEAD_HEIGHTS.get(hero, HEAD_HEIGHT))
     crop_w = round(crop_h * HEAD_SIZE[0] / HEAD_SIZE[1])
     cx = centre_x(alpha, top, min(h, top + round(h * 0.2)))
     y0 = max(0, top - round(h * HEAD_MARGIN))
