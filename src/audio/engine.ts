@@ -22,6 +22,8 @@ import { loadSettings, saveSettings, type AudioSettings } from './settings';
 const BUS_LEVEL: Record<Bus, number> = { music: 0.35, sfx: 0.9, ui: 0.75 };
 /** How far the music steps back while the menu is open or the game is paused, in dB. */
 const HUSH_DB = 6;
+/** Tries per file before a sound or a track is given up for the session (a bad decode retried on every scene change). */
+const MAX_FAILURES = 3;
 const MUSIC_FADE_IN = 1.6;
 const MUSIC_FADE_OUT = 1.2;
 /** After a run ends, the stinger plays alone this long before the calm theme returns. */
@@ -145,7 +147,10 @@ export function createAudio(store: KeyValueStore): Audio {
     return (sfxDecoder ??= offline(1, SFX_RATE) ?? ctx);
   };
   const fetched = new Map<string, Promise<ArrayBuffer>>();
+  /** Failed fetches or decodes per file. A file that keeps failing stays silent instead of being fetched forever. */
+  const failures = new Map<string, number>();
   const fetchFile = (file: string): Promise<ArrayBuffer> => {
+    if ((failures.get(file) ?? 0) >= MAX_FAILURES) return Promise.reject(new Error(`gave up after ${MAX_FAILURES} failures`));
     let p = fetched.get(file);
     if (!p) {
       p = fetch(url(file)).then((r) => {
@@ -164,9 +169,12 @@ export function createAudio(store: KeyValueStore): Audio {
     return decoder.decodeAudioData(data.slice(0));
   };
   const fail = (file: string, error: unknown) => {
+    const count = (failures.get(file) ?? 0) + 1;
+    if (count > MAX_FAILURES) return;
+    failures.set(file, count);
     stats.failed++;
     fetched.delete(file);
-    console.warn(`[audio] ${file}: ${error instanceof Error ? error.message : String(error)}`);
+    console.warn(`[audio] ${file}: ${error instanceof Error ? error.message : String(error)}${count === MAX_FAILURES ? ' (giving up)' : ''}`);
   };
 
   async function loadEffects(): Promise<void> {
