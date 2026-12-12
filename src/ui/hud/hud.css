@@ -478,6 +478,13 @@
   linear-gradient(0deg, rgba(8, 11, 15, 0.7), rgba(8, 11, 15, 0) 30%); }
 .hud .key-front > .sheet { background-color: #161b21; position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); animation: sheet-in 160ms ease-out both; }
 @keyframes key-in { from { opacity: 0; } to { opacity: 1; } }
+/* The key art in motion (AnimatedKeyArt.tsx): the still underneath, the shader and the embers over it. The
+ * canvases stay hidden until their first frame is drawn, then fade in; without WebGL2 only the still shows. */
+.hud .key-front .anim-key { overflow: hidden; }
+.hud .key-front .anim-key > img, .hud .key-front .anim-key > canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.hud .key-front .anim-key > img { object-fit: cover; object-position: 72% 28%; }
+.hud .key-front .anim-key > canvas { opacity: 0; transition: opacity 420ms ease-out; pointer-events: none; }
+.hud .key-front .anim-key.live > canvas { opacity: 1; }
 @keyframes key-settle { from { transform: scale(1.045); } to { transform: scale(1); } }
 @keyframes sheet-in { from { opacity: 0; transform: translate(-50%, calc(-50% + 10px)); } to { opacity: 1; transform: translate(-50%, -50%); } }
 .hud .pstars { display: inline-flex; gap: 2px; }

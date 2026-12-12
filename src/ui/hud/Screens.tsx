@@ -5,7 +5,8 @@ import type { AccountView } from '@/ui/store';
 import { Stars } from './Account';
 import { Hub } from './Hub';
 import { SettingsSheet } from './Settings';
-import { Icon, KEY_ART, WORDMARK } from './kit';
+import { AnimatedKeyArt } from './AnimatedKeyArt';
+import { Icon, KEY_ART, KEY_BLINK, KEY_RIG, WORDMARK } from './kit';
 
 /** Full-screen screens in the graphite skin: the title at boot, the menu from the top bar, the result of a run. */
 
@@ -71,7 +72,14 @@ export function Title() {
   const hover = (e: ReactPointerEvent<HTMLButtonElement>) => e.currentTarget.focus({ preventScroll: true });
   return (
     <div className={`front key-front ink-front pe on-${panel}`}>
-      <img className="key" src={KEY_ART.large} srcSet={`${KEY_ART.small} 1280w, ${KEY_ART.large} 2560w`} sizes="100vw" alt="" draggable={false} />
+      <AnimatedKeyArt
+        className="key"
+        artSrc={KEY_ART.large}
+        srcSet={`${KEY_ART.small} 1280w, ${KEY_ART.large} 2560w`}
+        rigSrc={KEY_RIG}
+        blinkSrc={KEY_BLINK}
+        paused={panel !== 'title'}
+      />
       <div className="scrim" />
       {panel === 'title' && (
         <div className="lockup">

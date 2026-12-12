@@ -45,6 +45,9 @@ export const KEY_ART = { large: ART['./art/key.webp']!, small: ART['./art/key-sm
 
 /** The title's painted wordmark (ask A30): bone-white brush letters with a magenta edge, 1200 by 364, transparent. */
 export { default as WORDMARK } from './tex/wordmark.webp';
+/** The key art's rig and blink textures for the moving title (`AnimatedKeyArt.tsx`), built by `tools/art/keyrig.py`. */
+export { default as KEY_RIG } from './tex/key-rig.png';
+export { default as KEY_BLINK } from './tex/key-blink.png';
 
 /** An item's painted icon (`src/ui/hud/items`), or its glyph from the icon sheet while it has none. */
 export function ItemPic({ id, icon }: { id: string; icon: string }) {

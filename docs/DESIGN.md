@@ -551,6 +551,21 @@ A31: "you only need Play, Settings and thats it"). Nothing else sits on the
 title: no account level, no tagline, no Adventure picker. Behind the title the
 map takes no input (`inert`) and the building nameplates are hidden.
 
+The key art moves (owner, ask A32; built with another tool, reviewed and
+integrated here): `src/ui/hud/AnimatedKeyArt.tsx` draws the painted image
+itself in a WebGL2 shader, displaced by a rig texture (`tex/key-rig.png`:
+wind weight, aura weight, depth and a flow zone per channel), so the hair,
+the hair tie's tassel and the sash ribbons sway, the figure breathes, the
+layers part slightly with the pointer, the aura pulses and Kaede blinks
+every 3 to 6 seconds (`tex/key-blink.png` holds the closed lids). Rift
+lightning, a glow at the tear and 64 embers are drawn on a 2D canvas over it.
+`tools/art/keyrig.py` rebuilds both textures from the key art. The still
+image lies underneath and is all that shows under reduced motion, without
+WebGL2, after a lost context, or until the first frame is drawn; the canvases
+then fade in over it with no shift (the still is zoomed exactly as the
+shader is). Under the camp and Settings the last frame holds and nothing is
+drawn; a run unmounts it.
+
 **Settings** (`src/ui/hud/Settings.tsx`) is one framed sheet: Master, Music,
 Effects and Voices sliders, Mute (M) and the frame-rate readout (F2), and the
 controls. Opened from the in-run menu it returns to that menu.

@@ -206,7 +206,9 @@ The HUD is a port of round 4 mockup 01 (`src/ui/hud`, CSS in `hud.css`,
 scaled by window height). The menu and result screens use the graphite
 plate (`src/ui/hud/Screens.tsx`). Every session opens on the title, its own
 ink skin (`.ink-front`, ask A26, DESIGN.md 3.0): full-bleed key art
-(`src/ui/hud/art/key.webp`, encoded by `tools/art/keyart.py`), a painted
+(`src/ui/hud/art/key.webp`, encoded by `tools/art/keyart.py`) that moves in
+a WebGL2 shader while the title is open (`AnimatedKeyArt.tsx`, ask A32; its
+rig and blink textures come from `tools/art/keyrig.py`), a painted
 wordmark image (`src/ui/hud/tex/wordmark.webp`, ask A30), and Play and
 Settings, nothing else (ask A31). Settings (`Settings.tsx`) holds the sound
 levels, mute, the FPS readout and the controls. Play opens the camp
