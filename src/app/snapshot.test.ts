@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { CONTENT } from '@/data';
 import { PROGRESSION } from '@/data/progression';
 import { newAccount } from '@/meta/account';
-import { createSim, dispatch, runHeadless, type Sim } from '@/sim';
+import { createSim, dispatch, runHeadless, step, type Sim } from '@/sim';
 import { buildSnapshot, newViewState } from './snapshot';
 
 /** The HUD view model, built from real content without a browser. */
@@ -132,6 +132,31 @@ describe('HUD snapshot', () => {
     expect(snap.shop.open).toBe(false);
     expect(snap.contracts.open).toBe(false);
     expect(snap.menu).toEqual({ open: false, title: false, running: true });
+  });
+
+  it('shows a clicked enemy with its real armour, statuses and focus, and drops it when it is gone', () => {
+    const sim = newSim();
+    dispatch(sim, { type: 'startWave' });
+    for (let i = 0; i < 600 && sim.state.enemies.length === 0; i++) step(sim);
+    const enemy = sim.state.enemies[0]!;
+    const def = sim.enemyDefs.get(enemy.defId)!;
+    const view = { ...newViewState(), enemyId: enemy.id };
+    let card = buildSnapshot(sim, view, account).enemy!;
+    expect(card).toMatchObject({ id: enemy.id, name: def.name, hp: Math.ceil(enemy.hp), maxHp: enemy.maxHp, focus: false, statuses: [] });
+    const armor = def.armor + sim.enemyMods.armor;
+    expect(card.stats.find((s) => s.label === 'Armour')!.value).toBe(String(armor));
+    for (const stat of card.stats) expect(stat.tip.length).toBeGreaterThan(0);
+
+    // Test set-up only: a shred on it lowers the armour shown and lists itself.
+    enemy.statuses.push({ kind: 'shred', value: 2, time: 1.5, by: 0, tick: 0 });
+    dispatch(sim, { type: 'setFocus', enemyId: enemy.id });
+    card = buildSnapshot(sim, view, account).enemy!;
+    expect(card.stats.find((s) => s.label === 'Armour')!.value).toBe(String(armor - 2));
+    expect(card.statuses).toEqual(['Armour -2 · 2 s']);
+    expect(card.focus).toBe(true);
+
+    expect(buildSnapshot(sim, { ...view, enemyId: -1 }, account).enemy).toBeNull();
+    expect(buildSnapshot(sim, newViewState(), account).enemy).toBeNull();
   });
 
   it('still builds after a lost run', () => {

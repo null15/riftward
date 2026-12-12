@@ -53,6 +53,8 @@ export interface Battlefield {
   select(heroUid: number | null): void;
   /** Marks a group of heroes picked with a drag box (two or more), or none with an empty list. */
   selectGroup(heroUids: readonly number[]): void;
+  /** Marks the enemy whose stats the HUD shows, or none. */
+  inspect(enemyId: number | null): void;
   /** While true, free build tiles are highlighted because the player is placing a hero. */
   setPlacing(active: boolean): void;
   /** Moves the camera to look at a map cell, for example after a minimap click. */
@@ -75,6 +77,8 @@ export interface BattlefieldInput {
   onEnemyClick?(enemyId: number): void;
   /** Left drag on the field, as in Warcraft III: the heroes on the field inside the box, maybe none. */
   onBoxSelect?(heroUids: number[]): void;
+  /** Left click on an enemy: show its stats. */
+  onEnemySelect?(enemyId: number): void;
   /** Left click on a building or its nameplate. */
   onBuildingClick?(id: string): void;
 }
@@ -103,6 +107,7 @@ const COLORS = {
   rift: '#b24cff',
   core: '#6fe9ff',
   selection: '#ffd66b',
+  inspect: '#ff5a5a',
   hpBack: '#0b0a12',
   hpFill: '#7be07b',
   ember: '#ff8a3d',
@@ -343,6 +348,23 @@ export function createBattlefield(
     for (let i = used; i < groupRings.length; i++) groupRings[i]!.visible = false;
   }
 
+  // The inspected enemy wears a red ring, the same soft line as the hero ring.
+  let inspectedId: number | null = null;
+  const enemyRing = new Mesh(selectionRing.geometry, glowRing(ringGlowTexture(256, 1 / 1.4, 0.035, 0.35), 1));
+  (enemyRing.material as MeshBasicMaterial).color.set(COLORS.inspect);
+  enemyRing.quaternion.copy(flat);
+  enemyRing.visible = false;
+  scene.add(enemyRing);
+  const inspectPoint = { x: 0, y: 0 };
+  function syncInspect(alpha: number): void {
+    const enemy = inspectedId === null ? undefined : sim.state.enemies.find((e) => e.id === inspectedId);
+    enemyRing.visible = enemy !== undefined;
+    if (!enemy) return;
+    pointAt(sim.map, enemy.prevDist + (enemy.dist - enemy.prevDist) * alpha, inspectPoint);
+    enemyRing.position.set(wx(inspectPoint.x), TILE_HEIGHT + 0.04, wz(inspectPoint.y));
+    enemyRing.scale.setScalar(0.85 * (1 + Math.sin(clock * 6) * 0.05));
+  }
+
   function syncSelection(): void {
     syncGroup();
     const hero = selectedUid === null ? undefined : sim.state.heroes.find((h) => h.uid === selectedUid);
@@ -448,8 +470,10 @@ export function createBattlefield(
       hoverBuilding = building;
       buildings.setHover(building);
       for (const [id, tag] of tags) tag.classList.toggle('hover', id === building);
-      canvas.style.cursor = building ? 'pointer' : '';
     }
+    // Enemies can be clicked for their stats, so they take the pointer cursor too.
+    const overEnemy = building === null && !press && !placing && enemyUnder(e.clientX, e.clientY) !== null;
+    canvas.style.cursor = building || overEnemy ? 'pointer' : '';
   };
   const onPointerLeave = (): void => {
     pointer = null;
@@ -512,8 +536,14 @@ export function createBattlefield(
       if (cell) input.onTileClick?.(cell.col, cell.row);
       return;
     }
-    // Otherwise a hero is selected, a building opens its window, and empty ground clears the selection.
+    // Otherwise a hero is selected, an enemy shows its stats, a building opens its window, and empty
+    // ground clears the selection.
     const hero = heroUnder(e.clientX, e.clientY);
+    const enemy = hero === null ? enemyUnder(e.clientX, e.clientY) : null;
+    if (enemy !== null) {
+      input.onEnemySelect?.(enemy);
+      return;
+    }
     const building = hero === null ? buildingUnder(e.clientX, e.clientY) : null;
     if (building !== null) {
       input.onBuildingClick?.(building);
@@ -709,6 +739,7 @@ export function createBattlefield(
       core.rotation.y += dt * 0.8;
       syncHeroes(dt);
       syncSelection();
+      syncInspect(alpha);
       occupied.clear();
       for (const hero of sim.state.heroes) occupied.set(hero.row * cols + hero.col, padColor(hero.defId));
       let hover: { col: number; row: number } | null = null;
@@ -820,6 +851,10 @@ export function createBattlefield(
 
     selectGroup(heroUids) {
       groupUids = [...heroUids];
+    },
+
+    inspect(enemyId) {
+      inspectedId = enemyId;
     },
 
     setPlacing(active) {

@@ -151,6 +151,25 @@ export interface HeroView {
   focus: boolean;
 }
 
+/** The enemy the player clicked: what it is, how tough it is and what is on it right now. */
+export interface EnemyView {
+  id: number;
+  name: string;
+  /** Regular, Elite or Boss. */
+  kind: string;
+  color: string;
+  hp: number;
+  maxHp: number;
+  /** Numbers in the stat well; each explains itself on hover. */
+  stats: { label: string; value: string; tip: string[] }[];
+  /** Plain sentences about what makes it special. */
+  traits: string[];
+  /** Effects on it now, with seconds left. */
+  statuses: string[];
+  /** Every hero without an order of her own is focusing it. */
+  focus: boolean;
+}
+
 export interface StashView {
   items: ItemView[];
   /** One entry per rarity that has enough items for a merge. */
@@ -252,6 +271,8 @@ export interface HudSnapshot {
   shop: ShopView;
   roster: RosterView;
   hero: HeroView | null;
+  /** The enemy being inspected, or null. */
+  enemy: EnemyView | null;
   stash: StashView;
   talentPick: TalentPickView | null;
   contracts: ContractsView;
@@ -271,6 +292,8 @@ export interface HudActions {
   place(heroUid: number | null): void;
   /** Focus fire for one hero: clears a standing order, or explains how to give one. */
   focus(heroUid: number): void;
+  /** Shows an enemy's stats (and clears the hero selection), or hides them with null. */
+  inspect(enemyId: number | null): void;
   /** Opens the talent cards of one hero slot. */
   openTalent(heroUid: number, slot: number): void;
   /** Hides the talent cards until the next prep phase. */
@@ -302,6 +325,7 @@ const SECTIONS: (keyof HudSnapshot)[] = [
   'shop',
   'roster',
   'hero',
+  'enemy',
   'stash',
   'talentPick',
   'contracts',

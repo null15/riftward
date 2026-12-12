@@ -497,6 +497,16 @@ saved per browser under `riftward.tutorial`, so the tips show once.
 - Inventory: 6 slots (2 by 3), like Warcraft III.
 - Focus fire: select one or more heroes and right-click an enemy. With nothing
   selected the order applies to every hero in range.
+- Enemy card (DEFAULT, 2026-12-12; `src/ui/hud/EnemyCard.tsx`, `enemyView` in
+  `src/app/snapshot.ts`). A left click on an enemy shows its card in the
+  building window's place, with a red ring under the enemy: name, kind, health,
+  then armour, speed, bounty, experience and leak as the sim uses them right
+  now (affixes, shred, slow, stun and enrage included), each explained on hover.
+  Below them its effects with seconds left (stun, slow, shred, mark, burn) and
+  plain-sentence traits (boss, portal contract, item drop, the Adventure's
+  regeneration, tenacity and enrage). A Focus fire button gives the global
+  order. The card closes with Esc, its cross, a hero or building click, or when
+  the enemy dies or leaks.
 - Combat feedback (DEFAULT, 2026-12-12; `src/render/effects.ts` and
   `floaters.ts`). Each hero's basic attack has a look, set by `visual.fx` in
   `src/data/heroes.ts`: slash (Kaede, Brann), smash with a shock ring

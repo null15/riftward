@@ -19,7 +19,7 @@ in the game. Newest round first.
 | 8 | Merging takes any three items of a rarity: the player must choose which three. | lead (HUD) | done (seen in the preview): the Armoury forge shows the stash; the player picks the items |
 | 9 | No Builder. A Builder unit owns focus fire: every hero attacks the enemy the Builder marks. A plain stickman for now; cosmetics later, not now. | lead, after the economy merge | open |
 | 10 | Drag-select like Warcraft III. | lead | done (seen in the preview): left-drag draws a box; one hero selects her, two or more form a group with a ring each and a portrait strip; a right-clicked enemy becomes the group's focus |
-| 11 | Enemies cannot be clicked to see their stats, armour, traits. | lead, after the economy merge | open |
+| 11 | Enemies cannot be clicked to see their stats, armour, traits. | lead | done (seen in the preview): a left click on an enemy opens its card (health, live armour and speed, bounty, experience, leak, effects with seconds left, traits, Focus fire) and rings it red; the economy's bane groups join the card after the merge |
 | 12 | "Its piss easy": one Kaede one-shots every mob with no intervention. | economy delegate (steered: a level-1 hero needs 3+ hits on a wave-1 mob, a passive player loses Adventure 1) | in progress |
 | 13 | Portal (contract) enemies must not look like the regular mobs. | waiting on owner (new models or a free variant look) | waiting on owner |
 | 14 | Attacks are instant: heroes such as Kaede need projectiles. | battlefield stream | in progress |

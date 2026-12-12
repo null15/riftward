@@ -66,7 +66,8 @@ describe('whole runs', () => {
     expect(a.result.steps).toBe(b.result.steps);
     expect(JSON.stringify(a.sim.state)).toBe(JSON.stringify(b.sim.state));
     expect(JSON.stringify(play(4243, 2).sim.state)).not.toBe(JSON.stringify(a.sim.state));
-  });
+    // Three whole runs: about 4 s alone, past the 5 s default when the machine is busy.
+  }, 30_000);
 
   it('doing nothing loses on the first waves, a sensible player gets far', () => {
     const idle = playRun(CONTENT, 7919, 1, pool, doNothing);

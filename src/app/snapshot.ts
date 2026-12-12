@@ -6,6 +6,7 @@ import { RARITIES, nextRarity, xpToNext, type Attribute, type HeroState, type It
 import type {
   AccountView,
   ContractsView,
+  EnemyView,
   HeroView,
   HudSnapshot,
   ItemView,
@@ -25,6 +26,8 @@ export interface ViewState {
   selectedUid: number | null;
   /** Heroes picked together with a drag box (two or more), or empty. */
   groupUids: number[];
+  /** The enemy whose stats are shown. */
+  enemyId: number | null;
   /** The building whose window is open. */
   building: BuildingId | null;
   /** Hero waiting for a tile click. */
@@ -48,6 +51,7 @@ export function newViewState(): ViewState {
   return {
     selectedUid: null,
     groupUids: [],
+    enemyId: null,
     building: null,
     placingUid: null,
     paused: false,
@@ -383,6 +387,92 @@ export function accountView(account: Account, sim: Sim): AccountView {
   };
 }
 
+const ENEMY_KIND = { regular: 'Regular', elite: 'Elite', boss: 'Boss' } as const;
+const seconds = (t: number): string => `${t < 1 ? Math.round(t * 10) / 10 : Math.round(t)} s`;
+
+/** The inspected enemy, with its numbers as the sim uses them right now (DESIGN.md, "Enemy card"). */
+export function enemyView(sim: Sim, view: ViewState): EnemyView | null {
+  if (view.enemyId === null) return null;
+  const enemy = sim.state.enemies.find((e) => e.id === view.enemyId && e.hp > 0);
+  const def = enemy && sim.enemyDefs.get(enemy.defId);
+  if (!enemy || !def) return null;
+  const mods = sim.enemyMods;
+  const balance = sim.content.balance;
+  const strongest = (kind: string): { value: number; time: number } => {
+    let value = 0;
+    let time = 0;
+    for (const st of enemy.statuses) {
+      if (st.kind !== kind) continue;
+      value = kind === 'burn' ? value + st.value : Math.max(value, st.value);
+      time = Math.max(time, st.time);
+    }
+    return { value, time };
+  };
+  const slow = strongest('slow');
+  const shred = strongest('shred');
+  const mark = strongest('mark');
+  const burn = strongest('burn');
+
+  const baseArmor = def.armor + mods.armor;
+  const armor = baseArmor - shred.value;
+  const armorTip = [
+    armor > 0 ? `Every hit on it loses ${num(armor)} damage.` : armor < 0 ? `Every hit on it deals ${num(-armor)} extra damage.` : 'Hits on it lose nothing.',
+    `A hit still deals at least ${balance.minDamage}. Burns ignore armour.`,
+  ];
+  if (mods.armor !== 0) armorTip.push(`This Adventure's affixes add ${num(mods.armor)}.`);
+  if (shred.value > 0) armorTip.push(`Shredded by ${num(shred.value)} right now (base ${num(baseArmor)}).`);
+
+  const enraged = mods.enrageSpeed > 0 && enemy.hp < enemy.maxHp * mods.enrageBelow;
+  let speed = def.speed * mods.speed * (enraged ? 1 + mods.enrageSpeed : 1);
+  if (slow.value > 0) speed *= 1 - Math.min(balance.crowdControl.slowCap, slow.value);
+  if (enemy.stun > 0) speed = 0;
+  const speedTip = ['Cells of road it walks each second.'];
+  if (enemy.stun > 0) speedTip.push('Stunned: it stands still.');
+  else if (slow.value > 0) speedTip.push(`Slowed by ${percent(Math.min(balance.crowdControl.slowCap, slow.value))} right now.`);
+  if (enraged) speedTip.push(`Enraged: ${percent(mods.enrageSpeed)} faster.`);
+
+  const stats: EnemyView['stats'] = [
+    { label: 'Armour', value: num(armor), tip: armorTip },
+    { label: 'Speed', value: num(Math.round(speed * 10) / 10), tip: speedTip },
+    { label: 'Bounty', value: num(def.bounty), tip: ['Gold paid when it dies.'] },
+    { label: 'Experience', value: num(def.xp), tip: ['Shared by the heroes that hurt it, by damage dealt.'] },
+    {
+      label: 'Leak',
+      value: def.endsRun ? 'Run' : num(def.leak),
+      tip: def.endsRun ? ['If it reaches the citadel, the run is lost.'] : [`Citadel HP lost if it gets through.`],
+    },
+  ];
+
+  const traits: string[] = [];
+  if (def.kind === 'boss') traits.push('Boss: if it reaches the citadel, the run is lost.');
+  else if (def.kind === 'elite') traits.push('Elite: tough, and it pays well.');
+  if (enemy.contractId !== null) traits.push('Sent through the Portal: if it gets through, the contract fails.');
+  if (def.drop) traits.push('May drop an item when it dies.');
+  if (mods.regen > 0) traits.push(`Regenerates ${percent(mods.regen)} of its health each second.`);
+  if (mods.control < 1) traits.push(`Shrugs off ${percent(1 - mods.control)} of stuns, slows and knockback.`);
+  if (mods.enrageSpeed > 0) traits.push(`Below ${percent(mods.enrageBelow)} health it runs ${percent(mods.enrageSpeed)} faster.`);
+
+  const statuses: string[] = [];
+  if (enemy.stun > 0) statuses.push(`Stunned · ${seconds(enemy.stun)}`);
+  if (slow.value > 0) statuses.push(`Slowed ${percent(Math.min(balance.crowdControl.slowCap, slow.value))} · ${seconds(slow.time)}`);
+  if (shred.value > 0) statuses.push(`Armour -${num(shred.value)} · ${seconds(shred.time)}`);
+  if (mark.value > 0) statuses.push(`Takes ${percent(mark.value)} more damage · ${seconds(mark.time)}`);
+  if (burn.value > 0) statuses.push(`Burning ${num(Math.round(burn.value))} per second · ${seconds(burn.time)}`);
+
+  return {
+    id: enemy.id,
+    name: def.name,
+    kind: ENEMY_KIND[def.kind],
+    color: def.visual.color,
+    hp: Math.max(0, Math.ceil(enemy.hp)),
+    maxHp: Math.round(enemy.maxHp),
+    stats,
+    traits,
+    statuses,
+    focus: sim.state.focusId === enemy.id,
+  };
+}
+
 /** Builds the whole HUD view model. Cheap enough to run a few times per second. */
 export function buildSnapshot(sim: Sim, view: ViewState, account: Account): HudSnapshot {
   const phase = sim.state.phase;
@@ -393,6 +483,7 @@ export function buildSnapshot(sim: Sim, view: ViewState, account: Account): HudS
     shop: shopView(sim),
     roster: rosterView(sim, view),
     hero: heroView(sim, view),
+    enemy: enemyView(sim, view),
     stash: stashView(sim, view),
     talentPick: talentPickView(sim, view),
     contracts: contractsView(sim),

@@ -68,6 +68,7 @@ export function startGame(root: HTMLElement): void {
     const battlefield = createBattlefield(canvasHost, sim, BUILDINGS, {
       onSelect: (heroUid) => actions.select(heroUid),
       onBoxSelect: (heroUids) => selectGroup(heroUids),
+      onEnemySelect: (enemyId) => actions.inspect(enemyId),
       onTileClick: (col, row) => {
         const uid = run.view.placingUid;
         if (uid === null) return;
@@ -94,6 +95,7 @@ export function startGame(root: HTMLElement): void {
     const { view } = run;
     run.battlefield.select(view.selectedUid);
     run.battlefield.selectGroup(view.groupUids);
+    run.battlefield.inspect(view.enemyId);
     run.battlefield.setPlacing(view.placingUid !== null);
     run.battlefield.setOpenBuilding(view.building);
     // A full-screen screen (title, menu, result) owns the input: the map behind it takes no clicks or focus,
@@ -206,6 +208,14 @@ export function startGame(root: HTMLElement): void {
         case 'talentPicked':
           view.talentFor = null;
           break;
+        case 'kill':
+        case 'leak':
+          // The enemy card closes with its enemy.
+          if (view.enemyId === e.enemyId) {
+            view.enemyId = null;
+            urgent = true;
+          }
+          break;
         case 'waveStart':
           view.summary = null;
           view.talentSnoozed = false;
@@ -245,6 +255,7 @@ export function startGame(root: HTMLElement): void {
     view.selectedUid = null;
     view.placingUid = null;
     view.building = null;
+    view.enemyId = null;
     refresh();
   }
 
@@ -262,6 +273,7 @@ export function startGame(root: HTMLElement): void {
       const { sim, view } = run;
       view.selectedUid = heroUid;
       view.groupUids = [];
+      view.enemyId = null;
       // A hero's card and a building's window never show together.
       if (heroUid !== null) view.building = null;
       // A benched hero is selected to be placed. Anything else ends placement.
@@ -274,6 +286,19 @@ export function startGame(root: HTMLElement): void {
       if (id !== null) {
         view.selectedUid = null;
         view.placingUid = null;
+        view.enemyId = null;
+      }
+      refresh();
+    },
+    inspect(enemyId) {
+      const { view } = run;
+      view.enemyId = enemyId;
+      if (enemyId !== null) {
+        // The enemy card takes the place of the hero card and any building window.
+        view.selectedUid = null;
+        view.placingUid = null;
+        view.groupUids = [];
+        view.building = null;
       }
       refresh();
     },
@@ -359,6 +384,7 @@ export function startGame(root: HTMLElement): void {
       if (view.placingUid !== null) actions.place(null);
       else if (view.menuOpen) actions.setMenu(false);
       else if (view.building !== null) actions.openBuilding(null);
+      else if (view.enemyId !== null) actions.inspect(null);
       else if (view.selectedUid !== null || view.groupUids.length > 0) actions.select(null);
       return;
     }
