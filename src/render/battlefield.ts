@@ -938,7 +938,9 @@ export function createBattlefield(
           }
           case 'portalUnlocked': {
             const at = tagAnchors.get('portal');
-            if (at) floaters.pop(at.clone().setY(at.y + 0.9), `Unlocked: ${e.name}`, 'level');
+            // Say what kind of thing opened (ask A49: the owner could not tell what an unlock meant).
+            const what = e.kind === 'perk' ? 'New Portal perk' : 'New expedition';
+            if (at) floaters.pop(at.clone().setY(at.y + 0.9), `${what}: ${e.name}`, 'level');
             break;
           }
           case 'leak': {
