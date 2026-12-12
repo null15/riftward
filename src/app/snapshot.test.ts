@@ -112,6 +112,11 @@ describe('HUD snapshot', () => {
     expect(snap.stash.equipTo).toMatchObject({ uid: hero.uid, free: true });
     const merge = snap.stash.merges[0]!;
     expect(merge.uids).toHaveLength(CONTENT.balance.mergeCount);
+    // The pick is the weakest of that rarity: no item left behind has a lower item level.
+    const levelOf = (uid: number) => sim.state.stash.find((i) => i.uid === uid)!.level;
+    const rarityOf = (uid: number) => sim.itemDefs.get(sim.state.stash.find((i) => i.uid === uid)!.defId)!.rarity;
+    const rest = sim.state.stash.filter((i) => !merge.uids.includes(i.uid) && rarityOf(i.uid) === merge.rarity);
+    for (const other of rest) expect(other.level).toBeGreaterThanOrEqual(Math.max(...merge.uids.map(levelOf)));
     const count = sim.state.stash.length;
     expect(dispatch(sim, { type: 'mergeItems', itemUids: merge.uids }).ok).toBe(true);
     expect(sim.state.stash.length).toBe(count - 2);

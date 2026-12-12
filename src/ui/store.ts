@@ -235,7 +235,7 @@ export interface EnemyView {
 
 export interface StashView {
   items: ItemView[];
-  /** One entry per rarity that has enough items for a merge. */
+  /** One entry per rarity that has enough items for a merge, lowest rarity first; `uids` are its weakest items. */
   merges: { rarity: Rarity; into: Rarity; uids: number[]; odds: { rarity: Rarity; chance: number }[] }[];
   mergeCount: number;
   /** Selected hero that an item click equips, or null. */

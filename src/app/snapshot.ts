@@ -419,8 +419,10 @@ function finishState(sim: Sim, hero: HeroState): FinishState {
 function stashView(sim: Sim, view: ViewState): StashView {
   const s = sim.state;
   const need = sim.content.balance.mergeCount;
+  // Weakest first (lowest item level, then fewest affixes): a quick merge spends what the player needs least.
   const byRarity = new Map<Rarity, number[]>();
-  for (const item of s.stash) {
+  const weakest = [...s.stash].sort((a, b) => a.level - b.level || a.affixes.length - b.affixes.length);
+  for (const item of weakest) {
     const rarity = sim.itemDefs.get(item.defId)!.rarity;
     const list = byRarity.get(rarity) ?? [];
     list.push(item.uid);
