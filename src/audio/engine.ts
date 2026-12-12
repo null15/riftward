@@ -3,7 +3,19 @@ import type { Command, SimEvent } from '@/sim/types';
 import { CUES, MUSIC, type CueDef, type CueId, type MusicId } from './assets';
 import { BUSES, CHAIN, createChain, createVoicePool, dbToGain, type Bus, type Chain, type VoicePool } from './chain';
 import { CueGate, TakeBag } from './gate';
-import { ArrivalWatch, cueForCommand, cuesForEvents, musicAhead, musicFor, viewCues, type AudioLookup, type AudioScene, type AudioView } from './mapping';
+import {
+  ArrivalWatch,
+  cueForCommand,
+  cuesForEvents,
+  cuesForLanding,
+  musicAhead,
+  musicFor,
+  viewCues,
+  type AudioLanding,
+  type AudioLookup,
+  type AudioScene,
+  type AudioView,
+} from './mapping';
 import { loadSettings, saveSettings, type AudioSettings } from './settings';
 
 /**
@@ -88,6 +100,8 @@ export interface Audio {
   readonly settings: Readonly<AudioSettings>;
   /** Sim events of one frame, the enemies on the road (for arrivals) and how to read the run. */
   onSim(events: readonly SimEvent[], enemies: readonly { id: number; defId: string }[], lookup: AudioLookup): void;
+  /** A blow, spell or kill landed on screen: its hit, impact or death sound plays now. */
+  onLand(landing: AudioLanding, lookup: AudioLookup): void;
   /** The windows on screen; plays their open and close sounds. */
   setView(view: AudioView): void;
   /** Where the player is; picks the music. */
@@ -361,13 +375,18 @@ export function createAudio(store: KeyValueStore): Audio {
 
   // ---- Playing cues.
 
-  /** Dev builds: the last cues asked for and what became of each. */
+  /**
+   * Dev builds: the last cues asked for and what became of each, with the spell casts and landings
+   * that asked for them, each line led by performance.now() in seconds, so a check can compare a
+   * spell's landing with its impact sound.
+   */
   const recent: string[] = [];
-  const note = (id: CueId, outcome: string) => {
+  const trace = (line: string) => {
     if (!import.meta.env.DEV) return;
-    recent.push(`${id} ${outcome}`);
-    if (recent.length > 40) recent.shift();
+    recent.push(`${(performance.now() / 1000).toFixed(3)} ${line}`);
+    if (recent.length > 200) recent.shift();
   };
+  const note = (id: CueId, outcome: string) => trace(`${id} ${outcome}`);
 
   function play(id: CueId, delay = 0): void {
     stats.requested++;
@@ -425,7 +444,12 @@ export function createAudio(store: KeyValueStore): Audio {
     onSim(events, enemies, lookup) {
       for (const cue of arrivals.update(enemies, lookup)) play(cue);
       if (events.length === 0) return;
+      if (import.meta.env.DEV) for (const e of events) if (e.type === 'abilityCast') trace(`event abilityCast ${e.talentId}`);
       for (const request of cuesForEvents(events, lookup)) play(request.cue, request.delay);
+    },
+    onLand(landing, lookup) {
+      if (import.meta.env.DEV && landing.kind === 'cast') trace(`land cast ${landing.talentId}`);
+      for (const request of cuesForLanding(landing, lookup)) play(request.cue, request.delay);
     },
     setView(next) {
       if (view) for (const cue of viewCues(view, next)) play(cue);
