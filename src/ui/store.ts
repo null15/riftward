@@ -325,6 +325,8 @@ export interface LoadoutView {
   total: number;
   spent: number;
   free: number;
+  /** The next point: the account level that brings it, the XP still needed and about how many waves of Adventure 1 that is. */
+  nextPoint: { level: number; xp: number; waves: number };
   branches: LoadoutBranchView[];
 }
 

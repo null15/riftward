@@ -99,6 +99,19 @@ export function startGame(root: HTMLElement): void {
     noticeUntil = performance.now() + NOTICE_SECONDS * 1000;
   }
 
+  /**
+   * Swaps the run for a fresh one. The one render also warms the shaders when the title hides the world, because
+   * the loop does not draw under the title and Play would otherwise pay for them on its first frame.
+   */
+  function replaceRun(tier: number, titleOpen: boolean) {
+    run.battlefield.dispose();
+    run = createRun(tier, titleOpen);
+    audio.newRun();
+    accumulator = 0;
+    refresh();
+    run.battlefield.render(1, 0);
+  }
+
   function createRun(tier: number, titleOpen: boolean): Run {
     const sim = createSim(CONTENT, pickSeed(), { tier, heroPool: account.unlockedHeroes });
     const battlefield = createBattlefield(canvasHost, sim, BUILDINGS, {
@@ -506,13 +519,7 @@ export function startGame(root: HTMLElement): void {
     },
     newRun(tier) {
       const allowed = highestTier(account, CONTENT.adventure.maxTier);
-      const next = Math.max(1, Math.min(allowed, Math.floor(tier)));
-      run.battlefield.dispose();
-      run = createRun(next, false);
-      audio.newRun();
-      accumulator = 0;
-      refresh();
-      run.battlefield.render(1, 0);
+      replaceRun(Math.max(1, Math.min(allowed, Math.floor(tier))), false);
     },
     loadout(nodeId, delta) {
       const before = account.loadout;
@@ -534,11 +541,8 @@ export function startGame(root: HTMLElement): void {
       account = next;
       saveAccount(saves, account);
       // The open Adventures changed: the world behind the title becomes Adventure 1.
-      if (run.view.titleOpen) {
-        run.battlefield.dispose();
-        run = createRun(1, true);
-      }
-      refresh();
+      if (run.view.titleOpen) replaceRun(1, true);
+      else refresh();
     },
     play(tier) {
       // The world behind the title is already the chosen Adventure's first prep phase: Play only lifts the title,
@@ -558,6 +562,9 @@ export function startGame(root: HTMLElement): void {
   mountHud(hudHost, { store, actions });
   // After the HUD mounts, so React's click handlers (and the game sounds they cause) run first.
   audio.attachUi(hudHost);
+  // The loop does not draw under the title: once the title has painted, one render warms the world's shaders so
+  // that Play does not pay for them on its first frame.
+  requestAnimationFrame(() => window.setTimeout(() => run.battlefield.render(1, 0), 0));
 
   window.addEventListener('keydown', (e) => {
     if (e.repeat || e.ctrlKey || e.metaKey || e.altKey) return;

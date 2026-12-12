@@ -465,7 +465,7 @@
 .hud .key-front .col { transition: opacity 160ms ease-out, visibility 0s linear 0s; }
 .hud .key-front.sheet-open .col { opacity: 0; visibility: hidden; pointer-events: none; transition: opacity 160ms ease-out, visibility 0s linear 160ms; }
 .hud .key-front.sheet-open .key { filter: brightness(0.45) saturate(0.8); transition: filter 220ms ease-out; }
-.hud .key-front > .sheet { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); animation: sheet-in 160ms ease-out both; }
+.hud .key-front > .sheet { background-color: #161b21; position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); animation: sheet-in 160ms ease-out both; }
 @keyframes key-in { from { opacity: 0; } to { opacity: 1; } }
 @keyframes key-settle { from { transform: scale(1.045); } to { transform: scale(1); } }
 @keyframes sheet-in { from { opacity: 0; transform: translate(-50%, calc(-50% + 10px)); } to { opacity: 1; transform: translate(-50%, -50%); } }
@@ -529,7 +529,7 @@
 .hud .sheet.profile > .body > .btn.start { height: 40px; justify-content: center; }
 
 .hud .modal { position: absolute; inset: 0; display: grid; place-items: center; background: rgba(6, 8, 10, 0.6); }
-.hud .plate.sheet { position: relative; background-color: #161b21; width: 520px; max-height: calc(100% - 96px); overflow: auto; }
+.hud .plate.sheet { position: relative; width: 520px; max-height: calc(100% - 96px); overflow: auto; }
 .hud .plate.sheet > .body { display: flex; flex-direction: column; gap: 16px; padding: 56px 16px 16px; }
 .hud .sheet .sec { display: flex; flex-direction: column; gap: 8px; }
 .hud .btn.wide-btn { height: 48px; }

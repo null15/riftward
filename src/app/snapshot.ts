@@ -476,10 +476,12 @@ function loadoutView(account: Account): LoadoutView {
   const ranks = account.loadout;
   const total = accountPoints(account, LOADOUT);
   const spent = spentPoints(ranks);
+  const toGo = Math.max(0, levelXp(PROGRESSION, account.level) - account.xp);
   return {
     total,
     spent,
     free: Math.max(0, total - spent),
+    nextPoint: { level: account.level + 1, xp: toGo, waves: Math.max(1, Math.ceil(toGo / PROGRESSION.runXp.perWave)) },
     branches: LOADOUT.branches.map((branch) => {
       const nodes = LOADOUT.nodes.filter((n) => n.branch === branch.id);
       return {

@@ -74,11 +74,11 @@ export function Title() {
   const { play } = useActions();
   const [tier, setTier] = useState(() => account.tiers[account.tiers.length - 1] ?? 1);
   const [panel, setPanel] = useState<FrontPanel>('play');
-  // Closing a sheet hands focus back to the button that opened it, so Enter and Tab keep working.
-  const openers = useRef<Partial<Record<FrontPanel, HTMLButtonElement | null>>>({});
+  // Closing a sheet hands focus back to Play, so Enter starts the run as its key cap says.
+  const playButton = useRef<HTMLButtonElement | null>(null);
   const lastPanel = useRef<FrontPanel>('play');
   useEffect(() => {
-    if (panel === 'play' && lastPanel.current !== 'play') openers.current[lastPanel.current]?.focus();
+    if (panel === 'play' && lastPanel.current !== 'play') playButton.current?.focus();
     lastPanel.current = panel;
   }, [panel]);
   // A prestige closes Adventures: keep the chosen one open.
@@ -112,17 +112,17 @@ export function Title() {
             <span className="nm">{top.mapName}</span>
           </div>
           <TierPicker tiers={account.tiers} value={tier} onChange={setTier} />
-          <button type="button" className="btn start play" autoFocus={panel === 'play'} onClick={() => play(tier)}>
+          <button type="button" ref={playButton} className="btn start play" autoFocus={panel === 'play'} onClick={() => play(tier)}>
             <span className="k wide">Enter</span>
             <span>Play</span>
           </button>
           <div className="front-nav">
-            <button type="button" ref={(el) => void (openers.current.loadout = el)} className={`btn ${free > 0 ? 'has-free' : ''}`} onClick={() => setPanel('loadout')}>
+            <button type="button" className={`btn ${free > 0 ? 'has-free' : ''}`} onClick={() => setPanel('loadout')}>
               <Icon name="crest" />
               <span>Loadout</span>
               {free > 0 && <span className="badge num">{free}</span>}
             </button>
-            <button type="button" ref={(el) => void (openers.current.profile = el)} className="btn" onClick={() => setPanel('profile')}>
+            <button type="button" className="btn" onClick={() => setPanel('profile')}>
               <Icon name="xp" />
               <span>Profile</span>
             </button>
@@ -168,8 +168,9 @@ function LoadoutSheet({ account, onClose }: { account: AccountView; onClose: () 
         </div>
         <div className="foot">
           <span className="sub small">
-            One point per account level above 1, two per prestige star. Click a talent to add a rank, right-click to take one back. Changes apply from the
-            next run.
+            One point per account level above 1, two per prestige star. The next comes at level {view.nextPoint.level}, in{' '}
+            {whole.format(view.nextPoint.xp)} XP (about {view.nextPoint.waves} {view.nextPoint.waves === 1 ? 'wave' : 'waves'}). Click a talent to add a
+            rank, right-click to take one back.
           </span>
           <button type="button" className="btn" aria-disabled={view.spent === 0} onClick={resetLoadout}>
             Reset
