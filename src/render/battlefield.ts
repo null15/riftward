@@ -9,29 +9,29 @@ import {
   Matrix4,
   Mesh,
   MeshBasicMaterial,
-  MeshStandardMaterial,
   type Object3D,
-  OctahedronGeometry,
   PCFShadowMap,
   Plane,
   PlaneGeometry,
   Quaternion,
   Raycaster,
   Scene,
-  TorusGeometry,
   Vector2,
   Vector3,
   WebGLRenderer,
 } from 'three';
-import { pointAt, type AttackFx, type HeroState as Hero, type Sim, type SimEvent } from '@/sim';
+import { pointAt, type HeroState as Hero, type Sim, type SimEvent } from '@/sim';
 import { createBuildings, type BuildingId, type BuildingSpec } from './buildings';
 import { createRtsCamera } from './camera';
+import { createCombatView } from './combat';
 import { createEffects } from './effects';
 import { createEnemyBodies } from './enemies';
 import { createFloaters } from './floaters';
 import { createHeroVisuals, type HeroVisual } from './heroes';
 import { CELL, HERO_HEIGHT, TILE_HEIGHT } from './layout';
 import { ringGlowTexture } from './procedural';
+import { createRift } from './rift';
+import { createWard } from './ward';
 import { createWorld } from './world';
 
 /**
@@ -94,8 +94,6 @@ const CLICK_SLOP = 5;
 const ENEMY_PICK_PIXELS = 36;
 
 const COLORS = {
-  rift: '#b24cff',
-  core: '#6fe9ff',
   selection: '#ffd66b',
   hpBack: '#0b0a12',
   hpFill: '#7be07b',
@@ -142,7 +140,8 @@ export function createBattlefield(
   // The opening view is centred on the road with its kerbs, the lawn, the heads
   // of heroes standing on it, and the rift.
   const entry = sim.map.points[0]!;
-  const frame: { x: number; y: number; z: number }[] = [{ x: wx(entry.x), y: 3, z: wz(entry.y) }];
+  // The rift's tear is about 4.4 units tall (rift.ts).
+  const frame: { x: number; y: number; z: number }[] = [{ x: wx(entry.x), y: 4.4, z: wz(entry.y) }];
   const frameCell = (c: number, r: number, pad: number): void => {
     for (const dc of [0, 1]) {
       for (const dr of [0, 1]) frame.push({ x: wx(c + dc) + (dc * 2 - 1) * pad, y: 0, z: wz(r + dr) + (dr * 2 - 1) * pad });
@@ -171,22 +170,26 @@ export function createBattlefield(
   };
   const matrix = new Matrix4();
 
+  // The rift where enemies come through, at the road's start, and the Ward they march on, at its end.
   const exit = sim.map.points[sim.map.points.length - 1]!;
-  const rift = new Mesh(
-    track(new TorusGeometry(0.9, 0.14, 10, 32)),
-    track(new MeshStandardMaterial({ color: COLORS.rift, emissive: COLORS.rift, emissiveIntensity: 1.6 })),
+  const beforeExit = sim.map.points[sim.map.points.length - 2] ?? entry;
+  const afterEntry = sim.map.points[1] ?? exit;
+  const rift = createRift(
+    scene,
+    new Vector3(wx(entry.x), 0.01, wz(entry.y)).addScaledVector(new Vector3(afterEntry.x - entry.x, 0, afterEntry.y - entry.y).normalize(), -0.12),
+    Math.atan2(afterEntry.x - entry.x, afterEntry.y - entry.y),
+    lowQuality ? 'low' : 'high',
   );
-  rift.position.set(wx(entry.x), 1.2, wz(entry.y));
-  rift.rotation.y = Math.PI / 2;
-  scene.add(rift);
-  const coreMaterial = track(new MeshStandardMaterial({ color: COLORS.core, emissive: COLORS.core, emissiveIntensity: 1.1 }));
-  const core = new Mesh(track(new OctahedronGeometry(0.8)), coreMaterial);
-  const coreColor = new Color(COLORS.core);
+  const ward = createWard(
+    scene,
+    new Vector3(wx(exit.x), 0, wz(exit.y)),
+    new Vector3(exit.x - beforeExit.x, 0, exit.y - beforeExit.y).normalize(),
+    lowQuality ? 'low' : 'high',
+  );
   const leakColor = new Color(COLORS.leak);
-  /** 1 right after a leak, falling to 0: the core swells and burns red. */
-  let coreKick = 0;
-  core.position.set(wx(exit.x), 1.5, wz(exit.y));
-  scene.add(core);
+  const emerging = { scale: 1, glow: 0 };
+  /** 0..1: how near the leading enemy is to the end of the road, so the Ward stirs before a leak. */
+  let danger = 0;
 
   // ---------- buildings ----------
   // Each building opens a window of the HUD. Its nameplate is a DOM element over the canvas, so it shares the HUD's
@@ -476,11 +479,15 @@ export function createBattlefield(
     const count = Math.min(enemies.length, MAX_ENEMIES);
     let bars = 0;
     right.set(1, 0, 0).applyQuaternion(camera.quaternion);
+    let lead = 0;
     bodies.begin();
     for (let i = 0; i < count; i++) {
       const e = enemies[i]!;
-      const k = enemyScales.get(e.defId) ?? 1;
       const dist = e.prevDist + (e.dist - e.prevDist) * alpha;
+      // Over its first cell an enemy grows out of the rift, still glowing with it.
+      rift.emerge(dist, emerging);
+      const k = (enemyScales.get(e.defId) ?? 1) * emerging.scale;
+      if (dist > lead) lead = dist;
       pointAt(sim.map, dist, point);
       // Facing: towards a point a little further along the road.
       pointAt(sim.map, dist + 0.2, ahead);
@@ -489,11 +496,12 @@ export function createBattlefield(
       const z = wz(point.y);
       const yaw = Math.atan2(wx(ahead.x) - x, wz(ahead.y) - z);
       // A hit turns the body white for a moment and puffs it up a little.
-      const hit = flashes.get(e.id) ?? 0;
+      const hit = Math.max(flashes.get(e.id) ?? 0, emerging.glow);
       bodies.add(e.defId, e.id, x, z, yaw, k, hit, enemyColors.get(e.defId) ?? white, hop);
 
       if (e.hp < e.maxHp) {
-        const ratio = Math.max(0, e.hp / e.maxHp);
+        // The bar drops when the blow lands on screen, not when the sim dealt it.
+        const ratio = Math.max(0, Math.min(e.maxHp, e.hp + combat.pending(e.id)) / e.maxHp);
         const width = 1.0 * Math.max(1, k * 0.8);
         const barY = ENEMY_RADIUS * 2 * k + 0.5;
         hpBackMesh.setMatrixAt(bars, matrix.compose(position.set(x, barY, z), camera.quaternion, scale.set(width, 0.13, 1)));
@@ -503,7 +511,9 @@ export function createBattlefield(
         bars++;
       }
     }
+    combat.drawGhosts(bodies);
     bodies.end(dt);
+    danger = Math.min(1, Math.max(0, (lead - (sim.map.length - 4)) / 4));
     hpBackMesh.count = bars;
     hpFillMesh.count = bars;
     hpBackMesh.instanceMatrix.needsUpdate = true;
@@ -512,79 +522,26 @@ export function createBattlefield(
 
   // ---------- combat effects ----------
   const effects = createEffects(scene, lowQuality ? 'low' : 'high');
-  const emberColor = new Color(COLORS.ember);
   const levelColor = new Color(COLORS.levelUp);
-  const heroColors = new Map<string, Color>();
-  const heroColor = (defId: string): Color => {
-    let color = heroColors.get(defId);
-    if (!color) heroColors.set(defId, (color = new Color(sim.heroDefs.get(defId)?.visual.color ?? '#ffffff')));
-    return color;
-  };
-  const heroFx = (defId: string): AttackFx => sim.heroDefs.get(defId)?.visual.fx ?? 'slash';
   const heroByUid = (uid: number): Hero | undefined => sim.state.heroes.find((h) => h.uid === uid);
-  /** Where a hero's attack leaves from: her hands, about chest high. */
-  const hands = (hero: Hero, out: Vector3): Vector3 => out.set(wx(hero.col + 0.5), TILE_HEIGHT + HERO_HEIGHT * 0.62, wz(hero.row + 0.5));
   const feet = (hero: Hero, out: Vector3): Vector3 => out.set(wx(hero.col + 0.5), TILE_HEIGHT + 0.05, wz(hero.row + 0.5));
   const head = (hero: Hero, out: Vector3): Vector3 => out.set(wx(hero.col + 0.5), TILE_HEIGHT + HERO_HEIGHT * 1.15, wz(hero.row + 0.5));
-  const scaleOfEnemy = (enemyId: number): number => {
-    const enemy = sim.state.enemies.find((e) => e.id === enemyId);
-    return enemy ? (enemyScales.get(enemy.defId) ?? 1) : 1;
-  };
-  /** The live body position of an enemy, for a bolt in flight. False once it is gone. */
-  const locate = (enemyId: number, out: Vector3): boolean => {
-    const enemy = sim.state.enemies.find((e) => e.id === enemyId);
-    if (!enemy) return false;
-    pointAt(sim.map, enemy.dist, point);
-    out.set(wx(point.x), ENEMY_RADIUS * (enemyScales.get(enemy.defId) ?? 1), wz(point.y));
-    return true;
-  };
-  /** One basic attack and the hits its procs made in the same step (chain jumps, splash, pierce). */
-  interface Strike {
-    hero: Hero;
-    enemyId: number;
-    at: Vector3;
-    crit: boolean;
-    amount: number;
-    procs: { enemyId: number; at: Vector3 }[];
-    /** Kills this strike made, shown when it lands: a bolt's target must not burst before the bolt arrives. */
-    kills: Extract<SimEvent, { type: 'kill' }>[];
-  }
-  const strikes: Strike[] = [];
-  const lastStrike = new Map<number, Strike>();
   const above = (at: Vector3, lift: number): Vector3 => at.clone().setY(at.y + lift);
-
-  function strike(s: Strike): void {
-    const kind = heroFx(s.hero.defId);
-    const color = heroColor(s.hero.defId);
-    heroViews.get(s.hero.uid)?.attack(s.at.x, s.at.z);
-    effects.attack(kind, hands(s.hero, new Vector3()), s.at, color, s.crit, s.enemyId, () => {
-      flash(s.enemyId, 1);
-      if (s.crit) floaters.pop(above(s.at, 0.9), `${Math.round(s.amount)}`, 'crit');
-      let from = s.at;
-      let fromId = s.enemyId;
-      for (const proc of s.procs) {
-        flash(proc.enemyId, 0.7);
-        if (kind === 'lightning') {
-          if (proc.enemyId !== fromId) effects.arc(from, proc.at, color);
-          from = proc.at;
-          fromId = proc.enemyId;
-        } else {
-          effects.spark(proc.at, color, 0.55);
-        }
-      }
-      // A blow or bolt whose splash hit something shows the splash as a ring on the ground.
-      if (s.procs.length > 0 && (kind === 'smash' || kind === 'orb')) effects.ring(s.at, color, 1.25 * CELL, 0.32);
-      for (const kill of s.kills) killed(kill);
-    });
-  }
-
-  function killed(e: Extract<SimEvent, { type: 'kill' }>): void {
-    const k = enemyScales.get(e.enemyDefId) ?? 1;
-    const body = new Vector3(wx(e.x), ENEMY_RADIUS * k, wz(e.y));
-    effects.burst(body, enemyColors.get(e.enemyDefId) ?? white, k);
-    if (e.gold > 0) floaters.pop(above(body, ENEMY_RADIUS * k + 0.3), `+${e.gold}`, 'gold');
-    flashes.delete(e.enemyId);
-  }
+  // Attacks, spells and kills: projectiles and casts that carry each hit's feedback to the moment it lands.
+  const combat = createCombatView({
+    sim,
+    scene,
+    effects,
+    floaters,
+    quality: lowQuality ? 'low' : 'high',
+    heroViews,
+    wx,
+    wz,
+    enemyRadius: ENEMY_RADIUS,
+    enemyColor: (defId) => enemyColors.get(defId) ?? white,
+    enemyScale: (defId) => enemyScales.get(defId) ?? 1,
+    flash,
+  });
 
   // ---------- per-frame view of the world ----------
   /** Cells that hold a hero, with the colour of the pad under it. */
@@ -615,8 +572,6 @@ export function createBattlefield(
     render(alpha, dt) {
       clock += dt;
       rts.update(dt);
-      rift.rotation.x += dt * 1.5;
-      core.rotation.y += dt * 0.8;
       syncHeroes(dt);
       syncSelection();
       occupied.clear();
@@ -633,13 +588,10 @@ export function createBattlefield(
         else flashes.set(id, next);
       }
       syncEnemies(alpha, dt);
-      effects.update(dt, camera, locate);
-      if (coreKick > 0) {
-        coreKick = Math.max(0, coreKick - dt * 1.6);
-        core.scale.setScalar(1 + 0.45 * coreKick);
-        coreMaterial.emissive.copy(coreColor).lerp(leakColor, coreKick);
-        coreMaterial.color.copy(coreMaterial.emissive);
-      }
+      combat.update(dt, alpha, camera);
+      effects.update(dt, camera);
+      rift.update(dt, camera);
+      ward.update(dt, camera, sim.state.baseHp, danger);
       buildings.update(dt);
       renderer.render(scene, camera);
       placeTags();
@@ -647,57 +599,20 @@ export function createBattlefield(
     },
 
     onEvents(events) {
-      strikes.length = 0;
-      lastStrike.clear();
-      const at = (enemyId: number, x: number, y: number): Vector3 => new Vector3(wx(x), ENEMY_RADIUS * scaleOfEnemy(enemyId), wz(y));
       for (const e of events) {
         switch (e.type) {
-          case 'damage': {
-            if (e.source === 'attack') {
-              const hero = heroByUid(e.heroUid);
-              if (!hero) {
-                flash(e.enemyId, 1);
-                break;
-              }
-              const s: Strike = { hero, enemyId: e.enemyId, at: at(e.enemyId, e.x, e.y), crit: e.crit, amount: e.amount, procs: [], kills: [] };
-              strikes.push(s);
-              lastStrike.set(hero.uid, s);
-            } else if (e.source === 'proc') {
-              const s = lastStrike.get(e.heroUid);
-              const hit = at(e.enemyId, e.x, e.y);
-              if (s) s.procs.push({ enemyId: e.enemyId, at: hit });
-              else {
-                const hero = heroByUid(e.heroUid);
-                flash(e.enemyId, 0.7);
-                effects.spark(hit, hero ? heroColor(hero.defId) : white, 0.55);
-              }
-            } else if (e.source === 'ability') {
-              const hero = heroByUid(e.heroUid);
-              const hit = at(e.enemyId, e.x, e.y);
-              flash(e.enemyId, 1);
-              effects.spark(hit, hero ? heroColor(hero.defId) : white, 1.2);
-              floaters.pop(above(hit, 0.9), `${Math.round(e.amount)}`, e.crit ? 'crit' : 'ability');
-            } else {
-              // Burns tick quietly: a faint warm flicker, no number.
-              flash(e.enemyId, 0.3);
-              if (Math.random() < 0.5) effects.spark(at(e.enemyId, e.x, e.y), emberColor, 0.4);
-            }
+          case 'damage':
+          case 'kill':
+          case 'abilityCast':
+            combat.handle(e);
             break;
-          }
-          case 'kill': {
-            // A kill by a bolt still in flight waits for the bolt; every other kill bursts now.
-            const s = lastStrike.get(e.heroUid);
-            const byBolt =
-              s !== undefined && heroFx(s.hero.defId) === 'orb' && (s.enemyId === e.enemyId || s.procs.some((p) => p.enemyId === e.enemyId));
-            if (byBolt) s.kills.push(e);
-            else killed(e);
-            break;
-          }
           case 'leak': {
-            coreKick = 1;
+            ward.leak();
             floaters.alarm();
-            floaters.pop(above(core.position, 1.4), `−${e.hpLost}`, 'leak');
-            effects.ring(core.position, leakColor, 2.4 * CELL, 0.6);
+            floaters.pop(above(ward.crystal, 1.1), `−${e.hpLost}`, 'leak');
+            effects.ring(ward.seal, leakColor, 2.4 * CELL, 0.6);
+            effects.burst(ward.seal, leakColor, 1.2);
+            effects.debris(ward.crystal, leakColor, 10, 4, 0.08);
             break;
           }
           case 'levelUp': {
@@ -707,21 +622,11 @@ export function createBattlefield(
             floaters.pop(head(hero, new Vector3()), `Level ${e.level}`, 'level');
             break;
           }
-          case 'abilityCast': {
-            const hero = heroByUid(e.heroUid);
-            if (!hero) break;
-            const color = heroColor(hero.defId);
-            const name = sim.heroDefs.get(hero.defId)?.talents.find((t) => t.id === e.talentId)?.name;
-            if (name) floaters.pop(head(hero, new Vector3()), name, 'cast', sim.heroDefs.get(hero.defId)?.visual.color);
-            effects.rise(feet(hero, new Vector3()), color);
-            if (e.targetId !== null) effects.ring(new Vector3(wx(e.x), 0, wz(e.y)), color, 1.6 * CELL, 0.45);
-            break;
-          }
           default:
             break;
         }
       }
-      for (const s of strikes) strike(s);
+      combat.endBatch();
     },
 
     select(heroUid) {
@@ -754,6 +659,9 @@ export function createBattlefield(
       rts.dispose();
       world.dispose();
       buildings.dispose();
+      combat.dispose();
+      rift.dispose();
+      ward.dispose();
       effects.dispose();
       floaters.dispose();
       tagLayer.remove();

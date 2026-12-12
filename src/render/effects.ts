@@ -1,6 +1,6 @@
 import {
   AdditiveBlending,
-  CanvasTexture,
+  type CanvasTexture,
   Color,
   DynamicDrawUsage,
   InstancedMesh,
@@ -11,26 +11,26 @@ import {
   Quaternion,
   type Camera,
   type Scene,
-  SRGBColorSpace,
   Vector3,
 } from 'three';
 import type { AttackFx } from '@/sim';
+import { sigilTexture, streakTexture } from './fxTextures';
 import { glowTexture, ringGlowTexture } from './procedural';
 
 /**
- * Combat effects in world space: attack strokes, bolts, impacts, shock rings and
- * death bursts. Everything is drawn with five instanced meshes (glow sprites,
- * ribbons, ground rings, shards) that never cast shadows, so the cost stays flat
- * however busy a wave gets. The effects only show what the sim already decided;
- * a bolt in flight carries the hit's feedback (`arrive`) to the moment it lands.
+ * Combat effects in world space: strikes, impacts, shock rings, rune circles, light columns and death
+ * bursts. Everything is drawn with a few instanced meshes (glow sprites, ribbons, ground rings, rune
+ * circles, shards) that never cast shadows, so the cost stays flat however busy a wave gets. The effects
+ * only show what the sim already decided. Projectiles in flight live in projectiles.ts and call in here
+ * when they land.
  */
 export interface Effects {
   /**
-   * A hero's basic attack from `from` (the hero's hands) to `to` (the enemy's body).
-   * `arrive` runs when the hit lands: at once for strokes and rays, when the bolt
-   * arrives for orbs. `target` lets a bolt follow the enemy while it flies.
+   * The look of a basic attack landing on its target at `to`, arriving from `from` (the hero's hands):
+   * a curved cut for slash, a cut and a shock ring for smash, a puff for shot, a flare for beam, a
+   * crackle for lightning, a burst for orb. Nothing here travels: the projectile has already flown.
    */
-  attack(kind: AttackFx, from: Vector3, to: Vector3, color: Color, crit: boolean, target: number, arrive: () => void): void;
+  strike(kind: AttackFx, from: Vector3, to: Vector3, color: Color, crit: boolean): void;
   /** A lightning arc between two points, for chain hits. */
   arc(from: Vector3, to: Vector3, color: Color): void;
   /** A small flash where something hit. */
@@ -41,18 +41,50 @@ export interface Effects {
   burst(at: Vector3, color: Color, size: number): void;
   /** Light rising around a hero, for a level up or a cast. */
   rise(at: Vector3, color: Color): void;
-  /** Advances and draws every effect. `locate` gives an enemy's body position, or false once it is gone. */
-  update(dt: number, camera: Camera, locate: (enemyId: number, out: Vector3) => boolean): void;
+  /** One glow sprite. `grow` is added to the size per second; `vel` moves it. The colour is used as given. */
+  glow(at: Vector3, color: Color, size: number, life: number, grow?: number, vel?: Vector3): void;
+  /** One ribbon of light from a to b that faces the camera. `delay` holds it back. The colour is used as given. */
+  streak(a: Vector3, b: Vector3, color: Color, width: number, life: number, delay?: number): void;
+  /** A rune circle on the ground that turns and grows from 60% to `radius` world units, then fades. */
+  sigil(at: Vector3, color: Color, radius: number, life: number, spin?: number): void;
+  /** Shards thrown up from `at`: rubble for a ground shock, splinters of light for an impact. */
+  debris(at: Vector3, color: Color, count: number, speed: number, size: number): void;
+  /** A column of light standing on `at`, `height` tall, that thins as it fades. */
+  column(at: Vector3, color: Color, height: number, width: number, life: number): void;
+  /** Advances and draws every effect. */
+  update(dt: number, camera: Camera): void;
   dispose(): void;
 }
 
-const MAX_GLOWS = 384;
-const MAX_RIBBONS = 512;
-const MAX_RINGS = 96;
-const MAX_SHARDS = 480;
-const MAX_BOLTS = 96;
-/** Bolts fly this fast in world units per second, so the longest range lands in about 0.2 s. */
-const BOLT_SPEED = 48;
+/**
+ * Sets `out` to the matrix of a unit quad stretched from a to b and turned about that axis to face
+ * `view` (the camera position), `width` wide. Shared with the projectile trails.
+ */
+export function ribbonMatrix(a: Vector3, b: Vector3, width: number, view: Vector3, out: Matrix4): boolean {
+  axisX.subVectors(b, a);
+  const length = axisX.length();
+  if (length < 1e-4) return false;
+  axisX.divideScalar(length);
+  mid.addVectors(a, b).multiplyScalar(0.5);
+  // Y = toCamera x X and Z = X x Y: a right-handed basis whose face points at the camera.
+  axisY.crossVectors(toView.subVectors(view, mid), axisX);
+  if (axisY.lengthSq() < 1e-8) axisY.set(0, 1, 0);
+  axisY.normalize();
+  axisZ.crossVectors(axisX, axisY);
+  out.makeBasis(axisX.multiplyScalar(length), axisY.multiplyScalar(width), axisZ).setPosition(mid);
+  return true;
+}
+const axisX = new Vector3();
+const axisY = new Vector3();
+const axisZ = new Vector3();
+const mid = new Vector3();
+const toView = new Vector3();
+
+const MAX_GLOWS = 768;
+const MAX_RIBBONS = 640;
+const MAX_RINGS = 128;
+const MAX_SIGILS = 32;
+const MAX_SHARDS = 600;
 const GRAVITY = 22;
 /** Ground rings sit this high above the road so the kerb never hides them. */
 const RING_Y = 0.1;
@@ -93,20 +125,18 @@ interface Shard {
   age: number;
   life: number;
 }
-interface Bolt {
-  from: Vector3;
-  to: Vector3;
+interface Sigil {
+  pos: Vector3;
   color: Color;
-  size: number;
-  target: number;
+  radius: number;
+  spin: number;
+  angle: number;
   age: number;
   life: number;
-  trail: number;
-  arrive: () => void;
 }
 
 /** A fixed pool: records are made once and recycled, so a long wave allocates nothing. */
-class Pool<T> {
+export class Pool<T> {
   readonly items: T[] = [];
   count = 0;
   /** Where a full pool overwrites next. It turns, so a burst of effects replaces many old ones rather than one slot. */
@@ -134,33 +164,7 @@ class Pool<T> {
   }
 }
 
-/** A white streak with a hard core and soft edges across its width, for ribbons. */
-function streakTexture(): CanvasTexture {
-  const w = 8;
-  const h = 64;
-  const canvas = document.createElement('canvas');
-  canvas.width = w;
-  canvas.height = h;
-  const ctx = canvas.getContext('2d')!;
-  const image = ctx.createImageData(w, h);
-  for (let y = 0; y < h; y++) {
-    const v = ((y + 0.5) / h) * 2 - 1;
-    const soft = Math.exp(-((v / 0.5) ** 2));
-    const core = Math.exp(-((v / 0.14) ** 2));
-    const a = Math.min(1, soft * 0.7 + core);
-    for (let x = 0; x < w; x++) {
-      const i = (y * w + x) * 4;
-      image.data[i] = image.data[i + 1] = image.data[i + 2] = 255;
-      image.data[i + 3] = Math.round(a * 255);
-    }
-  }
-  ctx.putImageData(image, 0, 0);
-  const texture = new CanvasTexture(canvas);
-  texture.colorSpace = SRGBColorSpace;
-  return texture;
-}
-
-const additive = (map: CanvasTexture): MeshBasicMaterial =>
+export const additive = (map: CanvasTexture): MeshBasicMaterial =>
   new MeshBasicMaterial({ map, transparent: true, depthWrite: false, blending: AdditiveBlending, toneMapped: false });
 
 export function createEffects(scene: Scene, quality: 'high' | 'low'): Effects {
@@ -181,20 +185,22 @@ export function createEffects(scene: Scene, quality: 'high' | 'low'): Effects {
     return mesh;
   };
 
-  const groundRing = new PlaneGeometry(1, 1);
-  groundRing.rotateX(-Math.PI / 2);
+  const groundQuad = (): PlaneGeometry => new PlaneGeometry(1, 1).rotateX(-Math.PI / 2);
   const glowMesh = instanced(new PlaneGeometry(1, 1), additive(track(glowTexture(64))), MAX_GLOWS, 4);
   const ribbonMesh = instanced(new PlaneGeometry(1, 1), additive(track(streakTexture())), MAX_RIBBONS, 3);
   // The ring texture's line sits at 0.8 of the half size, so a plane of size 2.5 r draws the line at radius r.
-  const ringMesh = instanced(groundRing, additive(track(ringGlowTexture(128, 0.8, 0.07, 0.18))), MAX_RINGS, 2);
+  const ringMesh = instanced(groundQuad(), additive(track(ringGlowTexture(128, 0.8, 0.07, 0.18))), MAX_RINGS, 2);
+  // The sigil's outer ring sits at 0.92 of the half size, so a plane of size 2.17 r draws it at radius r.
+  const sigilMesh = instanced(groundQuad(), additive(track(sigilTexture(quality === 'high' ? 256 : 128))), MAX_SIGILS, 2);
   const shardMesh = instanced(new OctahedronGeometry(1, 0), new MeshBasicMaterial({ toneMapped: false }), MAX_SHARDS, 1);
+  const meshes = [glowMesh, ribbonMesh, ringMesh, sigilMesh, shardMesh];
 
   const v3 = (): Vector3 => new Vector3();
   const glows = new Pool<Glow>(MAX_GLOWS, () => ({ pos: v3(), vel: v3(), color: new Color(), size: 1, grow: 0, age: 0, life: 1 }));
   const ribbons = new Pool<Ribbon>(MAX_RIBBONS, () => ({ a: v3(), b: v3(), color: new Color(), width: 1, age: 0, life: 1, delay: 0 }));
   const rings = new Pool<Ring>(MAX_RINGS, () => ({ pos: v3(), color: new Color(), radius: 1, age: 0, life: 1 }));
+  const sigils = new Pool<Sigil>(MAX_SIGILS, () => ({ pos: v3(), color: new Color(), radius: 1, spin: 0, angle: 0, age: 0, life: 1 }));
   const shards = new Pool<Shard>(MAX_SHARDS, () => ({ pos: v3(), vel: v3(), spin: v3(), rot: new Quaternion(), color: new Color(), size: 1, age: 0, life: 1 }));
-  const bolts = new Pool<Bolt>(MAX_BOLTS, () => ({ from: v3(), to: v3(), color: new Color(), size: 1, target: 0, age: 0, life: 1, trail: 0, arrive: () => {} }));
 
   const shardCount = quality === 'high' ? 12 : 6;
   const white = new Color('#ffffff');
@@ -235,13 +241,10 @@ export function createEffects(scene: Scene, quality: 'high' | 'low'): Effects {
   const scale = new Vector3();
   const spin = new Quaternion();
   const none = new Quaternion();
-  const axisX = new Vector3();
-  const axisY = new Vector3();
-  const axisZ = new Vector3();
   const view = new Vector3();
 
   /** A curved cut across the target: an arc of short ribbons that sweeps in about 50 ms and tapers at both ends. */
-  function slash(from: Vector3, to: Vector3, color: Color, crit: boolean): void {
+  function slash(from: Vector3, to: Vector3, color: Color, crit: boolean, size = 1): void {
     dir.subVectors(to, from).setY(0);
     if (dir.lengthSq() < 1e-6) dir.set(1, 0, 0);
     dir.normalize();
@@ -250,7 +253,7 @@ export function createEffects(scene: Scene, quality: 'high' | 'low'): Effects {
     const slant = (Math.random() - 0.5) * 1.6;
     tilt.copy(up).multiplyScalar(Math.cos(slant)).addScaledVector(side, Math.sin(slant));
     across.copy(side).multiplyScalar(Math.cos(slant)).addScaledVector(up, -Math.sin(slant));
-    const radius = crit ? 1.25 : 0.95;
+    const radius = (crit ? 1.25 : 0.95) * size;
     const segments = 7;
     const start = 2.6;
     const end = 0.2;
@@ -263,9 +266,9 @@ export function createEffects(scene: Scene, quality: 'high' | 'low'): Effects {
       p.copy(to).addScaledVector(dir, -0.25).addScaledVector(across, Math.cos(a0) * radius).addScaledVector(tilt, Math.sin(a0) * radius * 0.8);
       q.copy(to).addScaledVector(dir, -0.25).addScaledVector(across, Math.cos(a1) * radius).addScaledVector(tilt, Math.sin(a1) * radius * 0.8);
       const taper = Math.sin(Math.PI * (t0 + t1) * 0.5);
-      ribbon(p, q, hot, (crit ? 0.42 : 0.3) * (0.35 + 0.65 * taper), 0.16, t0 * 0.05);
+      ribbon(p, q, hot, (crit ? 0.42 : 0.3) * size * (0.35 + 0.65 * taper), 0.16, t0 * 0.05);
     }
-    glow(to, hot, crit ? 1.6 : 1.0, 0.12);
+    glow(to, hot, (crit ? 1.6 : 1.0) * size, 0.12);
   }
 
   /** A jagged arc: a few kinked segments with a soft wide pass under a bright thin one. */
@@ -292,60 +295,64 @@ export function createEffects(scene: Scene, quality: 'high' | 'low'): Effects {
     glow(to, hot, 0.9, 0.1);
   }
 
+  function debris(at: Vector3, color: Color, count: number, speed: number, size: number): void {
+    for (let i = 0; i < count; i++) {
+      const s = shards.take();
+      const angle = Math.random() * Math.PI * 2;
+      const out = speed * (0.4 + Math.random() * 0.6);
+      s.pos.copy(at);
+      s.vel.set(Math.cos(angle) * out, speed * (0.8 + Math.random() * 0.9), Math.sin(angle) * out);
+      s.spin.set(Math.random() * 14 - 7, Math.random() * 14 - 7, Math.random() * 14 - 7);
+      s.rot.identity();
+      s.color.copy(color).multiplyScalar(0.8 + Math.random() * 0.5);
+      s.size = size * (0.6 + Math.random() * 0.8);
+      s.age = 0;
+      s.life = 0.35 + Math.random() * 0.3;
+    }
+  }
+
   const effects: Effects = {
-    attack(kind, from, to, color, crit, target, arrive) {
+    strike(kind, from, to, color, crit) {
       const boost = crit ? 1.5 : 1;
       switch (kind) {
         case 'slash':
           slash(from, to, color, crit);
-          arrive();
           return;
         case 'smash': {
-          slash(from, to, color, crit);
+          slash(from, to, color, crit, 1.15);
           hot.copy(color).lerp(white, 0.3).multiplyScalar(1.4 * boost);
           p.copy(to).setY(RING_Y);
           effects.ring(p, hot, crit ? 1.6 : 1.1, 0.28);
-          arrive();
+          debris(p, tint.copy(color).multiplyScalar(0.55).lerp(white, 0.1), quality === 'high' ? 5 : 3, 3.5, 0.09);
           return;
         }
-        case 'shot': {
+        case 'shot':
           hot.copy(color).lerp(white, 0.55).multiplyScalar(1.8 * boost);
-          ribbon(from, to, hot, crit ? 0.22 : 0.15, 0.1);
-          glow(from, hot, 0.7, 0.07);
-          glow(to, hot, crit ? 1.2 : 0.7, 0.1);
-          arrive();
+          glow(to, hot, crit ? 1.3 : 0.8, 0.12, 2);
+          debris(to, hot, quality === 'high' ? 4 : 2, 3, 0.05);
           return;
-        }
-        case 'beam': {
-          dir.subVectors(to, from).normalize();
-          // The ray runs on past the target, as the pierce does.
-          q.copy(to).addScaledVector(dir, 3.5);
-          ribbon(from, q, color, crit ? 0.75 : 0.55, 0.24);
+        case 'beam':
           hot.copy(color).lerp(white, 0.6).multiplyScalar(1.8 * boost);
-          ribbon(from, q, hot, crit ? 0.2 : 0.14, 0.2);
-          glow(from, hot, 0.9, 0.12);
-          glow(to, hot, crit ? 1.5 : 1.0, 0.14);
-          arrive();
+          glow(to, hot, crit ? 1.6 : 1.1, 0.16, 3);
+          dir.subVectors(to, from).normalize();
+          side.crossVectors(dir, up).normalize();
+          // A short cross flare at the point of entry.
+          ribbon(p.copy(to).addScaledVector(side, -0.6), q.copy(to).addScaledVector(side, 0.6), hot, 0.16, 0.12);
           return;
-        }
         case 'lightning':
-          arc(from, to, color);
-          arrive();
+          hot.copy(color).lerp(white, 0.5).multiplyScalar(1.8 * boost);
+          glow(to, hot, crit ? 1.4 : 0.95, 0.12, 2);
+          for (let i = 0; i < 3; i++) {
+            const angle = Math.random() * Math.PI * 2;
+            q.set(to.x + Math.cos(angle) * 0.7, to.y + (Math.random() - 0.3) * 0.7, to.z + Math.sin(angle) * 0.7);
+            ribbon(to, q, hot, 0.08, 0.09);
+          }
           return;
-        case 'orb': {
-          const b = bolts.take();
-          b.from.copy(from);
-          b.to.copy(to);
-          b.color.copy(color).lerp(white, 0.25).multiplyScalar(1.6 * boost);
-          b.size = crit ? 1.0 : 0.75;
-          b.target = target;
-          b.age = 0;
-          b.life = Math.max(0.08, from.distanceTo(to) / BOLT_SPEED);
-          b.trail = 0;
-          b.arrive = arrive;
-          glow(from, b.color, 0.8, 0.1);
+        case 'orb':
+          hot.copy(color).lerp(white, 0.35).multiplyScalar(1.6 * boost);
+          glow(to, hot, crit ? 2.0 : 1.4, 0.2, 3);
+          effects.ring(p.copy(to).setY(RING_Y), hot, crit ? 1.3 : 0.9, 0.3);
           return;
-        }
       }
     },
 
@@ -395,31 +402,32 @@ export function createEffects(scene: Scene, quality: 'high' | 'low'): Effects {
       }
     },
 
-    update(dt, camera, locate) {
-      view.setFromMatrixPosition(camera.matrixWorld);
+    glow,
+    streak: ribbon,
 
-      // Bolts fly first, so a bolt that lands this frame spawns its impact before drawing.
-      for (let i = bolts.count - 1; i >= 0; i--) {
-        const b = bolts.items[i]!;
-        b.age += dt;
-        locate(b.target, b.to);
-        if (b.age >= b.life) {
-          glow(b.to, b.color, b.size * 1.8, 0.16, b.size * 3);
-          b.arrive();
-          bolts.free(i);
-          continue;
-        }
-        const t = b.age / b.life;
-        p.lerpVectors(b.from, b.to, t);
-        p.y += Math.sin(Math.PI * t) * 0.5;
-        // The head lives three frames, so it reads as a short comet rather than a dot.
-        glow(p, b.color, b.size, Math.max(dt, 1 / 120) * 3);
-        b.trail += dt;
-        if (b.trail > 0.016) {
-          b.trail = 0;
-          glow(p, b.color, b.size * 0.55, 0.14, -b.size);
-        }
-      }
+    sigil(at, color, radius, life, turn = 1.2) {
+      const s = sigils.take();
+      s.pos.copy(at);
+      s.color.copy(color);
+      s.radius = radius;
+      s.spin = turn;
+      s.angle = Math.random() * Math.PI * 2;
+      s.age = 0;
+      s.life = life;
+    },
+
+    debris,
+
+    column(at, color, height, width, life) {
+      q.copy(at);
+      q.y += height;
+      ribbon(at, q, color, width, life);
+      tint.copy(color).lerp(white, 0.6);
+      ribbon(at, q, tint, width * 0.3, life * 0.8);
+    },
+
+    update(dt, camera) {
+      view.setFromMatrixPosition(camera.matrixWorld);
 
       let n = 0;
       for (let i = glows.count - 1; i >= 0; i--) {
@@ -448,19 +456,7 @@ export function createEffects(scene: Scene, quality: 'high' | 'low'): Effects {
         }
         if (r.age < r.delay) continue;
         const k = (r.age - r.delay) / r.life;
-        // A ribbon is a quad from a to b that turns about its own axis to face the camera.
-        axisX.subVectors(r.b, r.a);
-        const length = axisX.length();
-        if (length < 1e-4) continue;
-        axisX.divideScalar(length);
-        p.addVectors(r.a, r.b).multiplyScalar(0.5);
-        // Y = toCamera x X and Z = X x Y: a right-handed basis whose face points at the camera.
-        axisY.crossVectors(q.subVectors(view, p), axisX);
-        if (axisY.lengthSq() < 1e-8) axisY.set(0, 1, 0);
-        axisY.normalize();
-        axisZ.crossVectors(axisX, axisY);
-        const width = r.width * (1 - 0.5 * k);
-        m.makeBasis(axisX.multiplyScalar(length), axisY.multiplyScalar(width), axisZ).setPosition(p);
+        if (!ribbonMatrix(r.a, r.b, r.width * (1 - 0.5 * k), view, m)) continue;
         ribbonMesh.setMatrixAt(n, m);
         ribbonMesh.setColorAt(n, tint.copy(r.color).multiplyScalar(1 - k));
         n++;
@@ -484,6 +480,27 @@ export function createEffects(scene: Scene, quality: 'high' | 'low'): Effects {
         n++;
       }
       ringMesh.count = n;
+
+      n = 0;
+      for (let i = sigils.count - 1; i >= 0; i--) {
+        const s = sigils.items[i]!;
+        s.age += dt;
+        if (s.age >= s.life) {
+          sigils.free(i);
+          continue;
+        }
+        const k = s.age / s.life;
+        s.angle += s.spin * dt;
+        // Opens fast to full size, holds, and fades over the last third.
+        const open = 0.6 + 0.4 * (1 - (1 - Math.min(1, k * 4)) ** 3);
+        const fade = k < 0.66 ? Math.min(1, k * 8) : 1 - (k - 0.66) / 0.34;
+        const size = s.radius * open * 2.17;
+        spin.setFromAxisAngle(up, s.angle);
+        sigilMesh.setMatrixAt(n, m.compose(s.pos, spin, scale.set(size, 1, size)));
+        sigilMesh.setColorAt(n, tint.copy(s.color).multiplyScalar(fade));
+        n++;
+      }
+      sigilMesh.count = n;
 
       n = 0;
       for (let i = shards.count - 1; i >= 0; i--) {
@@ -511,14 +528,15 @@ export function createEffects(scene: Scene, quality: 'high' | 'low'): Effects {
       }
       shardMesh.count = n;
 
-      for (const mesh of [glowMesh, ribbonMesh, ringMesh, shardMesh]) {
+      for (const mesh of meshes) {
+        mesh.visible = mesh.count > 0;
         mesh.instanceMatrix.needsUpdate = true;
         mesh.instanceColor!.needsUpdate = true;
       }
     },
 
     dispose() {
-      for (const mesh of [glowMesh, ribbonMesh, ringMesh, shardMesh]) {
+      for (const mesh of meshes) {
         scene.remove(mesh);
         mesh.dispose();
       }
