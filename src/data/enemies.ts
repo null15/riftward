@@ -1,16 +1,28 @@
-import type { EnemyDef } from '../sim/types';
+import type { EnemyDef, EnemyGroup } from '../sim/types';
+
+/** Names of the enemy groups, for the HUD. A hero's bane is one of these groups. */
+export const ENEMY_GROUP_NAMES: Record<EnemyGroup, string> = {
+  horde: 'Horde',
+  spirit: 'Spirits',
+  construct: 'Constructs',
+  elite: 'Elites',
+  boss: 'Bosses',
+};
 
 /**
  * Enemy roster. Regular enemies are picked by the wave generator once
  * `minWave` is reached and cost `threat` from the wave budget. Elites and
  * bosses are placed by the schedule in balance.ts (WAVES) and by portal
- * contracts. `drop` is the rarity table of the item an elite or boss leaves.
+ * contracts. `drop` is the rarity table of the item an elite or boss leaves;
+ * regular enemies drop by chance (balance.ts, `drops`). `group` is the matchup
+ * group: each hero deals extra damage to one group (her `bane`).
  */
 export const ENEMIES: EnemyDef[] = [
   {
     id: 'rift-slime',
     name: 'Rift Slime',
     kind: 'regular',
+    group: 'horde',
     hp: 40,
     speed: 1.0,
     armor: 0,
@@ -26,6 +38,7 @@ export const ENEMIES: EnemyDef[] = [
     id: 'swarmling',
     name: 'Swarmling',
     kind: 'regular',
+    group: 'horde',
     hp: 14,
     speed: 1.45,
     armor: 0,
@@ -41,6 +54,7 @@ export const ENEMIES: EnemyDef[] = [
     id: 'wisp',
     name: 'Void Wisp',
     kind: 'regular',
+    group: 'spirit',
     hp: 26,
     speed: 1.9,
     armor: 0,
@@ -56,6 +70,7 @@ export const ENEMIES: EnemyDef[] = [
     id: 'construct',
     name: 'Shard Construct',
     kind: 'regular',
+    group: 'construct',
     hp: 110,
     speed: 0.7,
     armor: 4,
@@ -71,6 +86,7 @@ export const ENEMIES: EnemyDef[] = [
     id: 'rift-knight',
     name: 'Rift Knight',
     kind: 'elite',
+    group: 'elite',
     // Tough enough to leak now and then on Adventure 1 (5 lives each, mostly on wave 15):
     // the elite is where a sensible player loses a few lives without losing the run.
     hp: 1400,
@@ -89,6 +105,7 @@ export const ENEMIES: EnemyDef[] = [
     id: 'rift-tyrant',
     name: 'Rift Tyrant',
     kind: 'boss',
+    group: 'boss',
     hp: 320,
     speed: 0.55,
     armor: 4,
@@ -105,6 +122,7 @@ export const ENEMIES: EnemyDef[] = [
     id: 'world-eater',
     name: 'The World Eater',
     kind: 'boss',
+    group: 'boss',
     hp: 520,
     speed: 0.45,
     armor: 8,

@@ -28,8 +28,8 @@ describe('tier scaling', () => {
     const adv = CONTENT.adventure;
     // From wave `rampWaves` on the whole tier bonus applies.
     for (const n of [adv.rampWaves - 1, 9, 24]) {
-      expect(t2.waves[n]!.hpMult).toBeCloseTo(t1.waves[n]!.hpMult * (1 + adv.hpPerTier));
-      expect(t3.waves[n]!.hpMult).toBeCloseTo(t1.waves[n]!.hpMult * (1 + 2 * adv.hpPerTier));
+      expect(t2.waves[n]!.hpMult).toBeCloseTo((t1.waves[n]!.hpMult * adv.hp[1]!) / adv.hp[0]!);
+      expect(t3.waves[n]!.hpMult).toBeCloseTo((t1.waves[n]!.hpMult * adv.hp[2]!) / adv.hp[0]!);
     }
     const count = (sim: Sim) => sim.waves.reduce((sum, w) => sum + w.spawns.length, 0);
     // The first waves get only part of the bonus, so the whole run grows by a little less than countPerTier.
@@ -46,9 +46,22 @@ describe('tier scaling', () => {
     const t3 = createSim(CONTENT, 7, { tier: 3 });
     for (let n = 1; n <= adv.rampWaves; n++) {
       const share = n / adv.rampWaves;
-      expect(t3.waves[n - 1]!.hpMult).toBeCloseTo(t1.waves[n - 1]!.hpMult * (1 + 2 * adv.hpPerTier * share));
+      const tierMult = (tier: number) => 1 + (adv.hp[tier - 1]! - 1) * share;
+      expect(t3.waves[n - 1]!.hpMult).toBeCloseTo((t1.waves[n - 1]!.hpMult * tierMult(3)) / tierMult(1));
     }
     expect(t3.waves[0]!.spawns.length).toBeLessThanOrEqual(Math.ceil(t1.waves[0]!.spawns.length * (1 + (2 * adv.countPerTier) / adv.rampWaves)) + 1);
+  });
+
+  it('has one HP multiplier per tier; a tier adds HP or an affix', () => {
+    const adv = CONTENT.adventure;
+    expect(adv.hp).toHaveLength(adv.maxTier);
+    for (let t = 1; t < adv.maxTier; t++) {
+      expect(adv.hp[t]!).toBeGreaterThanOrEqual(adv.hp[0]!);
+      // A tier that adds an affix may trim HP a little (the last affix is a big step), never by much.
+      expect(adv.hp[t]!).toBeGreaterThanOrEqual(adv.hp[t - 1]! - 0.05);
+    }
+    // Tiers that add no affix must add HP.
+    for (let t = adv.affixes.length + 1; t < adv.maxTier; t++) expect(adv.hp[t]!).toBeGreaterThan(adv.hp[t - 1]!);
   });
 
   it('clamps the tier to the supported range', () => {

@@ -1,8 +1,8 @@
 import { OK, fail, findHero, type Sim } from './core';
 import { recomputeAllStats } from './heroes';
-import { nextRarity, rollRarity } from './rarity';
+import { nextRarity } from './rarity';
 import { pick } from './rng';
-import type { CommandResult, ItemInstance, ItemSource, Rarity, RarityWeights } from './types';
+import type { CommandResult, ItemInstance, ItemSource, Rarity } from './types';
 
 /** Adds a new item to the stash. */
 export function giveItem(sim: Sim, itemId: string, source: ItemSource): ItemInstance {
@@ -18,12 +18,6 @@ export function giveRandomItem(sim: Sim, rarity: Rarity, source: ItemSource): It
   const pool = sim.itemsByRarity[rarity];
   if (pool.length === 0) return null;
   return giveItem(sim, pick(sim.state, pool).id, source);
-}
-
-/** Rolls a drop table (rarity weights) and adds the item to the stash. */
-export function dropItem(sim: Sim, weights: Partial<RarityWeights>): ItemInstance | null {
-  const rarity = rollRarity(sim.state, weights, (r) => sim.itemsByRarity[r].length > 0 && (weights[r] ?? 0) > 0);
-  return rarity ? giveRandomItem(sim, rarity, 'drop') : null;
 }
 
 export function equipItem(sim: Sim, itemUid: number, heroUid: number, slot?: number): CommandResult {

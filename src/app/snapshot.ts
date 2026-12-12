@@ -1,8 +1,24 @@
 import type { TipView } from './tutorial';
 import type { BuildingId } from '@/data/buildings';
+import { ENEMY_GROUP_NAMES } from '@/data/enemies';
 import { PROGRESSION } from '@/data/progression';
 import { highestTier, levelXp, ruleText, type Account } from '@/meta/account';
-import { RARITIES, nextRarity, xpToNext, type Attribute, type HeroState, type ItemInstance, type Rarity, type Sim } from '@/sim';
+import {
+  RARITIES,
+  commandPrice,
+  dropChance,
+  nextRarity,
+  trainPrice,
+  waveMakeup,
+  xpNeeded,
+  type Attribute,
+  type EnemyGroup,
+  type HeroState,
+  type ItemInstance,
+  type Rarity,
+  type Sim,
+  type WaveKind,
+} from '@/sim';
 import type {
   AccountView,
   BuilderView,
@@ -256,7 +272,7 @@ function heroView(sim: Sim, view: ViewState): HeroView | null {
     level: hero.level,
     levelCap: balance.levelCap,
     xp: maxed ? 0 : Math.floor(hero.xp),
-    xpNeeded: maxed ? 0 : xpToNext(hero.level, balance),
+    xpNeeded: maxed ? 0 : xpNeeded(sim, hero),
     mana: Math.floor(hero.mana),
     maxMana: Math.round(st.maxMana),
     attributes: ATTRIBUTES.map((key) => ({ key, label: ATTRIBUTE_LABEL[key], value: Math.round(st[key]) })),
@@ -437,11 +453,22 @@ export function enemyView(sim: Sim, view: ViewState): EnemyView | null {
   else if (slow.value > 0) speedTip.push(`Slowed by ${percent(Math.min(balance.crowdControl.slowCap, slow.value))} right now.`);
   if (enraged) speedTip.push(`Enraged: ${percent(mods.enrageSpeed)} faster.`);
 
+  // Bounty and experience grow with the wave it walks in (the kill pays def × the wave's multiplier).
+  const wave = sim.waves[sim.state.wave - 1];
+  const tenths = (v: number): string => num(Math.round(v * 10) / 10);
   const stats: EnemyView['stats'] = [
     { label: 'Armour', value: num(armor), tip: armorTip },
     { label: 'Speed', value: num(Math.round(speed * 10) / 10), tip: speedTip },
-    { label: 'Bounty', value: num(def.bounty), tip: ['Gold paid when it dies.'] },
-    { label: 'Experience', value: num(def.xp), tip: ['Shared by the heroes that hurt it, by damage dealt.'] },
+    {
+      label: 'Bounty',
+      value: tenths(def.bounty * (wave ? wave.bountyMult : 1)),
+      tip: ['Gold paid when it dies. It grows a little every wave; fractions add up.'],
+    },
+    {
+      label: 'Experience',
+      value: tenths(def.xp * (wave ? wave.xpMult : 1)),
+      tip: ['Shared by the heroes that hurt it, by damage dealt.'],
+    },
     {
       label: 'Leak',
       value: def.endsRun ? 'Run' : num(def.leak),
@@ -452,8 +479,17 @@ export function enemyView(sim: Sim, view: ViewState): EnemyView | null {
   const traits: string[] = [];
   if (def.kind === 'boss') traits.push('Boss: if it reaches the citadel, the run is lost.');
   else if (def.kind === 'elite') traits.push('Elite: tough, and it pays well.');
+  const banes = sim.content.heroes.filter((h) => h.bane === def.group).map((h) => h.name.split(' ')[0]);
+  traits.push(
+    `${ENEMY_GROUP_NAMES[def.group]}: ${banes.length > 0 ? banes.join(' and ') : 'no hero'} deal${banes.length === 1 ? 's' : ''} ` +
+      `${percent(balance.bane[def.group])} more damage to it.`,
+  );
   if (enemy.contractId !== null) traits.push('Sent through the Portal: if it gets through, the contract fails.');
-  if (def.drop) traits.push('May drop an item when it dies.');
+  if (def.drop) traits.push('Drops an item when it dies.');
+  else {
+    const chance = dropChance(sim, def, enemy.contractId !== null);
+    if (chance > 0) traits.push(`${percent(Math.round(chance * 1000) / 1000)} chance to drop an item when it dies.`);
+  }
   if (mods.regen > 0) traits.push(`Regenerates ${percent(mods.regen)} of its health each second.`);
   if (mods.control < 1) traits.push(`Shrugs off ${percent(1 - mods.control)} of stuns, slows and knockback.`);
   if (mods.enrageSpeed > 0) traits.push(`Below ${percent(mods.enrageBelow)} health it runs ${percent(mods.enrageSpeed)} faster.`);
@@ -489,8 +525,110 @@ function builderView(sim: Sim, view: ViewState): BuilderView {
   };
 }
 
+// ---------- economy ----------
+//
+// Command, Train, banes and the coming wave (DESIGN.md sections 3.2 and 3.4).
+// The HUD has no controls for them yet. These types live here until the HUD
+// adopts them: then they move to src/ui/store.ts, `economy` joins
+// `HudSnapshot`, and 'economy' joins the store's SECTIONS list.
+
+export interface CommandView {
+  /** Heroes allowed on the field now. */
+  cap: number;
+  /** Heroes on the field. */
+  used: number;
+  /** Highest cap that can be bought. */
+  max: number;
+  /** Price of the next Command, null at the maximum. */
+  nextPrice: number | null;
+  /** Between waves, with the gold, below the maximum and with a hero hired. */
+  canBuy: boolean;
+}
+
+export interface TrainView {
+  heroUid: number;
+  /** Gold for her next level, null at the level cap. */
+  price: number | null;
+  canTrain: boolean;
+}
+
+export interface BaneView {
+  heroId: string;
+  group: EnemyGroup;
+  groupName: string;
+  /** Damage bonus against the group, 0.3 = 30% more. */
+  bonus: number;
+}
+
+export interface WaveEnemyView {
+  enemyId: string;
+  name: string;
+  group: EnemyGroup;
+  groupName: string;
+  count: number;
+  /** How many of `count` signed portal contracts add. */
+  fromContracts: number;
+}
+
+export interface NextWaveView {
+  wave: number;
+  kind: WaveKind;
+  enemies: WaveEnemyView[];
+}
+
+export interface EconomyView {
+  command: CommandView;
+  /** One entry per owned hero, field first, then bench. */
+  train: TrainView[];
+  /** The bane of every hero in the content, for hero cards and Tavern offers. */
+  banes: BaneView[];
+  /** Between waves the next wave with the contracts signed so far; during a wave the running one. Null after the last wave. */
+  nextWave: NextWaveView | null;
+}
+
+export function economyView(sim: Sim): EconomyView {
+  const s = sim.state;
+  const prep = s.phase === 'prep';
+  const price = commandPrice(sim);
+  const makeup = waveMakeup(sim);
+  return {
+    command: {
+      cap: s.command,
+      used: s.heroes.length,
+      max: sim.content.balance.command.max,
+      nextPrice: price,
+      canBuy: prep && price !== null && s.gold >= price && s.heroes.length + s.bench.length > 0,
+    },
+    train: ownedHeroes(sim).map((h) => {
+      const cost = trainPrice(sim, h);
+      return { heroUid: h.uid, price: cost, canTrain: prep && cost !== null && s.gold >= cost };
+    }),
+    banes: sim.content.heroes.map((h) => ({
+      heroId: h.id,
+      group: h.bane,
+      groupName: ENEMY_GROUP_NAMES[h.bane],
+      bonus: sim.content.balance.bane[h.bane],
+    })),
+    nextWave: makeup && {
+      wave: makeup.wave,
+      kind: makeup.kind,
+      enemies: makeup.enemies.map((e) => ({
+        enemyId: e.enemyId,
+        name: sim.enemyDefs.get(e.enemyId)!.name,
+        group: e.group,
+        groupName: ENEMY_GROUP_NAMES[e.group],
+        count: e.count,
+        fromContracts: e.fromContracts,
+      })),
+    },
+  };
+}
+
+/** What `buildSnapshot` returns: the HUD snapshot plus the economy section the HUD has not adopted yet. */
+export type GameSnapshot = HudSnapshot & { economy: EconomyView };
+
 /** Builds the whole HUD view model. Cheap enough to run a few times per second. */
-export function buildSnapshot(sim: Sim, view: ViewState, account: Account): HudSnapshot {
+export function buildSnapshot(sim: Sim, view: ViewState, account: Account): GameSnapshot {
   const phase = sim.state.phase;
   return {
     top: topView(sim, view),
@@ -508,5 +646,6 @@ export function buildSnapshot(sim: Sim, view: ViewState, account: Account): HudS
     result: view.result,
     account: accountView(account, sim),
     menu: { open: view.menuOpen, title: view.titleOpen, running: phase === 'prep' || phase === 'combat' },
+    economy: economyView(sim),
   };
 }

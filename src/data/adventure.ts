@@ -6,16 +6,19 @@ import type { AdventureDef } from '../sim/types';
  * From tier 2 each tier adds one affix, drawn with the run seed, so tier 3 has
  * two different affixes and so on.
  *
- * Tuned with the balance bot (tools/balance) for a steady fall in win rate
- * from tier to tier. The steps are small because the outcome is steep: on
- * Adventure 1, 30% more enemy HP takes a sensible player from about 95% wins
- * to about 45%. At these values the affixes are mostly flavour (each moves
- * the bot's win rate by a few points), so HP carries the curve; tiers 7 to 10
- * add no affix at all (there are five).
+ * Tuned with the balance bot (tools/balance, `--pool real`) for the heroes a
+ * player has on each tier: five on Adventure 1, seven on 2, all eight from 3.
+ * The two big HP steps (tiers 2 and 3) make up for the new heroes. Tiers 3
+ * to 6 add an affix each and no HP; 5 and 6 trim it a little, because with
+ * the tough early mobs (balance.ts, `regularHp`) the last affixes are the
+ * steepest steps. From tier 7, with no affix left, HP carries the curve.
+ * 0.01 more HP moves the win rate by 1 to 3 points. Pooled over 600 seeds:
+ * 91, 76, 63, 51, 39, 29, 22, 16, 14 and 12% (DESIGN.md 3.7).
  */
 export const ADVENTURE: AdventureDef = {
   maxTier: 10,
-  hpPerTier: 0.065,
+  // Enemy HP multiplier per tier, tier 1 first (was 1 + 0.065 per tier).
+  hp: [1.05, 1.21, 1.3, 1.3, 1.28, 1.25, 1.32, 1.36, 1.42, 1.45],
   countPerTier: 0.02,
   rampWaves: 6,
   affixes: [

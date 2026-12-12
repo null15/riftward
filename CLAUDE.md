@@ -95,11 +95,18 @@ Rules. The first one is enforced by `tsconfig.sim.json` and
 
 The gameplay loop is built and tested headless: shop, bench and placement,
 items with merging, talents, portal contracts, focus fire, ten Adventure tiers,
-account save, and a balance bot. The tier curve is tuned with the bot
-(DESIGN.md section 3.7): win rate falls steadily from Adventure 1 (94% with a
-new account's heroes, a few lives lost to the elite) to Adventure 10 (14% with
-all eight heroes). Starter Adventures 5 and 7 miss their targets (OPEN, section
-7). Per-hero balance was never tuned. Keep the crowd-control limits in
+account save, and a balance bot. Economy systems (DESIGN.md 3.2, 3.4):
+Command (heroes allowed on the field, bought at the Tavern), Train (a level
+for gold), item drops from regular enemies, and banes (each hero deals extra
+damage to one enemy group); the sim, the bot and the snapshot's `economy`
+section have them, the HUD has no controls for them yet. Early regular
+mobs have 2.8 times their HP on wave 1, fading out by wave 10, so no
+level-1 hero one-shots a wave-1 mob (DESIGN.md 3.6); the bot's `passive` policy (a
+hero or two, nothing else) loses Adventure 1. The tier curve is
+tuned with the bot for the heroes a player has on each tier (`--pool real`,
+DESIGN.md section 3.7): 91% on Adventure 1 (a few lives lost on wave 2, the
+elites and late waves), 76% on 2, 63% on 3, 39% on 5, 22% on 7, 12% on 10.
+`--hits` prints hits to kill per wave. Per-hero balance was never tuned. Keep the crowd-control limits in
 `src/data/balance.ts` (`stunCap`, `stunGrace`, `knockbackGap`): they prevent a
 soft-lock.
 
