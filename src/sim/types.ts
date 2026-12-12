@@ -859,6 +859,11 @@ export interface BuilderState {
   route: number[];
   /** True while it stands beside its job and works on her. */
   working: boolean;
+  /**
+   * The exact point a move order asked for, inside the route's last cell (ask A44: it walks to the spot clicked,
+   * not the cell's middle). Absent for a walk to a hero.
+   */
+  dest?: { x: number; y: number };
 }
 
 /** Plain data only: JSON.stringify(state) is a complete, comparable snapshot. */
@@ -966,8 +971,11 @@ export type Command =
   | { type: 'startWave' }
   /** Sends the Builder to finish an unfinished hero on the field. Its current job, if any, waits. Any phase. */
   | { type: 'builderFinish'; heroUid: number }
-  /** Walks the Builder to a cell. It drops its job; the hero keeps her progress. Any phase. */
-  | { type: 'builderMove'; col: number; row: number }
+  /**
+   * Walks the Builder to a cell. It drops its job; the hero keeps her progress. Any phase. With `x` and `y` (in
+   * cells, inside that cell) it ends on that exact point instead of the cell's middle.
+   */
+  | { type: 'builderMove'; col: number; row: number; x?: number; y?: number }
   /** Focus fire. With heroUids the order is for those heroes, without it for all heroes. null clears it. */
   | { type: 'setFocus'; enemyId: number | null; heroUids?: number[] }
   | { type: 'setSpeed'; speed: GameSpeed };

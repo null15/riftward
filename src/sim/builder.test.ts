@@ -52,6 +52,17 @@ describe('the Builder finishes new heroes', () => {
     expect(b.working).toBe(false);
   });
 
+  it('ends a move order on the exact point clicked (ask A44)', () => {
+    const sim = createSim(CONTENT, 1);
+    expect(dispatch(sim, { type: 'builderMove', col: 0, row: 11, x: 0.23, y: 11.81 }).ok).toBe(true);
+    stepUntil(sim, () => sim.state.builder.route.length === 0);
+    expect(sim.state.builder.x).toBeCloseTo(0.23, 9);
+    expect(sim.state.builder.y).toBeCloseTo(11.81, 9);
+    // A point outside the cell is kept just inside it, and a walk to a hero forgets the point.
+    expect(dispatch(sim, { type: 'builderMove', col: 2, row: 9, x: 7, y: -3 }).ok).toBe(true);
+    expect(sim.state.builder.dest).toEqual({ x: 2.95, y: 9.05 });
+  });
+
   it('never walks through a building', () => {
     const sim = createSim(CONTENT, 1);
     const { cols } = sim.map.def;

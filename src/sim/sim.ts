@@ -177,7 +177,7 @@ export function dispatch(sim: Sim, cmd: Command): CommandResult {
     case 'builderFinish':
       return builderFinish(sim, cmd.heroUid);
     case 'builderMove':
-      return builderMove(sim, cmd.col, cmd.row);
+      return builderMove(sim, cmd.col, cmd.row, cmd.x, cmd.y);
 
     case 'setFocus': {
       if (cmd.enemyId !== null && !s.enemies.some((e) => e.id === cmd.enemyId && e.hp > 0)) return fail('no such enemy');

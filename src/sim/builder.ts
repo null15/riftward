@@ -95,6 +95,7 @@ function walkTo(sim: Sim, goal: number): boolean {
   if (cost[goal] === Infinity) return false;
   // Already in the goal cell: step to its middle.
   b.route = goal === start ? [goal] : routeOf(from, start, goal);
+  delete b.dest;
   return true;
 }
 
@@ -107,6 +108,7 @@ function walkToHero(sim: Sim, hero: HeroState): void {
   const map = sim.map;
   const { cols, rows } = map.def;
   const b = s.builder;
+  delete b.dest;
   const start = cellOf(map, b);
   const { cost, from } = walkCosts(map, start);
   const taken = (c: number, r: number): boolean => s.heroes.some((h) => h.col === c && h.row === r);
@@ -179,7 +181,7 @@ export function builderFinish(sim: Sim, heroUid: number): CommandResult {
   return OK;
 }
 
-export function builderMove(sim: Sim, col: number, row: number): CommandResult {
+export function builderMove(sim: Sim, col: number, row: number, x?: number, y?: number): CommandResult {
   const def = sim.map.def;
   if (!Number.isInteger(col) || !Number.isInteger(row) || col < 0 || row < 0 || col >= def.cols || row >= def.rows) {
     return fail('outside the map');
@@ -188,6 +190,11 @@ export function builderMove(sim: Sim, col: number, row: number): CommandResult {
   if (sim.map.buildingTiles.has(key)) return fail('the Builder cannot stand on a building');
   const b = sim.state.builder;
   if (!walkTo(sim, key)) return fail('the Builder cannot get there');
+  // The exact point clicked, kept a little inside the cell so it never stands on a building's edge.
+  if (Number.isFinite(x) && Number.isFinite(y)) {
+    const inside = (v: number, lo: number) => Math.min(lo + 0.95, Math.max(lo + 0.05, v));
+    b.dest = { x: inside(x!, col), y: inside(y!, row) };
+  }
   b.job = null;
   b.working = false;
   return OK;
@@ -206,8 +213,10 @@ export function updateBuilder(sim: Sim): void {
   let budget = sim.content.balance.builder.speed * (1 + sim.perks.builderSpeed) * DT;
   while (budget > 1e-9 && b.route.length > 0) {
     const key = b.route[0]!;
-    const tx = (key % cols) + 0.5;
-    const ty = Math.floor(key / cols) + 0.5;
+    // The last cell of a move order ends on the point clicked; every other cell on its middle.
+    const exact = b.route.length === 1 && b.dest ? b.dest : null;
+    const tx = exact ? exact.x : (key % cols) + 0.5;
+    const ty = exact ? exact.y : Math.floor(key / cols) + 0.5;
     const dx = tx - b.x;
     const dy = ty - b.y;
     const d = Math.hypot(dx, dy);

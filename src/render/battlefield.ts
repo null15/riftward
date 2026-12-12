@@ -91,7 +91,7 @@ export interface BattlefieldInput {
    * Right click on open ground, no enemy or unfinished hero under the pointer: walk the Builder there. Returns
    * true when the order was taken, so the view shows the move marker.
    */
-  onGroundRightClick?(col: number, row: number): boolean;
+  onGroundRightClick?(col: number, row: number, x: number, y: number): boolean;
   /**
    * Left drag on the field, as in Warcraft III: the heroes on the field inside the box, maybe none, and whether
    * the Builder is inside it too.
@@ -122,8 +122,15 @@ const FLASH_FADE = 7;
 const MAX_PIXEL_RATIO = 2;
 /** A press that moves less than this many pixels counts as a click. */
 const CLICK_SLOP = 5;
+/**
+ * A right-click has no drag of its own, so a hand that moves a little while it clicks still gives an order (ask A44:
+ * "It also dont register my right click move sometimes").
+ */
+const RIGHT_CLICK_SLOP = 28;
 /** A right click picks the nearest enemy within this many pixels. */
 const ENEMY_PICK_PIXELS = 36;
+/** A right-click takes an enemy only close to its body, so an order to the ground beside the road is not lost to focus fire. */
+const ENEMY_RIGHT_PICK_PIXELS = 22;
 /** Height above the tile, in world units, of the point a drag box must enclose to take a hero (a hero is 2.4 tall). */
 const HERO_CHEST = 1.2;
 
@@ -595,10 +602,10 @@ export function createBattlefield(
     aim(clientX, clientY);
     return builder.pick(raycaster);
   }
-  function enemyUnder(clientX: number, clientY: number): number | null {
+  function enemyUnder(clientX: number, clientY: number, reach = ENEMY_PICK_PIXELS): number | null {
     const rect = canvas.getBoundingClientRect();
     let best: number | null = null;
-    let bestDistance = ENEMY_PICK_PIXELS;
+    let bestDistance = reach;
     for (const e of sim.state.enemies) {
       pointAt(sim.map, e.dist, pickPoint);
       projected.set(wx(pickPoint.x), ENEMY_RADIUS, wz(pickPoint.y)).project(camera);
@@ -614,8 +621,9 @@ export function createBattlefield(
   }
   function onPointerDown(e: PointerEvent): void {
     if (e.button === 0 || e.button === 2) press = { x: e.clientX, y: e.clientY, button: e.button };
-    // The drag box keeps following the pointer over the HUD and past the window edge.
-    if (e.button === 0) {
+    // The drag box keeps following the pointer over the HUD and past the window edge, and a right-click released
+    // over the HUD still gives its order.
+    if (e.button === 0 || e.button === 2) {
       try {
         canvas.setPointerCapture(e.pointerId);
       } catch {
@@ -634,7 +642,7 @@ export function createBattlefield(
       input.onBoxSelect?.(heroesInBox(from.x, from.y, e.clientX, e.clientY), builderInBox(from.x, from.y, e.clientX, e.clientY));
       return;
     }
-    if (moved > CLICK_SLOP) return;
+    if (moved > (e.button === 2 ? RIGHT_CLICK_SLOP : CLICK_SLOP)) return;
     if (e.button === 2) {
       // An unfinished hero is an exact pick, so she goes first (the Builder goes to her); then the enemy
       // circle; then the ground. A finished hero lets the click through, so focus fire still reaches an
@@ -644,14 +652,20 @@ export function createBattlefield(
         input.onHeroRightClick?.(hero);
         return;
       }
-      const enemy = enemyUnder(e.clientX, e.clientY);
+      const enemy = enemyUnder(e.clientX, e.clientY, ENEMY_RIGHT_PICK_PIXELS);
       if (enemy !== null) {
         input.onEnemyClick?.(enemy);
         return;
       }
+      // The exact point on the ground, in cells (ask A44: the Builder walks to the spot clicked). Just past the
+      // map's edge it is the nearest point on the map, so a click on the island's rim still gives an order.
       aim(e.clientX, e.clientY);
-      const cell = cellUnder();
-      if (cell && input.onGroundRightClick?.(cell.col, cell.row)) moveMarker.show(planeHit.x, planeHit.y, planeHit.z);
+      if (!raycaster.ray.intersectPlane(tilePlane, planeHit)) return;
+      const x = Math.min(cols - 0.001, Math.max(0, planeHit.x / CELL + cols / 2));
+      const y = Math.min(rows - 0.001, Math.max(0, planeHit.z / CELL + rows / 2));
+      if (input.onGroundRightClick?.(Math.floor(x), Math.floor(y), x, y)) {
+        moveMarker.show((x - cols / 2) * CELL, planeHit.y, (y - rows / 2) * CELL);
+      }
       return;
     }
     // Left click while placing means the ground cell under the pointer, whatever stands in front of
@@ -915,7 +929,7 @@ export function createBattlefield(
           }
           case 'portalUnlocked': {
             const at = tagAnchors.get('portal');
-            if (at) floaters.pop(at.clone().setY(at.y + 0.9), `Attunement ${e.attunement}: ${e.name}`, 'level');
+            if (at) floaters.pop(at.clone().setY(at.y + 0.9), `Unlocked: ${e.name}`, 'level');
             break;
           }
           case 'leak': {
