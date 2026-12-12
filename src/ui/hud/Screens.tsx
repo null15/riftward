@@ -52,6 +52,16 @@ function AccountLine({ account }: { account: AccountView }) {
  * The title: the map of the Adventure behind, the name and line on the left over a scrim, the heroes the account
  * has unlocked standing on the right, and one panel with the Adventure choice and Play, which has focus on load.
  */
+/**
+ * Title line-up order, left to right; the middle stands in front. Hilde holds her hammer up on her right, so she
+ * stands at the right end, behind her neighbour, where the hammer cannot cover another face.
+ */
+const LINEUP_ORDER = ['brann', 'orrin', 'juno', 'kaede', 'lysa', 'ilyra', 'aurel', 'hilde'];
+const lineupRank = (id: string) => {
+  const i = LINEUP_ORDER.indexOf(id);
+  return i < 0 ? LINEUP_ORDER.length : i;
+};
+
 export function Title() {
   const menu = useSection('menu');
   const account = useSection('account');
@@ -59,7 +69,9 @@ export function Title() {
   const { play } = useActions();
   const [tier, setTier] = useState(() => account.tiers[account.tiers.length - 1] ?? 1);
   if (!menu.title) return null;
-  const lineup = account.heroes.filter((h) => h.unlocked && figureUrl(h.heroId));
+  const lineup = account.heroes
+    .filter((h) => h.unlocked && figureUrl(h.heroId))
+    .sort((a, b) => lineupRank(a.heroId) - lineupRank(b.heroId));
   const middle = (lineup.length - 1) / 2;
   return (
     <div className="front pe">
