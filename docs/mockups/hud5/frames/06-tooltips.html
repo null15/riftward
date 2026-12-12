@@ -1,0 +1,117 @@
+<!-- Frame 6: the four tooltips at once, each on what it describes (in play one shows at a time). Sections with a
+     caption, coloured keywords, icons, few words. Enemy: the Rift Knight in the wave band, with what each of your
+     attack types does to Fortified. Hero: Kaede's portrait in the dock; main attribute first, then class; one line per
+     armour type. Contract: Rift Torrent, skulls only. Item: the Stormcoil in the stash, item level and rolled stats. -->
+<style>
+.tip .ln .ports { display: flex; gap: 3px; }
+.tip .ln .ports .port { width: 26px; height: 26px; }
+.tip .two { display: grid; grid-template-columns: 1fr 1fr; column-gap: 22px; }
+.tip .th .port { width: 56px; height: 56px; }
+.tip .th .slot { width: 56px; height: 56px; }
+.tip .th .eic { width: 56px; height: 56px; display: grid; place-items: center; }
+.tip .th .eic .ic { width: 40px; height: 40px; }
+.tip .pointer.dn { bottom: -8px; transform: rotate(45deg); border-right: 1px solid var(--shadow); border-bottom: 1px solid var(--shadow); }
+.tip .pointer.up { top: -8px; transform: rotate(225deg); border-right: 1px solid var(--shadow); border-bottom: 1px solid var(--shadow); }
+.hovered { position: absolute; border-radius: 4px; box-shadow: 0 0 0 2px var(--accent), 0 0 14px rgba(var(--accent-rgb), 0.6); z-index: 15; }
+</style>
+<div class="stage" data-skin="graphite" data-clear='[["rift",380,0,480,150],["Tavern",1500,96,1730,330]]'>
+  <img class="bg" src="art/prep.jpg" alt="">
+<!--#include top-->
+<!--#include dock-->
+
+  <!-- Enemy: the Rift Knight -->
+  <div class="hovered" style="left:524px;top:58px;width:316px;height:28px;border-radius:3px"></div>
+  <div class="tip" style="left:252px;top:156px;width:380px" data-box="enemy tip">
+    <div class="pointer up" style="left:320px"></div>
+    <div class="th">
+      <div class="well eic"><svg class="ic c-warn"><use href="#e-knight"/></svg></div>
+      <div class="col"><span class="t-m c-warn">Rift Knight</span><span class="row b c-gold" style="gap:6px"><svg class="ic s20"><use href="#elite"/></svg>Elite</span></div>
+    </div>
+    <div class="sec">
+      <div class="ln"><svg class="ic c-bad"><use href="#i-heart"/></svg>Health<span class="v num">2,824</span></div>
+      <div class="ln ar-fortified"><svg class="ic"><use href="#ar-fortified"/></svg><span class="b">Fortified</span><span class="v num c-ink">3</span></div>
+      <div class="ln"><svg class="ic c-bad"><use href="#i-flag"/></svg>Leak<span class="v num c-bad">−5</span></div>
+    </div>
+    <div class="sec">
+      <div class="cap">Your attacks</div>
+      <div class="ln at-heavy"><svg class="ic"><use href="#at-heavy"/></svg><span class="b">Heavy</span><span class="ports"><span class="port"><img src="hud:art/brann-head.webp" alt=""></span></span><span class="v num c-good">130%</span></div>
+      <div class="ln at-light"><svg class="ic"><use href="#at-light"/></svg><span class="b">Light</span><span class="ports"><span class="port"><img src="hud:art/kaede-head.webp" alt=""></span></span><span class="v num c-ink">100%</span></div>
+      <div class="ln at-arcane"><svg class="ic"><use href="#at-arcane"/></svg><span class="b">Arcane</span><span class="ports"><span class="port"><img src="hud:art/lysa-head.webp" alt=""></span><span class="port"><img src="hud:art/orrin-head.webp" alt=""></span></span><span class="v num c-bad">90%</span></div>
+      <div class="ln at-piercing"><svg class="ic"><use href="#at-piercing"/></svg><span class="b">Piercing</span><span class="ports"><span class="port"><img src="hud:art/elowen-head.webp" alt=""></span><span class="port"><img src="hud:art/juno-head.webp" alt=""></span></span><span class="v num c-bad">80%</span></div>
+    </div>
+  </div>
+
+  <!-- Hero: Kaede -->
+  <div class="tip" style="left:648px;top:404px;width:400px" data-box="hero tip">
+    <div class="pointer dn" style="left:48px"></div>
+    <div class="th">
+      <div class="port"><img src="hud:art/kaede-head.webp" alt=""><span class="badge num">6</span></div>
+      <div class="col"><span class="t-m">Kaede Ashwind</span><span class="row" style="gap:8px"><span class="row b c-agi" style="gap:5px"><svg class="ic s20"><use href="#a-agi"/></svg>Agility</span><span class="dim">Blade Dancer</span></span></div>
+    </div>
+    <div class="sec two">
+      <div><div class="ln"><svg class="ic dim"><use href="#i-sword"/></svg>Damage<span class="v num">50</span></div>
+        <div class="ln"><svg class="ic dim"><use href="#i-bolt"/></svg>Speed<span class="v num">1.75</span></div></div>
+      <div><div class="ln"><svg class="ic dim"><use href="#i-range"/></svg>Range<span class="v num">3.5</span></div>
+        <div class="ln"><svg class="ic dim"><use href="#i-crit"/></svg>Crit<span class="v num">31%</span></div></div>
+    </div>
+    <div class="sec">
+      <div class="cap row at-light" style="gap:6px"><svg class="ic s20"><use href="#at-light"/></svg>Light attack</div>
+      <div class="two">
+        <div><div class="ln ar-unarmored"><svg class="ic"><use href="#ar-unarmored"/></svg>Unarmoured<span class="v num c-good">110%</span></div>
+          <div class="ln ar-light"><svg class="ic"><use href="#ar-light"/></svg>Light<span class="v num c-bad">90%</span></div>
+          <div class="ln ar-heavy"><svg class="ic"><use href="#ar-heavy"/></svg>Heavy<span class="v num c-good">150%</span></div></div>
+        <div><div class="ln ar-spirit"><svg class="ic"><use href="#ar-spirit"/></svg>Spirit<span class="v num c-bad">60%</span></div>
+          <div class="ln ar-flying"><svg class="ic"><use href="#ar-flying"/></svg>Flying<span class="v num c-bad">75%</span></div>
+          <div class="ln ar-fortified"><svg class="ic"><use href="#ar-fortified"/></svg>Fortified<span class="v num c-ink">100%</span></div></div>
+      </div>
+    </div>
+    <div class="sec">
+      <div class="ln"><svg class="ic" style="width:24px;height:24px"><use href="#t-bleeding-edge"/></svg><span class="b c-agi">Bleeding Edge</span><span class="v row" style="gap:6px;font-weight:500"><span class="dim">On crit</span><span class="b c-str">bleed</span></span></div>
+      <div class="ln c-gold"><svg class="ic"><use href="#i-star"/></svg><span class="b">Talent waiting</span><span class="v kcap" style="color:var(--gold)">1</span></div>
+    </div>
+  </div>
+
+  <!-- Contract: Rift Torrent, on the Portal's nameplate -->
+  <div class="tip" style="left:1068px;top:440px;width:330px" data-box="contract tip">
+    <div class="pointer dn" style="left:150px"></div>
+    <div class="th" style="justify-content:space-between">
+      <span class="t-m">Rift Torrent</span>
+      <span class="skulls"><svg class="ic"><use href="#i-skull"/></svg><svg class="ic"><use href="#i-skull"/></svg><svg class="ic"><use href="#i-skull"/></svg><svg class="ic off"><use href="#i-skull"/></svg><svg class="ic off"><use href="#i-skull"/></svg></span>
+    </div>
+    <div class="sec">
+      <div class="ln"><svg class="ic ar-unarmored"><use href="#e-slime"/></svg><span class="num bb">14</span>Rift Slime<span class="v row ar-unarmored" style="gap:5px"><svg class="ic"><use href="#ar-unarmored"/></svg></span></div>
+      <div class="ln"><svg class="ic c-gold"><use href="#i-coins"/></svg>Reward<span class="v num c-gold">+27</span></div>
+    </div>
+    <div class="sec">
+      <div class="ln"><svg class="ic c-acc"><use href="#up"/></svg>Slot level<span class="v num">2</span></div>
+      <div class="ln"><svg class="ic dim"><use href="#hourglass"/></svg>Back on wave<span class="v num">8</span></div>
+    </div>
+  </div>
+
+  <!-- Item: the Stormcoil -->
+  <div class="hovered" style="left:1392px;top:924px;width:50px;height:50px"></div>
+  <div class="tip r-rare" style="left:1534px;top:574px;width:370px" data-box="item tip">
+    <div class="pointer" style="left:-8px;top:367px;transform:rotate(135deg)"></div>
+    <div class="th">
+      <div class="slot r-rare"><img src="hud:items/stormcoil.webp" alt=""></div>
+      <div class="col"><span class="t-m rc">Stormcoil</span><span class="row" style="gap:10px"><span class="b rc">Rare</span><span class="dim">Item level <span class="num c-ink bb">5</span></span></span></div>
+    </div>
+    <div class="sec">
+      <div class="ln c-good"><svg class="ic"><use href="#i-bolt"/></svg><span class="num bb">+15%</span>attack speed</div>
+    </div>
+    <div class="sec">
+      <div class="cap">Rolled</div>
+      <div class="ln c-str"><svg class="ic"><use href="#a-str"/></svg><span class="num bb">+2</span>strength</div>
+      <div class="ln c-agi"><svg class="ic"><use href="#a-agi"/></svg><span class="num bb">+2</span>agility</div>
+    </div>
+    <div class="sec">
+      <div class="cap">On hit</div>
+      <div class="ln"><svg class="ic at-arcane"><use href="#at-arcane"/></svg><span class="b at-arcane">Chain lightning</span><span class="v num">25%</span></div>
+      <div class="ln dim"><span class="num c-ink bb">2</span>jumps<span class="num c-ink bb">15</span>damage</div>
+    </div>
+    <div class="sec">
+      <div class="ln"><svg class="ic"><use href="#sell"/></svg>Sell<span class="v num c-gold">30</span></div>
+    </div>
+  </div>
+  <div class="hovered" style="left:680px;top:890px;width:52px;height:52px"></div>
+</div>

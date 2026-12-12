@@ -1,0 +1,184 @@
+<!-- Frame 5: the Portal (P). On top, the track of what the Portal opens as contracts are done (was "Attunement"):
+     seven stops, three passed, the next one named. The five contracts, easy to hard: skulls, name, enemies, reward,
+     Sign; the fifth slot rests until wave 8. Below, the four destinations drawn for this run, each favouring one kind
+     of hero and shunning another (the affinity rule in progress on t3/runes-expedition-affinity); the first is
+     clicked and its popup lists the heroes best first with their chance. -->
+<style>
+.win.plate > .hd { background: var(--strip) 0 0 / 512px 100%; }
+.ptl { left: 400px; top: 156px; width: 1096px; height: 644px; }
+.ptl .bd { padding: 14px 20px 18px; display: flex; flex-direction: column; gap: 12px; }
+.sect { display: flex; align-items: center; gap: 10px; height: 30px; }
+/* the track */
+.trk { position: relative; height: 112px; padding: 0 28px; }
+.trk .line { position: absolute; left: 70px; right: 70px; top: 30px; height: 10px; }
+.trk .line .fill { position: absolute; left: 0; top: 0; bottom: 0; }
+.trk .stops { position: absolute; left: 20px; right: 20px; top: 6px; display: grid; grid-template-columns: repeat(7, 1fr); }
+.stop { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.stop .knob { width: 58px; height: 58px; border-radius: 29px; display: grid; place-items: center; position: relative; }
+.stop .knob .ic { width: 28px; height: 28px; }
+.stop.done .knob { box-shadow: inset 0 0 0 2px var(--accent), 0 0 12px rgba(var(--accent-rgb), 0.45), inset 0 2px 5px rgba(0, 0, 0, 0.75); color: var(--accent-hi); }
+.stop.next .knob { box-shadow: inset 0 0 0 2px var(--gold), 0 0 16px rgba(244, 198, 92, 0.55), inset 0 2px 5px rgba(0, 0, 0, 0.75); color: var(--gold); }
+.stop.far .knob { color: rgba(150, 162, 175, 0.55); }
+.stop .knob .badge { right: -8px; bottom: -6px; }
+.stop .nm { font: 600 16px/1.25 var(--f-text); color: var(--ink-2); white-space: nowrap; }
+.stop.next .nm { color: var(--gold); }
+.stop.far .nm { color: var(--ink-3); }
+/* contracts */
+.cons5 { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; }
+.ct { height: 208px; padding: 10px 12px 12px; display: flex; flex-direction: column; gap: 8px; }
+.ct .top { display: flex; align-items: center; justify-content: space-between; }
+.ct .lvl { display: flex; align-items: center; gap: 4px; }
+.ct .lvl .ic { width: 18px; height: 18px; color: var(--accent); }
+.ct .en { display: flex; align-items: center; gap: 8px; }
+.ct .en .ic { width: 30px; height: 30px; }
+.ct .rw { display: flex; align-items: center; gap: 6px; }
+.ct .rw .ic { width: 22px; height: 22px; }
+.ct .btn { margin-top: auto; height: 42px; }
+.ct.rest { align-items: center; justify-content: center; gap: 10px; }
+.ct.rest .big { width: 40px; height: 40px; color: var(--ink-3); }
+/* expeditions */
+.dests { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+.dst { position: relative; height: 140px; padding: 12px 14px; display: flex; flex-direction: column; gap: 10px; }
+.dst .hd2 { display: flex; align-items: center; gap: 10px; }
+.dst .hd2 .ic { width: 30px; height: 30px; }
+.dst .aff { display: flex; gap: 8px; }
+.dst .aff .chip { height: 30px; padding: 0 8px; gap: 4px; }
+.dst .facts { display: flex; align-items: center; gap: 10px; white-space: nowrap; }
+.dst .facts span { display: flex; align-items: center; gap: 5px; }
+.dst .facts .ic { width: 20px; height: 20px; }
+.dst.sel { box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.75), 0 0 0 2px var(--accent), 0 0 16px rgba(var(--accent-rgb), 0.45); }
+.dst.lock { opacity: 0.55; }
+.dst.lock .lk { position: absolute; right: 12px; top: 12px; display: flex; align-items: center; gap: 4px; color: var(--ink-2); }
+/* the hero popup */
+.pop { left: 676px; top: 404px; width: 300px; padding: 12px 14px 14px; z-index: 25; }
+.pop .ph { display: flex; align-items: center; gap: 8px; height: 30px; margin-bottom: 8px; }
+.pop .rows { display: flex; flex-direction: column; gap: 6px; }
+.pr5 { height: 48px; padding: 0 12px 0 4px; display: flex; align-items: center; gap: 10px; }
+.pr5 .port { width: 40px; height: 40px; }
+.pr5 .bar { flex: 1; height: 8px; }
+.pr5 .pc { width: 52px; text-align: right; }
+.pr5.hov { box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.75), 0 0 0 2px var(--accent); }
+.pop .pointer { left: -8px; top: 110px; transform: rotate(135deg); }
+</style>
+<div class="stage" data-skin="graphite" data-clear='[["rift",380,0,480,150],["Tavern",1500,96,1730,330]]'>
+  <img class="bg" src="art/prep.jpg" alt="">
+<!--#include top-->
+<!--#include dock-->
+
+  <div class="win plate ptl" data-box="portal">
+    <div class="hd"><span class="kcap">P</span><span class="t-l">Portal</span><div class="x"><svg class="ic"><use href="#clear"/></svg></div></div>
+    <div class="bd">
+      <!-- What the Portal opens -->
+      <div class="sect"><span class="t-m">Contracts done</span><span class="t-m num c-acc">7</span></div>
+      <div class="well trk">
+        <div class="bar line"><div class="fill" style="width:28%"></div></div>
+        <div class="stops">
+          <div class="stop done"><div class="well knob"><svg class="ic"><use href="#d-outskirts"/></svg><span class="badge num">1</span></div><span class="nm">Outskirts</span></div>
+          <div class="stop done"><div class="well knob"><svg class="ic"><use href="#d-archive"/></svg><span class="badge num">5</span></div><span class="nm">Archive</span></div>
+          <div class="stop next"><div class="well knob"><svg class="ic"><use href="#hourglass"/></svg><span class="badge num">8</span></div><span class="nm">Quicker rest</span></div>
+          <div class="stop far"><div class="well knob"><svg class="ic"><use href="#d-wastes"/></svg><span class="badge num">10</span></div><span class="nm">Wastes</span></div>
+          <div class="stop far"><div class="well knob"><svg class="ic"><use href="#spoils"/></svg><span class="badge num">15</span></div><span class="nm">Pact spoils</span></div>
+          <div class="stop far"><div class="well knob"><svg class="ic"><use href="#d-heart"/></svg><span class="badge num">16</span></div><span class="nm">Heart</span></div>
+          <div class="stop far"><div class="well knob"><svg class="ic"><use href="#i-coins"/></svg><span class="badge num">20</span></div><span class="nm">Rift tithe</span></div>
+        </div>
+      </div>
+
+      <!-- Contracts, easy to hard -->
+      <div class="cons5">
+        <div class="well ct">
+          <div class="top"><span class="skulls"><svg class="ic"><use href="#i-skull"/></svg><svg class="ic off"><use href="#i-skull"/></svg><svg class="ic off"><use href="#i-skull"/></svg><svg class="ic off"><use href="#i-skull"/></svg><svg class="ic off"><use href="#i-skull"/></svg></span>
+            <span class="lvl"><svg class="ic"><use href="#up"/></svg><span class="num bb">3</span></span></div>
+          <span class="t-m">Scouting Party</span>
+          <span class="en"><svg class="ic ar-spirit"><use href="#e-wisp"/></svg><span class="t-m num">5</span><span class="dim">Void Wisp</span></span>
+          <span class="rw"><svg class="ic c-gold"><use href="#i-coins"/></svg><span class="t-m num c-gold">+8</span></span>
+          <div class="btn">Sign</div>
+        </div>
+        <div class="well ct">
+          <div class="top"><span class="skulls"><svg class="ic"><use href="#i-skull"/></svg><svg class="ic"><use href="#i-skull"/></svg><svg class="ic off"><use href="#i-skull"/></svg><svg class="ic off"><use href="#i-skull"/></svg><svg class="ic off"><use href="#i-skull"/></svg></span>
+            <span class="lvl"><svg class="ic"><use href="#up"/></svg><span class="num bb">3</span></span></div>
+          <span class="t-m">Trial of Arms</span>
+          <span class="en"><svg class="ic ar-spirit"><use href="#e-wisp"/></svg><span class="t-m num">8</span><span class="dim">Void Wisp</span></span>
+          <span class="rw"><svg class="ic c-xp"><use href="#i-xp"/></svg><span class="t-m num c-xp">+24</span><span class="c-xp b">XP</span></span>
+          <div class="btn">Sign</div>
+        </div>
+        <div class="well ct">
+          <div class="top"><span class="skulls"><svg class="ic"><use href="#i-skull"/></svg><svg class="ic"><use href="#i-skull"/></svg><svg class="ic"><use href="#i-skull"/></svg><svg class="ic off"><use href="#i-skull"/></svg><svg class="ic off"><use href="#i-skull"/></svg></span>
+            <span class="lvl"><svg class="ic"><use href="#up"/></svg><span class="num bb">2</span></span></div>
+          <span class="t-m">Rift Torrent</span>
+          <span class="en"><svg class="ic ar-unarmored"><use href="#e-slime"/></svg><span class="t-m num">14</span><span class="dim">Rift Slime</span></span>
+          <span class="rw"><svg class="ic c-gold"><use href="#i-coins"/></svg><span class="t-m num c-gold">+27</span></span>
+          <div class="btn">Sign</div>
+        </div>
+        <div class="well ct">
+          <div class="top"><span class="skulls"><svg class="ic"><use href="#i-skull"/></svg><svg class="ic"><use href="#i-skull"/></svg><svg class="ic"><use href="#i-skull"/></svg><svg class="ic"><use href="#i-skull"/></svg><svg class="ic off"><use href="#i-skull"/></svg></span>
+            <span class="lvl"><svg class="ic"><use href="#up"/></svg><span class="num bb">2</span></span></div>
+          <span class="t-m">Rift Flood</span>
+          <span class="en"><svg class="ic ar-spirit"><use href="#e-wisp"/></svg><span class="t-m num">16</span><span class="dim">Void Wisp</span></span>
+          <span class="rw"><svg class="ic c-gold"><use href="#i-coins"/></svg><span class="t-m num c-gold">+43</span></span>
+          <div class="btn">Sign</div>
+        </div>
+        <div class="well ct rest">
+          <span class="skulls"><svg class="ic"><use href="#i-skull"/></svg><svg class="ic"><use href="#i-skull"/></svg><svg class="ic"><use href="#i-skull"/></svg><svg class="ic"><use href="#i-skull"/></svg><svg class="ic"><use href="#i-skull"/></svg></span>
+          <svg class="ic big"><use href="#hourglass"/></svg>
+          <span class="t-m">Wave <span class="num">8</span></span>
+        </div>
+      </div>
+
+      <!-- Destinations drawn for this run -->
+      <div class="dests">
+        <div class="well dst sel">
+          <div class="hd2"><svg class="ic c-acc"><use href="#d-outskirts"/></svg><span class="bb">Shattered Outskirts</span></div>
+          <div class="aff">
+            <span class="chip c-good"><span class="num">+15%</span><svg class="ic c-str"><use href="#a-str"/></svg></span>
+            <span class="chip c-bad"><span class="num">−15%</span><svg class="ic c-int"><use href="#a-int"/></svg></span>
+          </div>
+          <div class="facts"><span><svg class="ic dim"><use href="#hourglass"/></svg><span class="num bb">1</span></span><span><svg class="ic c-acc"><use href="#up"/></svg><span class="num bb">3</span></span>
+            <span><svg class="ic c-gold"><use href="#i-coins"/></svg><span class="num bb c-gold">40</span></span><span><svg class="ic c-xp"><use href="#i-xp"/></svg><span class="num bb c-xp">80</span></span><span><svg class="ic c-ink"><use href="#i-bag"/></svg></span></div>
+        </div>
+        <div class="well dst">
+          <div class="hd2"><svg class="ic c-acc"><use href="#d-archive"/></svg><span class="bb">Drowned Archive</span></div>
+          <div class="aff">
+            <span class="chip c-good"><span class="num">+15%</span><svg class="ic at-arcane"><use href="#at-arcane"/></svg></span>
+            <span class="chip c-bad"><span class="num">−15%</span><svg class="ic at-heavy"><use href="#at-heavy"/></svg></span>
+          </div>
+          <div class="facts"><span><svg class="ic dim"><use href="#hourglass"/></svg><span class="num bb">2</span></span><span><svg class="ic c-acc"><use href="#up"/></svg><span class="num bb">6</span></span>
+            <span><svg class="ic c-gold"><use href="#i-coins"/></svg><span class="num bb c-gold">100</span></span><span><svg class="ic c-xp"><use href="#i-xp"/></svg><span class="num bb c-xp">220</span></span><span><svg class="ic c-ink"><use href="#i-bag"/></svg></span></div>
+        </div>
+        <div class="well dst lock">
+          <div class="hd2"><svg class="ic dim"><use href="#d-wastes"/></svg><span class="bb">Ember Wastes</span></div>
+          <span class="lk"><svg class="ic s20"><use href="#i-lock"/></svg><span class="num bb">10</span></span>
+          <div class="aff">
+            <span class="chip c-good"><span class="num">+15%</span><svg class="ic c-str"><use href="#a-str"/></svg></span>
+            <span class="chip c-bad"><span class="num">−15%</span><svg class="ic c-agi"><use href="#a-agi"/></svg></span>
+          </div>
+          <div class="facts"><span><svg class="ic dim"><use href="#hourglass"/></svg><span class="num bb">2</span></span><span><svg class="ic c-acc"><use href="#up"/></svg><span class="num bb">9</span></span>
+            <span><svg class="ic c-gold"><use href="#i-coins"/></svg><span class="num bb c-gold">170</span></span><span><svg class="ic c-xp"><use href="#i-xp"/></svg><span class="num bb c-xp">600</span></span></div>
+        </div>
+        <div class="well dst lock">
+          <div class="hd2"><svg class="ic dim"><use href="#d-heart"/></svg><span class="bb">Heart of the Rift</span></div>
+          <span class="lk"><svg class="ic s20"><use href="#i-lock"/></svg><span class="num bb">16</span></span>
+          <div class="aff">
+            <span class="chip c-good"><span class="num">+15%</span><svg class="ic c-int"><use href="#a-int"/></svg></span>
+            <span class="chip c-bad"><span class="num">−15%</span><svg class="ic at-light"><use href="#at-light"/></svg></span>
+          </div>
+          <div class="facts"><span><svg class="ic dim"><use href="#hourglass"/></svg><span class="num bb">3</span></span><span><svg class="ic c-acc"><use href="#up"/></svg><span class="num bb">12</span></span>
+            <span><svg class="ic c-gold"><use href="#i-coins"/></svg><span class="num bb c-gold">300</span></span><span><svg class="ic c-xp"><use href="#i-xp"/></svg><span class="num bb c-xp">1,600</span></span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- The popup of the clicked destination: who goes, best first -->
+  <div class="tip pop" style="left:690px;top:408px" data-box="send popup" data-under>
+    <div class="pointer" style="left:-8px;top:250px;border:0;border-left:1px solid var(--shadow);border-bottom:1px solid var(--shadow);transform:rotate(45deg)"></div>
+    <div class="ph"><svg class="ic s24 c-acc"><use href="#d-outskirts"/></svg><span class="t-m">Send</span><span class="dim" style="margin-left:auto">Success</span></div>
+    <div class="rows">
+      <div class="well pr5 hov"><div class="port"><img src="hud:art/kaede-head.webp" alt=""></div><div class="bar"><div class="fill" style="--c:var(--good);width:95%"></div></div><span class="pc t-m num c-good">95%</span></div>
+      <div class="well pr5"><div class="port"><img src="hud:art/brann-head.webp" alt=""></div><div class="bar"><div class="fill" style="--c:var(--good);width:90%"></div></div><span class="pc t-m num c-good">90%</span></div>
+      <div class="well pr5"><div class="port"><img src="hud:art/elowen-head.webp" alt=""></div><div class="bar"><div class="fill" style="--c:var(--ink-2);width:75%"></div></div><span class="pc t-m num">75%</span></div>
+      <div class="well pr5"><div class="port"><img src="hud:art/juno-head.webp" alt=""></div><div class="bar"><div class="fill" style="--c:var(--ink-2);width:75%"></div></div><span class="pc t-m num">75%</span></div>
+      <div class="well pr5"><div class="port"><img src="hud:art/orrin-head.webp" alt=""></div><div class="bar"><div class="fill" style="--c:var(--warn);width:60%"></div></div><span class="pc t-m num c-warn">60%</span></div>
+      <div class="well pr5"><div class="port"><img src="hud:art/lysa-head.webp" alt=""></div><div class="bar"><div class="fill" style="--c:var(--bad);width:50%"></div></div><span class="pc t-m num c-bad">50%</span></div>
+    </div>
+  </div>
+</div>

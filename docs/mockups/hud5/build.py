@@ -58,8 +58,11 @@ document.fonts.ready.then(() => requestAnimationFrame(() => {
       if (caps && own.length > 1) out.push(`capitals or small capitals: "${own.slice(0, 24)}"`);
       if (parseFloat(cs.letterSpacing) > 0.6) out.push(`letter spacing ${cs.letterSpacing}: "${own.slice(0, 24)}"`);
     }
-    if (!el.children.length && el.textContent.trim() && cs.display === 'inline' && el.getClientRects().length > 1 && !el.closest('.para'))
-      out.push(`wrapped: "${el.textContent.trim().slice(0, 30)}"`);
+    if (!el.children.length && el.textContent.trim() && !el.closest('.para')) {
+      const rg = document.createRange(); rg.selectNodeContents(el);
+      const tops = new Set([...rg.getClientRects()].filter((r) => r.width > 0).map((r) => Math.round(r.bottom)));
+      if (tops.size > 1) out.push(`wrapped: "${el.textContent.trim().slice(0, 30)}"`);
+    }
     if (!el.children.length && el.textContent.trim() && cs.display !== 'inline' && (el.scrollWidth > el.clientWidth + 1 || el.scrollHeight > el.clientHeight + 1))
       out.push(`clipped: "${el.textContent.trim().slice(0, 30)}" ${el.scrollWidth}x${el.scrollHeight} in ${el.clientWidth}x${el.clientHeight}`);
     const bgc = cs.backgroundColor, bgi = cs.backgroundImage;

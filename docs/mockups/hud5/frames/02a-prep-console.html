@@ -38,7 +38,8 @@
 .agrid .slot { width: 56px; height: 56px; }
 .a-g2 { left: 1624px; top: 70px; height: 164px; }
 .a-acts { left: 1640px; top: 94px; width: 256px; display: flex; flex-direction: column; gap: 8px; }
-.a-acts .btn { justify-content: flex-start; padding-left: 32px; }
+.a-acts .btn { justify-content: flex-start; padding-left: 14px; }
+.a-acts .btn:has(.k) { padding-left: 32px; }
 .a-acts .btn .end { margin-left: auto; }
 </style>
 <div class="stage" data-skin="graphite" data-clear='[["rift",380,0,480,150],["Tavern",1500,96,1730,330],["Ward",1420,620,1620,800],["Kaede",780,300,860,440]]'>
@@ -132,7 +133,7 @@
     </div>
     <div class="sec vgroove a-g2"></div>
     <div class="sec a-acts">
-      <div class="btn"><span class="k">Q</span><svg class="ic"><use href="#merge"/></svg>Quick merge<span class="end num bb" style="color:var(--r-common)">3</span></div>
+      <div class="btn"><svg class="ic"><use href="#merge"/></svg>Quick merge<span class="end num bb" style="color:var(--r-common)">3</span></div>
       <div class="btn"><span class="k">I</span><svg class="ic"><use href="#i-sword"/></svg>Armoury</div>
     </div>
   </div>
