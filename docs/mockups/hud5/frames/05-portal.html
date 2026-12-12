@@ -2,7 +2,8 @@
      seven stops, three passed, the next one named. The five contracts, easy to hard: skulls, name, enemies, reward,
      Sign; the fifth slot rests until wave 8. Below, the four destinations drawn for this run, each favouring one kind
      of hero and shunning another (the affinity rule in progress on t3/runes-expedition-affinity); the first is
-     clicked and its popup lists the heroes best first with their chance. -->
+     clicked and its popup, beside the window so the other destination and the contracts stay in view, lists the
+     heroes best first with their chance. -->
 <style>
 .win.plate > .hd { background: var(--strip) 0 0 / 512px 100%; }
 .ptl { left: 400px; top: 156px; width: 1096px; height: 644px; }
@@ -58,7 +59,6 @@
 .pr5 .bar { flex: 1; height: 8px; }
 .pr5 .pc { width: 52px; text-align: right; }
 .pr5.hov { box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.75), 0 0 0 2px var(--accent); }
-.pop .pointer { left: -8px; top: 110px; transform: rotate(135deg); }
 </style>
 <div class="stage" data-skin="graphite" data-clear='[["rift",380,0,480,150],["Tavern",1500,96,1730,330]]'>
   <img class="bg" src="art/prep.jpg" alt="">
@@ -169,8 +169,8 @@
   </div>
 
   <!-- The popup of the clicked destination: who goes, best first -->
-  <div class="tip pop" style="left:690px;top:408px" data-box="send popup" data-under>
-    <div class="pointer" style="left:-8px;top:250px;border:0;border-left:1px solid var(--shadow);border-bottom:1px solid var(--shadow);transform:rotate(45deg)"></div>
+  <div class="tip pop" style="left:88px;top:482px" data-box="send popup">
+    <div class="pointer" style="left:auto;right:-8px;top:189px;transform:rotate(-45deg)"></div>
     <div class="ph"><svg class="ic s24 c-acc"><use href="#d-outskirts"/></svg><span class="t-m">Send</span><span class="dim" style="margin-left:auto">Success</span></div>
     <div class="rows">
       <div class="well pr5 hov"><div class="port"><img src="hud:art/kaede-head.webp" alt=""></div><div class="bar"><div class="fill" style="--c:var(--good);width:95%"></div></div><span class="pc t-m num c-good">95%</span></div>

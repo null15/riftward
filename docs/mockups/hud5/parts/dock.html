@@ -30,6 +30,8 @@
 .d-items { left: 876px; top: 18px; width: 224px; height: 196px; display: flex; flex-direction: column; gap: 10px; }
 .stash { display: grid; grid-template-columns: repeat(4, 50px); gap: 8px; }
 .stash .slot { width: 50px; height: 50px; }
+/* the stash holds nine: the last slot counts the items past the eighth (the wheel or a click pages them) */
+.stash .slot .badge { right: 1px; bottom: 1px; color: var(--accent); }
 .d-items .acts { display: flex; gap: 8px; }
 .d-items .acts .merge { flex: 1; justify-content: flex-start; padding-left: 10px; gap: 6px; }
 .seck { position: absolute; }
@@ -99,7 +101,7 @@
         <div class="slot r-common"><img src="hud:items/swift-anklet.webp" alt=""></div>
         <div class="slot r-uncommon"><img src="hud:items/ogre-gauntlets.webp" alt=""></div>
         <div class="slot r-rare"><img src="hud:items/stormcoil.webp" alt=""></div>
-        <div class="slot r-rare"><img src="hud:items/ember-heart.webp" alt=""></div>
+        <div class="slot r-rare"><img src="hud:items/ember-heart.webp" alt=""><span class="badge">+1</span></div>
       </div>
       <div class="acts">
         <div class="btn merge"><svg class="ic"><use href="#merge"/></svg>Merge<span class="num bb" style="color:var(--r-common);margin-left:auto">3</span></div>

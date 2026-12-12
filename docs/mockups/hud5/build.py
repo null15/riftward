@@ -11,7 +11,8 @@ the hero portraits and the item icons. Everything is inlined once per page.
 
 Each page runs a layout check and logs it; build.py reads the log and fails (exit 1) when a check fails:
   - text clipped by its box, or a label that wraps to a second line (only .para text may wrap);
-  - a well, button, slot, portrait or chip that spills out of the data-box region it belongs to;
+  - a well, button, slot, portrait or chip that spills out of the data-box region it belongs to, or text that
+    spills out of the well, plate, button, chip or tooltip it sits in (a card too small for its text);
   - a number (.num) under 19 px (14 px in the live HUD's units at 1080p);
   - data-box regions overlapping (unless one is data-under) or leaving the screen;
   - a data-box over what the frame must leave in view (the stage's data-clear rectangles);
@@ -75,6 +76,13 @@ document.fonts.ready.then(() => requestAnimationFrame(() => {
   for (let i = 0; i < boxes.length; i++) for (let j = i + 1; j < boxes.length; j++) {
     if (boxes[i].hasAttribute('data-under') || boxes[j].hasAttribute('data-under')) continue;
     if (hit(R(boxes[i]), R(boxes[j]))) out.push(`overlap: ${boxes[i].dataset.box} and ${boxes[j].dataset.box}`); }
+  for (const el of stage.querySelectorAll('*')) {
+    if (el.children.length || !el.textContent.trim() || !shown(el) || el.closest('.badge')) continue;
+    const box = el.parentElement && el.parentElement.closest('.well, .plate, .btn, .chip, .tip, .slot, .port');
+    if (!box) continue;
+    const r = R(el), o = R(box);
+    if (r.left < o.left - 1 || r.top < o.top - 1 || r.right > o.right + 1 || r.bottom > o.bottom + 1) out.push(`text spills out of its ${label(box)}: "${el.textContent.trim().slice(0, 30)}"`);
+  }
   for (const el of stage.querySelectorAll('.well, .btn, .slot, .port, .chip')) {
     const box = el.parentElement && el.parentElement.closest('[data-box]');
     if (!box || !shown(el) || box.hasAttribute('data-skip-check')) continue;
