@@ -42,9 +42,32 @@ interface ModelEntry {
   attack: string;
   cast: string;
   release: number;
+  /**
+   * A sword worn in a scabbard (Kaede v3, built by tools/meshy/kaede_v3.py). The file holds a `Blade` node (its steel
+   * in `BladeSteel`) under a `BladeSheath` anchor on the hips, and a `BladeGrip` anchor in the right hand. Her first
+   * attack draws it with the `draw` clip, a draw-cut whose cut lands `cut` seconds in; at `drawSwap` seconds the blade
+   * moves to her hand. While it is drawn she waits in `ready`. After `rest` seconds with no attack or cast she puts
+   * it away with `sheathe`, and the blade goes back at `sheatheSwap`. A cast while it is sheathed is the draw-cut.
+   */
+  sword?: { draw: string; drawSwap: number; cut: number; ready: string; sheathe: string; sheatheSwap: number; rest: number };
+}
+const KAEDE_V2: ModelEntry = { file: 'models/kaede-v2.glb', idle: 'Idle', attack: 'Right_Hand_Sword_Slash', cast: 'Charged_Slash', release: 1.1 };
+// The owner's Meshy-site Kaede with a separate blade and scabbard (DESIGN.md section 5), on trial behind ?kaede=v3.
+// Her cast is the last cut of the owner's Weapon_Combo_2, two-handed, landing at 3.05 s.
+const KAEDE_V3: ModelEntry = {
+  file: 'models/kaede-v3.glb',
+  idle: 'Idle',
+  attack: 'Slash',
+  cast: 'Weapon_Combo_2',
+  release: 3.05,
+  sword: { draw: 'Draw', drawSwap: 0.25, cut: 0.38, ready: 'Ready', sheathe: 'Sheathe', sheatheSwap: 0.55, rest: 2.5 },
+};
+function kaedeModel(): ModelEntry {
+  const search = typeof location === 'undefined' ? '' : location.search;
+  return new URLSearchParams(search).get('kaede') === 'v3' ? KAEDE_V3 : KAEDE_V2;
 }
 const MODELS: Record<string, ModelEntry> = {
-  kaede: { file: 'models/kaede-v2.glb', idle: 'Idle', attack: 'Right_Hand_Sword_Slash', cast: 'Charged_Slash', release: 1.1 },
+  kaede: kaedeModel(),
   brann: { file: 'models/brann-v2.glb', idle: 'Idle', attack: 'Left_Slash', cast: 'Charged_Slash', release: 1.1 },
   orrin: { file: 'models/orrin-v2.glb', idle: 'Idle', attack: 'mage_soell_cast', cast: 'Charged_Spell_Cast', release: 1.4 },
   juno: { file: 'models/juno-v2.glb', idle: 'Idle', attack: 'Cowboy_Quick_Draw_Shooting', cast: 'Draw_and_Shoot_Left', release: 1.6 },
@@ -61,6 +84,11 @@ const OUTLINE = 0.011;
 /** The attack clip starts this far in (skipping the wind-up) and plays this fast, so the swing lands near the hit. */
 const ATTACK_START = 0.28;
 const ATTACK_SPEED = 1.7;
+/** A draw-cut for an attack starts this far into the draw clip and plays this fast: the cut lands about 0.18 s on. */
+const DRAW_START = 0.1;
+const DRAW_SPEED = 1.55;
+/** Outline of a held or worn prop, against a body's: thinner, so a blade does not turn into a black bar. */
+const PROP_OUTLINE = 0.6;
 /** Turn speed towards a target, in radians per second. */
 const TURN_SPEED = 10;
 /** A cast clip's wind-up plays at most this much faster than drawn, to meet the charge. */
@@ -98,6 +126,12 @@ interface LoadedModel {
   scale: number;
   lift: number;
   materials: Map<Material, { toon: MeshToonMaterial; outline: MeshBasicMaterial }>;
+}
+
+/** Whether a node is, or hangs under, a prop (a node with `extras.prop` in the file). */
+function isProp(node: Object3D): boolean {
+  for (let at: Object3D | null = node; at; at = at.parent) if (at.userData.prop) return true;
+  return false;
 }
 
 /**
@@ -145,7 +179,12 @@ export function createHeroVisuals(): HeroVisuals {
       pending = loader
         .loadAsync(new URL(file, document.baseURI).href)
         .then((gltf): LoadedModel => {
-          const box = new Box3().setFromObject(gltf.scene);
+          // Her height is her body's: a sword or scabbard (nodes marked `extras.prop`) may reach past her feet.
+          gltf.scene.updateMatrixWorld(true);
+          const box = new Box3();
+          gltf.scene.traverse((node) => {
+            if ((node as Mesh).isMesh && !isProp(node)) box.expandByObject(node);
+          });
           const size = box.getSize(new Vector3());
           const scale = HERO_HEIGHT / size.y;
           const materials = new Map<Material, { toon: MeshToonMaterial; outline: MeshBasicMaterial }>();
@@ -163,11 +202,13 @@ export function createHeroVisuals(): HeroVisuals {
               emissiveIntensity: 0.3,
               side: DoubleSide,
             });
+            // A prop's geometry has its own units (scaled by its node), so its outline is set in those units.
+            const width = isProp(mesh) ? (OUTLINE * PROP_OUTLINE) / mesh.getWorldScale(new Vector3()).x : OUTLINE;
             const outline = new MeshBasicMaterial({ color: '#150f1c', side: BackSide });
             outline.onBeforeCompile = (shader) => {
               shader.vertexShader = shader.vertexShader.replace(
                 '#include <begin_vertex>',
-                `#include <begin_vertex>\n\ttransformed += normalize( normal ) * ${OUTLINE.toFixed(4)};`,
+                `#include <begin_vertex>\n\ttransformed += normalize( normal ) * ${width.toFixed(5)};`,
               );
             };
             materials.set(source, { toon, outline });
@@ -215,6 +256,17 @@ export function createHeroVisuals(): HeroVisuals {
     let spellUntil = 0;
     let model: Object3D | null = null;
     let gone = false;
+    // The sword, for a model that wears one (entry.sword).
+    let blade: Object3D | null = null;
+    let steel: Object3D | null = null;
+    let sheathAnchor: Object3D | null = null;
+    let gripAnchor: Object3D | null = null;
+    let draw: AnimationAction | null = null;
+    let ready: AnimationAction | null = null;
+    let sheathe: AnimationAction | null = null;
+    let drawn = false;
+    /** Seconds since her last attack or cast: a drawn sword goes back after entry.sword.rest of them. */
+    let quiet = 0;
     /** Facing as a rotation around Y. Zero faces the camera (+Z). */
     let yaw = 0.35;
     let goalYaw = yaw;
@@ -227,6 +279,7 @@ export function createHeroVisuals(): HeroVisuals {
         instance.scale.setScalar(loaded.scale);
         instance.position.y = loaded.lift;
         const outlines: SkinnedMesh[] = [];
+        const propHulls: [Mesh, Mesh][] = [];
         const copies = new Map<Material, Material>();
         instance.traverse((node) => {
           const mesh = node as SkinnedMesh;
@@ -252,8 +305,11 @@ export function createHeroVisuals(): HeroVisuals {
             hull.position.copy(mesh.position);
             hull.quaternion.copy(mesh.quaternion);
             hull.scale.copy(mesh.scale);
+          } else {
+            propHulls.push([mesh, new Mesh(mesh.geometry, pair.outline)]);
           }
         });
+        for (const [mesh, hull] of propHulls) mesh.add(hull);
         root.remove(placeholder);
         root.add(instance);
         model = instance;
@@ -280,6 +336,26 @@ export function createHeroVisuals(): HeroVisuals {
           if (name === 'swing') swing = action;
           else spell = action;
         }
+        if (entry.sword) {
+          blade = instance.getObjectByName('Blade') ?? null;
+          steel = instance.getObjectByName('BladeSteel') ?? null;
+          sheathAnchor = instance.getObjectByName('BladeSheath') ?? null;
+          gripAnchor = instance.getObjectByName('BladeGrip') ?? null;
+          holdBlade(false);
+          const readyClip = clip(entry.sword.ready);
+          if (readyClip) ready = mixer.clipAction(readyClip);
+          for (const [name, source] of [
+            ['draw', clip(entry.sword.draw)],
+            ['sheathe', clip(entry.sword.sheathe)],
+          ] as const) {
+            if (!source) continue;
+            const action = mixer.clipAction(source);
+            action.setLoop(LoopOnce, 1);
+            action.clampWhenFinished = true;
+            if (name === 'draw') draw = action;
+            else sheathe = action;
+          }
+        }
         mixer.addEventListener('finished', (e) => {
           if (e.action === current) toIdle(0.18);
         });
@@ -296,9 +372,19 @@ export function createHeroVisuals(): HeroVisuals {
       if (previous && previous !== next) next.crossFadeFrom(previous, fade, false);
       current = next;
     }
+    /** Her rest pose: the idle, or with the sword drawn the low guard. */
     function toIdle(fade: number): void {
-      if (!idle) return;
-      fadeTo(idle, fade, idle.time, 1);
+      const rest = drawn && ready ? ready : idle;
+      if (!rest) return;
+      fadeTo(rest, fade, rest.time, 1);
+    }
+    /** Puts the blade in her hand or back in its scabbard (where its steel is hidden: it is wider than the scabbard). */
+    function holdBlade(inHand: boolean): void {
+      drawn = inHand;
+      const anchor = inHand ? gripAnchor : sheathAnchor;
+      if (!blade || !anchor) return;
+      anchor.add(blade);
+      if (steel) steel.visible = inHand;
     }
 
     return {
@@ -311,6 +397,13 @@ export function createHeroVisuals(): HeroVisuals {
       update(dt) {
         mixer?.update(dt);
         if (spell && current === spell && spell.time >= spellUntil) toIdle(0.25);
+        const sword = entry?.sword;
+        if (sword && blade) {
+          quiet += dt;
+          if (!drawn && draw && current === draw && draw.time >= sword.drawSwap) holdBlade(true);
+          if (drawn && sheathe && current === sheathe && sheathe.time >= sword.sheatheSwap) holdBlade(false);
+          if (drawn && sheathe && current === ready && quiet >= sword.rest) fadeTo(sheathe, 0.2, 0, 1);
+        }
         let turn = goalYaw - yaw;
         turn = Math.atan2(Math.sin(turn), Math.cos(turn));
         yaw += turn * Math.min(1, TURN_SPEED * dt);
@@ -321,7 +414,16 @@ export function createHeroVisuals(): HeroVisuals {
         // A cast holds her pose and facing until it hands back to idle; her shots still leave her hands.
         if (spell && current === spell) return;
         goalYaw = Math.atan2(targetX - root.position.x, targetZ - root.position.z);
+        quiet = 0;
         if (!swing || !idle) return;
+        if (draw) {
+          // The draw-cut runs to its end; a sheathed sword is drawn with one.
+          if (current === draw && draw.isRunning()) return;
+          if (!drawn) {
+            fadeTo(draw, 0.08, DRAW_START, DRAW_SPEED);
+            return;
+          }
+        }
         // A swing that is still in its first half is left alone, so fast attackers do not stutter.
         if (current === swing && swing.isRunning() && swing.time < swing.getClip().duration * 0.6) return;
         fadeTo(swing, 0.08, swing.getClip().duration * ATTACK_START, ATTACK_SPEED);
@@ -331,6 +433,14 @@ export function createHeroVisuals(): HeroVisuals {
         const dx = targetX - root.position.x;
         const dz = targetZ - root.position.z;
         if (dx * dx + dz * dz > 0.01) goalYaw = Math.atan2(dx, dz);
+        quiet = 0;
+        if (draw && entry?.sword && !drawn) {
+          // Sheathed, the cast is the draw-cut, timed like a cast clip so its cut meets the charge.
+          const cut = entry.sword.cut;
+          const start = Math.max(0, cut - lead * CAST_HURRY);
+          fadeTo(draw, 0.1, start, Math.max(0.6, (cut - start) / Math.max(0.05, lead)));
+          return;
+        }
         if (!spell || !entry) {
           if (swing && idle) fadeTo(swing, 0.08, swing.getClip().duration * ATTACK_START, ATTACK_SPEED);
           return;

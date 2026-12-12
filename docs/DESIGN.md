@@ -1264,6 +1264,35 @@ twice. Raw downloads go to `assets-src/` (git-ignored).
   Her voice, nine lines, a cast sound, five impacts and two arrow hits are
   ElevenLabs takes (about 360 credits, plus about 50 for transcripts that
   checked the words), screened by measurement and not yet heard by a person. The model is 40,226 triangles and 4.4 MB.
+- **Kaede v3, on trial (2026-12-12, owner upload):** the owner made a new
+  Kaede on the Meshy website (hakama, sash, shoulder guard) as three models:
+  her body, rigged by Meshy with one clip (Weapon_Combo_2), the drawn katana
+  and its scabbard, kept apart so she can draw, cut and sheathe. The game
+  plays her behind `?kaede=v3` (any build, Nightveil included); without it
+  Kaede stays v2, so the owner can compare. `tools/meshy/kaede_v3.py` builds
+  her and `pipeline.mjs pack kaede-v3` ships her (1.5 MB, 10,000 body
+  triangles, about 4,300 for the props; v2 is 40,000 and 2.4 MB):
+  - the rig is baked from centimetres under a 0.01 scale into metres;
+  - v2's Idle, Right_Hand_Sword_Slash and Charged_Slash are retargeted onto
+    it (both rigs are Meshy's, rest poses within about 14 degrees; each
+    bone's change from rest is copied in world space, then the hips are
+    moved each frame so the lower ankle stays on the ground);
+  - Weapon_Combo_2 is held in place (it walked a metre) and is her cast:
+    its last two-handed cut lands at 3.05 s;
+  - Ready (the idle with the blade low, tip forward and down), Draw (an iai
+    draw-cut from the left hip) and Sheathe (blade brought to the mouth and
+    slid home) are authored with two-bone IK; the left hand holds the
+    scabbard mouth while she draws and sheathes;
+  - the scabbard goes through her sash on the left hip, hilt forward and up.
+    The generated blade is wider than the generated scabbard, so the blade
+    is split into steel and hilt and the steel is hidden while sheathed.
+  In play: her first attack of a wave is the draw-cut; the blade changes
+  hands at 0.25 s into Draw. She waits in Ready, and 2.5 s after her last
+  attack or cast she sheathes. A cast while sheathed is the draw-cut,
+  timed like any cast. Checked as posed frames and in the game at close
+  zoom (draw, slashes, sheathe after the wave); the combo cast was seen
+  only as posed frames. Her fingers have no bones, so her open hand holds
+  the hilt. Her 2D portrait, voice and sounds are still v2's.
 
 ## 6. Schedule
 

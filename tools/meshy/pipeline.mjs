@@ -301,7 +301,9 @@ function pack(id, texture) {
   // Many copies on screen at once (regular enemies): fewer triangles, set per brief with `"simplify": <ratio>`.
   const ratio = JSON.parse(readFileSync(join(HERE, 'briefs.json'), 'utf8')).units[id]?.simplify;
   if (ratio) gt('simplify', tmp, tmp, '--ratio', String(ratio), '--error', '0.002');
-  gt('prune', tmp, out);
+  // A brief with `"keepLeaves": true` keeps empty nodes: anchors the game hangs a prop on (Kaede v3's BladeGrip).
+  const keepLeaves = JSON.parse(readFileSync(join(HERE, 'briefs.json'), 'utf8')).units[id]?.keepLeaves;
+  gt('prune', tmp, out, ...(keepLeaves ? ['--keep-leaves', 'true'] : []));
 }
 
 /** Splits a GLB file into its JSON document and its binary buffer. */

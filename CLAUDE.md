@@ -48,6 +48,8 @@ tools/       Dev-time scripts. `tools/meshy/pipeline.mjs` is the asset pipeline
              turnaround sheets in `tools/meshy/concepts/` (a `views` brief).
              `tools/meshy/reweight.py` re-weights an imported rig's skin
              (cloth off the arms, rigid props, skin held; config per hero).
+             `tools/meshy/kaede_v3.py` builds Kaede v3 (retargeted clips,
+             IK draw and sheathe, blade and scabbard anchors).
              `tools/balance` is the
              balance bot: `node --run balance -- --seeds 30 --policy sensible`.
              `tools/audio` masters and meters the sounds (usage in headers).
@@ -149,7 +151,7 @@ sett road two cells wide with a low dark kerb, the same grass everywhere a
 hero may stand, sun shadows, void backdrop). Each hero stands on a pad that stays in
 its own cell: a tinted wash, a crisp rim line, and a spill of light only on
 open sides (DESIGN.md section 2, "Hero pads"). The camera opens on four fifths of the map
-(`src/render/camera.ts`). All nine heroes have Meshy models with cel shading: eight v2 models from GPT Image turnaround sheets, and Elowen, an owner-uploaded CC0 model re-weighted by `tools/meshy/reweight.py` (DESIGN.md section 5)
+(`src/render/camera.ts`). All nine heroes have Meshy models with cel shading: eight v2 models from GPT Image turnaround sheets, and Elowen, an owner-uploaded CC0 model re-weighted by `tools/meshy/reweight.py` (DESIGN.md section 5); `?kaede=v3` swaps in the owner's Kaede v3 on trial, who draws, cuts and sheathes a separate katana
 (`src/render/heroes.ts`) and 2D portraits (`src/ui/hud/art`, cut by
 `tools/portraits.py`); every enemy has a Meshy model too (`src/render/enemies.ts`;
 spheres only while a file loads), and an enemy a portal contract brought wears
