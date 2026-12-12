@@ -353,7 +353,19 @@ prompt describes Riftward's own scene.
   below its hem, the forearm to the same hilt. Two takes, 350 credits each:
   `lbtlcPuqCq1Qciu9OGdL` (C, shipped: the arm runs from the shoulder through
   the sleeve without a break) and `vQDg2QZtUlwaPkg4kcJU`.
-- **Encode:** `python3 -I tools/art/keyart.py C.png` (no shift): 503 KB and
-  163 KB. A26 art spent 1,548 credits in all.
+- **Rejected:** the owner on C: "her body is not proportionally correct,
+  impossible to look like that, arm placement and more". The low angle, the
+  look back over the shoulder and the wind-braced twist were the cause.
+- **v5:** two new nodes with an anatomy paragraph first (adult proportions
+  about 7.5 heads, a full torso, both arms from the shoulders with equal
+  upper arm and forearm and visible elbows, sleeves hanging from the
+  shoulders), a chest-height camera and a normal lens, and a simple pose
+  turned toward the menu. `8TyMkiAbXxidpTa66jG4` (ready stance: right hand
+  on the hilt, left hand on the scabbard below the guard) gave
+  `CN9x4bmx8JyDz6hVO5qv` (shipped) and `Ux15ujmv5H1nIxcrcWJP`;
+  `9OWnA6ATMxtetv4AOTT4` (blade on her shoulder) gave `11lVUpjMTii38cj31RqX`
+  and `VfmcBXNl0NUNuwubVkte`. 424 credits each.
+- **Encode:** `python3 -I tools/art/keyart.py a1.png` (no shift): 534 KB and
+  166 KB. A26 art spent 3,244 credits in all.
 - **Type:** Permanent Marker (Apache 2.0) and Marcellus SC (OFL), the Latin
   woff2 files from Fontsource, licences beside them in `src/ui/hud/fonts`.

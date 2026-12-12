@@ -1451,9 +1451,11 @@ twice. Raw downloads go to `assets-src/` (git-ignored).
   redrawn to those rules at an eye-level camera, with no floating effects.
   Ilyra and Aurel stay the palest (white and gold costumes). The title key
   art (`src/ui/hud/art/key.webp`, 2560 by 1440, and `key-small.webp`) is v4
-  since ask A26: Kaede in ink-brush anime before the torn magenta rift, a
-  dark calm left for the menu; her sword arm was redrawn after the owner's
-  note that it was anatomically off. None of the owner's references were fed
+  since ask A26: Kaede in ink-brush anime before the torn magenta rift, in a
+  ready stance (hand on the hilt, about to draw), a dark calm left for the
+  menu. The first v4 pick was redrawn after the owner found its body and arms
+  out of proportion; v5 prompts put anatomy first, with a chest-height camera
+  and a simple pose. None of the owner's references were fed
   to the generator. Every item
   has a 128 px painted icon without a frame (`src/ui/hud/items`); the HUD
   draws the rarity frame. Prompts, picks and costs: `docs/notes/portraits-v3.md`.
