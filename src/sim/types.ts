@@ -365,8 +365,8 @@ export interface AffixDef {
 
 export interface AdventureDef {
   maxTier: number;
-  /** Enemy HP multiplier = 1 + hpPerTier * (tier - 1). */
-  hpPerTier: number;
+  /** Enemy HP multiplier of each tier, tier 1 first: one entry per tier up to maxTier. */
+  hp: number[];
   /** Wave threat budget multiplier = 1 + countPerTier * (tier - 1). */
   countPerTier: number;
   /**

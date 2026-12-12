@@ -20,7 +20,8 @@ import { doNothing, sensible, type Policy } from './policy';
  *   --usage          also print gold by source and how often each economy system is used
  *   --waves          also print the average time and leaks of every wave
  *   --set PATH=VALUE try a balance number without editing data, for example
- *                    --set waves.hpGrowth.quadratic=0.08 (repeatable; enemies by id: enemies.world-eater.hp=900)
+ *                    --set waves.hpGrowth.quadratic=0.08 (repeatable; enemies by id: enemies.world-eater.hp=900;
+ *                    a list of numbers by index from 0: adventure.hp.2=1.3 sets tier 3)
  */
 
 export interface RunResult {
@@ -223,7 +224,7 @@ function withOverrides(content: Content, args: string[]): Content {
     const keys = path.split('.');
     let node: unknown = copy;
     for (const key of keys.slice(0, -1)) {
-      node = Array.isArray(node) ? node.find((entry: { id?: string }) => entry.id === key) : (node as Record<string, unknown>)[key];
+      node = Array.isArray(node) && !/^\d+$/.test(key) ? node.find((entry: { id?: string }) => entry.id === key) : (node as Record<string, unknown>)[key];
       if (node === undefined || node === null) throw new Error(`--set: nothing at "${key}" in ${path}`);
     }
     const last = keys.at(-1)!;

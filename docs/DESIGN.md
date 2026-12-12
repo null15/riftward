@@ -478,17 +478,25 @@ Everything in this section is **DEFAULT** unless marked otherwise.
 
   | Hero | Bane | Why |
   | --- | --- | --- |
-  | Brann | Elites | a knight against knights; his stuns are halved on elites |
-  | Orrin | Constructs | lightning runs through metal |
+  | Brann | Constructs | heavy blows for armored enemies |
+  | Orrin | Horde | lightning jumps through packs |
   | Juno | Spirits | the longest reach catches the fastest enemies |
-  | Hilde | Horde | wide swings into packs |
+  | Hilde | Elites | the Rift Breaker breaks knights |
   | Kaede | Bosses | single-target cuts |
-  | Lysa | Horde | bursting bolts |
-  | Ilyra | Spirits | starlight against void |
+  | Lysa | Spirits | her hex binds void spirits |
+  | Ilyra | Horde | the beam runs through a line of enemies |
   | Aurel | Constructs | the sunforge melts them |
 
-  The starter five cover all five groups. The player plans from the coming
-  wave's make-up (`waveMakeup` in `src/sim/economy.ts`).
+  The big groups (Horde, Constructs) go to heroes that deal less damage,
+  the small ones (Elites, Bosses) to the two that deal the most, so no hero
+  becomes best through her bane. Balance bot, Adventure 3 with all eight
+  heroes, share of the team's damage without and with banes: Hilde 20.5% and
+  18.5%, Kaede 17.0% and 14.9%, Lysa 15.2% and 15.9%, Juno 12.2% and 13.2%,
+  Aurel 11.7% and 12.4%, Ilyra 8.8% and 9.5%, Orrin 8.5% and 9.4%, Brann
+  6.6% and 6.3%. A first draft gave the Horde to Hilde and Lysa, which
+  helped the strongest heroes most. The starter five cover every group but
+  Elites; Hilde, the first unlock, brings them. The player plans from the
+  coming wave's make-up (`waveMakeup` in `src/sim/economy.ts`).
 - Ability bar: 4 slots, unlocked at hero level 1, 4, 8 and 12. Each slot offers 3
   cards from that hero's pool. Slot 4 offers ultimates only.
 - Inventory: 6 slots (2 by 3), like Warcraft III.
@@ -562,9 +570,14 @@ Everything in this section is **DEFAULT** unless marked otherwise.
   rarity on every tier (2026-12-12). The old upgrade, one rarity better
   from Adventure 3, was worth more than two tiers of difficulty and made
   Adventure 3 easier than Adventure 2 in the balance bot.
-- Contracts are most of a sensible player's income: the bot signs about 35
-  per run, and on Adventure 1 it wins 9 runs in 10 with them and about 1 in
-  5 without them.
+- Income (DEFAULT, 2026-12-12, balance bot on Adventure 1 with a new
+  account's heroes, 300 seeds): a sensible player earns about 4,780 gold a
+  run from kills (contract enemies included), 1,230 from wave clears and 550
+  from contract rewards, and signs about 34 contracts. Before the shift it
+  was 2,920, 1,230 and 960, and the bot won about 1 run in 5 without
+  contracts. Now: 93% signing up to two a wave, 80% signing at most one,
+  44% signing none. Contracts stay clearly worth signing; a player who
+  signs fewer is not doomed.
 
 ### 3.6 Enemies and waves
 
@@ -587,15 +600,22 @@ Everything in this section is **DEFAULT** unless marked otherwise.
 
 ### 3.7 Adventures and account
 
-- Adventure N multiplies enemy HP by 1 + 0.065 (N - 1) and the wave threat
-  budget (the enemy count) by 1 + 0.02 (N - 1). The bonus eases in over the
-  first six waves. From Adventure 2 each tier adds one affix, drawn with the
-  run seed; there are five, so Adventure 6 and up have all of them. At
-  these values the affixes are mostly flavour: alone, each moves the bot's
-  win rate by 0 to 8 points (on a 53% base, within its noise), so HP does
-  most of the work from tier to tier. The first values cost 13 to 30
-  points each (Regenerating more than 40% more HP), except Plated, whose 4
-  armor did nothing.
+- Adventure N multiplies enemy HP by a value from a table (DEFAULT,
+  2026-12-12; `hp` in `src/data/adventure.ts`) and the wave threat budget
+  (the enemy count) by 1 + 0.02 (N - 1). The bonus eases in over the first
+  six waves. From Adventure 2 each tier adds one affix, drawn with the run
+  seed; there are five, so Adventure 6 and up have all of them.
+
+  | Adventure | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 |
+  | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+  | Enemy HP | 1.10 | 1.26 | 1.39 | 1.39 | 1.39 | 1.39 | 1.44 | 1.51 | 1.54 | 1.58 |
+  | Affixes | 0 | 1 | 2 | 3 | 4 | 5 | 5 | 5 | 5 | 5 |
+
+  The big steps at Adventures 2 and 3 make up for the heroes a player
+  unlocks there. Adventures 3 to 6 share one HP value and each adds an
+  affix; from Adventure 7, with no affix left, HP rises. The first version
+  was one linear step (1 + 0.065 (N - 1)); it could not fit the curve once
+  the player's real hero pool was used.
 
   | Affix | Effect |
   | --- | --- |
@@ -605,49 +625,65 @@ Everything in this section is **DEFAULT** unless marked otherwise.
   | Regenerating | Enemies regain 0.15% of their HP every second |
   | Unyielding | Stuns, slows and knockbacks are 12% weaker |
 
-- The steps are small because the outcome is steep. On Adventure 1, 30% more
-  enemy HP takes the bot from about 95% wins to about 45%, and twice the HP
-  to almost none.
-- **DEFAULT difficulty targets** (agent, 2026-12-12; the owner has set no
-  numbers). Measured with the balance bot's sensible policy, 300 seeds per
-  cell (bot seeds 1 to 300). "Starter" is a new account's five heroes, "all"
-  is all eight. Two runs of 150 seeds differed by up to 16 points in one
-  cell, so read a single cell as plus or minus 5.
+- Affixes are no longer flavour. On Adventure 5 (four of the five in each
+  run, so each is present in four runs of five), switching one off raises
+  the bot's win rate from 26% to: Swift 53%, Frenzied 43%, Plated 41%,
+  Regenerating 41%, Unyielding 33% (150 seeds, HP 1.41). Before Command,
+  Train and banes each moved it by 0 to 8 points.
+- The outcome is steep: in the middle of the curve 0.01 more enemy HP moves
+  the bot's win rate by 2 to 5 points.
+- **DEFAULT difficulty targets** (lead, 2026-12-12, for the heroes a player
+  really has; the owner wants Adventures 2 and 3 clearly harder than 1:
+  "winning takes planning"). Measured with the balance bot's sensible
+  policy, 300 seeds per cell (bot seeds 1 to 300). "Real" is the pool of an
+  account that won each lower Adventure once (`--pool real`): five heroes on
+  Adventure 1, seven on 2 (Hilde at account level 2, Ilyra for clearing
+  Adventure 1), all eight from 3 (Aurel for clearing Adventure 2).
+  "Starter" is a new account's five, "all" is all eight. Read a single cell
+  as plus or minus 5.
 
   | Adventure | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 |
   | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-  | Target, starter | 90 to 100% | 80% | 65% | | 45% | | 30% | | | |
-  | Target, all | | | | | | | | | | 10 to 20% |
-  | Bot, starter | 94% | 85% | 70% | 52% | 32% | 16% | 11% | 8% | 3% | 4% |
-  | Bot, all | 100% | 98% | 97% | 85% | 71% | 47% | 39% | 31% | 20% | 14% |
+  | Target, real | 90% | 75% | 60% | | 40% | | 25% | | | 10 to 15% |
+  | Bot, real | 93% | 76% | 56% | 49% | 42% | 29% | 25% | 19% | 17% | 14% |
+  | Bot, starter | 93% | 71% | 35% | 34% | 19% | 17% | 16% | 9% | 11% | 8% |
+  | Bot, all | 99% | 89% | 56% | 49% | 42% | 29% | 25% | 19% | 17% | 14% |
 
-  - Met: starter Adventures 1 to 3 (Adventure 2 is 5 points easy), all
-    heroes on Adventure 10, whose losing runs reach wave 21 (median; target
-    12 or more), and a fall from tier to tier in both rows.
-  - Missed: starter Adventure 5 (32% against 45%) and 7 (11% against 30%).
-    The targets conflict with one linear HP step per tier. Without affixes,
-    the bot reaches 45% near 1.3 times Adventure 1's enemy HP and 30% near
-    1.4 with starter heroes, and 15% near 1.8 with all heroes. Reaching 1.8
-    at Adventure 10 puts Adventure 5 near 1.36 and 7 near 1.53, so even with
-    no affixes the starter row would be near 37% and 18%. The three heroes
-    outside the starter pool add 40 to 50 points in the middle of the curve.
-    Which row governs is OPEN (section 7).
-  - The curve a player meets is flatter at the start. A player has seven
-    heroes on Adventure 2 (Hilde at account level 2, Ilyra for clearing
-    Adventure 1) and all eight from Adventure 3 (Aurel for clearing
-    Adventure 2). With seven heroes the bot wins Adventure 2 in 94% and
-    Adventure 3 in 91% of runs, as often as Adventure 1 with the starter
-    five. The unlock timing in `src/data/progression.ts` is the lever.
-  - Adventure 1 lives: the bot's winning runs keep 17.6 of 20 lives on
-    average (target 12 to 17). Seven in ten never leak; the rest lose 5 or
-    10 lives to the elite, which leaks in about one run in five on wave 15
-    and one in fifty on wave 5.
+  - Met, within the noise: every real target. Adventure 3 is 4 points hard;
+    the HP it shares with Adventures 4 to 6 was set for the four of them.
+    The win rate falls from tier to tier in every row.
+  - Before this pass the real row was 94% on Adventure 2 and 91% on
+    Adventure 3, as easy as Adventure 1.
+  - Adventure 1 lives: the bot's winning runs keep 16.8 of 20 lives on
+    average. The elite leaks (5 lives) in about one run in five on wave 5
+    and three in ten on wave 15; a few late regular leaks come in losing
+    runs.
+  - Losing runs on Adventure 10 reach wave 20 (median).
   - Run length: about 55 game seconds per wave, 23 minutes for a won run on
-    Adventure 1, rising to 26 to 28 minutes on Adventure 7 and up, where
-    enemies take longer to kill.
-  - Policies: doing nothing loses on wave 2 on every tier. Without contracts
-    and with heroes only (no items, talents or rerolls) the bot does far
-    worse than the sensible policy on every tier.
+    Adventure 1, 24 minutes on Adventure 3.
+  - Policies: doing nothing loses on wave 2 on every tier; heroes only (no
+    items, talents, contracts, rerolls, Command or Train) loses by wave 11.
+- **Economy systems in the bot** (2026-12-12, 300 seeds, real pool). Use per
+  run of the sensible policy, Adventure 1 / 3 / 5: Command bought 2.0 / 4.7
+  / 4.5; levels trained 13.4 / 17.1 / 15.8; regular-enemy drops 13.3 / 11.0
+  / 9.7, of which a hero wore 4.9 / 8.2 / 7.7 (the rest were merged); damage
+  dealt with a bane bonus 21% / 23% / 22%. Win rate with one system
+  switched off:
+
+  | Adventure | 1 | 3 | 5 |
+  | --- | --- | --- | --- |
+  | Sensible | 93% | 56% | 42% |
+  | No Command bought (3 heroes) | 39% | 10% | 6% |
+  | No Train | 91% | 43% | 25% |
+  | Dropped items left unused | 87% | 56% | 27% |
+  | Bane bonuses zero (content) | 89% | 47% | 29% |
+  | No matchup preference (policy) | 92% | 56% | 44% |
+  | At most one contract a wave | 80% | 44% | 29% |
+  | No contracts | 44% | 10% | 5% |
+
+  The bane bonuses matter (4 to 13 points); the bot's own preference for
+  matching heroes adds nothing it can measure, because it fields every hero
+  it owns by mid-run, so its only choice is which Tavern offer to hire.
 - Account save, version-tagged: account level and XP, highest Adventure cleared,
   heroes unlocked for the shop pool, cosmetics (hero palettes, tile themes,
   titles), lifetime stats.
@@ -746,10 +782,11 @@ Rewritten on 2026-12-12 after a seeded run and a balance bot pass, when the
 owner closed the HUD mockups. The sim loop, account save and tiers exist;
 what a player sees does not.
 
-State on 2026-12-12: the tier curve is tuned (section 3.7). With a new
-account's heroes the bot wins Adventure 1 in 94% of runs with 17.6 of 20
-lives left, Adventure 3 in 70% and Adventure 5 in 32%; with all eight heroes
-it wins Adventure 10 in 14% and its losing runs reach wave 21. Per-hero
+State on 2026-12-12: the economy systems (Command, Train, drops from
+regular enemies, banes) are in the sim and the bot, without HUD controls.
+The tier curve is tuned for the heroes a player has on each tier (section
+3.7): the bot wins Adventure 1 in 93% of runs with 16.8 of 20 lives left,
+Adventure 2 in 76%, 3 in 56%, 5 in 42%, 7 in 25% and 10 in 14%. Per-hero
 balance is not tuned. Only Kaede has a model; seven heroes are capsules and
 enemies are spheres.
 
@@ -773,10 +810,10 @@ free (the camera still frames as if the HUD were absent).
 
 - Final game title (3 to 40 characters).
 - Item merge rule (section 3.3).
-- Which row of the difficulty targets governs (section 3.7): the starter
-  targets for Adventures 5 and 7 and the all-heroes target for Adventure 10
-  cannot all be met with one HP step per tier. And whether unlocks should
-  come later, so that Adventures 2 and 3 are harder than Adventure 1 for a
-  real player.
+- The difficulty curve now follows the heroes a player really has (section
+  3.7, set by the lead). Whether the owner wants other numbers is open.
+- Command's maximum equals the roster (8), so by mid-run the bench is empty
+  and choosing heroes by bane per wave never comes up. A maximum below the
+  roster would make the bench a choice, but a benched hero earns no XP.
 - Whether to enter the sponsor tracks. Meshy's track needs a post on X about the
   game. Each sponsor track needs the email of the owner's account there.

@@ -245,7 +245,7 @@ export function tinyContent(hero: Partial<HeroDef> = {}, over: Partial<Content> 
     },
     adventure: {
       maxTier: 10,
-      hpPerTier: 0.5,
+      hp: [1, 1.5, 2, 2.5, 3, 3.5, 4, 4.5, 5, 5.5],
       countPerTier: 0.5,
       rampWaves: 1,
       affixes: [],
