@@ -1,0 +1,45 @@
+[Unit]
+Description=Riftward private preview: password-protected static site behind Cloudflare Tunnel
+After=network.target
+
+[Service]
+Type=simple
+User=riftward-preview
+Group=riftward-preview
+EnvironmentFile=/etc/riftward-preview.env
+Environment=PREVIEW_ROOT=/opt/riftward-preview/site
+Environment=PREVIEW_PORT=8241
+ExecStart=/usr/bin/python3 -I /opt/riftward-preview/server.py
+Restart=on-failure
+RestartSec=3
+
+# The service only reads its own files and talks to loopback.
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectKernelLogs=yes
+ProtectControlGroups=yes
+ProtectClock=yes
+ProtectHostname=yes
+ProtectProc=invisible
+RestrictAddressFamilies=AF_INET AF_INET6
+RestrictNamespaces=yes
+RestrictRealtime=yes
+RestrictSUIDSGID=yes
+LockPersonality=yes
+SystemCallArchitectures=native
+SystemCallFilter=@system-service
+CapabilityBoundingSet=
+AmbientCapabilities=
+IPAddressDeny=any
+IPAddressAllow=localhost
+UMask=0077
+MemoryMax=256M
+TasksMax=64
+
+[Install]
+WantedBy=multi-user.target

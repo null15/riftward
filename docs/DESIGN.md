@@ -436,7 +436,15 @@ Consequences:
   Reference: an anime finisher cut-in with a diagonal letterbox frame.
 - **Budget:** owner's cap is USD 20 to 30 in total. Approved now: Meshy Pro promo
   (USD 1, 1,000 credits) and the free ElevenLabs Creator month. fal is acceptable
-  later if cheap. Ask the owner before any further spend.
+  later if cheap. Owner's yes on 2026-12-12: an ElevenLabs paid plan (the free
+  month is no longer offered; see section 5) and new Meshy models for portal
+  enemies. Ask the owner before any further spend.
+- **Private preview on Nightveil (owner's yes, 2026-12-12):** each build may go
+  to https://riftward.nightveil.dev as development goes, behind a password
+  form (`tools/nightveil/deploy.sh`, usage in its header). The password is
+  stored only as a hash in `/etc/riftward-preview.env`; the site runs as the
+  `riftward-preview` service on 127.0.0.1:8241 behind the machine's Cloudflare
+  Tunnel. This is not the jam build: the OpenGame entry has no login wall.
 - **Git:** commit to `main` in small steps. Do not push unless asked.
 
 ## 3. Game design defaults

@@ -21,6 +21,7 @@ package scripts run with `node --run`.
 | Tests | `node --run test` |
 | Production build to `dist/` | `node --run build` |
 | OpenGame packaging check | `corepack npx @opengamehq/cli check . --build` |
+| Private preview to riftward.nightveil.dev (password form; owner approved) | `tools/nightveil/deploy.sh` |
 
 Run typecheck, tests and build before every commit. Do not leave a dev server
 running.
