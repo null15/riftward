@@ -8,9 +8,16 @@ import { doNothing, sensible, type Policy } from './policy';
  * wave reached and time per wave. Run with `node --run balance -- [options]`.
  *
  *   --seeds N        runs per row (default 40)
+ *   --first-seed N   first bot seed (default 1), to split one table over several processes
  *   --tiers 1,2,3    Adventure tiers (default 1,2,3)
- *   --pool starter   hero pool: "starter" (a new account) or "all" (default: both)
- *   --policy NAME    sensible, heroes-only, no-contracts, nothing (default: sensible and nothing)
+ *   --pool NAME      hero pool: "starter" (a new account), "all", or "real": what an account
+ *                    that won each lower Adventure once has (5 heroes on A1, 7 on A2, 8 from A3).
+ *                    Default: starter and all
+ *   --policy NAME    sensible, heroes-only, nothing, or sensible with one part switched off:
+ *                    no-contracts, no-talents, no-items, no-command, no-train, no-drops,
+ *                    no-matchups; few-contracts signs at most one contract a wave
+ *                    (default: sensible and nothing)
+ *   --usage          also print gold by source and how often each economy system is used
  *   --waves          also print the average time and leaks of every wave
  *   --set PATH=VALUE try a balance number without editing data, for example
  *                    --set waves.hpGrowth.quadratic=0.08 (repeatable; enemies by id: enemies.world-eater.hp=900)
@@ -31,14 +38,30 @@ export interface RunResult {
   contractsFailed: number;
   waveSeconds: number[];
   waveLeaks: number[];
+  /** Gold from kill bounties, wave clear rewards and contract rewards. */
+  goldKills: number;
+  goldWaves: number;
+  goldContracts: number;
+  commandBought: number;
+  levelsTrained: number;
+  /** Items regular enemies dropped, and how many of them a hero wore at some point. */
+  regularDrops: number;
+  dropsWorn: number;
+  /** Share of all damage dealt with a bane bonus. */
+  baneShare: number;
 }
 
 const POLICIES: Record<string, () => Policy> = {
   sensible: () => sensible(),
   'heroes-only': () => sensible({ items: false, talents: false, contracts: false, rerolls: false }, 'heroes-only'),
   'no-contracts': () => sensible({ contracts: false }, 'no-contracts'),
+  'few-contracts': () => sensible({ contractLimit: 1 }, 'few-contracts'),
   'no-talents': () => sensible({ talents: false }, 'no-talents'),
   'no-items': () => sensible({ items: false }, 'no-items'),
+  'no-command': () => sensible({ command: false }, 'no-command'),
+  'no-train': () => sensible({ train: false }, 'no-train'),
+  'no-drops': () => sensible({ drops: false }, 'no-drops'),
+  'no-matchups': () => sensible({ matchups: false }, 'no-matchups'),
   nothing: () => doNothing,
 };
 
@@ -48,20 +71,33 @@ export function playRun(content: Content, seed: number, tier: number, heroPool: 
   let leaksAtStart = 0;
   const waveSeconds: number[] = [];
   const waveLeaks: number[] = [];
+  const gold = { kills: 0, waves: 0, contracts: 0 };
+  const regularDrops = new Set<number>();
+  const worn = new Set<number>();
   const result = runHeadless(sim, {
     maxSteps: 2_000_000,
     onPrep: (s) => {
       policy.onPrep(s);
       leaksAtStart = s.state.stats.leaks;
+      for (const h of [...s.state.heroes, ...s.state.bench]) for (const i of h.items) if (i && regularDrops.has(i.uid)) worn.add(i.uid);
     },
     onEvents: (s, events) => {
       if (s.state.enemies.length > peakEnemies) peakEnemies = s.state.enemies.length;
       for (const e of events) {
+        if (e.type === 'kill') gold.kills += e.gold;
+        else if (e.type === 'contractResult' && e.success && e.reward.kind === 'gold') gold.contracts += e.reward.amount;
+        else if (e.type === 'itemDropped' && s.enemyDefs.get(e.enemyDefId)!.kind === 'regular') regularDrops.add(e.itemUid);
         if (e.type !== 'waveEnd' && e.type !== 'runLost') continue;
+        if (e.type === 'waveEnd') gold.waves += e.gold;
         waveSeconds.push(s.state.waveTime);
         waveLeaks.push(s.state.stats.leaks - leaksAtStart);
       }
       policy.onEvents(s, events);
+      // Items equipped during a wave (drops are equipped as they fall).
+      for (const e of events) {
+        if (e.type !== 'itemGained') continue;
+        for (const h of [...s.state.heroes, ...s.state.bench]) for (const i of h.items) if (i && regularDrops.has(i.uid)) worn.add(i.uid);
+      }
     },
   });
   const s = sim.state;
@@ -78,7 +114,34 @@ export function playRun(content: Content, seed: number, tier: number, heroPool: 
     contractsFailed: s.stats.contractsFailed,
     waveSeconds,
     waveLeaks,
+    goldKills: gold.kills,
+    goldWaves: gold.waves,
+    goldContracts: gold.contracts,
+    commandBought: s.stats.commandBought,
+    levelsTrained: s.stats.levelsTrained,
+    regularDrops: regularDrops.size,
+    dropsWorn: worn.size,
+    baneShare: s.stats.damage > 0 ? s.stats.baneDamage / s.stats.damage : 0,
   };
+}
+
+/** Hero pool of an account that won each Adventure below `tier` once and played nothing else. */
+export function realPool(tier: number): string[] {
+  const p = PROGRESSION;
+  let level = 1;
+  let xp = 0;
+  for (let t = 1; t < tier; t++) {
+    xp += Math.round((p.runXp.perWave * CONTENT.waves.totalWaves + p.runXp.winBonus) * (1 + p.runXp.tierBonus * (t - 1)));
+    while (xp >= Math.round(p.levelXp.base * Math.pow(p.levelXp.growth, level - 1))) {
+      xp -= Math.round(p.levelXp.base * Math.pow(p.levelXp.growth, level - 1));
+      level += 1;
+    }
+  }
+  const pool = [...p.starterHeroes];
+  for (const u of p.heroUnlocks) {
+    if (u.rule.kind === 'level' ? level >= u.rule.level : tier > u.rule.tier) pool.push(u.heroId);
+  }
+  return pool;
 }
 
 const mean = (xs: number[]): number => (xs.length === 0 ? 0 : xs.reduce((a, b) => a + b, 0) / xs.length);
@@ -108,6 +171,32 @@ export function summarize(label: string, runs: RunResult[]): string {
     pad(mean(runs.filter((r) => r.won).map((r) => r.baseHp)).toFixed(1), 7),
   ].join(' ');
 }
+
+/** Per run: gold by source, then how often each economy system was used. */
+export function summarizeUsage(label: string, runs: RunResult[]): string {
+  const avg = (f: (r: RunResult) => number, digits = 1): string => mean(runs.map(f)).toFixed(digits);
+  return [
+    label.padEnd(30),
+    pad(avg((r) => r.goldKills, 0), 7),
+    pad(avg((r) => r.goldWaves, 0), 7),
+    pad(avg((r) => r.goldContracts, 0), 7),
+    pad(avg((r) => r.commandBought), 8),
+    pad(avg((r) => r.levelsTrained), 8),
+    pad(`${avg((r) => r.dropsWorn)}/${avg((r) => r.regularDrops)}`, 10),
+    pad(`${(100 * mean(runs.map((r) => r.baneShare))).toFixed(1)}%`, 7),
+  ].join(' ');
+}
+
+export const USAGE_HEADER = [
+  'run'.padEnd(30),
+  pad('g kill', 7),
+  pad('g wave', 7),
+  pad('g contr', 7),
+  pad('command', 8),
+  pad('trained', 8),
+  pad('drops', 10),
+  pad('bane', 7),
+].join(' ');
 
 export const HEADER = [
   'run'.padEnd(30),
@@ -155,9 +244,13 @@ export async function main(args: string[]): Promise<void> {
   const seeds = Number(option(args, 'seeds') ?? 40);
   const tiers = (option(args, 'tiers') ?? '1,2,3').split(',').map(Number);
   const poolArg = option(args, 'pool');
-  const pools: Array<[string, readonly string[] | undefined]> = [];
-  if (!poolArg || poolArg === 'starter') pools.push(['starter', PROGRESSION.starterHeroes]);
-  if (!poolArg || poolArg === 'all') pools.push(['all', undefined]);
+  /** A pool name and the hero ids for a tier (undefined = every hero). */
+  const pools: Array<[string, (tier: number) => readonly string[] | undefined]> = [];
+  if (!poolArg || poolArg === 'starter') pools.push(['starter', () => PROGRESSION.starterHeroes]);
+  if (!poolArg || poolArg === 'all') pools.push(['all', () => undefined]);
+  if (poolArg === 'real') pools.push(['real', realPool]);
+  const usage = args.includes('--usage');
+  const firstSeed = Number(option(args, 'first-seed') ?? 1);
   const policyArg = option(args, 'policy');
   const policyNames = policyArg ? policyArg.split(',') : ['sensible', 'nothing'];
 
@@ -165,6 +258,7 @@ export async function main(args: string[]): Promise<void> {
   console.log(`${seeds} seeds per row. s/wave = game seconds per wave played. contracts = paid/failed per run. hp left = citadel HP of won runs.`);
   console.log(HEADER);
   const started = Date.now();
+  const usageLines: string[] = [];
   for (const policyName of policyNames) {
     const make = POLICIES[policyName];
     if (!make) throw new Error(`unknown policy "${policyName}". Known: ${Object.keys(POLICIES).join(', ')}`);
@@ -172,10 +266,17 @@ export async function main(args: string[]): Promise<void> {
       if (policyName === 'nothing' && poolName !== pools[0]![0]) continue; // the pool does not matter when nothing is bought
       for (const tier of tiers) {
         const runs: RunResult[] = [];
-        for (let seed = 1; seed <= seeds; seed++) runs.push(playRun(content, seed * 7919, tier, pool, make()));
-        console.log(summarize(`A${tier} ${policyName} (${poolName} pool)`, runs));
+        for (let seed = firstSeed; seed < firstSeed + seeds; seed++) runs.push(playRun(content, seed * 7919, tier, pool(tier), make()));
+        const label = `A${tier} ${policyName} (${poolName} pool)`;
+        console.log(summarize(label, runs));
+        usageLines.push(summarizeUsage(label, runs));
       }
     }
+  }
+  if (usage) {
+    console.log('\nPer run: gold from kills, wave clears and contract rewards; Command bought; levels trained; regular drops worn/dropped; damage share with a bane bonus.');
+    console.log(USAGE_HEADER);
+    for (const line of usageLines) console.log(line);
   }
   console.log(`done in ${((Date.now() - started) / 1000).toFixed(1)} s`);
 
@@ -183,7 +284,7 @@ export async function main(args: string[]): Promise<void> {
     for (const [poolName, pool] of pools) {
       for (const tier of tiers) {
         const runs: RunResult[] = [];
-        for (let seed = 1; seed <= seeds; seed++) runs.push(playRun(content, seed * 7919, tier, pool, sensible()));
+        for (let seed = firstSeed; seed < firstSeed + seeds; seed++) runs.push(playRun(content, seed * 7919, tier, pool(tier), sensible()));
         console.log(`\nA${tier} sensible (${poolName} pool), per wave: runs that reached it, average seconds, average leaks`);
         for (let w = 0; w < content.waves.totalWaves; w++) {
           const reached = runs.filter((r) => r.waveSeconds.length > w);

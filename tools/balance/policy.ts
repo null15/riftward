@@ -1,4 +1,16 @@
-import { RARITIES, dispatch, type HeroDef, type HeroState, type ItemDef, type Sim, type SimEvent, type StatKey } from '../../src/sim';
+import {
+  RARITIES,
+  commandPrice,
+  dispatch,
+  trainPrice,
+  type EnemyGroup,
+  type HeroDef,
+  type HeroState,
+  type ItemDef,
+  type Sim,
+  type SimEvent,
+  type StatKey,
+} from '../../src/sim';
 
 /**
  * Player policies for headless runs. A policy only uses `dispatch`, exactly
@@ -22,19 +34,41 @@ export interface SensibleOptions {
   talents: boolean;
   /** Accept portal contracts when the last wave went well. */
   contracts: boolean;
+  /** Most contracts signed per wave (the rules allow two). */
+  contractLimit: number;
   /** Reroll the shop with spare gold. */
   rerolls: boolean;
+  /** Buy Command when a hired hero has no room on the field. Off: the team stays at the starting Command. */
+  command: boolean;
+  /** Train heroes with spare gold. */
+  train: boolean;
+  /** Use items that regular enemies drop. Off: such items stay in the stash, unused. */
+  drops: boolean;
+  /** Prefer heroes whose bane matches the coming waves, when hiring and when choosing who fights. */
+  matchups: boolean;
 }
 
-const ALL_ON: SensibleOptions = { items: true, talents: true, contracts: true, rerolls: true };
+const ALL_ON: SensibleOptions = {
+  items: true,
+  talents: true,
+  contracts: true,
+  contractLimit: 2,
+  rerolls: true,
+  command: true,
+  train: true,
+  drops: true,
+  matchups: true,
+};
 
 /**
- * A sensible but not expert player: buys every hero it can afford, puts each on
- * the free tile that covers the most path where enemies have been seen, moves
- * a hero that had nothing to shoot at, spends the rest on items, gives
- * each item to the hero it suits best, merges spares, picks a talent as soon as
- * one is offered (an arbitrary card of the three), and signs portal contracts
- * while the citadel is not taking damage.
+ * A sensible but not expert player: buys every hero it can afford and field
+ * (buying Command for her when needed), preferring heroes whose bane matches
+ * the coming waves; puts each on the free tile that covers the most path where
+ * enemies have been seen, moves a hero that had nothing to shoot at, spends the
+ * rest on items, gives each item (bought or dropped) to the hero it suits best,
+ * merges spares, trains the cheapest hero with spare gold, picks a talent as
+ * soon as one is offered (an arbitrary card of the three), and signs portal
+ * contracts while the citadel is not taking damage.
  */
 export function sensible(options: Partial<SensibleOptions> = {}, name = 'sensible'): Policy {
   const opt = { ...ALL_ON, ...options };
@@ -45,6 +79,8 @@ export function sensible(options: Partial<SensibleOptions> = {}, name = 'sensibl
   let reached = 0;
   let front = FIRST_FRONT;
   let wasBossWave = false;
+  /** Items regular enemies dropped, when the policy must not use them. */
+  const ignored = new Set<number>();
 
   function onPrep(sim: Sim): void {
     const s = sim.state;
@@ -69,17 +105,22 @@ export function sensible(options: Partial<SensibleOptions> = {}, name = 'sensibl
         if (regroup || hero.waveDamage === 0) dispatch(sim, { type: 'benchHero', heroUid: hero.uid });
       }
     }
-    placeBench(sim, stretch);
-    if (opt.items) manageItems(sim);
+    if (opt.matchups) fieldForMatchups(sim);
+    placeBench(sim, stretch, opt.matchups);
+    if (opt.items) manageItems(sim, ignored);
+    if (opt.train) train(sim, 0, false);
     if (opt.talents) pickTalents(sim);
-    if (opt.contracts) signContracts(sim, cleanWaves);
+    if (opt.contracts) signContracts(sim, cleanWaves, opt.contractLimit);
   }
 
   function onEvents(sim: Sim, events: readonly SimEvent[]): void {
     for (const enemy of sim.state.enemies) if (enemy.dist > reached) reached = enemy.dist;
     for (const e of events) {
+      if (e.type === 'itemDropped' && !opt.drops && sim.enemyDefs.get(e.enemyDefId)!.kind === 'regular') ignored.add(e.itemUid);
+    }
+    for (const e of events) {
       if (e.type === 'talentOffered' && opt.talents) pickTalents(sim);
-      else if (e.type === 'itemGained' && opt.items) manageItems(sim);
+      else if (e.type === 'itemGained' && opt.items) manageItems(sim, ignored);
     }
   }
 
@@ -107,20 +148,44 @@ function pickTalents(sim: Sim): void {
 function shop(sim: Sim, opt: SensibleOptions): void {
   const s = sim.state;
   for (let round = 0; round < 3; round++) {
-    // Heroes first, the most expensive one the gold allows.
+    // Heroes first: the best one the gold allows, as long as she can take the field
+    // (with one more Command if needed). With matchups, a hero whose bane fills the
+    // coming waves counts for more than her price.
     for (;;) {
+      const owned = s.heroes.length + s.bench.length;
+      const extra = owned < s.command ? 0 : opt.command ? commandPrice(sim) : null;
+      if (extra === null) break;
       let best = -1;
+      let bestScore = 0;
       for (let slot = 0; slot < s.shop.heroes.length; slot++) {
         const offer = s.shop.heroes[slot];
-        if (offer && offer.price <= s.gold && (best < 0 || offer.price > s.shop.heroes[best]!.price)) best = slot;
+        if (!offer || offer.price + extra > s.gold) continue;
+        const def = sim.heroDefs.get(offer.heroId)!;
+        const score = offer.price * (opt.matchups ? baneValue(sim, def.bane, comingShares(sim, 3)) : 1);
+        if (score > bestScore) {
+          best = slot;
+          bestScore = score;
+        }
       }
       if (best < 0 || !dispatch(sim, { type: 'buyHero', slot: best }).ok) break;
     }
+    // Room on the field for every hero bought.
+    if (opt.command) {
+      while (s.heroes.length + s.bench.length > s.command && dispatch(sim, { type: 'buyCommand' }).ok) {
+        // bought one
+      }
+    }
+
+    // Keep gold for the next hero, and her Command, while the team is small.
+    const owned = s.heroes.length + s.bench.length;
+    const wanted = Math.min(5, s.heroPool.length);
+    const command = opt.command && owned >= s.command && owned < wanted ? (commandPrice(sim) ?? 0) : 0;
+    const reserve = (owned < 3 ? 70 : owned < wanted ? 40 : 0) + command;
+
+    // A level that opens a talent slot is worth more than another item.
+    if (opt.train && round === 0) train(sim, reserve, true);
 
     if (opt.items) {
-      // Keep gold for the next hero while the team is small.
-      const owned = s.heroes.length + s.bench.length;
-      const reserve = owned < 3 ? 70 : owned < Math.min(5, s.heroPool.length) ? 40 : 0;
       const slots = s.shop.items
         .map((offer, slot) => ({ offer, slot }))
         .filter((x) => x.offer !== null)
@@ -132,6 +197,85 @@ function shop(sim: Sim, opt: SensibleOptions): void {
 
     const spare = 80 + s.wave * 12;
     if (!opt.rerolls || s.gold < s.shop.rerollCost + spare || !dispatch(sim, { type: 'rerollShop' }).ok) break;
+  }
+}
+
+// ---------- matchups ----------
+
+type Shares = Record<EnemyGroup, number>;
+
+/** Share of the enemy HP in each group over the next `waves` waves (contracts left out). */
+function comingShares(sim: Sim, waves: number): Shares {
+  const shares: Shares = { horde: 0, spirit: 0, construct: 0, elite: 0, boss: 0 };
+  let total = 0;
+  for (const wave of sim.waves.slice(sim.state.wave, sim.state.wave + waves)) {
+    for (const spawn of wave.spawns) {
+      const def = sim.enemyDefs.get(spawn.enemyId)!;
+      const hp = def.hp * wave.hpMult;
+      shares[def.group] += hp;
+      total += hp;
+    }
+  }
+  if (total > 0) for (const g of Object.keys(shares) as EnemyGroup[]) shares[g] /= total;
+  return shares;
+}
+
+/** 1 plus the bane bonus times the share of the enemies it applies to. */
+function baneValue(sim: Sim, bane: EnemyGroup, shares: Shares): number {
+  return 1 + sim.content.balance.bane[bane] * shares[bane];
+}
+
+/** A rough measure of a hero's strength: her price, her level, her items. */
+function power(sim: Sim, hero: HeroState): number {
+  const def = sim.heroDefs.get(hero.defId)!;
+  const items = hero.items.filter((i) => i !== null).length;
+  return sim.content.balance.shop.heroPrice[def.rarity] * (1 + 0.15 * (hero.level - 1)) * (1 + 0.08 * items);
+}
+
+/** How much the hero is worth in the next wave. */
+function matchupValue(sim: Sim, hero: HeroState, shares: Shares): number {
+  return power(sim, hero) * baneValue(sim, sim.heroDefs.get(hero.defId)!.bane, shares);
+}
+
+/**
+ * When more heroes are owned than Command allows on the field, the ones worth
+ * most against the next wave fight: the best benched hero replaces the weakest
+ * fielded one when she is worth at least 10% more.
+ */
+function fieldForMatchups(sim: Sim): void {
+  const s = sim.state;
+  if (s.bench.length === 0 || s.heroes.length < s.command) return;
+  const shares = comingShares(sim, 1);
+  const bench = [...s.bench].sort((a, b) => matchupValue(sim, b, shares) - matchupValue(sim, a, shares))[0]!;
+  const field = [...s.heroes].sort((a, b) => matchupValue(sim, a, shares) - matchupValue(sim, b, shares))[0]!;
+  // One swap per wave; placeBench then puts the better hero in the freed place.
+  if (matchupValue(sim, bench, shares) > 1.1 * matchupValue(sim, field, shares)) dispatch(sim, { type: 'benchHero', heroUid: field.uid });
+}
+
+// ---------- training ----------
+
+/**
+ * Buys levels for heroes on the field and keeps `reserve` gold. With
+ * `slotsOnly`, only levels that open a talent slot (before the items);
+ * otherwise any level with gold to spare, the cheapest first (the lowest hero).
+ */
+function train(sim: Sim, reserve: number, slotsOnly: boolean): void {
+  const s = sim.state;
+  const slotLevels = sim.content.balance.talentSlotLevels;
+  const keep = reserve + (slotsOnly ? 20 + 4 * s.wave : 40 + 6 * s.wave);
+  for (;;) {
+    let best: HeroState | null = null;
+    let bestPrice = Infinity;
+    for (const hero of s.heroes) {
+      const price = trainPrice(sim, hero);
+      if (price === null || s.gold - price < keep) continue;
+      if (slotsOnly && !slotLevels.includes(hero.level + 1)) continue;
+      if (price < bestPrice) {
+        best = hero;
+        bestPrice = price;
+      }
+    }
+    if (!best || !dispatch(sim, { type: 'trainHero', heroUid: best.uid }).ok) return;
   }
 }
 
@@ -161,13 +305,20 @@ function pathSamples(sim: Sim): { x: number; y: number }[] {
  * the front: the first `front` cells, where enemies have actually been seen.
  * Path beyond the front counts a little, so ties go to the tile with more reach.
  */
-function placeBench(sim: Sim, front: number): void {
+function placeBench(sim: Sim, front: number, matchups: boolean): void {
   const s = sim.state;
   if (s.bench.length === 0) return;
   const samples = pathSamples(sim);
   const { cols } = sim.map.def;
   const frontSamples = front * SAMPLES_PER_CELL;
-  for (const hero of [...s.bench]) {
+  // Command may not hold everyone: with matchups the heroes worth most against the next wave go first.
+  const order = [...s.bench];
+  if (matchups) {
+    const shares = comingShares(sim, 1);
+    order.sort((a, b) => matchupValue(sim, b, shares) - matchupValue(sim, a, shares));
+  }
+  for (const hero of order) {
+    if (s.heroes.length >= s.command) return;
     // How many heroes already cover each sample: a covered stretch is worth a little less.
     const covered = samples.map((p) => {
       let n = 0;
@@ -231,14 +382,15 @@ function fit(hero: HeroDef, item: ItemDef): number {
 
 const rank = (sim: Sim, defId: string): number => RARITIES.indexOf(sim.itemDefs.get(defId)!.rarity);
 
-function manageItems(sim: Sim): void {
+function manageItems(sim: Sim, ignored: ReadonlySet<number>): void {
   const s = sim.state;
   const heroes = (): HeroState[] => [...s.heroes, ...s.bench];
+  const stash = () => s.stash.filter((i) => !ignored.has(i.uid));
   for (let pass = 0; pass < 12; pass++) {
     let changed = false;
 
     // Best items first, each to the hero it suits best that still has a free slot.
-    for (const item of [...s.stash].sort((a, b) => rank(sim, b.defId) - rank(sim, a.defId))) {
+    for (const item of stash().sort((a, b) => rank(sim, b.defId) - rank(sim, a.defId))) {
       const def = sim.itemDefs.get(item.defId)!;
       let best: HeroState | null = null;
       let bestScore = 0;
@@ -255,7 +407,7 @@ function manageItems(sim: Sim): void {
     }
 
     // Everything is full: swap in a stash item for the weakest equipped item of a lower rarity.
-    for (const item of [...s.stash].sort((a, b) => rank(sim, b.defId) - rank(sim, a.defId))) {
+    for (const item of stash().sort((a, b) => rank(sim, b.defId) - rank(sim, a.defId))) {
       let target: { hero: HeroState; slot: number; rank: number } | null = null;
       for (const hero of heroes()) {
         hero.items.forEach((equipped, slot) => {
@@ -270,7 +422,7 @@ function manageItems(sim: Sim): void {
 
     // Spares that nobody can carry: merge three of a rarity into one of the next.
     for (const rarity of RARITIES) {
-      const same = s.stash.filter((i) => sim.itemDefs.get(i.defId)!.rarity === rarity);
+      const same = stash().filter((i) => sim.itemDefs.get(i.defId)!.rarity === rarity);
       if (same.length >= sim.content.balance.mergeCount && heroes().every((h) => h.items.every((i) => i !== null))) {
         const uids = same.slice(0, sim.content.balance.mergeCount).map((i) => i.uid);
         if (dispatch(sim, { type: 'mergeItems', itemUids: uids }).ok) changed = true;
@@ -282,7 +434,7 @@ function manageItems(sim: Sim): void {
 
 // ---------- contracts ----------
 
-function signContracts(sim: Sim, cleanWaves: number): void {
+function signContracts(sim: Sim, cleanWaves: number, most: number): void {
   const s = sim.state;
   if (s.heroes.length === 0) return;
   const nextWave = sim.waves[s.wave];
@@ -290,7 +442,7 @@ function signContracts(sim: Sim, cleanWaves: number): void {
   if (!nextWave || nextWave.kind === 'boss' || nextWave.kind === 'final') return;
   if (cleanWaves < 1 || s.baseHp < sim.content.balance.baseHp * 0.6) return;
   let signed = 0;
-  const limit = cleanWaves >= 3 ? 2 : 1;
+  const limit = Math.min(most, cleanWaves >= 3 ? 2 : 1);
   for (const contract of s.contracts) {
     if (signed >= limit) break;
     const elite = sim.enemyDefs.get(contract.enemyId)!.kind !== 'regular';
