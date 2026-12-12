@@ -7,18 +7,19 @@ import type { AdventureDef } from '../sim/types';
  * two different affixes and so on.
  *
  * Tuned with the balance bot (tools/balance, `--pool real`) for the heroes a
- * player has on each tier: five on Adventure 1, seven on 2, all eight from 3.
- * The two big HP steps (tiers 2 and 3) make up for the new heroes. Tiers 3
- * to 6 add an affix each and no HP; 5 and 6 trim it a little, because with
- * the tough early mobs (balance.ts, `regularHp`) the last affixes are the
- * steepest steps. From tier 7, with no affix left, HP carries the curve.
- * 0.01 more HP moves the win rate by 1 to 3 points. Pooled over 600 seeds:
- * 91, 76, 63, 51, 39, 29, 22, 16, 14 and 12% (DESIGN.md 3.7).
+ * player has on each tier: five on Adventure 1, seven on 2, eight on 3, all
+ * nine from 4. The two big HP steps (tiers 2 and 3) make up for the new
+ * heroes and, since the attack and armour types (ask A17), for the types
+ * they cover. Tiers 4 to 6 add an affix each and trim HP a little, because
+ * the last affixes are the steepest steps. From tier 7, with no affix left,
+ * HP carries the curve. 0.01 more HP moves the win rate by 1 to 5 points.
+ * Retuned once after asks A17 to A23 (DESIGN.md 3.7): 91, 77, 61, 47, 40,
+ * 33, 26, 18, 19 and 12% (600 seeds on 1, 2, 3, 5, 7 and 10, 300 on the rest).
  */
 export const ADVENTURE: AdventureDef = {
   maxTier: 10,
   // Enemy HP multiplier per tier, tier 1 first (was 1 + 0.065 per tier).
-  hp: [1.05, 1.21, 1.3, 1.3, 1.28, 1.25, 1.32, 1.36, 1.42, 1.45],
+  hp: [1.0, 1.38, 1.57, 1.55, 1.52, 1.48, 1.53, 1.57, 1.62, 1.7],
   countPerTier: 0.02,
   rampWaves: 6,
   affixes: [

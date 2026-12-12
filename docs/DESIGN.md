@@ -534,23 +534,30 @@ the Builder tip once.
   harder"): level 2 takes 34 XP and each level 40% more than the one before
   (`xpBase`, `xpGrowth`; it was 30 XP and 30%, and 25% before that). The
   balance bot's Kaede on Adventure 1 (median of the runs that reached the
-  wave, 60 seeds, before the retune of section 3.7):
+  wave; "now" is after the retune of section 3.7, 200 seeds, `--hits`;
+  "A06 alone" is the steeper curve before the retune, 60 seeds; "before"
+  is the old curve):
 
   | Before wave | 5 | 10 | 15 | 25 |
   | --- | --- | --- | --- | --- |
-  | XP only, now | 3 | 5 | 8 | 11 |
+  | XP only, now | 3 | 5 | 8 | 12 |
+  | XP only, A06 alone | 3 | 5 | 8 | 11 |
   | XP only, before | 3 | 5 | 9 | 12 |
-  | Trained, now | 3 | 5 | 9 | 13 |
+  | Trained, now | 3 | 5 | 10 | 14 |
+  | Trained, A06 alone | 3 | 5 | 9 | 13 |
   | Trained, before | 3 | 6 | 12 | 15 |
 
   The cap is now a goal, not a certainty: before, a trained hero reached
-  level 15 by the last wave in most runs.
+  level 15 by the last wave in most runs. After the retune the bot signs
+  more contracts (any number now, section 3.5), so XP contracts and
+  contract kills give back about one level by wave 25.
 - **Train** (DEFAULT, 2026-12-12; owner: "lvl up Manually"): between waves
   the player buys one level for an owned hero with gold, on the field or on
   the bench. The price rises with her level: 15 gold for level 2, then 14
   more per level (197 for level 15, 1,484 from 1 to 15; it was 10 and 8,
   114 and 868 until ask A06, so gold cannot buy past the steeper XP curve).
-  The bot trains 10 levels a run on Adventure 1 (13 before). A trained level is a
+  The bot trains 12.6 levels a run on Adventure 1 (10 with the steeper
+  curve before the retune, 13 before ask A06). A trained level is a
   level like any other: same stats, talent slots open at the same levels.
   XP keeps its own pace: the next level from XP needs the XP it would have
   needed without the trained levels, so a bought level stays a level ahead.
@@ -888,8 +895,16 @@ LOCKED by the owner (ask A18, 2026-12-12); numbers DEFAULT.
 - Sim: `portalSlots(sim)` gives each slot's difficulty, its contract (or
   null) and `readyIn`, the prep phases until it refills (0 while it holds a
   contract). `state.portal` keeps each slot's difficulty and refill wave.
-- Income: see the balance bot in section 3.7 (measured after the A17 to A23
-  retune).
+- Income (balance bot, Adventure 1, real pool, 200 seeds, after the retune
+  of section 3.7): a sensible player earns about 4,820 gold a run from kills
+  (contract enemies included), 1,230 from wave clears and 1,240 from
+  contract rewards, and has 27.8 contracts paid and 0.3 failed a run. The
+  bot signs any number, hardest slot first, up to a share of the next
+  wave's threat that grows with the clean waves behind it (0.35 of a wave
+  after one, up to 1.5 after five) and by at most 0.35 of a wave over what
+  it last held without a leak; it halves that when the last wave got past a
+  third of the road and signs nothing past 55% or below 60% of the Ward's
+  HP, before a boss wave or with a lone hero on the field.
 
 ### 3.6 Enemies and waves
 
@@ -953,49 +968,57 @@ LOCKED by the owner (ask A18, 2026-12-12); numbers DEFAULT.
   applies, so every tier opens with the same wave-1 mobs and the affixes make
   the early difference. Stacked, Adventures 8 to 10 died on waves 2 to 7.
   Fewer early mobs also give less early XP: a lone Juno no longer reaches
-  level 2 on wave 1. Swarmlings (from wave 3, 54 HP there) still die to one
-  hit from Aurel and two from Brann at level 1; the rule covers wave-1 mobs.
+  level 2 on wave 1. Swarmlings (from wave 2, 45 HP there) still die to one
+  hit from Aurel at level 1; the rule covers wave-1 mobs.
   The owner's path (Kaede alone, no items, no Train, no contracts; 30
   seeds) now holds waves 1 and 2, leaks from wave 3 or 4 and loses on wave
   5 or 6 (4.7 waves cleared on average).
 - Hits to kill (balance bot, `--hits`, 200 sensible runs on Adventure 1
-  with a new account's heroes): Kaede against each regular, one basic hit
-  being her damage minus armor with no crit and no talent proc. "XP only"
-  and "trained" are the median levels of the bot's Kaede (without and with
-  Train) with no items; "equipped" is her median damage as the bot fields
-  her (levels, items, talents). Damage or level in brackets.
+  with a new account's heroes, after the retune of section 3.7): Kaede
+  against each regular, one basic hit being her damage minus armor times
+  her Light attack against the kind's armour type (Rift Slime 1.1, Swarmling
+  0.9, Void Wisp 0.6, Shard Construct 1.5), with no crit and no talent proc.
+  "XP only" and "trained" are the median levels of the bot's Kaede (without
+  and with Train) with no items; "equipped" is her median damage as the bot
+  fields her (levels, items, talents). Damage or level in brackets. Pack
+  traits are left out (a Hulking pack has twice the HP).
 
   | Wave | Enemy | HP | Level 1 | XP only | Trained | Equipped |
   | --- | --- | --- | --- | --- | --- | --- |
-  | 1 | Rift Slime | 112 | 4 (35) | 4 (L1) | 4 (L1) | 4 (35) |
-  | 5 | Rift Slime | 235 | 7 | 6 (L4) | 6 (L4) | 6 (44) |
-  | 5 | Swarmling | 82 | 3 | 2 | 2 | 2 |
-  | 5 | Void Wisp | 153 | 5 | 4 | 4 | 4 |
-  | 10 | Rift Slime | 532 | 16 | 12 (L5) | 11 (L6) | 7 (80) |
-  | 10 | Swarmling | 186 | 6 | 4 | 4 | 3 |
-  | 10 | Void Wisp | 346 | 10 | 8 | 7 | 5 |
-  | 10 | Shard Construct (4 armor) | 1,463 | 48 | 35 | 32 | 20 |
-  | 15 | Rift Slime | 1,582 | 46 | 26 (L10) | 24 (L12) | 15 (106) |
-  | 15 | Swarmling | 554 | 16 | 9 | 9 | 6 |
-  | 15 | Void Wisp | 1,028 | 30 | 17 | 16 | 10 |
-  | 15 | Shard Construct | 4,351 | 141 | 76 | 68 | 43 |
-  | 25 | Rift Slime | 6,892 | 197 | 102 (L12) | 90 (L15) | 40 (176) |
-  | 25 | Swarmling | 2,412 | 69 | 36 | 32 | 14 |
-  | 25 | Void Wisp | 4,480 | 128 | 66 | 59 | 26 |
-  | 25 | Shard Construct | 18,952 | 612 | 297 | 260 | 110 |
+  | 1 | Rift Slime | 112 | 3 (35) | 3 (L1) | 3 (L1) | 3 (35) |
+  | 5 | Rift Slime | 218 | 6 | 5 (L3) | 5 (L3) | 5 (41) |
+  | 5 | Swarmling | 76 | 3 | 3 | 3 | 3 |
+  | 5 | Void Wisp | 142 | 7 | 6 | 6 | 6 |
+  | 10 | Rift Slime | 413 | 11 | 8 (L5) | 8 (L5) | 6 (71) |
+  | 10 | Swarmling | 145 | 5 | 4 | 4 | 3 |
+  | 10 | Void Wisp | 269 | 13 | 10 | 10 | 7 |
+  | 10 | Shard Construct (4 armor) | 1,137 | 25 | 18 | 18 | 12 |
+  | 15 | Rift Slime | 1,156 | 30 | 19 (L8) | 17 (L10) | 11 (103) |
+  | 15 | Swarmling | 404 | 13 | 9 | 8 | 5 |
+  | 15 | Void Wisp | 751 | 36 | 23 | 21 | 13 |
+  | 15 | Shard Construct | 3,178 | 68 | 41 | 37 | 22 |
+  | 25 | Rift Slime | 4,794 | 123 | 64 (L12) | 60 (L14) | 30 (150) |
+  | 25 | Swarmling | 1,678 | 53 | 28 | 26 | 13 |
+  | 25 | Void Wisp | 3,116 | 149 | 76 | 71 | 35 |
+  | 25 | Shard Construct | 13,183 | 281 | 138 | 126 | 61 |
 
-  Hits rise over the run in every column: enemy HP grows about 60 times from
-  wave 1 to 25, a hero's damage about 2 times from levels alone and 5 times
-  with items and talents. Before this change a wave-1 Rift Slime had 41 HP
-  and every hero killed it in one or two hits.
+  Hits rise over the run in every column: enemy HP grows about 43 times from
+  wave 1 to 25 (60 times before the retune), a hero's damage about 2 times
+  from levels alone and 4 times with items and talents. The Light attack
+  makes Kaede's Void Wisp column the longest and her Shard Construct column
+  the shortest; a Spirit-breaking hero (Arcane or Celestial) turns it
+  around. Before the tough early mobs a wave-1 Rift Slime had 41 HP and
+  every hero killed it in one or two hits.
 - Leak cost: regular 1 HP, elite 5 HP, boss ends the run. Base HP 20.
-- The elite (Rift Knight, 1,400 HP before the wave's HP multiplier) is tough
-  enough to leak now and then on Adventure 1, mostly on wave 15. That is
+- The elite (Rift Knight, 1,000 HP before the wave's HP multiplier; 1,400
+  until the retune of section 3.7, when the banes went and its Fortified
+  armour began to resist Piercing and Arcane) is tough enough to leak now
+  and then on Adventure 1, mostly on wave 5. That is
   where a sensible player loses a few lives without losing the run. Regular
-  enemies leak a few at a time too: on Adventure 1 the bot loses a life or
-  two on wave 2 in about one run in fifteen (a lone hero that cannot yet
-  afford a second), and a few on each of waves 16 to 25 in 1 to 6% of runs
-  (300 seeds).
+  enemies leak a few at a time too. On Adventure 1 (200 seeds, after the
+  retune) the bot leaks on wave 2 in 7% of runs (a lone hero that cannot
+  yet afford a second), on wave 5 (the Rift Knight) in 13%, and on waves 21
+  to 24, where contract enemies pile onto the biggest waves, in 3 to 10%.
 
 ### 3.7 Adventures and account
 
@@ -1007,15 +1030,24 @@ LOCKED by the owner (ask A18, 2026-12-12); numbers DEFAULT.
 
   | Adventure | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 |
   | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-  | Enemy HP | 1.05 | 1.21 | 1.30 | 1.30 | 1.28 | 1.25 | 1.32 | 1.36 | 1.42 | 1.45 |
+  | Enemy HP | 1.00 | 1.38 | 1.57 | 1.55 | 1.52 | 1.48 | 1.53 | 1.57 | 1.62 | 1.70 |
   | Affixes | 0 | 1 | 2 | 3 | 4 | 5 | 5 | 5 | 5 | 5 |
 
   The big steps at Adventures 2 and 3 make up for the heroes a player
-  unlocks there. Adventures 3 to 6 each add an affix and no HP; 5 and 6
-  even trim it a little, because with the tough early mobs (section 3.6)
-  the last affixes are the steepest steps: at one shared HP value the bot
-  fell from 42% on Adventure 5 to 20% on 6. A tier never trims more than
-  0.05 (a test checks it). From Adventure 7, with no affix left, HP rises.
+  unlocks there, and since the attack and armour types (section 3.2) for
+  the types they cover: a new account's five have no Celestial attack, so
+  Spirit packs are hard on Adventure 1. Adventures 4 to 6 each add an affix
+  and trim HP a little, because with the tough early mobs (section 3.6) the
+  last affixes are the steepest steps: at one shared HP value the bot fell
+  from 42% on Adventure 5 to 20% on 6. A tier never trims more than 0.05 (a
+  test checks it). From Adventure 7, with no affix left, HP rises.
+  Retuned once on 2026-12-12 after asks A17 (types replace banes), A18
+  (portal), A21 (merge odds), A06 (levelling) and A23 (random waves): the
+  late waves lost about a fifth of their HP (`hpGrowth.cubic` 0.0102 to
+  0.007), the Rift Knight 1,400 to 1,000 HP, and the table rose from
+  Adventure 2 on (it was 1.05, 1.21, 1.30, 1.30, 1.28, 1.25, 1.32, 1.36,
+  1.42 and 1.45). Adventure 1's own HP moves its win rate little: the
+  sensible bot takes on more contracts when the waves are easier.
   The first version was one linear step (1 + 0.065 (N - 1)); it could not
   fit the curve once the player's real hero pool was used. On early waves
   the tier HP multiplier and the early-mob boost do not stack (section
@@ -1036,8 +1068,8 @@ LOCKED by the owner (ask A18, 2026-12-12); numbers DEFAULT.
   the tough early mobs). Before Command, Train and banes each moved it by 0
   to 8 points.
 - The outcome is steep: 0.01 more enemy HP moves the bot's win rate by
-  about 1 point on Adventure 1 and 1 to 3 points in the middle of the
-  curve.
+  about 1 point on Adventure 1 and 1 to 5 points in the middle of the
+  curve (Adventure 3: 63% at 1.56, 54% at 1.58).
 - **DEFAULT difficulty targets** (lead, 2026-12-12, for the heroes a player
   really has; the owner wants Adventures 2 and 3 clearly harder than 1:
   "winning takes planning"). Measured with the balance bot's sensible
@@ -1055,10 +1087,23 @@ LOCKED by the owner (ask A18, 2026-12-12); numbers DEFAULT.
   | Adventure | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 |
   | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
   | Target, real | 90% | 75% | 60% | | 40% | | 25% | | | 10 to 15% |
-  | Bot, real | 90% | 75% | 64% | 52% | 38% | 27% | 22% | 14% | 16% | 13% |
-  | Bot, starter | 90% | 58% | 22% | 19% | 12% | 8% | 6% | 5% | 5% | 5% |
-  | Bot, all | 98% | 88% | 64% | 52% | 38% | 27% | 22% | 14% | 16% | 13% |
-  | Bot, real with Elowen | | | | 49% | 40% | 35% | 23% | 23% | 12% | 13% |
+  | Bot, real (A17 to A23 retune) | 91% | 77% | 61% | 47% | 40% | 33% | 26% | 18% | 19% | 12% |
+  | Bot, real, untuned seeds | 92% | 76% | 62% | | 36% | | 27% | | | 13% |
+  | Bot, real (before A17) | 90% | 75% | 64% | 52% | 38% | 27% | 22% | 14% | 16% | 13% |
+  | Bot, starter (before A17) | 90% | 58% | 22% | 19% | 12% | 8% | 6% | 5% | 5% | 5% |
+  | Bot, all (before A17) | 98% | 88% | 64% | 52% | 38% | 27% | 22% | 14% | 16% | 13% |
+  | Bot, real with Elowen (before A17) | | | | 49% | 40% | 35% | 23% | 23% | 12% | 13% |
+
+  - The A17 to A23 retune (2026-12-12): the real row is 600 seeds per cell
+    on Adventures 1, 2, 3, 5, 7 and 10 (bot seeds 1 to 600, the seeds it
+    was tuned on) and 300 on 4, 6, 8 and 9. "Untuned seeds" repeats the
+    targeted cells on bot seeds 100001 to 100600, which the tuning never
+    saw: every target holds within the noise (Adventure 5 is 4 points
+    under). Adventures 8 and 9 are within the noise of each other. The
+    starter and all rows were not measured again; the older rows stay for
+    history. The retune began from 27%, 30% and 12% on Adventures 1, 3 and
+    5 (100 seeds) once the five asks were in, against 90%, 64% and 38%
+    before them; the steps are in the table of economy systems below.
 
   - Elowen joined on 2026-12-12 (real pool from Adventure 4; 300 seeds per
     cell, seeds 1 to 300). The targets on 5, 7 and 10 still hold (40, 23
@@ -1077,13 +1122,15 @@ LOCKED by the owner (ask A18, 2026-12-12); numbers DEFAULT.
   - The previous pass (before the tough early mobs of section 3.6) had 93,
     76, 56, 49, 42, 29, 25, 19, 17 and 14%, with HP 1.10, 1.26, 1.39 (3 to
     6), 1.44, 1.51, 1.54 and 1.58.
-  - Adventure 1 lives: the bot's winning runs keep 14.8 of 20 lives on
-    average (15.7 before Command began at 1). The waves that cost lives are wave 2 (a lone hero), the
-    elite waves 5 and 15 (lives lost in about one run in four on each) and
-    the late waves.
-  - Runs on Adventure 10 clear 16.7 waves on average (17.1 before).
-  - Run length: about 54 game seconds per wave, 22 minutes a run on
-    Adventure 1 and 3.
+  - Adventure 1 lives: the bot's winning runs keep 17.6 of 20 lives on
+    average after the A17 to A23 retune (14.8 before it, 15.7 before
+    Command began at 1). The waves that cost lives are wave 2 (a lone hero),
+    the elite wave 5 and the waves after the second boss, where its
+    contracts are biggest.
+  - Runs on Adventure 10 clear 17.7 waves on average after the retune (16.7
+    before it).
+  - Run length: about 51 game seconds per wave, 21 minutes a run on
+    Adventure 1 (200 seeds, after the retune).
   - Policies on Adventure 1 (30 seeds, a new account's heroes): doing
     nothing loses on wave 3. **Passive** (DEFAULT, 2026-12-12, from the
     owner's playtest: buys one or two heroes and the Command the second
@@ -1092,38 +1139,42 @@ LOCKED by the owner (ask A18, 2026-12-12); numbers DEFAULT.
     in one run), it loses lives on most waves after that and dies on waves
     7 to 11 (8.3 cleared on average). Heroes only (heroes and Command; no
     items, talents, contracts, rerolls or Train) loses every run by wave 12
-    (9.8 cleared). Re-measured with Command at 1: the same.
-- **Economy systems in the bot** (2026-12-12, final tuning, 300 seeds per
-  cell, bot seeds 1 to 300, real pool). Use per run of the sensible policy,
-  Adventure 1 / 3 / 5: Command bought 4.0 / 6.8 / 6.6 on top of the one a
-  run starts with (1.0 / 3.8 / 3.5 on top of four before, so the same
-  team sizes); levels trained 12.9 / 16.3 / 14.1; regular-enemy drops
-  12.4 / 9.9 / 7.8, of which a hero wore 4.8 / 7.6 / 6.4 at some point (the
-  bot does not track whether the rest were merged, sold or left in the
-  stash); damage dealt with a bane bonus 20% / 22% / 21%. Win rate with one
+    (9.8 cleared). Re-measured with Command at 1: the same. After the A17
+    to A23 retune passive still loses every run (300 seeds, real pool):
+    8.6 waves cleared on Adventure 1, 7.0 on 3, 6.5 on 5.
+- **Economy systems in the bot** (2026-12-12, after the A17 to A23 retune,
+  300 seeds per cell, bot seeds 1 to 300, real pool). Use per run of the
+  sensible policy on Adventure 1 (200 seeds): Command bought 4.0 on top of
+  the one a run starts with; levels trained 12.6; regular-enemy drops 14.9,
+  of which a hero wore 5.6 at some point; contracts paid 27.8 and failed
+  0.3; 56% of the damage dealt with a strong matchup (attack type over 1
+  against the armour) and 26% with a weak one (under 1). Win rate with one
   system switched off:
 
   | Adventure | 1 | 3 | 5 |
   | --- | --- | --- | --- |
-  | Sensible | 92% | 64% | 39% |
-  | No Command bought (4 heroes) | 81% | 28% | 16% |
-  | No Command bought (1 hero; Command starting at 1) | 0% | 0% | 0% |
-  | No Train | 91% | 50% | 22% |
-  | Dropped items left unused | 84% | 52% | 31% |
-  | Bane bonuses zero (content) | 82% | 42% | 22% |
-  | No matchup preference (policy) | 89% | 63% | 35% |
-  | At most one contract a wave | 82% | 60% | 31% |
-  | No contracts | 42% | 13% | 6% |
+  | Sensible | 91% | 58% | 41% |
+  | No Command bought (1 hero) | 0% | 0% | 0% |
+  | No Train | 93% | 45% | 27% |
+  | Dropped items left unused | 88% | 49% | 30% |
+  | Attack and armour table all 1 (content) | 87% | 52% | 36% |
+  | No matchup preference (policy) | 89% | 58% | 33% |
+  | At most one contract a wave | 88% | 54% | 38% |
+  | No contracts | 67% | 17% | 8% |
+  | Passive | 0% | 0% | 0% |
 
-  Every row but the last Command row was measured with Command starting at
-  4; with Command at 1 the sensible row is 90%, 64% and 38%, and the other
-  rows were not measured again. A cell is plus or minus 5. Every system but the bot's matchup preference
-  matters from Adventure 3. On Adventure 1, Train (1 point) is inside the
-  noise: a new account's five heroes hold it without trained levels. The
-  bane bonuses cost 10 to 22 points when zeroed, more than before the tough
-  early mobs (4 to 13). The bot's own preference for matching heroes (1 to
-  4 points) is inside the noise, because it fields every hero it owns by
-  mid-run, so its only choice is which Tavern offer to hire.
+  A cell is plus or minus 5. Every system matters from Adventure 3. On
+  Adventure 1, Train is inside the noise: a new account's five heroes hold
+  it without trained levels. The type table helps the sensible player by 4
+  to 6 points against a flat table: types make the right hire matter, and
+  the bot only hires by them. Its preference for matching heroes (hiring,
+  Train, items) is worth 2 to 8 points. Contracts are the biggest lever
+  (24 to 41 points): any number may be signed now, and a sensible player
+  signs about one a wave. Before asks A17 to A23 (300 seeds, Command at 4
+  for all but the Command row): sensible 92 / 64 / 39%, no Train 91 / 50 /
+  22%, unused drops 84 / 52 / 31%, bane bonuses zero 82 / 42 / 22%, no
+  matchup preference 89 / 63 / 35%, at most one contract 82 / 60 / 31%, no
+  contracts 42 / 13 / 6%.
 - Account save, version-tagged: account level and XP, highest Adventure cleared,
   heroes unlocked for the shop pool, cosmetics (hero palettes, tile themes,
   titles), lifetime stats.

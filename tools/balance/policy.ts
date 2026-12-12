@@ -9,6 +9,7 @@ import {
   waveBudget,
   type ArmorType,
   type AttackType,
+  type EnemyDef,
   type HeroDef,
   type HeroState,
   type ItemDef,
@@ -113,6 +114,11 @@ export function sensible(options: Partial<SensibleOptions> = {}, name = 'sensibl
   /** How far along the path enemies got in the running wave, and the stretch the team should cover. */
   let reached = 0;
   let front = FIRST_FRONT;
+  /** How far down the road (0 to 1) enemies got in the last wave that was not a boss wave. */
+  let lastReach = 0;
+  /** Contract threat signed for the coming wave, and for the last wave that was not a boss wave and did not leak (shares of a wave's budget). */
+  let signedShare = 0;
+  let handled = 0;
   let wasBossWave = false;
   /** Items regular enemies dropped, when the policy must not use them. */
   const ignored = new Set<number>();
@@ -122,7 +128,15 @@ export function sensible(options: Partial<SensibleOptions> = {}, name = 'sensibl
     const leaks = s.stats.leaks - leaksBefore;
     leaksBefore = s.stats.leaks;
     cleanWaves = s.wave === 0 ? 0 : leaks === 0 ? cleanWaves + 1 : 0;
-    if (s.wave > 0) front = Math.max(FIRST_FRONT, Math.min(sim.map.length, reached + 3));
+    // A boss walks far down the road whatever the team does: the front and the
+    // contract appetite follow the last wave that was not a boss wave.
+    const last = sim.waves[s.wave - 1];
+    if (last && last.kind !== 'boss' && last.kind !== 'final') {
+      front = Math.max(FIRST_FRONT, Math.min(sim.map.length, reached + 3));
+      lastReach = reached / sim.map.length;
+      handled = leaks === 0 ? signedShare : 0;
+    }
+    signedShare = 0;
     reached = 0;
     // A boss walks the whole path and must not leak: cover as much path as possible instead of the entrance.
     const next = sim.waves[s.wave];
@@ -145,7 +159,7 @@ export function sensible(options: Partial<SensibleOptions> = {}, name = 'sensibl
     if (opt.items) manageItems(sim, ignored, opt.matchups);
     if (opt.train) train(sim, 0, false, opt.matchups);
     if (opt.talents) pickTalents(sim);
-    if (opt.contracts) signContracts(sim, cleanWaves, opt.contractLimit);
+    if (opt.contracts) signedShare = signContracts(sim, cleanWaves, lastReach, handled, opt.contractLimit);
   }
 
   function onEvents(sim: Sim, events: readonly SimEvent[]): void {
@@ -492,33 +506,57 @@ function manageItems(sim: Sim, ignored: ReadonlySet<number>, matchups: boolean):
  * threat budget, after 1, 2, 3, 4 and 5 or more clean waves in a row.
  */
 const CONTRACT_APPETITE = [0, 0.35, 0.6, 1, 1.2, 1.5];
+/** The most the appetite grows from one wave to the next, as a share of a wave. */
+const CONTRACT_STEP = 0.35;
+/**
+ * How far down the road (share of its length) enemies of the last wave that
+ * was not a boss wave got: below the first value the appetite holds, below
+ * the second it is halved, past it nothing is signed. A boss wave has a small
+ * threat budget, so it says little about the next one.
+ */
+const SAFE_REACH = [0.35, 0.55];
 
 /**
  * Signs portal contracts while the Ward is safe: nothing while a lone hero
  * holds the field, before a boss, after a leak or below 60% of the Ward's
  * HP; otherwise contracts up to a share of the next wave's threat that grows
- * with the clean waves behind (`CONTRACT_APPETITE`). Hardest slot first, since
- * a harder slot pays more for each enemy. Elites only after three clean
- * waves, one Rift Knight at a time. At most `most` contracts a wave.
+ * with the clean waves behind (`CONTRACT_APPETITE`) and shrinks when the last
+ * wave got far down the road (`SAFE_REACH`). It grows step by step: at most
+ * `CONTRACT_STEP` of a wave more than the last wave that was held without a
+ * leak. Hardest slot first, since a harder slot pays more for each enemy.
+ * Elites only after three clean waves, one Rift Knight at a time. At most
+ * `most` contracts a wave. Returns the share of the wave's budget signed.
  */
-function signContracts(sim: Sim, cleanWaves: number, most: number): void {
+function signContracts(sim: Sim, cleanWaves: number, lastReach: number, handled: number, most: number): number {
   const s = sim.state;
-  if (s.heroes.length < 2) return;
+  if (s.heroes.length < 2) return 0;
   const nextWave = sim.waves[s.wave];
-  if (!nextWave || nextWave.kind === 'boss' || nextWave.kind === 'final') return;
-  if (cleanWaves < 1 || s.baseHp < sim.content.balance.baseHp * 0.6) return;
+  if (!nextWave || nextWave.kind === 'boss' || nextWave.kind === 'final') return 0;
+  if (cleanWaves < 1 || s.baseHp < sim.content.balance.baseHp * 0.6) return 0;
   const budget = waveBudget(sim.content.waves, s.wave + 1);
-  let room = CONTRACT_APPETITE[Math.min(cleanWaves, CONTRACT_APPETITE.length - 1)]! * budget;
+  const safety = lastReach < SAFE_REACH[0]! ? 1 : lastReach < SAFE_REACH[1]! ? 0.5 : 0;
+  const appetite = Math.min(CONTRACT_APPETITE[Math.min(cleanWaves, CONTRACT_APPETITE.length - 1)]!, handled + CONTRACT_STEP);
+  let room = appetite * budget * safety;
+  let taken = 0;
   let signed = 0;
   for (const contract of [...s.contracts].sort((a, b) => b.difficulty - a.difficulty)) {
     if (signed >= most) break;
     const def = sim.enemyDefs.get(contract.enemyId)!;
     if (def.kind !== 'regular' && (cleanWaves < 3 || contract.count > 1)) continue;
-    const threat = contract.count * def.threat;
+    const threat = contract.count * threatOf(sim, def);
     if (threat > room) continue;
     if (dispatch(sim, { type: 'setContract', contractId: contract.id, accepted: true }).ok) {
       signed += 1;
       room -= threat;
+      taken += threat;
     }
   }
+  return taken / budget;
+}
+
+/** Elites and bosses cost no wave budget: count them by HP, in Rift Slimes (the first regular). */
+function threatOf(sim: Sim, def: EnemyDef): number {
+  if (def.threat > 0) return def.threat;
+  const unit = sim.content.enemies.find((e) => e.kind === 'regular')!;
+  return (def.hp / unit.hp) * unit.threat;
 }

@@ -92,7 +92,8 @@ export const ENEMIES: EnemyDef[] = [
     armorType: 'fortified',
     // Tough enough to leak now and then on Adventure 1 (5 lives each, mostly on wave 15):
     // the elite is where a sensible player loses a few lives without losing the run.
-    hp: 1400,
+    // 1000 (was 1400) since banes went (ask A17): Fortified resists piercing and arcane.
+    hp: 1000,
     speed: 0.8,
     armor: 3,
     bounty: 25,
