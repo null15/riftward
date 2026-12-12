@@ -136,6 +136,45 @@
       "height": 2.6,
       "polycount": 18000,
       "actions": []
+    },
+    "rift-slime-pact": {
+      "style": "enemy",
+      "pose": null,
+      "rig": false,
+      "prompt": "Pact Slime: a round glossy jelly blob monster, translucent-looking ivory-white body with a warm golden core, two big simple eyes, a small wobbly crest of three gold drips on top, low and wide like a pudding. A big bold hot-magenta pact seal, a thick ring around a four-pointed star, is printed on the upper front of its body, about a third of the body wide.",
+      "polycount": 8000,
+      "simplify": 0.3
+    },
+    "swarmling-pact": {
+      "style": "enemy",
+      "pose": null,
+      "rig": false,
+      "prompt": "Pact Swarmling: a small ivory-white six-legged beetle-like critter with a round armoured shell, stubby legs tucked close to the body, a short pair of mandibles, two bright eyes, built low to the ground. The shell is glossy ivory with a thick polished gold rim, the legs and mandibles are gold, and a big bold hot-magenta pact seal, a thick ring around a four-pointed star, is painted on the top of the shell, about a third of the shell wide.",
+      "polycount": 6000,
+      "simplify": 0.3
+    },
+    "wisp-pact": {
+      "style": "enemy",
+      "pose": null,
+      "rig": false,
+      "prompt": "Pact Wisp: a floating spirit made of a glowing golden orb with a pale ivory mask-like face and three short flame-shaped tails curling below it, no limbs. The three tails are hot magenta, and a big bold hot-magenta pact seal, a thick ring around a four-pointed star, sits on the top of the orb above the mask, about a third of the orb wide.",
+      "polycount": 6000,
+      "simplify": 0.3
+    },
+    "construct-pact": {
+      "style": "enemy",
+      "pose": null,
+      "rig": false,
+      "prompt": "Pact Construct: a heavy squat golem built of ivory-white stone blocks bound by polished gold bands and glowing hot-magenta crystal shards, thick round body, very short legs, chunky fists resting on the ground, a single glowing magenta crystal eye. A big bold hot-magenta pact seal, a thick ring around a four-pointed star, is carved on its chest, about a third of the body wide.",
+      "polycount": 10000,
+      "simplify": 0.3
+    },
+    "rift-knight-pact": {
+      "style": "enemy",
+      "prompt": "Pact Knight: a tall armoured humanoid knight made of ivory-white enamel and polished gold metal, horned helmet with a glowing hot-magenta visor slit, broad spiked pauldrons, armour seams leaking hot-magenta light, standing upright on two legs, arms at its sides, empty hands, a sheathed greatsword on its back. A big bold hot-magenta pact seal, a thick ring around a four-pointed star, is painted on the breastplate, about a third of the chest wide.",
+      "height": 2.2,
+      "polycount": 16000,
+      "actions": []
     }
   }
 }
