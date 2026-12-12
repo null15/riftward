@@ -10,6 +10,8 @@ Decoding goes through ffmpeg to 48 kHz float. Numbers:
 - peak: sample peak, dBFS.
 - tp: true peak, dBTP (4x oversampled through an FFT).
 - loud100: the loudest 100 ms window, RMS in dBFS. The level of a one-shot.
+- at: seconds from the start to that loudest window. An impact should peak at once.
+- clip: samples at or over full scale (-0.01 dBFS) in any channel of the file as decoded.
 - lufs: integrated loudness (ffmpeg ebur128). Meaningless for sounds under ~1 s.
 - crest: peak minus loud100, dB.
 - lead: milliseconds before the first sample above -45 dBFS.
@@ -82,6 +84,7 @@ def measure(path):
         best = 0
         rms = np.array([np.sqrt(sq[-1] / n)])
         out["loud100"] = db(float(rms[0]))
+    out["at"] = best / RATE
     out["crest"] = out["peak"] - out["loud100"]
     above = np.nonzero(np.abs(x) > 10 ** (-45 / 20))[0]
     out["lead"] = 1000 * above[0] / RATE if len(above) else None
@@ -98,7 +101,17 @@ def measure(path):
     out["low"] = band(0, 150)
     out["dc"] = float(np.mean(x))
     out["lufs"] = lufs(path) if out["dur"] >= 1.0 else None
+    out["clip"] = clipped(path)
     return out
+
+
+def clipped(path):
+    """Samples at full scale in any channel, decoded without a downmix."""
+    raw = subprocess.run(
+        ["ffmpeg", "-v", "error", "-i", path, "-f", "f32le", "-"], check=True, capture_output=True
+    ).stdout
+    x = np.frombuffer(raw, dtype=np.float32)
+    return int(np.count_nonzero(np.abs(x) >= 0.9989))
 
 
 def fmt(m):
@@ -107,7 +120,7 @@ def fmt(m):
     lu = "   -  " if m["lufs"] is None else f"{m['lufs']:6.1f}"
     lead = "  -" if m["lead"] is None else f"{m['lead']:3.0f}"
     return (
-        f"{m['dur']:6.2f}s pk{m['peak']:6.1f} tp{m['tp']:6.1f} l100{m['loud100']:6.1f} lufs{lu} "
+        f"{m['dur']:6.2f}s pk{m['peak']:6.1f} tp{m['tp']:6.1f} l100{m['loud100']:6.1f} at{m['at']:5.2f} clip{m['clip']:5d} lufs{lu} "
         f"cr{m['crest']:5.1f} lead{lead} tail{m['tail']:5.2f} cent{m['cent']:6.0f} "
         f"pres{m['pres']:6.1f} air{m['air']:6.1f} low{m['low']:6.1f}  {m['file']}"
     )

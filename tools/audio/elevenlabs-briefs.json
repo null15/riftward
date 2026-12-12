@@ -1,0 +1,1524 @@
+{
+ "sfx": [
+  {
+   "id": "spell/kaede-cast",
+   "text": "A katana drawn fast from its sheath: a crisp metallic ring and a sharp gust of wind swelling, anime sword fighter powering up. Clean, no voice, no music.",
+   "duration": 0.8,
+   "influence": 0.6,
+   "model": "eleven_text_to_sound_v3",
+   "format": "pcm_44100",
+   "takes": 3,
+   "version": 1
+  },
+  {
+   "id": "spell/brann-cast",
+   "text": "A knight braces a heavy steel tower shield: armour plates clank, a leather strap creaks and a low rumble of stone rises under her feet, building for half a second. Fantasy anime battle game sound effect, clean and full, warm low end, not shrill, no music, no voice.",
+   "duration": 0.8,
+   "influence": 0.6,
+   "model": "eleven_text_to_sound_v3",
+   "format": "wav_44100",
+   "takes": 3,
+   "version": 1
+  },
+  {
+   "id": "spell/orrin-cast",
+   "text": "Static electricity gathers in a mage's hands: a rising electric hum with soft crackles and a quick charging whine that peaks after half a second. Fantasy anime battle game sound effect, clean and full, warm low end, not shrill, no music, no voice.",
+   "duration": 0.8,
+   "influence": 0.6,
+   "model": "eleven_text_to_sound_v3",
+   "format": "wav_44100",
+   "takes": 3,
+   "version": 1
+  },
+  {
+   "id": "spell/juno-cast",
+   "text": "A gunslinger readies her revolver: the hammer cocks with a solid click and the cylinder spins with a fast ratchet, then a short rising mechanical whir. Fantasy anime battle game sound effect, clean and full, warm low end, not shrill, no music, no voice.",
+   "duration": 0.8,
+   "influence": 0.6,
+   "model": "eleven_text_to_sound_v3",
+   "format": "wav_44100",
+   "takes": 3,
+   "version": 1
+  },
+  {
+   "id": "spell/hilde-cast",
+   "text": "A huge warhammer is hefted overhead: a creak of a leather grip, the clank of an iron head and a deep slow whoosh rising as it is raised. Fantasy anime battle game sound effect, clean and full, warm low end, not shrill, no music, no voice.",
+   "duration": 0.8,
+   "influence": 0.6,
+   "model": "eleven_text_to_sound_v3",
+   "format": "wav_44100",
+   "takes": 3,
+   "version": 1
+  },
+  {
+   "id": "spell/lysa-cast",
+   "text": "Dark void magic gathers in a witch's hands: a deep warped reversed swell, a low droning hum and a soft swirling suck of air rising for half a second. Fantasy anime battle game sound effect, clean and full, warm low end, not shrill, no music, no voice.",
+   "duration": 0.8,
+   "influence": 0.6,
+   "model": "eleven_text_to_sound_v3",
+   "format": "wav_44100",
+   "takes": 3,
+   "version": 1
+  },
+  {
+   "id": "spell/ilyra-cast",
+   "text": "Starlight gathers in a mage's hands: a soft warm swell of mellow glass chimes and a gentle celestial hum rising for half a second, smooth and round. Fantasy anime battle game sound effect, clean and full, warm low end, not shrill, no music, no voice.",
+   "duration": 0.8,
+   "influence": 0.6,
+   "model": "eleven_text_to_sound_v3",
+   "format": "wav_44100",
+   "takes": 3,
+   "version": 1
+  },
+  {
+   "id": "spell/aurel-cast",
+   "text": "Holy sunfire gathers around a templar: a warm rising roar of flame, a soft bright bell shimmer and a deep swelling hum for half a second. Fantasy anime battle game sound effect, clean and full, warm low end, not shrill, no music, no voice.",
+   "duration": 0.8,
+   "influence": 0.6,
+   "model": "eleven_text_to_sound_v3",
+   "format": "wav_44100",
+   "takes": 3,
+   "version": 1
+  },
+  {
+   "id": "spell/brann-shield-slam",
+   "text": "A heavy steel shield bashes into an armoured monster: an instant deep metallic clang with a dull body thud and a short ringing that fades. Fantasy anime battle game sound effect, clean and full, warm low end, not shrill, no music, no voice.",
+   "duration": 1.3,
+   "influence": 0.6,
+   "model": "eleven_text_to_sound_v3",
+   "format": "wav_44100",
+   "takes": 3,
+   "version": 1
+  },
+  {
+   "id": "spell/brann-ground-pound",
+   "text": "A heavy knight slams her shield into the ground: an instant deep earth thump, cracking stone and dust and pebbles scattering outwards. Fantasy anime battle game sound effect, clean and full, warm low end, not shrill, no music, no voice.",
+   "duration": 1.5,
+   "influence": 0.6,
+   "model": "eleven_text_to_sound_v3",
+   "format": "wav_44100",
+   "takes": 3,
+   "version": 1
+  },
+  {
+   "id": "spell/brann-earthsplitter",
+   "text": "The earth splits open in a long line: an instant colossal downward sword strike, a deep rumbling rock fissure tearing across the ground and boulders cracking apart. Fantasy anime battle game sound effect, clean and full, warm low end, not shrill, no music, no voice.",
+   "duration": 2.2,
+   "influence": 0.6,
+   "model": "eleven_text_to_sound_v3",
+   "format": "wav_44100",
+   "takes": 3,
+   "version": 1
+  },
+  {
+   "id": "spell/brann-avalanche",
+   "text": "A massive rockslide bursts outwards from one point: an instant thunderous impact, then a rumble of tumbling boulders rolling away. Fantasy anime battle game sound effect, clean and full, warm low end, not shrill, no music, no voice.",
+   "duration": 2.2,
+   "influence": 0.6,
+   "model": "eleven_text_to_sound_v3",
+   "format": "wav_44100",
+   "takes": 3,
+   "version": 1
+  },
+  {
+   "id": "spell/orrin-thunderclap",
+   "text": "A thunderclap right beside you: an instant sharp lightning crack and a booming thunder burst that rolls away. Fantasy anime battle game sound effect, clean and full, warm low end, not shrill, no music, no voice.",
+   "duration": 1.5,
+   "influence": 0.6,
+   "model": "eleven_text_to_sound_v3",
+   "format": "wav_44100",
+   "takes": 3,
+   "version": 1
+  },
+  {
+   "id": "spell/orrin-ball-lightning",
+   "text": "A ball of lightning rolls forward fast: a buzzing crackling electric orb whooshing past with sizzling arcs, ending in a crackle. Fantasy anime battle game sound effect, clean and full, warm low end, not shrill, no music, no voice.",
+   "duration": 1.3,
+   "influence": 0.6,
+   "model": "eleven_text_to_sound_v3",
+   "format": "wav_44100",
+   "takes": 3,
+   "version": 1
+  },
+  {
+   "id": "spell/orrin-tempest",
+   "text": "A lightning storm is called down: several lightning bolts strike the ground in quick succession with sharp cracks, then rolling thunder. Fantasy anime battle game sound effect, clean and full, warm low end, not shrill, no music, no voice.",
+   "duration": 2.4,
+   "influence": 0.6,
+   "model": "eleven_text_to_sound_v3",
+   "format": "wav_44100",
+   "takes": 3,
+   "version": 1
+  },
+  {
+   "id": "spell/orrin-stormcallers-mark",
+   "text": "One focused lightning bolt strikes a single target: an instant electric crack, an electric branding sizzle, then a low ominous hum. Fantasy anime battle game sound effect, clean and full, warm low end, not shrill, no music, no voice.",
+   "duration": 2.0,
+   "influence": 0.6,
+   "model": "eleven_text_to_sound_v3",
+   "format": "wav_44100",
+   "takes": 3,
+   "version": 1
+  },
+  {
+   "id": "spell/juno-piercing-round",
+   "text": "A high powered rifle shot that pierces through several targets: an instant sharp gunshot crack with a bullet whizzing through and a short echo. Fantasy anime battle game sound effect, clean and full, warm low end, not shrill, no music, no voice.",
+   "duration": 1.3,
+   "influence": 0.6,
+   "model": "eleven_text_to_sound_v3",
+   "format": "wav_44100",
+   "takes": 3,
+   "version": 1
+  },
+  {
+   "id": "spell/juno-suppressing-fire",
+   "text": "A rapid burst of pistol fire into an area: a fast string of gunshots with bullet ricochets and small impacts on the ground. Fantasy anime battle game sound effect, clean and full, warm low end, not shrill, no music, no voice.",
+   "duration": 1.5,
+   "influence": 0.6,
+   "model": "eleven_text_to_sound_v3",
+   "format": "wav_44100",
+   "takes": 3,
+   "version": 1
+  },
+  {
+   "id": "spell/juno-bullet-storm",
+   "text": "A gunslinger powers up for a frenzy: revolver cylinders spinning fast with a mechanical whir and a burst of rapid hammer fanning clicks. Fantasy anime battle game sound effect, clean and full, warm low end, not shrill, no music, no voice.",
+   "duration": 1.4,
+   "influence": 0.6,
+   "model": "eleven_text_to_sound_v3",
+   "format": "wav_44100",
+   "takes": 3,
+   "version": 1
+  },
+  {
+   "id": "spell/juno-rift-rail",
+   "text": "A charged railgun shot: an instant electric snap and an enormous magnetic boom with a crackling energy trail and a deep echo. Fantasy anime battle game sound effect, clean and full, warm low end, not shrill, no music, no voice.",
+   "duration": 2.2,
+   "influence": 0.6,
+   "model": "eleven_text_to_sound_v3",
+   "format": "wav_44100",
+   "takes": 3,
+   "version": 1
+  },
+  {
+   "id": "spell/hilde-breaker-swing",
+   "text": "A massive warhammer swung into a crowd of monsters: an instant heavy crunching impact that knocks bodies back, with a deep thud. Fantasy anime battle game sound effect, clean and full, warm low end, not shrill, no music, no voice.",
+   "duration": 1.4,
+   "influence": 0.6,
+   "model": "eleven_text_to_sound_v3",
+   "format": "wav_44100",
+   "takes": 3,
+   "version": 1
+  },
+  {
+   "id": "spell/hilde-war-cry",
+   "text": "A rallying war horn: one deep brass war horn blast over a heavy war drum hit, fading out. No human voice. Fantasy anime battle game sound effect, clean and full, warm low end, not shrill, no music, no voice.",
+   "duration": 1.5,
+   "influence": 0.6,
+   "model": "eleven_text_to_sound_v3",
+   "format": "wav_44100",
+   "takes": 3,
+   "version": 1
+  },
+  {
+   "id": "spell/hilde-rift-quake",
+   "text": "A warhammer smashes the ground: an instant earthquake shockwave, a deep boom and a ground rumble with cracking rock. Fantasy anime battle game sound effect, clean and full, warm low end, not shrill, no music, no voice.",
+   "duration": 2.2,
+   "influence": 0.6,
+   "model": "eleven_text_to_sound_v3",
+   "format": "wav_44100",
+   "takes": 3,
+   "version": 1
+  },
+  {
+   "id": "spell/hilde-gravity-hammer",
+   "text": "A gravity hammer strike: an instant deep warping bass whoomp, a heavy impact and a pulse that hurls bodies away. Fantasy anime battle game sound effect, clean and full, warm low end, not shrill, no music, no voice.",
+   "duration": 2.2,
+   "influence": 0.6,
+   "model": "eleven_text_to_sound_v3",
+   "format": "wav_44100",
+   "takes": 3,
+   "version": 1
+  },
+  {
+   "id": "spell/kaede-wind-slash",
+   "text": "A blade of wind slices through the air: an instant sharp sword swish with a cutting gust of wind that flies away. Fantasy anime battle game sound effect, clean and full, warm low end, not shrill, no music, no voice.",
+   "duration": 1.2,
+   "influence": 0.6,
+   "model": "eleven_text_to_sound_v3",
+   "format": "wav_44100",
+   "takes": 3,
+   "version": 1
+  },
+  {
+   "id": "spell/kaede-gale-step",
+   "text": "A swift wind dash: a fast whooshing gust of wind and fluttering cloth, light and quick. Fantasy anime battle game sound effect, clean and full, warm low end, not shrill, no music, no voice.",
+   "duration": 1.1,
+   "influence": 0.6,
+   "model": "eleven_text_to_sound_v3",
+   "format": "wav_44100",
+   "takes": 3,
+   "version": 1
+  },
+  {
+   "id": "spell/kaede-thousand-cuts",
+   "text": "Five rapid katana slashes on one target in quick succession, sharp blade cuts with swishes, ending in a final heavy cut. Fantasy anime battle game sound effect, clean and full, warm low end, not shrill, no music, no voice.",
+   "duration": 2.0,
+   "influence": 0.6,
+   "model": "eleven_text_to_sound_v3",
+   "format": "wav_44100",
+   "takes": 3,
+   "version": 1
+  },
+  {
+   "id": "spell/kaede-storm-of-blades",
+   "text": "A whirlwind of blades: a spinning wind vortex with many sword slices whistling around in a circle. Fantasy anime battle game sound effect, clean and full, warm low end, not shrill, no music, no voice.",
+   "duration": 2.2,
+   "influence": 0.6,
+   "model": "eleven_text_to_sound_v3",
+   "format": "wav_44100",
+   "takes": 3,
+   "version": 1
+  },
+  {
+   "id": "spell/lysa-void-bolt",
+   "text": "A dark void orb bursts on impact: an instant deep warped magical pop with a sucking implosion. Fantasy anime battle game sound effect, clean and full, warm low end, not shrill, no music, no voice.",
+   "duration": 1.3,
+   "influence": 0.6,
+   "model": "eleven_text_to_sound_v3",
+   "format": "wav_44100",
+   "takes": 3,
+   "version": 1
+  },
+  {
+   "id": "spell/lysa-gravity-well",
+   "text": "A gravity well opens on the ground: an instant deep descending whoomp and a swirling low vortex hum pulling inwards. Fantasy anime battle game sound effect, clean and full, warm low end, not shrill, no music, no voice.",
+   "duration": 1.6,
+   "influence": 0.6,
+   "model": "eleven_text_to_sound_v3",
+   "format": "wav_44100",
+   "takes": 3,
+   "version": 1
+  },
+  {
+   "id": "spell/lysa-rift-collapse",
+   "text": "A dimensional rift collapses: an instant massive implosion, a deep sub boom and shattering glassy space crumbling. Fantasy anime battle game sound effect, clean and full, warm low end, not shrill, no music, no voice.",
+   "duration": 2.4,
+   "influence": 0.6,
+   "model": "eleven_text_to_sound_v3",
+   "format": "wav_44100",
+   "takes": 3,
+   "version": 1
+  },
+  {
+   "id": "eco/gold",
+   "text": "A few small gold coins clink softly into a leather pouch: short, muted and warm. Game sound effect, soft and warm, no music, no voice.",
+   "duration": 0.5,
+   "influence": 0.6,
+   "model": "eleven_text_to_sound_v3",
+   "format": "wav_44100",
+   "takes": 3
+  },
+  {
+   "id": "eco/gold-pile",
+   "text": "A handful of gold coins pours into a wooden chest: a warm rich jingle that settles, rounded and soft. Game sound effect, warm and full, not shrill, no music, no voice.",
+   "duration": 1.5,
+   "influence": 0.6,
+   "model": "eleven_text_to_sound_v3",
+   "format": "wav_44100",
+   "takes": 3
+  },
+  {
+   "id": "eco/loot",
+   "text": "A treasure item drops from a defeated monster: a soft magical sparkle swell and a light thud as it lands. Game sound effect, warm and soft, not shrill, no music, no voice.",
+   "duration": 0.8,
+   "influence": 0.6,
+   "model": "eleven_text_to_sound_v3",
+   "format": "wav_44100",
+   "takes": 3
+  },
+  {
+   "id": "eco/sell",
+   "text": "Selling an item to a merchant: coins slide across a wooden counter and drop into a purse with a warm jingle. Game sound effect, warm and soft, not shrill, no music, no voice.",
+   "duration": 0.8,
+   "influence": 0.6,
+   "model": "eleven_text_to_sound_v3",
+   "format": "wav_44100",
+   "takes": 3
+  },
+  {
+   "id": "battle/focus",
+   "text": "A commander marks a target: a short low magical lock-on thump with a soft rising tick. Strategy game interface sound, warm, not shrill, no music, no voice.",
+   "duration": 0.5,
+   "influence": 0.6,
+   "model": "eleven_text_to_sound_v3",
+   "format": "wav_44100",
+   "takes": 3
+  },
+  {
+   "id": "spell/kaede-cast~b",
+   "text": "A katana drawn fast from its sheath: a crisp metallic ring and a sharp gust of wind swelling, anime sword fighter powering up. Fantasy anime battle game sound effect: crisp, detailed and punchy, full range with clear mids, a short natural decay, no low drone or sub-bass rumble, no music, no voice.",
+   "duration": 0.8,
+   "influence": 0.6,
+   "model": "eleven_text_to_sound_v3",
+   "format": "wav_44100",
+   "takes": 2,
+   "version": 2
+  },
+  {
+   "id": "spell/brann-cast~b",
+   "text": "A knight braces a heavy steel tower shield: armour plates clank, a leather strap creaks and a low rumble of stone rises under her feet, building for half a second. Fantasy anime battle game sound effect: crisp, detailed and punchy, full range with clear mids, a short natural decay, no low drone or sub-bass rumble, no music, no voice.",
+   "duration": 0.8,
+   "influence": 0.6,
+   "model": "eleven_text_to_sound_v3",
+   "format": "wav_44100",
+   "takes": 2,
+   "version": 2
+  },
+  {
+   "id": "spell/orrin-cast~b",
+   "text": "Static electricity gathers in a mage's hands: a rising electric hum with soft crackles and a quick charging whine that peaks after half a second. Fantasy anime battle game sound effect: crisp, detailed and punchy, full range with clear mids, a short natural decay, no low drone or sub-bass rumble, no music, no voice.",
+   "duration": 0.8,
+   "influence": 0.6,
+   "model": "eleven_text_to_sound_v3",
+   "format": "wav_44100",
+   "takes": 2,
+   "version": 2
+  },
+  {
+   "id": "spell/juno-cast~b",
+   "text": "A gunslinger readies her revolver: the hammer cocks with a solid click and the cylinder spins with a fast ratchet, then a short rising mechanical whir. Fantasy anime battle game sound effect: crisp, detailed and punchy, full range with clear mids, a short natural decay, no low drone or sub-bass rumble, no music, no voice.",
+   "duration": 0.8,
+   "influence": 0.6,
+   "model": "eleven_text_to_sound_v3",
+   "format": "wav_44100",
+   "takes": 2,
+   "version": 2
+  },
+  {
+   "id": "spell/hilde-cast~b",
+   "text": "A huge warhammer is hefted overhead: a creak of a leather grip, the clank of an iron head and a deep slow whoosh rising as it is raised. Fantasy anime battle game sound effect: crisp, detailed and punchy, full range with clear mids, a short natural decay, no low drone or sub-bass rumble, no music, no voice.",
+   "duration": 0.8,
+   "influence": 0.6,
+   "model": "eleven_text_to_sound_v3",
+   "format": "wav_44100",
+   "takes": 2,
+   "version": 2
+  },
+  {
+   "id": "spell/lysa-cast~b",
+   "text": "Dark void magic gathers in a witch's hands: a deep warped reversed swell, a low droning hum and a soft swirling suck of air rising for half a second. Fantasy anime battle game sound effect: crisp, detailed and punchy, full range with clear mids, a short natural decay, no low drone or sub-bass rumble, no music, no voice.",
+   "duration": 0.8,
+   "influence": 0.6,
+   "model": "eleven_text_to_sound_v3",
+   "format": "wav_44100",
+   "takes": 2,
+   "version": 2
+  },
+  {
+   "id": "spell/ilyra-cast~b",
+   "text": "Starlight gathers in a mage's hands: a soft warm swell of mellow glass chimes and a gentle celestial hum rising for half a second, smooth and round. Fantasy anime battle game sound effect: crisp, detailed and punchy, full range with clear mids, a short natural decay, no low drone or sub-bass rumble, no music, no voice.",
+   "duration": 0.8,
+   "influence": 0.6,
+   "model": "eleven_text_to_sound_v3",
+   "format": "wav_44100",
+   "takes": 2,
+   "version": 2
+  },
+  {
+   "id": "spell/aurel-cast~b",
+   "text": "Holy sunfire gathers around a templar: a warm rising roar of flame, a soft bright bell shimmer and a deep swelling hum for half a second. Fantasy anime battle game sound effect: crisp, detailed and punchy, full range with clear mids, a short natural decay, no low drone or sub-bass rumble, no music, no voice.",
+   "duration": 0.8,
+   "influence": 0.6,
+   "model": "eleven_text_to_sound_v3",
+   "format": "wav_44100",
+   "takes": 2,
+   "version": 2
+  },
+  {
+   "id": "spell/brann-shield-slam~b",
+   "text": "A heavy steel shield bashes into an armoured monster: an instant deep metallic clang with a dull body thud and a short ringing that fades. Fantasy anime battle game sound effect: crisp, detailed and punchy, full range with clear mids, a short natural decay, no low drone or sub-bass rumble, no music, no voice.",
+   "duration": 1.3,
+   "influence": 0.6,
+   "model": "eleven_text_to_sound_v3",
+   "format": "wav_44100",
+   "takes": 2,
+   "version": 2
+  },
+  {
+   "id": "spell/brann-ground-pound~b",
+   "text": "A heavy knight slams her shield into the ground: an instant deep earth thump, cracking stone and dust and pebbles scattering outwards. Fantasy anime battle game sound effect: crisp, detailed and punchy, full range with clear mids, a short natural decay, no low drone or sub-bass rumble, no music, no voice.",
+   "duration": 1.5,
+   "influence": 0.6,
+   "model": "eleven_text_to_sound_v3",
+   "format": "wav_44100",
+   "takes": 2,
+   "version": 2
+  },
+  {
+   "id": "spell/brann-earthsplitter~b",
+   "text": "The earth splits open in a long line: an instant colossal downward sword strike, a deep rumbling rock fissure tearing across the ground and boulders cracking apart. Fantasy anime battle game sound effect: crisp, detailed and punchy, full range with clear mids, a short natural decay, no low drone or sub-bass rumble, no music, no voice.",
+   "duration": 2.2,
+   "influence": 0.6,
+   "model": "eleven_text_to_sound_v3",
+   "format": "wav_44100",
+   "takes": 2,
+   "version": 2
+  },
+  {
+   "id": "spell/brann-avalanche~b",
+   "text": "A massive rockslide bursts outwards from one point: an instant thunderous impact, then a rumble of tumbling boulders rolling away. Fantasy anime battle game sound effect: crisp, detailed and punchy, full range with clear mids, a short natural decay, no low drone or sub-bass rumble, no music, no voice.",
+   "duration": 2.2,
+   "influence": 0.6,
+   "model": "eleven_text_to_sound_v3",
+   "format": "wav_44100",
+   "takes": 2,
+   "version": 2
+  },
+  {
+   "id": "spell/orrin-thunderclap~b",
+   "text": "A thunderclap right beside you: an instant sharp lightning crack and a booming thunder burst that rolls away. Fantasy anime battle game sound effect: crisp, detailed and punchy, full range with clear mids, a short natural decay, no low drone or sub-bass rumble, no music, no voice.",
+   "duration": 1.5,
+   "influence": 0.6,
+   "model": "eleven_text_to_sound_v3",
+   "format": "wav_44100",
+   "takes": 2,
+   "version": 2
+  },
+  {
+   "id": "spell/orrin-ball-lightning~b",
+   "text": "A ball of lightning rolls forward fast: a buzzing crackling electric orb whooshing past with sizzling arcs, ending in a crackle. Fantasy anime battle game sound effect: crisp, detailed and punchy, full range with clear mids, a short natural decay, no low drone or sub-bass rumble, no music, no voice.",
+   "duration": 1.3,
+   "influence": 0.6,
+   "model": "eleven_text_to_sound_v3",
+   "format": "wav_44100",
+   "takes": 2,
+   "version": 2
+  },
+  {
+   "id": "spell/orrin-tempest~b",
+   "text": "A lightning storm is called down: several lightning bolts strike the ground in quick succession with sharp cracks, then rolling thunder. Fantasy anime battle game sound effect: crisp, detailed and punchy, full range with clear mids, a short natural decay, no low drone or sub-bass rumble, no music, no voice.",
+   "duration": 2.4,
+   "influence": 0.6,
+   "model": "eleven_text_to_sound_v3",
+   "format": "wav_44100",
+   "takes": 2,
+   "version": 2
+  },
+  {
+   "id": "spell/orrin-stormcallers-mark~b",
+   "text": "One focused lightning bolt strikes a single target: an instant electric crack, an electric branding sizzle, then a low ominous hum. Fantasy anime battle game sound effect: crisp, detailed and punchy, full range with clear mids, a short natural decay, no low drone or sub-bass rumble, no music, no voice.",
+   "duration": 2.0,
+   "influence": 0.6,
+   "model": "eleven_text_to_sound_v3",
+   "format": "wav_44100",
+   "takes": 2,
+   "version": 2
+  },
+  {
+   "id": "spell/juno-piercing-round~b",
+   "text": "A high powered rifle shot that pierces through several targets: an instant sharp gunshot crack with a bullet whizzing through and a short echo. Fantasy anime battle game sound effect: crisp, detailed and punchy, full range with clear mids, a short natural decay, no low drone or sub-bass rumble, no music, no voice.",
+   "duration": 1.3,
+   "influence": 0.6,
+   "model": "eleven_text_to_sound_v3",
+   "format": "wav_44100",
+   "takes": 2,
+   "version": 2
+  },
+  {
+   "id": "spell/juno-suppressing-fire~b",
+   "text": "A rapid burst of pistol fire into an area: a fast string of gunshots with bullet ricochets and small impacts on the ground. Fantasy anime battle game sound effect: crisp, detailed and punchy, full range with clear mids, a short natural decay, no low drone or sub-bass rumble, no music, no voice.",
+   "duration": 1.5,
+   "influence": 0.6,
+   "model": "eleven_text_to_sound_v3",
+   "format": "wav_44100",
+   "takes": 2,
+   "version": 2
+  },
+  {
+   "id": "spell/juno-bullet-storm~b",
+   "text": "A gunslinger powers up for a frenzy: revolver cylinders spinning fast with a mechanical whir and a burst of rapid hammer fanning clicks. Fantasy anime battle game sound effect: crisp, detailed and punchy, full range with clear mids, a short natural decay, no low drone or sub-bass rumble, no music, no voice.",
+   "duration": 1.4,
+   "influence": 0.6,
+   "model": "eleven_text_to_sound_v3",
+   "format": "wav_44100",
+   "takes": 2,
+   "version": 2
+  },
+  {
+   "id": "spell/juno-rift-rail~b",
+   "text": "A charged railgun shot: an instant electric snap and an enormous magnetic boom with a crackling energy trail and a deep echo. Fantasy anime battle game sound effect: crisp, detailed and punchy, full range with clear mids, a short natural decay, no low drone or sub-bass rumble, no music, no voice.",
+   "duration": 2.2,
+   "influence": 0.6,
+   "model": "eleven_text_to_sound_v3",
+   "format": "wav_44100",
+   "takes": 2,
+   "version": 2
+  },
+  {
+   "id": "spell/hilde-breaker-swing~b",
+   "text": "A massive warhammer swung into a crowd of monsters: an instant heavy crunching impact that knocks bodies back, with a deep thud. Fantasy anime battle game sound effect: crisp, detailed and punchy, full range with clear mids, a short natural decay, no low drone or sub-bass rumble, no music, no voice.",
+   "duration": 1.4,
+   "influence": 0.6,
+   "model": "eleven_text_to_sound_v3",
+   "format": "wav_44100",
+   "takes": 2,
+   "version": 2
+  },
+  {
+   "id": "spell/hilde-war-cry~b",
+   "text": "A rallying war horn: one deep brass war horn blast over a heavy war drum hit, fading out. No human voice. Fantasy anime battle game sound effect: crisp, detailed and punchy, full range with clear mids, a short natural decay, no low drone or sub-bass rumble, no music, no voice.",
+   "duration": 1.5,
+   "influence": 0.6,
+   "model": "eleven_text_to_sound_v3",
+   "format": "wav_44100",
+   "takes": 2,
+   "version": 2
+  },
+  {
+   "id": "spell/hilde-rift-quake~b",
+   "text": "A warhammer smashes the ground: an instant earthquake shockwave, a deep boom and a ground rumble with cracking rock. Fantasy anime battle game sound effect: crisp, detailed and punchy, full range with clear mids, a short natural decay, no low drone or sub-bass rumble, no music, no voice.",
+   "duration": 2.2,
+   "influence": 0.6,
+   "model": "eleven_text_to_sound_v3",
+   "format": "wav_44100",
+   "takes": 2,
+   "version": 2
+  },
+  {
+   "id": "spell/hilde-gravity-hammer~b",
+   "text": "A gravity hammer strike: an instant deep warping bass whoomp, a heavy impact and a pulse that hurls bodies away. Fantasy anime battle game sound effect: crisp, detailed and punchy, full range with clear mids, a short natural decay, no low drone or sub-bass rumble, no music, no voice.",
+   "duration": 2.2,
+   "influence": 0.6,
+   "model": "eleven_text_to_sound_v3",
+   "format": "wav_44100",
+   "takes": 2,
+   "version": 2
+  },
+  {
+   "id": "spell/kaede-wind-slash~b",
+   "text": "A blade of wind slices through the air: an instant sharp sword swish with a cutting gust of wind that flies away. Fantasy anime battle game sound effect: crisp, detailed and punchy, full range with clear mids, a short natural decay, no low drone or sub-bass rumble, no music, no voice.",
+   "duration": 1.2,
+   "influence": 0.6,
+   "model": "eleven_text_to_sound_v3",
+   "format": "wav_44100",
+   "takes": 2,
+   "version": 2
+  },
+  {
+   "id": "spell/kaede-gale-step~b",
+   "text": "A swift wind dash: a fast whooshing gust of wind and fluttering cloth, light and quick. Fantasy anime battle game sound effect: crisp, detailed and punchy, full range with clear mids, a short natural decay, no low drone or sub-bass rumble, no music, no voice.",
+   "duration": 1.1,
+   "influence": 0.6,
+   "model": "eleven_text_to_sound_v3",
+   "format": "wav_44100",
+   "takes": 2,
+   "version": 2
+  },
+  {
+   "id": "spell/kaede-thousand-cuts~b",
+   "text": "Five rapid katana slashes on one target in quick succession, sharp blade cuts with swishes, ending in a final heavy cut. Fantasy anime battle game sound effect: crisp, detailed and punchy, full range with clear mids, a short natural decay, no low drone or sub-bass rumble, no music, no voice.",
+   "duration": 2.0,
+   "influence": 0.6,
+   "model": "eleven_text_to_sound_v3",
+   "format": "wav_44100",
+   "takes": 2,
+   "version": 2
+  },
+  {
+   "id": "spell/kaede-storm-of-blades~b",
+   "text": "A whirlwind of blades: a spinning wind vortex with many sword slices whistling around in a circle. Fantasy anime battle game sound effect: crisp, detailed and punchy, full range with clear mids, a short natural decay, no low drone or sub-bass rumble, no music, no voice.",
+   "duration": 2.2,
+   "influence": 0.6,
+   "model": "eleven_text_to_sound_v3",
+   "format": "wav_44100",
+   "takes": 2,
+   "version": 2
+  },
+  {
+   "id": "spell/lysa-void-bolt~b",
+   "text": "A dark void orb bursts on impact: an instant deep warped magical pop with a sucking implosion. Fantasy anime battle game sound effect: crisp, detailed and punchy, full range with clear mids, a short natural decay, no low drone or sub-bass rumble, no music, no voice.",
+   "duration": 1.3,
+   "influence": 0.6,
+   "model": "eleven_text_to_sound_v3",
+   "format": "wav_44100",
+   "takes": 2,
+   "version": 2
+  },
+  {
+   "id": "spell/lysa-gravity-well~b",
+   "text": "A gravity well opens on the ground: an instant deep descending whoomp and a swirling low vortex hum pulling inwards. Fantasy anime battle game sound effect: crisp, detailed and punchy, full range with clear mids, a short natural decay, no low drone or sub-bass rumble, no music, no voice.",
+   "duration": 1.6,
+   "influence": 0.6,
+   "model": "eleven_text_to_sound_v3",
+   "format": "wav_44100",
+   "takes": 2,
+   "version": 2
+  },
+  {
+   "id": "spell/lysa-rift-collapse~b",
+   "text": "A dimensional rift collapses: an instant massive implosion, a deep sub boom and shattering glassy space crumbling. Fantasy anime battle game sound effect: crisp, detailed and punchy, full range with clear mids, a short natural decay, no low drone or sub-bass rumble, no music, no voice.",
+   "duration": 2.4,
+   "influence": 0.6,
+   "model": "eleven_text_to_sound_v3",
+   "format": "wav_44100",
+   "takes": 2,
+   "version": 2
+  },
+  {
+   "id": "spell/lysa-entropy~b",
+   "text": "A creeping curse spreads across the whole battlefield: a dark rising drone with crackling decay and distant hissing. Fantasy anime battle game sound effect: crisp, detailed and punchy, full range with clear mids, a short natural decay, no low drone or sub-bass rumble, no music, no voice.",
+   "duration": 2.2,
+   "influence": 0.6,
+   "model": "eleven_text_to_sound_v3",
+   "format": "wav_44100",
+   "takes": 3,
+   "version": 2
+  },
+  {
+   "id": "spell/lysa-event-horizon~b",
+   "text": "A black hole bursts outward: a deep reversed bass suck followed instantly by a heavy shockwave blast. Fantasy anime battle game sound effect: crisp, detailed and punchy, full range with clear mids, a short natural decay, no low drone or sub-bass rumble, no music, no voice.",
+   "duration": 2.2,
+   "influence": 0.6,
+   "model": "eleven_text_to_sound_v3",
+   "format": "wav_44100",
+   "takes": 3,
+   "version": 2
+  },
+  {
+   "id": "spell/ilyra-starfall~b",
+   "text": "A falling star crashes down: an instant warm crystalline impact boom with a soft shimmering tail. Fantasy anime battle game sound effect: crisp, detailed and punchy, full range with clear mids, a short natural decay, no low drone or sub-bass rumble, no music, no voice.",
+   "duration": 1.5,
+   "influence": 0.6,
+   "model": "eleven_text_to_sound_v3",
+   "format": "wav_44100",
+   "takes": 3,
+   "version": 2
+  },
+  {
+   "id": "spell/ilyra-prism~b",
+   "text": "A beam of light splits through a prism and jumps between targets: refracting soft glassy zaps in quick succession. Fantasy anime battle game sound effect: crisp, detailed and punchy, full range with clear mids, a short natural decay, no low drone or sub-bass rumble, no music, no voice.",
+   "duration": 1.4,
+   "influence": 0.6,
+   "model": "eleven_text_to_sound_v3",
+   "format": "wav_44100",
+   "takes": 3,
+   "version": 2
+  },
+  {
+   "id": "spell/ilyra-blinding-flash~b",
+   "text": "A blinding flash of light: an instant soft magical whoompf with a glassy bloom and a gentle fading ring. Fantasy anime battle game sound effect: crisp, detailed and punchy, full range with clear mids, a short natural decay, no low drone or sub-bass rumble, no music, no voice.",
+   "duration": 1.3,
+   "influence": 0.6,
+   "model": "eleven_text_to_sound_v3",
+   "format": "wav_44100",
+   "takes": 3,
+   "version": 2
+  },
+  {
+   "id": "spell/ilyra-supernova~b",
+   "text": "A star explodes: an instant massive radiant blast, a deep boom with a warm glittering shimmering tail. Fantasy anime battle game sound effect: crisp, detailed and punchy, full range with clear mids, a short natural decay, no low drone or sub-bass rumble, no music, no voice.",
+   "duration": 2.4,
+   "influence": 0.6,
+   "model": "eleven_text_to_sound_v3",
+   "format": "wav_44100",
+   "takes": 3,
+   "version": 2
+  },
+  {
+   "id": "spell/ilyra-lance-of-dawn~b",
+   "text": "A colossal beam of light fired: an instant powerful searing laser blast with a deep hum that rings out. Fantasy anime battle game sound effect: crisp, detailed and punchy, full range with clear mids, a short natural decay, no low drone or sub-bass rumble, no music, no voice.",
+   "duration": 2.2,
+   "influence": 0.6,
+   "model": "eleven_text_to_sound_v3",
+   "format": "wav_44100",
+   "takes": 3,
+   "version": 2
+  },
+  {
+   "id": "spell/aurel-sunstrike~b",
+   "text": "A pillar of sunfire strikes a target: an instant blazing fire whoosh and a searing impact with crackling embers. Fantasy anime battle game sound effect: crisp, detailed and punchy, full range with clear mids, a short natural decay, no low drone or sub-bass rumble, no music, no voice.",
+   "duration": 1.4,
+   "influence": 0.6,
+   "model": "eleven_text_to_sound_v3",
+   "format": "wav_44100",
+   "takes": 3,
+   "version": 2
+  },
+  {
+   "id": "spell/aurel-consecrate~b",
+   "text": "Holy ground ignites around a templar: a ring of flame bursts up with a deep warm whoomp and crackling fire. Fantasy anime battle game sound effect: crisp, detailed and punchy, full range with clear mids, a short natural decay, no low drone or sub-bass rumble, no music, no voice.",
+   "duration": 1.6,
+   "influence": 0.6,
+   "model": "eleven_text_to_sound_v3",
+   "format": "wav_44100",
+   "takes": 3,
+   "version": 2
+  },
+  {
+   "id": "spell/aurel-dawnbreak~b",
+   "text": "The sun breaks over the battlefield: an instant great radiant boom and searing fire rays striking down everywhere. Fantasy anime battle game sound effect: crisp, detailed and punchy, full range with clear mids, a short natural decay, no low drone or sub-bass rumble, no music, no voice.",
+   "duration": 2.4,
+   "influence": 0.6,
+   "model": "eleven_text_to_sound_v3",
+   "format": "wav_44100",
+   "takes": 3,
+   "version": 2
+  },
+  {
+   "id": "spell/aurel-solar-avatar~b",
+   "text": "A warrior ignites into a blazing sun avatar: a roaring fire ignition and a deep powerful rising swell. Fantasy anime battle game sound effect: crisp, detailed and punchy, full range with clear mids, a short natural decay, no low drone or sub-bass rumble, no music, no voice.",
+   "duration": 2.0,
+   "influence": 0.6,
+   "model": "eleven_text_to_sound_v3",
+   "format": "wav_44100",
+   "takes": 3,
+   "version": 2
+  },
+  {
+   "id": "spell/ultimate~b",
+   "text": "A cinematic deep sub boom under a magic ultimate attack, with a short bright magical shimmer tail. Instant attack, heavy weight. Fantasy anime battle game sound effect: crisp, detailed and punchy, full range with clear mids, a short natural decay, no low drone or sub-bass rumble, no music, no voice.",
+   "duration": 2.0,
+   "influence": 0.6,
+   "model": "eleven_text_to_sound_v3",
+   "format": "wav_44100",
+   "takes": 3,
+   "version": 2
+  },
+  {
+   "id": "hit/brann~b",
+   "text": "A heavy broadsword wave cleaves into an armoured monster: a short metallic slash with a solid thud. Fantasy anime battle game hit sound: very short, crisp and punchy, the transient at the very start, clear mids, no low drone, no music, no voice.",
+   "duration": 0.5,
+   "influence": 0.6,
+   "model": "eleven_text_to_sound_v3",
+   "format": "wav_44100",
+   "takes": 3,
+   "version": 2
+  },
+  {
+   "id": "hit/orrin~b",
+   "text": "A small spark of lightning hits a monster: a short sharp electric zap with a tiny crackle. Fantasy anime battle game hit sound: very short, crisp and punchy, the transient at the very start, clear mids, no low drone, no music, no voice.",
+   "duration": 0.5,
+   "influence": 0.6,
+   "model": "eleven_text_to_sound_v3",
+   "format": "wav_44100",
+   "takes": 3,
+   "version": 2
+  },
+  {
+   "id": "hit/juno~b",
+   "text": "A pistol bullet hits a monster: a short punchy gunshot impact with a fleshy thwack. Fantasy anime battle game hit sound: very short, crisp and punchy, the transient at the very start, clear mids, no low drone, no music, no voice.",
+   "duration": 0.5,
+   "influence": 0.6,
+   "model": "eleven_text_to_sound_v3",
+   "format": "wav_44100",
+   "takes": 3,
+   "version": 2
+  },
+  {
+   "id": "hit/hilde~b",
+   "text": "A heavy hammer shockwave hits a monster: a short deep crunching thump with a little rubble. Fantasy anime battle game hit sound: very short, crisp and punchy, the transient at the very start, clear mids, no low drone, no music, no voice.",
+   "duration": 0.5,
+   "influence": 0.6,
+   "model": "eleven_text_to_sound_v3",
+   "format": "wav_44100",
+   "takes": 3,
+   "version": 2
+  },
+  {
+   "id": "hit/kaede~b",
+   "text": "A crescent blade of wind cuts a monster: a short quick sword slice with a swish. Fantasy anime battle game hit sound: very short, crisp and punchy, the transient at the very start, clear mids, no low drone, no music, no voice.",
+   "duration": 0.5,
+   "influence": 0.6,
+   "model": "eleven_text_to_sound_v3",
+   "format": "wav_44100",
+   "takes": 3,
+   "version": 2
+  },
+  {
+   "id": "hit/lysa~b",
+   "text": "A small dark magic orb bursts on a monster: a short soft warped magical pop. Fantasy anime battle game hit sound: very short, crisp and punchy, the transient at the very start, clear mids, no low drone, no music, no voice.",
+   "duration": 0.5,
+   "influence": 0.6,
+   "model": "eleven_text_to_sound_v3",
+   "format": "wav_44100",
+   "takes": 3,
+   "version": 2
+  },
+  {
+   "id": "hit/ilyra~b",
+   "text": "A thin lance of starlight hits a monster: a short warm glassy zap with a soft ping. Fantasy anime battle game hit sound: very short, crisp and punchy, the transient at the very start, clear mids, no low drone, no music, no voice.",
+   "duration": 0.5,
+   "influence": 0.6,
+   "model": "eleven_text_to_sound_v3",
+   "format": "wav_44100",
+   "takes": 3,
+   "version": 2
+  },
+  {
+   "id": "hit/aurel~b",
+   "text": "A thrown burning sun hammer hits a monster: a short heavy metal clang with a fire whoosh. Fantasy anime battle game hit sound: very short, crisp and punchy, the transient at the very start, clear mids, no low drone, no music, no voice.",
+   "duration": 0.5,
+   "influence": 0.6,
+   "model": "eleven_text_to_sound_v3",
+   "format": "wav_44100",
+   "takes": 3,
+   "version": 2
+  }
+ ],
+ "music": [
+  {
+   "id": "music/title",
+   "lengthMs": 75000,
+   "format": "mp3_44100_128",
+   "prompt": "Main title theme for a fantasy anime hero strategy game: a warm, hopeful and heroic melody on french horn and strings over flowing piano arpeggios, soft taiko and timpani pulses, light harp, 96 BPM, D major, sweeping but unhurried, cinematic anime opening feel. Instrumental only, no vocals, no choir. Original composition. It must loop: no intro, no fade-in, no ending, no fade-out, the same energy from the first bar to the last."
+  },
+  {
+   "id": "music/prep",
+   "lengthMs": 95000,
+   "format": "mp3_44100_128",
+   "prompt": "Calm planning music for a fantasy anime strategy game, played while the player hires heroes and buys items between battles: gentle fingerpicked acoustic guitar, soft harp arpeggios, warm string pad, a light wooden flute melody, quiet hand percussion, 84 BPM, G major, relaxed, curious and quietly adventurous, steady texture with no big climax, easy to listen to for a long time. Instrumental only, no vocals, no choir. Original composition. It must loop: no intro, no fade-in, no ending, no fade-out, the same energy from the first bar to the last."
+  },
+  {
+   "id": "music/combat",
+   "lengthMs": 125000,
+   "format": "mp3_44100_128",
+   "prompt": "Driving battle music for a fantasy anime tower defense game: energetic orchestra with pounding taiko drums and a tight rock drum kit, fast staccato string ostinato, bold brass stabs, electric bass, a heroic soaring melody on strings and horns, 140 BPM, A minor, urgent and exciting but not chaotic, constant forward momentum. Instrumental only, no vocals, no choir. Original composition. It must loop: no intro, no fade-in, no ending, no fade-out, the same energy from the first bar to the last."
+  },
+  {
+   "id": "music/boss",
+   "lengthMs": 110000,
+   "format": "mp3_44100_128",
+   "prompt": "Epic boss battle music for a fantasy anime game: a giant rift monster attacks. Heavy dark orchestra, massive pounding taiko and drum kit, distorted low synth bass, relentless low string ostinato, menacing brass and low horns, dramatic high string runs, 150 BPM, D minor, intense, dangerous and heroic. Instrumental only, no vocals, no choir. Original composition. It must loop: no intro, no fade-in, no ending, no fade-out, the same energy from the first bar to the last."
+  }
+ ],
+ "voices": [
+  {
+   "id": "brann",
+   "name": "Brann Ironvow",
+   "description": "A woman in her mid thirties, a veteran shield knight: a low, steady alto voice with a slight gravel, calm authority and quiet warmth. Neutral English accent, measured pace, firm delivery. She is an adult woman, a hero in a fantasy anime strategy game, performed like anime game voice acting in English. Studio quality recording, close microphone, clean and dry with no reverb or background noise.",
+   "text": "Brann Ironvow. My shield is yours. Point me at the line and I will hold it. Here. Nothing passes. Stand fast! Break on my shield! The vow holds stronger."
+  },
+  {
+   "id": "orrin",
+   "name": "Orrin Vasht",
+   "description": "A woman in her late twenties, a quick-witted storm mage and scholar: a crisp, bright mezzo-soprano voice, fast and articulate, with dry humour and crackling energy. Light English accent. She is an adult woman, a hero in a fantasy anime strategy game, performed like anime game voice acting in English. Studio quality recording, close microphone, clean and dry with no reverb or background noise.",
+   "text": "Orrin Vasht, Storm Scribe. Try to keep up. Good vantage, let it rain. Oh, that's new. I like it. Thunder, take them! Read this! Another chapter learned."
+  },
+  {
+   "id": "juno",
+   "name": "Juno Vale",
+   "description": "A woman around thirty, a cocky gunslinger: a husky, low-mid voice with a relaxed confident drawl, playful and teasing, a smile in every line. Slight American accent. She is an adult woman, a hero in a fantasy anime strategy game, performed like anime game voice acting in English. Studio quality recording, close microphone, clean and dry with no reverb or background noise.",
+   "text": "Juno Vale. You pay, I shoot. Nice sightlines, I'll take it. Faster on the draw. Now we're talking. Hold still! Bang, you're done. Lead's on me!"
+  },
+  {
+   "id": "hilde",
+   "name": "Hilde Varr",
+   "description": "A woman in her late thirties, a huge hammer-wielding berserker: a loud, booming, rough deep alto voice, brash and battle-hungry, with a hearty laugh in it. Slight Nordic accent. She is an adult woman, a hero in a fantasy anime strategy game, performed like anime game voice acting in English. Studio quality recording, close microphone, clean and dry with no reverb or background noise.",
+   "text": "Hilde Varr! Who needs breaking? Finally, a real fight! Send them to my hammer! Ha! Stronger! Get back! Break! Feel this!"
+  },
+  {
+   "id": "kaede",
+   "name": "Kaede Ashwind",
+   "description": "A woman in her mid twenties, a calm sword dancer: a soft, low, cool voice with quiet intensity, clipped and precise, few words, sharp as a blade. Neutral English accent. She is an adult woman, a hero in a fantasy anime strategy game, performed like anime game voice acting in English. Studio quality recording, close microphone, clean and dry with no reverb or background noise.",
+   "text": "Kaede Ashwind. Point me at them. I'll cut from here. Good ground. Sharper. The wind answers faster. Cut. Wind, carry my blade! Too slow."
+  },
+  {
+   "id": "lysa",
+   "name": "Lysa Morrow",
+   "description": "A woman around thirty, a sly rift witch: a velvety, smoky mid-range voice, amused and mysterious, a little eerie and teasing, slow and confident. Light English accent. She is an adult woman, a hero in a fantasy anime strategy game, performed like anime game voice acting in English. Studio quality recording, close microphone, clean and dry with no reverb or background noise.",
+   "text": "Lysa Morrow. Shall we tear something open? Mm, this will do. The rift likes it here. Deeper and deeper. Fall in. Into the dark! Collapse!"
+  },
+  {
+   "id": "ilyra",
+   "name": "Ilyra Venn",
+   "description": "A woman in her mid twenties, a serene star knight: a clear, luminous, gentle soprano voice, graceful and calm but resolute, warm and kind. Neutral English accent. She is an adult woman, a hero in a fantasy anime strategy game, performed like anime game voice acting in English. Studio quality recording, close microphone, clean and dry with no reverb or background noise.",
+   "text": "Ilyra Venn. The stars sent me. I will light the way. I can see far from here. Brighter still. Shine! Starfall! Let the light fall on you!"
+  },
+  {
+   "id": "aurel",
+   "name": "Aurel Kestrane",
+   "description": "A woman in her forties, a legendary sun templar: a commanding, regal, resonant and warm voice, noble and radiant, a natural leader, unhurried and powerful. Refined English accent. She is an adult woman, a hero in a fantasy anime strategy game, performed like anime game voice acting in English. Studio quality recording, close microphone, clean and dry with no reverb or background noise.",
+   "text": "Aurel Kestrane. The sun rises with us. This ground is sanctified. The sun burns hotter. My oath grows stronger. Burn! By the dawn! Sunfire!"
+  }
+ ],
+ "lines": [
+  {
+   "id": "voice/brann/hired-1",
+   "voice": "brann",
+   "event": "hired",
+   "text": "Brann Ironvow. My shield is yours.",
+   "model": "eleven_v3",
+   "format": "mp3_44100_128"
+  },
+  {
+   "id": "voice/brann/hired-2",
+   "voice": "brann",
+   "event": "hired",
+   "text": "Point me at the line. I'll hold it.",
+   "model": "eleven_v3",
+   "format": "mp3_44100_128"
+  },
+  {
+   "id": "voice/brann/placed-1",
+   "voice": "brann",
+   "event": "placed",
+   "text": "Here. Nothing passes.",
+   "model": "eleven_v3",
+   "format": "mp3_44100_128"
+  },
+  {
+   "id": "voice/brann/placed-2",
+   "voice": "brann",
+   "event": "placed",
+   "text": "I stand here.",
+   "model": "eleven_v3",
+   "format": "mp3_44100_128"
+  },
+  {
+   "id": "voice/brann/level-1",
+   "voice": "brann",
+   "event": "levelUp",
+   "text": "Heavier shield. Steadier arm.",
+   "model": "eleven_v3",
+   "format": "mp3_44100_128"
+  },
+  {
+   "id": "voice/brann/level-2",
+   "voice": "brann",
+   "event": "levelUp",
+   "text": "The vow holds stronger.",
+   "model": "eleven_v3",
+   "format": "mp3_44100_128"
+  },
+  {
+   "id": "voice/brann/cast-1",
+   "voice": "brann",
+   "event": "cast",
+   "text": "Stand fast!",
+   "model": "eleven_v3",
+   "format": "mp3_44100_128"
+  },
+  {
+   "id": "voice/brann/cast-2",
+   "voice": "brann",
+   "event": "cast",
+   "text": "Break on my shield!",
+   "model": "eleven_v3",
+   "format": "mp3_44100_128"
+  },
+  {
+   "id": "voice/brann/cast-3",
+   "voice": "brann",
+   "event": "cast",
+   "text": "Down you go!",
+   "model": "eleven_v3",
+   "format": "mp3_44100_128"
+  },
+  {
+   "id": "voice/orrin/hired-1",
+   "voice": "orrin",
+   "event": "hired",
+   "text": "Orrin Vasht, Storm Scribe. Try to keep up.",
+   "model": "eleven_v3",
+   "format": "mp3_44100_128"
+  },
+  {
+   "id": "voice/orrin/hired-2",
+   "voice": "orrin",
+   "event": "hired",
+   "text": "Ink's dry. Let's write some thunder.",
+   "model": "eleven_v3",
+   "format": "mp3_44100_128"
+  },
+  {
+   "id": "voice/orrin/placed-1",
+   "voice": "orrin",
+   "event": "placed",
+   "text": "Good vantage. Let it rain.",
+   "model": "eleven_v3",
+   "format": "mp3_44100_128"
+  },
+  {
+   "id": "voice/orrin/placed-2",
+   "voice": "orrin",
+   "event": "placed",
+   "text": "Perfect spot for a storm.",
+   "model": "eleven_v3",
+   "format": "mp3_44100_128"
+  },
+  {
+   "id": "voice/orrin/level-1",
+   "voice": "orrin",
+   "event": "levelUp",
+   "text": "Another chapter learned.",
+   "model": "eleven_v3",
+   "format": "mp3_44100_128"
+  },
+  {
+   "id": "voice/orrin/level-2",
+   "voice": "orrin",
+   "event": "levelUp",
+   "text": "Oh, that's new. I like it.",
+   "model": "eleven_v3",
+   "format": "mp3_44100_128"
+  },
+  {
+   "id": "voice/orrin/cast-1",
+   "voice": "orrin",
+   "event": "cast",
+   "text": "Thunder, take them!",
+   "model": "eleven_v3",
+   "format": "mp3_44100_128"
+  },
+  {
+   "id": "voice/orrin/cast-2",
+   "voice": "orrin",
+   "event": "cast",
+   "text": "Read this!",
+   "model": "eleven_v3",
+   "format": "mp3_44100_128"
+  },
+  {
+   "id": "voice/orrin/cast-3",
+   "voice": "orrin",
+   "event": "cast",
+   "text": "Strike!",
+   "model": "eleven_v3",
+   "format": "mp3_44100_128"
+  },
+  {
+   "id": "voice/juno/hired-1",
+   "voice": "juno",
+   "event": "hired",
+   "text": "Juno Vale. You pay, I shoot.",
+   "model": "eleven_v3",
+   "format": "mp3_44100_128"
+  },
+  {
+   "id": "voice/juno/hired-2",
+   "voice": "juno",
+   "event": "hired",
+   "text": "Hired gun, reporting. Don't let me get bored.",
+   "model": "eleven_v3",
+   "format": "mp3_44100_128"
+  },
+  {
+   "id": "voice/juno/placed-1",
+   "voice": "juno",
+   "event": "placed",
+   "text": "Nice sightlines. I'll take it.",
+   "model": "eleven_v3",
+   "format": "mp3_44100_128"
+  },
+  {
+   "id": "voice/juno/placed-2",
+   "voice": "juno",
+   "event": "placed",
+   "text": "From here? Easy.",
+   "model": "eleven_v3",
+   "format": "mp3_44100_128"
+  },
+  {
+   "id": "voice/juno/level-1",
+   "voice": "juno",
+   "event": "levelUp",
+   "text": "Faster on the draw.",
+   "model": "eleven_v3",
+   "format": "mp3_44100_128"
+  },
+  {
+   "id": "voice/juno/level-2",
+   "voice": "juno",
+   "event": "levelUp",
+   "text": "Now we're talking.",
+   "model": "eleven_v3",
+   "format": "mp3_44100_128"
+  },
+  {
+   "id": "voice/juno/cast-1",
+   "voice": "juno",
+   "event": "cast",
+   "text": "Hold still!",
+   "model": "eleven_v3",
+   "format": "mp3_44100_128"
+  },
+  {
+   "id": "voice/juno/cast-2",
+   "voice": "juno",
+   "event": "cast",
+   "text": "Bang. You're done.",
+   "model": "eleven_v3",
+   "format": "mp3_44100_128"
+  },
+  {
+   "id": "voice/juno/cast-3",
+   "voice": "juno",
+   "event": "cast",
+   "text": "Lead's on me!",
+   "model": "eleven_v3",
+   "format": "mp3_44100_128"
+  },
+  {
+   "id": "voice/hilde/hired-1",
+   "voice": "hilde",
+   "event": "hired",
+   "text": "Hilde Varr! Who needs breaking?",
+   "model": "eleven_v3",
+   "format": "mp3_44100_128"
+  },
+  {
+   "id": "voice/hilde/hired-2",
+   "voice": "hilde",
+   "event": "hired",
+   "text": "Finally, a real fight!",
+   "model": "eleven_v3",
+   "format": "mp3_44100_128"
+  },
+  {
+   "id": "voice/hilde/placed-1",
+   "voice": "hilde",
+   "event": "placed",
+   "text": "Send them to my hammer!",
+   "model": "eleven_v3",
+   "format": "mp3_44100_128"
+  },
+  {
+   "id": "voice/hilde/placed-2",
+   "voice": "hilde",
+   "event": "placed",
+   "text": "Here's good. Bring them!",
+   "model": "eleven_v3",
+   "format": "mp3_44100_128"
+  },
+  {
+   "id": "voice/hilde/level-1",
+   "voice": "hilde",
+   "event": "levelUp",
+   "text": "Ha! Stronger!",
+   "model": "eleven_v3",
+   "format": "mp3_44100_128"
+  },
+  {
+   "id": "voice/hilde/level-2",
+   "voice": "hilde",
+   "event": "levelUp",
+   "text": "My hammer wants more!",
+   "model": "eleven_v3",
+   "format": "mp3_44100_128"
+  },
+  {
+   "id": "voice/hilde/cast-1",
+   "voice": "hilde",
+   "event": "cast",
+   "text": "Get back!",
+   "model": "eleven_v3",
+   "format": "mp3_44100_128"
+  },
+  {
+   "id": "voice/hilde/cast-2",
+   "voice": "hilde",
+   "event": "cast",
+   "text": "Break!",
+   "model": "eleven_v3",
+   "format": "mp3_44100_128"
+  },
+  {
+   "id": "voice/hilde/cast-3",
+   "voice": "hilde",
+   "event": "cast",
+   "text": "Feel this!",
+   "model": "eleven_v3",
+   "format": "mp3_44100_128"
+  },
+  {
+   "id": "voice/kaede/hired-1",
+   "voice": "kaede",
+   "event": "hired",
+   "text": "Kaede Ashwind. Point me at them.",
+   "model": "eleven_v3",
+   "format": "mp3_44100_128"
+  },
+  {
+   "id": "voice/kaede/hired-2",
+   "voice": "kaede",
+   "event": "hired",
+   "text": "My blade is yours.",
+   "model": "eleven_v3",
+   "format": "mp3_44100_128"
+  },
+  {
+   "id": "voice/kaede/placed-1",
+   "voice": "kaede",
+   "event": "placed",
+   "text": "I'll cut from here.",
+   "model": "eleven_v3",
+   "format": "mp3_44100_128"
+  },
+  {
+   "id": "voice/kaede/placed-2",
+   "voice": "kaede",
+   "event": "placed",
+   "text": "Good ground.",
+   "model": "eleven_v3",
+   "format": "mp3_44100_128"
+  },
+  {
+   "id": "voice/kaede/level-1",
+   "voice": "kaede",
+   "event": "levelUp",
+   "text": "Sharper.",
+   "model": "eleven_v3",
+   "format": "mp3_44100_128"
+  },
+  {
+   "id": "voice/kaede/level-2",
+   "voice": "kaede",
+   "event": "levelUp",
+   "text": "The wind answers faster.",
+   "model": "eleven_v3",
+   "format": "mp3_44100_128"
+  },
+  {
+   "id": "voice/kaede/cast-1",
+   "voice": "kaede",
+   "event": "cast",
+   "text": "Cut.",
+   "model": "eleven_v3",
+   "format": "mp3_44100_128"
+  },
+  {
+   "id": "voice/kaede/cast-2",
+   "voice": "kaede",
+   "event": "cast",
+   "text": "Wind, carry my blade!",
+   "model": "eleven_v3",
+   "format": "mp3_44100_128"
+  },
+  {
+   "id": "voice/kaede/cast-3",
+   "voice": "kaede",
+   "event": "cast",
+   "text": "Too slow.",
+   "model": "eleven_v3",
+   "format": "mp3_44100_128"
+  },
+  {
+   "id": "voice/lysa/hired-1",
+   "voice": "lysa",
+   "event": "hired",
+   "text": "Lysa Morrow. Shall we tear something open?",
+   "model": "eleven_v3",
+   "format": "mp3_44100_128"
+  },
+  {
+   "id": "voice/lysa/hired-2",
+   "voice": "lysa",
+   "event": "hired",
+   "text": "Oh, you'll want me. Trust me.",
+   "model": "eleven_v3",
+   "format": "mp3_44100_128"
+  },
+  {
+   "id": "voice/lysa/placed-1",
+   "voice": "lysa",
+   "event": "placed",
+   "text": "Mm. This will do.",
+   "model": "eleven_v3",
+   "format": "mp3_44100_128"
+  },
+  {
+   "id": "voice/lysa/placed-2",
+   "voice": "lysa",
+   "event": "placed",
+   "text": "The rift likes it here.",
+   "model": "eleven_v3",
+   "format": "mp3_44100_128"
+  },
+  {
+   "id": "voice/lysa/level-1",
+   "voice": "lysa",
+   "event": "levelUp",
+   "text": "Deeper and deeper.",
+   "model": "eleven_v3",
+   "format": "mp3_44100_128"
+  },
+  {
+   "id": "voice/lysa/level-2",
+   "voice": "lysa",
+   "event": "levelUp",
+   "text": "The void gives a little more.",
+   "model": "eleven_v3",
+   "format": "mp3_44100_128"
+  },
+  {
+   "id": "voice/lysa/cast-1",
+   "voice": "lysa",
+   "event": "cast",
+   "text": "Fall in.",
+   "model": "eleven_v3",
+   "format": "mp3_44100_128"
+  },
+  {
+   "id": "voice/lysa/cast-2",
+   "voice": "lysa",
+   "event": "cast",
+   "text": "Into the dark!",
+   "model": "eleven_v3",
+   "format": "mp3_44100_128"
+  },
+  {
+   "id": "voice/lysa/cast-3",
+   "voice": "lysa",
+   "event": "cast",
+   "text": "Collapse!",
+   "model": "eleven_v3",
+   "format": "mp3_44100_128"
+  },
+  {
+   "id": "voice/ilyra/hired-1",
+   "voice": "ilyra",
+   "event": "hired",
+   "text": "Ilyra Venn. The stars sent me.",
+   "model": "eleven_v3",
+   "format": "mp3_44100_128"
+  },
+  {
+   "id": "voice/ilyra/hired-2",
+   "voice": "ilyra",
+   "event": "hired",
+   "text": "I will light the way.",
+   "model": "eleven_v3",
+   "format": "mp3_44100_128"
+  },
+  {
+   "id": "voice/ilyra/placed-1",
+   "voice": "ilyra",
+   "event": "placed",
+   "text": "I can see far from here.",
+   "model": "eleven_v3",
+   "format": "mp3_44100_128"
+  },
+  {
+   "id": "voice/ilyra/placed-2",
+   "voice": "ilyra",
+   "event": "placed",
+   "text": "Let the light fall here.",
+   "model": "eleven_v3",
+   "format": "mp3_44100_128"
+  },
+  {
+   "id": "voice/ilyra/level-1",
+   "voice": "ilyra",
+   "event": "levelUp",
+   "text": "Brighter still.",
+   "model": "eleven_v3",
+   "format": "mp3_44100_128"
+  },
+  {
+   "id": "voice/ilyra/level-2",
+   "voice": "ilyra",
+   "event": "levelUp",
+   "text": "The stars align.",
+   "model": "eleven_v3",
+   "format": "mp3_44100_128"
+  },
+  {
+   "id": "voice/ilyra/cast-1",
+   "voice": "ilyra",
+   "event": "cast",
+   "text": "Shine!",
+   "model": "eleven_v3",
+   "format": "mp3_44100_128"
+  },
+  {
+   "id": "voice/ilyra/cast-2",
+   "voice": "ilyra",
+   "event": "cast",
+   "text": "Starfall!",
+   "model": "eleven_v3",
+   "format": "mp3_44100_128"
+  },
+  {
+   "id": "voice/ilyra/cast-3",
+   "voice": "ilyra",
+   "event": "cast",
+   "text": "Be still, and burn bright!",
+   "model": "eleven_v3",
+   "format": "mp3_44100_128"
+  },
+  {
+   "id": "voice/aurel/hired-1",
+   "voice": "aurel",
+   "event": "hired",
+   "text": "Aurel Kestrane. The sun rises with us.",
+   "model": "eleven_v3",
+   "format": "mp3_44100_128"
+  },
+  {
+   "id": "voice/aurel/hired-2",
+   "voice": "aurel",
+   "event": "hired",
+   "text": "I am sworn to this fight.",
+   "model": "eleven_v3",
+   "format": "mp3_44100_128"
+  },
+  {
+   "id": "voice/aurel/placed-1",
+   "voice": "aurel",
+   "event": "placed",
+   "text": "This ground is sanctified.",
+   "model": "eleven_v3",
+   "format": "mp3_44100_128"
+  },
+  {
+   "id": "voice/aurel/placed-2",
+   "voice": "aurel",
+   "event": "placed",
+   "text": "Here, I burn bright.",
+   "model": "eleven_v3",
+   "format": "mp3_44100_128"
+  },
+  {
+   "id": "voice/aurel/level-1",
+   "voice": "aurel",
+   "event": "levelUp",
+   "text": "The sun burns hotter.",
+   "model": "eleven_v3",
+   "format": "mp3_44100_128"
+  },
+  {
+   "id": "voice/aurel/level-2",
+   "voice": "aurel",
+   "event": "levelUp",
+   "text": "My oath grows stronger.",
+   "model": "eleven_v3",
+   "format": "mp3_44100_128"
+  },
+  {
+   "id": "voice/aurel/cast-1",
+   "voice": "aurel",
+   "event": "cast",
+   "text": "Burn!",
+   "model": "eleven_v3",
+   "format": "mp3_44100_128"
+  },
+  {
+   "id": "voice/aurel/cast-2",
+   "voice": "aurel",
+   "event": "cast",
+   "text": "By the dawn!",
+   "model": "eleven_v3",
+   "format": "mp3_44100_128"
+  },
+  {
+   "id": "voice/aurel/cast-3",
+   "voice": "aurel",
+   "event": "cast",
+   "text": "Sunfire!",
+   "model": "eleven_v3",
+   "format": "mp3_44100_128"
+  }
+ ],
+ "note": "sfx: version 1 briefs asked for a 'warm low end' and came back as bass drones under the sound (2026-12-12); they keep only the takes made. Version 2 (id~b) asks for crisp, full-range sounds without a drone."
+}

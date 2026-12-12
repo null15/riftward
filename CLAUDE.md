@@ -97,8 +97,12 @@ Rules. The first one is enforced by `tsconfig.sim.json` and
   it. A new `SimEvent` fails typecheck in `cuesForEvents` until it has a case
   there (list it with the silent ones if it makes no sound). A new file needs a row in `tools/audio/sources.json` and a run of
   `tools/audio/master.py`, which rewrites `docs/AUDIO_CREDITS.md`; the asset
-  test fails on a file that is missing, unnamed or uncredited. CC0 only
-  unless the owner approves otherwise.
+  test fails on a file that is missing, unnamed or uncredited. Sources are
+  CC0, or generated with ElevenLabs (the owner approved it and pays for the
+  Starter plan): buy through `tools/audio/elevenlabs.mjs`, which keeps every
+  prompt, request id and cost in `tools/audio/elevenlabs-log.json` and never
+  buys the same request twice; `tools/audio/screen.py` ranks the takes by
+  measurement. Anything else needs the owner's approval.
 - **Headless runs:** `runHeadless` in `src/sim/headless.ts` plays a sim to the
   end. Use it for tests and for the balance bot.
 
