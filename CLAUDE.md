@@ -122,7 +122,8 @@ ten variations of it in `docs/mockups/hud4`, each in three states
 (`python3 docs/mockups/hud4/textures.py` bakes the textures,
 `python3 docs/mockups/hud4/build.py` writes every variant into `out/`; each
 page logs a layout check and its screen footprint to the console). The owner
-has not picked a variant: write no HUD code before that.
+liked 01 (graphite) and 07 (gunmetal) and closed the mockup rounds: build the
+real HUD from 01's layout and CSS, without new mockup rounds.
 
 Selection and placing state live in `src/app/game.ts` and are pushed to the
 view with `select` and `setPlacing`; that bends rule 7 and is accepted for now.

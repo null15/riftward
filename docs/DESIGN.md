@@ -151,7 +151,20 @@ Consequences:
   kerb's inner face. The line shimmers by 3%. Before and after:
   `docs/mockups/hud2/renders/pads-before-after.jpg`. The selection ring and
   the attack range are soft lines over a faint wash.
-- **HUD mockups, round 4 (2026-12-12, owner's pick is OPEN):** ten
+- **HUD pick, round 4 (owner, 2026-12-12):** "Graphite and Gunmetal for
+  sure. Storm not too bad either but for sure graphite and gunmetal. I think
+  we spent enough time on UI now, resume actual work and systems now." The
+  mockup rounds are closed. LOCKED: what 01 and 07 share, which is round 3's
+  top bar, the column of hero portraits on the left, Start wave with speed,
+  nameplates on the buildings, and the same hero card contents (portrait,
+  class and attribute, level bar, eight stats, six item slots, talent slots
+  at 1, 4, 8 and 12, orders Move, Bench, Focus and Sell). DEFAULT, chosen by
+  build cost: 01's placement and graphite material, because it fits 1024 by
+  640 as drawn and needs nothing that follows the hero's position on screen.
+  07's gunmetal skin and its brackets round the selected pad are the first
+  extras if time allows. The real HUD is ported from the 01 mockup CSS in
+  one timeboxed pass, with no new options shown to the owner.
+- **HUD mockups, round 4 (2026-12-12, owner picked 01 and 07):** ten
   variations of skin B in `docs/mockups/hud4`, each in three states (nothing
   selected, Kaede selected, Tavern clicked); renders in
   `docs/mockups/hud4/renders` (`all-general.jpg`, `all-hero.jpg` and
@@ -355,8 +368,8 @@ Consequences:
   contracts, hero panel, stash, roster, talent cards). It is a stub in the
   flat style the owner rejected, and its side panels, 288 px each, cover both
   ends of the road. The owner rejected it again on 2026-12-11 (see the HUD
-  brief above). Round 4 mockups of its replacement (ten variations of
-  skin B) wait for the owner's pick.
+  brief above). Its replacement is mockup 01 of round 4 (see "HUD pick,
+  round 4").
   When the real HUD exists the opening view must be fitted to the part of the
   screen it leaves free (`aimAt` and `fit` in `src/render/camera.ts` take the
   screen edges as their limits).
@@ -560,14 +573,24 @@ twice. Raw downloads go to `assets-src/` (git-ignored).
 
 ## 6. Schedule
 
+Rewritten on 2026-12-12 after a seeded run and a balance bot pass, when the
+owner closed the HUD mockups. The sim loop, account save and tiers exist;
+what a player sees does not.
+
+State on 2026-12-12: the bot wins Adventure 1 every time with 19.6 of 20
+lives left, wins Adventure 3 in 10 to 50% of runs and never wins Adventure 5
+(it falls near wave 13) or 10 (wave 4). Only Kaede has a model; seven heroes
+are capsules and enemies are spheres. The only attack effect is a tracer
+line. No buildings, no audio, no title screen, and the stub HUD crowds the
+1024 by 640 view into a close-up of the road.
+
 | Date | Goal |
 | --- | --- |
-| Dec 11 | Decisions, this document, project scaffold, sim skeleton |
-| Dec 12 | Full sim loop (shop, items, talents, portal). One-hero art spike. First private preview deploy |
-| Dec 13 | Textured console HUD. Map and terrain. Hero roster data |
-| Dec 14 | Enemies, elites, bosses, VFX. Wave generation and balance bot |
-| Dec 15 | Account progression, Adventure tiers, MVP screen, audio |
-| Dec 16 | Polish, performance at all five window sizes, onboarding, balance |
+| Dec 12 | Buildings (Tavern, Armoury, Portal) on the reserved ground, each opening its own window; the shop split by building. Real HUD ported from mockup 01. Balance pass on the tier curve (headless, in parallel) |
+| Dec 13 | Combat you can read: an attack effect per attack type, hit flash, death burst, damage numbers, gold pops, leak flash. MVP cut-in after each wave |
+| Dec 14 | Meshy batch for the seven other heroes and the enemies (owner's go needed), building models, title screen |
+| Dec 15 | Audio (ElevenLabs), first-run hints, settings. First private preview deploy (owner's go and sign-in needed) |
+| Dec 16 | Performance at all five window sizes, polish, final balance |
 | Dec 17 | Submit. Game page media (banner, gallery, video). Fix review notes |
 | Dec 18 | Buffer. Deadline 23:59 PT |
 
