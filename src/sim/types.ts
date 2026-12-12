@@ -335,7 +335,106 @@ export interface BalanceDef {
    * The Portal's slots (DESIGN.md 3.5): slot i holds contracts of difficulty i + 1, and after a
    * signed contract's wave starts it refills `cooldowns[i]` waves later.
    */
-  portal: { cooldowns: number[] };
+  portal: PortalDef;
+  /** Expeditions (DESIGN.md 3.5, ask A27): her success chance and what a failure still brings. */
+  expedition: ExpeditionRulesDef;
+  /** Rolled item stats (DESIGN.md 3.3, ask A27). */
+  gear: GearDef;
+}
+
+/**
+ * Rolled item stats (DESIGN.md 3.3, "Rolled stats"; ask A27: "gear stats"). Every item rolls `count`
+ * affixes for its rarity when it is made, each a different stat from `affixes`. An affix's value is
+ * (base + perLevel * item level) * scale[rarity] * a roll between `roll.min` and `roll.max`, rounded to
+ * its `step`. The item level is the wave it was made on (plus the slot level for a contract's reward,
+ * plus the destination's bonus for an expedition's).
+ */
+export interface GearDef {
+  count: RarityWeights;
+  scale: RarityWeights;
+  roll: { min: number; max: number };
+  affixes: GearAffixDef[];
+}
+
+export interface GearAffixDef {
+  stat: StatKey;
+  /** 'add' gives a flat value, 'mul' a share (0.05 = +5%). */
+  mode: 'add' | 'mul';
+  base: number;
+  perLevel: number;
+  /** Relative chance to be rolled. */
+  weight: number;
+  /** The value is rounded to this step, and never rolls below it. */
+  step: number;
+}
+
+/**
+ * Success chance of an expedition = base + perLevel * (her level - the recommended level), held
+ * between min and max. A failure brings `failShare` of the gold and XP and no item.
+ */
+export interface ExpeditionRulesDef {
+  chance: { base: number; perLevel: number; min: number; max: number };
+  failShare: number;
+}
+
+/**
+ * A destination a hero can be sent to through the Portal between waves (DESIGN.md 3.5, ask A27). She
+ * leaves the field for `waves` waves and comes back to the bench with the loot.
+ */
+export interface ExpeditionDef {
+  id: string;
+  name: string;
+  /** One short line for the HUD. */
+  text: string;
+  /** 1 (nearest) to 4 (deepest). */
+  tier: number;
+  /** Portal attunement that opens it (0 = open from the start). */
+  attunement: number;
+  /** Waves she is away: she misses this many waves and is back in the prep phase after the last. */
+  waves: number;
+  /** Recommended hero level: at it her chance is `ExpeditionRulesDef.chance.base`. */
+  level: number;
+  gold: number;
+  /** XP for her alone. */
+  xp: number;
+  /** Rarity weights of the item a success brings. */
+  item: Partial<RarityWeights>;
+  /** Added to the wave number to give the loot's item level. */
+  itemLevel: number;
+}
+
+/**
+ * The Portal's slot levels and attunement (DESIGN.md 3.5, ask A27). Every slot starts a run at level 1;
+ * each signed contract raises its slot's level by one when its wave starts (a "use"), up to `maxLevel`.
+ * The run's uses add up to the Portal's attunement, and attunement thresholds unlock the `perks` and the
+ * expedition destinations (`ExpeditionDef.attunement`).
+ */
+export interface PortalDef {
+  cooldowns: number[];
+  maxLevel: number;
+  /** Contract enemies: count multiplier = 1 + countPerLevel * (level - 1). */
+  countPerLevel: number;
+  /** Contract gold and XP: multiplier = 1 + rewardPerLevel * (level - 1). */
+  rewardPerLevel: number;
+  /** At each of these slot levels, item rewards are one rarity better. */
+  rarityUpLevels: number[];
+  perks: PortalPerkDef[];
+}
+
+/** A run-wide bonus the Portal's attunement unlocks. One optional effect per field; reached perks add up. */
+export interface PortalPerkDef {
+  id: string;
+  name: string;
+  /** Short text for the HUD. */
+  text: string;
+  /** Attunement (contracts used this run) that unlocks it. */
+  attunement: number;
+  /** Waves taken off every slot's cooldown (a slot always rests at least 1). */
+  cooldown?: number;
+  /** A paid contract also drops an item, rolled from the wave's drop odds. */
+  spoils?: boolean;
+  /** Extra share of the bounty contract enemies pay (0.5 = 50% more). */
+  tithe?: number;
 }
 
 export interface WaveCurveDef {
@@ -469,6 +568,8 @@ export interface Content {
   items: ItemDef[];
   enemies: EnemyDef[];
   contracts: ContractDef[];
+  /** Expedition destinations, nearest first. */
+  expeditions: ExpeditionDef[];
   map: MapDef;
   balance: BalanceDef;
   waves: WaveCurveDef;
@@ -551,6 +652,10 @@ export type GameSpeed = 1 | 2 | 3;
 export interface ItemInstance {
   uid: number;
   defId: string;
+  /** Item level: the wave it was made on, plus the slot level (contracts) or the destination's bonus (expeditions). */
+  level: number;
+  /** Rolled affixes (DESIGN.md 3.3): stat modifiers on top of the item's own. */
+  affixes: StatModifier[];
 }
 
 export interface HeroBuff {
@@ -657,6 +762,9 @@ export interface ShopItemOffer {
   itemId: string;
   price: number;
   locked: boolean;
+  /** The item's level and affixes, rolled with the offer: the item bought is this one. */
+  level: number;
+  affixes: StatModifier[];
 }
 
 export interface ShopState {
@@ -680,6 +788,8 @@ export interface ContractState {
   slot: number;
   /** 1 (easiest) to 5 (hardest). */
   difficulty: number;
+  /** Its slot's level when it was scaled: more enemies and a better reward per level. */
+  level: number;
   enemyId: string;
   count: number;
   reward: ContractReward;
@@ -693,6 +803,18 @@ export interface PortalSlotState {
   difficulty: number;
   /** After a signed contract: the wave whose prep phase refills the slot. 0 before any. */
   readyWave: number;
+  /** 1 at run start; +1 each time a signed contract of this slot starts its wave, up to `PortalDef.maxLevel`. */
+  level: number;
+}
+
+/** A hero away on an expedition (DESIGN.md 3.5, ask A27). She is in neither `heroes` nor `bench`. */
+export interface ExpeditionState {
+  expeditionId: string;
+  hero: HeroState;
+  /** The first wave she misses. */
+  sentWave: number;
+  /** The wave whose prep phase she is back in, on the bench. */
+  returnWave: number;
 }
 
 /** Totals of the run, for the end screen and the account's lifetime stats. */
@@ -715,6 +837,9 @@ export interface RunStats {
   strongDamage: number;
   /** Damage dealt where the armour type resists the attack type (multiplier below 1). */
   weakDamage: number;
+  /** Expeditions that came back, and how many of them failed. */
+  expeditions: number;
+  expeditionsFailed: number;
 }
 
 /**
@@ -742,6 +867,11 @@ export interface SimState {
   /** Leaks of this run that cost no lives so far (the Bulwark runes). */
   freeLeaksUsed: number;
   rng: number;
+  /**
+   * A second seeded stream, for item affixes only (DESIGN.md 3.3): rolling them never moves the main
+   * stream, so shop, drop and combat rolls stay where they were before items had affixes.
+   */
+  gearRng: number;
   phase: Phase;
   tier: number;
   /** Ids of this run's affixes. */
@@ -782,6 +912,10 @@ export interface SimState {
   contracts: ContractState[];
   /** The Portal's slots, left (easiest) to right (hardest). */
   portal: PortalSlotState[];
+  /** The Portal's attunement: contracts used this run (signed, counted when their wave starts). */
+  attunement: number;
+  /** Heroes away on expeditions, in the order they were sent. */
+  expeditions: ExpeditionState[];
   stats: RunStats;
 }
 
@@ -822,6 +956,13 @@ export type Command =
   | { type: 'buyCommand' }
   /** Buys one level for an owned hero. Prep phase only. */
   | { type: 'trainHero'; heroUid: number }
+  /**
+   * Sends a hero, from the field or the bench, through the Portal to an open destination. Prep phase
+   * only; one hero per destination; at least one hero stays home; she must be back before the last wave.
+   */
+  | { type: 'sendExpedition'; heroUid: number; expeditionId: string }
+  /** Calls back a hero sent in this prep phase, before her first wave away starts. She goes to the bench. */
+  | { type: 'recallExpedition'; heroUid: number }
   | { type: 'startWave' }
   /** Sends the Builder to finish an unfinished hero on the field. Its current job, if any, waits. Any phase. */
   | { type: 'builderFinish'; heroUid: number }
@@ -845,7 +986,7 @@ export interface WaveMvp {
 
 /** What dealt a hit. Only 'attack' is a hero's own basic attack. */
 export type DamageSource = 'attack' | 'proc' | 'ability' | 'burn';
-export type ItemSource = 'shop' | 'drop' | 'contract' | 'merge' | 'loadout';
+export type ItemSource = 'shop' | 'drop' | 'contract' | 'merge' | 'loadout' | 'expedition';
 
 export type SimEvent =
   | { type: 'waveStart'; wave: number; kind: WaveKind; contracts: number }
@@ -879,6 +1020,31 @@ export type SimEvent =
   | { type: 'abilityCast'; heroUid: number; talentId: string; slot: number; targetId: number | null; x: number; y: number }
   /** Paid (or lost) at wave end. */
   | { type: 'contractResult'; contractId: number; success: boolean; reward: ContractReward }
+  /**
+   * A wave start raised the Portal's attunement past a threshold: a perk or an expedition
+   * destination is open from now on. Comes before `waveStart`.
+   */
+  | { type: 'portalUnlocked'; attunement: number; kind: 'perk' | 'expedition'; id: string; name: string }
+  /** A hero left through the Portal. She is back on the bench in the prep phase of `returnWave`. */
+  | { type: 'expeditionSent'; heroUid: number; heroId: string; expeditionId: string; returnWave: number; chance: number }
+  /** A hero sent in this prep phase was called back to the bench. */
+  | { type: 'expeditionRecalled'; heroUid: number; heroId: string; expeditionId: string }
+  /**
+   * A hero came back to the bench with what she brought: gold, XP for her and on a success an item
+   * (its `itemGained` event, source 'expedition', comes first). Comes after the wave's `waveEnd`.
+   */
+  | {
+      type: 'expeditionReturned';
+      heroUid: number;
+      heroId: string;
+      expeditionId: string;
+      success: boolean;
+      gold: number;
+      xp: number;
+      itemUid: number | null;
+      itemId: string | null;
+      rarity: Rarity | null;
+    }
   | { type: 'commandBought'; command: number; price: number }
   /** A level bought with Train. A `levelUp` event for the same level comes first. */
   | { type: 'heroTrained'; heroUid: number; level: number; price: number }

@@ -3,6 +3,7 @@ import { DT, TICK_RATE, enemyModsFor, type Sim } from './core';
 import { forEachEffect, grantXp, recomputeStats } from './heroes';
 import { rollKillDrop } from './economy';
 import { pointAt } from './map';
+import { contractTithe } from './contracts';
 import { leakIsFree } from './perks';
 import { nextFloat } from './rng';
 import type {
@@ -453,7 +454,9 @@ export function dealDamage(
   const wave = sim.waves[s.wave - 1];
   // Bounties may be fractions of a gold piece: pay the whole part and carry the rest.
   const eliteGold = def.kind === 'regular' ? 0 : sim.perks.eliteGold;
-  const owed = def.bounty * (wave ? wave.bountyMult : 1) * Math.max(0, 1 + sim.perks.bounty + eliteGold) + s.goldCarry;
+  // The Portal's Rift Tithe: contract enemies pay more.
+  const tithe = enemy.contractId === null ? 0 : contractTithe(sim);
+  const owed = def.bounty * (wave ? wave.bountyMult : 1) * Math.max(0, 1 + sim.perks.bounty + eliteGold) * (1 + tithe) + s.goldCarry;
   const bounty = Math.floor(owed + 1e-9);
   s.goldCarry = owed - bounty;
   const xp = def.xp * (wave ? wave.xpMult : 1);

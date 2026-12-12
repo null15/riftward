@@ -46,6 +46,30 @@ export function modText(mod: StatModifier): string {
 
 export const modsText = (mods: readonly StatModifier[]): string => mods.map(modText).join(', ');
 
+/** Short stat names for rolled affixes (DESIGN.md 3.3); `ratio` stats show as a percentage. */
+const AFFIX: Record<StatKey, { label: string; ratio?: boolean }> = {
+  str: { label: 'Strength' },
+  agi: { label: 'Agility' },
+  int: { label: 'Intelligence' },
+  damage: { label: 'Damage' },
+  attackSpeed: { label: 'Attack speed' },
+  range: { label: 'Range' },
+  critChance: { label: 'Crit chance', ratio: true },
+  critMultiplier: { label: 'Crit damage', ratio: true },
+  abilityPower: { label: 'Ability power' },
+  stunPower: { label: 'Stun power', ratio: true },
+  maxMana: { label: 'Mana' },
+  manaRegen: { label: 'Mana regen' },
+};
+
+/** A rolled affix as one short line: "+12 Damage", "+5% Attack speed", "+3% Crit chance". */
+export function affixText(mod: StatModifier): string {
+  const { label, ratio } = AFFIX[mod.stat];
+  if (mod.mul) return `${signed(percent(Math.abs(mod.mul)), mod.mul)} ${label}`;
+  const add = mod.add ?? 0;
+  return `${signed(ratio ? percent(Math.abs(add)) : num(Math.abs(add)), add)} ${label}`;
+}
+
 /** "20 damage + 80% of ability power", "160% of attack damage". */
 function amountText(amount: Amount): string {
   const parts: string[] = [];

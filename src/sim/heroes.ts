@@ -44,7 +44,10 @@ export function collectModifiers(sim: Sim, hero: HeroState): StatModifier[] {
   const mods: StatModifier[] = [];
   const onField = hero.col >= 0;
   for (const item of hero.items) {
-    if (item) for (const m of sim.itemDefs.get(item.defId)!.mods) mods.push(m);
+    if (!item) continue;
+    for (const m of sim.itemDefs.get(item.defId)!.mods) mods.push(m);
+    // Rolled affixes (DESIGN.md 3.3) count like the item's own stats.
+    for (const m of item.affixes) mods.push(m);
   }
   // Auras come only from finished heroes: an unfinished one is not at work yet.
   forEachEffect(sim, hero, (effect) => {

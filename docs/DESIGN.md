@@ -631,23 +631,28 @@ the Builder tip once.
   harder"): level 2 takes 34 XP and each level 40% more than the one before
   (`xpBase`, `xpGrowth`; it was 30 XP and 30%, and 25% before that). The
   balance bot's Kaede on Adventure 1 (median of the runs that reached the
-  wave; "now" is after the retune of section 3.7, 200 seeds, `--hits`;
+  wave; "A27" and "A17 to A23" are after those retunes of section 3.7,
+  200 seeds each, `--hits`;
   "A06 alone" is the steeper curve before the retune, 60 seeds; "before"
   is the old curve):
 
   | Before wave | 5 | 10 | 15 | 25 |
   | --- | --- | --- | --- | --- |
-  | XP only, now | 3 | 5 | 8 | 12 |
+  | XP only, A27 | 3 | 5 | 9 | 12 |
+  | XP only, A17 to A23 | 3 | 5 | 8 | 12 |
   | XP only, A06 alone | 3 | 5 | 8 | 11 |
   | XP only, before | 3 | 5 | 9 | 12 |
-  | Trained, now | 3 | 5 | 10 | 14 |
+  | Trained, A27 | 3 | 7 | 11 | 15 |
+  | Trained, A17 to A23 | 3 | 5 | 10 | 14 |
   | Trained, A06 alone | 3 | 5 | 9 | 13 |
   | Trained, before | 3 | 6 | 12 | 15 |
 
   The cap is now a goal, not a certainty: before, a trained hero reached
   level 15 by the last wave in most runs. After the retune the bot signs
   more contracts (any number now, section 3.5), so XP contracts and
-  contract kills give back about one level by wave 25.
+  contract kills give back about one level by wave 25. After ask A27 a
+  trained hero reaches the cap again: the bot trains 15.9 levels a run on
+  Adventure 1 (12.6 before), and expeditions add XP.
 - **Train** (DEFAULT, 2026-12-12; owner: "lvl up Manually"): between waves
   the player buys one level for an owned hero with gold, on the field or on
   the bench. The price rises with her level: 15 gold for level 2, then 14
@@ -713,7 +718,7 @@ the Builder tip once.
   and the Fortified elites and bosses take at most 30% more from any type, so
   no hero is a boss killer by type. Over the enemy HP of a run, traits and
   contract enemies included (bot, Adventures 1 and 5, 40 seeds, `--types`,
-  after the retune of section 3.7: about 30% Unarmoured, 21% Light, 22%
+  after the A17 to A23 retune of section 3.7: about 30% Unarmoured, 21% Light, 22%
   Heavy, 20% Spirit, 2% Flying, 5% Fortified), each attack type averages
   0.99 (Heavy) to 1.08 (Piercing); before the portal and the retune it was
   0.99 (Heavy) to 1.08 (Arcane). Heavy and Arcane were 0.96 and 1.10 before
@@ -891,7 +896,49 @@ the Builder tip once.
   and from 19 to 8% on 5: items carried more of the old curve than any
   other system, and the retune (section 3.7) gives it back through enemy HP.
 - Sources: shop, elite and boss drops, portal contracts, and chance drops
-  from regular enemies (section 3.4).
+  from regular enemies (section 3.4), expeditions (section 3.5) and the
+  Quartermaster rune.
+- **Rolled stats** (DEFAULT, 2026-12-12; owner, ask A27: "RPG elements on
+  heroes, gear stats"). Every item rolls **affixes** when it is made:
+  Common 0, Uncommon 1, Rare 2, Epic 2, Legendary 3, each a different stat.
+  An affix is a plain stat modifier on top of the item's own stats; it lives
+  on the item instance (`ItemInstance.affixes`) and reaches the hero only
+  through `collectModifiers` (rule 5). Its value is (base + per level x item
+  level) x the rarity's scale (Uncommon 1, Rare 1.2, Epic 1.4, Legendary
+  1.7) x a roll of 0.8 to 1.2, rounded to the stat's step
+  (`BALANCE.gear`):
+
+  | Stat | Base | Per item level | Item level 5 | Item level 25 | Weight |
+  | --- | --- | --- | --- | --- | --- |
+  | Strength, Agility, Intelligence (each) | 1 | 0.16 | +2 | +5 | 8 |
+  | Damage | 1 | 0.2 | +2 | +6 | 10 |
+  | Attack speed | 1% | 0.12% | +2% | +4% | 8 |
+  | Crit chance | 0.5% | 0.06% | +1% | +2% | 6 |
+  | Crit damage | 3% | 0.3% | +5% | +11% | 4 |
+  | Range | 0.05 | 0.004 | +0.05 | +0.15 | 4 |
+  | Ability power | 1 | 0.25 | +2 | +7 | 6 |
+  | Mana | 3 | 0.6 | +6 | +18 | 3 |
+  | Mana regen | 0.1 | 0.016 | +0.2 | +0.5 | 4 |
+  | Stun power | 2% | 0.12% | +3% | +5% | 3 |
+
+  (Values at an Uncommon's scale and a middle roll; a value never rolls
+  below one step.) The first draft had twice these values: with them the
+  sensible bot won Adventure 5 81% of the time instead of 35%. Even these
+  are worth about 24 points on Adventure 5 (200 seeds), so the curve was
+  retuned for them (section 3.7).
+- **Item level**: the wave the item was made on (the wave being prepared or
+  fought). A contract's item reward adds the contract's slot level, an
+  expedition's loot the destination's bonus (2, 4, 6, 8). A merge's result
+  takes the highest level of the three, or the wave if higher, and rolls new
+  affixes. The Quartermaster rune's starting item is level 1. A shop offer rolls its
+  item's level and affixes with the offer and shows them before it is
+  bought; a locked offer keeps them.
+- Affixes come from a second seeded stream (`state.gearRng`, the run seed
+  with an offset), never the run's main one, so shop, drop, contract and
+  combat rolls are the same as they were before affixes. Selling an item
+  pays its rarity's price, affixes or not.
+- HUD (lead): every item view and shop offer carries `level` and `affixes`,
+  short lines such as "+12 Damage" or "+5% Attack speed" (`affixText`).
 
 ### 3.4 Shop and economy
 
@@ -1009,16 +1056,111 @@ LOCKED by the owner (ask A18, 2026-12-12); numbers DEFAULT.
 - Sim: `portalSlots(sim)` gives each slot's difficulty, its contract (or
   null) and `readyIn`, the prep phases until it refills (0 while it holds a
   contract). `state.portal` keeps each slot's difficulty and refill wave.
-- Income (balance bot, Adventure 1, real pool, 200 seeds, after the retune
-  of section 3.7): a sensible player earns about 4,820 gold a run from kills
-  (contract enemies included), 1,230 from wave clears and 1,240 from
-  contract rewards, and has 27.8 contracts paid and 0.3 failed a run. The
+- Income (balance bot, Adventure 1, real pool, 200 seeds, after the A27
+  retune of section 3.7): a sensible player earns about 6,150 gold a run
+  from kills (contract enemies included), 1,230 from wave clears and 1,880
+  from contract rewards, and has 29.2 contracts paid and 0.1 failed a run
+  (4,820, 1,230, 1,240, 27.8 and 0.3 after the A17 to A23 retune; slot
+  levels add contract enemies and reward, Rift Tithe adds bounty). The
   bot signs any number, hardest slot first, up to a share of the next
   wave's threat that grows with the clean waves behind it (0.35 of a wave
   after one, up to 1.5 after five) and by at most 0.35 of a wave over what
   it last held without a leak; it halves that when the last wave got past a
   third of the road and signs nothing past 55% or below 60% of the Ward's
   HP, before a boss wave or with a lone hero on the field.
+
+#### Slot levels and attunement (DEFAULT, 2026-12-12)
+
+Owner, ask A27: "portal sending stuff unlocks stuff, each portal used +1 level
+on that meaning harder but better stuff, certain thresholds unlock some stuff".
+Numbers in `BALANCE.portal`.
+
+- Every slot starts a run at **level 1**. A signed contract **uses** its slot
+  when its wave starts (signing alone is not a use; an unsigned contract costs
+  nothing), and the slot gains a level, up to 10.
+- A slot's level scales its contracts: each level above 1 adds 12% enemies and
+  10% gold or XP, so a used slot is harder for a bigger reward, a little less
+  per enemy. From level 8 an item reward is one rarity better (late and sparse
+  on purpose: one rarity up once outweighed two Adventure tiers, see above).
+  A first draft paid 18% per level, made items better from levels 6 and 10,
+  and unlocked its perks at 3, 8 and 14 (with Rift Tithe at +50%): with the
+  rest of ask A27 it took Adventure 1 to 99%, mostly through contract gold
+  and the items Pact Spoils fed into merges (see section 3.7). A contract shows the level it was offered at
+  (`ContractState.level`); an offer that waits keeps its slot's level, which
+  only rises when that slot is used.
+- The Portal's **attunement** is the run's uses. Its thresholds unlock run-wide
+  perks and the expedition destinations, from then to the run's end:
+
+  | Attunement | Unlocks |
+  | --- | --- |
+  | 1 | Expedition: Shattered Outskirts |
+  | 5 | Expedition: Drowned Archive |
+  | 8 | Quickened Portal: slots rest 1 wave less (never under 1) |
+  | 10 | Expedition: Ember Wastes |
+  | 15 | Pact Spoils: a paid contract also drops an item (the wave's drop odds) |
+  | 16 | Expedition: Heart of the Rift |
+  | 20 | Rift Tithe: contract enemies pay 25% more bounty |
+
+  The sensible bot ends a run with attunement about 29 on Adventure 1, 16 on
+  3, 11 on 5 and 6 on 10 (section 3.7), so a hard Adventure opens only the
+  first unlocks.
+
+  The sim reports each threshold as it is crossed (`portalUnlocked`, at the
+  wave start). `portalUnlocks(sim)` lists them all with `reached`;
+  `portalSlots(sim)` gives each slot's level and its cooldown with the perks.
+- An item a contract pays (and a Pact Spoils item) has item level wave plus the
+  contract's level (section 3.3, "Rolled stats").
+
+#### Expeditions (DEFAULT, 2026-12-12)
+
+Owner, ask A27: "heroes can be sent on adventure to collect but unavailable to
+defend for whatever long adventure is". Data in `src/data/expeditions.ts`,
+rules in `src/sim/expeditions.ts`, numbers in `BALANCE.expedition`.
+
+- Between waves the player sends a hero, from the field or the bench, through
+  the Portal to an open destination (`sendExpedition`). "Finished" (section
+  3.2) only matters on the field: a benched hero is at 0% anyway, so any hero
+  at home may go. She leaves at once: her cell is free, she does not count
+  against Command, the Tavern does not offer her again, she earns no XP and
+  takes no orders, and her items stay on her. A hero sent in this prep phase
+  can be called back to the bench until the wave starts (`recallExpedition`).
+- Refused: during a wave; before the attunement opens the destination; while
+  another hero is there (one per destination); for the last hero at home
+  ("keep one hero home"); and when she would come back after the last wave.
+- She misses the destination's number of waves and is on the bench in the prep
+  phase after the last of them (`returnWave`), placed like any benched hero (at
+  0%, the Builder finishes her). She brings gold, XP for her alone and, on a
+  success, an item rolled from the destination's table, with item level wave
+  plus the destination's bonus. A failure brings 40% of the gold and XP and no
+  item.
+- Chance: 75% at the recommended level, 10 points per level above or below,
+  held between 40 and 95%. The roll is made when she returns, with the run's
+  RNG; a run that sends nobody draws nothing more.
+
+  | Destination | Opens at attunement | Waves away | Level | Gold | XP | Item | Item level |
+  | --- | --- | --- | --- | --- | --- | --- | --- |
+  | Shattered Outskirts | 1 | 1 | 3 | 40 | 80 | 65% Common, 32% Uncommon, 3% Rare | wave + 2 |
+  | Drowned Archive | 5 | 2 | 6 | 100 | 220 | 55% Uncommon, 40% Rare, 5% Epic | wave + 4 |
+  | Ember Wastes | 10 | 2 | 9 | 170 | 600 | 25% Uncommon, 55% Rare, 19% Epic, 1% Legendary | wave + 6 |
+  | Heart of the Rift | 16 | 3 | 12 | 300 | 1,600 | 35% Rare, 60% Epic, 5% Legendary | wave + 8 |
+
+  The XP is about 1.2 levels at the recommended level. Legendaries stay rare
+  (ask A21): the first draft's 30% on Heart of the Rift and 5% on Ember Wastes
+  went to 5% and 1%.
+- Events: `expeditionSent` (with her chance and `returnWave`),
+  `expeditionRecalled`, `expeditionReturned` (success, gold, XP and the item,
+  after the wave's `waveEnd`; the item's `itemGained` has source
+  'expedition'). Sound: leaving and recall use the bench sound, a return the
+  contract win or fail sound.
+- HUD (lead): the snapshot carries every destination with its lock, length,
+  level, reward, who is there and every home hero's chance
+  (`contracts.expeditions`), the away heroes (`roster.away`), each slot's
+  level and the thresholds (`contracts.slots`, `contracts.unlocks`).
+- Balance bot: the sensible policy sends every hero Command keeps on the bench,
+  to the deepest open destination where her chance is at least 60% (else the
+  nearest open one), and with five heroes on the field and two clean waves the
+  weakest fielded hero too, on a trip that misses no elite or boss wave
+  (`--policy no-expeditions` turns it off).
 
 ### 3.6 Enemies and waves
 
@@ -1088,7 +1230,7 @@ LOCKED by the owner (ask A18, 2026-12-12); numbers DEFAULT.
   seeds) now holds waves 1 and 2, leaks from wave 3 or 4 and loses on wave
   5 or 6 (4.7 waves cleared on average).
 - Hits to kill (balance bot, `--hits`, 200 sensible runs on Adventure 1
-  with a new account's heroes, after the retune of section 3.7): Kaede
+  with a new account's heroes, after the A27 retune of section 3.7): Kaede
   against each regular, one basic hit being her damage minus armor times
   her Light attack against the kind's armour type (Rift Slime 1.1, Swarmling
   0.9, Void Wisp 0.6, Shard Construct 1.5), with no crit and no talent proc.
@@ -1100,25 +1242,26 @@ LOCKED by the owner (ask A18, 2026-12-12); numbers DEFAULT.
   | Wave | Enemy | HP | Level 1 | XP only | Trained | Equipped |
   | --- | --- | --- | --- | --- | --- | --- |
   | 1 | Rift Slime | 112 | 3 (35) | 3 (L1) | 3 (L1) | 3 (35) |
-  | 5 | Rift Slime | 218 | 6 | 5 (L3) | 5 (L3) | 5 (41) |
-  | 5 | Swarmling | 76 | 3 | 3 | 3 | 3 |
-  | 5 | Void Wisp | 142 | 7 | 6 | 6 | 6 |
-  | 10 | Rift Slime | 413 | 11 | 8 (L5) | 8 (L5) | 6 (71) |
-  | 10 | Swarmling | 145 | 5 | 4 | 4 | 3 |
-  | 10 | Void Wisp | 269 | 13 | 10 | 10 | 7 |
-  | 10 | Shard Construct (4 armor) | 1,137 | 25 | 18 | 18 | 12 |
-  | 15 | Rift Slime | 1,156 | 30 | 19 (L8) | 17 (L10) | 11 (103) |
-  | 15 | Swarmling | 404 | 13 | 9 | 8 | 5 |
-  | 15 | Void Wisp | 751 | 36 | 23 | 21 | 13 |
-  | 15 | Shard Construct | 3,178 | 68 | 41 | 37 | 22 |
-  | 25 | Rift Slime | 4,794 | 123 | 64 (L12) | 60 (L14) | 30 (150) |
-  | 25 | Swarmling | 1,678 | 53 | 28 | 26 | 13 |
-  | 25 | Void Wisp | 3,116 | 149 | 76 | 71 | 35 |
-  | 25 | Shard Construct | 13,183 | 281 | 138 | 126 | 61 |
+  | 5 | Rift Slime | 226 | 6 | 6 (L3) | 6 (L3) | 6 (41) |
+  | 5 | Swarmling | 79 | 3 | 3 | 3 | 3 |
+  | 5 | Void Wisp | 147 | 7 | 6 | 6 | 6 |
+  | 10 | Rift Slime | 457 | 12 | 9 (L5) | 8 (L7) | 6 (80) |
+  | 10 | Swarmling | 160 | 5 | 4 | 4 | 3 |
+  | 10 | Void Wisp | 297 | 15 | 11 | 10 | 7 |
+  | 10 | Shard Construct (4 armor) | 1,257 | 27 | 20 | 17 | 12 |
+  | 15 | Rift Slime | 1,320 | 34 | 21 (L9) | 19 (L11) | 11 (112) |
+  | 15 | Swarmling | 462 | 15 | 9 | 8 | 5 |
+  | 15 | Void Wisp | 858 | 41 | 25 | 22 | 13 |
+  | 15 | Shard Construct | 3,630 | 78 | 44 | 40 | 23 |
+  | 25 | Rift Slime | 5,623 | 145 | 75 (L12) | 67 (L15) | 29 (179) |
+  | 25 | Swarmling | 1,968 | 62 | 33 | 29 | 13 |
+  | 25 | Void Wisp | 3,655 | 175 | 90 | 80 | 35 |
+  | 25 | Shard Construct | 15,464 | 330 | 162 | 141 | 59 |
 
-  Hits rise over the run in every column: enemy HP grows about 43 times from
-  wave 1 to 25 (60 times before the retune), a hero's damage about 2 times
-  from levels alone and 4 times with items and talents. The Light attack
+  Hits rise over the run in every column: enemy HP grows about 50 times from
+  wave 1 to 25 (43 times before the A27 retune, 60 before the A17 to A23
+  one), a hero's damage about 2 times from levels alone and 5 times with
+  items, their rolled stats and talents (4 times before ask A27). The Light attack
   makes Kaede's Void Wisp column the longest and her Shard Construct column
   the shortest; a Spirit-breaking hero (Arcane or Celestial) turns it
   around. Before the tough early mobs a wave-1 Rift Slime had 41 HP and
@@ -1130,7 +1273,7 @@ LOCKED by the owner (ask A18, 2026-12-12); numbers DEFAULT.
   and then on Adventure 1, mostly on wave 5. That is
   where a sensible player loses a few lives without losing the run. Regular
   enemies leak a few at a time too. On Adventure 1 (200 seeds, after the
-  retune) the bot leaks on wave 2 in 7% of runs (a lone hero that cannot
+  A17 to A23 retune) the bot leaks on wave 2 in 7% of runs (a lone hero that cannot
   yet afford a second), on wave 5 (the Rift Knight) in 13%, and on waves 21
   to 24, where contract enemies pile onto the biggest waves, in 3 to 10%.
 
@@ -1144,13 +1287,13 @@ LOCKED by the owner (ask A18, 2026-12-12); numbers DEFAULT.
 
   | Adventure | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 |
   | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-  | Enemy HP | 1.00 | 1.38 | 1.57 | 1.55 | 1.52 | 1.48 | 1.53 | 1.57 | 1.62 | 1.70 |
+  | Enemy HP | 1.00 | 1.20 | 1.47 | 1.55 | 1.52 | 1.49 | 1.57 | 1.62 | 1.65 | 1.68 |
   | Affixes | 0 | 1 | 2 | 3 | 4 | 5 | 5 | 5 | 5 | 5 |
 
-  The big steps at Adventures 2 and 3 make up for the heroes a player
-  unlocks there, and since the attack and armour types (section 3.2) for
-  the types they cover. Adventures 4 to 6 each add an affix
-  and trim HP a little, because with the tough early mobs (section 3.6) the
+  The steps at Adventures 2 to 4 make up for the heroes a player unlocks
+  there (Hilde and Ilyra on 2, Aurel on 3, Elowen on 4), and since the
+  attack and armour types (section 3.2) for the types they cover.
+  Adventures 5 and 6 each add an affix and trim HP a little, because with the tough early mobs (section 3.6) the
   last affixes are the steepest steps: at one shared HP value the bot fell
   from 42% on Adventure 5 to 20% on 6. A tier never trims more than 0.05 (a
   test checks it). From Adventure 7, with no affix left, HP rises.
@@ -1161,6 +1304,11 @@ LOCKED by the owner (ask A18, 2026-12-12); numbers DEFAULT.
   Adventure 2 on (it was 1.05, 1.21, 1.30, 1.30, 1.28, 1.25, 1.32, 1.36,
   1.42 and 1.45). Adventure 1's own HP moves its win rate little: the
   sensible bot takes on more contracts when the waves are easier.
+  Retuned again for ask A27 (sections 3.3 and 3.5): `hpGrowth.cubic`
+  0.007 to 0.0085 (11% more HP on wave 10, 17% on wave 25, wave 1
+  unchanged) and the
+  table was 1.38, 1.57, 1.55, 1.52, 1.48, 1.53, 1.57, 1.62 and 1.70 for
+  Adventures 2 to 10.
   The first version was one linear step (1 + 0.065 (N - 1)); it could not
   fit the curve once the player's real hero pool was used. On early waves
   the tier HP multiplier and the early-mob boost do not stack (section
@@ -1200,6 +1348,8 @@ LOCKED by the owner (ask A18, 2026-12-12); numbers DEFAULT.
   | Adventure | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 |
   | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
   | Target, real | 90% | 75% | 60% | | 40% | | 25% | | | 10 to 15% |
+  | Bot, real (A27 retune) | 94% | 74% | 64% | 49% | 41% | 32% | 27% | 22% | 17% | 13% |
+  | Bot, real, untuned seeds (A27) | 94% | | 63% | | 41% | | | | | 18% |
   | Bot, real (A17 to A23 retune) | 91% | 77% | 61% | 47% | 40% | 33% | 26% | 18% | 19% | 12% |
   | Bot, real, untuned seeds | 92% | 76% | 62% | | 36% | | 27% | | | 13% |
   | Bot, real (before A17) | 90% | 75% | 64% | 52% | 38% | 27% | 22% | 14% | 16% | 13% |
@@ -1207,6 +1357,31 @@ LOCKED by the owner (ask A18, 2026-12-12); numbers DEFAULT.
   | Bot, all (before A17) | 98% | 88% | 64% | 52% | 38% | 27% | 22% | 14% | 16% | 13% |
   | Bot, real with Elowen (before A17) | | | | 49% | 40% | 35% | 23% | 23% | 12% | 13% |
 
+  - The A27 retune (2026-12-12, after slot levels, expeditions and rolled
+    gear stats; no runes): the real row is 600 seeds per cell on
+    Adventures 1, 2, 3, 5, 7 and 10 (bot seeds 1 to 600) and 300 on 4, 6,
+    8 and 9; the untuned row is bot seeds 100001 to 100600. Every target
+    holds within the noise except untuned Adventure 10: 105 wins of 600
+    against 75 on the tuned seeds, more than the noise apart, so read
+    Adventure 10 as about 15% (the two pooled), the top of its range. The curve falls on every step. On seeds 1 to 200, ask A27 at
+    first took Adventures 1, 3, 5 and 10 from 91, 56, 35 and 9% to 100, 85,
+    81 and 55%. Smaller affixes, a later and rarer rarity step, later perks
+    and rarer Legendaries (the numbers now in sections 3.3 and 3.5) gave 99,
+    72, 66 and 32%; the HP change above did the rest. Switching one system
+    off on Adventure 5 (200 seeds, before the HP change, 66% with all on):
+    no affixes 42%, no expeditions 61%, no perks 66%, none of ask A27 35%.
+    Affixes are the big lever; perks come late, when most runs are won or
+    lost. Per run of the sensible bot (200 seeds) on Adventures 1, 3, 5 and
+    10: attunement 29, 16, 11 and 6; highest slot level 8.9, 5.8, 4.7 and
+    3.5; expeditions 9.0, 10.8, 10.3 and 7.1, of which 1.6 to 2.0 failed;
+    Epic items gained 23, 11, 6.4 and 3.0; Legendaries 2.9, 1.0, 0.65 and
+    0.28 (15 and 1.9 on Adventure 1 before A27). The bot picks items by
+    rarity and slot, not by their affixes, so a player gains more from gear
+    than the bot measures. With every new system off by data and the
+    `no-expeditions` policy, the bot reproduced the old results seed for
+    seed (the gear rolls use their own RNG stream).
+    Passive still loses every run (300 seeds): 8.1 waves cleared on
+    Adventure 1, 6.8 on 3, 6.2 on 5.
   - The A17 to A23 retune (2026-12-12): the real row is 600 seeds per cell
     on Adventures 1, 2, 3, 5, 7 and 10 (bot seeds 1 to 600, the seeds it
     was tuned on) and 300 on 4, 6, 8 and 9. "Untuned seeds" repeats the
@@ -1239,13 +1414,13 @@ LOCKED by the owner (ask A18, 2026-12-12); numbers DEFAULT.
   - The previous pass (before the tough early mobs of section 3.6) had 93,
     76, 56, 49, 42, 29, 25, 19, 17 and 14%, with HP 1.10, 1.26, 1.39 (3 to
     6), 1.44, 1.51, 1.54 and 1.58.
-  - Adventure 1 lives: the bot's winning runs keep 17.6 of 20 lives on
-    average after the A17 to A23 retune (14.8 before it, 15.7 before
-    Command began at 1). The waves that cost lives are wave 2 (a lone hero),
+  - Adventure 1 lives: the bot's winning runs keep 18.2 of 20 lives on
+    average after the A27 retune (17.6 after the A17 to A23 retune, 14.8
+    before it, 15.7 before Command began at 1). The waves that cost lives are wave 2 (a lone hero),
     the elite wave 5 and the waves after the second boss, where its
     contracts are biggest.
-  - Runs on Adventure 10 clear 17.7 waves on average after the retune (16.7
-    before it).
+  - Runs on Adventure 10 clear 17.7 waves on average after the A17 to A23
+    retune (16.7 before it) and 16.3 after the A27 retune.
   - Run length: about 51 game seconds per wave, 21 minutes a run on
     Adventure 1 (200 seeds, after the retune).
   - Policies on Adventure 1 (30 seeds, a new account's heroes): doing

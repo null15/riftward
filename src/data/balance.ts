@@ -95,7 +95,47 @@ export const BALANCE: BalanceDef = {
   },
   // The Portal (DESIGN.md 3.5, ask A18): five slots, difficulty 1 to 5 left to right. A signed slot
   // refills this many waves after its wave starts (2: empty for one prep phase).
-  portal: { cooldowns: [2, 2, 3, 3, 4] },
+  // Slot levels and attunement (ask A27: "each portal used +1 level on that meaning harder but better
+  // stuff, certain thresholds unlock some stuff"): a used slot gains a level, up to 10; each level above 1
+  // adds 12% enemies and 18% gold and XP, and from level 6 an item reward is one rarity better (two from
+  // 10). Attunement (uses this run) unlocks the perks below and the expeditions (expeditions.ts).
+  portal: {
+    cooldowns: [2, 2, 3, 3, 4],
+    maxLevel: 10,
+    countPerLevel: 0.12,
+    rewardPerLevel: 0.1,
+    rarityUpLevels: [8],
+    perks: [
+      { id: 'quickened', name: 'Quickened Portal', text: 'Slots rest 1 wave less.', attunement: 8, cooldown: 1 },
+      { id: 'spoils', name: 'Pact Spoils', text: 'Paid contracts also drop an item.', attunement: 15, spoils: true },
+      { id: 'tithe', name: 'Rift Tithe', text: 'Contract enemies pay +25% gold.', attunement: 20, tithe: 0.25 },
+    ],
+  },
+  // Expeditions (ask A27): 75% at the recommended level, 10 points per level above or below, 40 to 95%.
+  // A failure still brings 40% of the gold and XP, no item.
+  expedition: { chance: { base: 0.75, perLevel: 0.1, min: 0.4, max: 0.95 }, failShare: 0.4 },
+  // Rolled item stats (DESIGN.md 3.3, ask A27: "gear stats"): affixes per rarity, each a different stat,
+  // worth (base + perLevel * item level) * scale[rarity] * a roll of 0.8 to 1.2. Item level is the wave
+  // (plus the slot level for contract rewards, the destination's bonus for expedition loot).
+  gear: {
+    count: { common: 0, uncommon: 1, rare: 2, epic: 2, legendary: 3 },
+    scale: { common: 1, uncommon: 1, rare: 1.2, epic: 1.4, legendary: 1.7 },
+    roll: { min: 0.8, max: 1.2 },
+    affixes: [
+      { stat: 'str', mode: 'add', base: 1, perLevel: 0.16, weight: 8, step: 1 },
+      { stat: 'agi', mode: 'add', base: 1, perLevel: 0.16, weight: 8, step: 1 },
+      { stat: 'int', mode: 'add', base: 1, perLevel: 0.16, weight: 8, step: 1 },
+      { stat: 'damage', mode: 'add', base: 1, perLevel: 0.2, weight: 10, step: 1 },
+      { stat: 'attackSpeed', mode: 'mul', base: 0.01, perLevel: 0.0012, weight: 8, step: 0.01 },
+      { stat: 'critChance', mode: 'add', base: 0.005, perLevel: 0.0006, weight: 6, step: 0.005 },
+      { stat: 'critMultiplier', mode: 'add', base: 0.03, perLevel: 0.003, weight: 4, step: 0.01 },
+      { stat: 'range', mode: 'add', base: 0.05, perLevel: 0.004, weight: 4, step: 0.05 },
+      { stat: 'abilityPower', mode: 'add', base: 1, perLevel: 0.25, weight: 6, step: 1 },
+      { stat: 'maxMana', mode: 'add', base: 3, perLevel: 0.6, weight: 3, step: 1 },
+      { stat: 'manaRegen', mode: 'add', base: 0.1, perLevel: 0.016, weight: 4, step: 0.05 },
+      { stat: 'stunPower', mode: 'mul', base: 0.02, perLevel: 0.0012, weight: 3, step: 0.01 },
+    ],
+  },
 };
 
 /** Wave schedule and difficulty curve for one Adventure (DESIGN.md section 2). */
@@ -106,7 +146,9 @@ export const WAVES: WaveCurveDef = {
   budget: { base: 2, linear: 3.4, quadratic: 0.12 },
   // Cubic 0.007 (was 0.0102) after asks A17 to A23: no banes, harder levelling and
   // rarer merges made late heroes weaker, so late waves have about 20% less HP.
-  hpGrowth: { linear: 0.2, quadratic: 0.03, cubic: 0.007 },
+  // Cubic 0.0085 after ask A27: rolled gear stats, Portal levels and expeditions make heroes about
+  // 10% stronger, more so late in a run (affixes grow with the item level). Wave 1 is unchanged.
+  hpGrowth: { linear: 0.2, quadratic: 0.03, cubic: 0.0085 },
   // Regular mobs have 2.8x HP on wave 1, fading to 1x on wave 10: a level-1
   // hero needs three hits or more on a wave-1 mob (112 HP against Aurel's 54),
   // and a player who only buys a hero or two leaks from wave 5 and loses

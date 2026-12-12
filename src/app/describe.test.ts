@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { CONTENT } from '@/data';
 import type { Action } from '@/sim';
-import { actionText, actionsText, effectText, itemLines, modText, num, rewardText, talentLines } from './describe';
+import { actionText, actionsText, affixText, effectText, itemLines, modText, num, rewardText, talentLines } from './describe';
 
 describe('effect text', () => {
   it('formats numbers and stat modifiers', () => {
@@ -10,6 +10,14 @@ describe('effect text', () => {
     expect(modText({ stat: 'damage', mul: 0.2 })).toBe('+20% attack damage');
     expect(modText({ stat: 'critChance', add: 0.05 })).toBe('+5% crit chance');
     expect(modText({ stat: 'attackSpeed', mul: -0.1 })).toBe('-10% attacks per second');
+  });
+
+  it('writes rolled affixes as short lines', () => {
+    expect(affixText({ stat: 'damage', add: 12 })).toBe('+12 Damage');
+    expect(affixText({ stat: 'attackSpeed', mul: 0.05 })).toBe('+5% Attack speed');
+    expect(affixText({ stat: 'critChance', add: 0.035 })).toBe('+3.5% Crit chance');
+    expect(affixText({ stat: 'range', add: 0.25 })).toBe('+0.25 Range');
+    expect(affixText({ stat: 'manaRegen', add: 0.8 })).toBe('+0.8 Mana regen');
   });
 
   it('describes actions with their area', () => {

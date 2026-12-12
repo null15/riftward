@@ -17,9 +17,9 @@ export function grantHero(sim: Sim, heroId: string): HeroState {
   return hero;
 }
 
-/** Puts an item in the stash for free. */
+/** Puts an item in the stash for free, at item level 1 and without affixes, so a test knows its stats. */
 export function grantItem(sim: Sim, itemId: string): ItemInstance {
-  const item = giveItem(sim, itemId, 'drop');
+  const item = giveItem(sim, itemId, 'drop', 1, []);
   sim.events = [];
   return item;
 }
@@ -195,6 +195,7 @@ export function tinyContent(hero: Partial<HeroDef> = {}, over: Partial<Content> 
       enemy('boss', { kind: 'boss', endsRun: true }),
     ],
     contracts: [],
+    expeditions: [],
     map: { id: 'lane', cols: 30, rows: 3, path },
     balance: {
       baseHp: 20,
@@ -241,7 +242,10 @@ export function tinyContent(hero: Partial<HeroDef> = {}, over: Partial<Content> 
         heroOdds: { first: rarities, last: rarities },
         itemOdds: { first: rarities, last: rarities },
       },
-      portal: { cooldowns: [2, 2, 3, 3, 4] },
+      portal: { cooldowns: [2, 2, 3, 3, 4], maxLevel: 10, countPerLevel: 0, rewardPerLevel: 0, rarityUpLevels: [], perks: [] },
+      expedition: { chance: { base: 0.75, perLevel: 0.1, min: 0.4, max: 0.95 }, failShare: 0.4 },
+      // No affixes in the fixture: its items have exactly their own stats.
+      gear: { count: { common: 0, uncommon: 0, rare: 0, epic: 0, legendary: 0 }, scale: rarities, roll: { min: 1, max: 1 }, affixes: [] },
     },
     waves: {
       totalWaves: 5,

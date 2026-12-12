@@ -33,7 +33,7 @@ export function buyCommand(sim: Sim): CommandResult {
   const price = commandPrice(sim);
   if (price === null) return fail('Command is at its maximum');
   if (s.gold < price) return fail('not enough gold');
-  if (s.heroes.length + s.bench.length === 0) return fail('hire a hero first');
+  if (s.heroes.length + s.bench.length + s.expeditions.length === 0) return fail('hire a hero first');
   s.gold -= price;
   s.command += 1;
   s.stats.commandBought += 1;

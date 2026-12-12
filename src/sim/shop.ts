@@ -1,4 +1,5 @@
 import { OK, fail, type Sim } from './core';
+import { rollAffixes } from './gear';
 import { createHero } from './heroes';
 import { giveItem } from './items';
 import { discounted } from './perks';
@@ -21,8 +22,9 @@ function shopWave(sim: Sim): number {
   return Math.min(sim.state.wave + 1, sim.waves.length);
 }
 
+/** Heroes the player owns: on the field, on the bench and away on expeditions. */
 function ownedHeroCount(sim: Sim): number {
-  return sim.state.heroes.length + sim.state.bench.length;
+  return sim.state.heroes.length + sim.state.bench.length + sim.state.expeditions.length;
 }
 
 /** Heroes the shop may still offer: in the run's pool, not owned, not already in a shop slot. */
@@ -31,6 +33,7 @@ function availableHeroes(sim: Sim): HeroDef[] {
   const taken = new Set<string>();
   for (const h of s.heroes) taken.add(h.defId);
   for (const h of s.bench) taken.add(h.defId);
+  for (const e of s.expeditions) taken.add(e.hero.defId);
   for (const offer of s.shop.heroes) if (offer) taken.add(offer.heroId);
   const out: HeroDef[] = [];
   for (const id of s.heroPool) {
@@ -106,7 +109,14 @@ export function rollShop(sim: Sim, reroll: boolean, kind?: ShopKind): void {
       continue;
     }
     const item = pick(s, sim.itemsByRarity[rarity]);
-    s.shop.items[slot] = { itemId: item.id, price: discounted(def.itemPrice[item.rarity], sim.perks.itemDiscount), locked: false };
+    s.shop.items[slot] = {
+      itemId: item.id,
+      price: discounted(def.itemPrice[item.rarity], sim.perks.itemDiscount),
+      locked: false,
+      // The offer is the item itself: its level and affixes are rolled now and shown before it is bought.
+      level: wave,
+      affixes: rollAffixes(sim, item.rarity, wave),
+    };
   }
 
   sim.events.push(kind ? { type: 'shopRolled', reroll, kind } : { type: 'shopRolled', reroll });
@@ -152,7 +162,7 @@ export function buyItem(sim: Sim, slot: number): CommandResult {
   if (wouldStrand(sim, offer.price)) return fail('keep enough gold for your first hero');
   s.gold -= offer.price;
   s.shop.items[slot] = null;
-  giveItem(sim, offer.itemId, 'shop');
+  giveItem(sim, offer.itemId, 'shop', offer.level, offer.affixes);
   return OK;
 }
 
