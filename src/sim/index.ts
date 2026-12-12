@@ -10,6 +10,7 @@ export {
   baneMultiplier,
   commandPrice,
   dropChance,
+  movePrice,
   trainPrice,
   waveMakeup,
   type WaveMakeup,

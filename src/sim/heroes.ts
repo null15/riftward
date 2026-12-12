@@ -1,5 +1,6 @@
 import { assignJob, heroLeftOrMoved, isFinished } from './builder';
 import { OK, fail, findHero, type Sim } from './core';
+import { movePrice } from './economy';
 import { tileKey } from './map';
 import { sample } from './rng';
 import { deriveHeroStats, xpToNext } from './stats';
@@ -210,7 +211,14 @@ export function placeHero(sim: Sim, heroUid: number, col: number, row: number): 
   if (benchIndex < 0 && s.phase !== 'prep') return fail('heroes can only move between waves');
   // Command limits the heroes on the field; moving a hero that already stands there is always allowed.
   if (benchIndex >= 0 && s.heroes.length >= s.command) return fail('no Command left: buy more at the Tavern or bench a hero');
+  // A move on the field costs gold, more for each of her earlier moves; she keeps her progress.
+  const price = benchIndex >= 0 ? 0 : movePrice(sim, hero);
+  if (s.gold < price) return fail(`not enough gold: moving her costs ${price}`);
 
+  if (price > 0) {
+    s.gold -= price;
+    hero.moves += 1;
+  }
   if (benchIndex >= 0) {
     s.bench.splice(benchIndex, 1);
     s.heroes.push(hero);
@@ -220,7 +228,7 @@ export function placeHero(sim: Sim, heroUid: number, col: number, row: number): 
   hero.col = col;
   hero.row = row;
   recomputeAllStats(sim);
-  sim.events.push({ type: 'heroPlaced', heroUid: hero.uid, col, row, fromBench: benchIndex >= 0, price: 0 });
+  sim.events.push({ type: 'heroPlaced', heroUid: hero.uid, col, row, fromBench: benchIndex >= 0, price });
   // A new hero takes the Builder at once, ahead of any earlier one (the last placed wins).
   if (benchIndex >= 0) assignJob(sim, hero);
   else heroLeftOrMoved(sim, hero);
