@@ -39,11 +39,11 @@ export function orrinKit(_fx: Effects, _tools: KitTools): HeroKit {
       fx.sparks(c.from, hot(c.color), 2, 4, STATIC);
     },
     strike(fx, c) {
-      fx.glow(c.to, hot(c.color), c.crit ? 1.5 : 1, 0.12, 2);
+      fx.glow(c.to, hot(c.color), c.crit ? 1.9 : 1.4, 0.14, 2);
       for (let i = 0; i < 3; i++) {
         const a = Math.random() * Math.PI * 2;
-        p.set(c.to.x + Math.cos(a) * 0.8, c.to.y + (Math.random() - 0.3) * 0.8, c.to.z + Math.sin(a) * 0.8);
-        fx.bolt(c.to, p, c.color, 0.14, 0.1, 0, 0);
+        p.set(c.to.x + Math.cos(a) * 1.3, c.to.y + (Math.random() - 0.3) * 1.1, c.to.z + Math.sin(a) * 1.3);
+        fx.bolt(c.to, p, c.color, 0.2, 0.14, 0, 0);
       }
       fx.sparks(c.to, hot(c.color), c.crit ? 8 : 4, 5, STATIC);
     },
@@ -61,7 +61,7 @@ export function orrinKit(_fx: Effects, _tools: KitTools): HeroKit {
         for (let n = emit(c.big ? 30 : 20, dt); n > 0; n--) {
           const a = Math.random() * Math.PI * 2;
           p.set(c.hands.x + Math.cos(a) * 0.9, c.hands.y + (Math.random() - 0.5) * 1.4, c.hands.z + Math.sin(a) * 0.9);
-          q.copy(p).set(p.x + (Math.random() - 0.5) * 0.9, p.y + (Math.random() - 0.5) * 0.9, p.z + (Math.random() - 0.5) * 0.9);
+          q.set(p.x + (Math.random() - 0.5) * 0.9, p.y + (Math.random() - 0.5) * 0.9, p.z + (Math.random() - 0.5) * 0.9);
           fx.bolt(p, q, c.color, 0.12, 0.07, 0, 0);
         }
         const glyphs = c.big ? 4 : 3;

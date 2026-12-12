@@ -58,7 +58,7 @@ export function drawStatuses(fx: Effects, enemies: readonly EnemyState[], ctx: S
       // A slow swirl dragging at its feet.
       p.set(at.x, 0, at.z);
       const color = ctx.heroColor(slowBy) ?? fallback;
-      fx.markNow(p, DECAL.vortex, tint.copy(color).multiplyScalar(0.7), r * 1.25, -time * 1.6 + e.id, 1, true);
+      fx.markNow(p, DECAL.vortex, tint.copy(color).multiplyScalar(0.5), r * 1.25, -time * 1.6 + e.id, 1, true);
     }
     if (markBy >= 0) {
       // A lock-on reticle round the body, turning slowly.

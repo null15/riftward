@@ -43,7 +43,7 @@ export function lysaKit(_fx: Effects, _tools: KitTools): HeroKit {
     fx.glow(at, hot(color), 1.6 * size, 0.22, 4);
     grounded(at, q);
     fx.ring(q, hot(color), reach, 0.4);
-    fx.mark(q, DECAL.vortex, hot(color, 0.6), reach * 0.6, 0.45, Math.random() * 6, 1, -5);
+    fx.mark(q, DECAL.vortex, soft(color, 0.8), reach * 0.6, 0.45, Math.random() * 6, 1, -5);
     fx.chunks(at, shard, Math.round(5 * size), 6, CRYSTAL);
   }
 
@@ -77,7 +77,7 @@ export function lysaKit(_fx: Effects, _tools: KitTools): HeroKit {
           p.set(c.feet.x + Math.cos(a) * 1, c.hands.y + Math.sin(a * 2) * 0.25, c.feet.z + Math.sin(a) * 1);
           fx.spriteNow(p, SHAPE.orb, hot(c.color, 0.7 + 0.5 * k), 0.35 + 0.25 * k, 0, 1);
         }
-        fx.markNow(c.feet, DECAL.vortex, hot(c.color, 0.25 + 0.5 * k), 1 + 0.6 * k, -c.age * 3, 1, true);
+        fx.markNow(c.feet, DECAL.vortex, soft(c.color, 0.3 + 0.5 * k), 1 + 0.6 * k, -c.age * 3, 1, true);
         fx.spriteNow(c.hands, SHAPE.orb, night, 0.3 + k * (c.big ? 1 : 0.6), 0, 0.9, true);
       },
       release(fx, c) {
@@ -106,7 +106,7 @@ export function lysaKit(_fx: Effects, _tools: KitTools): HeroKit {
           if (!c.landed || c.since > c.seconds + 0.4) return;
           const fade = Math.min(1, (c.seconds + 0.4 - c.since) * 1.5);
           grounded(c.to, q);
-          fx.markNow(q, DECAL.vortex, hot(c.color, 0.5 * fade), c.reach * 0.9, -c.since * 2.4, 1, true);
+          fx.markNow(q, DECAL.vortex, soft(c.color, 0.6 * fade), c.reach * 0.9, -c.since * 2.4, 1, true);
           for (let n = emit(fx.lite ? 12 : 24, dt); n > 0; n--) {
             const a = Math.random() * Math.PI * 2;
             const r = c.reach * (0.8 + Math.random() * 0.3);
@@ -142,7 +142,7 @@ export function lysaKit(_fx: Effects, _tools: KitTools): HeroKit {
           vel.set(0, -16, 0);
           fx.glow(p, hot(c.color, 0.8), 0.6, 0.25, -1, vel);
           fx.sprite(at, SHAPE.orb, night, 0.9, CORE);
-          fx.mark(grounded(at, q), DECAL.vortex, hot(c.color, 0.6), 0.7, 0.9, 0, 1, -4);
+          fx.mark(grounded(at, q), DECAL.vortex, soft(c.color, 0.8), 0.7, 0.9, 0, 1, -4);
           fx.chunks(at, shard, 1, 3, CRYSTAL);
         },
       },

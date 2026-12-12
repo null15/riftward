@@ -45,9 +45,8 @@ export function createKits(fx: Effects, tools: KitTools): Kits {
     look(kit, talentId) {
       const own = kit.spells[talentId];
       if (!own) return kit.spell;
-      const key = `${talentId}`;
-      let look = looks.get(key);
-      if (!look) looks.set(key, (look = { ...kit.spell, ...own }));
+      let look = looks.get(talentId);
+      if (!look) looks.set(talentId, (look = { ...kit.spell, ...own }));
       return look;
     },
   };

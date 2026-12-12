@@ -52,11 +52,12 @@ export function junoKit(_fx: Effects, tools: KitTools): HeroKit {
     },
     strike(fx, c) {
       flatDir(c.from, c.to, dir);
-      fx.glow(c.to, hot(c.color), c.crit ? 1.2 : 0.7, 0.1, 2);
-      fx.sparks(c.to, hot(c.color, 1.1), c.crit ? 7 : 3, 6, IRON, dir);
+      fx.glow(c.to, hot(c.color), c.crit ? 1.5 : 1, 0.1, 2);
+      fx.sprite(c.to, SHAPE.flare, hot(c.color, 1.2), c.crit ? 1.8 : 1.1, FLASH, undefined, Math.random() * Math.PI);
+      fx.sparks(c.to, hot(c.color, 1.1), c.crit ? 10 : 5, 6, IRON, dir);
       fx.sparks(grounded(c.to, p), road, 2, 2.2, DUST);
       // A crit is a clean headshot: the reticle snaps shut on it.
-      if (c.crit) fx.sprite(c.to, SHAPE.reticle, hot(c.color, 1.2), 1.4, TWINKLE);
+      if (c.crit) fx.sprite(c.to, SHAPE.reticle, soft(c.color, 1.3), 1.4, TWINKLE);
     },
     procStart(fx, c, at, prev) {
       const far = beyond(c, at);
@@ -78,7 +79,7 @@ export function junoKit(_fx: Effects, tools: KitTools): HeroKit {
       charge(fx, c, k) {
         // A reticle locks onto the target and tightens; a glint grows at the muzzle.
         if (c.shape !== 'buff') {
-          fx.spriteNow(c.aim, SHAPE.reticle, hot(c.color, 0.7 + 0.6 * k), 3.2 - 1.8 * k, k * 2.4, 0.35 + 0.65 * k);
+          fx.spriteNow(c.aim, SHAPE.reticle, soft(c.color, 0.7 + 0.6 * k), 3.2 - 1.8 * k, k * 2.4, 0.35 + 0.65 * k);
         }
         fx.spriteNow(c.hands, SHAPE.flare, hot(c.color, 0.6 + k), 0.3 + k * (c.big ? 1.6 : 0.9), 0, 1);
       },
@@ -148,8 +149,8 @@ export function junoKit(_fx: Effects, tools: KitTools): HeroKit {
         kick: 7,
         charge(fx, c, k) {
           // A long lock: the reticle closes, rings of charge stack at the muzzle.
-          fx.spriteNow(c.aim, SHAPE.reticle, hot(c.color, 0.8 + 0.8 * k), 3.6 - 2.2 * k, -k * 3, 0.4 + 0.6 * k);
-          fx.spriteNow(c.aim, SHAPE.reticle, hot(c.color, 0.5), 1.2 + 2 * (1 - k), k * 2, 0.3 * k);
+          fx.spriteNow(c.aim, SHAPE.reticle, soft(c.color, 0.8 + 0.6 * k), 3.6 - 2.2 * k, -k * 3, 0.4 + 0.6 * k);
+          fx.spriteNow(c.aim, SHAPE.reticle, soft(c.color, 0.5), 1.2 + 2 * (1 - k), k * 2, 0.3 * k);
           for (let i = 0; i < 3; i++) {
             p.copy(c.hands).addScaledVector(c.dir, 0.3 + i * 0.35);
             fx.spriteNow(p, SHAPE.orb, hot(c.color, 0.4 + 0.5 * k), (0.3 + 0.25 * i) * k, 0, k);
@@ -164,7 +165,7 @@ export function junoKit(_fx: Effects, tools: KitTools): HeroKit {
           fx.streak(c.hands, q, hot(c.color, 1.2), 0.3, 0.36);
           for (let i = 1; i <= 4; i++) {
             p.lerpVectors(c.hands, at, i / 5);
-            fx.sprite(p, SHAPE.reticle, hot(c.color, 0.8), 0.7, HOLD, undefined, 0, i * 0.03);
+            fx.sprite(p, SHAPE.reticle, soft(c.color, 1), 0.7, HOLD, undefined, 0, i * 0.03);
           }
           fx.sprite(at, SHAPE.flare, hot(c.color, 1.5), 3.4, FLASH);
           fx.sparks(at, hot(c.color, 1.2), 16, 10, IRON, c.dir);

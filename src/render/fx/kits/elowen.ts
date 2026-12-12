@@ -18,8 +18,8 @@ const FALLING_ARROW: ShotStyle = { kind: 'arrow', speed: 40, size: 1, arc: 0, tr
 const STUCK: SpriteStyle = { life: 0.8, grow: 0, spin: 0, gravity: 0, drag: 30, paint: true, fadeIn: 0, align: true, aspect: 0.36 };
 /** An arrow in flight drawn as a sprite (a split, a fan): turned along its velocity. */
 const FLYING: SpriteStyle = { life: 0.2, grow: 0, spin: 0, gravity: 0, drag: 0, paint: true, fadeIn: 0, align: true, aspect: 0.36 };
-/** Verdant Volley's arrows fanning out, about as far as its reach. */
-const FAN: SpriteStyle = { ...FLYING, life: 0.45 };
+/** Verdant Volley's arrows fanning out to the edge of its reach, low and fast. */
+const FAN_ARROW: ShotStyle = { kind: 'arrow', speed: 22, size: 1.4, arc: 0.12, trail: 3 };
 /** The bowstring's snap. */
 const TWANG: SpriteStyle = { life: 0.08, grow: 3, spin: 0, gravity: 0, drag: 0, paint: false, fadeIn: 0, align: false, aspect: 0.25 };
 const leaf = new Color('#5d8f3a');
@@ -44,10 +44,11 @@ export function elowenKit(fx0: Effects, tools: KitTools): HeroKit {
     dir.subVectors(at, from).normalize();
     grounded(at, q);
     q.y += 0.25;
-    stick(fx0, q, dir, color, 0.9);
+    stick(fx0, q, dir, color, 1.2);
+    fx0.glow(q, hot(color, 0.8), 0.7, 0.14, 2);
     fx0.sparks(q, leaf, 1, 2, DUST);
   };
-  const RAIN_ARROW: ShotStyle = { ...FALLING_ARROW, size: 0.8, trail: 1.6, impact: rainImpact };
+  const RAIN_ARROW: ShotStyle = { ...FALLING_ARROW, size: 1.1, trail: 2.6, impact: rainImpact };
 
   return {
     shot: ARROW,
@@ -60,9 +61,9 @@ export function elowenKit(fx0: Effects, tools: KitTools): HeroKit {
     strike(fx, c) {
       dir.subVectors(c.to, c.from).normalize();
       stick(fx, c.to, dir, c.color, c.crit ? 1.3 : 1);
-      fx.glow(c.to, hot(c.color), c.crit ? 1.2 : 0.7, 0.1, 2);
-      fx.chunks(c.to, leaf, c.crit ? 4 : 2, 3, LEAF);
-      if (c.crit) fx.sprite(c.to, SHAPE.flare, hot(c.color, 1.3), 2, FLASH);
+      fx.glow(c.to, hot(c.color), c.crit ? 1.5 : 1, 0.1, 2);
+      fx.chunks(c.to, leaf, c.crit ? 5 : 3, 3, LEAF);
+      fx.sprite(c.to, SHAPE.flare, hot(c.color, 1.3), c.crit ? 2.2 : 1.1, FLASH, undefined, Math.random() * Math.PI);
     },
     procStart(fx, c, at, prev) {
       // The arrow splits: a new arrow flies on from the last enemy to this one.
@@ -127,7 +128,7 @@ export function elowenKit(fx0: Effects, tools: KitTools): HeroKit {
         travel(_fx, c, dt) {
           // ...rains down all over the area.
           if (c.since > 0.5 || c.since < 0.06) return;
-          for (let n = emit(_fx.lite ? 12 : 24, dt); n > 0; n--) {
+          for (let n = emit(_fx.lite ? 16 : 32, dt); n > 0; n--) {
             const a = Math.random() * Math.PI * 2;
             const d = Math.sqrt(Math.random()) * c.reach;
             q.set(c.aim.x + Math.cos(a) * d, 0.1, c.aim.z + Math.sin(a) * d);
@@ -159,14 +160,13 @@ export function elowenKit(fx0: Effects, tools: KitTools): HeroKit {
         release(fx, c) {
           // Arrows fan out all round her to the edge of the volley.
           fx.sprite(c.hands, SHAPE.flare, hot(c.color, 1.4), 2.4, FLASH);
-          fx.ring(c.feet, hot(c.color), c.reach, 0.5);
+          fx.ring(c.feet, soft(c.color, 0.8), c.reach, 0.5);
           const n = fx.lite ? 10 : 18;
-          p.copy(c.feet).setY(c.hands.y * 0.7);
-          const speed = c.reach / FAN.life;
+          p.copy(c.feet).setY(c.hands.y * 0.8);
           for (let i = 0; i < n; i++) {
-            const a = (i / n) * Math.PI * 2;
-            vel.set(Math.cos(a) * speed, 0, Math.sin(a) * speed);
-            fx.sprite(p, SHAPE.arrow, c.color, 1, FAN, vel);
+            const a = (i / n) * Math.PI * 2 + Math.random() * 0.2;
+            q.set(c.feet.x + Math.cos(a) * c.reach, 0.3, c.feet.z + Math.sin(a) * c.reach);
+            tools.shoot(FAN_ARROW, p, q, c.color);
           }
           fx.chunks(c.feet, leaf, 12, 5, LEAF);
         },
@@ -203,7 +203,7 @@ export function elowenKit(fx0: Effects, tools: KitTools): HeroKit {
           stick(fx, at, dir, c.color, 2);
           fx.sprite(at, SHAPE.flare, hot(c.color, 1.6), 3.4, FLASH);
           fx.sparks(at, hot(c.color, 1.2), 14, 9, STARDUST, dir);
-          fx.sprite(at, SHAPE.reticle, hot(c.color, 1.3), 2.4, HOLD);
+          fx.sprite(at, SHAPE.reticle, soft(c.color, 1.2), 2.4, HOLD);
           fx.chunks(at, leaf, 8, 5, LEAF);
         },
       },

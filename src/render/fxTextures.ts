@@ -61,14 +61,6 @@ export type ShapeId = (typeof SHAPE)[keyof typeof SHAPE];
 export const ATLAS_COLS = 4;
 export const ATLAS_ROWS = 4;
 
-/** UV offset of an atlas cell, for a texture with flipY (canvas row 0 is the top of the texture). */
-export function atlasOffset(cell: number, out: { x: number; y: number }): void {
-  const col = cell % ATLAS_COLS;
-  const row = Math.floor(cell / ATLAS_COLS);
-  out.x = col / ATLAS_COLS;
-  out.y = (ATLAS_ROWS - 1 - row) / ATLAS_ROWS;
-}
-
 /**
  * Projectile heads and effect sprites, one per atlas cell: a hot orb, a crescent wind blade, a tracer, a
  * four-point star, a swirl, a crackling spark ball, a sun with rays, a heavy cleave, an arrow, a shield, a
@@ -549,12 +541,12 @@ export function decalAtlas(cell = 256): CanvasTexture {
     for (let i = 1; i <= steps; i++) {
       const nx = -120 * u + (240 * u * i) / steps;
       const ny = i === steps ? 0 : (rand() - 0.5) * 22 * u;
-      ctx.lineWidth = (3 + 9 * Math.sin((Math.PI * i) / steps)) * u;
+      ctx.lineWidth = (6 + 20 * Math.sin((Math.PI * i) / steps)) * u;
       ctx.beginPath();
       ctx.moveTo(px, py);
       ctx.lineTo(nx, ny);
       ctx.stroke();
-      if (i > 1 && i < steps - 1 && rand() < 0.6) crack(nx, ny, (rand() < 0.5 ? -1 : 1) * (0.9 + rand() * 0.8), (30 + rand() * 30) * u, 4 * u, 1);
+      if (i > 1 && i < steps - 1 && rand() < 0.6) crack(nx, ny, (rand() < 0.5 ? -1 : 1) * (0.9 + rand() * 0.8), (40 + rand() * 40) * u, 8 * u, 1);
       px = nx;
       py = ny;
     }
@@ -632,9 +624,10 @@ export function decalAtlas(cell = 256): CanvasTexture {
     ctx.globalAlpha = 1;
     ctx.shadowBlur = 0;
     const g = ctx.createRadialGradient(0, 0, 0, 0, 0, 120 * u);
-    g.addColorStop(0, 'rgba(255,255,255,0.9)');
-    g.addColorStop(0.15, 'rgba(255,255,255,0.35)');
-    g.addColorStop(1, 'rgba(255,255,255,0.05)');
+    g.addColorStop(0, 'rgba(255,255,255,0.8)');
+    g.addColorStop(0.12, 'rgba(255,255,255,0.22)');
+    g.addColorStop(0.5, 'rgba(255,255,255,0.04)');
+    g.addColorStop(1, 'rgba(255,255,255,0)');
     ctx.fillStyle = g;
     ctx.beginPath();
     ctx.arc(0, 0, 120 * u, 0, Math.PI * 2);

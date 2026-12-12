@@ -48,7 +48,7 @@ export function ilyraKit(fx0: Effects, tools: KitTools): HeroKit {
     launch() {},
     strike(fx, c) {
       fx.strike('beam', c.from, c.to, c.color, c.crit);
-      twinkle(fx, c.to, c.color, c.crit ? 1.4 : 0.9);
+      twinkle(fx, c.to, c.color, c.crit ? 2 : 1.4);
     },
     procStart(fx, c, at, prev) {
       // The lance runs on through the line: each enemy behind lights up as it passes.

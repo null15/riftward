@@ -3,7 +3,7 @@ import type { Effects, SpriteStyle } from '../../effects';
 import { DECAL, SHAPE } from '../../fxTextures';
 import { CELL } from '../../layout';
 import type { ShotStyle } from '../../projectiles';
-import { baseSpell, BOULDER, dark, DUST, emit, FLASH, grounded, type HeroKit, hot, HOT_ROCK, type KitTools, PEBBLE, RUBBLE, soft } from '../kit';
+import { baseSpell, BOULDER, CRACK, DUST, emit, FLASH, grounded, type HeroKit, hot, HOT_ROCK, type KitTools, PEBBLE, RUBBLE, soft } from '../kit';
 
 /**
  * Hilde, the rift breaker: wide blows that hit every enemy near the target and shove them back. Her look
@@ -27,8 +27,8 @@ export function hildeKit(_fx: Effects, _tools: KitTools): HeroKit {
   function crater(fx: Effects, at: Vector3, color: Color, radius: number, big: boolean): void {
     grounded(at, p);
     fx.sprite(p, SHAPE.flare, hot(color, 1.4), big ? 4 : 3, FLASH);
-    fx.scar(p, DECAL.crater, dark(color, 0.18), radius * 0.6, 3);
-    fx.scar(p, DECAL.crack, dark(color, 0.14), radius * 0.95, 2.6);
+    fx.scar(p, DECAL.crater, CRACK, radius * 0.6, 3);
+    fx.scar(p, DECAL.crack, CRACK, radius * 0.95, 2.6);
     fx.mark(p, DECAL.crack, hot(color, 0.9), radius * 0.95, 0.6);
     fx.ring(p, hot(color), radius, 0.4);
     fx.ring(p, soft(color), radius * 0.6, 0.3);
@@ -44,11 +44,11 @@ export function hildeKit(_fx: Effects, _tools: KitTools): HeroKit {
     launch() {},
     strike(fx, c) {
       grounded(c.to, p);
-      fx.scar(p, DECAL.crack, dark(c.color, 0.2), c.crit ? 1.1 : 0.8, 1.3);
+      fx.scar(p, DECAL.crack, CRACK, c.crit ? 1.1 : 0.8, 1.3);
       fx.mark(p, DECAL.crack, hot(c.color, 0.8), c.crit ? 1.1 : 0.8, 0.3);
       fx.ring(p, hot(c.color, 0.9), c.crit ? 1.6 : 1.1, 0.28);
       fx.chunks(p, stone, c.crit ? 5 : 3, 5, RUBBLE);
-      fx.glow(c.to, hot(c.color), c.crit ? 1.4 : 0.9, 0.12, 2);
+      fx.glow(c.to, hot(c.color), c.crit ? 1.8 : 1.3, 0.12, 2);
     },
     procStart: () => 0.02,
     proc(fx, c, at, _prev, index) {

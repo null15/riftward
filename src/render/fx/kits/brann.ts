@@ -3,7 +3,7 @@ import type { Effects } from '../../effects';
 import { DECAL, SHAPE } from '../../fxTextures';
 import { CELL } from '../../layout';
 import type { ShotStyle } from '../../projectiles';
-import { baseSpell, BOULDER, type CastCtx, dark, DUST, emit, FLASH, flatDir, grounded, type HeroKit, hot, HOT_ROCK, IRON, type KitTools, mix, RUBBLE, soft, yawOf } from '../kit';
+import { baseSpell, BOULDER, type CastCtx, CRACK, DUST, emit, FLASH, flatDir, grounded, type HeroKit, hot, HOT_ROCK, IRON, type KitTools, mix, RUBBLE, soft, yawOf } from '../kit';
 
 /**
  * Brann, the bulwark knight: few blows, each heavy, and stuns. His look is iron and stone: a sword wave
@@ -28,9 +28,9 @@ export function brannKit(_fx: Effects, _tools: KitTools): HeroKit {
   function fissure(fx: Effects, c: CastCtx, i: number): void {
     const length = c.reach / SEGMENTS;
     p.copy(c.feet).addScaledVector(c.dir, length * (i + 0.5)).setY(0.07);
-    const width = Math.max(1, c.width * 0.9);
-    fx.scar(p, DECAL.fissure, dark(c.color, 0.15), width * 0.5, 3, yawOf(c.dir), (length * 1.15) / width);
-    fx.mark(p, DECAL.fissure, hot(c.color, 0.9), width * 0.5, 0.7, yawOf(c.dir), (length * 1.15) / width);
+    const width = Math.max(1.4, c.width * 1.2);
+    fx.scar(p, DECAL.fissure, CRACK, width * 0.5, 3.2, yawOf(c.dir), (length * 1.2) / width);
+    fx.mark(p, DECAL.fissure, hot(c.color, 1.1), width * 0.5, 0.9, yawOf(c.dir), (length * 1.2) / width);
   }
 
   /** Iron sparks thrown off a blow along `dir`, tipped up. */
@@ -45,10 +45,12 @@ export function brannKit(_fx: Effects, _tools: KitTools): HeroKit {
     procKick: 2.2,
     launch() {},
     strike(fx, c) {
-      fx.strike('slash', c.from, c.to, c.color, c.crit);
+      // A heavy cut that rings: the smash, an iron flare, a spray of sparks along the blow, dust off the road.
+      fx.strike('smash', c.from, c.to, c.color, c.crit);
+      fx.sprite(c.to, SHAPE.flare, mix(iron, c.color, 0.3).multiplyScalar(2), c.crit ? 2.6 : 1.7, FLASH, undefined, Math.random() * Math.PI);
       flatDir(c.from, c.to, dir);
-      clang(fx, c.to, c.color, c.crit ? 12 : 6, c.crit ? 9 : 7, dir);
-      fx.sparks(grounded(c.to), stone, 2, 2.5, DUST);
+      clang(fx, c.to, c.color, c.crit ? 16 : 9, c.crit ? 10 : 8, dir);
+      fx.sparks(grounded(c.to), stone, 3, 2.5, DUST);
     },
     procStart: () => 0,
     proc(fx, c, at, _prev, index) {
@@ -56,7 +58,7 @@ export function brannKit(_fx: Effects, _tools: KitTools): HeroKit {
       if (index === 0) {
         grounded(c.to, p);
         fx.ring(p, hot(c.color, 0.9), 1.1 * CELL, 0.3);
-        fx.scar(p, DECAL.crack, dark(c.color, 0.2), 1.1, 1.4);
+        fx.scar(p, DECAL.crack, CRACK, 1.1, 1.4);
         fx.chunks(p, stone, 3, 5, RUBBLE);
       }
       fx.sparks(grounded(at, q), stone, 2, 2, DUST);
@@ -82,7 +84,7 @@ export function brannKit(_fx: Effects, _tools: KitTools): HeroKit {
         fx.ring(c.feet, hot(c.color), c.big ? 2.2 : 1.4, 0.3);
         if (c.shape === 'nova') {
           // He pounds the ground: radial cracks, rubble out, dust rolling flat.
-          fx.scar(c.feet, DECAL.crack, dark(c.color, 0.18), c.reach * 0.75, 2.6);
+          fx.scar(c.feet, DECAL.crack, CRACK, c.reach * 0.75, 2.6);
           fx.mark(c.feet, DECAL.crack, hot(c.color, 0.9), c.reach * 0.75, 0.6);
           fx.ring(c.feet, hot(c.color), c.reach, 0.45);
           fx.ring(c.feet, soft(c.color), c.reach * 0.6, 0.38);
@@ -139,7 +141,7 @@ export function brannKit(_fx: Effects, _tools: KitTools): HeroKit {
         release(fx, c) {
           // Boulders roll out from him low and fast; the ground caves under his feet.
           fx.sprite(c.hands, SHAPE.flare, hot(c.color, 1.3), 2.2, FLASH);
-          fx.scar(c.feet, DECAL.crater, dark(c.color, 0.2), c.reach * 0.5, 3);
+          fx.scar(c.feet, DECAL.crater, CRACK, c.reach * 0.5, 3);
           fx.mark(c.feet, DECAL.crack, hot(c.color, 0.8), c.reach * 0.7, 0.5);
           fx.ring(c.feet, hot(c.color), c.reach, 0.5);
           fx.ring(c.feet, soft(c.color), c.reach * 0.7, 0.4);

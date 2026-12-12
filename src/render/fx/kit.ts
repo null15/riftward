@@ -142,31 +142,34 @@ export function mix(base: Color, color: Color, share: number): Color {
 
 // ---------- shared styles ----------
 
+/** Ink for broken ground: near black with a little warmth, never her colour (a red crack reads as blood or rust). */
+export const CRACK = new Color('#1a1612');
+
 /** Hot iron sparks: fast, thin, falling hard and skipping off the road. */
-export const IRON: SparkStyle = { life: 0.5, width: 0.07, stretch: 0.035, gravity: 26, drag: 1.2, bounce: 0.45, up: 0.55, spread: 0.6 };
+export const IRON: SparkStyle = { life: 0.55, width: 0.13, stretch: 0.05, gravity: 26, drag: 1.2, bounce: 0.45, up: 0.55, spread: 0.6 };
 /** Embers: slow, rising a little before they fall, long-lived. */
-export const EMBERS: SparkStyle = { life: 0.9, width: 0.09, stretch: 0.05, gravity: 4, drag: 1.8, bounce: 0.2, up: 0.9, spread: 0.7 };
+export const EMBERS: SparkStyle = { life: 0.95, width: 0.15, stretch: 0.06, gravity: 4, drag: 1.8, bounce: 0.2, up: 0.9, spread: 0.7 };
 /** Electric spits: very fast, very short. */
-export const STATIC: SparkStyle = { life: 0.22, width: 0.06, stretch: 0.025, gravity: 6, drag: 3, bounce: 0.5, up: 0.4, spread: 0.9 };
+export const STATIC: SparkStyle = { life: 0.26, width: 0.11, stretch: 0.035, gravity: 6, drag: 3, bounce: 0.5, up: 0.4, spread: 0.9 };
 /** Star dust: glittering motes that drift down. */
-export const STARDUST: SparkStyle = { life: 0.8, width: 0.09, stretch: 0.02, gravity: 7, drag: 2, bounce: 0.35, up: 0.8, spread: 0.8 };
+export const STARDUST: SparkStyle = { life: 0.85, width: 0.15, stretch: 0.025, gravity: 7, drag: 2, bounce: 0.35, up: 0.8, spread: 0.8 };
 /** Dust thrown off the road by a hit: soft, short, low. */
-export const DUST: SparkStyle = { life: 0.45, width: 0.22, stretch: 0.02, gravity: 6, drag: 4, bounce: 0, up: 0.35, spread: 0.8 };
+export const DUST: SparkStyle = { life: 0.5, width: 0.34, stretch: 0.02, gravity: 6, drag: 4, bounce: 0, up: 0.35, spread: 0.8 };
 
 /** Road rubble: grey stone that tumbles and skips. */
-export const RUBBLE: ChunkStyle = { life: 1.4, size: 0.13, shape: [1, 0.8, 1.1], gravity: 26, drag: 0.4, bounce: 0.35, up: 0.75, spread: 0.6, spin: 9, flutter: 0, glow: 0 };
+export const RUBBLE: ChunkStyle = { life: 1.4, size: 0.19, shape: [1, 0.8, 1.1], gravity: 26, drag: 0.4, bounce: 0.35, up: 0.75, spread: 0.6, spin: 9, flutter: 0, glow: 0 };
 /** Big boulders for an avalanche or quake. */
-export const BOULDER: ChunkStyle = { life: 1.8, size: 0.32, shape: [1, 0.85, 1.1], gravity: 26, drag: 0.2, bounce: 0.3, up: 0.45, spread: 0.5, spin: 5, flutter: 0, glow: 0 };
+export const BOULDER: ChunkStyle = { life: 1.8, size: 0.38, shape: [1, 0.85, 1.1], gravity: 26, drag: 0.2, bounce: 0.3, up: 0.45, spread: 0.5, spin: 5, flutter: 0, glow: 0 };
 /** Rock that glows with her colour and cools. */
-export const HOT_ROCK: ChunkStyle = { life: 1.3, size: 0.15, shape: [1, 0.8, 1.1], gravity: 26, drag: 0.4, bounce: 0.35, up: 0.8, spread: 0.6, spin: 9, flutter: 0, glow: 1.6 };
+export const HOT_ROCK: ChunkStyle = { life: 1.3, size: 0.21, shape: [1, 0.8, 1.1], gravity: 26, drag: 0.4, bounce: 0.35, up: 0.8, spread: 0.6, spin: 9, flutter: 0, glow: 1.6 };
 /** A spent brass casing: thrown sideways, spinning, bouncing with a ring. */
-export const CASING: ChunkStyle = { life: 1.2, size: 0.07, shape: [0.55, 1.7, 0.55], gravity: 24, drag: 0.3, bounce: 0.5, up: 0.6, spread: 0.35, spin: 22, flutter: 0, glow: 0.3 };
+export const CASING: ChunkStyle = { life: 1.2, size: 0.1, shape: [0.55, 1.7, 0.55], gravity: 24, drag: 0.3, bounce: 0.5, up: 0.6, spread: 0.35, spin: 22, flutter: 0, glow: 0.3 };
 /** A leaf: light, drifting and swaying down. */
-export const LEAF: ChunkStyle = { life: 1.6, size: 0.12, shape: [1.3, 0.18, 0.8], gravity: 4, drag: 2.2, bounce: 0, up: 0.85, spread: 0.7, spin: 7, flutter: 1.3, glow: 0.25 };
+export const LEAF: ChunkStyle = { life: 1.6, size: 0.17, shape: [1.3, 0.18, 0.8], gravity: 4, drag: 2.2, bounce: 0, up: 0.85, spread: 0.7, spin: 7, flutter: 1.3, glow: 0.25 };
 /** A splinter of light: a crystal shard that glints and falls. */
-export const CRYSTAL: ChunkStyle = { life: 0.9, size: 0.09, shape: [0.6, 1.8, 0.6], gravity: 20, drag: 0.6, bounce: 0.4, up: 0.8, spread: 0.6, spin: 14, flutter: 0, glow: 2.2 };
+export const CRYSTAL: ChunkStyle = { life: 0.9, size: 0.13, shape: [0.6, 1.8, 0.6], gravity: 20, drag: 0.6, bounce: 0.4, up: 0.8, spread: 0.6, spin: 14, flutter: 0, glow: 2.2 };
 /** A pebble that floats up during a charge. */
-export const PEBBLE: ChunkStyle = { life: 0.9, size: 0.09, shape: [1, 0.85, 1], gravity: -1.2, drag: 2.5, bounce: 0, up: 1, spread: 0.3, spin: 4, flutter: 0, glow: 0.6 };
+export const PEBBLE: ChunkStyle = { life: 0.9, size: 0.12, shape: [1, 0.85, 1], gravity: -1.2, drag: 2.5, bounce: 0, up: 1, spread: 0.3, spin: 4, flutter: 0, glow: 0.6 };
 
 const sprite = (s: Partial<SpriteStyle>): SpriteStyle => ({ life: 0.4, grow: 0, spin: 0, gravity: 0, drag: 0, paint: false, fadeIn: 0, align: false, aspect: 1, ...s });
 /** A flare that blooms and fades in a blink. */
@@ -244,49 +247,49 @@ export function genericKit(fx: AttackFx, shot: ShotStyle): HeroKit {
 export function baseSpell(): SpellLook {
   const at = new Vector3();
   return {
-      via: 'bolt',
-      shot: null,
-      scale: 1.9,
-      stagger: 0,
-      sweepTime: 0.24,
-      kick: 2,
-      linger: 0,
-      charge(effects, c, k, dt) {
-        if (emit(30, dt) > 0) {
-          const a = Math.random() * Math.PI * 2;
-          around(c.hands, a, 1.2, c.hands.y + Math.random() - 0.4, at);
-          scratchB.subVectors(c.hands, at).multiplyScalar(4);
-          effects.glow(at, soft(c.color), 0.22, 0.22, -0.4, scratchB);
-        }
-        effects.spriteNow(c.hands, 0, hot(c.color, 0.6 + k), 0.4 + k * (c.big ? 1.6 : 1), 0, 1);
-      },
-      release(effects, c) {
-        effects.glow(c.hands, hot(c.color, c.big ? 1.3 : 1), c.big ? 2.4 : 1.6, 0.18, 4);
-        effects.ring(c.feet, hot(c.color), c.big ? 2.2 : 1.4, 0.35);
-        if (c.shape === 'nova') {
-          effects.ring(c.feet, hot(c.color), c.reach, 0.45);
-          effects.debris(c.feet, soft(c.color), c.big ? 16 : 10, c.reach * 1.4, 0.09);
-        } else if (c.shape === 'line') {
-          scratchA.copy(c.feet).addScaledVector(c.dir, c.reach).setY(c.hands.y * 0.6);
-          effects.streak(c.hands, scratchA, soft(c.color), Math.max(0.6, c.width * 0.8), 0.34);
-        } else if (c.shape === 'all') {
-          effects.column(c.feet, hot(c.color, 1.3), 14, 1.3, 0.7);
-        } else if (c.shape === 'buff') {
-          effects.rise(c.feet, c.color);
-          effects.column(c.feet, soft(c.color), 3.4, 1.6, 0.5);
-          for (const ally of c.allies) effects.streak(c.hands, ally, soft(c.color), 0.18, 0.3);
-        }
-      },
-      travel: null,
-      land(effects, c, landAt) {
-        effects.glow(landAt, hot(c.color), 2, 0.24, 5);
-        effects.ring(grounded(landAt), hot(c.color), c.shape === 'circle' ? c.reach : 1.8, 0.42);
-        effects.debris(landAt, hot(c.color), c.big ? 12 : 8, 6, 0.08);
-      },
-      hit(effects, c, hitAt, _index, prev) {
-        if (c.shape === 'chain') effects.arc(prev, hitAt, c.color);
-        if (c.shape === 'all') effects.streak(lifted(hitAt, 9, at), grounded(hitAt), soft(c.color), 0.7, 0.22);
-        effects.spark(hitAt, c.color, 1.2);
-      },
+    via: 'bolt',
+    shot: null,
+    scale: 1.9,
+    stagger: 0,
+    sweepTime: 0.24,
+    kick: 2,
+    linger: 0,
+    charge(effects, c, k, dt) {
+      if (emit(30, dt) > 0) {
+        const a = Math.random() * Math.PI * 2;
+        around(c.hands, a, 1.2, c.hands.y + Math.random() - 0.4, at);
+        scratchB.subVectors(c.hands, at).multiplyScalar(4);
+        effects.glow(at, soft(c.color), 0.22, 0.22, -0.4, scratchB);
+      }
+      effects.spriteNow(c.hands, 0, hot(c.color, 0.6 + k), 0.4 + k * (c.big ? 1.6 : 1), 0, 1);
+    },
+    release(effects, c) {
+      effects.glow(c.hands, hot(c.color, c.big ? 1.3 : 1), c.big ? 2.4 : 1.6, 0.18, 4);
+      effects.ring(c.feet, hot(c.color), c.big ? 2.2 : 1.4, 0.35);
+      if (c.shape === 'nova') {
+        effects.ring(c.feet, hot(c.color), c.reach, 0.45);
+        effects.debris(c.feet, soft(c.color), c.big ? 16 : 10, c.reach * 1.4, 0.09);
+      } else if (c.shape === 'line') {
+        scratchA.copy(c.feet).addScaledVector(c.dir, c.reach).setY(c.hands.y * 0.6);
+        effects.streak(c.hands, scratchA, soft(c.color), Math.max(0.6, c.width * 0.8), 0.34);
+      } else if (c.shape === 'all') {
+        effects.column(c.feet, hot(c.color, 1.3), 14, 1.3, 0.7);
+      } else if (c.shape === 'buff') {
+        effects.rise(c.feet, c.color);
+        effects.column(c.feet, soft(c.color), 3.4, 1.6, 0.5);
+        for (const ally of c.allies) effects.streak(c.hands, ally, soft(c.color), 0.18, 0.3);
+      }
+    },
+    travel: null,
+    land(effects, c, landAt) {
+      effects.glow(landAt, hot(c.color), 2, 0.24, 5);
+      effects.ring(grounded(landAt), hot(c.color), c.shape === 'circle' ? c.reach : 1.8, 0.42);
+      effects.debris(landAt, hot(c.color), c.big ? 12 : 8, 6, 0.08);
+    },
+    hit(effects, c, hitAt, _index, prev) {
+      if (c.shape === 'chain') effects.arc(prev, hitAt, c.color);
+      if (c.shape === 'all') effects.streak(lifted(hitAt, 9, at), grounded(hitAt), soft(c.color), 0.7, 0.22);
+      effects.spark(hitAt, c.color, 1.2);
+    },
   };
 }

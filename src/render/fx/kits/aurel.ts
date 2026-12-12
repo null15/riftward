@@ -1,7 +1,7 @@
 import { Color, Vector3 } from 'three';
 import type { Effects, SpriteStyle } from '../../effects';
 import { DECAL, SHAPE } from '../../fxTextures';
-import { CELL } from '../../layout';
+import { CELL, HERO_HEIGHT } from '../../layout';
 import type { ShotStyle } from '../../projectiles';
 import { baseSpell, EMBERS, emit, FLAME, FLASH, grounded, type HeroKit, hot, type KitTools, soft } from '../kit';
 
@@ -64,7 +64,7 @@ export function aurelKit(_fx: Effects, _tools: KitTools): HeroKit {
       charge(fx, c, k, dt) {
         // A sun rises over her head and embers lift from her feet.
         p.copy(c.feet).setY(c.hands.y + 1.2 + 0.5 * k);
-        fx.spriteNow(p, SHAPE.sun, hot(c.color, 0.6 + 0.7 * k), 0.4 + k * (c.big ? 2 : 1.3), c.age * 1.5, 1);
+        fx.spriteNow(p, SHAPE.sun, soft(c.color, 0.6 + 0.6 * k), 0.4 + k * (c.big ? 2 : 1.3), c.age * 1.5, 1);
         for (let n = emit(c.big ? 26 : 16, dt); n > 0; n--) {
           const a = Math.random() * Math.PI * 2;
           q.set(c.feet.x + Math.cos(a) * 0.7, c.feet.y + 0.1, c.feet.z + Math.sin(a) * 0.7);
@@ -107,7 +107,7 @@ export function aurelKit(_fx: Effects, _tools: KitTools): HeroKit {
           // The ground burns while the curse lasts: a sunburst glowing on it, flames round its edge.
           if (c.since > c.seconds) return;
           const fade = Math.min(1, (c.seconds - c.since) * 1.5) * Math.min(1, c.since * 6);
-          fx.markNow(c.feet, DECAL.sunburst, hot(c.color, 0.55 * fade), c.reach * 0.95, c.since * 0.3, 1, true);
+          fx.markNow(c.feet, DECAL.sunburst, soft(c.color, 0.34 * fade), c.reach * 0.95, c.since * 0.3, 1, true);
           for (let n = emit(fx.lite ? 8 : 16, dt); n > 0; n--) {
             const a = Math.random() * Math.PI * 2;
             p.set(c.feet.x + Math.cos(a) * c.reach * 0.9, 0.2, c.feet.z + Math.sin(a) * c.reach * 0.9);
@@ -124,7 +124,7 @@ export function aurelKit(_fx: Effects, _tools: KitTools): HeroKit {
           // A sun climbs out of her into the sky.
           p.copy(c.feet).setY(c.hands.y + 1.5);
           vel.set(0, 7, -1.5);
-          fx.sprite(p, SHAPE.sun, hot(c.color, 1.4), 2.4, RISING_SUN, vel);
+          fx.sprite(p, SHAPE.sun, soft(c.color, 1.3), 2.4, RISING_SUN, vel);
           fx.sprite(c.hands, SHAPE.flare, hot(c.color, 1.6), 3.4, FLASH);
           fx.column(c.feet, soft(c.color), 12, 2, 0.6);
           fx.ring(c.feet, hot(c.color), 3, 0.5);
@@ -144,11 +144,12 @@ export function aurelKit(_fx: Effects, _tools: KitTools): HeroKit {
           fx.rise(c.feet, c.color);
         },
         travel(fx, c, dt) {
-          // A sun halo stands behind her head while the avatar lasts.
+          // While the avatar lasts a small sun burns over her head and a sunburst turns under her feet.
           if (c.since > c.seconds) return;
           const fade = Math.min(1, (c.seconds - c.since) * 2) * Math.min(1, c.since * 5);
-          p.copy(c.feet).setY(c.hands.y + 1);
-          fx.spriteNow(p, SHAPE.sun, hot(c.color, 0.8 * fade), 1.8, c.since * 0.8, fade);
+          p.copy(c.feet).setY(HERO_HEIGHT + 1.4);
+          fx.spriteNow(p, SHAPE.sun, soft(c.color, 0.6 * fade), 1.3, c.since * 0.8, fade);
+          fx.markNow(c.feet, DECAL.sunburst, soft(c.color, 0.3 * fade), 1.7, -c.since * 0.5, 1, true);
           if (emit(6, dt) > 0) fx.sparks(c.feet, tint.copy(flame).multiplyScalar(1.6), 1, 3, EMBERS);
         },
       },
