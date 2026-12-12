@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { CONTENT } from '../data';
-import { portalSlots, refreshPortal } from './contracts';
+import { portalSlots, portalUnlocks, refreshPortal } from './contracts';
 import { createSim, dispatch, drainEvents, step, type Sim } from './sim';
 import { fieldHero, spawnEnemy, tinyContent } from './testkit';
-import type { Content, ContractDef, ItemDef, SimEvent } from './types';
+import type { Content, ContractDef, ItemDef, PortalDef, SimEvent } from './types';
 
 function finishWave(sim: Sim): SimEvent[] {
   const seen: SimEvent[] = [];
@@ -284,5 +284,136 @@ describe('tiers', () => {
     expect(t1.item!.reward).toEqual({ kind: 'item', rarity: 'rare' });
     expect(t3.item!.reward).toEqual({ kind: 'item', rarity: 'epic' });
     expect(t3.best!.reward).toEqual({ kind: 'item', rarity: 'legendary' });
+  });
+});
+
+describe('slot levels and attunement (ask A27)', () => {
+  /** Fixture with a Portal that scales by half per level and has three perks and two destinations. */
+  function leveled(contracts: ContractDef[], portal: Partial<PortalDef> = {}, items: ItemDef[] = []): Content {
+    const content = fixture(contracts, { items });
+    content.balance = {
+      ...content.balance,
+      portal: { ...content.balance.portal, maxLevel: 3, countPerLevel: 0.5, rewardPerLevel: 0.5, rarityUpLevels: [3], ...portal },
+    };
+    return content;
+  }
+  /** Signs every offer, plays the wave out, and returns its events. */
+  function playSigned(sim: Sim): SimEvent[] {
+    for (const c of sim.state.contracts) dispatch(sim, { type: 'setContract', contractId: c.id, accepted: true });
+    dispatch(sim, { type: 'startWave' });
+    return [...drainEvents(sim), ...finishWave(sim)];
+  }
+
+  it('a signed slot gains a level when its wave starts; unsigned slots stay at 1', () => {
+    const sim = createSim(leveled([contract({}), contract({ id: 'two', difficulty: 2 })]), 1);
+    fieldHero(sim, 'tester', 10, 0);
+    expect(sim.state.portal.map((p) => p.level)).toEqual([1, 1, 1, 1, 1]);
+    const first = sim.state.contracts.find((c) => c.slot === 0)!;
+    dispatch(sim, { type: 'setContract', contractId: first.id, accepted: true });
+    expect(sim.state.portal[0]!.level).toBe(1); // signing alone is not a use
+    dispatch(sim, { type: 'startWave' });
+    expect(sim.state.portal.map((p) => p.level)).toEqual([2, 1, 1, 1, 1]);
+    expect(sim.state.attunement).toBe(1);
+    expect(portalSlots(sim)[0]!.level).toBe(2);
+  });
+
+  it('unsigning before the wave starts costs nothing', () => {
+    const sim = createSim(leveled([contract({})]), 1);
+    fieldHero(sim, 'tester', 10, 0);
+    const offer = sim.state.contracts[0]!;
+    dispatch(sim, { type: 'setContract', contractId: offer.id, accepted: true });
+    dispatch(sim, { type: 'setContract', contractId: offer.id, accepted: false });
+    dispatch(sim, { type: 'startWave' });
+    expect(sim.state.portal[0]!.level).toBe(1);
+    expect(sim.state.attunement).toBe(0);
+  });
+
+  it('a higher level brings more enemies and a better reward, up to the maximum level', () => {
+    const sim = createSim(leveled([contract({})], { cooldowns: [1, 1, 1, 1, 1] }), 1);
+    fieldHero(sim, 'tester', 10, 0);
+    const seen: Array<[number, number, number]> = [];
+    for (let wave = 0; wave < 4; wave++) {
+      const offer = sim.state.contracts[0]!;
+      seen.push([offer.level, offer.count, offer.reward.kind === 'gold' ? offer.reward.amount : 0]);
+      playSigned(sim);
+    }
+    // Level 1: 3 enemies for 50 gold; +50% each per level; the fixture's maximum level is 3.
+    expect(seen).toEqual([
+      [1, 3, 50],
+      [2, 5, 75],
+      [3, 6, 100],
+      [3, 6, 100],
+    ]);
+    expect(sim.state.attunement).toBe(4);
+  });
+
+  it('item rewards are one rarity better from the stated levels', () => {
+    const items: ItemDef[] = [
+      { id: 'gem', name: 'Gem', rarity: 'rare', mods: [] },
+      { id: 'jewel', name: 'Jewel', rarity: 'epic', mods: [] },
+    ];
+    const sim = createSim(leveled([contract({ reward: { kind: 'item', rarity: 'rare' } })], { cooldowns: [1, 1, 1, 1, 1] }, items), 1);
+    fieldHero(sim, 'tester', 10, 0);
+    const rarities: string[] = [];
+    for (let wave = 0; wave < 3; wave++) {
+      const offer = sim.state.contracts[0]!;
+      rarities.push(offer.reward.kind === 'item' ? offer.reward.rarity : '-');
+      playSigned(sim);
+    }
+    expect(rarities).toEqual(['rare', 'rare', 'epic']);
+    expect(sim.state.stash.map((i) => i.defId)).toEqual(['gem', 'gem', 'jewel']);
+  });
+
+  it('lists every threshold with what it unlocks, and reports each once as it is reached', () => {
+    const perks: PortalDef['perks'] = [
+      { id: 'quick', name: 'Quick', text: 'Rest less.', attunement: 2, cooldown: 1 },
+      { id: 'tithe', name: 'Tithe', text: 'More gold.', attunement: 3, tithe: 1 },
+    ];
+    const content = leveled([contract({}), contract({ id: 'two', difficulty: 2 })], { perks, cooldowns: [1, 1, 1, 1, 1] });
+    content.expeditions = [
+      { id: 'near', name: 'Near', text: '', tier: 1, attunement: 1, waves: 1, level: 1, gold: 1, xp: 1, item: { common: 1 }, itemLevel: 0 },
+      { id: 'far', name: 'Far', text: '', tier: 2, attunement: 3, waves: 1, level: 1, gold: 1, xp: 1, item: { common: 1 }, itemLevel: 0 },
+    ];
+    const sim = createSim(content, 1);
+    fieldHero(sim, 'tester', 10, 0);
+    expect(portalUnlocks(sim).map((u) => [u.attunement, u.kind, u.id, u.reached])).toEqual([
+      [1, 'expedition', 'near', false],
+      [2, 'perk', 'quick', false],
+      [3, 'expedition', 'far', false],
+      [3, 'perk', 'tithe', false],
+    ]);
+    const events = playSigned(sim); // two contracts: attunement 0 to 2
+    expect(sim.state.attunement).toBe(2);
+    expect(events.filter((e) => e.type === 'portalUnlocked')).toEqual([
+      { type: 'portalUnlocked', attunement: 1, kind: 'expedition', id: 'near', name: 'Near' },
+      { type: 'portalUnlocked', attunement: 2, kind: 'perk', id: 'quick', name: 'Quick' },
+    ]);
+    const later = playSigned(sim);
+    expect(later.filter((e) => e.type === 'portalUnlocked').map((e) => (e.type === 'portalUnlocked' ? e.id : ''))).toEqual(['far', 'tithe']);
+    expect(portalUnlocks(sim).every((u) => u.reached)).toBe(true);
+  });
+
+  it('perks: a shorter rest, an item with each paid contract, and more gold from contract enemies', () => {
+    const items: ItemDef[] = [{ id: 'pebble', name: 'Pebble', rarity: 'common', mods: [] }];
+    const perks: PortalDef['perks'] = [
+      { id: 'quick', name: 'Quick', text: '', attunement: 1, cooldown: 1 },
+      { id: 'spoils', name: 'Spoils', text: '', attunement: 1, spoils: true },
+      { id: 'tithe', name: 'Tithe', text: '', attunement: 1, tithe: 1 },
+    ];
+    const content = leveled([contract({})], { perks, countPerLevel: 0, rewardPerLevel: 0 }, items);
+    const sim = createSim(content, 1);
+    fieldHero(sim, 'tester', 10, 0);
+    expect(portalSlots(sim)[0]!.cooldown).toBe(2);
+    const goldBefore = sim.state.gold;
+    const events = playSigned(sim);
+    const kills = events.filter((e) => e.type === 'kill');
+    // The 3 contract enemies pay double bounty (1 + tithe 1): 3 extra gold.
+    expect(kills.reduce((sum, e) => sum + (e.type === 'kill' ? e.gold : 0), 0)).toBe(kills.length + 3);
+    expect(sim.state.gold).toBe(goldBefore + kills.length + 3 + 10 + 50);
+    // Pact Spoils: the paid contract dropped an item too.
+    expect(sim.state.stash.map((i) => i.defId)).toEqual(['pebble']);
+    // Quickened: the slot rests 1 wave instead of 2, so it is back in this prep phase.
+    expect(portalSlots(sim)[0]!.cooldown).toBe(1);
+    expect(sim.state.contracts).toHaveLength(1);
   });
 });

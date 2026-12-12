@@ -3,9 +3,9 @@ import { OK, fail, type Sim } from './core';
 import { grantXp } from './heroes';
 import { giveRandomItem } from './items';
 import { boosted } from './perks';
-import { nextRarity } from './rarity';
+import { RARITIES, oddsAtWave, rollRarity } from './rarity';
 import { pick, pickWeighted } from './rng';
-import type { CommandResult, ContractDef, ContractReward, ContractState, WaveSpawn } from './types';
+import type { CommandResult, ContractDef, ContractReward, ContractState, PortalPerkDef, Rarity, WaveSpawn } from './types';
 import { waveBudget } from './waves';
 
 /**
@@ -19,6 +19,12 @@ import { waveBudget } from './waves';
  * is not signed stays in its slot from wave to wave; its enemy count and
  * reward follow the wave it would be signed for. The reward is paid at wave
  * end only if none of the contract's enemies reached the citadel.
+ *
+ * Slot levels and attunement (ask A27): a signed contract "uses" its slot when
+ * its wave starts, and the slot gains a level (up to `PortalDef.maxLevel`):
+ * its later contracts bring more enemies for a better reward. The run's uses
+ * are the Portal's attunement; thresholds unlock perks (`PortalDef.perks`) and
+ * expedition destinations (`ExpeditionDef.attunement`).
  */
 
 /** The wave the player is preparing for. */
@@ -34,6 +40,10 @@ export interface PortalSlotView {
   contract: ContractState | null;
   /** Prep phases until the slot refills: 0 while it holds a contract, 1 when it refills before the wave after next ... */
   readyIn: number;
+  /** The slot's level, 1 to `PortalDef.maxLevel`. */
+  level: number;
+  /** Waves the slot rests once signed, with the reached perks. */
+  cooldown: number;
 }
 
 /** The five slots, left (easiest) to right (hardest). */
@@ -42,8 +52,63 @@ export function portalSlots(sim: Sim): PortalSlotView[] {
   return s.portal.map((p, slot) => {
     const contract = s.contracts.find((c) => c.slot === slot) ?? null;
     // Between waves the current prep phase is wave s.wave + 1's; during a wave so is the next one.
-    return { slot, difficulty: p.difficulty, contract, readyIn: contract ? 0 : Math.max(0, p.readyWave - comingWave(sim)) };
+    return {
+      slot,
+      difficulty: p.difficulty,
+      contract,
+      readyIn: contract ? 0 : Math.max(0, p.readyWave - comingWave(sim)),
+      level: p.level,
+      cooldown: slotCooldown(sim, slot),
+    };
   });
+}
+
+// ---------- attunement ----------
+
+/** One attunement threshold and what it unlocks. */
+export interface PortalUnlock {
+  attunement: number;
+  kind: 'perk' | 'expedition';
+  /** The perk's or the destination's id. */
+  id: string;
+  name: string;
+  text: string;
+  reached: boolean;
+}
+
+/** Every attunement threshold of the run, lowest first: the perks and the expedition destinations. */
+export function portalUnlocks(sim: Sim): PortalUnlock[] {
+  const at = sim.state.attunement;
+  const out: PortalUnlock[] = [];
+  for (const p of sim.content.balance.portal.perks) {
+    out.push({ attunement: p.attunement, kind: 'perk', id: p.id, name: p.name, text: p.text, reached: at >= p.attunement });
+  }
+  for (const e of sim.content.expeditions) {
+    out.push({ attunement: e.attunement, kind: 'expedition', id: e.id, name: e.name, text: e.text, reached: at >= e.attunement });
+  }
+  return out.sort((a, b) => a.attunement - b.attunement || (a.kind === b.kind ? 0 : a.kind === 'expedition' ? -1 : 1));
+}
+
+/** The perks the Portal's attunement has reached. */
+export function reachedPerks(sim: Sim): PortalPerkDef[] {
+  return sim.content.balance.portal.perks.filter((p) => sim.state.attunement >= p.attunement);
+}
+
+/** Waves a slot rests after its contract's wave starts: its cooldown, less the reached perks', at least 1. */
+export function slotCooldown(sim: Sim, slot: number): number {
+  const base = sim.content.balance.portal.cooldowns[slot] ?? 1;
+  const off = reachedPerks(sim).reduce((sum, p) => sum + (p.cooldown ?? 0), 0);
+  return Math.max(1, base - off);
+}
+
+/** Extra share of the bounty that contract enemies pay (Rift Tithe). */
+export function contractTithe(sim: Sim): number {
+  return reachedPerks(sim).reduce((sum, p) => sum + (p.tithe ?? 0), 0);
+}
+
+/** A rarity `steps` above, at most Legendary. */
+function rarityUp(rarity: Rarity, steps: number): Rarity {
+  return RARITIES[Math.min(RARITIES.length - 1, RARITIES.indexOf(rarity) + steps)]!;
 }
 
 /**
@@ -83,6 +148,7 @@ function newContract(sim: Sim, def: ContractDef, slot: number, wave: number): Co
     slot,
     difficulty: def.difficulty,
     enemyId,
+    level: s.portal[slot]!.level,
     count: 0,
     reward: { kind: 'gold', amount: 0 },
     accepted: false,
@@ -92,11 +158,14 @@ function newContract(sim: Sim, def: ContractDef, slot: number, wave: number): Co
   return contract;
 }
 
-/** Sets a contract's enemy count and reward for the wave it would join. */
+/** Sets a contract's enemy count and reward for the wave it would join and its slot's level. */
 function scaleContract(sim: Sim, contract: ContractState, def: ContractDef, wave: number): void {
   const adventure = sim.content.adventure;
-  const sizeMult = 1 + adventure.contractSizePerTier * (sim.tier - 1);
-  const rewardMult = 1 + adventure.contractRewardPerTier * (sim.tier - 1);
+  const portal = sim.content.balance.portal;
+  const level = sim.state.portal[contract.slot]!.level;
+  contract.level = level;
+  const sizeMult = (1 + adventure.contractSizePerTier * (sim.tier - 1)) * (1 + portal.countPerLevel * (level - 1));
+  const rewardMult = (1 + adventure.contractRewardPerTier * (sim.tier - 1)) * (1 + portal.rewardPerLevel * (level - 1));
   const budget = waveBudget(sim.content.waves, wave);
   if (def.enemyId === 'regular') {
     const enemy = sim.enemyDefs.get(contract.enemyId)!;
@@ -106,8 +175,8 @@ function scaleContract(sim: Sim, contract: ContractState, def: ContractDef, wave
   }
   let reward: ContractReward;
   if (def.reward.kind === 'item') {
-    const better = sim.tier >= adventure.contractRarityUpTier ? nextRarity(def.reward.rarity) : null;
-    reward = { kind: 'item', rarity: better ?? def.reward.rarity };
+    const steps = (sim.tier >= adventure.contractRarityUpTier ? 1 : 0) + portal.rarityUpLevels.filter((l) => level >= l).length;
+    reward = { kind: 'item', rarity: rarityUp(def.reward.rarity, steps) };
   } else {
     reward = { kind: def.reward.kind, amount: boosted(Math.max(1, Math.round(def.reward.perBudget * budget * rewardMult)), sim.perks.contractReward) };
   }
@@ -125,18 +194,32 @@ export function setContract(sim: Sim, contractId: number, accepted: boolean): Co
 }
 
 /**
- * Called when a wave starts (after `state.wave` became its number): puts every
- * signed slot on cooldown and returns the wave's spawn list with the signed
- * contracts' enemies spread through its middle. Unsigned offers stay.
+ * Called when a wave starts (after `state.wave` became its number): every
+ * signed contract uses its slot (the slot gains a level, the Portal one
+ * attunement), the signed slots go on cooldown, and the wave's spawn list
+ * comes back with the signed contracts' enemies spread through its middle.
+ * Unsigned offers stay.
  */
 export function openContracts(sim: Sim, waveSpawns: readonly WaveSpawn[]): WaveSpawn[] {
   const s = sim.state;
   const spawns = waveSpawns.slice();
   const duration = Math.max(6, waveSpawns.length > 0 ? waveSpawns[waveSpawns.length - 1]!.t : 0);
-  const cooldowns = sim.content.balance.portal.cooldowns;
+  const maxLevel = sim.content.balance.portal.maxLevel;
+  const before = s.attunement;
   for (const contract of s.contracts) {
     if (!contract.accepted) continue;
-    s.portal[contract.slot]!.readyWave = s.wave + cooldowns[contract.slot]!;
+    const slot = s.portal[contract.slot]!;
+    slot.level = Math.min(maxLevel, slot.level + 1);
+    s.attunement += 1;
+  }
+  for (const unlock of portalUnlocks(sim)) {
+    if (unlock.attunement > before && unlock.reached) {
+      sim.events.push({ type: 'portalUnlocked', attunement: unlock.attunement, kind: unlock.kind, id: unlock.id, name: unlock.name });
+    }
+  }
+  for (const contract of s.contracts) {
+    if (!contract.accepted) continue;
+    s.portal[contract.slot]!.readyWave = s.wave + slotCooldown(sim, contract.slot);
     for (let i = 0; i < contract.count; i++) {
       spawns.push({ t: duration * (0.15 + (0.7 * (i + 0.5)) / contract.count), enemyId: contract.enemyId, contractId: contract.id });
     }
@@ -145,9 +228,14 @@ export function openContracts(sim: Sim, waveSpawns: readonly WaveSpawn[]): WaveS
   return spawns;
 }
 
-/** Called at wave end: pays every signed contract whose enemies were all stopped, and empties its slot. */
+/**
+ * Called at wave end: pays every signed contract whose enemies were all stopped, and empties its slot.
+ * An item reward's item level is the wave plus the contract's slot level. With Pact Spoils a paid
+ * contract also drops an item from the wave's drop odds.
+ */
 export function settleContracts(sim: Sim): void {
   const s = sim.state;
+  const spoils = reachedPerks(sim).some((p) => p.spoils);
   for (const contract of s.contracts) {
     if (!contract.accepted) continue;
     const success = !contract.leaked;
@@ -161,6 +249,11 @@ export function settleContracts(sim: Sim): void {
         for (const hero of s.heroes) if (isFinished(hero)) grantXp(sim, hero, reward.amount);
       } else {
         giveRandomItem(sim, reward.rarity, 'contract');
+      }
+      if (spoils) {
+        const odds = oddsAtWave(sim.content.balance.drops.odds, Math.max(1, s.wave), sim.waves.length);
+        const rarity = rollRarity(s, odds, (r) => sim.itemsByRarity[r].length > 0 && odds[r] > 0);
+        if (rarity) giveRandomItem(sim, rarity, 'contract');
       }
     } else {
       s.stats.contractsFailed += 1;

@@ -21,8 +21,9 @@ function shopWave(sim: Sim): number {
   return Math.min(sim.state.wave + 1, sim.waves.length);
 }
 
+/** Heroes the player owns: on the field, on the bench and away on expeditions. */
 function ownedHeroCount(sim: Sim): number {
-  return sim.state.heroes.length + sim.state.bench.length;
+  return sim.state.heroes.length + sim.state.bench.length + sim.state.expeditions.length;
 }
 
 /** Heroes the shop may still offer: in the run's pool, not owned, not already in a shop slot. */
@@ -31,6 +32,7 @@ function availableHeroes(sim: Sim): HeroDef[] {
   const taken = new Set<string>();
   for (const h of s.heroes) taken.add(h.defId);
   for (const h of s.bench) taken.add(h.defId);
+  for (const e of s.expeditions) taken.add(e.hero.defId);
   for (const offer of s.shop.heroes) if (offer) taken.add(offer.heroId);
   const out: HeroDef[] = [];
   for (const id of s.heroPool) {

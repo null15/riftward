@@ -3,6 +3,8 @@ import {
   RARITIES,
   commandPrice,
   dispatch,
+  expeditionBlocker,
+  expeditionChance,
   spawnHp,
   trainPrice,
   upcomingWaves,
@@ -10,6 +12,7 @@ import {
   type ArmorType,
   type AttackType,
   type EnemyDef,
+  type ExpeditionDef,
   type HeroDef,
   type HeroState,
   type ItemDef,
@@ -56,6 +59,8 @@ export interface SensibleOptions {
   maxHeroes: number;
   /** Between waves, move heroes that had nothing to shoot at. Off: a hero stays where she was first placed. */
   regroup: boolean;
+  /** Send heroes Command keeps off the field, and with a big team the weakest one, on expeditions. */
+  expeditions: boolean;
 }
 
 const ALL_ON: SensibleOptions = {
@@ -70,6 +75,7 @@ const ALL_ON: SensibleOptions = {
   matchups: true,
   maxHeroes: Infinity,
   regroup: true,
+  expeditions: true,
 };
 
 /**
@@ -90,6 +96,7 @@ export const passive = (): Policy =>
       matchups: false,
       maxHeroes: 2,
       regroup: false,
+      expeditions: false,
     },
     'passive',
   );
@@ -156,6 +163,7 @@ export function sensible(options: Partial<SensibleOptions> = {}, name = 'sensibl
     }
     if (opt.matchups) fieldForMatchups(sim);
     placeBench(sim, stretch, opt.matchups);
+    if (opt.expeditions) sendExpeditions(sim, cleanWaves);
     if (opt.items) manageItems(sim, ignored, opt.matchups);
     if (opt.train) train(sim, 0, false, opt.matchups);
     if (opt.talents) pickTalents(sim);
@@ -310,6 +318,40 @@ function fieldForMatchups(sim: Sim): void {
   const field = [...s.heroes].sort((a, b) => matchupValue(sim, a, shares) - matchupValue(sim, b, shares))[0]!;
   // One swap per wave; placeBench then puts the better hero in the freed place.
   if (matchupValue(sim, bench, shares) > 1.1 * matchupValue(sim, field, shares)) dispatch(sim, { type: 'benchHero', heroUid: field.uid });
+}
+
+// ---------- expeditions ----------
+
+/** Least chance the bot accepts for a deeper destination; below it the nearest open one will do. */
+const EXPEDITION_CHANCE = 0.6;
+/** A big team: with this many heroes on the field and two clean waves, the weakest may go too. */
+const EXPEDITION_TEAM = 5;
+
+/**
+ * Sends heroes through the Portal (DESIGN.md 3.5). Every hero Command keeps on the bench goes, to the
+ * deepest open destination where her chance is at least 60% (else the nearest open one). With five
+ * heroes on the field and two clean waves behind, the weakest fielded hero goes too, on a trip that
+ * misses no elite or boss wave. One hero per destination; the rules keep one hero home.
+ */
+function sendExpeditions(sim: Sim, cleanWaves: number): void {
+  const s = sim.state;
+  const best = (hero: HeroState, ok: (def: ExpeditionDef) => boolean): ExpeditionDef | null => {
+    const open = sim.content.expeditions.filter((d) => expeditionBlocker(sim, d) === null && ok(d));
+    const sure = open.filter((d) => expeditionChance(sim, hero, d) >= EXPEDITION_CHANCE);
+    return sure.at(-1) ?? open[0] ?? null;
+  };
+  for (const hero of [...s.bench]) {
+    const def = best(hero, () => true);
+    if (def) dispatch(sim, { type: 'sendExpedition', heroUid: hero.uid, expeditionId: def.id });
+  }
+  if (s.heroes.length < EXPEDITION_TEAM || cleanWaves < 2) return;
+  const quiet = (def: ExpeditionDef): boolean => {
+    for (let w = s.wave; w < s.wave + def.waves; w++) if (sim.waves[w]?.kind !== 'normal') return false;
+    return true;
+  };
+  const weakest = [...s.heroes].sort((a, b) => power(sim, a) - power(sim, b))[0]!;
+  const def = best(weakest, quiet);
+  if (def) dispatch(sim, { type: 'sendExpedition', heroUid: weakest.uid, expeditionId: def.id });
 }
 
 // ---------- training ----------

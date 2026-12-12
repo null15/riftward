@@ -991,6 +991,89 @@ LOCKED by the owner (ask A18, 2026-12-12); numbers DEFAULT.
   third of the road and signs nothing past 55% or below 60% of the Ward's
   HP, before a boss wave or with a lone hero on the field.
 
+#### Slot levels and attunement (DEFAULT, 2026-12-12)
+
+Owner, ask A27: "portal sending stuff unlocks stuff, each portal used +1 level
+on that meaning harder but better stuff, certain thresholds unlock some stuff".
+Numbers in `BALANCE.portal`.
+
+- Every slot starts a run at **level 1**. A signed contract **uses** its slot
+  when its wave starts (signing alone is not a use; an unsigned contract costs
+  nothing), and the slot gains a level, up to 10.
+- A slot's level scales its contracts: each level above 1 adds 12% enemies and
+  18% gold or XP. From level 6 an item reward is one rarity better, from level
+  10 two (late and sparse on purpose: one rarity up once outweighed two
+  Adventure tiers, see above). A contract shows the level it was offered at
+  (`ContractState.level`); an offer that waits keeps its slot's level, which
+  only rises when that slot is used.
+- The Portal's **attunement** is the run's uses. Its thresholds unlock run-wide
+  perks and the expedition destinations, from then to the run's end:
+
+  | Attunement | Unlocks |
+  | --- | --- |
+  | 1 | Expedition: Shattered Outskirts |
+  | 3 | Quickened Portal: slots rest 1 wave less (never under 1) |
+  | 5 | Expedition: Drowned Archive |
+  | 8 | Pact Spoils: a paid contract also drops an item (the wave's drop odds) |
+  | 10 | Expedition: Ember Wastes |
+  | 14 | Rift Tithe: contract enemies pay 50% more bounty |
+  | 16 | Expedition: Heart of the Rift |
+
+  The sim reports each threshold as it is crossed (`portalUnlocked`, at the
+  wave start). `portalUnlocks(sim)` lists them all with `reached`;
+  `portalSlots(sim)` gives each slot's level and its cooldown with the perks.
+- An item a contract pays (and a Pact Spoils item) has item level wave plus the
+  contract's level (section 3.3, "Rolled stats").
+
+#### Expeditions (DEFAULT, 2026-12-12)
+
+Owner, ask A27: "heroes can be sent on adventure to collect but unavailable to
+defend for whatever long adventure is". Data in `src/data/expeditions.ts`,
+rules in `src/sim/expeditions.ts`, numbers in `BALANCE.expedition`.
+
+- Between waves the player sends a hero, from the field or the bench, through
+  the Portal to an open destination (`sendExpedition`). "Finished" (section
+  3.2) only matters on the field: a benched hero is at 0% anyway, so any hero
+  at home may go. She leaves at once: her cell is free, she does not count
+  against Command, the Tavern does not offer her again, she earns no XP and
+  takes no orders, and her items stay on her. A hero sent in this prep phase
+  can be called back to the bench until the wave starts (`recallExpedition`).
+- Refused: during a wave; before the attunement opens the destination; while
+  another hero is there (one per destination); for the last hero at home
+  ("keep one hero home"); and when she would come back after the last wave.
+- She misses the destination's number of waves and is on the bench in the prep
+  phase after the last of them (`returnWave`), placed like any benched hero (at
+  0%, the Builder finishes her). She brings gold, XP for her alone and, on a
+  success, an item rolled from the destination's table, with item level wave
+  plus the destination's bonus. A failure brings 40% of the gold and XP and no
+  item.
+- Chance: 75% at the recommended level, 10 points per level above or below,
+  held between 40 and 95%. The roll is made when she returns, with the run's
+  RNG; a run that sends nobody draws nothing more.
+
+  | Destination | Opens at attunement | Waves away | Level | Gold | XP | Item | Item level |
+  | --- | --- | --- | --- | --- | --- | --- | --- |
+  | Shattered Outskirts | 1 | 1 | 3 | 40 | 80 | 60% Common, 35% Uncommon, 5% Rare | wave + 2 |
+  | Drowned Archive | 5 | 2 | 6 | 100 | 220 | 50% Uncommon, 42% Rare, 8% Epic | wave + 4 |
+  | Ember Wastes | 10 | 2 | 9 | 170 | 600 | 55% Rare, 40% Epic, 5% Legendary | wave + 6 |
+  | Heart of the Rift | 16 | 3 | 12 | 300 | 1,600 | 70% Epic, 30% Legendary | wave + 8 |
+
+  The XP is about 1.2 levels at the recommended level.
+- Events: `expeditionSent` (with her chance and `returnWave`),
+  `expeditionRecalled`, `expeditionReturned` (success, gold, XP and the item,
+  after the wave's `waveEnd`; the item's `itemGained` has source
+  'expedition'). Sound: leaving and recall use the bench sound, a return the
+  contract win or fail sound.
+- HUD (lead): the snapshot carries every destination with its lock, length,
+  level, reward, who is there and every home hero's chance
+  (`contracts.expeditions`), the away heroes (`roster.away`), each slot's
+  level and the thresholds (`contracts.slots`, `contracts.unlocks`).
+- Balance bot: the sensible policy sends every hero Command keeps on the bench,
+  to the deepest open destination where her chance is at least 60% (else the
+  nearest open one), and with five heroes on the field and two clean waves the
+  weakest fielded hero too, on a trip that misses no elite or boss wave
+  (`--policy no-expeditions` turns it off).
+
 ### 3.6 Enemies and waves
 
 - Regular enemies are Meshy models without a rig (15 credits each), drawn

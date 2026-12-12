@@ -20,7 +20,7 @@ import { doNothing, passive, sensible, type Policy } from './policy';
  *   --policy NAME    sensible, heroes-only, passive (one or two heroes, nothing else), nothing,
  *                    or sensible with one part switched off:
  *                    no-contracts, no-talents, no-items, no-command, no-train, no-drops,
- *                    no-matchups; few-contracts signs at most one contract a wave
+ *                    no-matchups, no-expeditions; few-contracts signs at most one contract a wave
  *                    (sensible signs any number, up to a share of the wave it can take)
  *                    (default: sensible and nothing)
  *   --usage          also print gold by source and how often each economy system is used
@@ -70,6 +70,12 @@ export interface RunResult {
   damageByHero: Record<string, number>;
   /** Spawned enemy HP of each armour type (contract enemies included). */
   hpByArmor: Record<ArmorType, number>;
+  /** The Portal's attunement at the end (contracts used), and its highest slot level. */
+  attunement: number;
+  topSlotLevel: number;
+  /** Expeditions that came back, and how many failed. */
+  expeditions: number;
+  expeditionsFailed: number;
 }
 
 const POLICIES: Record<string, () => Policy> = {
@@ -84,6 +90,7 @@ const POLICIES: Record<string, () => Policy> = {
   'no-train': () => sensible({ train: false }, 'no-train'),
   'no-drops': () => sensible({ drops: false }, 'no-drops'),
   'no-matchups': () => sensible({ matchups: false }, 'no-matchups'),
+  'no-expeditions': () => sensible({ expeditions: false }, 'no-expeditions'),
   nothing: () => doNothing,
 };
 
@@ -201,6 +208,10 @@ export function playRun(
     weakShare: s.stats.damage > 0 ? s.stats.weakDamage / s.stats.damage : 0,
     damageByHero,
     hpByArmor,
+    attunement: s.attunement,
+    topSlotLevel: Math.max(...s.portal.map((p) => p.level)),
+    expeditions: s.stats.expeditions,
+    expeditionsFailed: s.stats.expeditionsFailed,
   };
 }
 
@@ -265,6 +276,8 @@ export function summarizeUsage(label: string, runs: RunResult[]): string {
     pad(`${avg((r) => r.dropsWorn)}/${avg((r) => r.regularDrops)}`, 10),
     pad(`${(100 * mean(runs.map((r) => r.strongShare))).toFixed(1)}%`, 7),
     pad(`${(100 * mean(runs.map((r) => r.weakShare))).toFixed(1)}%`, 7),
+    pad(`${avg((r) => r.attunement)}/${avg((r) => r.topSlotLevel)}`, 10),
+    pad(`${avg((r) => r.expeditions)}/${avg((r) => r.expeditionsFailed)}`, 9),
   ].join(' ');
 }
 
@@ -279,6 +292,8 @@ export const USAGE_HEADER = [
   pad('drops', 10),
   pad('strong', 7),
   pad('weak', 7),
+  pad('attune/lv', 10),
+  pad('exped/f', 9),
 ].join(' ');
 
 export const HEADER = [
@@ -419,7 +434,7 @@ export async function main(args: string[]): Promise<void> {
     }
   }
   if (usage) {
-    console.log('\nPer run: gold from kills, wave clears and contract rewards; Command bought; levels trained; items merged; regular drops worn/dropped; damage share dealt strong (type beats armour) and weak (armour resists).');
+    console.log('\nPer run: gold from kills, wave clears and contract rewards; Command bought; levels trained; items merged; regular drops worn/dropped; damage share dealt strong (type beats armour) and weak (armour resists); Portal attunement and highest slot level at the end; expeditions back/failed.');
     console.log(USAGE_HEADER);
     for (const line of usageLines) console.log(line);
   }

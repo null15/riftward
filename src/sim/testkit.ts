@@ -195,6 +195,7 @@ export function tinyContent(hero: Partial<HeroDef> = {}, over: Partial<Content> 
       enemy('boss', { kind: 'boss', endsRun: true }),
     ],
     contracts: [],
+    expeditions: [],
     map: { id: 'lane', cols: 30, rows: 3, path },
     balance: {
       baseHp: 20,
@@ -241,7 +242,8 @@ export function tinyContent(hero: Partial<HeroDef> = {}, over: Partial<Content> 
         heroOdds: { first: rarities, last: rarities },
         itemOdds: { first: rarities, last: rarities },
       },
-      portal: { cooldowns: [2, 2, 3, 3, 4] },
+      portal: { cooldowns: [2, 2, 3, 3, 4], maxLevel: 10, countPerLevel: 0, rewardPerLevel: 0, rarityUpLevels: [], perks: [] },
+      expedition: { chance: { base: 0.75, perLevel: 0.1, min: 0.4, max: 0.95 }, failShare: 0.4 },
     },
     waves: {
       totalWaves: 5,

@@ -4,6 +4,7 @@ import { heroAct, updateEnemies } from './combat';
 import { openContracts, refreshPortal, setContract, settleContracts } from './contracts';
 import { DT, OK, TICK_RATE, fail, type Sim } from './core';
 import { buyCommand, trainHero } from './economy';
+import { recallExpedition, returnExpeditions, sendExpedition } from './expeditions';
 import { benchHero, pickTalent, placeHero, recomputeStats, sellHero } from './heroes';
 import { equipItem, giveRandomItem, mergeItems, sellItem, unequipItem } from './items';
 import { NO_PERKS, interestGold, mendedLives } from './perks';
@@ -89,7 +90,9 @@ export function createSim(content: Content, seed: number, options: SimOptions = 
       stash: [],
       shop: { heroes: [], items: [], rerolls: 0, rerollCost: 0 },
       contracts: [],
-      portal: content.balance.portal.cooldowns.map((_, i) => ({ difficulty: i + 1, readyWave: 0 })),
+      portal: content.balance.portal.cooldowns.map((_, i) => ({ difficulty: i + 1, readyWave: 0, level: 1 })),
+      attunement: 0,
+      expeditions: [],
       stats: {
         kills: 0,
         leaks: 0,
@@ -104,6 +107,8 @@ export function createSim(content: Content, seed: number, options: SimOptions = 
         itemsDropped: 0,
         strongDamage: 0,
         weakDamage: 0,
+        expeditions: 0,
+        expeditionsFailed: 0,
       },
     },
     events: [],
@@ -161,6 +166,10 @@ export function dispatch(sim: Sim, cmd: Command): CommandResult {
       return buyCommand(sim);
     case 'trainHero':
       return trainHero(sim, cmd.heroUid);
+    case 'sendExpedition':
+      return sendExpedition(sim, cmd.heroUid, cmd.expeditionId);
+    case 'recallExpedition':
+      return recallExpedition(sim, cmd.heroUid);
     case 'startWave':
       return startWave(sim);
     case 'builderFinish':
@@ -309,6 +318,8 @@ function endWave(sim: Sim, wave: WaveDef): void {
     return;
   }
   s.phase = 'prep';
+  // Heroes back from an expedition come first, so the new shop does not offer them.
+  returnExpeditions(sim);
   openShop(sim);
   refreshPortal(sim);
 }

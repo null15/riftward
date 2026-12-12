@@ -11,11 +11,16 @@ import {
   attacksResistedBy,
   enemyModsFor,
   attacksStrongAgainst,
+  awayAt,
   commandPrice,
   dropChance,
+  expeditionBlocker,
+  expeditionChance,
+  expeditionReturnWave,
   movePrice,
   nextRarity,
   portalSlots,
+  portalUnlocks,
   strongAgainst,
   trainPrice,
   upcomingWaves,
@@ -231,8 +236,26 @@ function rosterView(sim: Sim, view: ViewState): RosterView {
       waveKills: h.waveKills,
     };
   });
+  const away = s.expeditions.map((e) => {
+    const def = sim.heroDefs.get(e.hero.defId)!;
+    const dest = sim.content.expeditions.find((x) => x.id === e.expeditionId)!;
+    return {
+      uid: e.hero.uid,
+      heroId: def.id,
+      name: def.name,
+      color: def.visual.color,
+      level: e.hero.level,
+      expeditionId: dest.id,
+      destination: dest.name,
+      returnWave: e.returnWave,
+      wavesLeft: Math.max(0, e.returnWave - 1 - (s.phase === 'prep' ? s.wave : s.wave - 1)),
+      chance: expeditionChance(sim, e.hero, dest),
+      canRecall: s.phase === 'prep' && e.sentWave === s.wave + 1,
+    };
+  });
   return {
     heroes,
+    away,
     selectedUid: view.selectedUid,
     groupUids: view.groupUids.filter((uid) => s.heroes.some((h) => h.uid === uid)),
     placingUid: view.placingUid,
@@ -465,6 +488,7 @@ function contractsView(sim: Sim): ContractsView {
       rewardRarity: c.reward.kind === 'item' ? c.reward.rarity : null,
       accepted: c.accepted,
       leaked: c.leaked,
+      level: c.level,
     };
   };
   return {
@@ -478,8 +502,43 @@ function contractsView(sim: Sim): ContractsView {
       contract: p.contract && view(p.contract),
       readyIn: p.readyIn,
       readyWave: p.contract ? 0 : s.portal[p.slot]!.readyWave,
-      cooldown: sim.content.balance.portal.cooldowns[p.slot] ?? 0,
+      cooldown: p.cooldown,
+      level: p.level,
+      maxLevel: sim.content.balance.portal.maxLevel,
     })),
+    attunement: s.attunement,
+    unlocks: portalUnlocks(sim).map((u) => ({ attunement: u.attunement, kind: u.kind, id: u.id, name: u.name, text: u.text, reached: u.reached })),
+    expeditions: sim.content.expeditions.map((def) => {
+      const there = awayAt(sim, def.id);
+      const total = Object.values(def.item).reduce((sum, w) => sum + (w ?? 0), 0);
+      return {
+        id: def.id,
+        name: def.name,
+        text: def.text,
+        tier: def.tier,
+        attunement: def.attunement,
+        unlocked: s.attunement >= def.attunement,
+        waves: def.waves,
+        level: def.level,
+        gold: def.gold,
+        xp: def.xp,
+        items: RARITIES.filter((r) => (def.item[r] ?? 0) > 0).map((r) => ({ rarity: r, chance: total > 0 ? def.item[r]! / total : 0 })),
+        reward: `${def.gold} gold, ${def.xp} XP, item`,
+        failShare: sim.content.balance.expedition.failShare,
+        away: there
+          ? {
+              uid: there.hero.uid,
+              heroId: there.hero.defId,
+              name: sim.heroDefs.get(there.hero.defId)!.name,
+              returnWave: there.returnWave,
+              chance: expeditionChance(sim, there.hero, def),
+            }
+          : null,
+        blocker: expeditionBlocker(sim, def),
+        returnWave: expeditionReturnWave(sim, def),
+        chances: ownedHeroes(sim).map((h) => ({ uid: h.uid, name: sim.heroDefs.get(h.defId)!.name, level: h.level, chance: expeditionChance(sim, h, def) })),
+      };
+    }),
   };
 }
 

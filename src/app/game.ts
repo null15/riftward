@@ -327,6 +327,8 @@ export function startGame(root: HTMLElement): void {
           if (view.selectedUid === e.heroUid) view.placingUid = e.heroUid;
           break;
         case 'heroSold':
+        // A hero who left on an expedition is off the field and the bench: her card closes.
+        case 'expeditionSent':
           if (view.selectedUid === e.heroUid) view.selectedUid = null;
           if (view.placingUid === e.heroUid) view.placingUid = null;
           break;

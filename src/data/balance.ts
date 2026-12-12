@@ -95,7 +95,25 @@ export const BALANCE: BalanceDef = {
   },
   // The Portal (DESIGN.md 3.5, ask A18): five slots, difficulty 1 to 5 left to right. A signed slot
   // refills this many waves after its wave starts (2: empty for one prep phase).
-  portal: { cooldowns: [2, 2, 3, 3, 4] },
+  // Slot levels and attunement (ask A27: "each portal used +1 level on that meaning harder but better
+  // stuff, certain thresholds unlock some stuff"): a used slot gains a level, up to 10; each level above 1
+  // adds 12% enemies and 18% gold and XP, and from level 6 an item reward is one rarity better (two from
+  // 10). Attunement (uses this run) unlocks the perks below and the expeditions (expeditions.ts).
+  portal: {
+    cooldowns: [2, 2, 3, 3, 4],
+    maxLevel: 10,
+    countPerLevel: 0.12,
+    rewardPerLevel: 0.18,
+    rarityUpLevels: [6, 10],
+    perks: [
+      { id: 'quickened', name: 'Quickened Portal', text: 'Slots rest 1 wave less.', attunement: 3, cooldown: 1 },
+      { id: 'spoils', name: 'Pact Spoils', text: 'Paid contracts also drop an item.', attunement: 8, spoils: true },
+      { id: 'tithe', name: 'Rift Tithe', text: 'Contract enemies pay +50% gold.', attunement: 14, tithe: 0.5 },
+    ],
+  },
+  // Expeditions (ask A27): 75% at the recommended level, 10 points per level above or below, 40 to 95%.
+  // A failure still brings 40% of the gold and XP, no item.
+  expedition: { chance: { base: 0.75, perLevel: 0.1, min: 0.4, max: 0.95 }, failShare: 0.4 },
 };
 
 /** Wave schedule and difficulty curve for one Adventure (DESIGN.md section 2). */

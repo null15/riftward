@@ -16,8 +16,9 @@ export {
   type WaveMakeup,
   type WaveMakeupEntry,
 } from './economy';
+export { awayAt, expeditionBlocker, expeditionChance, expeditionReturnWave } from './expeditions';
 export { finishHeroes, runHeadless, type HeadlessOptions, type HeadlessResult } from './headless';
 export { WORK_REACH, isFinished } from './builder';
-export { portalSlots, type PortalSlotView } from './contracts';
+export { contractTithe, portalSlots, portalUnlocks, reachedPerks, slotCooldown, type PortalSlotView, type PortalUnlock } from './contracts';
 export { ARMOR_TYPES, ATTACK_TYPES, attacksResistedBy, attacksStrongAgainst, damageMultiplier, strongAgainst, weakAgainst } from './matchups';
 export type * from './types';

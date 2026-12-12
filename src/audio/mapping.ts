@@ -127,6 +127,9 @@ export function cuesForEvents(events: readonly SimEvent[], lookup: AudioLookup):
         add('battle.place');
         break;
       case 'heroBenched':
+      // A hero leaving through the Portal, or called back to the bench, leaves her cell like a benched one.
+      case 'expeditionSent':
+      case 'expeditionRecalled':
         add('battle.bench');
         break;
       case 'heroSold':
@@ -153,12 +156,16 @@ export function cuesForEvents(events: readonly SimEvent[], lookup: AudioLookup):
         add(spellCue('cast', e.talentId, lookup.heroDefId(e.heroUid)));
         break;
       case 'contractResult':
+      // A hero back from an expedition: her loot is a reward like a contract's.
+      case 'expeditionReturned':
         if (!ended) add(e.success ? 'eco.contractWin' : 'eco.contractFail', REWARD_DELAY);
         break;
       // Silent by choice: a drop already sounded as itemGained (source 'drop'), and a
-      // talent offer shows a marker the player opens when ready.
+      // talent offer shows a marker the player opens when ready. A Portal unlock comes
+      // with the wave start, whose horn already plays.
       case 'itemDropped':
       case 'talentOffered':
+      case 'portalUnlocked':
         break;
       default: {
         // A new sim event fails typecheck here until someone decides what it sounds like.

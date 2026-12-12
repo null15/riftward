@@ -104,8 +104,30 @@ export interface RosterHeroView {
   waveKills: number;
 }
 
+/** A hero away on an expedition (ask A27): off the field and the bench until she returns. */
+export interface AwayHeroView {
+  uid: number;
+  heroId: string;
+  name: string;
+  color: string;
+  level: number;
+  expeditionId: string;
+  /** The destination's name. */
+  destination: string;
+  /** She is back on the bench in the prep phase of this wave. */
+  returnWave: number;
+  /** Waves still to end before she is back (1 = she returns after the coming or running wave). */
+  wavesLeft: number;
+  /** Her chance of success, 0 to 1. */
+  chance: number;
+  /** She was sent in this prep phase and may still be called back. */
+  canRecall: boolean;
+}
+
 export interface RosterView {
   heroes: RosterHeroView[];
+  /** Heroes away on expeditions, in the order they left. */
+  away: AwayHeroView[];
   selectedUid: number | null;
   /** Heroes on the field picked together with a drag box; two or more, or empty. */
   groupUids: number[];
@@ -257,6 +279,8 @@ export interface ContractView {
   rewardRarity: Rarity | null;
   accepted: boolean;
   leaked: boolean;
+  /** Its slot's level when it was offered (ask A27): more enemies and a better reward per level. */
+  level: number;
 }
 
 /** One Portal slot (DESIGN.md 3.5, ask A18), left (easiest) to right (hardest). */
@@ -272,6 +296,55 @@ export interface PortalSlotView {
   readyWave: number;
   /** Waves the slot rests after its contract is signed, counted from the start of that wave. */
   cooldown: number;
+  /** The slot's level (ask A27), 1 at run start, +1 each time its contract's wave starts, up to `maxLevel`. */
+  level: number;
+  maxLevel: number;
+}
+
+/** One expedition destination (ask A27), sent to from the Portal. */
+export interface ExpeditionView {
+  id: string;
+  name: string;
+  /** One short flavour line. */
+  text: string;
+  /** 1 (nearest) to 4 (deepest). */
+  tier: number;
+  /** Attunement that opens it, and whether it is open. */
+  attunement: number;
+  unlocked: boolean;
+  /** Waves she is away. */
+  waves: number;
+  /** Recommended hero level. */
+  level: number;
+  gold: number;
+  /** XP for her. */
+  xp: number;
+  /** The item a success brings: each rarity's chance, 0 to 1. */
+  items: { rarity: Rarity; chance: number }[];
+  /** The reward in a few words: "40 gold, 80 XP, item". */
+  reward: string;
+  /** Gold and XP share a failure still brings (no item). */
+  failShare: number;
+  /** The hero there now, or null. */
+  away: { uid: number; heroId: string; name: string; returnWave: number; chance: number } | null;
+  /** Why nobody can be sent now, or null when somebody can. */
+  blocker: string | null;
+  /** She would be back in the prep phase of this wave if sent now. */
+  returnWave: number;
+  /** Every hero at home (field, then bench) and her chance here, 0 to 1. */
+  chances: { uid: number; name: string; level: number; chance: number }[];
+}
+
+/** One attunement threshold of the Portal (ask A27): a perk or an expedition destination. */
+export interface PortalUnlockView {
+  /** Attunement (contracts used this run) that unlocks it. */
+  attunement: number;
+  kind: 'perk' | 'expedition';
+  id: string;
+  name: string;
+  /** One short line: what the perk does, or the destination's flavour. */
+  text: string;
+  reached: boolean;
 }
 
 export interface ContractsView {
@@ -284,6 +357,12 @@ export interface ContractsView {
   list: ContractView[];
   /** The five slots, left (easiest) to right (hardest), each with its contract or its cooldown (ask A18). */
   slots: PortalSlotView[];
+  /** The Portal's attunement (ask A27): contracts used this run, counted when their wave starts. */
+  attunement: number;
+  /** Every attunement threshold, lowest first, with what it unlocks and whether it is reached. */
+  unlocks: PortalUnlockView[];
+  /** Expedition destinations, nearest first, open or not. */
+  expeditions: ExpeditionView[];
 }
 
 export interface SummaryView {
