@@ -387,7 +387,7 @@ Consequences:
   4 (`src/ui/hud`, plain CSS scoped under `.hud` in `hud.css`). It has the
   top bar, the roster column and Start wave with speed in general mode; the
   hero card and stash in hero mode; one window per building; the talent pick
-  strip and the wave summary. The layer is scaled with CSS `zoom` by the
+  and the wave summary. The layer is scaled with CSS `zoom` by the
   window height divided by 860, between 1 and 1.5, so it reads the same from
   1024 by 640 to 3440 by 1440. Its size is set in pixels (window size over
   zoom): a percentage size left the HUD in the top-left 80% of a 1080p window
@@ -407,6 +407,24 @@ Consequences:
   When the real HUD exists the opening view must be fitted to the part of the
   screen it leaves free (`aimAt` and `fit` in `src/render/camera.ts` take the
   screen edges as their limits).
+- **Talent pick (2026-12-12, owner note):** the owner called the old strip of
+  three plain cards "very bland" and pointed at a bold card game's screens
+  (ink, halftone, slanted plates, character art) for the kind of
+  uniqueness they want. Only the direction is taken: none of that game's
+  palette, motifs or card frame, and no rarity symbols. The pick now darkens
+  the lower half of the screen with an ink scrim; the hero's full figure
+  stands in its own column on the left, her name in a skewed stripe of her
+  colour above three slanted ink plates. Each plate carries a pattern for
+  its kind (halftone for a passive, speed lines for an active, gold rays
+  and a gold rim for the ultimate), the talent's headline number stamped
+  large in ink with an offset in her colour (the first percentage, or "×5"
+  for an action repeated five times), its kind, an active's cooldown and
+  mana, its name and its rules. Keys 1 to 3 pick a plate while the pick is
+  open (they set the game speed otherwise) and Escape closes it. Her hero
+  card and stash hide while the pick is open, so nothing covers the plates
+  at 1024 by 640. The plates rise in 200 ms, 40 ms apart, all in by 280 ms;
+  reduced motion shows them still. Rules text says a repeated action once,
+  with its count ("..., 5 times."), in place of five copies of it.
 - **Hero cards (reference, 2026-12-11):** the owner sent a collection screen
   from an anime game: tall 2D character cards with a rarity frame (UR, SSR,
   SR, R), level and name. Taken as the model for hero cards in the shop and

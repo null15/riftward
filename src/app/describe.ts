@@ -112,6 +112,26 @@ function ordinal(n: number): string {
   return `${n}${['th', 'st', 'nd', 'rd'][n % 10] ?? 'th'}`;
 }
 
+/** Actions in order; the same action repeated in a row is said once with its count ("…, 6 times."). */
+export function actionsText(actions: readonly Action[]): string {
+  const out: string[] = [];
+  let last = '';
+  let count = 0;
+  const flush = () => {
+    if (count > 0) out.push(count === 1 ? last : `${last.replace(/\.$/, '')}, ${count} times.`);
+  };
+  for (const text of actions.map(actionText)) {
+    if (text === last) count++;
+    else {
+      flush();
+      last = text;
+      count = 1;
+    }
+  }
+  flush();
+  return out.join(' ');
+}
+
 export function effectText(effect: Effect): string {
   switch (effect.kind) {
     case 'stat':
@@ -123,10 +143,10 @@ export function effectText(effect: Effect): string {
       let when = `On ${event}`;
       if (effect.every && effect.every > 1) when = `Every ${ordinal(effect.every)} ${event}`;
       if (effect.chance !== undefined && effect.chance < 1) when += ` (${percent(effect.chance)} chance)`;
-      return `${when}: ${effect.actions.map(actionText).join(' ')}`;
+      return `${when}: ${actionsText(effect.actions)}`;
     }
     case 'active':
-      return `Cast every ${num(effect.cooldown)} s for ${num(effect.mana)} mana: ${effect.actions.map(actionText).join(' ')}${TARGET_RULE[effect.target]}`;
+      return `Cast every ${num(effect.cooldown)} s for ${num(effect.mana)} mana: ${actionsText(effect.actions)}${TARGET_RULE[effect.target]}`;
   }
 }
 

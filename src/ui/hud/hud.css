@@ -188,14 +188,83 @@
 .hud .stash .none { font-size: 13px; padding: 4px 6px 6px; }
 
 /* Talent pick: three cards in a strip along the bottom, so the hero and her range stay in view. */
-.hud .pick { left: 50%; bottom: 16px; transform: translateX(-50%); width: min(784px, calc(100% - 32px)); }
-.hud .pick > .body { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
-.hud .pick .tcard { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; min-height: 132px; padding: 10px 12px; border-radius: 3px;
-  background: rgba(8, 11, 14, 0.42); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04); }
-.hud .pick .tcard:hover { background: linear-gradient(rgba(var(--accent-rgb), 0.18), rgba(var(--accent-rgb), 0.04)), rgba(8, 11, 14, 0.42); box-shadow: inset 0 2px 0 var(--accent); }
-.hud .pick .kind { font: 800 12px/1.2 var(--f); letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-lo); }
-.hud .pick .kind.active, .hud .pick .kind.ultimate { color: var(--accent); }
-.hud .pick .lines { font-size: 14px; line-height: 1.3; color: var(--ink); }
+/*
+ * Talent pick (Moments.tsx): an ink scrim rises from the bottom; on it the hero's figure stands in its own column and
+ * three slanted plates deal in beside her. Each plate is the window material with an ink rim, a hard offset shadow and
+ * a line of the hero's colour along the top; its art field is the hero's colour patterned by kind (halftone dots for a
+ * passive, speed lines for an active, gold rays for an ultimate) with the talent's number stamped across it in ink.
+ * The plates are skewed, their contents set upright again. Motion is transform and opacity only, done by 280 ms.
+ */
+.hud .pick { position: absolute; inset: 0; pointer-events: none; }
+.hud .pick .scrim { position: absolute; left: 0; right: 0; bottom: 0; height: 440px;
+  background: linear-gradient(rgba(5, 7, 9, 0), rgba(5, 7, 9, 0.5) 40%, rgba(5, 7, 9, 0.82));
+  animation: pick-fade 200ms ease-out both; }
+.hud .pick .stage { position: absolute; left: 50%; bottom: 18px; width: min(1080px, calc(100% - 48px)); translate: -50% 0; }
+.hud .pick.with-art .stage { padding-left: 196px; }
+.hud .pick .fig { position: absolute; left: -12px; bottom: -18px; height: 352px; width: auto; max-width: 240px; object-fit: contain; object-position: 50% 100%;
+  filter: drop-shadow(4px 0 0 #07090b) drop-shadow(0 8px 16px rgba(0, 0, 0, 0.6));
+  animation: pick-fig 260ms cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+.hud .pick .head { position: relative; display: flex; align-items: flex-end; gap: 12px; margin: 0 10px 12px 4px; }
+.hud .pick .head::before { content: ''; position: absolute; left: -18px; right: 30%; bottom: -4px; height: 22px; transform: skewX(-24deg);
+  background: linear-gradient(90deg, color-mix(in srgb, var(--hc) 55%, transparent), transparent); }
+.hud .pick .head > * { position: relative; }
+.hud .pick .tag { display: flex; align-items: center; gap: 8px; font: 800 12px/1.2 var(--f); letter-spacing: 0.22em; text-transform: uppercase;
+  color: var(--gold); text-shadow: 0 1px 2px #000; }
+.hud .pick .dot { width: 4px; height: 4px; border-radius: 50%; background: currentColor; opacity: 0.6; flex: none; }
+.hud .pick .who { margin-top: 2px; font: italic 800 32px/1.05 var(--f); letter-spacing: 0.01em; color: var(--ink-hi);
+  text-shadow: 0 2px 0 #07090b, 3px 3px 0 color-mix(in srgb, var(--hc) 80%, #000); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.hud .pick .more { margin-bottom: 4px; padding: 3px 9px; border-radius: 2px; font: 700 13px/1.2 var(--f); color: var(--ink);
+  background: rgba(7, 9, 11, 0.7); box-shadow: inset 0 0 0 1px var(--edge-lo); white-space: nowrap; }
+.hud .pick .x { margin-bottom: 2px; background: rgba(7, 9, 11, 0.7); box-shadow: inset 0 0 0 1px var(--edge-lo); }
+.hud .pick .cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; padding: 0 10px 8px; }
+.hud .pick .tcard { position: relative; display: block; min-width: 0; border-radius: 2px; overflow: hidden;
+  background: url(./tex/v01-body.webp) 0 0 / 256px 256px;
+  box-shadow: 0 0 0 2px #07090b, 6px 7px 0 2px rgba(0, 0, 0, 0.55), inset 0 3px 0 var(--hc);
+  transform: skewX(-5deg); transition: translate 140ms ease-out, box-shadow 140ms ease-out;
+  animation: pick-card 200ms cubic-bezier(0.2, 0.8, 0.2, 1) both; animation-delay: calc(var(--i) * 40ms); }
+.hud .pick .tcard:hover, .hud .pick .tcard:focus-visible { translate: 0 -8px;
+  box-shadow: 0 0 0 2px var(--hc), 8px 12px 0 2px rgba(0, 0, 0, 0.5), inset 0 3px 0 var(--hc); }
+.hud .pick .tcard:focus-visible { outline: none; }
+.hud .pick .tcard.k-ultimate { box-shadow: 0 0 0 2px #07090b, 6px 7px 0 2px rgba(0, 0, 0, 0.55), inset 0 3px 0 var(--gold); }
+.hud .pick .tcard.k-ultimate:hover, .hud .pick .tcard.k-ultimate:focus-visible {
+  box-shadow: 0 0 0 2px var(--gold), 8px 12px 0 2px rgba(0, 0, 0, 0.5), inset 0 3px 0 var(--gold); }
+.hud .pick .tcard .in { display: flex; flex-direction: column; height: 100%; transform: skewX(5deg); margin: 0 -14px; }
+.hud .pick .field { position: relative; display: block; height: 96px; overflow: hidden;
+  background: linear-gradient(120deg, color-mix(in srgb, var(--hc) 62%, #0b0e12), color-mix(in srgb, var(--hc) 16%, #07090c) 85%);
+  box-shadow: inset 0 -3px 0 #07090b; }
+.hud .pick .pattern { position: absolute; inset: 0; }
+.hud .pick .k-passive .pattern { background: radial-gradient(circle, rgba(255, 255, 255, 0.3) 1.2px, transparent 1.7px) 0 0 / 7px 7px;
+  -webkit-mask-image: linear-gradient(110deg, #000 15%, transparent 80%); mask-image: linear-gradient(110deg, #000 15%, transparent 80%); }
+.hud .pick .k-active .pattern { background: repeating-linear-gradient(100deg, rgba(255, 255, 255, 0.16) 0 2px, transparent 2px 12px);
+  -webkit-mask-image: radial-gradient(ellipse at 85% 80%, #000, transparent 75%); mask-image: radial-gradient(ellipse at 85% 80%, #000, transparent 75%); }
+.hud .pick .k-ultimate .pattern { background: repeating-conic-gradient(from 0deg at 82% 115%, rgba(236, 196, 106, 0.34) 0 5deg, transparent 5deg 13deg); }
+.hud .pick .big { position: absolute; right: 26px; bottom: 6px; font: italic 800 46px/1 var(--f); letter-spacing: -0.01em; color: #fff;
+  -webkit-text-stroke: 8px #07090b; paint-order: stroke fill; text-shadow: 5px 5px 0 color-mix(in srgb, var(--hc) 85%, #000); rotate: -4deg; }
+.hud .pick .k-ultimate .big { color: #ffe6a6; }
+.hud .pick .key { position: absolute; left: 24px; top: 10px; min-width: 22px; height: 22px; padding: 0 6px; border-radius: 2px;
+  font: 800 13px/22px var(--f); text-align: center; color: var(--ink-hi); background: rgba(7, 9, 11, 0.75); box-shadow: inset 0 0 0 1px var(--edge-lo); }
+.hud .pick .txt { display: flex; flex-direction: column; gap: 3px; padding: 10px 28px 14px; }
+.hud .pick .kind { display: flex; align-items: center; gap: 6px; font: 800 11px/1.3 var(--f); letter-spacing: 0.12em; text-transform: uppercase; color: var(--ink-lo); }
+.hud .pick .kind .ico { width: 12px; height: 12px; color: var(--hc); }
+.hud .pick .k-ultimate .kind { color: var(--gold); }
+.hud .pick .nm { font: 800 19px/1.2 var(--f); color: var(--ink-hi); }
+.hud .pick .lines { font: 600 14px/1.35 var(--f); color: var(--ink); }
+.hud .pick .line { display: block; }
+.hud .pick .line + .line { margin-top: 3px; }
+@keyframes pick-fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes pick-fig { from { transform: translateX(-36px); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes pick-card { from { transform: translateY(40px) skewX(-5deg); opacity: 0; } to { transform: skewX(-5deg); opacity: 1; } }
+@media (max-height: 720px) {
+  .hud .pick .fig { height: 300px; max-width: 206px; }
+  .hud .pick.with-art .stage { padding-left: 168px; }
+  .hud .pick .field { height: 70px; }
+  .hud .pick .big { font-size: 38px; }
+  .hud .pick .who { font-size: 26px; }
+  .hud .pick .lines { font-size: 13px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hud .pick .scrim, .hud .pick .fig, .hud .pick .tcard { animation: none; transition: none; }
+}
 
 /*
  * MVP cut-in: a slanted graphite band across the middle with speed lines, the hero's portrait in a slanted window

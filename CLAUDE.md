@@ -197,6 +197,8 @@ stamped in seconds, so impact timing can be checked).
 The HUD is a port of round 4 mockup 01 (`src/ui/hud`, CSS in `hud.css`,
 scaled by window height). The title, menu and result screens use the same
 graphite plate (`src/ui/hud/Screens.tsx`); every session opens on the title.
+The talent pick breaks from the plate on purpose: slanted ink plates over a
+scrim with the hero's figure, keys 1 to 3 to pick (DESIGN.md, "Talent pick").
 History: the owner rejected flat UI, then the first three mockups
 (`docs/mockups/hud`), then gave notes on ten more (`docs/mockups/hud2`). The
 owner's rules now: a small general HUD with nothing selected; selecting a hero

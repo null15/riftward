@@ -368,9 +368,12 @@ function talentPickView(sim: Sim, view: ViewState): TalentPickView | null {
   const open = view.talentFor ? waiting.find((w) => w.hero.uid === view.talentFor!.heroUid && w.slot === view.talentFor!.slot) : undefined;
   if (!open) return null;
   const { hero, slot } = open;
+  const def = sim.heroDefs.get(hero.defId)!;
   return {
     heroUid: hero.uid,
-    heroName: sim.heroDefs.get(hero.defId)!.name,
+    heroId: def.id,
+    color: def.visual.color,
+    heroName: def.name,
     heroLevel: hero.level,
     slot,
     ultimate: slot === sim.content.balance.talentSlotLevels.length - 1,

@@ -59,16 +59,20 @@ function Modes() {
   const hero = useSection('hero');
   const building = useSection('building');
   const menu = useSection('menu');
+  const pick = useSection('talentPick');
   // The title screen stands alone: no general HUD behind it.
   if (menu.title) return <Title />;
   return (
     <>
       <TopBar />
       {hero ? (
-        <>
-          <HeroCard />
-          <Stash />
-        </>
+        // Her talent cards take the stage while they are open; her card comes back after the pick.
+        !pick && (
+          <>
+            <HeroCard />
+            <Stash />
+          </>
+        )
       ) : (
         <>
           <Roster />

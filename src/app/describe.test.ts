@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { CONTENT } from '@/data';
-import { actionText, effectText, itemLines, modText, num, rewardText, talentLines } from './describe';
+import type { Action } from '@/sim';
+import { actionText, actionsText, effectText, itemLines, modText, num, rewardText, talentLines } from './describe';
 
 describe('effect text', () => {
   it('formats numbers and stat modifiers', () => {
@@ -39,6 +40,12 @@ describe('effect text', () => {
     expect(
       effectText({ kind: 'active', cooldown: 8, mana: 40, target: 'strongest', actions: [{ do: 'stun', area: { shape: 'target' }, seconds: 2 }] }),
     ).toBe('Cast every 8 s for 40 mana: Stuns the target for 2 s. Aims at the strongest enemy.');
+  });
+
+  it('says a repeated action once, with its count', () => {
+    const hit: Action = { do: 'damage', area: { shape: 'target' }, amount: { ad: 1 } };
+    expect(actionsText([hit, hit, hit])).toBe(`${actionText(hit).replace(/\.$/, '')}, 3 times.`);
+    expect(actionsText([hit])).toBe(actionText(hit));
   });
 
   it('has readable text for every talent and item in the game', () => {

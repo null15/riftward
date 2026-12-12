@@ -203,6 +203,9 @@ export interface StashView {
 
 export interface TalentPickView {
   heroUid: number;
+  /** Her def id (for her art) and colour. */
+  heroId: string;
+  color: string;
   heroName: string;
   heroLevel: number;
   slot: number;

@@ -490,6 +490,12 @@ export function startGame(root: HTMLElement): void {
   window.addEventListener('keydown', (e) => {
     if (e.repeat || e.ctrlKey || e.metaKey || e.altKey) return;
     const { sim, view } = run;
+    /** The talent cards on screen, if any: the offer the player opened, while it still waits. */
+    const openOffer = () => {
+      const at = view.talentFor;
+      const cards = at ? findHero(sim, at.heroUid)?.offers[at.slot] : null;
+      return at && cards ? { heroUid: at.heroUid, slot: at.slot, cards } : null;
+    };
     // M mutes everywhere, except where it already moves the selected hero (prep phase, the hero card's Move).
     const movesHero =
       !view.titleOpen && !view.menuOpen && !view.result && sim.state.phase === 'prep' && view.selectedUid !== null && findHero(sim, view.selectedUid) !== undefined;
@@ -506,6 +512,7 @@ export function startGame(root: HTMLElement): void {
       else if (view.targeting) actions.aimFocus(false);
       else if (view.building !== null) actions.openBuilding(null);
       else if (view.enemyId !== null) actions.inspect(null);
+      else if (openOffer()) actions.closeTalent();
       else if (view.selectedUid !== null || view.groupUids.length > 0 || view.builder) actions.select(null);
       return;
     }
@@ -536,7 +543,12 @@ export function startGame(root: HTMLElement): void {
       if (sim.state.phase === 'prep') actions.send({ type: 'startWave' });
       else actions.togglePause();
     } else if (e.code === 'Digit1' || e.code === 'Digit2' || e.code === 'Digit3') {
-      actions.send({ type: 'setSpeed', speed: Number(e.code.slice(5)) as GameSpeed });
+      const digit = Number(e.code.slice(5));
+      // While talent cards are open, 1, 2 and 3 pick a card (each card shows its key); otherwise they set the speed.
+      const offer = openOffer();
+      const talentId = offer?.cards[digit - 1];
+      if (offer && talentId) actions.send({ type: 'pickTalent', heroUid: offer.heroUid, slot: offer.slot, talentId });
+      else actions.send({ type: 'setSpeed', speed: digit as GameSpeed });
     }
   });
 

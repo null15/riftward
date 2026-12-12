@@ -1,40 +1,108 @@
 import { useEffect, useState, type CSSProperties } from 'react';
 import { useActions, useSection } from '@/ui/context';
-import { Portrait, Window, clearTip, figureUrl, figureUrls } from './kit';
+import { Icon, Portrait, Window, clearTip, figureUrl, figureUrls } from './kit';
 
 /** How long the MVP cut-in stays, entrance and exit included, in wall-clock milliseconds. */
 const CUT_IN_MS = 2100;
 
-/** Three talent cards from the hero's own pool, in a strip along the bottom so the hero and her range stay in view. */
+/** The kind's mark, as on the talent nodes of her card. */
+const KIND_ICON = { passive: 'star', active: 'bolt', ultimate: 'crit' } as const;
+const KIND_NAME = { passive: 'Passive', active: 'Active', ultimate: 'Ultimate' } as const;
+/** The cost an active talent's text opens with (describe.ts): "Cast every 5 s for 20 mana: ". */
+const CAST = /^Cast every ([\d.]+) s for ([\d.]+) mana: /;
+
+/** The number a card stamps across its art: "×6" for an action repeated, else the first percentage it names. */
+function headline(text: string): string | null {
+  const times = /, (\d+) times\./.exec(text);
+  if (times) return `×${times[1]}`;
+  return /\+?\d+(?:\.\d+)?%/.exec(text)?.[0] ?? null;
+}
+
+/**
+ * Three talent cards from the hero's own pool, along the bottom so the hero and her range stay in view. Each card is
+ * a slanted plate in ink and the hero's colour: an art field patterned by kind (halftone for a passive, speed lines
+ * for an active, rays for an ultimate) with the talent's number stamped across it, then its name, kind, cost and
+ * text. Her figure stands beside them. The cards deal in once (under 280 ms; still with reduced motion); 1, 2 and 3
+ * pick while they are open (game.ts).
+ */
 export function TalentPick() {
   const pick = useSection('talentPick');
   const { send, closeTalent } = useActions();
   if (!pick) return null;
-  const title = `${pick.ultimate ? 'Ultimate' : 'Talent'} for ${pick.heroName}${pick.more > 0 ? ` · ${pick.more} more waiting` : ''}`;
+  const art = figureUrl(pick.heroId);
+  const label = `${pick.ultimate ? 'Ultimate' : 'Talent'} for ${pick.heroName}`;
   return (
-    <Window className="pick" title={title} onClose={closeTalent}>
-      {pick.cards.map((card) => (
-        <button
-          key={card.id}
-          type="button"
-          className="tcard"
-          onClick={() => {
-            clearTip();
-            send({ type: 'pickTalent', heroUid: pick.heroUid, slot: pick.slot, talentId: card.id });
-          }}
-        >
-          <span className="nm">{card.name}</span>
-          <span className={`kind ${card.kind}`}>{card.kind}</span>
-          <span className="lines">
-            {card.lines.map((line) => (
-              <span key={line} style={{ display: 'block' }}>
-                {line}
-              </span>
-            ))}
-          </span>
-        </button>
-      ))}
-    </Window>
+    <section
+      className={`pick ${pick.ultimate ? 'ult' : ''} ${art ? 'with-art' : ''}`}
+      key={`${pick.heroUid}:${pick.slot}`}
+      style={{ '--hc': pick.color } as CSSProperties}
+      aria-label={label}
+    >
+      <div className="scrim" />
+      <div className="stage">
+        {art && <img className="fig" src={art} alt="" draggable={false} />}
+        <div className="head">
+          <div className="grow">
+            <div className="tag">
+              {pick.ultimate ? 'Ultimate' : 'Talent'} <span className="dot" /> Level {pick.heroLevel}
+            </div>
+            <div className="who">{pick.heroName}</div>
+          </div>
+          {pick.more > 0 && <div className="more">{pick.more} more waiting</div>}
+          <button type="button" className="x pe" aria-label="Close" onClick={closeTalent} />
+        </div>
+        <div className="cards">
+          {pick.cards.map((card, i) => {
+            const [first = '', ...rest] = card.lines;
+            const cast = CAST.exec(first);
+            const lines = cast ? [first.slice(cast[0].length), ...rest] : card.lines;
+            const big = headline(card.lines.join(' '));
+            return (
+              <button
+                key={card.id}
+                type="button"
+                className={`tcard pe k-${card.kind}`}
+                style={{ '--i': i } as CSSProperties}
+                onClick={() => {
+                  clearTip();
+                  send({ type: 'pickTalent', heroUid: pick.heroUid, slot: pick.slot, talentId: card.id });
+                }}
+              >
+                <span className="in">
+                  <span className="field">
+                    <span className="pattern" />
+                    {big && <span className="big num">{big}</span>}
+                    <span className="key">{i + 1}</span>
+                  </span>
+                  <span className="txt">
+                    <span className="kind">
+                      <Icon name={KIND_ICON[card.kind]} />
+                      {KIND_NAME[card.kind]}
+                      {cast && (
+                        <>
+                          <span className="dot" />
+                          <span className="num">{cast[1]} s</span>
+                          <span className="dot" />
+                          <span className="num">{cast[2]} mana</span>
+                        </>
+                      )}
+                    </span>
+                    <span className="nm">{card.name}</span>
+                    <span className="lines">
+                      {lines.map((line) => (
+                        <span key={line} className="line">
+                          {line}
+                        </span>
+                      ))}
+                    </span>
+                  </span>
+                </span>
+              </button>
+            );
+          })}
+        </div>
+      </div>
+    </section>
   );
 }
 
