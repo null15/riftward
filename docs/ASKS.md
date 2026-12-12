@@ -1,0 +1,30 @@
+# Owner asks register
+
+Each owner note from playtests, close to the owner's words, with who owns it
+and its state. States: open, in progress, done (seen in the preview), done
+(unseen), waiting on owner. A note is done only when it has been seen working
+in the game. Newest round first.
+
+## Round 2026-12-12, first playtest of the OpenGame preview
+
+| # | Owner's note | Owner | State |
+| --- | --- | --- | --- |
+| 1 | "No music, no vfx no sounds is awful." | audio stream | in progress (free sounds first; ElevenLabs waits on the owner) |
+| 2 | First playthrough needs a simple tutorial: Tavern, items and so on. "It does not need to be extensive, just simple." | lead, after the economy merge | open |
+| 3 | Clicking Kaede in the Tavern "bombarded with UI, not subtle": hero card, talent picker and stash all opened at once. | lead (HUD) | open |
+| 4 | Hover on the hero card shows a "More" dump. Instead each stat line explains itself on hover (what Agility does; "your main attribute" when it is). | lead (HUD) | open |
+| 5 | The top bar does not span the whole screen. | lead (HUD) | open |
+| 6 | Start wave is a "random button out of nowhere". | lead (HUD) | open |
+| 7 | "Neither do I see where I buy items." (The Armoury sells them; nobody tells the player.) | lead (HUD, tutorial) | open |
+| 8 | Merging takes any three items of a rarity: the player must choose which three. | lead (HUD) | open |
+| 9 | No Builder. A Builder unit owns focus fire: every hero attacks the enemy the Builder marks. A plain stickman for now; cosmetics later, not now. | lead, after the economy merge | open |
+| 10 | Drag-select like Warcraft III. | lead | open |
+| 11 | Enemies cannot be clicked to see their stats, armour, traits. | lead, after the economy merge | open |
+| 12 | "Its piss easy": one Kaede one-shots every mob with no intervention. | economy delegate (steered: a level-1 hero needs 3+ hits on a wave-1 mob, a passive player loses Adventure 1) | in progress |
+| 13 | Portal (contract) enemies must not look like the regular mobs. | waiting on owner (new models or a free variant look) | waiting on owner |
+| 14 | Attacks are instant: heroes such as Kaede need projectiles. | battlefield stream | in progress |
+| 15 | Active spells are boring, silent, and "popped out of nowhere": the caster should visibly cast them. | battlefield stream (cast clip and cast effects), audio stream (sound) | in progress |
+| 16 | The spawn is a pink oval ring, "not proper". | battlefield stream | in progress |
+| 17 | The end of the road (the mobs' destination) is a flat pale square with no texture. | battlefield stream | in progress |
+| 18 | The generated anime characters look generic. The owner will pick a better tool; Claude does not generate them. | waiting on owner | waiting on owner |
+| 19 | Deploy to the owner's Nightveil domain as development goes. | lead | waiting on owner (DNS record, public or password) |
