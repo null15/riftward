@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { CONTENT } from '../data';
+import { tierHpMult } from './adventure';
 import { buildMap, pointAt, tileKey } from './map';
-import { buildWaves } from './waves';
+import { buildWaves, spawnHp } from './waves';
 
 describe('wave generation', () => {
   const waves = buildWaves(CONTENT, 2026);
@@ -38,6 +39,34 @@ describe('wave generation', () => {
       const first = firstUse.get(e.id);
       if (first !== undefined) expect(first).toBeGreaterThanOrEqual(e.minWave);
     }
+  });
+
+  it('gives early regulars more HP, fading out by wave `until`; elites and bosses keep the plain curve', () => {
+    const { start, until } = curve.regularHp;
+    expect(start).toBeGreaterThan(1);
+    const slime = CONTENT.enemies.find((e) => e.id === 'rift-slime')!;
+    const knight = CONTENT.enemies.find((e) => e.id === curve.eliteId)!;
+    // Wave 1 on Adventure 1: the boost replaces the smaller tier multiplier.
+    expect(waves[0]!.regularHpMult).toBeCloseTo(start);
+    expect(spawnHp(slime, waves[0]!)).toBe(Math.round(slime.hp * start));
+    expect(spawnHp(knight, waves[4]!)).toBe(Math.round(knight.hp * waves[4]!.hpMult));
+    for (let n = 1; n < until; n++) expect(waves[n - 1]!.regularHpMult).toBeGreaterThan(waves[n - 1]!.hpMult);
+    for (let n = until; n <= 25; n++) expect(waves[n - 1]!.regularHpMult).toBeCloseTo(waves[n - 1]!.hpMult);
+    // Regular HP still rises every wave, through the fade.
+    for (let n = 1; n < 25; n++) expect(waves[n]!.regularHpMult).toBeGreaterThan(waves[n - 1]!.regularHpMult);
+  });
+
+  it('does not stack the early boost with the Adventure tier: the larger applies', () => {
+    const { start, until } = curve.regularHp;
+    for (const tier of [1, 3, CONTENT.adventure.maxTier]) {
+      for (const w of buildWaves(CONTENT, 2026, tier)) {
+        const t = tierHpMult(CONTENT, tier, w.number);
+        const boost = 1 + (start - 1) * Math.max(0, 1 - (w.number - 1) / (until - 1));
+        expect(w.regularHpMult).toBeCloseTo((w.hpMult / t) * Math.max(t, boost));
+      }
+    }
+    // Every tier opens with the same wave-1 mobs.
+    expect(buildWaves(CONTENT, 2026, CONTENT.adventure.maxTier)[0]!.regularHpMult).toBeCloseTo(waves[0]!.regularHpMult);
   });
 
   it('is deterministic per seed', () => {

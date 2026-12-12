@@ -2,6 +2,7 @@ import {
   RARITIES,
   commandPrice,
   dispatch,
+  spawnHp,
   trainPrice,
   type EnemyGroup,
   type HeroDef,
@@ -46,6 +47,10 @@ export interface SensibleOptions {
   drops: boolean;
   /** Prefer heroes whose bane matches the coming waves, when hiring and when choosing who fights. */
   matchups: boolean;
+  /** Most heroes hired in a run. */
+  maxHeroes: number;
+  /** Between waves, move heroes that had nothing to shoot at. Off: a hero stays where she was first placed. */
+  regroup: boolean;
 }
 
 const ALL_ON: SensibleOptions = {
@@ -58,7 +63,31 @@ const ALL_ON: SensibleOptions = {
   train: true,
   drops: true,
   matchups: true,
+  maxHeroes: Infinity,
+  regroup: true,
 };
+
+/**
+ * A passive player, like the owner's playtest ("I bought Kaede and I havent
+ * done much"): hires one or two heroes, places them, picks the talent cards
+ * that open on their own, and does nothing else: no items, no Train, no
+ * Command, no contracts, no rerolls, no moves. Adventure 1 must beat it.
+ */
+export const passive = (): Policy =>
+  sensible(
+    {
+      items: false,
+      contracts: false,
+      rerolls: false,
+      command: false,
+      train: false,
+      drops: false,
+      matchups: false,
+      maxHeroes: 2,
+      regroup: false,
+    },
+    'passive',
+  );
 
 /**
  * A sensible but not expert player: buys every hero it can afford and field
@@ -100,7 +129,7 @@ export function sensible(options: Partial<SensibleOptions> = {}, name = 'sensibl
     // Before and after a boss wave everybody takes a new position.
     const regroup = bossWave !== wasBossWave;
     wasBossWave = bossWave;
-    if (s.wave > 0) {
+    if (s.wave > 0 && opt.regroup) {
       for (const hero of [...s.heroes]) {
         if (regroup || hero.waveDamage === 0) dispatch(sim, { type: 'benchHero', heroUid: hero.uid });
       }
@@ -154,7 +183,7 @@ function shop(sim: Sim, opt: SensibleOptions): void {
     for (;;) {
       const owned = s.heroes.length + s.bench.length;
       const extra = owned < s.command ? 0 : opt.command ? commandPrice(sim) : null;
-      if (extra === null) break;
+      if (extra === null || owned >= opt.maxHeroes) break;
       let best = -1;
       let bestScore = 0;
       for (let slot = 0; slot < s.shop.heroes.length; slot++) {
@@ -211,7 +240,7 @@ function comingShares(sim: Sim, waves: number): Shares {
   for (const wave of sim.waves.slice(sim.state.wave, sim.state.wave + waves)) {
     for (const spawn of wave.spawns) {
       const def = sim.enemyDefs.get(spawn.enemyId)!;
-      const hp = def.hp * wave.hpMult;
+      const hp = spawnHp(def, wave);
       shares[def.group] += hp;
       total += hp;
     }
@@ -436,7 +465,8 @@ function manageItems(sim: Sim, ignored: ReadonlySet<number>): void {
 
 function signContracts(sim: Sim, cleanWaves: number, most: number): void {
   const s = sim.state;
-  if (s.heroes.length === 0) return;
+  // A lone hero has no room for extra enemies: early mobs take several hits each.
+  if (s.heroes.length < 2) return;
   const nextWave = sim.waves[s.wave];
   // Never on top of a boss, never while the citadel is bleeding.
   if (!nextWave || nextWave.kind === 'boss' || nextWave.kind === 'final') return;

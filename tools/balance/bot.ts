@@ -1,7 +1,7 @@
 import { CONTENT } from '../../src/data';
 import { PROGRESSION } from '../../src/data/progression';
-import { DT, createSim, runHeadless, type Content } from '../../src/sim';
-import { doNothing, sensible, type Policy } from './policy';
+import { DT, buildWaves, createSim, deriveHeroStats, runHeadless, spawnHp, type Content } from '../../src/sim';
+import { doNothing, passive, sensible, type Policy } from './policy';
 
 /**
  * Balance bot: plays many headless runs per Adventure tier and prints win rate,
@@ -13,12 +13,16 @@ import { doNothing, sensible, type Policy } from './policy';
  *   --pool NAME      hero pool: "starter" (a new account), "all", or "real": what an account
  *                    that won each lower Adventure once has (5 heroes on A1, 7 on A2, 8 from A3).
  *                    Default: starter and all
- *   --policy NAME    sensible, heroes-only, nothing, or sensible with one part switched off:
+ *   --policy NAME    sensible, heroes-only, passive (one or two heroes, nothing else), nothing,
+ *                    or sensible with one part switched off:
  *                    no-contracts, no-talents, no-items, no-command, no-train, no-drops,
  *                    no-matchups; few-contracts signs at most one contract a wave
  *                    (default: sensible and nothing)
  *   --usage          also print gold by source and how often each economy system is used
- *   --waves          also print the average time and leaks of every wave
+ *   --waves          also print the average time and leaks of every wave, and the first wave that leaked
+ *   --hits           also print how many basic hits (no crit, no talent procs) Kaede needs on each
+ *                    regular of waves 1, 5, 10, 15 and 25 on Adventure 1: at level 1, at the level
+ *                    XP alone gives her, with Train, and as the sensible bot equips her
  *   --set PATH=VALUE try a balance number without editing data, for example
  *                    --set waves.hpGrowth.quadratic=0.08 (repeatable; enemies by id: enemies.world-eater.hp=900;
  *                    a list of numbers by index from 0: adventure.hp.2=1.3 sets tier 3)
@@ -54,7 +58,8 @@ export interface RunResult {
 
 const POLICIES: Record<string, () => Policy> = {
   sensible: () => sensible(),
-  'heroes-only': () => sensible({ items: false, talents: false, contracts: false, rerolls: false }, 'heroes-only'),
+  'heroes-only': () => sensible({ items: false, talents: false, contracts: false, rerolls: false, train: false }, 'heroes-only'),
+  passive,
   'no-contracts': () => sensible({ contracts: false }, 'no-contracts'),
   'few-contracts': () => sensible({ contractLimit: 1 }, 'few-contracts'),
   'no-talents': () => sensible({ talents: false }, 'no-talents'),
@@ -214,8 +219,61 @@ export const HEADER = [
   pad('hp left', 7),
 ].join(' ');
 
+/**
+ * Hits-to-kill report. The sensible bot plays Adventure 1 with the starter pool
+ * and every Kaede it fields is sampled before waves 1, 5, 10, 15 and 25. A hit
+ * is one basic attack without a crit or a talent proc: damage minus armor.
+ */
+function hitsReport(content: Content, firstSeed: number, seeds: number): void {
+  const heroId = 'kaede';
+  const marks = [1, 5, 10, 15, 25];
+  const def = content.heroes.find((h) => h.id === heroId)!;
+  const samples = new Map<number, Array<{ level: number; trained: number; damage: number }>>(marks.map((w) => [w, []]));
+  for (let seed = firstSeed; seed < firstSeed + seeds; seed++) {
+    const inner = sensible();
+    const probe: Policy = {
+      name: 'probe',
+      onPrep(sim) {
+        inner.onPrep(sim);
+        const list = samples.get(sim.state.wave + 1);
+        if (!list) return;
+        for (const h of sim.state.heroes) if (h.defId === heroId) list.push({ level: h.level, trained: h.trained, damage: h.stats.damage });
+      },
+      onEvents: (sim, events) => inner.onEvents(sim, events),
+    };
+    playRun(content, seed * 7919, 1, PROGRESSION.starterHeroes, probe);
+  }
+  const waves = buildWaves(content, 1, 1);
+  const minDamage = content.balance.minDamage;
+  const hits = (hp: number, armor: number, damage: number): string => String(Math.ceil(hp / Math.max(minDamage, damage - armor)));
+  const level1 = deriveHeroStats(def, 1, content.balance).damage;
+  console.log(`\nHits to kill, A1, ${def.name}: basic attack, no crit, no talent proc. ${seeds} sensible runs, starter pool; level and damage are medians.`);
+  console.log(`${'wave'.padEnd(6)}${'enemy'.padEnd(18)}${pad('hp', 6)}${pad('armor', 6)} ${pad('level 1', 10)} ${pad('XP only', 12)} ${pad('trained', 12)} ${pad('equipped', 12)}`);
+  for (const w of marks) {
+    const list = samples.get(w)!;
+    const wave = waves[w - 1]!;
+    const xpLevel = list.length ? median(list.map((x) => x.level - x.trained)) : 1;
+    const level = list.length ? median(list.map((x) => x.level)) : 1;
+    const equipped = list.length ? median(list.map((x) => x.damage)) : NaN;
+    const xpDamage = deriveHeroStats(def, xpLevel, content.balance).damage;
+    const trainedDamage = deriveHeroStats(def, level, content.balance).damage;
+    for (const enemy of content.enemies) {
+      if (enemy.kind !== 'regular' || enemy.minWave > w) continue;
+      const hp = spawnHp(enemy, wave);
+      console.log(
+        `${String(w).padEnd(6)}${enemy.name.padEnd(18)}${pad(hp, 6)}${pad(enemy.armor, 6)} ` +
+          `${pad(`${hits(hp, enemy.armor, level1)} (${Math.round(level1)})`, 10)} ` +
+          `${pad(`${hits(hp, enemy.armor, xpDamage)} (L${xpLevel})`, 12)} ` +
+          `${pad(`${hits(hp, enemy.armor, trainedDamage)} (L${level})`, 12)} ` +
+          `${pad(list.length ? `${hits(hp, enemy.armor, equipped)} (${Math.round(equipped)})` : '-', 12)}`,
+      );
+    }
+    console.log(`      ${list.length} samples of a fielded ${def.name} before wave ${w}`);
+  }
+}
+
 /** Applies `--set a.b.c=value` overrides to a copy of the content. Arrays of definitions are addressed by id. */
-function withOverrides(content: Content, args: string[]): Content {
+export function withOverrides(content: Content, args: string[]): Content {
   const copy = structuredClone(content);
   for (let i = 0; i < args.length; i++) {
     if (args[i] !== '--set') continue;
@@ -260,6 +318,7 @@ export async function main(args: string[]): Promise<void> {
   console.log(HEADER);
   const started = Date.now();
   const usageLines: string[] = [];
+  const perWave: Array<[string, RunResult[]]> = [];
   for (const policyName of policyNames) {
     const make = POLICIES[policyName];
     if (!make) throw new Error(`unknown policy "${policyName}". Known: ${Object.keys(POLICIES).join(', ')}`);
@@ -270,6 +329,7 @@ export async function main(args: string[]): Promise<void> {
         for (let seed = firstSeed; seed < firstSeed + seeds; seed++) runs.push(playRun(content, seed * 7919, tier, pool(tier), make()));
         const label = `A${tier} ${policyName} (${poolName} pool)`;
         console.log(summarize(label, runs));
+        perWave.push([label, runs]);
         usageLines.push(summarizeUsage(label, runs));
       }
     }
@@ -282,19 +342,22 @@ export async function main(args: string[]): Promise<void> {
   console.log(`done in ${((Date.now() - started) / 1000).toFixed(1)} s`);
 
   if (args.includes('--waves')) {
-    for (const [poolName, pool] of pools) {
-      for (const tier of tiers) {
-        const runs: RunResult[] = [];
-        for (let seed = firstSeed; seed < firstSeed + seeds; seed++) runs.push(playRun(content, seed * 7919, tier, pool(tier), sensible()));
-        console.log(`\nA${tier} sensible (${poolName} pool), per wave: runs that reached it, average seconds, average leaks`);
-        for (let w = 0; w < content.waves.totalWaves; w++) {
-          const reached = runs.filter((r) => r.waveSeconds.length > w);
-          if (reached.length === 0) break;
-          console.log(
-            `  wave ${pad(w + 1, 2)} ${pad(reached.length, 4)} ${pad(mean(reached.map((r) => r.waveSeconds[w]!)).toFixed(1), 7)} s ${pad(mean(reached.map((r) => r.waveLeaks[w]!)).toFixed(2), 6)}`,
-          );
-        }
+    for (const [label, runs] of perWave) {
+      console.log(`\n${label}, per wave: runs that reached it, average seconds, average leaks, share of runs that leaked`);
+      for (let w = 0; w < content.waves.totalWaves; w++) {
+        const reached = runs.filter((r) => r.waveSeconds.length > w);
+        if (reached.length === 0) break;
+        const leaked = reached.filter((r) => r.waveLeaks[w]! > 0).length;
+        console.log(
+          `  wave ${pad(w + 1, 2)} ${pad(reached.length, 4)} ${pad(mean(reached.map((r) => r.waveSeconds[w]!)).toFixed(1), 7)} s ${pad(mean(reached.map((r) => r.waveLeaks[w]!)).toFixed(2), 6)} ${pad(`${Math.round((100 * leaked) / reached.length)}%`, 5)}`,
+        );
       }
+      const first = runs.map((r) => r.waveLeaks.findIndex((l) => l > 0) + 1).filter((w) => w > 0);
+      console.log(
+        `  first leak: ${first.length}/${runs.length} runs leaked, on wave ${first.length === 0 ? '-' : `${Math.min(...first)} to ${Math.max(...first)}, median ${median(first)}`}`,
+      );
     }
   }
+  if (args.includes('--hits')) hitsReport(content, firstSeed, seeds);
+
 }

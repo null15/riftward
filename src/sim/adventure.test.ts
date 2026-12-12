@@ -52,10 +52,14 @@ describe('tier scaling', () => {
     expect(t3.waves[0]!.spawns.length).toBeLessThanOrEqual(Math.ceil(t1.waves[0]!.spawns.length * (1 + (2 * adv.countPerTier) / adv.rampWaves)) + 1);
   });
 
-  it('has one HP multiplier per tier that never falls from tier to tier', () => {
+  it('has one HP multiplier per tier; a tier adds HP or an affix', () => {
     const adv = CONTENT.adventure;
     expect(adv.hp).toHaveLength(adv.maxTier);
-    for (let t = 1; t < adv.maxTier; t++) expect(adv.hp[t]!).toBeGreaterThanOrEqual(adv.hp[t - 1]!);
+    for (let t = 1; t < adv.maxTier; t++) {
+      expect(adv.hp[t]!).toBeGreaterThanOrEqual(adv.hp[0]!);
+      // A tier that adds an affix may trim HP a little (the last affix is a big step), never by much.
+      expect(adv.hp[t]!).toBeGreaterThanOrEqual(adv.hp[t - 1]! - 0.05);
+    }
     // Tiers that add no affix must add HP.
     for (let t = adv.affixes.length + 1; t < adv.maxTier; t++) expect(adv.hp[t]!).toBeGreaterThan(adv.hp[t - 1]!);
   });

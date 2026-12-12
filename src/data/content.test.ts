@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { RARITIES, createSim, deriveHeroStats } from '../sim';
+import { RARITIES, buildWaves, createSim, deriveHeroStats, spawnHp } from '../sim';
 import type { Action, Attribute, Effect, Rarity } from '../sim/types';
 import { CONTENT } from './index';
 
@@ -187,6 +187,36 @@ describe('enemies, waves and contracts', () => {
     for (const a of adventure.affixes) {
       expect(a.description.length, a.id).toBeGreaterThan(0);
       expect(a.armor ?? a.speed ?? a.regen ?? a.tenacity ?? a.enrage, a.id).toBeDefined();
+    }
+  });
+
+  // A hit is one basic attack with no crit and no talent proc: damage minus armor.
+  const hits = (hp: number, armor: number, damage: number) => Math.ceil(hp / Math.max(balance.minDamage, damage - armor));
+
+  it('no one-shots: a level-1 hero with no items needs three hits or more on every wave-1 regular, on every tier', () => {
+    for (let tier = 1; tier <= adventure.maxTier; tier++) {
+      const wave1 = buildWaves(CONTENT, 1, tier)[0]!;
+      for (const e of enemies.filter((x) => x.kind === 'regular' && x.minWave <= 1)) {
+        for (const h of heroes) {
+          const damage = deriveHeroStats(h, 1, balance).damage;
+          expect(hits(spawnHp(e, wave1), e.armor, damage), `${h.id} on ${e.id}, tier ${tier}`).toBeGreaterThanOrEqual(3);
+        }
+      }
+    }
+  });
+
+  it('mobs outgrow levels: from wave 10 even a level-capped hero with no items needs more hits than on wave 1', () => {
+    const run = buildWaves(CONTENT, 1, 1);
+    const slime = enemies.find((e) => e.kind === 'regular' && e.minWave <= 1)!;
+    for (const h of heroes) {
+      const first = hits(spawnHp(slime, run[0]!), slime.armor, deriveHeroStats(h, 1, balance).damage);
+      const capped = deriveHeroStats(h, balance.levelCap, balance).damage;
+      let last = first;
+      for (const n of [10, 15, 20, 25]) {
+        const now = hits(spawnHp(slime, run[n - 1]!), slime.armor, capped);
+        expect(now, `${h.id} wave ${n}`).toBeGreaterThan(last);
+        last = now;
+      }
     }
   });
 

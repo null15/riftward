@@ -230,6 +230,7 @@ export function tinyContent(hero: Partial<HeroDef> = {}, over: Partial<Content> 
       totalWaves: 5,
       budget: { base: 1, linear: 0, quadratic: 0 },
       hpGrowth: { linear: 0, quadratic: 0, cubic: 0 },
+      regularHp: { start: 1, until: 1 },
       xpGrowth: 0,
       bountyGrowth: 0,
       eliteWaves: [],

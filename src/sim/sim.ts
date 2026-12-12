@@ -10,7 +10,7 @@ import { RARITIES } from './rarity';
 import { rngSeed } from './rng';
 import { buyHero, buyItem, emptyShop, lockOffer, openShop, rerollShop } from './shop';
 import type { Command, CommandResult, Content, ItemDef, Rarity, SimEvent, SimOptions, TalentDef, WaveDef, WaveMvp } from './types';
-import { buildWaves } from './waves';
+import { buildWaves, spawnHp } from './waves';
 
 export { DT, TICK_RATE, type Sim };
 
@@ -223,7 +223,7 @@ function spawnDue(sim: Sim, wave: WaveDef): void {
   while (s.spawnCursor < s.spawns.length && s.spawns[s.spawnCursor]!.t <= s.waveTime) {
     const spawn = s.spawns[s.spawnCursor]!;
     const def = sim.enemyDefs.get(spawn.enemyId)!;
-    const hp = Math.round(def.hp * wave.hpMult);
+    const hp = spawnHp(def, wave);
     const start = sim.map.points[0]!;
     s.enemies.push({
       id: s.nextId++,

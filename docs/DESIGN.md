@@ -546,9 +546,10 @@ Everything in this section is **DEFAULT** unless marked otherwise.
 - **Command** (DEFAULT, 2026-12-12; the owner's "buying extra food (it's not
   called food) to be able to deploy another hero"): the most heroes that may
   stand on the field at once. Benched heroes do not count. A run starts with
-  3, so the first three waves play as before; each purchase at the Tavern
-  adds one, between waves, up to 8 (the roster). Prices: 40, 80, 120, 160 and
-  200 gold for the 4th to the 8th. Placing a hero from the bench over the
+  4 (3 in the first version, before the early mobs got tougher; section
+  3.6); each purchase at the Tavern adds one, between waves, up to 8 (the
+  roster). Prices: 40, 80, 120 and 160 gold for the 5th to the 8th. Until
+  the HUD has a Command control, a player stays at 4. Placing a hero from the bench over the
   cap is refused (in combat too); moving a hero on the field is not. Named
   Command: short, and it says what it limits.
 - **Drops from regular enemies** (DEFAULT, 2026-12-12; owner: "Mobs and
@@ -571,13 +572,16 @@ Everything in this section is **DEFAULT** unless marked otherwise.
   from Adventure 3, was worth more than two tiers of difficulty and made
   Adventure 3 easier than Adventure 2 in the balance bot.
 - Income (DEFAULT, 2026-12-12, balance bot on Adventure 1 with a new
-  account's heroes, 300 seeds): a sensible player earns about 4,780 gold a
-  run from kills (contract enemies included), 1,230 from wave clears and 550
-  from contract rewards, and signs about 34 contracts. Before the shift it
-  was 2,920, 1,230 and 960, and the bot won about 1 run in 5 without
-  contracts. Now: 93% signing up to two a wave, 80% signing at most one,
-  44% signing none. Contracts stay clearly worth signing; a player who
-  signs fewer is not doomed.
+  account's heroes, 300 seeds, final tuning): a sensible player earns about
+  4,440 gold a run from kills (contract enemies included), 1,220 from wave
+  clears and 520 from contract rewards, and signs about 32 contracts. Before
+  the shift it was 2,920, 1,230 and 960, and the bot won about 1 run in 5
+  without contracts. Now: 92% signing up to two a wave, 82% signing at most
+  one, 42% signing none. Contracts stay clearly worth signing; a player who
+  signs fewer is not doomed. The bot signs no contract while it has a
+  single hero on the field: early mobs take several hits, and a lone hero
+  with a contract lost 1.6 to 6.4 lives on wave 2 on average, depending on
+  the contract.
 
 ### 3.6 Enemies and waves
 
@@ -591,12 +595,58 @@ Everything in this section is **DEFAULT** unless marked otherwise.
   Bosses (Rift Tyrant, World Eater).
 - Waves are generated from a threat budget curve. Elite and boss waves are
   hand-tuned. A headless bot plays the sim to balance the curve.
+- **Tough early mobs** (DEFAULT, 2026-12-12; owner playtest of the deployed
+  build: "I bought Kaede and I havent done much but I pretty much oneshot all
+  mobs without intervention, its too easy"). Regular enemies get 2.8 times
+  their HP on wave 1, fading in a straight line to 1 times on wave 10
+  (`regularHp` in `WAVES`); elites and bosses keep the plain curve. A
+  level-1 hero with no items needs three hits or more on a wave-1 mob: the
+  Rift Slime has 112 HP and the hardest hitter, Aurel, deals 54 (a hit is a
+  basic attack with no crit and no talent proc; a test checks every hero on
+  every tier). To keep wave 1 holdable by one new hero, the threat budget's
+  base fell from 9 to 2: wave 1 has 5 Rift Slimes instead of 12. On a higher
+  Adventure the boost and the tier's HP multiplier do not stack, the larger
+  applies, so every tier opens with the same wave-1 mobs and the affixes make
+  the early difference. Stacked, Adventures 8 to 10 died on waves 2 to 7.
+  Fewer early mobs also give less early XP: a lone Juno no longer reaches
+  level 2 on wave 1.
+- Hits to kill (balance bot, `--hits`, 200 sensible runs on Adventure 1
+  with a new account's heroes): Kaede against each regular, one basic hit
+  being her damage minus armor with no crit and no talent proc. "XP only"
+  and "trained" are the median levels of the bot's Kaede (without and with
+  Train) with no items; "equipped" is her median damage as the bot fields
+  her (levels, items, talents). Damage or level in brackets.
+
+  | Wave | Enemy | HP | Level 1 | XP only | Trained | Equipped |
+  | --- | --- | --- | --- | --- | --- | --- |
+  | 1 | Rift Slime | 112 | 4 (35) | 4 (L1) | 4 (L1) | 4 (35) |
+  | 5 | Rift Slime | 235 | 7 | 6 (L4) | 6 (L4) | 6 (44) |
+  | 5 | Swarmling | 82 | 3 | 2 | 2 | 2 |
+  | 5 | Void Wisp | 153 | 5 | 4 | 4 | 4 |
+  | 10 | Rift Slime | 532 | 16 | 12 (L5) | 11 (L6) | 7 (80) |
+  | 10 | Swarmling | 186 | 6 | 4 | 4 | 3 |
+  | 10 | Void Wisp | 346 | 10 | 8 | 7 | 5 |
+  | 10 | Shard Construct (4 armor) | 1,463 | 48 | 35 | 32 | 20 |
+  | 15 | Rift Slime | 1,582 | 46 | 26 (L10) | 24 (L12) | 15 (106) |
+  | 15 | Swarmling | 554 | 16 | 9 | 9 | 6 |
+  | 15 | Void Wisp | 1,028 | 30 | 17 | 16 | 10 |
+  | 15 | Shard Construct | 4,351 | 141 | 76 | 68 | 43 |
+  | 25 | Rift Slime | 6,892 | 197 | 102 (L12) | 90 (L15) | 40 (176) |
+  | 25 | Swarmling | 2,412 | 69 | 36 | 32 | 14 |
+  | 25 | Void Wisp | 4,480 | 128 | 66 | 59 | 26 |
+  | 25 | Shard Construct | 18,952 | 612 | 297 | 260 | 110 |
+
+  Hits rise over the run in every column: enemy HP grows about 60 times from
+  wave 1 to 25, a hero's damage about 2 times from levels alone and 5 times
+  with items and talents. Before this change a wave-1 Rift Slime had 41 HP
+  and every hero killed it in one or two hits.
 - Leak cost: regular 1 HP, elite 5 HP, boss ends the run. Base HP 20.
 - The elite (Rift Knight, 1,400 HP before the wave's HP multiplier) is tough
   enough to leak now and then on Adventure 1, mostly on wave 15. That is
   where a sensible player loses a few lives without losing the run. Regular
-  enemies do not leak a few at a time: a team either holds a wave or the
-  run collapses within about two waves.
+  enemies leak a few at a time too: on Adventure 1 the bot loses a life or
+  two on wave 2 in about one run in twenty (a lone hero that cannot yet
+  afford a second), and a few on each of waves 18 to 24 in 2 to 7% of runs.
 
 ### 3.7 Adventures and account
 
@@ -608,14 +658,19 @@ Everything in this section is **DEFAULT** unless marked otherwise.
 
   | Adventure | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 |
   | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-  | Enemy HP | 1.10 | 1.26 | 1.39 | 1.39 | 1.39 | 1.39 | 1.44 | 1.51 | 1.54 | 1.58 |
+  | Enemy HP | 1.05 | 1.21 | 1.30 | 1.30 | 1.28 | 1.25 | 1.32 | 1.36 | 1.42 | 1.45 |
   | Affixes | 0 | 1 | 2 | 3 | 4 | 5 | 5 | 5 | 5 | 5 |
 
   The big steps at Adventures 2 and 3 make up for the heroes a player
-  unlocks there. Adventures 3 to 6 share one HP value and each adds an
-  affix; from Adventure 7, with no affix left, HP rises. The first version
-  was one linear step (1 + 0.065 (N - 1)); it could not fit the curve once
-  the player's real hero pool was used.
+  unlocks there. Adventures 3 to 6 each add an affix and no HP; 5 and 6
+  even trim it a little, because with the tough early mobs (section 3.6)
+  the last affixes are the steepest steps: at one shared HP value the bot
+  fell from 42% on Adventure 5 to 20% on 6. A tier never trims more than
+  0.05 (a test checks it). From Adventure 7, with no affix left, HP rises.
+  The first version was one linear step (1 + 0.065 (N - 1)); it could not
+  fit the curve once the player's real hero pool was used. On early waves
+  the tier HP multiplier and the early-mob boost do not stack (section
+  3.6).
 
   | Affix | Effect |
   | --- | --- |
@@ -626,64 +681,81 @@ Everything in this section is **DEFAULT** unless marked otherwise.
   | Unyielding | Stuns, slows and knockbacks are 12% weaker |
 
 - Affixes are no longer flavour. On Adventure 5 (four of the five in each
-  run, so each is present in four runs of five), switching one off raises
+  run, so each is present in four runs of five), switching one off raised
   the bot's win rate from 26% to: Swift 53%, Frenzied 43%, Plated 41%,
-  Regenerating 41%, Unyielding 33% (150 seeds, HP 1.41). Before Command,
-  Train and banes each moved it by 0 to 8 points.
-- The outcome is steep: in the middle of the curve 0.01 more enemy HP moves
-  the bot's win rate by 2 to 5 points.
+  Regenerating 41%, Unyielding 33% (150 seeds, HP 1.41, measured before
+  the tough early mobs). Before Command, Train and banes each moved it by 0
+  to 8 points.
+- The outcome is steep: 0.01 more enemy HP moves the bot's win rate by
+  about 1 point on Adventure 1 and 1 to 3 points in the middle of the
+  curve.
 - **DEFAULT difficulty targets** (lead, 2026-12-12, for the heroes a player
   really has; the owner wants Adventures 2 and 3 clearly harder than 1:
   "winning takes planning"). Measured with the balance bot's sensible
-  policy, 300 seeds per cell (bot seeds 1 to 300). "Real" is the pool of an
+  policy. The real row is 600 seeds per cell (bot seeds 1 to 600, the
+  seeds it was tuned on), the others 300 (seeds 1 to 300). "Real" is the pool of an
   account that won each lower Adventure once (`--pool real`): five heroes on
   Adventure 1, seven on 2 (Hilde at account level 2, Ilyra for clearing
   Adventure 1), all eight from 3 (Aurel for clearing Adventure 2).
-  "Starter" is a new account's five, "all" is all eight. Read a single cell
-  as plus or minus 5.
+  "Starter" is a new account's five, "all" is all eight. Read a real cell
+  as plus or minus 4, the others as plus or minus 5.
 
   | Adventure | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 |
   | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
   | Target, real | 90% | 75% | 60% | | 40% | | 25% | | | 10 to 15% |
-  | Bot, real | 93% | 76% | 56% | 49% | 42% | 29% | 25% | 19% | 17% | 14% |
-  | Bot, starter | 93% | 71% | 35% | 34% | 19% | 17% | 16% | 9% | 11% | 8% |
-  | Bot, all | 99% | 89% | 56% | 49% | 42% | 29% | 25% | 19% | 17% | 14% |
+  | Bot, real | 91% | 76% | 63% | 51% | 39% | 29% | 22% | 16% | 14% | 12% |
+  | Bot, starter | 91% | 55% | 26% | 22% | 16% | 12% | 8% | 4% | 2% | 5% |
+  | Bot, all | 98% | 90% | 63% | 51% | 39% | 29% | 22% | 16% | 14% | 12% |
 
-  - Met, within the noise: every real target. Adventure 3 is 4 points hard;
-    the HP it shares with Adventures 4 to 6 was set for the four of them.
-    The win rate falls from tier to tier in every row.
-  - Before this pass the real row was 94% on Adventure 2 and 91% on
-    Adventure 3, as easy as Adventure 1.
-  - Adventure 1 lives: the bot's winning runs keep 16.8 of 20 lives on
-    average. The elite leaks (5 lives) in about one run in five on wave 5
-    and three in ten on wave 15; a few late regular leaks come in losing
-    runs.
-  - Losing runs on Adventure 10 reach wave 20 (median).
-  - Run length: about 55 game seconds per wave, 23 minutes for a won run on
-    Adventure 1, 24 minutes on Adventure 3.
-  - Policies: doing nothing loses on wave 2 on every tier; heroes only (no
-    items, talents, contracts, rerolls, Command or Train) loses by wave 11.
-- **Economy systems in the bot** (2026-12-12, 300 seeds, real pool). Use per
-  run of the sensible policy, Adventure 1 / 3 / 5: Command bought 2.0 / 4.7
-  / 4.5; levels trained 13.4 / 17.1 / 15.8; regular-enemy drops 13.3 / 11.0
-  / 9.7, of which a hero wore 4.9 / 8.2 / 7.7 (the rest were merged); damage
-  dealt with a bane bonus 21% / 23% / 22%. Win rate with one system
-  switched off:
+  - Met, within the noise: every real target. Adventure 3 is 3 points easy
+    and Adventure 7 3.5 points hard. The win rate falls from tier to tier
+    in the real row; the starter row's last three cells (4, 2, 5%) are
+    within the noise of each other.
+  - The previous pass (before the tough early mobs of section 3.6) had 93,
+    76, 56, 49, 42, 29, 25, 19, 17 and 14%, with HP 1.10, 1.26, 1.39 (3 to
+    6), 1.44, 1.51, 1.54 and 1.58.
+  - Adventure 1 lives: the bot's winning runs keep 15.6 of 20 lives on
+    average. The waves that cost lives are wave 2 (a lone hero), the
+    elite waves 5 and 15 (lives lost in about one run in five and one in
+    four) and the late waves.
+  - Runs on Adventure 10 clear 17 waves on average.
+  - Run length: about 54 game seconds per wave, 22 minutes a run on
+    Adventure 1 and 3.
+  - Policies on Adventure 1 (30 seeds, a new account's heroes): doing
+    nothing loses on wave 3. **Passive** (DEFAULT, 2026-12-12, from the
+    owner's playtest: buys one or two heroes, picks talents, never trains,
+    never buys items, Command or rerolls, never signs a contract) loses
+    every run: its first leak is on wave 5 (wave 2 in one run), it loses
+    lives on most waves after that and dies on waves 7 to 11 (8.3 cleared on
+    average). Heroes only (heroes and Command; no items, talents,
+    contracts, rerolls or Train) loses every run by wave 12 (9.8 cleared).
+- **Economy systems in the bot** (2026-12-12, final tuning, 300 seeds per
+  cell, bot seeds 1 to 300, real pool). Use per run of the sensible policy,
+  Adventure 1 / 3 / 5: Command bought 1.0 / 3.8 / 3.5 (on top of the four a
+  run starts with); levels trained 12.9 / 16.3 / 14.1; regular-enemy drops
+  12.4 / 9.9 / 7.8, of which a hero wore 4.8 / 7.6 / 6.4 at some point (the
+  bot does not track whether the rest were merged, sold or left in the
+  stash); damage dealt with a bane bonus 20% / 22% / 21%. Win rate with one
+  system switched off:
 
   | Adventure | 1 | 3 | 5 |
   | --- | --- | --- | --- |
-  | Sensible | 93% | 56% | 42% |
-  | No Command bought (3 heroes) | 39% | 10% | 6% |
-  | No Train | 91% | 43% | 25% |
-  | Dropped items left unused | 87% | 56% | 27% |
-  | Bane bonuses zero (content) | 89% | 47% | 29% |
-  | No matchup preference (policy) | 92% | 56% | 44% |
-  | At most one contract a wave | 80% | 44% | 29% |
-  | No contracts | 44% | 10% | 5% |
+  | Sensible | 92% | 64% | 39% |
+  | No Command bought (4 heroes) | 81% | 28% | 16% |
+  | No Train | 91% | 50% | 22% |
+  | Dropped items left unused | 84% | 52% | 31% |
+  | Bane bonuses zero (content) | 82% | 42% | 22% |
+  | No matchup preference (policy) | 89% | 63% | 35% |
+  | At most one contract a wave | 82% | 60% | 31% |
+  | No contracts | 42% | 13% | 6% |
 
-  The bane bonuses matter (4 to 13 points); the bot's own preference for
-  matching heroes adds nothing it can measure, because it fields every hero
-  it owns by mid-run, so its only choice is which Tavern offer to hire.
+  A cell is plus or minus 5. Every system but the bot's matchup preference
+  matters from Adventure 3. On Adventure 1, Train (1 point) is inside the
+  noise: a new account's five heroes hold it without trained levels. The
+  bane bonuses cost 10 to 22 points when zeroed, more than before the tough
+  early mobs (4 to 13). The bot's own preference for matching heroes (1 to
+  4 points) is inside the noise, because it fields every hero it owns by
+  mid-run, so its only choice is which Tavern offer to hire.
 - Account save, version-tagged: account level and XP, highest Adventure cleared,
   heroes unlocked for the shop pool, cosmetics (hero palettes, tile themes,
   titles), lifetime stats.
@@ -784,9 +856,11 @@ what a player sees does not.
 
 State on 2026-12-12: the economy systems (Command, Train, drops from
 regular enemies, banes) are in the sim and the bot, without HUD controls.
-The tier curve is tuned for the heroes a player has on each tier (section
-3.7): the bot wins Adventure 1 in 93% of runs with 16.8 of 20 lives left,
-Adventure 2 in 76%, 3 in 56%, 5 in 42%, 7 in 25% and 10 in 14%. Per-hero
+Early mobs take several hits (section 3.6, after the owner's "I pretty
+much oneshot all mobs"), and a passive player loses Adventure 1. The tier
+curve is tuned for the heroes a player has on each tier (section 3.7): the
+bot wins Adventure 1 in 91% of runs with 15.6 of 20 lives left, Adventure 2
+in 76%, 3 in 63%, 5 in 39%, 7 in 22% and 10 in 12%. Per-hero
 balance is not tuned. Only Kaede has a model; seven heroes are capsules and
 enemies are spheres.
 
@@ -812,6 +886,9 @@ free (the camera still frames as if the HUD were absent).
 - Item merge rule (section 3.3).
 - The difficulty curve now follows the heroes a player really has (section
   3.7, set by the lead). Whether the owner wants other numbers is open.
+- Tough early mobs (section 3.6): whether waves 1 to 4 now feel right in
+  play. The bot cannot judge feel; the knobs are `regularHp` (2.8, fading
+  by wave 10) and the threat budget's base (2) in `WAVES`.
 - Command's maximum equals the roster (8), so by mid-run the bench is empty
   and choosing heroes by bane per wave never comes up. A maximum below the
   roster would make the bench a choice, but a benched hero earns no XP.

@@ -5,7 +5,7 @@ export { xpNeeded } from './heroes';
 export { buildMap, pointAt, tileKey, type MapRuntime } from './map';
 export { deriveHeroStats, xpToNext } from './stats';
 export { RARITIES, nextRarity, oddsAtWave } from './rarity';
-export { buildWaves } from './waves';
+export { buildWaves, spawnHp } from './waves';
 export {
   baneMultiplier,
   commandPrice,

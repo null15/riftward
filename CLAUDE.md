@@ -99,11 +99,14 @@ account save, and a balance bot. Economy systems (DESIGN.md 3.2, 3.4):
 Command (heroes allowed on the field, bought at the Tavern), Train (a level
 for gold), item drops from regular enemies, and banes (each hero deals extra
 damage to one enemy group); the sim, the bot and the snapshot's `economy`
-section have them, the HUD has no controls for them yet. The tier curve is
+section have them, the HUD has no controls for them yet. Early regular
+mobs have 2.8 times their HP on wave 1, fading out by wave 10, so no
+level-1 hero one-shots them (DESIGN.md 3.6); the bot's `passive` policy (a
+hero or two, nothing else) loses Adventure 1. The tier curve is
 tuned with the bot for the heroes a player has on each tier (`--pool real`,
-DESIGN.md section 3.7): 93% on Adventure 1 (a few lives lost to the elite),
-76% on 2, 56% on 3, 42% on 5, 25% on 7, 14% on 10. Per-hero balance was
-never tuned. Keep the crowd-control limits in
+DESIGN.md section 3.7): 91% on Adventure 1 (a few lives lost on wave 2, the
+elites and late waves), 76% on 2, 63% on 3, 39% on 5, 22% on 7, 12% on 10.
+`--hits` prints hits to kill per wave. Per-hero balance was never tuned. Keep the crowd-control limits in
 `src/data/balance.ts` (`stunCap`, `stunGrace`, `knockbackGap`): they prevent a
 soft-lock.
 

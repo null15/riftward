@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { playRun } from '../../tools/balance/bot';
-import { doNothing, sensible } from '../../tools/balance/policy';
+import { doNothing, passive, sensible } from '../../tools/balance/policy';
 import { createSim, runHeadless, type SimEvent } from '../sim';
 import { CONTENT } from './index';
 import { PROGRESSION } from './progression';
@@ -66,6 +66,19 @@ describe('whole runs', () => {
     expect(a.result.steps).toBe(b.result.steps);
     expect(JSON.stringify(a.sim.state)).toBe(JSON.stringify(b.sim.state));
     expect(JSON.stringify(play(4243, 2).sim.state)).not.toBe(JSON.stringify(a.sim.state));
+  }, 30_000); // three whole runs: about 3 s alone, over 5 s on a busy machine
+
+  it('a passive player (a hero or two, nothing else) loses Adventure 1 and starts leaking around wave 5', () => {
+    const firstLeaks: number[] = [];
+    for (let seed = 1; seed <= 9; seed++) {
+      const run = playRun(CONTENT, seed * 7919, 1, pool, passive());
+      expect(run.won, `seed ${seed}`).toBe(false);
+      expect(run.heroes).toBeLessThanOrEqual(2);
+      firstLeaks.push(run.waveLeaks.findIndex((leaks) => leaks > 0) + 1);
+    }
+    const median = [...firstLeaks].sort((a, b) => a - b)[4]!;
+    expect(median).toBeGreaterThanOrEqual(3);
+    expect(median).toBeLessThanOrEqual(6);
   });
 
   it('doing nothing loses on the first waves, a sensible player gets far', () => {

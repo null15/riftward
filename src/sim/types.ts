@@ -324,6 +324,13 @@ export interface WaveCurveDef {
   budget: { base: number; linear: number; quadratic: number };
   /** Enemy HP multiplier for wave n = 1 + linear*(n-1) + quadratic*(n-1)^2 + cubic*(n-1)^3. */
   hpGrowth: { linear: number; quadratic: number; cubic: number };
+  /**
+   * Regular enemies get `start` times their HP on wave 1, fading in a straight
+   * line to 1x on wave `until`. Early mobs take several hits; elites and bosses
+   * keep the plain curve. The boost and the Adventure tier HP multiplier do not
+   * stack: the larger of the two applies.
+   */
+  regularHp: { start: number; until: number };
   /** Kill XP multiplier for wave n = 1 + xpGrowth*(n-1), so late heroes catch up and levels keep pace with enemy HP. */
   xpGrowth: number;
   /** Kill gold multiplier for wave n = 1 + bountyGrowth*(n-1). */
@@ -442,7 +449,10 @@ export interface WaveDef {
   /** 1-based wave number. */
   number: number;
   kind: WaveKind;
+  /** HP multiplier of elites and bosses. */
   hpMult: number;
+  /** HP multiplier of regular enemies: like hpMult, with the early boost (WaveCurveDef.regularHp) in place of the tier multiplier when larger. */
+  regularHpMult: number;
   xpMult: number;
   bountyMult: number;
   /** Sorted by t. */
