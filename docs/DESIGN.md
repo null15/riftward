@@ -1006,6 +1006,23 @@ twice. Raw downloads go to `assets-src/` (git-ignored).
   Rift Tyrant are rigged and walk with the rig's own walk clip, one animated
   copy each. Every enemy faces along the road. Balance after the batch: 587
   credits.
+- **Portal enemies (2026-12-12, owner's choice of new models over a free
+  tint, 110 credits, about 10 minutes):** an enemy a portal contract brings
+  is drawn with a pact variant of its kind (`<id>-pact` in the briefs and in
+  `public/models`): Rift Slime, Swarmling, Void Wisp, Shard Construct and Rift
+  Knight. Theme: "came through the Portal". Each variant keeps its base's
+  shape sentences word for word, so it keeps its silhouette and size class.
+  Only the colours change: ivory and polished gold, which no regular mob
+  uses. Each also carries one large hot-magenta pact seal, a thick ring round
+  a four-pointed star, on the top or front where the high camera sees it.
+  The magenta is the Portal's swirl and the HUD's contract pink (`#e889c8`).
+  It is only an accent, because the base Swarmling is pink and the Slime and
+  Knight are violet. The four regulars are unrigged and simplified like their
+  bases. The knight is rigged and walks with the rig's walk clip. Every
+  concept was usable on the first try, so there were no retries.
+  `bodyKind` in `src/render/enemies.ts` picks the variant from the enemy's
+  `contractId`; each variant is its own instanced mesh or rig. The sim is
+  unchanged. Balance after: 477 credits.
 - **Retexture test (2026-12-11, 10 credits):** `pipeline.mjs retex kaede`
   repaints the model with `meshy-7`, using the concept sheet as the style and
   keeping the UVs; `pack kaede --texture retex` puts it in the game. The owner

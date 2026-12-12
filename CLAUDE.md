@@ -131,7 +131,9 @@ open sides (DESIGN.md section 2, "Hero pads"). The camera opens on four fifths o
 (`src/render/camera.ts`). All eight heroes have Meshy models with cel shading
 (`src/render/heroes.ts`) and 2D portraits (`src/ui/hud/art`, cut by
 `tools/portraits.py`); every enemy has a Meshy model too (`src/render/enemies.ts`;
-spheres only while a file loads). Three buildings (Tavern T, Armoury I, Portal P) stand on the
+spheres only while a file loads), and an enemy a portal contract brought wears
+its kind's pact variant: ivory and gold with a hot-magenta pact seal
+(`bodyKind`, DESIGN.md section 5). Three buildings (Tavern T, Armoury I, Portal P) stand on the
 reserved map edges as procedural models (`src/render/buildings.ts`); each
 opens its own HUD window, and its nameplate clamps to the screen edge when
 the building is off screen. Combat is drawn by `src/render/combat.ts`: each
