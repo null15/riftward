@@ -28,6 +28,17 @@ HEAD_HEIGHT = 0.46
 # Portraits drawn to mid-thigh (the GPT Image 2.6 pass, tools/meshy/concepts/<id>-v2) are taller, so the
 # head and shoulders are a smaller share of the figure.
 HEAD_HEIGHTS = {'kaede': 0.34}
+# Where a mid-thigh portrait's face is, when a hat, crown, hammer or raised hand would pull the
+# automatic crop off it: (centre x, top, height) as fractions of the source image's width and height.
+HEAD_BOXES = {
+    'brann': (0.47, 0.0, 0.34),
+    'orrin': (0.53, 0.0, 0.34),
+    'juno': (0.57, 0.0, 0.38),
+    'hilde': (0.62, 0.0, 0.36),
+    'lysa': (0.50, 0.0, 0.40),
+    'ilyra': (0.48, 0.0, 0.34),
+    'aurel': (0.48, 0.0, 0.36),
+}
 
 
 def solid_rows(alpha: Image.Image) -> list[int]:
@@ -67,13 +78,21 @@ def cut(hero: str) -> None:
     out = figure.resize((round(w * scale), round(h * scale)), Image.LANCZOS) if scale < 1 else figure
     out.save(OUT / f'{hero}.webp', 'WEBP', quality=86, method=6, exact=False)
 
-    rows = solid_rows(alpha)
-    top = next((y for y, n in enumerate(rows) if n > 0), 0)
-    crop_h = round(h * HEAD_HEIGHTS.get(hero, HEAD_HEIGHT))
-    crop_w = round(crop_h * HEAD_SIZE[0] / HEAD_SIZE[1])
-    cx = centre_x(alpha, top, min(h, top + round(h * 0.2)))
-    y0 = max(0, top - round(h * HEAD_MARGIN))
-    x0 = round(cx - crop_w / 2)
+    if hero in HEAD_BOXES:
+        src_w, src_h = image.size
+        fx, fy, fh = HEAD_BOXES[hero]
+        crop_h = round(src_h * fh)
+        crop_w = round(crop_h * HEAD_SIZE[0] / HEAD_SIZE[1])
+        x0 = round(src_w * fx - crop_w / 2) - box[0]
+        y0 = round(src_h * fy) - box[1]
+    else:
+        rows = solid_rows(alpha)
+        top = next((y for y, n in enumerate(rows) if n > 0), 0)
+        crop_h = round(h * HEAD_HEIGHTS.get(hero, HEAD_HEIGHT))
+        crop_w = round(crop_h * HEAD_SIZE[0] / HEAD_SIZE[1])
+        cx = centre_x(alpha, top, min(h, top + round(h * 0.2)))
+        y0 = max(0, top - round(h * HEAD_MARGIN))
+        x0 = round(cx - crop_w / 2)
     head = Image.new('RGBA', (crop_w, crop_h), (0, 0, 0, 0))
     head.paste(figure.crop((x0, y0, x0 + crop_w, y0 + crop_h)), (0, 0))
     head = head.resize(HEAD_SIZE, Image.LANCZOS)

@@ -1,0 +1,17 @@
+{
+  "model": {
+    "api": "v1/multi-image-to-3d",
+    "task": "01a26ac2-9b78-746a-8748-420484afd16a"
+  },
+  "rig": {
+    "task": "01a26ac3-f590-77b0-a7fd-53da7d6ca1bf"
+  },
+  "anim": {
+    "actions": [
+      0,
+      97,
+      242
+    ],
+    "task": "01a26ac4-53b5-7326-adf7-a3b44ddf21ac"
+  }
+}

@@ -956,12 +956,17 @@ twice. Raw downloads go to `assets-src/` (git-ignored).
   `src/render/heroes.ts`, so all models read as one style.
 - **Viewer:** with the dev server running, `/tools/meshy/view.html?id=<id>`
   shows a raw result (`cam=front|face|game`, `clip=<name>`, `shots=4`).
+  `ids=a,b,...` lines several models up side by side, and `clipAt=<0 idle,
+  1 attack, 2 cast>&tf=<fraction>` freezes them all on one frame of a clip;
+  a frozen view stops drawing after three frames, so screenshots work on
+  the preview machine's software renderer.
 - **World art:** the terrain is procedural (`src/render/world.ts`, textures
   baked at startup by `src/render/procedural.ts`). It ships no image files.
   The spawn rift, the Ward and every projectile and spell are procedural too
   (shaders, canvas textures baked at startup, the buildings' kit); they
   cost no Meshy credits.
-- **2D art (2026-12-12):** each hero has a waist-up portrait made from her
+- **2D art (2026-12-12, first pass; replaced the same day by the v2 art
+  below):** each hero had a waist-up portrait made from her
   concept sheet with Meshy Image to Image (`pipeline.mjs portrait <id>`,
   `nano-banana-2`, 6 credits, transparent background). `tools/portraits.py`
   cuts two transparent WebP files from it into `src/ui/hud/art/`: the whole
@@ -1057,6 +1062,34 @@ twice. Raw downloads go to `assets-src/` (git-ignored).
   credits and the highest quality settings; mobs and props get the cheap
   treatment. The current Kaede is a placeholder. Raising hero quality is a
   later tuning job, not to be started without the owner.
+- **Hero models v2 (2026-12-12, owner: "I would like higher quality heroes,
+  since they're the main attraction of the game", with full control handed to
+  the lead):** every hero is remodelled from a turnaround sheet instead of a
+  single Meshy concept. The sheet (front, left side and back on plain grey,
+  relaxed A-pose, empty hands) is drawn with GPT Image 2.6 through the
+  ElevenLabs creative tools, four variations per hero, and the lead picks the
+  one whose views agree best. The prompts, the picked sheet and the three cut
+  views are kept in `tools/meshy/concepts/<id>-v2/`. A `views` brief sends the
+  views to Meshy Multi-Image to 3D (`meshy-7.5`, `geometry_resolution: 4k`,
+  `texture_model: meshy-n1`, `image_enhancement: false`, remeshed to 40,000
+  triangles), then rigs and adds the hero's three clips as before; `pack`
+  writes a 2048 px texture (2.4 to 4.3 MB a hero, 22.5 MB for all eight).
+  49 Meshy credits a hero. Kaede was the pilot and was clearly better than v1
+  in the viewer and in game, so the other seven followed. Every model is
+  checked in the viewer's line-up (bind pose, idle, attack and cast frames)
+  before it ships. Aurel's first model came back with her left hand modelled
+  raised in front of her chest (a reconstruction error, not the rig); she was
+  remodelled from another variation of her sheet (`prompt.md` in her folder
+  says which). Spent on the rollout: Meshy 392 credits for the seven
+  (7 x 49, plus Aurel's second model and rig), leaving 15, so any further
+  model needs a top-up the owner pays for; ElevenLabs about 3,850 credits for
+  the sheets and about 10,400 for the portraits (248 or 497 credits an image;
+  why it varies is unknown). The v1 briefs and state stay as history; their
+  files in `public/models` are deleted. The 2D art is redrawn from each picked
+  sheet with GPT Image 2.6 (3:4, 2K, high, transparent, the sheet as the
+  reference image), framed to mid-thigh, so `tools/portraits.py` places each
+  head crop by hand (`HEAD_BOXES`: hats, a crown, a hammer and raised hands
+  pull the automatic crop off the face).
 
 ## 6. Schedule
 

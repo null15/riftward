@@ -197,6 +197,160 @@
         242
       ],
       "texture": 2048
+    },
+    "brann-v2": {
+      "views": [
+        "tools/meshy/concepts/brann-v2/front.webp",
+        "tools/meshy/concepts/brann-v2/side.webp",
+        "tools/meshy/concepts/brann-v2/back.webp"
+      ],
+      "model": {
+        "geometry_resolution": "4k",
+        "texture_model": "meshy-n1",
+        "should_remesh": true,
+        "target_polycount": 40000,
+        "save_pre_remeshed_model": true,
+        "image_enhancement": false
+      },
+      "height": 1.7,
+      "actions": [
+        0,
+        97,
+        242
+      ],
+      "texture": 2048
+    },
+    "orrin-v2": {
+      "views": [
+        "tools/meshy/concepts/orrin-v2/front.webp",
+        "tools/meshy/concepts/orrin-v2/side.webp",
+        "tools/meshy/concepts/orrin-v2/back.webp"
+      ],
+      "model": {
+        "geometry_resolution": "4k",
+        "texture_model": "meshy-n1",
+        "should_remesh": true,
+        "target_polycount": 40000,
+        "save_pre_remeshed_model": true,
+        "image_enhancement": false
+      },
+      "height": 1.7,
+      "actions": [
+        0,
+        129,
+        125
+      ],
+      "texture": 2048
+    },
+    "juno-v2": {
+      "views": [
+        "tools/meshy/concepts/juno-v2/front.webp",
+        "tools/meshy/concepts/juno-v2/side.webp",
+        "tools/meshy/concepts/juno-v2/back.webp"
+      ],
+      "model": {
+        "geometry_resolution": "4k",
+        "texture_model": "meshy-n1",
+        "should_remesh": true,
+        "target_polycount": 40000,
+        "save_pre_remeshed_model": true,
+        "image_enhancement": false
+      },
+      "height": 1.7,
+      "actions": [
+        0,
+        232,
+        236
+      ],
+      "texture": 2048
+    },
+    "hilde-v2": {
+      "views": [
+        "tools/meshy/concepts/hilde-v2/front.webp",
+        "tools/meshy/concepts/hilde-v2/side.webp",
+        "tools/meshy/concepts/hilde-v2/back.webp"
+      ],
+      "model": {
+        "geometry_resolution": "4k",
+        "texture_model": "meshy-n1",
+        "should_remesh": true,
+        "target_polycount": 40000,
+        "save_pre_remeshed_model": true,
+        "image_enhancement": false
+      },
+      "height": 1.7,
+      "actions": [
+        0,
+        128,
+        238
+      ],
+      "texture": 2048
+    },
+    "lysa-v2": {
+      "views": [
+        "tools/meshy/concepts/lysa-v2/front.webp",
+        "tools/meshy/concepts/lysa-v2/side.webp",
+        "tools/meshy/concepts/lysa-v2/back.webp"
+      ],
+      "model": {
+        "geometry_resolution": "4k",
+        "texture_model": "meshy-n1",
+        "should_remesh": true,
+        "target_polycount": 40000,
+        "save_pre_remeshed_model": true,
+        "image_enhancement": false
+      },
+      "height": 1.7,
+      "actions": [
+        0,
+        130,
+        125
+      ],
+      "texture": 2048
+    },
+    "ilyra-v2": {
+      "views": [
+        "tools/meshy/concepts/ilyra-v2/front.webp",
+        "tools/meshy/concepts/ilyra-v2/side.webp",
+        "tools/meshy/concepts/ilyra-v2/back.webp"
+      ],
+      "model": {
+        "geometry_resolution": "4k",
+        "texture_model": "meshy-n1",
+        "should_remesh": true,
+        "target_polycount": 40000,
+        "save_pre_remeshed_model": true,
+        "image_enhancement": false
+      },
+      "height": 1.7,
+      "actions": [
+        0,
+        240,
+        126
+      ],
+      "texture": 2048
+    },
+    "aurel-v2": {
+      "views": [
+        "tools/meshy/concepts/aurel-v2/front.webp",
+        "tools/meshy/concepts/aurel-v2/side.webp",
+        "tools/meshy/concepts/aurel-v2/back.webp"
+      ],
+      "model": {
+        "geometry_resolution": "4k",
+        "texture_model": "meshy-n1",
+        "should_remesh": true,
+        "target_polycount": 40000,
+        "save_pre_remeshed_model": true,
+        "image_enhancement": false
+      },
+      "height": 1.7,
+      "actions": [
+        0,
+        131,
+        221
+      ],
+      "texture": 2048
     }
   }
 }
