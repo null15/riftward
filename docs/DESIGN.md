@@ -436,9 +436,8 @@ Consequences:
   Reference: an anime finisher cut-in with a diagonal letterbox frame.
 - **Budget:** owner's cap is USD 20 to 30 in total. Approved now: Meshy Pro promo
   (USD 1, 1,000 credits) and the free ElevenLabs Creator month. fal is acceptable
-  later if cheap. Owner's yes on 2026-12-12: an ElevenLabs paid plan (the free
-  month is no longer offered; see section 5) and new Meshy models for portal
-  enemies. Ask the owner before any further spend.
+  later if cheap. Owner's yes on 2026-12-12: ElevenLabs spend in principle (no
+  plan picked yet; see section 5) and new Meshy models for portal enemies. Ask the owner before any further spend.
 - **Private preview on Nightveil (owner's yes, 2026-12-12):** each build may go
   to https://riftward.nightveil.dev as development goes, behind a password
   form (`tools/nightveil/deploy.sh`, usage in its header). The password is
@@ -982,8 +981,13 @@ twice. Raw downloads go to `assets-src/` (git-ignored).
   itself. 66 files, 4.8 MB. The game names sounds only through the cue map in
   `src/audio/assets.ts`, so a file can be swapped without code changes.
   ElevenLabs (hero barks, announcer, per-spell sounds, a score with stems):
-  the free Creator month is approved (section 2), but it needs the owner's
-  account and key, and anything past the free month needs the owner's yes. Nobody
+  the owner approved the spend in principle on 2026-12-12 and picks the plan.
+  As read on elevenlabs.io on 2026-12-12: no free trial of a paid plan; the
+  free tier (10k credits) is non-commercial with attribution, so it cannot
+  ship; Starter is USD 1 the first month (offer ends 2026-12-15), then 6, with
+  30k credits; Creator is USD 11 the first month, then 22, with 121k credits.
+  A sound effect costs 200 credits, music about 900 a minute. It needs the
+  owner's account; the key comes in through the secret card, never chat. Nobody
   has listened to the mix yet.
 - **Credit plan (1,000 Meshy credits):** concept 6, model 15, rig 5, clips 3
   each, so about 38 per hero with four clips. 8 heroes ~305, 3 bosses + 2
