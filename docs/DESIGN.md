@@ -837,18 +837,26 @@ the Builder tip once.
   flights run on a clock paced by the square root of game speed, so they
   stay readable at 3x.
 - Casting (DEFAULT, 2026-12-12; owner: "it popped out of nowhere, it should
-  look like the caster is casting it"; `combat.ts`, `spells.ts`). When an
+  look like the caster is casting it"; `combat.ts`, `fx/kits/`). When an
   ability fires the hero plays her third GLB clip (the cast), timed so its
   release pose lands when the charge ends (`release` per model in
-  `heroes.ts`, guessed, not yet measured frame by frame). A rune sigil opens
-  under her and light gathers to her hand for 0.34 s (0.52 s for an
-  ultimate), with the ability's name. Then the shape of the ability's area
-  decides the release: a single target, circle or chain sends a large bolt
-  that lands with a blast, a sigil and a column of light (chains arc on);
-  a line sweeps a blade of light along it; a nova rings out from her; an
-  all-enemies ultimate calls a storm and strikes each enemy from the sky; a
-  buff flares on her and threads to the allies it reaches. Hits wait for the
-  visual to reach them. Sound belongs to the audio stream.
+  `heroes.ts`, guessed, not yet measured frame by frame). She charges for
+  0.34 s (0.52 s for an ultimate), with the ability's name, and releases.
+  Since ask A20 (owner: "All hero VFX re-uses same effect, like that
+  summoning circle - none of the heroes really stand out from each other")
+  the shared rune sigil is gone: each hero has her own effect kit
+  (`src/render/fx/kits/<hero>.ts`) for her charge, her basic attack and
+  hit, and each talent, keyed by talent id, then hero, then the area shape,
+  so a new talent still draws. Brann's shield and stone, Orrin's storm,
+  Juno's reticle, tracers and brass, Hilde's rubble and craters, Kaede's
+  petals and wind cuts, Lysa's void orbs and vortices, Ilyra's stars and
+  lances, Aurel's suns and scorch, Elowen's arrows and leaves; the table is
+  in `docs/notes/hero-fx.md`. Debris falls and bounces, enemies hop and
+  slide back, cracks and scorch stay on the ground for a while. Every pool
+  has a cap; the busiest measured wave (nine maxed heroes, 27 enemies)
+  peaked at 842 live particles and 14 extra draw calls. One-frame effects
+  are drawn once per frame, not once per physics sub-step. Hits wait for
+  the visual to reach them. Sound belongs to the audio stream.
 - Spawn rift and Ward (DEFAULT, 2026-12-12; owner: "spawn is not proper, too
   much like an oval", "the end of line lacks texture"). Enemies come out of
   a rift torn upright across the road's first cell (`src/render/rift.ts`):

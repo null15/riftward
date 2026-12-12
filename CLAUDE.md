@@ -181,9 +181,12 @@ opens its own HUD window and a button on the building bar at the bottom of
 the HUD; its nameplate stays above it and hides off screen. Combat is drawn by `src/render/combat.ts`: each
 ranged hero launches a pooled projectile (`projectiles.ts`) and the hit's
 feedback waits for it to land; a cast plays the hero's third clip, charges on
-her and releases by the ability's area shape (`spells.ts`). Low-level effects
-(sparks, rings, sigils, ribbons, debris) and floating numbers are in
-`effects.ts` and `floaters.ts`. Enemies come out of a torn rift
+her and releases in her own look: each hero has an effect kit
+(`src/render/fx/kits/`, ask A20, `docs/notes/hero-fx.md`) for her charge,
+basic hit and every talent, with physics (sparks, rubble, casings and leaves
+fall and bounce; enemies hop and slide back; cracks and scorch stay on the
+ground). Low-level effects (sparks, chunks, rings, ribbons, decals) and
+floating numbers are in `effects.ts` and `floaters.ts`. Enemies come out of a torn rift
 (`rift.ts`) and march on the Ward (`ward.ts`), which shows lives and reacts
 to leaks. No props or landmarks yet.
 

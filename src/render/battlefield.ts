@@ -746,7 +746,7 @@ export function createBattlefield(
     bodies.begin();
     for (let i = 0; i < count; i++) {
       const e = enemies[i]!;
-      const dist = e.prevDist + (e.dist - e.prevDist) * alpha;
+      const dist = combat.bodyDist(e.id, e.prevDist + (e.dist - e.prevDist) * alpha);
       // Over its first cell an enemy grows out of the rift, still glowing with it.
       rift.emerge(dist, emerging);
       const k = (enemyScales.get(e.defId) ?? 1) * emerging.scale;
@@ -754,7 +754,7 @@ export function createBattlefield(
       pointAt(sim.map, dist, point);
       // Facing: towards a point a little further along the road.
       pointAt(sim.map, dist + 0.2, ahead);
-      const hop = Math.abs(Math.sin(clock * 7 + e.id)) * 0.14 * k;
+      const hop = Math.abs(Math.sin(clock * 7 + e.id)) * 0.14 * k + combat.lift(e.id);
       const x = wx(point.x);
       const z = wz(point.y);
       const yaw = Math.atan2(wx(ahead.x) - x, wz(ahead.y) - z);
@@ -1027,7 +1027,7 @@ export function createBattlefield(
       const rect = canvas.getBoundingClientRect();
       return { x: Math.round(rect.left + ((p.x + 1) / 2) * rect.width), y: Math.round(rect.top + ((1 - p.y) / 2) * rect.height) };
     };
-    (window as unknown as { __battlefield?: Battlefield & { screenOf: typeof screenOf } }).__battlefield = { ...api, screenOf };
+    (window as unknown as { __battlefield?: Battlefield & { screenOf: typeof screenOf; info: typeof renderer.info } }).__battlefield = { ...api, screenOf, info: renderer.info };
   }
   return api;
 }

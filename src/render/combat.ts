@@ -3,10 +3,14 @@ import { type AttackFx, type EnemyState, type HeroState, pointAt, type Sim, type
 import type { Effects } from './effects';
 import type { EnemyBodies } from './enemies';
 import type { Floaters } from './floaters';
+import { fxDelta } from './fx/debug';
+import { createKits, type Kits } from './fx/kits';
+import { type CastCtx, flatDir, type HeroKit, type Shape, type SpellLook, type StrikeCtx } from './fx/kit';
+import { createMotion } from './fx/motion';
+import { drawStatuses, type StatusContext } from './fx/status';
 import type { HeroVisual } from './heroes';
 import { CELL, HERO_HEIGHT, TILE_HEIGHT } from './layout';
 import { createProjectiles, type ShotStyle } from './projectiles';
-import * as spells from './spells';
 
 /**
  * Turns the sim's combat events into what the player sees, in order: the hero swings or casts, a
@@ -14,6 +18,10 @@ import * as spells from './spells';
  * killed enemy burst. The sim has already applied every hit at once; this view holds the feedback back
  * (a "delivery") until the visual arrives, keeps a killed enemy's body standing until then, and keeps
  * its health bar full by the damage still in flight. It never changes the sim.
+ *
+ * What each hero's attack, procs and spells look like comes from her kit (fx/kits.ts); this file owns
+ * the timing. It also moves bodies hit hard (a hop, a knock-back slide, fx/motion.ts) and marks enemies
+ * that are stunned, slowed, marked or burning (fx/status.ts).
  */
 export interface CombatView {
   /** Takes one sim event. Handles damage, kill and abilityCast; ignores the rest. */
@@ -24,6 +32,13 @@ export interface CombatView {
   update(dt: number, alpha: number, camera: Camera): void;
   /** Damage the sim has dealt to an enemy that has not landed on screen yet. */
   pending(enemyId: number): number;
+  /**
+   * The distance along the road to draw a living enemy at, from where the sim puts it this frame. A
+   * knocked-back enemy holds its place until the blow lands, then slides back.
+   */
+  bodyDist(enemyId: number, dist: number): number;
+  /** Extra height of an enemy's body: the hop of a hard hit. */
+  lift(enemyId: number): number;
   /** Draws the bodies of enemies killed by a blow still in flight. Call between `bodies.begin` and `bodies.end`. */
   drawGhosts(bodies: EnemyBodies): void;
   dispose(): void;
@@ -31,9 +46,9 @@ export interface CombatView {
 
 /**
  * A moment combat feedback lands on screen, for the sound: a blow or bolt arrives (`strike`), a spell's
- * effect lands (`cast`: a bolt arriving, or a line, nova, storm or buff leaving her), or a killed enemy
- * bursts (`kill`). Each delivery reports its landing once. When no visual can carry it (every record in
- * flight), it lands at once, so a sound is never lost.
+ * effect lands (`cast`: a bolt or drop arriving, or a line, nova, storm or buff leaving her), or a killed
+ * enemy bursts (`kill`). Each delivery reports its landing once. When no visual can carry it (every
+ * record in flight), it lands at once, so a sound is never lost.
  */
 export type Landing =
   | { kind: 'strike'; heroDefId: string; fx: AttackFx; crit: boolean }
@@ -62,89 +77,57 @@ export interface CombatContext {
   onLand?(landing: Landing): void;
 }
 
-/**
- * Each hero's projectile. Brann is the one melee hero (2.7 cells), but even he stands 1.5 cells or more
- * from the road, so he too sends a short sword wave that ends in his cut: nothing lands on an enemy
- * without a visible line back to the hero.
- */
-const SHOTS: Record<string, ShotStyle> = {
-  kaede: { kind: 'crescent', speed: 30, size: 1.25, arc: 0.1, trail: 1.7 },
-  brann: { kind: 'cleave', speed: 34, size: 1.5, arc: 0, trail: 1.1 },
-  hilde: { kind: 'quake', speed: 26, size: 1.15, arc: 0, trail: 1.5 },
-  juno: { kind: 'tracer', speed: 80, size: 0.75, arc: 0, trail: 3.4 },
-  orrin: { kind: 'spark', speed: 34, size: 1.05, arc: 0.3, trail: 1.9 },
-  lysa: { kind: 'orb', speed: 22, size: 1.2, arc: 0.9, trail: 1.5 },
-  ilyra: { kind: 'lance', speed: 60, size: 0.95, arc: 0, trail: 3.6 },
-  aurel: { kind: 'hammer', speed: 26, size: 0.9, arc: 0.7, trail: 1.3 },
-  elowen: { kind: 'tracer', speed: 46, size: 0.85, arc: 0.45, trail: 2.4 },
-};
-/** A hero without an entry above flies by her attack look. */
-const BY_FX: Record<AttackFx, ShotStyle> = {
-  slash: SHOTS.kaede!,
-  smash: SHOTS.hilde!,
-  shot: SHOTS.juno!,
-  lightning: SHOTS.orrin!,
-  orb: SHOTS.lysa!,
-  beam: SHOTS.ilyra!,
-};
-
 /** Seconds of charge before a spell leaves her hands; ultimates (slot 4) charge longer. */
 const CHARGE = 0.34;
 const CHARGE_ULTIMATE = 0.52;
-/** Spell projectiles are this much bigger than the hero's basic shot. */
-const SPELL_SCALE = 1.9;
-/** How long a line spell takes to run its length, and a nova to reach its edge. */
-const SWEEP_TIME = 0.24;
+/** A nova's ring takes this long to reach its edge. */
 const NOVA_TIME = 0.45;
 /** A storm's strikes fall over this long, one after another. */
 const STORM_SPREAD = 0.45;
+const STORM_LEAD = 0.18;
+/** Where a dropped spell falls from, relative to its target: high up and a little beyond it. */
+const DROP_FROM = new Vector3(0.8, 11, -4);
+/** How far out of a body's centre, as a share of its radius, a hit is drawn (see skin). */
+const SKIN = 0.85;
+/** The longest step the combat view takes at once (see update). */
+const SUB_STEP = 1 / 30;
 const MAX_DELIVERIES = 320;
 const MAX_GHOSTS = 96;
+/** Enemies a spell without damage (a flash, a curse, a burning ground) is drawn on, at most. */
+const MAX_MARKS = 40;
 
 type DamageEvent = Extract<SimEvent, { type: 'damage' }>;
 type KillEvent = Extract<SimEvent, { type: 'kill' }>;
 type CastEvent = Extract<SimEvent, { type: 'abilityCast' }>;
-type Shape = 'target' | 'circle' | 'nova' | 'line' | 'chain' | 'all' | 'buff';
 
-/** One blow or spell whose feedback waits for its visual to arrive. Pooled. */
-interface Delivery {
+/** One blow or spell whose feedback waits for its visual to arrive. Pooled. It is the kits' cast and strike context. */
+interface Delivery extends CastCtx, StrikeCtx {
   live: boolean;
   kind: 'strike' | 'cast';
-  heroUid: number;
-  defId: string;
-  /** The spell a cast delivery carries; empty for a strike. */
-  talentId: string;
+  kit: HeroKit;
+  look: SpellLook;
   /** Set once its landing has been reported, so a delivery never sounds twice. */
   sounded: boolean;
   fx: AttackFx;
   style: ShotStyle;
-  color: Color;
-  /** The enemy the blow or spell was aimed at, or -1. */
-  enemyId: number;
   amount: number;
-  crit: boolean;
   /** Proc hits of a strike, or every hit of a cast. */
   hits: DamageEvent[];
-  /** For a cast: when each hit shows, in seconds from the cast. NaN once shown. */
+  /** When each hit shows, in seconds of the delivery's age. Infinity until known, NaN once shown. */
   times: number[];
   kills: KillEvent[];
-  /** Set when the projectile has landed (strike) or every hit has shown (cast). */
+  /** Enemies a spell without damage is drawn on, and when. NaN once drawn. */
+  marks: number[];
+  markTimes: number[];
+  /** A strike has landed and only its procs are left. */
+  landed: boolean;
+  /** Every hit has shown. */
   done: boolean;
-  // Cast only.
-  shape: Shape;
-  big: boolean;
-  /** Area size in world units: radius, or line length. */
-  reach: number;
-  width: number;
-  age: number;
-  charge: number;
   released: boolean;
-  tick: number;
-  /** When the cast is over, in seconds from the cast. */
+  /** When the cast is over, in seconds of its age. */
   end: number;
-  hands: Vector3;
-  feet: Vector3;
-  aim: Vector3;
+  chest: Vector3;
+  allyPoints: Vector3[];
 }
 
 interface Ghost {
@@ -163,21 +146,26 @@ export function createCombatView(ctx: CombatContext): CombatView {
   const { sim, effects, floaters, wx, wz } = ctx;
   const white = new Color('#ffffff');
   const ember = new Color('#ff8a3d');
-  /** Allies a buff reaches, as points reused from a fixed set. */
-  const allies: Vector3[] = [];
-  const allyPoints: Vector3[] = Array.from({ length: 16 }, () => new Vector3());
+  const motion = createMotion();
+  // Kits may fly shots that carry no hit (an arrow of a rain); the projectiles are made below.
+  const kits: Kits = createKits(effects, {
+    shoot: (style, from, to, color, scale) => projectiles.launch(style, from, to, -1, color, false, null, scale),
+  });
 
   const deliveries: Delivery[] = [];
   for (let i = 0; i < MAX_DELIVERIES; i++) {
+    const kit = kits.of('');
     deliveries.push({
       live: false,
       kind: 'strike',
+      kit,
+      look: kit.spell,
       heroUid: 0,
       defId: '',
       talentId: '',
       sounded: false,
       fx: 'slash',
-      style: SHOTS.kaede!,
+      style: kit.shot,
       color: new Color(),
       enemyId: -1,
       amount: 0,
@@ -185,19 +173,29 @@ export function createCombatView(ctx: CombatContext): CombatView {
       hits: [],
       times: [],
       kills: [],
+      marks: [],
+      markTimes: [],
+      landed: false,
       done: false,
       shape: 'target',
       big: false,
       reach: 0,
       width: 0,
+      seconds: 0,
       age: 0,
       charge: 0,
+      since: 0,
       released: false,
-      tick: 0,
       end: 0,
+      from: new Vector3(),
+      to: new Vector3(),
       hands: new Vector3(),
       feet: new Vector3(),
+      chest: new Vector3(),
       aim: new Vector3(),
+      dir: new Vector3(1, 0, 0),
+      allies: [],
+      allyPoints: Array.from({ length: 12 }, () => new Vector3()),
     });
   }
   let cursor = 0;
@@ -211,11 +209,15 @@ export function createCombatView(ctx: CombatContext): CombatView {
       d.hits.length = 0;
       d.times.length = 0;
       d.kills.length = 0;
+      d.marks.length = 0;
+      d.markTimes.length = 0;
+      (d.allies as Vector3[]).length = 0;
       d.done = false;
+      d.landed = false;
       d.sounded = false;
       d.released = false;
       d.age = 0;
-      d.tick = 0;
+      d.since = 0;
       return d;
     }
     return null;
@@ -235,6 +237,7 @@ export function createCombatView(ctx: CombatContext): CombatView {
     if (left > 0.5) inFlight.set(enemyId, left);
     else inFlight.delete(enemyId);
   };
+  const isHeld = (enemyId: number): boolean => inFlight.has(enemyId);
 
   // ---------- positions ----------
   const byId = new Map<number, EnemyState>();
@@ -244,16 +247,35 @@ export function createCombatView(ctx: CombatContext): CombatView {
   function locate(enemyId: number, out: Vector3): boolean {
     const e = byId.get(enemyId);
     if (!e) return false;
-    pointAt(sim.map, e.prevDist + (e.dist - e.prevDist) * alpha, point);
-    out.set(wx(point.x), ctx.enemyRadius * ctx.enemyScale(e.defId), wz(point.y));
+    pointAt(sim.map, e.prevDist + (e.dist - e.prevDist) * alpha + motion.slide(enemyId), point);
+    out.set(wx(point.x), ctx.enemyRadius * ctx.enemyScale(e.defId) + motion.lift(enemyId), wz(point.y));
+    return true;
+  }
+  /** The camera, as of the last frame: hits are drawn on the side of a body that faces it. */
+  const eye = new Vector3(0, 40, 40);
+  const toEye = new Vector3();
+  /**
+   * Moves a point at a body's centre out to its skin on the camera's side. A flash inside the body is
+   * hidden by it; on the skin it reads, and the enemy stays visible behind the light.
+   */
+  function skin(out: Vector3, scale: number): Vector3 {
+    toEye.subVectors(eye, out);
+    const length = toEye.length();
+    if (length > 1e-3) out.addScaledVector(toEye, (ctx.enemyRadius * scale * SKIN) / length);
+    return out;
+  }
+  /** Where a blow or spell meets a living enemy: its body, on the side facing the camera. */
+  function aimAt(enemyId: number, out: Vector3): boolean {
+    if (!locate(enemyId, out)) return false;
+    skin(out, ctx.enemyScale(byId.get(enemyId)!.defId));
     return true;
   }
   /** Where a hit shows: the enemy's body if it still lives, else where the hit found it. */
   function hitPoint(e: DamageEvent, out: Vector3): Vector3 {
-    if (locate(e.enemyId, out)) return out;
+    if (aimAt(e.enemyId, out)) return out;
     const ghost = findGhost(e.enemyId);
-    const k = ghost ? ghost.k : 1;
-    return out.set(wx(e.x), ctx.enemyRadius * k, wz(e.y));
+    if (ghost) return skin(out.set(ghost.x, ctx.enemyRadius * ghost.k, ghost.z), ghost.k);
+    return skin(out.set(wx(e.x), ctx.enemyRadius, wz(e.y)), 1);
   }
   const heroByUid = (uid: number): HeroState | undefined => sim.state.heroes.find((h) => h.uid === uid);
   const heroColors = new Map<string, Color>();
@@ -262,7 +284,7 @@ export function createCombatView(ctx: CombatContext): CombatView {
     if (!color) heroColors.set(defId, (color = new Color(sim.heroDefs.get(defId)?.visual.color ?? '#ffffff')));
     return color;
   };
-  const styleOf = (defId: string): ShotStyle => SHOTS[defId] ?? BY_FX[sim.heroDefs.get(defId)?.visual.fx ?? 'slash'];
+  const fxOf = (defId: string): AttackFx => sim.heroDefs.get(defId)?.visual.fx ?? 'slash';
   /** Her hands, at weapon height, reaching a little towards the aim. */
   function handsOf(hero: HeroState, aimX: number, aimZ: number, out: Vector3): Vector3 {
     const x = wx(hero.col + 0.5);
@@ -300,14 +322,21 @@ export function createCombatView(ctx: CombatContext): CombatView {
     }
     return yaw;
   }
+  const ghostAt = new Vector3();
   function addGhost(kill: KillEvent): void {
     if (ghostCount >= MAX_GHOSTS || findGhost(kill.enemyId)) return;
     const g = ghosts[ghostCount++]!;
     g.enemyId = kill.enemyId;
     g.defId = kill.enemyDefId;
     g.body = ctx.enemyBody(kill.enemyId, kill.enemyDefId);
-    g.x = wx(kill.x);
-    g.z = wz(kill.y);
+    // A body knocked back by the blow that killed it still stands where it was drawn.
+    if (locate(kill.enemyId, ghostAt)) {
+      g.x = ghostAt.x;
+      g.z = ghostAt.z;
+    } else {
+      g.x = wx(kill.x);
+      g.z = wz(kill.y);
+    }
     g.yaw = headingAt(kill.x, kill.y);
     g.k = ctx.enemyScale(kill.enemyDefId);
     g.color.copy(ctx.enemyColor(kill.enemyDefId));
@@ -352,7 +381,7 @@ export function createCombatView(ctx: CombatContext): CombatView {
 
   // ---------- feedback ----------
   const at = new Vector3();
-  const from = new Vector3();
+  const prev = new Vector3();
   const lift = new Vector3();
   function killed(e: KillEvent): void {
     const ghost = findGhost(e.enemyId);
@@ -375,14 +404,56 @@ export function createCombatView(ctx: CombatContext): CombatView {
       d.kills.splice(i, 1);
     }
   }
-  /** A single ability hit shows: flash, spark and its number. */
-  function showAbilityHit(d: Delivery, e: DamageEvent): void {
-    hitPoint(e, at);
-    clearPending(e.enemyId, e.amount);
-    ctx.flash(e.enemyId, e.source === 'ability' ? 1 : 0.7);
-    effects.spark(at, d.color, e.source === 'ability' ? 1.2 : 0.6);
-    if (e.source === 'ability') floaters.pop(lift.copy(at).setY(at.y + 0.9), `${Math.round(e.amount)}`, e.crit ? 'crit' : 'ability');
+  /** Where hit i's chain comes from: the hit before it, or where the blow or spell landed. */
+  function prevOf(d: Delivery, i: number, out: Vector3): Vector3 {
+    if (i <= 0) return out.copy(d.to);
+    return hitPoint(d.hits[i - 1]!, out);
   }
+  /** Shows a delivery's hits (and marks) whose time has come; true when none is left. */
+  function showDue(d: Delivery): boolean {
+    let left = 0;
+    for (let i = 0; i < d.hits.length; i++) {
+      const time = d.times[i]!;
+      if (Number.isNaN(time)) continue;
+      if (time > d.age) {
+        left++;
+        continue;
+      }
+      const hit = d.hits[i]!;
+      prevOf(d, i, prev);
+      hitPoint(hit, at);
+      clearPending(hit.enemyId, hit.amount);
+      d.times[i] = NaN;
+      if (d.kind === 'strike') {
+        ctx.flash(hit.enemyId, 0.7);
+        d.kit.proc(effects, d, at, prev, i);
+        if (d.kit.procKick > 0) motion.kick(hit.enemyId, d.kit.procKick / ctx.enemyScale(enemyDefOf(hit.enemyId)));
+      } else {
+        sound(d);
+        const ability = hit.source === 'ability';
+        ctx.flash(hit.enemyId, ability ? 1 : 0.7);
+        d.look.hit(effects, d, at, i, prev);
+        if (ability) floaters.pop(lift.copy(at).setY(at.y + 0.9), `${Math.round(hit.amount)}`, hit.crit ? 'crit' : 'ability');
+        if (d.look.kick > 0) motion.kick(hit.enemyId, d.look.kick / ctx.enemyScale(enemyDefOf(hit.enemyId)));
+      }
+      deliverKills(d, hit.enemyId);
+    }
+    for (let j = 0; j < d.marks.length; j++) {
+      const time = d.markTimes[j]!;
+      if (Number.isNaN(time)) continue;
+      if (time > d.age) {
+        left++;
+        continue;
+      }
+      d.markTimes[j] = NaN;
+      if (!aimAt(d.marks[j]!, at)) continue;
+      sound(d);
+      d.look.hit(effects, d, at, j, j === 0 ? d.to : prev);
+      prev.copy(at);
+    }
+    return left === 0;
+  }
+  const enemyDefOf = (enemyId: number): string => byId.get(enemyId)?.defId ?? '';
 
   // ---------- projectiles ----------
   const projectiles = createProjectiles<Delivery | null>(ctx.scene, effects, ctx.quality, (d, landAt, landFrom, _style, crit) => {
@@ -393,50 +464,47 @@ export function createCombatView(ctx: CombatContext): CombatView {
 
   function landStrike(d: Delivery, landAt: Vector3, landFrom: Vector3, crit: boolean): void {
     sound(d);
-    effects.strike(d.fx, landFrom, landAt, d.color, crit);
+    d.to.copy(landAt);
+    d.from.copy(landFrom);
+    d.crit = crit;
+    d.kit.strike(effects, d);
     clearPending(d.enemyId, d.amount);
     ctx.flash(d.enemyId, 1);
+    if (d.kit.kick > 0) motion.kick(d.enemyId, (d.kit.kick * (crit ? 1.4 : 1)) / ctx.enemyScale(enemyDefOf(d.enemyId)));
     if (d.crit) floaters.pop(lift.copy(landAt).setY(landAt.y + 0.9), `${Math.round(d.amount)}`, 'crit');
-    from.copy(landAt);
-    let fromId = d.enemyId;
-    for (const hit of d.hits) {
-      clearPending(hit.enemyId, hit.amount);
-      ctx.flash(hit.enemyId, 0.7);
-      hitPoint(hit, at);
-      if (d.fx === 'lightning') {
-        if (hit.enemyId !== fromId) effects.arc(from, at, d.color);
-        from.copy(at);
-        fromId = hit.enemyId;
-      } else {
-        effects.spark(at, d.color, 0.55);
-      }
+    deliverKills(d, d.enemyId);
+    // Her procs show by her kit's timing: a chain jumps one enemy after another, a pierce runs on.
+    d.landed = true;
+    d.age = 0;
+    for (let i = 0; i < d.hits.length; i++) {
+      prevOf(d, i, prev);
+      hitPoint(d.hits[i]!, at);
+      d.times[i] = Math.max(0, d.kit.procStart(effects, d, at, prev, i));
     }
-    // A blow or bolt whose splash hit something shows the splash as a ring on the ground.
-    if (d.hits.length > 0 && (d.fx === 'smash' || d.fx === 'orb')) effects.ring(landAt, d.color, 1.25 * CELL, 0.32);
+    if (showDue(d)) finish(d);
+  }
+  /** A delivery whose every hit has shown: what is still held (a hit that joined late) shows now. */
+  function finish(d: Delivery): void {
+    for (let i = 0; i < d.hits.length; i++) {
+      if (Number.isNaN(d.times[i] ?? 0)) continue;
+      clearPending(d.hits[i]!.enemyId, d.hits[i]!.amount);
+      ctx.flash(d.hits[i]!.enemyId, 0.7);
+    }
     deliverKills(d, null);
     d.live = false;
   }
 
   function landCast(d: Delivery, landAt: Vector3): void {
-    // The bolt of a targeted spell has arrived: the impact, then every hit at once.
+    // The bolt or drop of a targeted spell has arrived: its impact, then its hits by its stagger.
     sound(d);
-    if (d.shape === 'circle') spells.blast(effects, landAt, d.color, d.reach, d.big);
-    else spells.impact(effects, landAt, d.color, d.shape === 'chain' ? 1.4 : 1.8, d.big);
-    from.copy(landAt);
-    let fromId = d.enemyId;
-    for (let i = 0; i < d.hits.length; i++) {
-      const hit = d.hits[i]!;
-      if (d.shape === 'chain' && hit.enemyId !== fromId) {
-        hitPoint(hit, at);
-        effects.arc(from, at, d.color);
-        from.copy(at);
-        fromId = hit.enemyId;
-      }
-      showAbilityHit(d, hit);
-      d.times[i] = NaN;
+    d.to.copy(landAt);
+    d.landed = true;
+    d.look.land?.(effects, d, landAt);
+    for (let i = 0; i < d.hits.length; i++) d.times[i] = d.age + i * d.look.stagger;
+    if (showDue(d)) {
+      deliverKills(d, null);
+      d.done = true;
     }
-    deliverKills(d, null);
-    d.done = true;
   }
 
   // ---------- events ----------
@@ -456,7 +524,7 @@ export function createCombatView(ctx: CombatContext): CombatView {
     if (!d) {
       // Every record is in flight: show the hit, and sound it, at once.
       ctx.flash(e.enemyId, 1);
-      soundStrike(hero.defId, sim.heroDefs.get(hero.defId)?.visual.fx ?? 'slash', e.crit);
+      soundStrike(hero.defId, fxOf(hero.defId), e.crit);
       lastDamage = null;
       return;
     }
@@ -464,8 +532,9 @@ export function createCombatView(ctx: CombatContext): CombatView {
     d.heroUid = hero.uid;
     d.defId = hero.defId;
     d.talentId = '';
-    d.fx = sim.heroDefs.get(hero.defId)?.visual.fx ?? 'slash';
-    d.style = styleOf(hero.defId);
+    d.kit = kits.of(hero.defId);
+    d.fx = fxOf(hero.defId);
+    d.style = d.kit.shot;
     d.color.copy(heroColor(hero.defId));
     d.enemyId = e.enemyId;
     d.amount = e.amount;
@@ -475,7 +544,17 @@ export function createCombatView(ctx: CombatContext): CombatView {
     lastRef.d = d;
     lastRef.enemyId = e.enemyId;
     lastDamage = lastRef;
-    projectiles.launch(d.style, handsOf(hero, at.x, at.z, scratch), at, e.enemyId, d.color, e.crit, d);
+    handsOf(hero, at.x, at.z, d.from);
+    d.to.copy(at);
+    d.kit.launch(effects, d);
+    projectiles.launch(d.style, d.from, at, e.enemyId, d.color, e.crit, d);
+  }
+
+  /** The longest timed part of a talent's actions (a stun, slow, burn or buff), in seconds. */
+  function longest(actions: readonly { do: string }[]): number {
+    let seconds = 0;
+    for (const action of actions) if ('seconds' in action && typeof action.seconds === 'number') seconds = Math.max(seconds, action.seconds);
+    return seconds;
   }
 
   function cast(e: CastEvent, hero: HeroState): void {
@@ -493,16 +572,20 @@ export function createCombatView(ctx: CombatContext): CombatView {
     d.heroUid = hero.uid;
     d.defId = hero.defId;
     d.talentId = e.talentId;
-    d.fx = sim.heroDefs.get(hero.defId)?.visual.fx ?? 'slash';
-    d.style = styleOf(hero.defId);
+    d.kit = kits.of(hero.defId);
+    d.look = kits.look(d.kit, e.talentId);
+    d.fx = fxOf(hero.defId);
+    d.style = d.look.shot ?? d.kit.shot;
     d.color.copy(heroColor(hero.defId));
     d.enemyId = e.targetId ?? -1;
     d.amount = 0;
     d.crit = false;
     d.big = e.slot >= 3;
     d.charge = d.big ? CHARGE_ULTIMATE : CHARGE;
+    d.since = -d.charge;
+    d.seconds = longest(active.actions);
     // The spell's look follows the area of its first action that touches enemies.
-    d.shape = 'buff';
+    let shape: Shape = 'buff';
     d.reach = 0;
     d.width = 0;
     for (const action of active.actions) {
@@ -512,7 +595,7 @@ export function createCombatView(ctx: CombatContext): CombatView {
       }
       if (!('area' in action)) continue;
       const area = action.area;
-      d.shape = area.shape;
+      shape = area.shape;
       if (area.shape === 'circle' || area.shape === 'nova') d.reach = area.radius * CELL;
       else if (area.shape === 'line') {
         d.reach = area.length * CELL;
@@ -520,143 +603,164 @@ export function createCombatView(ctx: CombatContext): CombatView {
       } else if (area.shape === 'chain') d.reach = area.radius * CELL;
       break;
     }
-    if (d.shape !== 'buff' && d.shape !== 'nova' && d.shape !== 'all' && e.targetId === null) d.shape = 'nova';
-    d.aim.set(wx(e.x), 0, wz(e.y));
-    if (e.targetId !== null) locate(e.targetId, d.aim);
+    if (shape !== 'buff' && shape !== 'nova' && shape !== 'all' && e.targetId === null) shape = 'nova';
+    d.shape = shape;
+    d.aim.set(wx(e.x), ctx.enemyRadius, wz(e.y));
+    if (e.targetId !== null) aimAt(e.targetId, d.aim);
     handsOf(hero, d.aim.x, d.aim.z, d.hands);
     feetOf(hero, d.feet);
+    d.chest.copy(d.feet).setY(d.hands.y);
+    flatDir(d.feet, d.aim, d.dir);
+    d.to.copy(d.aim);
+    d.from.copy(d.hands);
     d.end = d.charge + 0.6;
     open.set(hero.uid, d);
     lastDamage = null;
 
     // The charge runs on the paced clock (see update); her clip runs on real time, so it gets the real lead.
     ctx.heroViews.get(hero.uid)?.cast(d.aim.x, d.aim.z, d.charge / Math.sqrt(sim.state.speed));
-    spells.chargeStart(effects, d.hands, d.feet, d.color, d.charge, d.big);
     const name = talent?.name;
     if (name) floaters.pop(scratch.set(d.feet.x, TILE_HEIGHT + HERO_HEIGHT * 1.15, d.feet.z), name, 'cast', sim.heroDefs.get(hero.defId)?.visual.color);
   }
 
+  /** Enemies a spell without damage is drawn on: those in reach of her (a nova), or all (a storm). */
+  function gatherMarks(d: Delivery): void {
+    if (d.hits.length > 0 || (d.shape !== 'nova' && d.shape !== 'all')) return;
+    const r2 = (d.reach / CELL) ** 2;
+    const hero = heroByUid(d.heroUid);
+    for (const e of sim.state.enemies) {
+      if (d.marks.length >= MAX_MARKS) break;
+      if (d.shape === 'nova' && hero && (e.x - hero.col - 0.5) ** 2 + (e.y - hero.row - 0.5) ** 2 > r2) continue;
+      d.marks.push(e.id);
+      d.markTimes.push(Infinity);
+    }
+  }
+
   function releaseCast(d: Delivery): void {
     d.released = true;
+    d.since = 0;
     const hero = heroByUid(d.heroUid);
     if (hero) {
       // She may have turned; aim again at where the target is now.
-      if (d.enemyId >= 0) locate(d.enemyId, d.aim);
+      if (d.enemyId >= 0) aimAt(d.enemyId, d.aim);
       handsOf(hero, d.aim.x, d.aim.z, d.hands);
+      flatDir(d.feet, d.aim, d.dir);
     }
-    spells.release(effects, d.hands, d.feet, d.color, d.big);
-    // A line, nova, storm or buff lands as it leaves her; a bolt sounds when it arrives (landCast).
-    if (d.shape !== 'target' && d.shape !== 'circle' && d.shape !== 'chain') sound(d);
+    d.chest.copy(d.feet).setY(d.hands.y);
+    d.to.copy(d.aim);
+    gatherMarks(d);
+    if (d.shape === 'buff') gatherAllies(d, hero);
+    d.look.release(effects, d);
     const t0 = d.age;
+    d.end = t0 + 0.6 + d.look.linger;
     switch (d.shape) {
       case 'target':
       case 'circle':
       case 'chain': {
-        // A spell bolt: the hero's own projectile, much bigger, landing with the impact (landCast).
-        if (d.enemyId < 0 || !locate(d.enemyId, scratch2)) scratch2.copy(d.aim).setY(ctx.enemyRadius);
-        projectiles.launch(d.style, d.hands, scratch2, d.enemyId, d.color, true, d, SPELL_SCALE);
-        d.end = t0 + 0.9;
+        // A spell bolt flown from her hands, or dropped from the sky, landing with the impact (landCast).
+        if (d.enemyId < 0 || !aimAt(d.enemyId, scratch2)) scratch2.copy(d.aim).setY(ctx.enemyRadius);
+        const scale = d.look.shot ? 1 : d.look.scale;
+        if (d.look.via === 'drop') {
+          scratch.copy(scratch2).add(DROP_FROM);
+          projectiles.launch(d.style, scratch, scratch2, d.enemyId, d.color, true, d, scale);
+        } else projectiles.launch(d.style, d.hands, scratch2, d.enemyId, d.color, true, d, scale);
+        d.end = t0 + 0.9 + d.look.linger;
         return;
       }
       case 'line': {
         // A wave runs from her along the line; each enemy shows its hit as the wave passes it.
-        scratch.subVectors(d.aim, d.feet).setY(0);
-        if (scratch.lengthSq() < 1e-6) scratch.set(1, 0, 0);
-        scratch.normalize();
-        scratch2.copy(d.feet).addScaledVector(scratch, d.reach);
+        sound(d);
+        const time = d.look.sweepTime;
+        scratch2.copy(d.feet).addScaledVector(d.dir, d.reach);
         scratch2.y = d.hands.y * 0.6;
-        const start = lift.copy(d.hands);
-        spells.sweep(effects, start, scratch2, d.color, Math.max(0.6, d.width * 0.8), SWEEP_TIME);
-        projectiles.launch(d.style, start, scratch2, -1, d.color, true, null, SPELL_SCALE);
+        projectiles.launch(d.style, d.hands, scratch2, -1, d.color, true, null, d.look.shot ? 1 : d.look.scale, time);
         for (let i = 0; i < d.hits.length; i++) {
           const hit = d.hits[i]!;
-          const along = Math.max(0, (wx(hit.x) - d.feet.x) * scratch.x + (wz(hit.y) - d.feet.z) * scratch.z);
-          d.times[i] = t0 + SWEEP_TIME * Math.min(1, along / Math.max(1e-3, d.reach));
+          const along = Math.max(0, (wx(hit.x) - d.feet.x) * d.dir.x + (wz(hit.y) - d.feet.z) * d.dir.z);
+          d.times[i] = t0 + time * Math.min(1, along / Math.max(1e-3, d.reach));
         }
-        d.end = t0 + SWEEP_TIME + 0.4;
+        d.end = t0 + time + 0.4 + d.look.linger;
         return;
       }
       case 'nova': {
-        scratch.copy(d.feet);
-        scratch.y = d.hands.y;
-        spells.nova(effects, d.feet, scratch, d.color, Math.max(1.5, d.reach), d.big);
-        for (let i = 0; i < d.hits.length; i++) {
-          const hit = d.hits[i]!;
-          const share = Math.min(1, Math.hypot(wx(hit.x) - d.feet.x, wz(hit.y) - d.feet.z) / Math.max(1e-3, d.reach));
+        sound(d);
+        const timeOf = (x: number, y: number): number => {
+          const share = Math.min(1, Math.hypot(wx(x) - d.feet.x, wz(y) - d.feet.z) / Math.max(1e-3, d.reach));
           // The ring's reach grows as 1 - (1 - k)^3 over its life; show each hit as the ring passes it.
-          d.times[i] = t0 + NOVA_TIME * (1 - Math.cbrt(1 - share * 0.98));
+          return t0 + NOVA_TIME * (1 - Math.cbrt(1 - share * 0.98));
+        };
+        for (let i = 0; i < d.hits.length; i++) d.times[i] = timeOf(d.hits[i]!.x, d.hits[i]!.y);
+        for (let j = 0; j < d.marks.length; j++) {
+          const e = byId.get(d.marks[j]!);
+          d.markTimes[j] = e ? timeOf(e.x, e.y) : t0;
         }
-        d.end = t0 + NOVA_TIME + 0.3;
+        d.end = t0 + NOVA_TIME + 0.3 + d.look.linger;
         return;
       }
       case 'all': {
-        spells.stormCall(effects, d.feet, d.color);
+        // A storm sounds with its first strike.
         const n = d.hits.length;
-        for (let i = 0; i < n; i++) d.times[i] = t0 + 0.18 + (n > 1 ? (STORM_SPREAD * i) / (n - 1) : 0);
-        d.end = t0 + 0.18 + STORM_SPREAD + 0.4;
+        for (let i = 0; i < n; i++) d.times[i] = t0 + STORM_LEAD + (n > 1 ? (STORM_SPREAD * i) / (n - 1) : 0);
+        const m = d.marks.length;
+        for (let j = 0; j < m; j++) d.markTimes[j] = t0 + STORM_LEAD + (m > 1 ? (STORM_SPREAD * j) / (m - 1) : 0);
+        if (n === 0 && m === 0) sound(d);
+        d.end = t0 + STORM_LEAD + STORM_SPREAD + 0.4 + d.look.linger;
         return;
       }
       case 'buff': {
-        scratch.copy(d.feet);
-        scratch.y = d.hands.y;
-        allies.length = 0;
-        if (d.reach > 0 && hero) {
-          const r2 = (d.reach / CELL) ** 2;
-          let n = 0;
-          for (const ally of sim.state.heroes) {
-            if (ally === hero) continue;
-            const dx = ally.col - hero.col;
-            const dy = ally.row - hero.row;
-            if (dx * dx + dy * dy > r2 || n >= allyPoints.length) continue;
-            allies.push(allyPoints[n++]!.set(wx(ally.col + 0.5), d.hands.y, wz(ally.row + 0.5)));
-          }
-        }
-        spells.empower(effects, d.feet, scratch, d.color, allies, d.reach);
+        sound(d);
         d.done = true;
-        d.end = t0 + 0.1;
+        d.end = t0 + 0.1 + d.look.linger;
         return;
       }
     }
   }
+  function gatherAllies(d: Delivery, hero: HeroState | undefined): void {
+    const allies = d.allies as Vector3[];
+    allies.length = 0;
+    if (d.reach <= 0 || !hero) return;
+    const r2 = (d.reach / CELL) ** 2;
+    let n = 0;
+    for (const ally of sim.state.heroes) {
+      if (ally === hero) continue;
+      const dx = ally.col - hero.col;
+      const dy = ally.row - hero.row;
+      if (dx * dx + dy * dy > r2 || n >= d.allyPoints.length) continue;
+      allies.push(d.allyPoints[n++]!.set(wx(ally.col + 0.5), d.hands.y, wz(ally.row + 0.5)));
+    }
+  }
+
   function updateCast(d: Delivery, dt: number): void {
     d.age += dt;
+    d.since = d.age - d.charge;
     if (!d.released) {
-      d.tick += dt;
-      if (d.tick > (ctx.quality === 'high' ? 0.03 : 0.06)) {
-        d.tick = 0;
-        spells.chargeTick(effects, d.hands, d.color, d.big);
-      }
+      if (d.enemyId >= 0) aimAt(d.enemyId, d.aim);
+      d.look.charge(effects, d, Math.min(1, d.age / d.charge), dt);
       if (d.age >= d.charge) releaseCast(d);
       return;
     }
-    // Hits of a line, nova or storm show one by one, each at its own moment.
-    if (d.shape === 'line' || d.shape === 'nova' || d.shape === 'all') {
-      let left = 0;
-      for (let i = 0; i < d.hits.length; i++) {
-        const time = d.times[i]!;
-        if (Number.isNaN(time)) continue;
-        if (time > d.age) {
-          left++;
-          continue;
-        }
-        const hit = d.hits[i]!;
-        if (d.shape === 'all') spells.skyStrike(effects, hitPoint(hit, at), d.color);
-        showAbilityHit(d, hit);
-        deliverKills(d, hit.enemyId);
-        d.times[i] = NaN;
-      }
-      if (left === 0) {
-        deliverKills(d, null);
-        d.done = true;
-      }
-    }
-    if (d.done && d.age >= d.end) {
-      // Anything still held (a hit that joined late) shows now.
-      for (let i = 0; i < d.hits.length; i++) if (!Number.isNaN(d.times[i] ?? 0)) showAbilityHit(d, d.hits[i]!);
+    d.look.travel?.(effects, d, dt);
+    if (!d.done && showDue(d) && (d.shape !== 'target' && d.shape !== 'circle' && d.shape !== 'chain' ? true : d.sounded)) {
       deliverKills(d, null);
-      d.live = false;
+      d.done = true;
     }
+    if (d.done && d.age >= d.end) finish(d);
   }
+
+  function updateStrike(d: Delivery, dt: number): void {
+    d.age += dt;
+    if (showDue(d)) finish(d);
+  }
+
+  const statusCtx: StatusContext = {
+    locate,
+    radius: (defId) => ctx.enemyRadius * ctx.enemyScale(defId),
+    heroColor: (uid) => {
+      const hero = heroByUid(uid);
+      return hero ? heroColor(hero.defId) : null;
+    },
+  };
+  let clock = 0;
 
   const api: CombatView = {
     handle(e) {
@@ -668,9 +772,9 @@ export function createCombatView(ctx: CombatContext): CombatView {
             return;
           }
           const d = hero ? open.get(hero.uid) : undefined;
-          if (d && d.live && !d.done && (e.source === 'proc' || (e.source === 'ability' && d.kind === 'cast'))) {
+          if (d && d.live && !d.done && !d.landed && (e.source === 'proc' || (e.source === 'ability' && d.kind === 'cast'))) {
             d.hits.push(e);
-            d.times.push(d.kind === 'cast' && !d.released ? Infinity : d.age);
+            d.times.push(Infinity);
             addPending(e.enemyId, e.amount);
             lastRef.d = d;
             lastRef.enemyId = e.enemyId;
@@ -680,9 +784,9 @@ export function createCombatView(ctx: CombatContext): CombatView {
           lastDamage = null;
           hitPoint(e, at);
           if (e.source === 'burn') {
-            // Burns tick quietly: a faint warm flicker, no number.
+            // Burns tick quietly: a faint warm flicker, no number. The flames are the status markers.
             ctx.flash(e.enemyId, 0.3);
-            if (Math.random() < 0.5) effects.spark(at, ember, 0.4);
+            if (Math.random() < 0.3) effects.spark(at, hero ? heroColor(hero.defId) : ember, 0.4);
             return;
           }
           ctx.flash(e.enemyId, e.source === 'ability' ? 1 : 0.7);
@@ -715,24 +819,51 @@ export function createCombatView(ctx: CombatContext): CombatView {
       lastDamage = null;
     },
 
-    update(dt, frameAlpha, camera) {
+    update(rawDt, frameAlpha, camera) {
+      const dt = fxDelta(rawDt);
       alpha = frameAlpha;
+      eye.copy(camera.position);
       byId.clear();
       for (const e of sim.state.enemies) byId.set(e.id, e);
+      // A long frame (a slow machine, or a dev clock step) runs in short steps, so a sweep lays every
+      // segment, a chain jumps in order and what each step spawns ages from that step (effects.advance).
+      const steps = Math.max(1, Math.ceil(dt / SUB_STEP - 1e-6));
+      const h = dt / steps;
       // Faster game speeds hurry the effects a little, so a shot never trails far behind its target.
-      const paced = dt * Math.sqrt(sim.state.speed);
-      for (const d of deliveries) if (d.live && d.kind === 'cast') updateCast(d, paced);
-      projectiles.update(paced, camera, locate);
+      const paced = h * Math.sqrt(sim.state.speed);
+      for (let j = 0; j < steps; j++) {
+        clock += h;
+        // A charge draws itself each step; only the last step's copy is kept (no stacked glare).
+        effects.clearNow();
+        for (const d of deliveries) {
+          if (!d.live) continue;
+          if (d.kind === 'cast') updateCast(d, paced);
+          else if (d.landed) updateStrike(d, paced);
+        }
+        projectiles.update(paced, camera, aimAt);
+        motion.update(h, isHeld);
+        effects.advance(h);
+      }
+      motion.endFrame();
+      drawStatuses(effects, sim.state.enemies, statusCtx, clock, dt);
     },
 
     pending(enemyId) {
       return inFlight.get(enemyId) ?? 0;
     },
 
+    bodyDist(enemyId, dist) {
+      return motion.body(enemyId, dist);
+    },
+
+    lift(enemyId) {
+      return motion.lift(enemyId);
+    },
+
     drawGhosts(bodies) {
       for (let i = 0; i < ghostCount; i++) {
         const g = ghosts[i]!;
-        bodies.add(g.body, g.enemyId, g.x, g.z, g.yaw, g.k, 0.35, g.color, 0);
+        bodies.add(g.body, g.enemyId, g.x, g.z, g.yaw, g.k, 0.35, g.color, motion.lift(g.enemyId));
       }
     },
 
