@@ -157,7 +157,7 @@
       "style": "enemy",
       "pose": null,
       "rig": false,
-      "prompt": "Pact Wisp: a floating spirit made of a glowing golden orb with a pale ivory mask-like face and three short flame-shaped tails curling below it, no limbs. The three tails are hot magenta, and a big bold hot-magenta pact seal, a thick ring around a four-pointed star, sits on the top of the orb above the mask, about a third of the orb wide.",
+      "prompt": "Pact Wisp: a floating spirit made of a glowing golden orb with a pale ivory mask-like face and three short flame-shaped tails curling below it, no limbs. The three tails are hot magenta, and a big bold hot-magenta pact seal, a thick ring around a four-pointed star, is painted flat on the front of the orb just above the mask and follows the orb's curve, about a third of the orb wide; nothing sticks up above the round top of the orb, no halo, no crown.",
       "polycount": 6000,
       "simplify": 0.3
     },

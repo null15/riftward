@@ -52,10 +52,10 @@ const MODELS: Record<string, ModelEntry> = {
   'world-eater': { file: 'models/world-eater.glb', hover: 0.12, size: 1.1 },
   'rift-knight': { file: 'models/rift-knight.glb', rigged: true, size: 1.35 },
   'rift-tyrant': { file: 'models/rift-tyrant.glb', rigged: true, size: 1.35 },
-  // Portal contract variants. The pact wisp's seal stands above its orb, so it is narrower for its height.
+  // Portal contract variants.
   'rift-slime-pact': { file: 'models/rift-slime-pact.glb', size: 1.2 },
   'swarmling-pact': { file: 'models/swarmling-pact.glb', size: 1.25 },
-  'wisp-pact': { file: 'models/wisp-pact.glb', hover: 0.35, size: 1.0 },
+  'wisp-pact': { file: 'models/wisp-pact.glb', hover: 0.35, size: 1.1 },
   'construct-pact': { file: 'models/construct-pact.glb', size: 1.15 },
   'rift-knight-pact': { file: 'models/rift-knight-pact.glb', rigged: true, size: 1.35 },
 };

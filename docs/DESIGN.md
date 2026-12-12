@@ -1033,10 +1033,10 @@ twice. Raw downloads go to `assets-src/` (git-ignored).
   hot-magenta pact seal, a thick ring round a four-pointed star, where the
   high camera sees it: on the top of the swarmling's shell, on the front of
   the slime, and on the chests of the construct and the knight. The wisp's
-  seal came out as a ring standing above its orb, like a halo, so its
-  silhouette is taller than the base's. It is drawn at `size` 1.0 instead of
-  the base's 1.1, so it stands about a tenth taller and a tenth narrower than
-  the base wisp. A redrawn wisp would cost 21 credits.
+  first seal came out as a ring standing above its orb, like a halo; on the
+  owner's yes it was redrawn (21 credits, balance 456) with the seal painted
+  on the front of the orb, so it now keeps the base wisp's silhouette and
+  `size` (1.1).
   The magenta is the Portal's swirl and the HUD's contract pink (`#e889c8`).
   It is only an accent, because the base Swarmling is pink and the Slime and
   Knight are violet. The four regulars are unrigged and simplified like their
