@@ -6,7 +6,8 @@ export const BALANCE: BalanceDef = {
   startGold: 100,
   levelCap: 15,
   xpBase: 30,
-  xpGrowth: 1.25,
+  // 1.3 (was 1.25): heroes end a run near level 14 from XP alone, so Train has room.
+  xpGrowth: 1.3,
   xpShared: 0.5,
   baseCrit: 0.05,
   critCap: 0.6,
@@ -32,8 +33,8 @@ export const BALANCE: BalanceDef = {
   // Command (DESIGN.md 3.4): three heroes on the field for free, so the first
   // three waves play as before; the 4th to 8th cost 40, 80, 120, 160 and 200.
   command: { start: 3, max: 8, price: { base: 40, step: 40 } },
-  // Train: 25 gold for level 2, then 15 more per level (220 for level 15).
-  train: { base: 25, perLevel: 15 },
+  // Train: 10 gold for level 2, then 8 more per level (114 for level 15).
+  train: { base: 10, perLevel: 8 },
   // Regular enemies drop an item with chance perThreat * threat: 0.4% for a
   // Rift Slime, 1.4% for a Shard Construct, 2.5 times that for contract enemies.
   drops: {
@@ -72,7 +73,8 @@ export const WAVES: WaveCurveDef = {
   budget: { base: 9, linear: 3.4, quadratic: 0.12 },
   hpGrowth: { linear: 0.2, quadratic: 0.03, cubic: 0.0102 },
   xpGrowth: 0.06,
-  bountyGrowth: 0,
+  // Kill gold grows 4% a wave (x1.96 on wave 25), so kills pay beside contracts.
+  bountyGrowth: 0.04,
   eliteWaves: [5, 15],
   bossWaves: [10, 20],
   finalWave: 25,

@@ -452,15 +452,22 @@ Everything in this section is **DEFAULT** unless marked otherwise.
   - **Intelligence:** attack damage for Intelligence heroes, plus ability power and
     mana regeneration. Mana pays for auto-cast abilities.
 - Heroes cannot be attacked. Enemies only walk the path.
-- XP comes from damage dealt and kills. Level cap 15 per run.
+- XP comes from damage dealt and kills. Level cap 15 per run. The XP for a
+  level grows 30% per level (it was 25%), so XP alone takes a hero to about
+  level 14 by the end of a run and Train has room.
 - **Train** (DEFAULT, 2026-12-12; owner: "lvl up Manually"): between waves
   the player buys one level for an owned hero with gold, on the field or on
-  the bench. The price rises with her level: 25 gold for level 2, then 15
-  more per level (220 for level 15). A trained level is a level like any
-  other: same stats, talent slots open at the same levels, XP towards the
-  next level is kept. Between waves only, like every other purchase: gold is
-  spent while the game waits, so a wave is decided by the plan made before
-  it, and the talent pick a level may open is made in the calm of prep.
+  the bench. The price rises with her level: 10 gold for level 2, then 8
+  more per level (114 for level 15, 868 from 1 to 15). A trained level is a
+  level like any other: same stats, talent slots open at the same levels.
+  XP keeps its own pace: the next level from XP needs the XP it would have
+  needed without the trained levels, so a bought level stays a level ahead.
+  The first version made later levels dearer in XP instead; XP then caught
+  up, a bought level was worth little by the end of the run, and the bot did
+  worse when it trained. Between waves only, like every other purchase:
+  gold is spent while the game waits, so a wave is decided by the plan made
+  before it, and the talent pick a level may open is made in the calm of
+  prep.
 - **Banes** (DEFAULT, 2026-12-12; owner: "Some heroes stronger on certain
   mobs"): every enemy belongs to one group (Horde, Spirits, Constructs,
   Elites, Bosses) and every hero deals extra damage to one group, her bane.
@@ -523,7 +530,11 @@ Everything in this section is **DEFAULT** unless marked otherwise.
   locked to carry over. The Tavern rerolls only heroes and the Armoury only
   items; the two share one price.
 - Rarity odds improve with wave number.
-- Gold comes from kills, wave clear bonus, and portal contracts.
+- Gold comes from kills, wave clear bonus, and portal contracts. Kill
+  bounties grow 4% a wave (1.96 times on wave 25; they did not grow before
+  2026-12-12), and contract gold rewards are 60% of their first values, so
+  kills and contracts both pay (owner: "Income on sending extra and mobs
+  themselves").
 - **Command** (DEFAULT, 2026-12-12; the owner's "buying extra food (it's not
   called food) to be able to deploy another hero"): the most heroes that may
   stand on the field at once. Benched heroes do not count. A run starts with

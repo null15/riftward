@@ -51,7 +51,8 @@ export function trainPrice(sim: Sim, hero: HeroState): number | null {
 
 /**
  * Buys one level. Works like a level from XP: stats grow, talent slots open
- * at the same levels. XP towards the next level is kept.
+ * at the same levels. XP towards the next level is kept, and so is the XP
+ * the next level needs (see xpNeeded).
  */
 export function trainHero(sim: Sim, heroUid: number): CommandResult {
   const s = sim.state;
@@ -63,6 +64,7 @@ export function trainHero(sim: Sim, heroUid: number): CommandResult {
   if (s.gold < price) return fail('not enough gold');
   s.gold -= price;
   s.stats.levelsTrained += 1;
+  hero.trained += 1;
   levelUp(sim, hero);
   sim.events.push({ type: 'heroTrained', heroUid: hero.uid, level: hero.level, price });
   return OK;

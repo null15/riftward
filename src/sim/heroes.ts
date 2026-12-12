@@ -93,6 +93,7 @@ export function createHero(sim: Sim, heroId: string): HeroState {
     col: -1,
     row: -1,
     level: 1,
+    trained: 0,
     xp: 0,
     cooldown: 0,
     mana: stats.maxMana,
@@ -124,10 +125,18 @@ export function grantXp(sim: Sim, hero: HeroState, amount: number): void {
   const balance = sim.content.balance;
   if (hero.level >= balance.levelCap) return;
   hero.xp += amount;
-  while (hero.level < balance.levelCap && hero.xp >= xpToNext(hero.level, balance)) {
-    hero.xp -= xpToNext(hero.level, balance);
+  while (hero.level < balance.levelCap && hero.xp >= xpNeeded(sim, hero)) {
+    hero.xp -= xpNeeded(sim, hero);
     levelUp(sim, hero);
   }
+}
+
+/**
+ * XP for the hero's next level. Trained levels do not count: XP keeps the pace
+ * of the levels earned in combat, so a level bought with Train stays a level ahead.
+ */
+export function xpNeeded(sim: Sim, hero: HeroState): number {
+  return xpToNext(hero.level - hero.trained, sim.content.balance);
 }
 
 /**

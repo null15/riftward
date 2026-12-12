@@ -5,6 +5,11 @@ import type { ContractDef } from '../sim/types';
  * contracts whose `minWave` has been reached. `enemyId: 'regular'` draws one
  * regular enemy type unlocked at that wave; `size` is then a threat budget.
  * For a named enemy `size` is the count. The Adventure tier scales size and reward.
+ *
+ * Gold rewards are 60% of their first values (2026-12-12): kill bounties now
+ * grow with the wave, so income comes from kills and contracts both, and a
+ * player who signs fewer contracts is not left behind. Contract enemies still
+ * pay their bounty, so a signed contract pays twice.
  */
 export const CONTRACTS: ContractDef[] = [
   {
@@ -14,7 +19,7 @@ export const CONTRACTS: ContractDef[] = [
     weight: 10,
     enemyId: 'regular',
     size: { base: 3, perWave: 0.9 },
-    reward: { kind: 'gold', base: 10, perWave: 2 },
+    reward: { kind: 'gold', base: 6, perWave: 1.2 },
   },
   {
     id: 'rift-surge',
@@ -23,7 +28,7 @@ export const CONTRACTS: ContractDef[] = [
     weight: 8,
     enemyId: 'regular',
     size: { base: 6, perWave: 1.8 },
-    reward: { kind: 'gold', base: 18, perWave: 4 },
+    reward: { kind: 'gold', base: 11, perWave: 2.4 },
   },
   {
     id: 'trial-of-arms',
@@ -68,7 +73,7 @@ export const CONTRACTS: ContractDef[] = [
     weight: 5,
     enemyId: 'rift-knight',
     size: { base: 1, perWave: 0 },
-    reward: { kind: 'gold', base: 30, perWave: 5 },
+    reward: { kind: 'gold', base: 18, perWave: 3 },
   },
   {
     id: 'twin-knights',

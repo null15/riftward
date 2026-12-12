@@ -505,6 +505,8 @@ export interface HeroState {
   col: number;
   row: number;
   level: number;
+  /** Levels bought with Train. XP keeps its own pace: the next level from XP needs xpToNext(level - trained). */
+  trained: number;
   /** XP towards the next level. */
   xp: number;
   /** Seconds until the next attack. */

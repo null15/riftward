@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { CONTENT } from '../data';
 import { DT } from './core';
 import { commandPrice, dropChance, trainPrice, waveMakeup } from './economy';
-import { grantXp } from './heroes';
+import { grantXp, xpNeeded } from './heroes';
 import { createSim, dispatch, drainEvents, step, type Sim } from './sim';
 import { xpToNext } from './stats';
 import { fieldHero, grantGold, grantHero, heroTiles, spawnEnemy, startEmptyWave, tinyContent } from './testkit';
@@ -112,7 +112,7 @@ describe('Train', () => {
     expect(sim.state.stats.levelsTrained).toBe(levelCap - 1);
   });
 
-  it('works like a level from XP: same stats, same talent slots, XP kept', () => {
+  it('works like a level from XP: same stats, same talent slots, XP and its pace kept', () => {
     const trained = createSim(CONTENT, 4);
     const fought = createSim(CONTENT, 4);
     const a = grantHero(trained, 'brann');
@@ -139,6 +139,10 @@ describe('Train', () => {
     grantXp(fought, b, xp + 5);
     expect(b.level).toBe(4);
     expect(a.stats).toEqual(b.stats);
+    // XP keeps its pace: the trained hero needs level 2's XP for her next level, so she stays ahead.
+    expect(xpNeeded(trained, a)).toBe(xpToNext(1, CONTENT.balance));
+    grantXp(trained, a, xpToNext(1, CONTENT.balance) - 5);
+    expect(a.level).toBe(5);
 
     // Slot 2 unlocks at level 4 exactly as it does from XP.
     dispatch(trained, { type: 'pickTalent', heroUid: a.uid, slot: 0, talentId: a.offers[0]![0]! });
