@@ -1,14 +1,11 @@
 import {
   BoxGeometry,
   type Camera,
-  type CanvasTexture,
   Color,
   CylinderGeometry,
   DynamicDrawUsage,
-  InstancedBufferAttribute,
   InstancedMesh,
   Matrix4,
-  MeshBasicMaterial,
   MeshStandardMaterial,
   PlaneGeometry,
   Quaternion,
@@ -16,22 +13,26 @@ import {
   Vector3,
 } from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
-import { additive, type Effects, Pool, ribbonMatrix } from './effects';
-import { ATLAS_COLS, ATLAS_ROWS, atlasOffset, projectileAtlas, SHAPE, type ShapeId, streakTexture } from './fxTextures';
+import { type Effects, Pool, ribbonMatrix, type SparkStyle } from './effects';
+import { fxCount } from './fx/debug';
+import { createLayer, disposeLayer, flushLayer, type Layer, pushInstance } from './fx/layers';
+import { ATLAS_COLS, ATLAS_ROWS, SHAPE, type ShapeId, streakTexture } from './fxTextures';
 
 /**
  * Projectiles: what a hero's attack or spell sends flying from her hands to the target. Every hero whose
  * blow lands cells away launches something you can follow: a crescent wind blade, a sword wave, a ground
- * shock, a tracer, ball lightning, a void orb, a star lance or a spinning sun-hammer. The sim has already
- * dealt the damage; a projectile only carries the hit's feedback (its payload) to the moment it lands.
+ * shock, a tracer, ball lightning, a void orb, a star lance, a spinning sun-hammer, an arrow, a thrown
+ * shield, a falling comet or a rail shot. The sim has already dealt the damage; a projectile only carries
+ * the hit's feedback (its payload) to the moment it lands. A shot without a payload is only a picture (an
+ * arrow of a rain, a comet of a starfall) and may carry its own `impact`.
  *
  * Everything is drawn from five instanced meshes with fixed pools, so a wave at full speed allocates
  * nothing per frame: trails and heads each twice, once in her colour with normal blending (so the shape
  * keeps its hue over a bright road) and once as an additive hot core on top, plus the gold hammers. The
- * heads come from one texture atlas.
+ * heads come from the effects' sprite atlas.
  */
 
-export type ShotKind = 'crescent' | 'cleave' | 'quake' | 'tracer' | 'spark' | 'orb' | 'lance' | 'hammer';
+export type ShotKind = 'crescent' | 'cleave' | 'quake' | 'tracer' | 'spark' | 'orb' | 'lance' | 'hammer' | 'arrow' | 'shield' | 'comet' | 'rail';
 
 export interface ShotStyle {
   kind: ShotKind;
@@ -43,14 +44,21 @@ export interface ShotStyle {
   arc: number;
   /** Trail length in world units. */
   trail: number;
+  /** Speeds up along the way, as a thing dropped from the sky does. */
+  fall?: boolean;
+  /** Flight time in seconds, in place of the time from speed and the flight limits. */
+  flight?: number;
+  /** For a shot without a payload: what it does where it lands. */
+  impact?: (at: Vector3, from: Vector3, color: Color) => void;
 }
 
 export interface Projectiles<P> {
   /**
    * Sends one projectile from `from` to `to`. While `target` is alive the projectile follows it; once it
-   * is gone the projectile flies on to the last place it was. `scale` enlarges it (spells use about 1.8).
+   * is gone the projectile flies on to the last place it was. `scale` enlarges it (spells use about 1.8);
+   * `flight` sets its flight time in seconds, in place of the style's.
    */
-  launch(style: ShotStyle, from: Vector3, to: Vector3, target: number, color: Color, crit: boolean, payload: P, scale?: number): void;
+  launch(style: ShotStyle, from: Vector3, to: Vector3, target: number, color: Color, crit: boolean, payload: P, scale?: number, flight?: number): void;
   /** Advances every projectile. `locate` gives a living enemy's body position, or false once it is gone. */
   update(dt: number, camera: Camera, locate: (enemyId: number, out: Vector3) => boolean): void;
   dispose(): void;
@@ -59,12 +67,14 @@ export interface Projectiles<P> {
 /** Flight time limits in seconds: short enough to feel instant at the hero's speed, long enough to follow. */
 export const MIN_FLIGHT = 0.1;
 export const MAX_FLIGHT = 0.3;
-const MAX_SHOTS = 256;
+const MAX_SHOTS = 320;
 const MAX_HEADS = MAX_SHOTS * 2;
 const MAX_TRAILS = MAX_SHOTS * 4;
 const MAX_HAMMERS = 48;
-/** A lance runs on past its target for this long, as the pierce does. */
+/** A lance or rail runs on past its target for this long, as the pierce does. */
 const OVERSHOOT = 0.09;
+/** Sparks a comet sheds as it falls. */
+const COMET_DUST: SparkStyle = { life: 0.35, width: 0.07, stretch: 0.04, gravity: 14, drag: 1.5, bounce: 0.3, up: 0.4, spread: 0 };
 
 interface Shot<P> {
   style: ShotStyle;
@@ -102,59 +112,15 @@ export function createProjectiles<P>(
     return resource;
   };
 
-  /**
-   * One layer of camera-facing quads. `atlas` layers pick a cell of the projectile atlas per instance;
-   * every layer has a per-instance opacity. Normal layers carry her colour (additive light alone washes
-   * out to white on the pale road); additive layers carry the hot cores on top.
-   */
-  interface Layer {
-    mesh: InstancedMesh;
-    cells: InstancedBufferAttribute | null;
-    alpha: InstancedBufferAttribute;
-    count: number;
-    max: number;
-  }
-  function layer(map: CanvasTexture, blend: 'add' | 'normal', max: number, atlas: boolean, order: number): Layer {
-    const material =
-      blend === 'add'
-        ? own(additive(map))
-        : own(new MeshBasicMaterial({ map, transparent: true, depthWrite: false, toneMapped: false }));
-    material.onBeforeCompile = (shader) => {
-      shader.vertexShader = shader.vertexShader
-        .replace('#include <common>', `#include <common>\nattribute float shotAlpha;\nvarying float vShotAlpha;${atlas ? '\nattribute vec2 atlasCell;' : ''}`)
-        .replace(
-          '#include <uv_vertex>',
-          `#include <uv_vertex>\n\tvShotAlpha = shotAlpha;${atlas ? `\n\tvMapUv = vMapUv * vec2(${(1 / ATLAS_COLS).toFixed(4)}, ${(1 / ATLAS_ROWS).toFixed(4)}) + atlasCell;` : ''}`,
-        );
-      // Additive light fades by its colour, normal paint by its alpha.
-      shader.fragmentShader = shader.fragmentShader
-        .replace('#include <common>', '#include <common>\nvarying float vShotAlpha;')
-        .replace('#include <map_fragment>', `#include <map_fragment>\n\tdiffuseColor${blend === 'add' ? '.rgb' : '.a'} *= vShotAlpha;`);
-    };
-    material.customProgramCacheKey = () => `riftward-shot-${blend}-${atlas}`;
-    const geometry = own(new PlaneGeometry(1, 1));
-    const alpha = new InstancedBufferAttribute(new Float32Array(max), 1);
-    alpha.setUsage(DynamicDrawUsage);
-    geometry.setAttribute('shotAlpha', alpha);
-    let cells: InstancedBufferAttribute | null = null;
-    if (atlas) {
-      cells = new InstancedBufferAttribute(new Float32Array(max * 2), 2);
-      cells.setUsage(DynamicDrawUsage);
-      geometry.setAttribute('atlasCell', cells);
-    }
-    const mesh = new InstancedMesh(geometry, material, max);
-    mesh.setColorAt(0, new Color());
-    mesh.instanceColor!.setUsage(DynamicDrawUsage);
-    mesh.renderOrder = order;
-    return { mesh, cells, alpha, count: 0, max };
-  }
-  const atlasTexture = own(projectileAtlas(quality === 'high' ? 128 : 64));
+  // Layers of camera-facing quads: her colour painted with normal blending (additive light alone washes out
+  // to white on the pale road), then the hot cores added on top.
+  const atlasGrid = { cols: ATLAS_COLS, rows: ATLAS_ROWS };
   const streak = own(streakTexture());
-  const trailPaint = layer(streak, 'normal', MAX_TRAILS, false, 3);
-  const headPaint = layer(atlasTexture, 'normal', MAX_HEADS, true, 4);
-  const trailLight = layer(streak, 'add', MAX_TRAILS, false, 5);
-  const headLight = layer(atlasTexture, 'add', MAX_HEADS, true, 6);
-  const layers = [trailPaint, headPaint, trailLight, headLight];
+  const trailPaint = createLayer('trail', streak, 'normal', MAX_TRAILS, null, 3, new PlaneGeometry(1, 1));
+  const headPaint = createLayer('head', effects.atlas, 'normal', MAX_HEADS, atlasGrid, 4, new PlaneGeometry(1, 1));
+  const trailLight = createLayer('trail', streak, 'add', MAX_TRAILS, null, 5, new PlaneGeometry(1, 1));
+  const headLight = createLayer('head', effects.atlas, 'add', MAX_HEADS, atlasGrid, 6, new PlaneGeometry(1, 1));
+  const layers: Layer[] = [trailPaint, headPaint, trailLight, headLight];
   // Aurel's sun-hammer: a real little hammer, lit by the sun, glowing gold.
   const handle = new CylinderGeometry(0.05, 0.06, 0.72, 6);
   const head = new BoxGeometry(0.46, 0.24, 0.26).translate(0, 0.36, 0);
@@ -166,13 +132,11 @@ export function createProjectiles<P>(
     own(new MeshStandardMaterial({ color: '#ffe7a3', emissive: '#ffae38', emissiveIntensity: 1.1, metalness: 0.55, roughness: 0.35 })),
     MAX_HAMMERS,
   );
-  const meshes = [...layers.map((l) => l.mesh), hammers];
-  for (const mesh of meshes) {
-    mesh.instanceMatrix.setUsage(DynamicDrawUsage);
-    mesh.frustumCulled = false;
-    mesh.count = 0;
-    scene.add(mesh);
-  }
+  for (const l of layers) scene.add(l.mesh);
+  hammers.instanceMatrix.setUsage(DynamicDrawUsage);
+  hammers.frustumCulled = false;
+  hammers.count = 0;
+  scene.add(hammers);
 
   const v3 = (): Vector3 => new Vector3();
   const shots = new Pool<Shot<P>>(MAX_SHOTS, () => ({
@@ -213,33 +177,24 @@ export function createProjectiles<P>(
   const b = new Vector3();
   const live = new Vector3();
   const tint = new Color();
-  const cell = { x: 0, y: 0 };
   let nHammers = 0;
 
   function drawHead(into: Layer, at: Vector3, shape: ShapeId, width: number, height: number, angle: number, color: Color, camera: Camera, opacity = 1): void {
     if (into.count >= into.max) return;
     roll.setFromAxisAngle(zAxis, angle);
     q.copy(camera.quaternion).multiply(roll);
-    into.mesh.setMatrixAt(into.count, m.compose(at, q, scale.set(width, height, 1)));
-    into.mesh.setColorAt(into.count, color);
-    atlasOffset(shape, cell);
-    into.cells!.setXY(into.count, cell.x, cell.y);
-    into.alpha.setX(into.count, opacity);
-    into.count++;
+    pushInstance(into, m.compose(at, q, scale.set(width, height, 1)), color, opacity, shape);
   }
   function drawTrail(into: Layer, from: Vector3, to: Vector3, width: number, color: Color, opacity = 1): void {
     if (into.count >= into.max || !ribbonMatrix(from, to, width, view, m)) return;
-    into.mesh.setMatrixAt(into.count, m);
-    into.mesh.setColorAt(into.count, color);
-    into.alpha.setX(into.count, opacity);
-    into.count++;
+    pushInstance(into, m, color, opacity);
   }
   /** The in-screen angle of a world direction, for turning a head along its flight. */
   const screenAngle = (dir: Vector3): number => Math.atan2(dir.dot(camUp), dir.dot(camRight));
 
-  /** Where a shot is at flight progress t (0..1): along the line, lifted by its lob. */
+  /** Where a shot is at flight progress t (0..1): along the line, lifted by its lob. A falling shot speeds up. */
   function place(s: Shot<P>, t: number, out: Vector3): Vector3 {
-    out.lerpVectors(s.from, s.to, t);
+    out.lerpVectors(s.from, s.to, s.style.fall && t < 1 ? t * (0.35 + 0.65 * t) : t);
     out.y += Math.sin(Math.PI * Math.min(1, t)) * s.style.arc * s.scale;
     return out;
   }
@@ -250,10 +205,11 @@ export function createProjectiles<P>(
     const payload = s.payload;
     s.payload = null;
     if (payload !== null) land(payload, s.to, s.from, s.style, s.crit);
+    else s.style.impact?.(s.to, s.from, s.color);
   }
 
   const api: Projectiles<P> = {
-    launch(style, from, to, target, color, crit, payload, scaleBy = 1) {
+    launch(style, from, to, target, color, crit, payload, scaleBy = 1, flight) {
       // A full pool lands its oldest shot at once rather than dropping a hit's feedback.
       if (shots.count >= MAX_SHOTS) {
         let oldest = 0;
@@ -281,14 +237,16 @@ export function createProjectiles<P>(
       s.crit = crit;
       s.target = target;
       s.age = 0;
-      s.life = Math.min(MAX_FLIGHT, Math.max(MIN_FLIGHT, s.from.distanceTo(s.to) / style.speed));
+      s.life = flight ?? style.flight ?? Math.min(MAX_FLIGHT, Math.max(MIN_FLIGHT, s.from.distanceTo(s.to) / style.speed));
       s.emit = 0;
       s.spin = Math.random() * Math.PI * 2;
       s.landed = false;
       s.payload = payload;
-      // The release: a flash at the hands, brighter for a gun's muzzle.
-      tint.copy(s.hot).multiplyScalar(0.8);
-      effects.glow(s.from, tint, (style.kind === 'tracer' ? 0.9 : 0.6) * s.scale, style.kind === 'tracer' ? 0.07 : 0.1);
+      // The release: a flash at the hands, brighter for a gun's muzzle. A drop from the sky has none.
+      if (!style.fall) {
+        tint.copy(s.hot).multiplyScalar(0.8);
+        effects.glow(s.from, tint, (style.kind === 'tracer' || style.kind === 'rail' ? 0.9 : 0.6) * s.scale, style.kind === 'tracer' ? 0.07 : 0.1);
+      }
     },
 
     update(dt, camera, locate) {
@@ -306,7 +264,7 @@ export function createProjectiles<P>(
           if (s.style.kind === 'quake') s.to.y = 0.12;
         }
         if (!s.landed && s.age >= s.life) finish(s);
-        const over = s.style.kind === 'lance' ? OVERSHOOT : 0;
+        const over = s.style.kind === 'lance' || s.style.kind === 'rail' ? OVERSHOOT : 0;
         if (s.landed && s.age >= s.life + over) {
           shots.free(i);
           continue;
@@ -424,7 +382,7 @@ export function createProjectiles<P>(
               if (side.lengthSq() < 1e-6) side.set(1, 0, 0);
               side.normalize();
               q.setFromAxisAngle(side, s.spin);
-              hammers.setMatrixAt(nHammers++, m.compose(s.pos, q, scale.setScalar(k * 1.1)));
+              hammers.setMatrixAt(nHammers++, m.compose(s.pos, q, scale.setScalar(k * 1.1 * (s.style.size / 0.9))));
             }
             if (emitNow) {
               b.set((Math.random() - 0.5) * 2, 0.5 + Math.random() * 1.5, (Math.random() - 0.5) * 2);
@@ -432,27 +390,57 @@ export function createProjectiles<P>(
             }
             break;
           }
+          case 'arrow': {
+            // An arrow in her colour along its flight, a thin bright wake and a few motes shed behind.
+            drawTrail(trailPaint, tail, s.pos, 0.16 * k, s.color, 0.5);
+            drawTrail(trailLight, a.copy(tail).lerp(s.pos, 0.45), s.pos, 0.05 * k, s.core, 0.8);
+            drawHead(headPaint, s.pos, SHAPE.arrow, size * 1.7, size * 0.6, angle, s.color, camera);
+            drawHead(headLight, s.pos, SHAPE.arrow, size * 1.5, size * 0.42, angle, s.core, camera, 0.75);
+            if (emitNow && k > 1.2) {
+              b.set((Math.random() - 0.5) * 0.8, Math.random() * 0.6, (Math.random() - 0.5) * 0.8);
+              effects.glow(s.pos, s.hot, 0.22 * k, 0.3, -0.3, b);
+            }
+            break;
+          }
+          case 'shield': {
+            // A thrown shield turning flat over and over, a wide wake behind it.
+            s.spin += dt * 16;
+            drawTrail(trailPaint, tail, s.pos, 0.7 * k, s.color, 0.35);
+            drawHead(headPaint, s.pos, SHAPE.shield, size, size * (0.55 + 0.45 * Math.abs(Math.cos(s.spin))), s.spin * 0.25, s.color, camera);
+            drawHead(headLight, s.pos, SHAPE.shield, size * 0.85, size * 0.85 * (0.55 + 0.45 * Math.abs(Math.cos(s.spin))), s.spin * 0.25, s.core, camera, 0.7);
+            break;
+          }
+          case 'comet': {
+            // A falling star: a white-hot head with a long fat tail, shedding sparks that fall away.
+            drawTrail(trailPaint, tail, s.pos, 0.6 * k, s.color, 0.5);
+            drawTrail(trailLight, a.copy(tail).lerp(s.pos, 0.3), s.pos, 0.22 * k, s.core, 0.9);
+            drawHead(headPaint, s.pos, SHAPE.orb, size * 1.2, size * 1.2, 0, s.color, camera, 0.8);
+            s.spin += dt * 6;
+            drawHead(headLight, s.pos, SHAPE.star, size * 1.1, size * 1.1, s.spin, s.core, camera);
+            if (emitNow) effects.sparks(s.pos, s.hot, 1, 3, COMET_DUST);
+            break;
+          }
+          case 'rail': {
+            // A rail shot: a straight bar of light from the muzzle that thins as it goes, a glint at its head.
+            drawTrail(trailPaint, s.from, s.pos, 0.34 * k * fade, s.color, 0.6 * fade);
+            drawTrail(trailLight, s.from, s.pos, 0.12 * k, s.core, fade);
+            drawHead(headLight, s.pos, SHAPE.flare, size * 2.2, size * 0.9, angle, s.hot, camera, fade);
+            break;
+          }
         }
       }
 
-      for (const l of layers) {
-        l.mesh.count = l.count;
-        l.alpha.needsUpdate = true;
-        if (l.cells) l.cells.needsUpdate = true;
-      }
+      for (const l of layers) flushLayer(l);
       hammers.count = nHammers;
-      for (const mesh of meshes) {
-        mesh.visible = mesh.count > 0;
-        mesh.instanceMatrix.needsUpdate = true;
-        if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
-      }
+      hammers.visible = nHammers > 0;
+      if (nHammers > 0) hammers.instanceMatrix.needsUpdate = true;
+      fxCount('shots', shots.count);
     },
 
     dispose() {
-      for (const mesh of meshes) {
-        scene.remove(mesh);
-        mesh.dispose();
-      }
+      for (const l of layers) disposeLayer(l);
+      scene.remove(hammers);
+      hammers.dispose();
       for (const resource of owned) resource.dispose();
     },
   };

@@ -35,7 +35,10 @@ export function streakTexture(): CanvasTexture {
   return finish(canvas);
 }
 
-/** Cells of the projectile atlas: four across, two down. Each shape points along +x (right). */
+/**
+ * Cells of the projectile and sprite atlas: four across, four down. Each shape that has a direction points
+ * along +x (right); the flame points up.
+ */
 export const SHAPE = {
   orb: 0,
   crescent: 1,
@@ -45,10 +48,18 @@ export const SHAPE = {
   spark: 5,
   sun: 6,
   cleave: 7,
+  arrow: 8,
+  shield: 9,
+  reticle: 10,
+  moon: 11,
+  glyph: 12,
+  petal: 13,
+  flame: 14,
+  flare: 15,
 } as const;
 export type ShapeId = (typeof SHAPE)[keyof typeof SHAPE];
 export const ATLAS_COLS = 4;
-export const ATLAS_ROWS = 2;
+export const ATLAS_ROWS = 4;
 
 /** UV offset of an atlas cell, for a texture with flipY (canvas row 0 is the top of the texture). */
 export function atlasOffset(cell: number, out: { x: number; y: number }): void {
@@ -59,9 +70,10 @@ export function atlasOffset(cell: number, out: { x: number; y: number }): void {
 }
 
 /**
- * Projectile heads, one per atlas cell: a hot orb, a crescent wind blade, a tracer, a four-point star, a
- * swirl, a crackling spark ball, a sun with rays and a heavy cleave. White on black-free transparency,
- * with a soft halo baked in so one quad reads as core plus glow.
+ * Projectile heads and effect sprites, one per atlas cell: a hot orb, a crescent wind blade, a tracer, a
+ * four-point star, a swirl, a crackling spark ball, a sun with rays, a heavy cleave, an arrow, a shield, a
+ * target reticle, a crescent moon, a storm glyph, a petal, a flame and a lens glint. White on black-free
+ * transparency, with a soft halo baked in so one quad reads as core plus glow.
  */
 export function projectileAtlas(cell = 128): CanvasTexture {
   const canvas = document.createElement('canvas');
@@ -248,76 +260,471 @@ export function projectileAtlas(cell = 128): CanvasTexture {
     crescent(52 * s, 16 * s, 1.3, 14);
   });
 
+  inCell(SHAPE.arrow, () => {
+    // Shaft, a broad head at +x and two fletches at the tail.
+    ctx.fillStyle = 'white';
+    ctx.shadowColor = 'white';
+    ctx.shadowBlur = 4 * s;
+    ctx.fillRect(-54 * s, -2.2 * s, 82 * s, 4.4 * s);
+    ctx.beginPath();
+    ctx.moveTo(58 * s, 0);
+    ctx.lineTo(26 * s, -11 * s);
+    ctx.lineTo(32 * s, 0);
+    ctx.lineTo(26 * s, 11 * s);
+    ctx.closePath();
+    ctx.fill();
+    for (const side of [-1, 1]) {
+      ctx.beginPath();
+      ctx.moveTo(-36 * s, 0);
+      ctx.lineTo(-58 * s, side * 13 * s);
+      ctx.lineTo(-48 * s, side * 13 * s);
+      ctx.lineTo(-28 * s, side * 2 * s);
+      ctx.closePath();
+      ctx.globalAlpha = 0.8;
+      ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+    ctx.shadowBlur = 0;
+  });
+
+  inCell(SHAPE.shield, () => {
+    // A heater shield: a rim, a dimmer face, a bright boss.
+    const outline = (k: number): void => {
+      ctx.beginPath();
+      ctx.moveTo(-40 * k * s, -44 * k * s);
+      ctx.lineTo(40 * k * s, -44 * k * s);
+      ctx.quadraticCurveTo(44 * k * s, 14 * k * s, 0, 54 * k * s);
+      ctx.quadraticCurveTo(-44 * k * s, 14 * k * s, -40 * k * s, -44 * k * s);
+      ctx.closePath();
+    };
+    halo(56 * s, 0.35);
+    ctx.fillStyle = 'white';
+    ctx.shadowColor = 'white';
+    ctx.shadowBlur = 8 * s;
+    outline(1);
+    ctx.fill();
+    ctx.shadowBlur = 0;
+    ctx.globalCompositeOperation = 'destination-out';
+    ctx.globalAlpha = 0.45;
+    outline(0.8);
+    ctx.fill();
+    ctx.globalAlpha = 1;
+    ctx.globalCompositeOperation = 'lighter';
+    ctx.fillRect(-3 * s, -36 * s, 6 * s, 80 * s);
+    ctx.fillRect(-32 * s, -10 * s, 64 * s, 6 * s);
+    halo(14 * s, 1);
+  });
+
+  inCell(SHAPE.reticle, () => {
+    // A ring with four inward ticks and an open centre: a target lock.
+    ctx.strokeStyle = 'white';
+    ctx.shadowColor = 'white';
+    ctx.shadowBlur = 5 * s;
+    ctx.lineWidth = 5 * s;
+    ctx.beginPath();
+    ctx.arc(0, 0, 40 * s, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.lineWidth = 3 * s;
+    ctx.beginPath();
+    ctx.arc(0, 0, 52 * s, -0.5, 0.5);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.arc(0, 0, 52 * s, Math.PI - 0.5, Math.PI + 0.5);
+    ctx.stroke();
+    ctx.lineWidth = 5 * s;
+    for (let i = 0; i < 4; i++) {
+      ctx.save();
+      ctx.rotate((i * Math.PI) / 2 + Math.PI / 4);
+      ctx.beginPath();
+      ctx.moveTo(26 * s, 0);
+      ctx.lineTo(56 * s, 0);
+      ctx.stroke();
+      ctx.restore();
+    }
+    ctx.shadowBlur = 0;
+    ctx.fillStyle = 'white';
+    ctx.beginPath();
+    ctx.arc(0, 0, 4 * s, 0, Math.PI * 2);
+    ctx.fill();
+  });
+
+  inCell(SHAPE.moon, () => {
+    halo(54 * s, 0.4);
+    ctx.fillStyle = 'white';
+    ctx.shadowColor = 'white';
+    ctx.shadowBlur = 10 * s;
+    ctx.beginPath();
+    ctx.arc(0, 0, 38 * s, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.shadowBlur = 0;
+    ctx.globalCompositeOperation = 'destination-out';
+    ctx.beginPath();
+    ctx.arc(16 * s, -10 * s, 34 * s, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.globalCompositeOperation = 'lighter';
+  });
+
+  inCell(SHAPE.glyph, () => {
+    // A storm rune: a bar, a hooked zigzag through it, two dots.
+    halo(46 * s, 0.35);
+    ctx.strokeStyle = 'white';
+    ctx.fillStyle = 'white';
+    ctx.shadowColor = 'white';
+    ctx.shadowBlur = 6 * s;
+    ctx.lineWidth = 6 * s;
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'miter';
+    ctx.beginPath();
+    ctx.moveTo(-30 * s, -36 * s);
+    ctx.lineTo(30 * s, -36 * s);
+    ctx.moveTo(8 * s, -48 * s);
+    ctx.lineTo(-14 * s, -4 * s);
+    ctx.lineTo(14 * s, 2 * s);
+    ctx.lineTo(-8 * s, 46 * s);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.arc(-28 * s, 22 * s, 6 * s, 0, Math.PI * 2);
+    ctx.arc(28 * s, 18 * s, 6 * s, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.shadowBlur = 0;
+  });
+
+  inCell(SHAPE.petal, () => {
+    // An almond petal along x with a soft edge and a brighter vein.
+    ctx.fillStyle = 'white';
+    ctx.shadowColor = 'white';
+    ctx.shadowBlur = 6 * s;
+    ctx.globalAlpha = 0.85;
+    ctx.beginPath();
+    ctx.moveTo(-46 * s, 0);
+    ctx.quadraticCurveTo(-4 * s, -30 * s, 46 * s, 0);
+    ctx.quadraticCurveTo(-4 * s, 30 * s, -46 * s, 0);
+    ctx.fill();
+    ctx.globalAlpha = 1;
+    ctx.shadowBlur = 0;
+    ctx.fillRect(-40 * s, -1.5 * s, 80 * s, 3 * s);
+  });
+
+  inCell(SHAPE.flame, () => {
+    // A tongue of flame, tip up, hot at the base.
+    ctx.shadowColor = 'white';
+    ctx.shadowBlur = 10 * s;
+    const g = ctx.createLinearGradient(0, 50 * s, 0, -56 * s);
+    g.addColorStop(0, 'rgba(255,255,255,1)');
+    g.addColorStop(0.55, 'rgba(255,255,255,0.75)');
+    g.addColorStop(1, 'rgba(255,255,255,0)');
+    ctx.fillStyle = g;
+    ctx.beginPath();
+    ctx.moveTo(0, -58 * s);
+    ctx.bezierCurveTo(18 * s, -20 * s, 34 * s, 8 * s, 26 * s, 30 * s);
+    ctx.quadraticCurveTo(14 * s, 52 * s, 0, 52 * s);
+    ctx.quadraticCurveTo(-14 * s, 52 * s, -26 * s, 30 * s);
+    ctx.bezierCurveTo(-34 * s, 8 * s, -18 * s, -20 * s, 0, -58 * s);
+    ctx.fill();
+    ctx.shadowBlur = 0;
+    ctx.translate(0, 26 * s);
+    halo(20 * s, 0.9);
+  });
+
+  inCell(SHAPE.flare, () => {
+    // A lens glint: a long thin horizontal spike, a short vertical one, a hot centre.
+    halo(30 * s, 0.8);
+    ctx.fillStyle = 'white';
+    ctx.shadowColor = 'white';
+    ctx.shadowBlur = 5 * s;
+    for (const [length, width, angle] of [
+      [62, 3.5, 0],
+      [30, 3, Math.PI / 2],
+    ] as const) {
+      ctx.save();
+      ctx.rotate(angle);
+      ctx.beginPath();
+      ctx.moveTo(-length * s, 0);
+      ctx.lineTo(0, -width * s);
+      ctx.lineTo(length * s, 0);
+      ctx.lineTo(0, width * s);
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+    }
+    ctx.shadowBlur = 0;
+    halo(10 * s, 1);
+  });
+
   return finish(canvas);
 }
 
+/** Cells of the ground decal atlas: four across, two down. */
+export const DECAL = {
+  crack: 0,
+  fissure: 1,
+  scorch: 2,
+  crater: 3,
+  vortex: 4,
+  thorns: 5,
+  sunburst: 6,
+  stardust: 7,
+} as const;
+export type DecalId = (typeof DECAL)[keyof typeof DECAL];
+export const DECAL_COLS = 4;
+export const DECAL_ROWS = 2;
+
 /**
- * A rune circle for the ground under a caster: an outer double ring, a ring of tick marks and small
- * glyph strokes, and a star polygon inside. White lines with a soft glow, for additive drawing on a
- * quad whose half width is 1 (the outer ring sits at 0.92).
+ * Ground marks, white on transparency, for a quad whose half width is 1 (each mark reaches about 0.95):
+ * radial cracks, a long fissure along +x, a scorch blotch, a crater rim, a vortex, a ring of thorns, a
+ * sunburst and a scatter of star dust. Drawn dark with normal blending they are scars; drawn additively
+ * they are the glow that cools out of them. A fixed seed keeps the marks the same on every load.
  */
-export function sigilTexture(size = 256): CanvasTexture {
+export function decalAtlas(cell = 256): CanvasTexture {
   const canvas = document.createElement('canvas');
-  canvas.width = canvas.height = size;
+  canvas.width = cell * DECAL_COLS;
+  canvas.height = cell * DECAL_ROWS;
   const ctx = canvas.getContext('2d')!;
-  const c = size / 2;
-  const u = size / 256;
-  ctx.translate(c, c);
-  ctx.strokeStyle = 'white';
-  ctx.fillStyle = 'white';
-  ctx.shadowColor = 'white';
-  ctx.shadowBlur = 6 * u;
-  const ring = (r: number, width: number, alpha: number): void => {
-    ctx.globalAlpha = alpha;
-    ctx.lineWidth = width * u;
-    ctx.beginPath();
-    ctx.arc(0, 0, r * u, 0, Math.PI * 2);
-    ctx.stroke();
+  const c = cell / 2;
+  const u = cell / 256;
+  let seed = 1234567;
+  const rand = (): number => {
+    seed = (seed * 1103515245 + 12345) & 0x7fffffff;
+    return seed / 0x7fffffff;
   };
-  ring(118, 4, 1);
-  ring(108, 2, 0.8);
-  // Ticks and glyphs between the two outer rings.
-  for (let i = 0; i < 48; i++) {
-    const a = (i / 48) * Math.PI * 2;
+  const inCell = (index: number, draw: () => void): void => {
     ctx.save();
-    ctx.rotate(a);
-    ctx.globalAlpha = 0.85;
-    ctx.lineWidth = 2 * u;
+    ctx.translate((index % DECAL_COLS) * cell + c, Math.floor(index / DECAL_COLS) * cell + c);
     ctx.beginPath();
-    if (i % 4 === 0) {
-      // A small glyph: a vertical stroke with a hook.
-      ctx.moveTo(0, -104 * u);
-      ctx.lineTo(0, -90 * u);
-      ctx.lineTo(5 * u, -94 * u);
-    } else {
-      ctx.moveTo(0, -104 * u);
-      ctx.lineTo(0, -98 * u);
-    }
-    ctx.stroke();
+    ctx.rect(-c + 2, -c + 2, cell - 4, cell - 4);
+    ctx.clip();
+    ctx.strokeStyle = 'white';
+    ctx.fillStyle = 'white';
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    draw();
     ctx.restore();
-  }
-  ring(84, 2.5, 0.9);
-  // A seven-point star polygon inside.
-  ctx.globalAlpha = 0.75;
-  ctx.lineWidth = 2.5 * u;
-  ctx.beginPath();
-  for (let i = 0; i <= 7; i++) {
-    const a = ((i * 3) / 7) * Math.PI * 2 - Math.PI / 2;
-    const x = Math.cos(a) * 82 * u;
-    const y = Math.sin(a) * 82 * u;
-    if (i === 0) ctx.moveTo(x, y);
-    else ctx.lineTo(x, y);
-  }
-  ctx.stroke();
-  ring(36, 3, 0.9);
-  ctx.globalAlpha = 1;
-  ctx.shadowBlur = 0;
-  // A faint wash so the circle reads as light on the ground, not only lines.
-  const g = ctx.createRadialGradient(0, 0, 0, 0, 0, 118 * u);
-  g.addColorStop(0, 'rgba(255,255,255,0.18)');
-  g.addColorStop(0.8, 'rgba(255,255,255,0.08)');
-  g.addColorStop(1, 'rgba(255,255,255,0)');
-  ctx.fillStyle = g;
-  ctx.fillRect(-c, -c, size, size);
+  };
+  /** A jagged crack from (x, y) heading `angle` for `length`, `width` at its root, with forks. */
+  const crack = (x: number, y: number, angle: number, length: number, width: number, depth: number): void => {
+    const steps = 6;
+    let px = x;
+    let py = y;
+    let a = angle;
+    for (let i = 0; i < steps; i++) {
+      a += (rand() - 0.5) * 0.7;
+      const nx = px + Math.cos(a) * (length / steps);
+      const ny = py + Math.sin(a) * (length / steps);
+      ctx.lineWidth = Math.max(0.8 * u, width * (1 - i / steps));
+      ctx.beginPath();
+      ctx.moveTo(px, py);
+      ctx.lineTo(nx, ny);
+      ctx.stroke();
+      if (depth > 0 && i > 0 && i < steps - 1 && rand() < 0.35) {
+        crack(nx, ny, a + (rand() < 0.5 ? -1 : 1) * (0.5 + rand() * 0.5), length * 0.45, width * 0.55, depth - 1);
+      }
+      px = nx;
+      py = ny;
+    }
+  };
+
+  inCell(DECAL.crack, () => {
+    ctx.shadowColor = 'white';
+    ctx.shadowBlur = 3 * u;
+    const arms = 9;
+    for (let i = 0; i < arms; i++) {
+      const a = (i / arms) * Math.PI * 2 + rand() * 0.4;
+      crack(Math.cos(a) * 10 * u, Math.sin(a) * 10 * u, a, (70 + rand() * 45) * u, 7 * u, 2);
+    }
+    ctx.shadowBlur = 0;
+    const g = ctx.createRadialGradient(0, 0, 0, 0, 0, 34 * u);
+    g.addColorStop(0, 'rgba(255,255,255,0.9)');
+    g.addColorStop(1, 'rgba(255,255,255,0)');
+    ctx.fillStyle = g;
+    ctx.fillRect(-c, -c, cell, cell);
+  });
+
+  inCell(DECAL.fissure, () => {
+    ctx.shadowColor = 'white';
+    ctx.shadowBlur = 3 * u;
+    // The main split runs the full width, widest in the middle, with short forks off it.
+    const steps = 14;
+    let px = -120 * u;
+    let py = 0;
+    for (let i = 1; i <= steps; i++) {
+      const nx = -120 * u + (240 * u * i) / steps;
+      const ny = i === steps ? 0 : (rand() - 0.5) * 22 * u;
+      ctx.lineWidth = (3 + 9 * Math.sin((Math.PI * i) / steps)) * u;
+      ctx.beginPath();
+      ctx.moveTo(px, py);
+      ctx.lineTo(nx, ny);
+      ctx.stroke();
+      if (i > 1 && i < steps - 1 && rand() < 0.6) crack(nx, ny, (rand() < 0.5 ? -1 : 1) * (0.9 + rand() * 0.8), (30 + rand() * 30) * u, 4 * u, 1);
+      px = nx;
+      py = ny;
+    }
+    ctx.shadowBlur = 0;
+  });
+
+  inCell(DECAL.scorch, () => {
+    // Overlapping soft blots, darker at the heart, with a ragged edge.
+    for (let i = 0; i < 18; i++) {
+      const a = rand() * Math.PI * 2;
+      const d = rand() * 60 * u;
+      const r = (34 + rand() * 40) * u;
+      const g = ctx.createRadialGradient(Math.cos(a) * d, Math.sin(a) * d, 0, Math.cos(a) * d, Math.sin(a) * d, r);
+      g.addColorStop(0, 'rgba(255,255,255,0.32)');
+      g.addColorStop(1, 'rgba(255,255,255,0)');
+      ctx.fillStyle = g;
+      ctx.fillRect(-c, -c, cell, cell);
+    }
+    for (let i = 0; i < 40; i++) {
+      const a = rand() * Math.PI * 2;
+      const d = (60 + rand() * 50) * u;
+      ctx.globalAlpha = 0.25 + rand() * 0.35;
+      ctx.beginPath();
+      ctx.arc(Math.cos(a) * d, Math.sin(a) * d, (2 + rand() * 5) * u, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+  });
+
+  inCell(DECAL.crater, () => {
+    // A thrown-up rim, a darker bowl, rubble round the lip.
+    const bowl = ctx.createRadialGradient(0, 0, 0, 0, 0, 92 * u);
+    bowl.addColorStop(0, 'rgba(255,255,255,0.55)');
+    bowl.addColorStop(0.75, 'rgba(255,255,255,0.3)');
+    bowl.addColorStop(0.86, 'rgba(255,255,255,0.95)');
+    bowl.addColorStop(1, 'rgba(255,255,255,0)');
+    ctx.fillStyle = bowl;
+    ctx.fillRect(-c, -c, cell, cell);
+    ctx.fillStyle = 'white';
+    for (let i = 0; i < 46; i++) {
+      const a = rand() * Math.PI * 2;
+      const d = (84 + rand() * 34) * u;
+      ctx.globalAlpha = 0.5 + rand() * 0.5;
+      ctx.beginPath();
+      ctx.arc(Math.cos(a) * d, Math.sin(a) * d, (2 + rand() * 5) * u, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+    ctx.shadowColor = 'white';
+    ctx.shadowBlur = 2 * u;
+    for (let i = 0; i < 6; i++) {
+      const a = rand() * Math.PI * 2;
+      crack(Math.cos(a) * 30 * u, Math.sin(a) * 30 * u, a, 70 * u, 4 * u, 1);
+    }
+    ctx.shadowBlur = 0;
+  });
+
+  inCell(DECAL.vortex, () => {
+    // Four arms winding in to a bright eye.
+    ctx.shadowColor = 'white';
+    ctx.shadowBlur = 6 * u;
+    for (let arm = 0; arm < 4; arm++) {
+      ctx.beginPath();
+      for (let i = 0; i <= 40; i++) {
+        const t = i / 40;
+        const a = (arm / 4) * Math.PI * 2 + t * 4.2;
+        const r = (12 + t * 106) * u;
+        if (i === 0) ctx.moveTo(Math.cos(a) * r, Math.sin(a) * r);
+        else ctx.lineTo(Math.cos(a) * r, Math.sin(a) * r);
+      }
+      ctx.lineWidth = 7 * u;
+      ctx.globalAlpha = 0.85;
+      ctx.stroke();
+    }
+    ctx.globalAlpha = 1;
+    ctx.shadowBlur = 0;
+    const g = ctx.createRadialGradient(0, 0, 0, 0, 0, 120 * u);
+    g.addColorStop(0, 'rgba(255,255,255,0.9)');
+    g.addColorStop(0.15, 'rgba(255,255,255,0.35)');
+    g.addColorStop(1, 'rgba(255,255,255,0.05)');
+    ctx.fillStyle = g;
+    ctx.beginPath();
+    ctx.arc(0, 0, 120 * u, 0, Math.PI * 2);
+    ctx.fill();
+  });
+
+  inCell(DECAL.thorns, () => {
+    // A twisted vine ring with thorns pointing in and out.
+    ctx.shadowColor = 'white';
+    ctx.shadowBlur = 4 * u;
+    for (let strand = 0; strand < 2; strand++) {
+      ctx.beginPath();
+      for (let i = 0; i <= 96; i++) {
+        const a = (i / 96) * Math.PI * 2;
+        const r = (96 + Math.sin(a * 7 + strand * Math.PI) * 7) * u;
+        if (i === 0) ctx.moveTo(Math.cos(a) * r, Math.sin(a) * r);
+        else ctx.lineTo(Math.cos(a) * r, Math.sin(a) * r);
+      }
+      ctx.lineWidth = 5 * u;
+      ctx.stroke();
+    }
+    for (let i = 0; i < 18; i++) {
+      const a = (i / 18) * Math.PI * 2 + rand() * 0.15;
+      const dir = i % 2 === 0 ? 1 : -1;
+      const r0 = 96 * u;
+      const r1 = (96 + dir * (18 + rand() * 10)) * u;
+      ctx.beginPath();
+      ctx.moveTo(Math.cos(a - 0.06) * r0, Math.sin(a - 0.06) * r0);
+      ctx.lineTo(Math.cos(a) * r1, Math.sin(a) * r1);
+      ctx.lineTo(Math.cos(a + 0.06) * r0, Math.sin(a + 0.06) * r0);
+      ctx.closePath();
+      ctx.fill();
+    }
+    ctx.shadowBlur = 0;
+  });
+
+  inCell(DECAL.sunburst, () => {
+    // Scorched rays round a burnt heart, long and short in turn.
+    const heart = ctx.createRadialGradient(0, 0, 0, 0, 0, 52 * u);
+    heart.addColorStop(0, 'rgba(255,255,255,0.9)');
+    heart.addColorStop(1, 'rgba(255,255,255,0)');
+    ctx.fillStyle = heart;
+    ctx.fillRect(-c, -c, cell, cell);
+    ctx.fillStyle = 'white';
+    ctx.shadowColor = 'white';
+    ctx.shadowBlur = 5 * u;
+    for (let i = 0; i < 20; i++) {
+      const a = (i / 20) * Math.PI * 2 + (rand() - 0.5) * 0.1;
+      const long = (i % 2 === 0 ? 116 : 78) * u * (0.85 + rand() * 0.15);
+      ctx.save();
+      ctx.rotate(a);
+      ctx.globalAlpha = 0.6 + rand() * 0.3;
+      ctx.beginPath();
+      ctx.moveTo(26 * u, -7 * u);
+      ctx.lineTo(long, 0);
+      ctx.lineTo(26 * u, 7 * u);
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+    }
+    ctx.globalAlpha = 1;
+    ctx.shadowBlur = 0;
+  });
+
+  inCell(DECAL.stardust, () => {
+    ctx.shadowColor = 'white';
+    ctx.shadowBlur = 4 * u;
+    for (let i = 0; i < 34; i++) {
+      const a = rand() * Math.PI * 2;
+      const d = Math.sqrt(rand()) * 110 * u;
+      const x = Math.cos(a) * d;
+      const y = Math.sin(a) * d;
+      const r = (2 + rand() * (i < 8 ? 9 : 4)) * u;
+      ctx.globalAlpha = 0.5 + rand() * 0.5;
+      ctx.beginPath();
+      ctx.moveTo(x - r * 2.2, y);
+      ctx.lineTo(x, y - r * 0.5);
+      ctx.lineTo(x + r * 2.2, y);
+      ctx.lineTo(x, y + r * 0.5);
+      ctx.closePath();
+      ctx.moveTo(x, y - r * 2.2);
+      ctx.lineTo(x + r * 0.5, y);
+      ctx.lineTo(x, y + r * 2.2);
+      ctx.lineTo(x - r * 0.5, y);
+      ctx.closePath();
+      ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+    ctx.shadowBlur = 0;
+  });
+
   return finish(canvas);
 }
