@@ -87,6 +87,10 @@ const STORM_SPREAD = 0.45;
 const STORM_LEAD = 0.18;
 /** Where a dropped spell falls from, relative to its target: high up and a little beyond it. */
 const DROP_FROM = new Vector3(0.8, 11, -4);
+/** How far out of a body's centre, as a share of its radius, a hit is drawn (see skin). */
+const SKIN = 0.85;
+/** The longest step the combat view takes at once (see update). */
+const SUB_STEP = 1 / 30;
 const MAX_DELIVERIES = 320;
 const MAX_GHOSTS = 96;
 /** Enemies a spell without damage (a flash, a curse, a burning ground) is drawn on, at most. */
@@ -247,12 +251,31 @@ export function createCombatView(ctx: CombatContext): CombatView {
     out.set(wx(point.x), ctx.enemyRadius * ctx.enemyScale(e.defId) + motion.lift(enemyId), wz(point.y));
     return true;
   }
+  /** The camera, as of the last frame: hits are drawn on the side of a body that faces it. */
+  const eye = new Vector3(0, 40, 40);
+  const toEye = new Vector3();
+  /**
+   * Moves a point at a body's centre out to its skin on the camera's side. A flash inside the body is
+   * hidden by it; on the skin it reads, and the enemy stays visible behind the light.
+   */
+  function skin(out: Vector3, scale: number): Vector3 {
+    toEye.subVectors(eye, out);
+    const length = toEye.length();
+    if (length > 1e-3) out.addScaledVector(toEye, (ctx.enemyRadius * scale * SKIN) / length);
+    return out;
+  }
+  /** Where a blow or spell meets a living enemy: its body, on the side facing the camera. */
+  function aimAt(enemyId: number, out: Vector3): boolean {
+    if (!locate(enemyId, out)) return false;
+    skin(out, ctx.enemyScale(byId.get(enemyId)!.defId));
+    return true;
+  }
   /** Where a hit shows: the enemy's body if it still lives, else where the hit found it. */
   function hitPoint(e: DamageEvent, out: Vector3): Vector3 {
-    if (locate(e.enemyId, out)) return out;
+    if (aimAt(e.enemyId, out)) return out;
     const ghost = findGhost(e.enemyId);
-    if (ghost) return out.set(ghost.x, ctx.enemyRadius * ghost.k, ghost.z);
-    return out.set(wx(e.x), ctx.enemyRadius, wz(e.y));
+    if (ghost) return skin(out.set(ghost.x, ctx.enemyRadius * ghost.k, ghost.z), ghost.k);
+    return skin(out.set(wx(e.x), ctx.enemyRadius, wz(e.y)), 1);
   }
   const heroByUid = (uid: number): HeroState | undefined => sim.state.heroes.find((h) => h.uid === uid);
   const heroColors = new Map<string, Color>();
@@ -423,7 +446,7 @@ export function createCombatView(ctx: CombatContext): CombatView {
         continue;
       }
       d.markTimes[j] = NaN;
-      if (!locate(d.marks[j]!, at)) continue;
+      if (!aimAt(d.marks[j]!, at)) continue;
       sound(d);
       d.look.hit(effects, d, at, j, j === 0 ? d.to : prev);
       prev.copy(at);
@@ -583,7 +606,7 @@ export function createCombatView(ctx: CombatContext): CombatView {
     if (shape !== 'buff' && shape !== 'nova' && shape !== 'all' && e.targetId === null) shape = 'nova';
     d.shape = shape;
     d.aim.set(wx(e.x), ctx.enemyRadius, wz(e.y));
-    if (e.targetId !== null) locate(e.targetId, d.aim);
+    if (e.targetId !== null) aimAt(e.targetId, d.aim);
     handsOf(hero, d.aim.x, d.aim.z, d.hands);
     feetOf(hero, d.feet);
     d.chest.copy(d.feet).setY(d.hands.y);
@@ -619,7 +642,7 @@ export function createCombatView(ctx: CombatContext): CombatView {
     const hero = heroByUid(d.heroUid);
     if (hero) {
       // She may have turned; aim again at where the target is now.
-      if (d.enemyId >= 0) locate(d.enemyId, d.aim);
+      if (d.enemyId >= 0) aimAt(d.enemyId, d.aim);
       handsOf(hero, d.aim.x, d.aim.z, d.hands);
       flatDir(d.feet, d.aim, d.dir);
     }
@@ -635,7 +658,7 @@ export function createCombatView(ctx: CombatContext): CombatView {
       case 'circle':
       case 'chain': {
         // A spell bolt flown from her hands, or dropped from the sky, landing with the impact (landCast).
-        if (d.enemyId < 0 || !locate(d.enemyId, scratch2)) scratch2.copy(d.aim).setY(ctx.enemyRadius);
+        if (d.enemyId < 0 || !aimAt(d.enemyId, scratch2)) scratch2.copy(d.aim).setY(ctx.enemyRadius);
         const scale = d.look.shot ? 1 : d.look.scale;
         if (d.look.via === 'drop') {
           scratch.copy(scratch2).add(DROP_FROM);
@@ -711,7 +734,7 @@ export function createCombatView(ctx: CombatContext): CombatView {
     d.age += dt;
     d.since = d.age - d.charge;
     if (!d.released) {
-      if (d.enemyId >= 0) locate(d.enemyId, d.aim);
+      if (d.enemyId >= 0) aimAt(d.enemyId, d.aim);
       d.look.charge(effects, d, Math.min(1, d.age / d.charge), dt);
       if (d.age >= d.charge) releaseCast(d);
       return;
@@ -799,18 +822,27 @@ export function createCombatView(ctx: CombatContext): CombatView {
     update(rawDt, frameAlpha, camera) {
       const dt = fxDelta(rawDt);
       alpha = frameAlpha;
-      clock += dt;
+      eye.copy(camera.position);
       byId.clear();
       for (const e of sim.state.enemies) byId.set(e.id, e);
+      // A long frame (a slow machine, or a dev clock step) runs in short steps, so a sweep lays every
+      // segment, a chain jumps in order and what each step spawns ages from that step (effects.advance).
+      const steps = Math.max(1, Math.ceil(dt / SUB_STEP - 1e-6));
+      const h = dt / steps;
       // Faster game speeds hurry the effects a little, so a shot never trails far behind its target.
-      const paced = dt * Math.sqrt(sim.state.speed);
-      for (const d of deliveries) {
-        if (!d.live) continue;
-        if (d.kind === 'cast') updateCast(d, paced);
-        else if (d.landed) updateStrike(d, paced);
+      const paced = h * Math.sqrt(sim.state.speed);
+      for (let j = 0; j < steps; j++) {
+        clock += h;
+        for (const d of deliveries) {
+          if (!d.live) continue;
+          if (d.kind === 'cast') updateCast(d, paced);
+          else if (d.landed) updateStrike(d, paced);
+        }
+        projectiles.update(paced, camera, aimAt);
+        motion.update(h, isHeld);
+        effects.advance(h);
       }
-      projectiles.update(paced, camera, locate);
-      motion.update(dt, isHeld);
+      motion.endFrame();
       drawStatuses(effects, sim.state.enemies, statusCtx, clock, dt);
     },
 

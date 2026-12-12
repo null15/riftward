@@ -17,10 +17,12 @@ export interface EnemyMotion {
   /** The extra height of an enemy's hop, in world units. */
   lift(enemyId: number): number;
   /**
-   * Advances every hop and slide. A slide waits while `held(id)` (its blow is still in flight), at most
-   * a second. Records not asked for this frame are dropped.
+   * Advances every hop and slide by `dt` (it may run several times a frame). A slide waits while
+   * `held(id)` (its blow is still in flight), at most a second.
    */
   update(dt: number, held: (enemyId: number) => boolean): void;
+  /** Call once a frame, after the updates: drops the records not asked for this frame. */
+  endFrame(): void;
 }
 
 interface Motion {
@@ -40,6 +42,11 @@ const GRAVITY = 30;
 const KNOCK = 0.3;
 const MAX_WAIT = 1;
 const SLIDE_RATE = 11;
+/**
+ * Kicks are given in the kits as launch speeds; this lifts them so a jolt clears the road by a quarter of
+ * a body and a big blow by most of one, while the airtime stays short.
+ */
+const KICK_GAIN = 1.4;
 
 export function createMotion(): EnemyMotion {
   const records = new Map<number, Motion>();
@@ -86,17 +93,15 @@ export function createMotion(): EnemyMotion {
       }
     }
   }
-  const visit = (r: Motion, id: number): void => {
-    if (r.seen !== frame) {
-      records.delete(id);
-      free.push(r);
-      return;
-    }
-    step(r, id);
+  const drop = (r: Motion, id: number): void => {
+    if (r.seen === frame) return;
+    records.delete(id);
+    free.push(r);
   };
 
   return {
-    kick(id, speed) {
+    kick(id, raw) {
+      const speed = raw * KICK_GAIN;
       const r = get(id);
       if (r.lift <= 0.05 || r.vy < speed * 0.5) r.vy = Math.max(r.vy, speed);
     },
@@ -123,7 +128,10 @@ export function createMotion(): EnemyMotion {
     update(dt, held) {
       dtNow = dt;
       heldNow = held;
-      records.forEach(visit);
+      records.forEach(step);
+    },
+    endFrame() {
+      records.forEach(drop);
       frame++;
     },
   };

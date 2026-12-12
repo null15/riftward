@@ -129,7 +129,13 @@ export interface Effects {
   sprite(at: Vector3, cell: ShapeId, color: Color, size: number, style: SpriteStyle, vel?: Vector3, angle?: number, delay?: number): void;
   /** An atlas sprite drawn for this frame only. */
   spriteNow(at: Vector3, cell: ShapeId, color: Color, size: number, angle: number, alpha: number, paint?: boolean, aspect?: number): void;
-  /** Advances and draws every effect. */
+  /**
+   * Ages and moves every effect by `dt` without drawing. The combat view calls it inside each of its
+   * sub-steps, so what it spawns mid-frame ages from the moment it was spawned; `update` then moves on
+   * only by what is left of the frame.
+   */
+  advance(dt: number): void;
+  /** Advances what is left of the frame and draws every effect. */
   update(dt: number, camera: Camera): void;
   dispose(): void;
 }
@@ -175,6 +181,8 @@ const RING_Y = 0.1;
 const DECAL_Y = 0.066;
 /** Sparks and chunks bounce on this floor. */
 const FLOOR = 0.05;
+/** The longest step the physics takes at once: a slow frame (or a dev clock step) is cut into these. */
+const MAX_STEP = 1 / 30;
 
 interface Glow {
   pos: Vector3;
@@ -593,6 +601,127 @@ export function createEffects(scene: Scene, quality: 'high' | 'low'): Effects {
     return m.compose(at, spin, scale.set(length, 1, width));
   }
 
+  /** How much of this frame the combat view has advanced already (see Effects.advance). */
+  let advanced = 0;
+  /** Ages, frees and moves every effect by `dt`, cut into steps no longer than MAX_STEP. */
+  function step(dt: number): void {
+    const steps = Math.max(1, Math.ceil(dt / MAX_STEP - 1e-6));
+    const h = dt / steps;
+    for (let j = 0; j < steps; j++) stepOnce(h);
+  }
+  function stepOnce(dt: number): void {
+    for (let i = glows.count - 1; i >= 0; i--) {
+      const g = glows.items[i]!;
+      g.age += dt;
+      if (g.age >= g.life) glows.free(i);
+      else g.pos.addScaledVector(g.vel, dt);
+    }
+    for (let i = ribbons.count - 1; i >= 0; i--) {
+      const r = ribbons.items[i]!;
+      r.age += dt;
+      if (r.age >= r.life + r.delay) ribbons.free(i);
+    }
+    // Sparks fall and skip off the ground.
+    for (let i = sparkPool.count - 1; i >= 0; i--) {
+      const s = sparkPool.items[i]!;
+      s.age += dt;
+      if (s.age >= s.life) {
+        sparkPool.free(i);
+        continue;
+      }
+      const st = s.style;
+      s.vel.y -= st.gravity * dt;
+      s.vel.multiplyScalar(Math.max(0, 1 - st.drag * dt));
+      s.pos.addScaledVector(s.vel, dt);
+      if (s.pos.y < FLOOR) {
+        s.pos.y = FLOOR;
+        if (s.vel.y < 0) s.vel.y = -s.vel.y * st.bounce;
+        s.vel.x *= 0.7;
+        s.vel.z *= 0.7;
+      }
+    }
+    for (let i = rings.count - 1; i >= 0; i--) {
+      const r = rings.items[i]!;
+      r.age += dt;
+      if (r.age >= r.life) rings.free(i);
+    }
+    for (let i = shards.count - 1; i >= 0; i--) {
+      const s = shards.items[i]!;
+      s.age += dt;
+      if (s.age >= s.life) {
+        shards.free(i);
+        continue;
+      }
+      s.vel.y -= GRAVITY * dt;
+      s.pos.addScaledVector(s.vel, dt);
+      if (s.pos.y < FLOOR) {
+        s.pos.y = FLOOR;
+        s.vel.y *= -0.3;
+        s.vel.x *= 0.6;
+        s.vel.z *= 0.6;
+      }
+      spin.setFromAxisAngle(q.copy(s.spin).normalize(), s.spin.length() * dt);
+      s.rot.multiply(spin);
+    }
+    // Chunks fall, tumble, bounce and settle.
+    for (let i = chunkPool.count - 1; i >= 0; i--) {
+      const c = chunkPool.items[i]!;
+      c.age += dt;
+      if (c.age >= c.life) {
+        chunkPool.free(i);
+        continue;
+      }
+      const st = c.style;
+      c.vel.y -= st.gravity * dt;
+      c.vel.multiplyScalar(Math.max(0, 1 - st.drag * dt));
+      if (st.flutter > 0 && c.pos.y > FLOOR + 0.02) {
+        // A leaf rocks from side to side as it drifts down.
+        c.pos.x += Math.cos(c.age * 7 + c.phase) * st.flutter * dt;
+        c.pos.z += Math.sin(c.age * 5 + c.phase) * st.flutter * dt;
+      }
+      c.pos.addScaledVector(c.vel, dt);
+      const rest = c.sy * 0.5;
+      let grounded = false;
+      if (c.pos.y < FLOOR + rest) {
+        c.pos.y = FLOOR + rest;
+        grounded = true;
+        if (c.vel.y < 0) c.vel.y = -c.vel.y * st.bounce;
+        c.vel.x *= 0.72;
+        c.vel.z *= 0.72;
+        c.rate *= 0.8;
+      }
+      if (!grounded || c.rate > 0.3) {
+        spin.setFromAxisAngle(c.axis, c.rate * dt);
+        c.rot.multiply(spin);
+      }
+    }
+    for (let i = decalPool.count - 1; i >= 0; i--) {
+      const d = decalPool.items[i]!;
+      d.age += dt;
+      if (d.age >= d.life) decalPool.free(i);
+      else d.angle += d.spin * dt;
+    }
+    // Sprites move, fall and turn once their delay is up; one that falls stops on the ground.
+    for (let i = spritePool.count - 1; i >= 0; i--) {
+      const s = spritePool.items[i]!;
+      s.age += dt;
+      if (s.age >= s.life + s.delay) {
+        spritePool.free(i);
+        continue;
+      }
+      if (s.age < s.delay) continue;
+      const st = s.style;
+      s.vel.y -= st.gravity * dt;
+      s.vel.multiplyScalar(Math.max(0, 1 - st.drag * dt));
+      s.pos.addScaledVector(s.vel, dt);
+      if (st.gravity > 0 && s.pos.y < FLOOR + s.size * 0.3) {
+        s.pos.y = FLOOR + s.size * 0.3;
+        s.vel.set(0, 0, 0);
+      }
+      s.angle += st.spin * dt;
+    }
+  }
+
   const effects: Effects = {
     atlas,
     lite,
@@ -769,21 +898,23 @@ export function createEffects(scene: Scene, quality: 'high' | 'low'): Effects {
       if (pushNow(spritesNow, nSpritesNow, at, cell, color, size, angle, alpha, aspect, paint)) nSpritesNow++;
     },
 
+    advance(dt) {
+      advanced += dt;
+      step(dt);
+    },
+
     update(rawDt, camera) {
-      const dt = fxDelta(rawDt);
+      // The combat view may have advanced part of this frame already (see advance).
+      const rest = fxDelta(rawDt) - advanced;
+      advanced = 0;
+      if (rest > 1e-6) step(rest);
       view.setFromMatrixPosition(camera.matrixWorld);
       camRight.set(1, 0, 0).applyQuaternion(camera.quaternion);
       camUp.set(0, 1, 0).applyQuaternion(camera.quaternion);
 
       let n = 0;
-      for (let i = glows.count - 1; i >= 0; i--) {
+      for (let i = 0; i < glows.count; i++) {
         const g = glows.items[i]!;
-        g.age += dt;
-        if (g.age >= g.life) {
-          glows.free(i);
-          continue;
-        }
-        g.pos.addScaledVector(g.vel, dt);
         const k = g.age / g.life;
         const size = Math.max(0.01, g.size + g.grow * g.age);
         glowMesh.setMatrixAt(n, m.compose(g.pos, camera.quaternion, scale.set(size, size, size)));
@@ -793,13 +924,8 @@ export function createEffects(scene: Scene, quality: 'high' | 'low'): Effects {
       glowMesh.count = n;
 
       n = 0;
-      for (let i = ribbons.count - 1; i >= 0; i--) {
+      for (let i = 0; i < ribbons.count; i++) {
         const r = ribbons.items[i]!;
-        r.age += dt;
-        if (r.age >= r.life + r.delay) {
-          ribbons.free(i);
-          continue;
-        }
         if (r.age < r.delay) continue;
         const k = (r.age - r.delay) / r.life;
         if (!ribbonMatrix(r.a, r.b, r.width * (1 - 0.5 * k), view, m)) continue;
@@ -807,24 +933,10 @@ export function createEffects(scene: Scene, quality: 'high' | 'low'): Effects {
         ribbonMesh.setColorAt(n, tint.copy(r.color).multiplyScalar(1 - k));
         n++;
       }
-      // Sparks: streaks along their velocity, falling and bouncing, drawn in the same mesh.
-      for (let i = sparkPool.count - 1; i >= 0; i--) {
+      // Sparks: streaks along their velocity, drawn in the same mesh.
+      for (let i = 0; i < sparkPool.count; i++) {
         const s = sparkPool.items[i]!;
-        s.age += dt;
-        if (s.age >= s.life) {
-          sparkPool.free(i);
-          continue;
-        }
         const st = s.style;
-        s.vel.y -= st.gravity * dt;
-        s.vel.multiplyScalar(Math.max(0, 1 - st.drag * dt));
-        s.pos.addScaledVector(s.vel, dt);
-        if (s.pos.y < FLOOR) {
-          s.pos.y = FLOOR;
-          if (s.vel.y < 0) s.vel.y = -s.vel.y * st.bounce;
-          s.vel.x *= 0.7;
-          s.vel.z *= 0.7;
-        }
         const k = s.age / s.life;
         const speed = s.vel.length();
         const length = Math.min(1.4, Math.max(0.05, speed * st.stretch));
@@ -839,13 +951,8 @@ export function createEffects(scene: Scene, quality: 'high' | 'low'): Effects {
       ribbonMesh.count = n;
 
       n = 0;
-      for (let i = rings.count - 1; i >= 0; i--) {
+      for (let i = 0; i < rings.count; i++) {
         const r = rings.items[i]!;
-        r.age += dt;
-        if (r.age >= r.life) {
-          rings.free(i);
-          continue;
-        }
         const k = r.age / r.life;
         // Out fast, then fade: the ring reaches 80% of its radius in the first third of its life.
         const reach = 1 - (1 - k) ** 3;
@@ -857,23 +964,8 @@ export function createEffects(scene: Scene, quality: 'high' | 'low'): Effects {
       ringMesh.count = n;
 
       n = 0;
-      for (let i = shards.count - 1; i >= 0; i--) {
+      for (let i = 0; i < shards.count; i++) {
         const s = shards.items[i]!;
-        s.age += dt;
-        if (s.age >= s.life) {
-          shards.free(i);
-          continue;
-        }
-        s.vel.y -= GRAVITY * dt;
-        s.pos.addScaledVector(s.vel, dt);
-        if (s.pos.y < FLOOR) {
-          s.pos.y = FLOOR;
-          s.vel.y *= -0.3;
-          s.vel.x *= 0.6;
-          s.vel.z *= 0.6;
-        }
-        spin.setFromAxisAngle(q.copy(s.spin).normalize(), s.spin.length() * dt);
-        s.rot.multiply(spin);
         const k = s.age / s.life;
         const size = s.size * (1 - k * k);
         shardMesh.setMatrixAt(n, m.compose(s.pos, s.rot, scale.set(size, size * 1.6, size)));
@@ -882,43 +974,15 @@ export function createEffects(scene: Scene, quality: 'high' | 'low'): Effects {
       }
       shardMesh.count = n;
 
-      // Chunks: lit bodies that fall, tumble, bounce and settle; hot ones cool as they go.
+      // Chunks: lit bodies; hot ones cool as they go.
       n = 0;
-      for (let i = chunkPool.count - 1; i >= 0; i--) {
+      for (let i = 0; i < chunkPool.count; i++) {
         const c = chunkPool.items[i]!;
-        c.age += dt;
-        if (c.age >= c.life) {
-          chunkPool.free(i);
-          continue;
-        }
-        const st = c.style;
-        c.vel.y -= st.gravity * dt;
-        c.vel.multiplyScalar(Math.max(0, 1 - st.drag * dt));
-        if (st.flutter > 0 && c.pos.y > FLOOR + 0.02) {
-          // A leaf rocks from side to side as it drifts down.
-          c.pos.x += Math.cos(c.age * 7 + c.phase) * st.flutter * dt;
-          c.pos.z += Math.sin(c.age * 5 + c.phase) * st.flutter * dt;
-        }
-        c.pos.addScaledVector(c.vel, dt);
-        const rest = c.sy * 0.5;
-        let grounded = false;
-        if (c.pos.y < FLOOR + rest) {
-          c.pos.y = FLOOR + rest;
-          grounded = true;
-          if (c.vel.y < 0) c.vel.y = -c.vel.y * st.bounce;
-          c.vel.x *= 0.72;
-          c.vel.z *= 0.72;
-          c.rate *= 0.8;
-        }
-        if (!grounded || c.rate > 0.3) {
-          spin.setFromAxisAngle(c.axis, c.rate * dt);
-          c.rot.multiply(spin);
-        }
         const k = c.age / c.life;
         const shrink = k > 0.78 ? 1 - (k - 0.78) / 0.22 : 1;
         chunkMesh.setMatrixAt(n, m.compose(c.pos, c.rot, scale.set(c.sx * shrink, c.sy * shrink, c.sz * shrink)));
         chunkMesh.setColorAt(n, c.color);
-        chunkGlow.setX(n, st.glow * (1 - k) ** 2);
+        chunkGlow.setX(n, c.style.glow * (1 - k) ** 2);
         n++;
       }
       chunkMesh.count = n;
@@ -927,14 +991,8 @@ export function createEffects(scene: Scene, quality: 'high' | 'low'): Effects {
       // Ground marks: a scar fades in fast, holds and fades over its last 40%; a glow cools from the start.
       scarLayer.count = 0;
       markLayer.count = 0;
-      for (let i = decalPool.count - 1; i >= 0; i--) {
+      for (let i = 0; i < decalPool.count; i++) {
         const d = decalPool.items[i]!;
-        d.age += dt;
-        if (d.age >= d.life) {
-          decalPool.free(i);
-          continue;
-        }
-        d.angle += d.spin * dt;
         const k = d.age / d.life;
         const size = d.size + d.grow * d.age;
         groundMatrix(d.pos, size * 2 * d.aspect, size * 2, d.angle);
@@ -953,24 +1011,11 @@ export function createEffects(scene: Scene, quality: 'high' | 'low'): Effects {
       // Sprites: camera-facing atlas shapes that move, fall, turn and fade.
       paintLayer.count = 0;
       lightLayer.count = 0;
-      for (let i = spritePool.count - 1; i >= 0; i--) {
+      for (let i = 0; i < spritePool.count; i++) {
         const s = spritePool.items[i]!;
-        s.age += dt;
-        if (s.age >= s.life + s.delay) {
-          spritePool.free(i);
-          continue;
-        }
         if (s.age < s.delay) continue;
         const st = s.style;
         const age = s.age - s.delay;
-        s.vel.y -= st.gravity * dt;
-        s.vel.multiplyScalar(Math.max(0, 1 - st.drag * dt));
-        s.pos.addScaledVector(s.vel, dt);
-        if (st.gravity > 0 && s.pos.y < FLOOR + s.size * 0.3) {
-          s.pos.y = FLOOR + s.size * 0.3;
-          s.vel.set(0, 0, 0);
-        }
-        s.angle += st.spin * dt;
         const k = age / s.life;
         const size = Math.max(0.01, s.size + st.grow * age);
         const fade = (st.fadeIn > 0 ? Math.min(1, age / st.fadeIn) : 1) * (k < 0.5 ? 1 : 1 - (k - 0.5) / 0.5);
