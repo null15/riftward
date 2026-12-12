@@ -95,6 +95,8 @@ export function createFloaters(container: HTMLElement): Floaters {
       f.el.style.color = color ?? style.color;
       f.el.style.fontWeight = String(style.weight);
       f.el.style.fontSize = `${Math.round(style.size * ui)}px`;
+      // Hidden until the next update places it, so it never flashes at the corner.
+      f.el.style.opacity = '0';
       f.el.style.display = 'block';
     },
 

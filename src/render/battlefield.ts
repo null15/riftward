@@ -228,8 +228,8 @@ export function createBattlefield(
     tagAnchors.set(spec.id, buildings.anchor(spec.id).clone());
   }
   const tagPoint = new Vector3();
-  /** Screen margins the nameplates keep when they wait at an edge: clear of the top bar and of Start wave. */
-  const TAG_EDGE = { top: 72, bottom: 80, side: 16 };
+  /** Screen margins the nameplates keep when they wait at an edge: clear of the top bar, the hero column and Start wave. */
+  const TAG_EDGE = { top: 72, bottom: 80, left: 80, right: 16 };
   function placeTags(): void {
     const width = container.clientWidth;
     const height = container.clientHeight;
@@ -240,8 +240,8 @@ export function createBattlefield(
       let y = ((1 - tagPoint.y) / 2) * height;
       const w = tag.offsetWidth;
       const h = tag.offsetHeight;
-      const minX = TAG_EDGE.side + w / 2;
-      const maxX = width - TAG_EDGE.side - w / 2;
+      const minX = TAG_EDGE.left + w / 2;
+      const maxX = width - TAG_EDGE.right - w / 2;
       const minY = TAG_EDGE.top + h;
       const maxY = height - TAG_EDGE.bottom;
       let side = '';
@@ -552,6 +552,8 @@ export function createBattlefield(
     crit: boolean;
     amount: number;
     procs: { enemyId: number; at: Vector3 }[];
+    /** Kills this strike made, shown when it lands: a bolt's target must not burst before the bolt arrives. */
+    kills: Extract<SimEvent, { type: 'kill' }>[];
   }
   const strikes: Strike[] = [];
   const lastStrike = new Map<number, Strike>();
@@ -578,7 +580,16 @@ export function createBattlefield(
       }
       // A blow or bolt whose splash hit something shows the splash as a ring on the ground.
       if (s.procs.length > 0 && (kind === 'smash' || kind === 'orb')) effects.ring(s.at, color, 1.25 * CELL, 0.32);
+      for (const kill of s.kills) killed(kill);
     });
+  }
+
+  function killed(e: Extract<SimEvent, { type: 'kill' }>): void {
+    const k = enemyScales.get(e.enemyDefId) ?? 1;
+    const body = new Vector3(wx(e.x), ENEMY_RADIUS * k, wz(e.y));
+    effects.burst(body, enemyColors.get(e.enemyDefId) ?? white, k);
+    if (e.gold > 0) floaters.pop(above(body, ENEMY_RADIUS * k + 0.3), `+${e.gold}`, 'gold');
+    flashes.delete(e.enemyId);
   }
 
   // ---------- per-frame view of the world ----------
@@ -654,7 +665,7 @@ export function createBattlefield(
                 flash(e.enemyId, 1);
                 break;
               }
-              const s: Strike = { hero, enemyId: e.enemyId, at: at(e.enemyId, e.x, e.y), crit: e.crit, amount: e.amount, procs: [] };
+              const s: Strike = { hero, enemyId: e.enemyId, at: at(e.enemyId, e.x, e.y), crit: e.crit, amount: e.amount, procs: [], kills: [] };
               strikes.push(s);
               lastStrike.set(hero.uid, s);
             } else if (e.source === 'proc') {
@@ -680,11 +691,12 @@ export function createBattlefield(
             break;
           }
           case 'kill': {
-            const k = enemyScales.get(e.enemyDefId) ?? 1;
-            const body = new Vector3(wx(e.x), ENEMY_RADIUS * k, wz(e.y));
-            effects.burst(body, enemyColors.get(e.enemyDefId) ?? white, k);
-            if (e.gold > 0) floaters.pop(above(body, ENEMY_RADIUS * k + 0.3), `+${e.gold}`, 'gold');
-            flashes.delete(e.enemyId);
+            // A kill by a bolt still in flight waits for the bolt; every other kill bursts now.
+            const s = lastStrike.get(e.heroUid);
+            const byBolt =
+              s !== undefined && heroFx(s.hero.defId) === 'orb' && (s.enemyId === e.enemyId || s.procs.some((p) => p.enemyId === e.enemyId));
+            if (byBolt) s.kills.push(e);
+            else killed(e);
             break;
           }
           case 'leak': {

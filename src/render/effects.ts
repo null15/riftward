@@ -109,18 +109,20 @@ interface Bolt {
 class Pool<T> {
   readonly items: T[] = [];
   count = 0;
+  /** Where a full pool overwrites next. It turns, so a burst of effects replaces many old ones rather than one slot. */
+  private cursor = 0;
   constructor(
     private readonly max: number,
     private readonly make: () => T,
   ) {}
-  /** The next free record, or the oldest one when the pool is full. */
+  /** The next free record, or, when the pool is full, a live one taken in turn. */
   take(): T {
     if (this.count < this.max) {
       if (this.items.length === this.count) this.items.push(this.make());
       return this.items[this.count++]!;
     }
-    // Full: reuse the first record. It is the oldest of most effects, and losing one stroke is invisible.
-    return this.items[0]!;
+    this.cursor = (this.cursor + 1) % this.max;
+    return this.items[this.cursor]!;
   }
   /** Frees record i by swapping the last live record into its place. */
   free(i: number): void {
@@ -308,7 +310,7 @@ export function createEffects(scene: Scene, quality: 'high' | 'low'): Effects {
         }
         case 'shot': {
           hot.copy(color).lerp(white, 0.55).multiplyScalar(1.8 * boost);
-          ribbon(from, to, hot, crit ? 0.16 : 0.1, 0.09);
+          ribbon(from, to, hot, crit ? 0.22 : 0.15, 0.1);
           glow(from, hot, 0.7, 0.07);
           glow(to, hot, crit ? 1.2 : 0.7, 0.1);
           arrive();

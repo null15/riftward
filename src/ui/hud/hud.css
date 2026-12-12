@@ -215,8 +215,9 @@
 /* 220 ms of 1900 is 11.6%; the exit starts at 85% and takes 280 ms. */
 @keyframes cutin-band { 0% { transform: skewY(-3deg) translateX(-104%); } 11.6% { transform: skewY(-3deg) translateX(0); }
   85% { transform: skewY(-3deg) translateX(0); opacity: 1; } 100% { transform: skewY(-3deg) translateX(104%); opacity: 1; } }
-@keyframes cutin-art { 0%, 4% { transform: skewX(-12deg) translateX(140%); } 17% { transform: skewX(-12deg) translateX(0); }
-  85% { transform: skewX(-12deg) translateX(-12px); } 100% { transform: skewX(-12deg) translateX(160%); } }
+/* The portrait rests inside the screen, so it fades as well as moves: no sliver is left at either end. */
+@keyframes cutin-art { 0%, 4% { transform: skewX(-12deg) translateX(140%); opacity: 0; } 17% { transform: skewX(-12deg) translateX(0); opacity: 1; }
+  85% { transform: skewX(-12deg) translateX(-12px); opacity: 1; } 100% { transform: skewX(-12deg) translateX(160%); opacity: 0; } }
 @keyframes cutin-text { 0%, 6% { transform: translate(-60px, -50%); opacity: 0; } 18% { transform: translate(0, -50%); opacity: 1; }
   85% { transform: translate(14px, -50%); opacity: 1; } 100% { transform: translate(120%, -50%); opacity: 0; } }
 @keyframes cutin-speed { from { transform: translateX(0); } to { transform: translateX(-182px); } }
