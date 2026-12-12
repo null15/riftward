@@ -1435,6 +1435,7 @@ rules in `src/sim/expeditions.ts`, numbers in `BALANCE.expedition`.
   | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
   | Target, real | 90% | 75% | 60% | | 40% | | 25% | | | 10 to 15% |
   | Bot, real (A27 retune) | 94% | 74% | 64% | 49% | 41% | 32% | 27% | 22% | 17% | 13% |
+  | Bot, real, after A34 and A48 (300 seeds) | 95% | 72% | 63% | | 40% | | 27% | | | 15% |
   | Bot, real, untuned seeds (A27) | 94% | | 63% | | 41% | | | | | 18% |
   | Bot, real (A17 to A23 retune) | 91% | 77% | 61% | 47% | 40% | 33% | 26% | 18% | 19% | 12% |
   | Bot, real, untuned seeds | 92% | 76% | 62% | | 36% | | 27% | | | 13% |
@@ -1443,6 +1444,15 @@ rules in `src/sim/expeditions.ts`, numbers in `BALANCE.expedition`.
   | Bot, all (before A17) | 98% | 88% | 64% | 52% | 38% | 27% | 22% | 14% | 16% | 13% |
   | Bot, real with Elowen (before A17) | | | | 49% | 40% | 35% | 23% | 23% | 12% | 13% |
 
+  - Checked after asks A34 (more runes; no runes play as before) and A48
+    (destinations drawn per run, with hero affinity), 2026-12-12: bot
+    seeds 1 to 300, no runes. The same seeds before A48 gave 95, 75, 66,
+    40, 25 and 13% on Adventures 1, 2, 3, 5, 7 and 10; after, 95, 72, 63,
+    40, 27 and 15%. No tier moved by more than 3 points, inside the noise,
+    so nothing was retuned. Expeditions per run (back and failed) went
+    from 9.0 and 1.6 to 9.1 and 1.9 on Adventure 1, and from 10.3 and 2.1
+    to 10.5 and 2.2 on Adventure 5: the bot does not match heroes to
+    destinations, so the affinity only moves a shunned hero nearer.
   - The A27 retune (2026-12-12, after slot levels, expeditions and rolled
     gear stats; no runes): the real row is 600 seeds per cell on
     Adventures 1, 2, 3, 5, 7 and 10 (bot seeds 1 to 600) and 300 on 4, 6,
@@ -1624,29 +1634,36 @@ rules in `src/sim/expeditions.ts`, numbers in `BALANCE.expedition`.
   - The tier targets in section 3.7 assume no runes. Runes make a tier
     easier on purpose; the balance bot measures by how much
     (`--runes war-chest,haggler` or a school name), and the targets are not
-    retuned for it. Measured after ask A34 (sensible bot, real pool, bot
-    seeds 1 to 100, so read each cell as plus or minus 8). "Net capacity"
-    counts a pact that gives capacity as negative:
+    retuned for it. Measured after asks A34 and A48 (sensible bot, real
+    pool, bot seeds 1 to 100, so read each cell as plus or minus 8; the
+    column "before A48" is the same run on the code of ask A34 alone, where
+    the six-capacity set gave the 89, 61 and 27% of the A27 retune). "Net
+    capacity" counts a pact that gives capacity as negative:
 
-    | Runes | Net capacity | Adventure 3 | Adventure 5 | Adventure 10 |
-    | --- | --- | --- | --- | --- |
-    | None | 0 | 64% | 35% | 15% |
-    | War Chest, Haggler, Stone Ward (a new account's) | 3 | 76% | 41% | 13% |
-    | War Chest, Interest, Vanguard, Stone Ward | 6 | 89% | 61% | 27% |
-    | Glass cannon: Quicksilver Pact, Frenzy Pact, Glass Edge, Martyr's Oath, Bloodlust, Killer Instinct | 6 | 72% | 38% | 16% |
-    | Greed: Tax Collector, Prospector, Scavenger, Windfall | 6 | 86% | 64% | 33% |
-    | Ward cards: Mire, Sunder, Last Stand, Insurance | 6 | 69% | 57% | 28% |
-    | Capacity pacts: Debt Pact, Gambler's Pact, Lost Maps, Exposed Flank (5 capacity), with Vanguard, Keen Edge, Interest, Tax Collector, Bloodlust, Veteran Recruits, War Council, Stone Ward, Last Stand | 6 | 81% | 44% | 14% |
-    | Strongest new cards: Quicksilver Pact, Tax Collector, Long Watch, Royal Charter | 6 | 78% | 72% | 38% |
-    | Quicksilver Pact, Tax Collector, Long Watch, War Chest, Interest | 6 | 75% | 71% | 31% |
+    | Runes | Net capacity | Adventure 3 | Adventure 5 | Adventure 10 | Before A48 |
+    | --- | --- | --- | --- | --- | --- |
+    | None | 0 | 59% | 32% | 16% | 64, 35, 15% |
+    | War Chest, Haggler, Stone Ward (a new account's) | 3 | 72% | 42% | 13% | 76, 41, 13% |
+    | War Chest, Interest, Vanguard, Stone Ward | 6 | 81% | 60% | 25% | 89, 61, 27% |
+    | Glass cannon: Quicksilver Pact, Frenzy Pact, Glass Edge, Martyr's Oath, Bloodlust, Killer Instinct | 6 | 72% | 38% | 16% | 72, 38, 16% |
+    | Greed: Tax Collector, Prospector, Scavenger, Windfall | 6 | 83% | 57% | 27% | 86, 64, 33% |
+    | Ward cards: Mire, Sunder, Last Stand, Insurance | 6 | 76% | 57% | 29% | 69, 57, 28% |
+    | Capacity pacts: Debt Pact, Gambler's Pact, Lost Maps, Exposed Flank (5 capacity), with Vanguard, Keen Edge, Interest, Tax Collector, Bloodlust, Veteran Recruits, War Council, Stone Ward, Last Stand | 6 | 79% | 54% | 20% | 81, 44, 14% |
+    | Strongest new cards: Quicksilver Pact, Tax Collector, Long Watch, Royal Charter | 6 | 85% | 70% | 38% | 78, 72, 38% |
+    | Quicksilver Pact, Tax Collector, Long Watch, War Chest, Interest | 6 | 88% | 58% | 32% | 75, 71, 31% |
 
-    The rule for ask A34: no set beats the six-capacity set above by more
-    than about 8 points, and no runes play exactly as before (the bot's
+    The rule for ask A34: no set beats the six-capacity set by more than
+    about 8 points, and no runes play exactly as before (the bot's
     no-runes output, seeds 1 to 300 on Adventures 1, 2, 3, 5, 7 and 10,
-    was byte for byte the same before and after). The strongest sets were
-    confirmed on bot seeds 1 to 300: no runes 66, 40 and 13%; the six
-    capacity set 83, 66 and 31%; the strongest new cards 84, 68 and 38%;
-    the second mix 78, 65 and 34%. Cards that trade were tuned alone
+    was byte for byte the same before and after A34). At 100 seeds the
+    strongest new cards sit 9 to 11 points over the A27 numbers (70 against
+    61% on Adventure 5, 38 against 27% on Adventure 10), within the noise
+    of a 100-seed cell, so the strong sets were run again on bot seeds 1 to
+    300, the same seeds for each: the six-capacity set 80, 69 and 34%, the
+    strongest new cards 83, 68 and 37%, the second mix 84, 61 and 33% (no
+    runes on those seeds: 63, 40 and 15%). On ask A34's code alone they
+    were 83, 66 and 31% for the six-capacity set and 84, 68 and 38% for the
+    strongest new cards. Cards that trade were tuned alone
     first (100 seeds on Adventures 3 and 5; a pact that gives capacity
     should cost about 4 points per capacity alone): Tax Collector began at
     +50% wave gold and was worth 25 points for 1 capacity, Quicksilver
@@ -1657,9 +1674,9 @@ rules in `src/sim/expeditions.ts`, numbers in `BALANCE.expedition`.
     cannon set add 60% to hero prices). The bot does not value starting
     Command (Field Marshal alone: 50 and 36% on Adventures 3 and 5): with
     room on the field it hires the dearest heroes it can at once.
-    Whole schools ignore capacity and only show the ceiling: Coffers 97,
-    94 and 85% (89, 83 and 59% with the 35 runes before A34), Command 99,
-    98 and 98% (90, 89 and 74%), Ward 98, 92 and 40% (91, 83 and 63%; the
+    Whole schools ignore capacity and only show the ceiling: Coffers 96,
+    90 and 86% (89, 83 and 59% with the 35 runes before A34), Command 100,
+    96 and 98% (90, 89 and 74%), Ward 94, 95 and 44% (91, 83 and 63%; the
     new Ward cards' drawbacks stack), Pacts 4, 1 and 0% (9, 1 and 0%).
     A full starting set is worth about a tier on the easy end and nothing
     measurable on Adventure 10; six capacity (account level 9 without

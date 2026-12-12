@@ -159,7 +159,9 @@ tuned with the bot for the heroes a player has on each tier (`--pool real`,
 DESIGN.md section 3.7), retuned after asks A17 to A23 (types, Portal,
 merge odds, levelling, random waves) and again after ask A27 (Portal slot
 levels and attunement, expeditions, rolled item stats): 94% on Adventure 1,
-74% on 2, 64% on 3, 41% on 5, 27% on 7, 13% on 10, with no runes. `--runes`
+74% on 2, 64% on 3, 41% on 5, 27% on 7, 13% on 10, with no runes; checked
+again after asks A34 and A48 (300 seeds: 95, 72, 63, 40, 27 and 15%, inside
+the noise, not retuned). `--runes`
 measures a rune set (DESIGN.md 3.7, "Runes").
 `--hits` prints hits to kill per wave. Per-hero balance was never tuned. Keep the crowd-control limits in
 `src/data/balance.ts` (`stunCap`, `stunGrace`, `knockbackGap`): they prevent a
