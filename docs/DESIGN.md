@@ -1010,11 +1010,17 @@ twice. Raw downloads go to `assets-src/` (git-ignored).
   tint, 110 credits, about 10 minutes):** an enemy a portal contract brings
   is drawn with a pact variant of its kind (`<id>-pact` in the briefs and in
   `public/models`): Rift Slime, Swarmling, Void Wisp, Shard Construct and Rift
-  Knight. Theme: "came through the Portal". Each variant keeps its base's
-  shape sentences word for word, so it keeps its silhouette and size class.
-  Only the colours change: ivory and polished gold, which no regular mob
-  uses. Each also carries one large hot-magenta pact seal, a thick ring round
-  a four-pointed star, on the top or front where the high camera sees it.
+  Knight. Theme: "came through the Portal". Each brief keeps its base's
+  shape sentences word for word, so the variant keeps its size class and,
+  except for the wisp, its silhouette. Only the colours change: ivory and
+  polished gold, which no regular mob uses. Each also carries one large
+  hot-magenta pact seal, a thick ring round a four-pointed star, where the
+  high camera sees it: on the top of the swarmling's shell, on the front of
+  the slime, and on the chests of the construct and the knight. The wisp's
+  seal came out as a ring standing above its orb, like a halo, so its
+  silhouette is taller than the base's. It is drawn at `size` 1.0 instead of
+  the base's 1.1, so it stands about a tenth taller and a tenth narrower than
+  the base wisp. A redrawn wisp would cost 21 credits.
   The magenta is the Portal's swirl and the HUD's contract pink (`#e889c8`).
   It is only an accent, because the base Swarmling is pink and the Slime and
   Knight are violet. The four regulars are unrigged and simplified like their
