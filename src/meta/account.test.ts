@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { CONTENT } from '@/data';
 import { LOADOUT } from '@/data/loadout';
 import { PROGRESSION, type ProgressionDef } from '@/data/progression';
-import { SAVE_VERSION, accountPoints, applyRunResult, highestTier, levelXp, migrate as migrateWith, newAccount, prestige, prestigeBlocker, ruleText, runXp, type RunSummary } from './account';
+import { HISTORY_MAX, SAVE_VERSION, accountPoints, accountTitle, levelRewards, xpToReach, applyRunResult, highestTier, levelXp, migrate as migrateWith, newAccount, prestige, prestigeBlocker, ruleText, runXp, type RunDetail, type RunSummary } from './account';
 import { SAVE_KEY, loadAccount as loadWith, memoryStore, saveAccount, type KeyValueStore } from './storage';
 
 const P: ProgressionDef = {
@@ -14,11 +14,23 @@ const P: ProgressionDef = {
   ],
   levelXp: { base: 100, growth: 2 },
   runXp: { perWave: 10, winBonus: 150, tierBonus: 0.5 },
+  titles: [
+    { level: 1, name: 'One' },
+    { level: 3, name: 'Three' },
+  ],
 };
 const MAX_TIER = 10;
 const migrate = (raw: unknown, p: ProgressionDef) => migrateWith(raw, p, LOADOUT);
 const loadAccount = (store: KeyValueStore, p: ProgressionDef) => loadWith(store, p, LOADOUT);
-const FRESH = { loadout: {}, prestige: 0 };
+const FRESH = { loadout: {}, prestige: 0, heroStats: {}, tierStats: {}, history: [] };
+const ZERO = {
+  runs: 0, wins: 0, kills: 0, bestWave: 0, waves: 0, damage: 0, goldEarned: 0, leaks: 0, itemsMerged: 0, itemsDropped: 0,
+  contractsWon: 0, contractsFailed: 0, levelsTrained: 0, seconds: 0, bestKills: 0,
+};
+const detail = (over: Partial<RunDetail> = {}): RunDetail => ({
+  at: 1_800_000_000_000, totalWaves: 25, damage: 1000, goldEarned: 300, leaks: 2, itemsMerged: 1, itemsDropped: 3, contractsWon: 1,
+  contractsFailed: 0, levelsTrained: 2, seconds: 600, reason: 'The rift is sealed.', heroes: [], ...over,
+});
 const run = (over: Partial<RunSummary> = {}): RunSummary => ({ tier: 1, won: false, wavesCleared: 0, kills: 0, ...over });
 
 describe('account', () => {
@@ -30,7 +42,7 @@ describe('account', () => {
       xp: 0,
       highestCleared: 0,
       unlockedHeroes: ['a', 'b'],
-      stats: { runs: 0, wins: 0, kills: 0, bestWave: 0 },
+      stats: ZERO,
       ...FRESH,
     });
     expect(highestTier(account, MAX_TIER)).toBe(1);
@@ -108,7 +120,7 @@ describe('migrate', () => {
       highestCleared: 2,
       // Level 3 gives c, tier 2 gives e.
       unlockedHeroes: ['a', 'b', 'd', 'c', 'e'],
-      stats: { runs: 0, wins: 0, kills: 0, bestWave: 0 },
+      stats: ZERO,
       ...FRESH,
     });
   });
@@ -127,11 +139,86 @@ describe('migrate', () => {
       xp: 0,
       highestCleared: 1,
       unlockedHeroes: ['a', 'b', 'zz', 'd'],
-      stats: { runs: 3, wins: 0, kills: 0, bestWave: 0 },
+      stats: { ...ZERO, runs: 3 },
       ...FRESH,
     });
     // XP can never hold a whole level.
     expect(migrate({ version: SAVE_VERSION, level: 1, xp: 5000 }, P).xp).toBe(99);
+  });
+});
+
+describe('run records (save version 3)', () => {
+  it('adds a run to the lifetime numbers, the hero and Adventure records and the history', () => {
+    const heroes = [
+      { id: 'a', level: 4, damage: 600, kills: 30 },
+      { id: 'b', level: 6, damage: 300, kills: 12 },
+      // A second copy of a: one entry for the run, damage and kills added, the best level kept.
+      { id: 'a', level: 5, damage: 100, kills: 4 },
+    ];
+    const { account } = applyRunResult(newAccount(P), run({ tier: 2, won: true, wavesCleared: 25, kills: 46, detail: detail({ heroes }) }), P, MAX_TIER);
+    expect(account.stats).toMatchObject({ runs: 1, wins: 1, waves: 25, damage: 1000, goldEarned: 300, leaks: 2, seconds: 600, bestKills: 46, levelsTrained: 2 });
+    expect(account.heroStats).toEqual({
+      a: { runs: 1, wins: 1, kills: 34, damage: 700, bestLevel: 5, mvps: 1 },
+      b: { runs: 1, wins: 1, kills: 12, damage: 300, bestLevel: 6, mvps: 0 },
+    });
+    expect(account.tierStats).toEqual({ 2: { runs: 1, wins: 1, bestWave: 25, fastestWin: 600 } });
+    expect(account.history).toHaveLength(1);
+    expect(account.history[0]).toMatchObject({ tier: 2, won: true, waves: 25, totalWaves: 25, kills: 46, xp: 600, stars: 0, reason: 'The rift is sealed.' });
+    expect(account.history[0]!.heroes.map((h) => h.id)).toEqual(['a', 'b']);
+  });
+
+  it('keeps the newest runs only, and the fastest win of each Adventure', () => {
+    let account = newAccount(P);
+    for (let i = 0; i < HISTORY_MAX + 3; i++) {
+      account = applyRunResult(account, run({ won: i % 2 === 0, wavesCleared: 25, detail: detail({ at: i, seconds: 900 - i }) }), P, MAX_TIER).account;
+    }
+    expect(account.history).toHaveLength(HISTORY_MAX);
+    expect(account.history[0]!.at).toBe(HISTORY_MAX + 2);
+    expect(account.tierStats[1]).toMatchObject({ runs: HISTORY_MAX + 3, wins: 12, fastestWin: 900 - 22 });
+  });
+
+  it('records nothing beyond the four old numbers without a detail', () => {
+    const { account } = applyRunResult(newAccount(P), run({ wavesCleared: 3, kills: 9 }), P, MAX_TIER);
+    expect(account.stats).toEqual({ ...ZERO, runs: 1, kills: 9, bestWave: 3 });
+    expect(account.history).toEqual([]);
+  });
+
+  it('survives a save and a load, and drops a broken history entry', () => {
+    const played = applyRunResult(newAccount(P), run({ wavesCleared: 8, kills: 20, detail: detail({ heroes: [{ id: 'b', level: 3, damage: 50, kills: 2 }] }) }), P, MAX_TIER).account;
+    const raw = JSON.parse(JSON.stringify(played)) as Record<string, unknown>;
+    expect(migrate(raw, P)).toEqual(played);
+    const broken = { ...raw, history: [{ at: 'yesterday' }, ...(raw.history as unknown[])], tierStats: { x: {}, 0: {} }, heroStats: { a: 'no' } };
+    const repaired = migrate(broken, P);
+    expect(repaired.history).toEqual(played.history);
+    expect(repaired.tierStats).toEqual({});
+    expect(repaired.heroStats).toEqual({});
+  });
+
+  it('a version 2 save keeps its four numbers and starts the rest empty', () => {
+    const v2 = { version: 2, level: 2, xp: 10, highestCleared: 1, unlockedHeroes: ['a', 'b'], stats: { runs: 4, wins: 1, kills: 300, bestWave: 25 }, loadout: {}, prestige: 0 };
+    const account = migrate(v2, P);
+    expect(account.stats).toEqual({ ...ZERO, runs: 4, wins: 1, kills: 300, bestWave: 25 });
+    expect(account).toMatchObject({ version: SAVE_VERSION, heroStats: {}, tierStats: {}, history: [] });
+  });
+});
+
+describe('level track', () => {
+  it('names what each level gives', () => {
+    expect(levelRewards(P, LOADOUT, 1)).toEqual([{ kind: 'title', name: 'One' }]);
+    expect(levelRewards(P, LOADOUT, 2)).toEqual([{ kind: 'points', count: 1 }, { kind: 'hero', heroId: 'c' }]);
+    expect(levelRewards(P, LOADOUT, 3)).toEqual([{ kind: 'points', count: 1 }, { kind: 'title', name: 'Three' }]);
+  });
+
+  it('gives the highest title reached and the XP to reach a level', () => {
+    expect([1, 2, 3, 9].map((l) => accountTitle(P, l))).toEqual(['One', 'One', 'Three', 'Three']);
+    expect([1, 2, 3].map((l) => xpToReach(P, l))).toEqual([0, 100, 300]);
+  });
+
+  it('every shipped title comes at a level of its own, lowest first', () => {
+    const levels = PROGRESSION.titles.map((t) => t.level);
+    expect(levels[0]).toBe(1);
+    expect([...levels].sort((a, b) => a - b)).toEqual(levels);
+    expect(new Set(levels).size).toBe(levels.length);
   });
 });
 

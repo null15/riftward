@@ -4,7 +4,7 @@ import { ARMOR_TYPE_NAMES } from '@/data/enemies';
 import { ATTACK_TYPE_NAMES } from '@/data/heroes';
 import { PROGRESSION } from '@/data/progression';
 import { LOADOUT } from '@/data/loadout';
-import { accountPoints, highestTier, levelXp, prestigeBlocker, ruleText, type Account } from '@/meta/account';
+import { accountPoints, accountTitle, highestTier, levelRewards, levelXp, prestigeBlocker, ruleText, xpToReach, type Account, type LevelReward } from '@/meta/account';
 import { addBlocker, nodeText, removeBlocker, rowNeeds, spentPoints } from '@/meta/loadout';
 import {
   RARITIES,
@@ -44,10 +44,12 @@ import type {
   HeroView,
   HudSnapshot,
   ItemView,
+  LevelStepView,
   LoadoutView,
   MatchupView,
   NextWaveView,
   ResultView,
+  RewardView,
   RosterView,
   ShopView,
   StashView,
@@ -56,6 +58,7 @@ import type {
   MeterView,
   TalentPickView,
   TalentSlotView,
+  TierStepView,
   TipLine,
   TipTone,
   TopView,
@@ -494,9 +497,34 @@ export function accountView(account: Account, sim: Sim): AccountView {
     heroes: sim.content.heroes.map((h) => {
       const unlocked = account.unlockedHeroes.includes(h.id);
       const rule = rules.get(h.id);
-      return { heroId: h.id, name: h.name, title: h.title, color: h.visual.color, unlocked, rule: unlocked || !rule ? null : ruleText(rule) };
+      const r = account.heroStats[h.id];
+      return {
+        heroId: h.id,
+        name: h.name,
+        title: h.title,
+        color: h.visual.color,
+        attackType: h.attack.type,
+        attackName: ATTACK_TYPE_NAMES[h.attack.type],
+        unlocked,
+        rule: unlocked || !rule ? null : ruleText(rule),
+        runs: r?.runs ?? 0,
+        wins: r?.wins ?? 0,
+        kills: r?.kills ?? 0,
+        damage: r?.damage ?? 0,
+        bestLevel: r?.bestLevel ?? 0,
+        mvps: r?.mvps ?? 0,
+      };
     }),
     stats: { ...account.stats },
+    title: accountTitle(PROGRESSION, account.level),
+    nextTitle: PROGRESSION.titles.find((t) => t.level > account.level) ?? null,
+    totalXp: xpToReach(PROGRESSION, account.level) + account.xp,
+    track: levelTrack(account, sim),
+    ladder: tierLadder(account, sim),
+    history: account.history.map((r) => ({
+      ...r,
+      heroes: r.heroes.map((h) => ({ heroId: h.id, name: sim.heroDefs.get(h.id)?.name ?? h.id, level: h.level, damage: h.damage })),
+    })),
     highestCleared: account.highestCleared,
     prestige: {
       stars: account.prestige,
@@ -506,6 +534,51 @@ export function accountView(account: Account, sim: Sim): AccountView {
     },
     loadout: loadoutView(account),
   };
+}
+
+/** Levels shown on the Progression track: from 1 to a few past the account's, and at least to the last title. */
+const TRACK_AHEAD = 6;
+
+function rewardView(r: LevelReward, sim: Sim): RewardView {
+  if (r.kind === 'points') return { kind: 'points', text: `+${r.count} talent ${r.count === 1 ? 'point' : 'points'}` };
+  if (r.kind === 'hero') return { kind: 'hero', text: sim.heroDefs.get(r.heroId)?.name ?? r.heroId, heroId: r.heroId };
+  return { kind: 'title', text: r.name };
+}
+
+function levelTrack(account: Account, sim: Sim): LevelStepView[] {
+  const lastTitle = PROGRESSION.titles[PROGRESSION.titles.length - 1]?.level ?? 1;
+  const last = Math.max(account.level + TRACK_AHEAD, lastTitle);
+  return Array.from({ length: last }, (_, i) => {
+    const level = i + 1;
+    const state = level < account.level ? 'done' : level === account.level ? 'now' : level === account.level + 1 ? 'next' : 'later';
+    return { level, state, xp: level > 1 ? levelXp(PROGRESSION, level - 1) : 0, rewards: levelRewards(PROGRESSION, LOADOUT, level).map((r) => rewardView(r, sim)) };
+  });
+}
+
+function tierLadder(account: Account, sim: Sim): TierStepView[] {
+  const adv = sim.content.adventure;
+  const top = highestTier(account, adv.maxTier);
+  return Array.from({ length: adv.maxTier }, (_, i) => {
+    const tier = i + 1;
+    const rewards: RewardView[] = [];
+    if (tier < adv.maxTier) rewards.push({ kind: 'tier', text: `Opens Adventure ${tier + 1}` });
+    for (const u of PROGRESSION.heroUnlocks) {
+      if (u.rule.kind === 'clear' && u.rule.tier === tier) rewards.push({ kind: 'hero', text: sim.heroDefs.get(u.heroId)?.name ?? u.heroId, heroId: u.heroId });
+    }
+    if (tier === LOADOUT.prestige.needCleared) rewards.push({ kind: 'prestige', text: 'Prestige' });
+    const r = account.tierStats[tier];
+    return {
+      tier,
+      state: tier <= account.highestCleared ? 'cleared' : tier <= top ? 'open' : 'locked',
+      hp: adv.hp[tier - 1] ?? 1,
+      affixes: Math.min(adv.affixes.length, tier - 1),
+      rewards,
+      runs: r?.runs ?? 0,
+      wins: r?.wins ?? 0,
+      bestWave: r?.bestWave ?? 0,
+      fastestWin: r?.fastestWin ?? 0,
+    };
+  });
 }
 
 function loadoutView(account: Account): LoadoutView {

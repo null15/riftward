@@ -335,10 +335,104 @@ export interface AccountView {
   tiers: number[];
   /** Highest Adventure cleared; 0 = none. */
   highestCleared: number;
-  heroes: { heroId: string; name: string; title: string; color: string; unlocked: boolean; rule: string | null }[];
-  stats: { runs: number; wins: number; kills: number; bestWave: number };
+  heroes: AccountHeroView[];
+  stats: AccountStatsView;
   prestige: PrestigeView;
   loadout: LoadoutView;
+  /** Cosmetic rank from the level (`PROGRESSION.titles`), and the next one with the level that gives it. */
+  title: string;
+  nextTitle: { level: number; name: string } | null;
+  /** XP earned since level 1. */
+  totalXp: number;
+  /** Every level from 1 to a few past the account's, with what each one gives. */
+  track: LevelStepView[];
+  /** Every Adventure with its state, its difficulty, what clearing it gives and the account's record on it. */
+  ladder: TierStepView[];
+  /** Newest first. */
+  history: RunView[];
+}
+
+export interface AccountStatsView {
+  runs: number;
+  wins: number;
+  kills: number;
+  bestWave: number;
+  waves: number;
+  damage: number;
+  goldEarned: number;
+  leaks: number;
+  itemsMerged: number;
+  itemsDropped: number;
+  contractsWon: number;
+  contractsFailed: number;
+  levelsTrained: number;
+  seconds: number;
+  bestKills: number;
+}
+
+export interface AccountHeroView {
+  heroId: string;
+  name: string;
+  title: string;
+  color: string;
+  attackType: AttackType;
+  attackName: string;
+  unlocked: boolean;
+  rule: string | null;
+  /** Her numbers over the recorded runs she ended on the field; zeros when she has none. */
+  runs: number;
+  wins: number;
+  kills: number;
+  damage: number;
+  bestLevel: number;
+  mvps: number;
+}
+
+export interface RewardView {
+  kind: 'points' | 'hero' | 'title' | 'tier' | 'prestige';
+  text: string;
+  heroId?: string;
+}
+
+export interface LevelStepView {
+  level: number;
+  /** done: reached; now: the account's level; next: the one it is working toward; later: beyond. */
+  state: 'done' | 'now' | 'next' | 'later';
+  /** XP this level takes to reach from the one before. */
+  xp: number;
+  rewards: RewardView[];
+}
+
+export interface TierStepView {
+  tier: number;
+  state: 'cleared' | 'open' | 'locked';
+  /** Enemy HP multiplier at full strength. */
+  hp: number;
+  /** Random affixes the run draws. */
+  affixes: number;
+  rewards: RewardView[];
+  runs: number;
+  wins: number;
+  bestWave: number;
+  /** Seconds, 0 while it has no win. */
+  fastestWin: number;
+}
+
+export interface RunView {
+  at: number;
+  tier: number;
+  won: boolean;
+  waves: number;
+  totalWaves: number;
+  kills: number;
+  damage: number;
+  gold: number;
+  leaks: number;
+  seconds: number;
+  xp: number;
+  stars: number;
+  reason: string;
+  heroes: { heroId: string; name: string; level: number; damage: number }[];
 }
 
 export interface PrestigeView {

@@ -10,10 +10,16 @@ import { loadoutPoints, sanitizeRanks, type Ranks } from './loadout';
 
 /**
  * Bump when the shape of `Account` changes, and add a step to `migrate`. Version 2 (2026-12-12) added the
- * loadout and prestige. A build must never be rolled back past a version it has written: `migrate` gives a
- * new account for a save newer than the build.
+ * loadout and prestige; version 3 (2026-12-12, ask A29) the lifetime numbers, the records per hero and per
+ * Adventure and the run history. A build must never be rolled back past a version it has written: `migrate`
+ * gives a new account for a save newer than the build.
  */
-export const SAVE_VERSION = 2;
+export const SAVE_VERSION = 3;
+
+/** Runs kept in the history, newest first. */
+export const HISTORY_MAX = 20;
+/** Heroes kept per run in the history, by damage. */
+export const HISTORY_HEROES = 5;
 
 export interface AccountStats {
   runs: number;
@@ -21,6 +27,69 @@ export interface AccountStats {
   kills: number;
   /** Most waves cleared in one run. */
   bestWave: number;
+  /** The rest count from version 3 on: runs before it were not recorded. */
+  waves: number;
+  damage: number;
+  goldEarned: number;
+  leaks: number;
+  itemsMerged: number;
+  itemsDropped: number;
+  contractsWon: number;
+  contractsFailed: number;
+  levelsTrained: number;
+  /** Seconds of game time in runs. */
+  seconds: number;
+  /** Most kills in one run. */
+  bestKills: number;
+}
+
+/** One hero's numbers over every recorded run she ended on the field. */
+export interface HeroRecord {
+  runs: number;
+  wins: number;
+  kills: number;
+  damage: number;
+  bestLevel: number;
+  /** Runs in which she dealt the most damage. */
+  mvps: number;
+}
+
+/** One Adventure's numbers. */
+export interface TierRecord {
+  runs: number;
+  wins: number;
+  bestWave: number;
+  /** Shortest win in seconds of game time, 0 while it has none. */
+  fastestWin: number;
+}
+
+/** A finished run, as the history keeps it. */
+export interface RunRecord {
+  /** When it ended, in milliseconds since 1970 (the app's clock; the sim has none). */
+  at: number;
+  tier: number;
+  won: boolean;
+  waves: number;
+  totalWaves: number;
+  kills: number;
+  damage: number;
+  gold: number;
+  leaks: number;
+  seconds: number;
+  xp: number;
+  /** Prestige stars when it ran. */
+  stars: number;
+  /** The heroes on the field at the end, most damage first, at most HISTORY_HEROES. */
+  heroes: RunHero[];
+  /** What ended it, as the result screen said. */
+  reason: string;
+}
+
+export interface RunHero {
+  id: string;
+  level: number;
+  damage: number;
+  kills: number;
 }
 
 export interface Account {
@@ -37,14 +106,39 @@ export interface Account {
   loadout: Ranks;
   /** Prestige stars: each one reset the cleared Adventures for loadout points. */
   prestige: number;
+  /** By hero id. */
+  heroStats: Record<string, HeroRecord>;
+  /** By Adventure tier. */
+  tierStats: Record<number, TierRecord>;
+  /** Newest first, at most HISTORY_MAX. */
+  history: RunRecord[];
 }
 
-/** What the app reports when a run ends. */
+/** What the app reports when a run ends. `detail` feeds the lifetime numbers, the records and the history. */
 export interface RunSummary {
   tier: number;
   won: boolean;
   wavesCleared: number;
   kills: number;
+  detail?: RunDetail;
+}
+
+export interface RunDetail {
+  /** When it ended, in milliseconds since 1970. */
+  at: number;
+  totalWaves: number;
+  damage: number;
+  goldEarned: number;
+  leaks: number;
+  itemsMerged: number;
+  itemsDropped: number;
+  contractsWon: number;
+  contractsFailed: number;
+  levelsTrained: number;
+  seconds: number;
+  reason: string;
+  /** Every hero on the field at the end (copies of one hero may repeat). */
+  heroes: RunHero[];
 }
 
 /** What a run gave the account, for the end screen. */
@@ -65,9 +159,49 @@ export function newAccount(progression: ProgressionDef): Account {
     xp: 0,
     highestCleared: 0,
     unlockedHeroes: [...progression.starterHeroes],
-    stats: { runs: 0, wins: 0, kills: 0, bestWave: 0 },
+    stats: emptyStats(),
     loadout: {},
     prestige: 0,
+    heroStats: {},
+    tierStats: {},
+    history: [],
+  };
+}
+
+function emptyStats(): AccountStats {
+  return {
+    runs: 0,
+    wins: 0,
+    kills: 0,
+    bestWave: 0,
+    waves: 0,
+    damage: 0,
+    goldEarned: 0,
+    leaks: 0,
+    itemsMerged: 0,
+    itemsDropped: 0,
+    contractsWon: 0,
+    contractsFailed: 0,
+    levelsTrained: 0,
+    seconds: 0,
+    bestKills: 0,
+  };
+}
+
+/** A copy that shares nothing with the input, so a change never reaches the account it came from. */
+function clone(account: Account): Account {
+  const heroStats: Record<string, HeroRecord> = {};
+  for (const [id, r] of Object.entries(account.heroStats)) heroStats[id] = { ...r };
+  const tierStats: Record<number, TierRecord> = {};
+  for (const [tier, r] of Object.entries(account.tierStats)) tierStats[Number(tier)] = { ...r };
+  return {
+    ...account,
+    unlockedHeroes: [...account.unlockedHeroes],
+    stats: { ...account.stats },
+    loadout: { ...account.loadout },
+    heroStats,
+    tierStats,
+    history: account.history.map((r) => ({ ...r, heroes: r.heroes.map((h) => ({ ...h })) })),
   };
 }
 
@@ -89,7 +223,7 @@ export function prestigeBlocker(account: Account, loadout: LoadoutDef): string |
  */
 export function prestige(account: Account, loadout: LoadoutDef): Account {
   if (prestigeBlocker(account, loadout) !== null) return account;
-  return { ...account, unlockedHeroes: [...account.unlockedHeroes], stats: { ...account.stats }, highestCleared: 0, prestige: account.prestige + 1 };
+  return { ...clone(account), highestCleared: 0, prestige: account.prestige + 1 };
 }
 
 /** XP needed to go from `level` to `level + 1`. */
@@ -101,6 +235,32 @@ export function runXp(progression: ProgressionDef, run: RunSummary): number {
   const r = progression.runXp;
   const base = r.perWave * run.wavesCleared + (run.won ? r.winBonus : 0);
   return Math.round(base * (1 + r.tierBonus * (run.tier - 1)));
+}
+
+/** XP from level 1 to reaching `level`. */
+export function xpToReach(progression: ProgressionDef, level: number): number {
+  let sum = 0;
+  for (let l = 1; l < level; l++) sum += levelXp(progression, l);
+  return sum;
+}
+
+/** The account's title: the highest one its level has reached. */
+export function accountTitle(progression: ProgressionDef, level: number): string {
+  let name = progression.titles[0]?.name ?? '';
+  for (const t of progression.titles) if (level >= t.level) name = t.name;
+  return name;
+}
+
+export type LevelReward = { kind: 'points'; count: number } | { kind: 'hero'; heroId: string } | { kind: 'title'; name: string };
+
+/** What reaching `level` gives: loadout points, heroes unlocked by level, a title. Level 1 gives the first title. */
+export function levelRewards(progression: ProgressionDef, loadout: LoadoutDef, level: number): LevelReward[] {
+  const out: LevelReward[] = [];
+  const points = level > 1 ? loadoutPoints(loadout, level, 0) - loadoutPoints(loadout, level - 1, 0) : 0;
+  if (points > 0) out.push({ kind: 'points', count: points });
+  for (const u of progression.heroUnlocks) if (u.rule.kind === 'level' && u.rule.level === level) out.push({ kind: 'hero', heroId: u.heroId });
+  for (const t of progression.titles) if (t.level === level) out.push({ kind: 'title', name: t.name });
+  return out;
 }
 
 /** Hardest Adventure tier this account may start. */
@@ -138,7 +298,7 @@ export function applyRunResult(
   progression: ProgressionDef,
   maxTier: number,
 ): { account: Account; reward: RunReward } {
-  const account: Account = { ...before, unlockedHeroes: [...before.unlockedHeroes], stats: { ...before.stats }, loadout: { ...before.loadout } };
+  const account = clone(before);
   const xp = runXp(progression, run);
   account.xp += xp;
   while (account.xp >= levelXp(progression, account.level)) {
@@ -156,12 +316,99 @@ export function applyRunResult(
       if (run.tier < maxTier) newTier = run.tier + 1;
     }
   }
+  if (run.detail) record(account, run, run.detail, xp);
   const newHeroes = grantUnlocks(account, progression);
   return { account, reward: { xp, levelBefore: before.level, levelAfter: account.level, newHeroes, newTier } };
 }
 
+/** Adds a run's detail to the lifetime numbers, the hero and Adventure records and the history. */
+function record(account: Account, run: RunSummary, d: RunDetail, xp: number): void {
+  const s = account.stats;
+  s.waves += run.wavesCleared;
+  s.damage += Math.round(d.damage);
+  s.goldEarned += d.goldEarned;
+  s.leaks += d.leaks;
+  s.itemsMerged += d.itemsMerged;
+  s.itemsDropped += d.itemsDropped;
+  s.contractsWon += d.contractsWon;
+  s.contractsFailed += d.contractsFailed;
+  s.levelsTrained += d.levelsTrained;
+  s.seconds += Math.round(d.seconds);
+  s.bestKills = Math.max(s.bestKills, run.kills);
+  // Copies of one hero count as one entry for the run: their damage and kills add up, the best level counts.
+  const byId = new Map<string, RunHero>();
+  for (const h of d.heroes) {
+    const had = byId.get(h.id);
+    if (had) byId.set(h.id, { id: h.id, level: Math.max(had.level, h.level), damage: had.damage + h.damage, kills: had.kills + h.kills });
+    else byId.set(h.id, { ...h, damage: Math.round(h.damage) });
+  }
+  const heroes = [...byId.values()].sort((a, b) => b.damage - a.damage);
+  heroes.forEach((h, i) => {
+    const r = (account.heroStats[h.id] ??= { runs: 0, wins: 0, kills: 0, damage: 0, bestLevel: 0, mvps: 0 });
+    r.runs += 1;
+    if (run.won) r.wins += 1;
+    r.kills += h.kills;
+    r.damage += Math.round(h.damage);
+    r.bestLevel = Math.max(r.bestLevel, h.level);
+    if (i === 0 && h.damage > 0) r.mvps += 1;
+  });
+  const t = (account.tierStats[run.tier] ??= { runs: 0, wins: 0, bestWave: 0, fastestWin: 0 });
+  t.runs += 1;
+  t.bestWave = Math.max(t.bestWave, run.wavesCleared);
+  if (run.won) {
+    t.wins += 1;
+    const secs = Math.round(d.seconds);
+    t.fastestWin = t.fastestWin === 0 ? secs : Math.min(t.fastestWin, secs);
+  }
+  account.history.unshift({
+    at: d.at,
+    tier: run.tier,
+    won: run.won,
+    waves: run.wavesCleared,
+    totalWaves: d.totalWaves,
+    kills: run.kills,
+    damage: Math.round(d.damage),
+    gold: d.goldEarned,
+    leaks: d.leaks,
+    seconds: Math.round(d.seconds),
+    xp,
+    stars: account.prestige,
+    heroes: heroes.slice(0, HISTORY_HEROES).map((h) => ({ ...h, damage: Math.round(h.damage) })),
+    reason: d.reason,
+  });
+  account.history.length = Math.min(account.history.length, HISTORY_MAX);
+}
+
 const isObject = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null && !Array.isArray(v);
 const count = (v: unknown, min: number): number => (typeof v === 'number' && Number.isFinite(v) ? Math.max(min, Math.floor(v)) : min);
+
+/** A stored history entry, or null when it is too broken to show. */
+function runRecord(r: unknown): RunRecord | null {
+  if (!isObject(r) || typeof r.won !== 'boolean' || typeof r.at !== 'number' || !Number.isFinite(r.at)) return null;
+  const heroes: RunHero[] = [];
+  if (Array.isArray(r.heroes)) {
+    for (const h of r.heroes) {
+      if (!isObject(h) || typeof h.id !== 'string' || heroes.length >= HISTORY_HEROES) continue;
+      heroes.push({ id: h.id, level: count(h.level, 1), damage: count(h.damage, 0), kills: count(h.kills, 0) });
+    }
+  }
+  return {
+    at: r.at,
+    tier: count(r.tier, 1),
+    won: r.won,
+    waves: count(r.waves, 0),
+    totalWaves: count(r.totalWaves, 0),
+    kills: count(r.kills, 0),
+    damage: count(r.damage, 0),
+    gold: count(r.gold, 0),
+    leaks: count(r.leaks, 0),
+    seconds: count(r.seconds, 0),
+    xp: count(r.xp, 0),
+    stars: count(r.stars, 0),
+    heroes,
+    reason: typeof r.reason === 'string' ? r.reason.slice(0, 120) : '',
+  };
+}
 
 /**
  * Turns whatever was stored into a valid account of the current version.
@@ -195,13 +442,38 @@ export function migrate(raw: unknown, progression: ProgressionDef, loadout: Load
       if (typeof id === 'string' && !account.unlockedHeroes.includes(id)) account.unlockedHeroes.push(id);
     }
   }
+  // Versions 1 and 2 kept four numbers; the rest start at 0, the records and the history empty.
   if (isObject(data.stats)) {
-    account.stats = {
-      runs: count(data.stats.runs, 0),
-      wins: count(data.stats.wins, 0),
-      kills: count(data.stats.kills, 0),
-      bestWave: count(data.stats.bestWave, 0),
-    };
+    const st = data.stats;
+    const stats = emptyStats();
+    for (const key of Object.keys(stats) as (keyof AccountStats)[]) stats[key] = count(st[key], 0);
+    account.stats = stats;
+  }
+  if (isObject(data.heroStats)) {
+    for (const [id, r] of Object.entries(data.heroStats)) {
+      if (!isObject(r)) continue;
+      account.heroStats[id] = {
+        runs: count(r.runs, 0),
+        wins: count(r.wins, 0),
+        kills: count(r.kills, 0),
+        damage: count(r.damage, 0),
+        bestLevel: count(r.bestLevel, 0),
+        mvps: count(r.mvps, 0),
+      };
+    }
+  }
+  if (isObject(data.tierStats)) {
+    for (const [key, r] of Object.entries(data.tierStats)) {
+      const tier = Number(key);
+      if (!Number.isInteger(tier) || tier < 1 || !isObject(r)) continue;
+      account.tierStats[tier] = { runs: count(r.runs, 0), wins: count(r.wins, 0), bestWave: count(r.bestWave, 0), fastestWin: count(r.fastestWin, 0) };
+    }
+  }
+  if (Array.isArray(data.history)) {
+    for (const r of data.history) {
+      const run = runRecord(r);
+      if (run && account.history.length < HISTORY_MAX) account.history.push(run);
+    }
   }
   account.prestige = Math.min(loadout.prestige.maxStars, count(data.prestige, 0));
   account.loadout = sanitizeRanks(loadout, data.loadout, accountPoints(account, loadout));

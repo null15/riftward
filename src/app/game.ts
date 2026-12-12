@@ -270,7 +270,30 @@ export function startGame(root: HTMLElement): void {
     const stats = sim.state.stats;
     const outcome = applyRunResult(
       account,
-      { tier: sim.tier, won, wavesCleared: stats.wavesCleared, kills: stats.kills },
+      {
+        tier: sim.tier,
+        won,
+        wavesCleared: stats.wavesCleared,
+        kills: stats.kills,
+        // The Profile's numbers, records and history (ask A29). Heroes still on the bench are not counted.
+        detail: {
+          at: Date.now(),
+          totalWaves: sim.waves.length,
+          damage: stats.damage,
+          goldEarned: stats.goldEarned,
+          leaks: stats.leaks,
+          itemsMerged: stats.itemsMerged,
+          itemsDropped: stats.itemsDropped,
+          contractsWon: stats.contractsWon,
+          contractsFailed: stats.contractsFailed,
+          levelsTrained: stats.levelsTrained,
+          seconds: sim.state.tick * DT,
+          reason,
+          heroes: sim.state.heroes
+            .filter((h) => h.col >= 0)
+            .map((h) => ({ id: h.defId, level: h.level, damage: h.totalDamage, kills: h.totalKills })),
+        },
+      },
       PROGRESSION,
       CONTENT.adventure.maxTier,
     );
