@@ -1,9 +1,9 @@
 import type { KeyValueStore } from '@/meta/storage';
-import type { SimEvent } from '@/sim/types';
+import type { Command, SimEvent } from '@/sim/types';
 import { CUES, MUSIC, type CueDef, type CueId, type MusicId } from './assets';
 import { BUSES, CHAIN, createChain, createVoicePool, dbToGain, type Bus, type Chain, type VoicePool } from './chain';
 import { CueGate, TakeBag } from './gate';
-import { ArrivalWatch, cuesForEvents, musicAhead, musicFor, viewCues, type AudioLookup, type AudioScene, type AudioView } from './mapping';
+import { ArrivalWatch, cueForCommand, cuesForEvents, musicAhead, musicFor, viewCues, type AudioLookup, type AudioScene, type AudioView } from './mapping';
 import { loadSettings, saveSettings, type AudioSettings } from './settings';
 
 /**
@@ -99,6 +99,8 @@ export interface Audio {
   setVolume(volume: number): void;
   /** Interface sounds from one delegated listener on the HUD root: hover, focus and click of buttons. */
   attachUi(root: HTMLElement): void;
+  /** A command the player sent and whether the sim took it. */
+  onCommand(command: Command, ok: boolean): void;
 }
 
 export function createAudio(store: KeyValueStore): Audio {
@@ -433,6 +435,10 @@ export function createAudio(store: KeyValueStore): Audio {
       scene = { ...next };
     },
     play,
+    onCommand(command, ok) {
+      const cue = cueForCommand(command, ok);
+      if (cue) play(cue);
+    },
     newRun() {
       arrivals.reset();
       gate.clear();

@@ -93,6 +93,7 @@ export function createHero(sim: Sim, heroId: string): HeroState {
     col: -1,
     row: -1,
     level: 1,
+    trained: 0,
     xp: 0,
     cooldown: 0,
     mana: stats.maxMana,
@@ -124,18 +125,30 @@ export function grantXp(sim: Sim, hero: HeroState, amount: number): void {
   const balance = sim.content.balance;
   if (hero.level >= balance.levelCap) return;
   hero.xp += amount;
-  let leveled = false;
-  while (hero.level < balance.levelCap && hero.xp >= xpToNext(hero.level, balance)) {
-    hero.xp -= xpToNext(hero.level, balance);
-    hero.level += 1;
-    leveled = true;
-    sim.events.push({ type: 'levelUp', heroUid: hero.uid, level: hero.level });
+  while (hero.level < balance.levelCap && hero.xp >= xpNeeded(sim, hero)) {
+    hero.xp -= xpNeeded(sim, hero);
+    levelUp(sim, hero);
   }
-  if (hero.level >= balance.levelCap) hero.xp = 0;
-  if (leveled) {
-    recomputeStats(sim, hero);
-    ensureOffers(sim, hero);
-  }
+}
+
+/**
+ * XP for the hero's next level. Trained levels do not count: XP keeps the pace
+ * of the levels earned in combat, so a level bought with Train stays a level ahead.
+ */
+export function xpNeeded(sim: Sim, hero: HeroState): number {
+  return xpToNext(hero.level - hero.trained, sim.content.balance);
+}
+
+/**
+ * One level, from XP or bought with Train: the event, the new stats and any
+ * talent slot the level opens. The caller checks the level cap.
+ */
+export function levelUp(sim: Sim, hero: HeroState): void {
+  hero.level += 1;
+  if (hero.level >= sim.content.balance.levelCap) hero.xp = 0;
+  sim.events.push({ type: 'levelUp', heroUid: hero.uid, level: hero.level });
+  recomputeStats(sim, hero);
+  ensureOffers(sim, hero);
 }
 
 /**
@@ -189,6 +202,8 @@ export function placeHero(sim: Sim, heroUid: number, col: number, row: number): 
   if (!hero) return fail('no such hero');
   if (s.heroes.some((h) => h.col === col && h.row === row)) return fail('another hero stands there');
   if (benchIndex < 0 && s.phase !== 'prep') return fail('heroes can only move between waves');
+  // Command limits the heroes on the field; moving a hero that already stands there is always allowed.
+  if (benchIndex >= 0 && s.heroes.length >= s.command) return fail('no Command left: buy more at the Tavern or bench a hero');
 
   if (benchIndex >= 0) {
     s.bench.splice(benchIndex, 1);

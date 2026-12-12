@@ -18,7 +18,12 @@ export function buildWaves(content: Content, seed: number, tier = 1): WaveDef[] 
     const kind: WaveKind =
       n === curve.finalWave ? 'final' : curve.bossWaves.includes(n) ? 'boss' : curve.eliteWaves.includes(n) ? 'elite' : 'normal';
     const k = n - 1;
-    const hpMult = (1 + curve.hpGrowth.linear * k + curve.hpGrowth.quadratic * k * k + curve.hpGrowth.cubic * k * k * k) * tierHpMult(content, tier, n);
+    const growth = 1 + curve.hpGrowth.linear * k + curve.hpGrowth.quadratic * k * k + curve.hpGrowth.cubic * k * k * k;
+    const tierMult = tierHpMult(content, tier, n);
+    const hpMult = growth * tierMult;
+    // Early regulars are tougher; the early boost and the tier multiplier do not stack, the larger applies.
+    const boost = 1 + (curve.regularHp.start - 1) * Math.max(0, 1 - (n - 1) / Math.max(1, curve.regularHp.until - 1));
+    const regularHpMult = growth * Math.max(tierMult, boost);
     let budget = (curve.budget.base + curve.budget.linear * n + curve.budget.quadratic * n * n) * tierCountMult(content, tier, n);
     if (kind === 'boss' || kind === 'final') budget *= curve.bossWaveBudgetFactor;
 
@@ -38,9 +43,14 @@ export function buildWaves(content: Content, seed: number, tier = 1): WaveDef[] 
     if (kind === 'final') spawns.push({ t: duration * 0.5, enemyId: curve.finalBossId });
 
     spawns.sort((a, b) => a.t - b.t);
-    waves.push({ number: n, kind, hpMult, xpMult: 1 + curve.xpGrowth * (n - 1), bountyMult: 1 + curve.bountyGrowth * (n - 1), spawns });
+    waves.push({ number: n, kind, hpMult, regularHpMult, xpMult: 1 + curve.xpGrowth * (n - 1), bountyMult: 1 + curve.bountyGrowth * (n - 1), spawns });
   }
   return waves;
+}
+
+/** HP of one enemy of `def` spawned in `wave`. */
+export function spawnHp(def: EnemyDef, wave: WaveDef): number {
+  return Math.round(def.hp * (def.kind === 'regular' ? wave.regularHpMult : wave.hpMult));
 }
 
 function fillGroups(

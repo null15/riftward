@@ -99,6 +99,8 @@ export const CUES = {
   'battle.waveStart': { files: ['battle/wave-start.mp3'], bus: 'sfx', rank: 2, protect: true, priority: 3, minInterval: 1, duckMusic: { db: 4, seconds: 0.8 } },
   'battle.bossWave': { files: ['battle/boss-horn.mp3'], bus: 'sfx', rank: 2, protect: true, priority: 3, minInterval: 2, duckMusic: { db: 7, seconds: 3 } },
   'battle.waveCleared': { files: ['battle/wave-cleared.mp3'], bus: 'sfx', rank: 2, protect: true, priority: 3, minInterval: 1, duckMusic: { db: 5, seconds: 0.8 } },
+  // The Builder's focus order. Shares the select tick until a sound of its own is chosen.
+  'battle.focus': { files: ['ui/select.mp3'], bus: 'sfx', rank: 2, protect: true, priority: 3, pitch: 0.2, maxVoices: 1, minInterval: 0.15 },
   'battle.leak': { files: ['battle/leak.mp3'], bus: 'sfx', protect: true, priority: 3, maxVoices: 1, minInterval: 1.2 },
   'battle.bossArrive': { files: ['battle/boss-arrive.mp3'], bus: 'sfx', protect: true, priority: 3, minInterval: 2, duckMusic: { db: 6, seconds: 1.2 } },
   'battle.eliteArrive': { files: ['battle/elite-arrive.mp3'], bus: 'sfx', protect: true, priority: 3, minInterval: 2 },

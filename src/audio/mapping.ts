@@ -1,4 +1,4 @@
-import type { AttackFx, EnemyKind, SimEvent, TalentKind, WaveKind } from '@/sim/types';
+import type { AttackFx, Command, EnemyKind, SimEvent, TalentKind, WaveKind } from '@/sim/types';
 import { isCueId, type CueId, type MusicId } from './assets';
 
 /**
@@ -105,7 +105,13 @@ export function cuesForEvents(events: readonly SimEvent[], lookup: AudioLookup):
         add('run.defeat');
         break;
       case 'heroBought':
+      // Command buys room for one more hero on the field: the same purchase as a hero.
+      case 'commandBought':
         add('eco.buyHero');
+        break;
+      // Train: the coins of a purchase. Its levelUp event, which comes first, brings the chime.
+      case 'heroTrained':
+        add('eco.buyItem');
         break;
       case 'heroPlaced':
         add('battle.place');
@@ -142,11 +148,30 @@ export function cuesForEvents(events: readonly SimEvent[], lookup: AudioLookup):
       case 'contractResult':
         if (!ended) add(e.success ? 'eco.contractWin' : 'eco.contractFail', REWARD_DELAY);
         break;
-      default:
+      // Silent by choice: a drop already sounded as itemGained (source 'drop'), and a
+      // talent offer shows a marker the player opens when ready.
+      case 'itemDropped':
+      case 'talentOffered':
         break;
+      default: {
+        // A new sim event fails typecheck here until someone decides what it sounds like.
+        const unheard: never = e;
+        void unheard;
+        break;
+      }
     }
   }
   return out;
+}
+
+/**
+ * The sound of a player's command, beyond the events it causes: a refusal, or the
+ * Builder's focus order (which changes state but reports no event).
+ */
+export function cueForCommand(command: Command, ok: boolean): CueId | null {
+  if (!ok) return 'ui.error';
+  if (command.type === 'setFocus' && command.enemyId !== null) return 'battle.focus';
+  return null;
 }
 
 /**
@@ -203,7 +228,10 @@ export function musicAhead(scene: AudioScene): MusicId[] {
 /** The windows and screens the player can see, for open and close sounds. */
 export interface AudioView {
   building: string | null;
-  heroUid: number | null;
+  /** What is selected, as a key (a hero, a group, the Builder, an enemy), or null for nothing. */
+  selection: string | null;
+  /** Focus fire armed: the next click on an enemy gives the order. */
+  targeting: boolean;
   menu: boolean;
   talent: boolean;
   summary: boolean;
@@ -213,7 +241,9 @@ export interface AudioView {
 export function viewCues(prev: AudioView, next: AudioView): CueId[] {
   const cues = new Set<CueId>();
   if (next.building !== prev.building) cues.add(next.building === null ? 'ui.close' : 'ui.open');
-  if (next.heroUid !== prev.heroUid) cues.add(next.heroUid === null ? 'ui.close' : 'ui.select');
+  if (next.selection !== prev.selection) cues.add(next.selection === null ? 'ui.close' : 'ui.select');
+  // Disarming is silent: either the order's own sound follows, or the player stepped back.
+  if (next.targeting && !prev.targeting) cues.add('ui.select');
   for (const key of ['menu', 'talent', 'summary', 'result'] as const) {
     if (next[key] !== prev[key]) cues.add(next[key] ? 'ui.open' : 'ui.close');
   }

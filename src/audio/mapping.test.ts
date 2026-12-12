@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { CONTENT } from '@/data';
 import type { SimEvent } from '@/sim/types';
 import { CUES, isCueId } from './assets';
-import { ArrivalWatch, cuesForEvents, deathCue, musicAhead, musicFor, spellCue, viewCues, type AudioLookup, type AudioScene, type AudioView } from './mapping';
+import { ArrivalWatch, cueForCommand, cuesForEvents, deathCue, musicAhead, musicFor, spellCue, viewCues, type AudioLookup, type AudioScene, type AudioView } from './mapping';
 
 /** Hero uid n is the nth hero of the roster. */
 const heroes = CONTENT.heroes;
@@ -105,6 +105,23 @@ describe('event to sound', () => {
     expect(cues({ type: 'levelUp', heroUid: 1, level: 2 })).toEqual(['eco.levelUp']);
     expect(cues({ type: 'talentPicked', heroUid: 1, slot: 0, talentId: 'kaede.wind-slash' })).toEqual(['eco.talent']);
     expect(cues({ type: 'talentOffered', heroUid: 1, slot: 0 })).toEqual([]);
+    expect(cues({ type: 'commandBought', command: 5, price: 40 })).toEqual(['eco.buyHero']);
+    expect(cues({ type: 'levelUp', heroUid: 1, level: 3 }, { type: 'heroTrained', heroUid: 1, level: 3, price: 30 })).toEqual(['eco.levelUp', 'eco.buyItem']);
+    // A kill drop sounds once, through its itemGained event.
+    expect(
+      cues(
+        { type: 'itemGained', itemUid: 7, itemId: 'x', source: 'drop' },
+        { type: 'itemDropped', itemUid: 7, itemId: 'x', rarity: 'common', enemyId: 3, enemyDefId: 'wisp', contract: false, x: 0, y: 0 },
+      ),
+    ).toEqual(['eco.loot']);
+  });
+
+  it('answers a refused command, and the Builder’s focus order', () => {
+    expect(cueForCommand({ type: 'buyHero', slot: 0 }, false)).toBe('ui.error');
+    expect(cueForCommand({ type: 'buyHero', slot: 0 }, true)).toBeNull();
+    expect(cueForCommand({ type: 'setFocus', enemyId: 4 }, true)).toBe('battle.focus');
+    expect(cueForCommand({ type: 'setFocus', enemyId: null }, true)).toBeNull();
+    expect(cueForCommand({ type: 'setFocus', enemyId: 4 }, false)).toBe('ui.error');
   });
 
   it('maps the battle', () => {
@@ -178,13 +195,16 @@ describe('music and windows', () => {
   });
 
   it('plays one open or close per change of view', () => {
-    const none: AudioView = { building: null, heroUid: null, menu: false, talent: false, summary: false, result: false };
+    const none: AudioView = { building: null, selection: null, targeting: false, menu: false, talent: false, summary: false, result: false };
     expect(viewCues(none, { ...none, building: 'tavern' })).toEqual(['ui.open']);
     expect(viewCues({ ...none, building: 'tavern' }, none)).toEqual(['ui.close']);
     expect(viewCues({ ...none, building: 'tavern' }, { ...none, building: 'armoury' })).toEqual(['ui.open']);
     // Buying a hero closes the Tavern and selects her: one select, no close.
-    expect(viewCues({ ...none, building: 'tavern' }, { ...none, heroUid: 4 })).toEqual(['ui.select']);
-    expect(viewCues({ ...none, heroUid: 4 }, none)).toEqual(['ui.close']);
+    expect(viewCues({ ...none, building: 'tavern' }, { ...none, selection: 'hero 4' })).toEqual(['ui.select']);
+    expect(viewCues({ ...none, selection: 'hero 4' }, none)).toEqual(['ui.close']);
+    expect(viewCues({ ...none, selection: 'hero 4' }, { ...none, selection: 'enemy 9' })).toEqual(['ui.select']);
+    expect(viewCues({ ...none, selection: 'builder' }, { ...none, selection: 'builder', targeting: true })).toEqual(['ui.select']);
+    expect(viewCues({ ...none, selection: 'builder', targeting: true }, { ...none, selection: 'builder' })).toEqual([]);
     expect(viewCues(none, { ...none, menu: true })).toEqual(['ui.open']);
     expect(viewCues(none, none)).toEqual([]);
   });

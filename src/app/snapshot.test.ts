@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { CONTENT } from '@/data';
 import { PROGRESSION } from '@/data/progression';
 import { newAccount } from '@/meta/account';
-import { createSim, dispatch, runHeadless, type Sim } from '@/sim';
+import { createSim, dispatch, runHeadless, step, type Sim } from '@/sim';
 import { buildSnapshot, newViewState } from './snapshot';
 
 /** The HUD view model, built from real content without a browser. */
@@ -40,11 +40,13 @@ describe('HUD snapshot', () => {
     expect(JSON.parse(JSON.stringify(snap))).toEqual(snap);
   });
 
-  it('offers the first talent as soon as a hero is bought, and shows the hero panel', () => {
+  it('marks the first talent on a bought hero, opens it only on request, and shows the hero panel', () => {
     const sim = newSim();
     expect(dispatch(sim, { type: 'buyHero', slot: cheapestHeroSlot(sim) }).ok).toBe(true);
     const hero = sim.state.bench[0]!;
-    const view = { ...newViewState(), selectedUid: hero.uid, placingUid: hero.uid };
+    // The cards never open by themselves (owner, 2026-12-12): the roster and the card show a star.
+    expect(buildSnapshot(sim, { ...newViewState(), placingUid: hero.uid }, account).talentPick).toBeNull();
+    const view = { ...newViewState(), selectedUid: hero.uid, placingUid: hero.uid, talentFor: { heroUid: hero.uid, slot: 0 } };
     const snap = buildSnapshot(sim, view, account);
 
     expect(snap.roster.heroes).toHaveLength(1);
@@ -63,9 +65,9 @@ describe('HUD snapshot', () => {
     expect(panel.items).toHaveLength(CONTENT.balance.inventorySlots);
     expect(panel.maxMana).toBeGreaterThan(0);
 
-    // "Decide later" hides the cards; asking for them by hand brings them back.
-    expect(buildSnapshot(sim, { ...view, talentSnoozed: true }, account).talentPick).toBeNull();
-    expect(buildSnapshot(sim, { ...view, talentSnoozed: true, talentFor: { heroUid: hero.uid, slot: 0 } }, account).talentPick).not.toBeNull();
+    // Closing the cards hides them; asking for them by hand brings them back.
+    expect(buildSnapshot(sim, { ...view, talentFor: null }, account).talentPick).toBeNull();
+    expect(buildSnapshot(sim, { ...view, talentSnoozed: true }, account).talentPick).not.toBeNull();
 
     const card = snap.talentPick!.cards[0]!;
     expect(dispatch(sim, { type: 'pickTalent', heroUid: hero.uid, slot: 0, talentId: card.id }).ok).toBe(true);
@@ -132,6 +134,48 @@ describe('HUD snapshot', () => {
     expect(snap.menu).toEqual({ open: false, title: false, running: true });
   });
 
+  it('shows a clicked enemy with its real armour, statuses and focus, and drops it when it is gone', () => {
+    const sim = newSim();
+    dispatch(sim, { type: 'startWave' });
+    for (let i = 0; i < 600 && sim.state.enemies.length === 0; i++) step(sim);
+    const enemy = sim.state.enemies[0]!;
+    const def = sim.enemyDefs.get(enemy.defId)!;
+    const view = { ...newViewState(), enemyId: enemy.id };
+    let card = buildSnapshot(sim, view, account).enemy!;
+    expect(card).toMatchObject({ id: enemy.id, name: def.name, hp: Math.ceil(enemy.hp), maxHp: enemy.maxHp, focus: false, statuses: [] });
+    const armor = def.armor + sim.enemyMods.armor;
+    expect(card.stats.find((s) => s.label === 'Armour')!.value).toBe(String(armor));
+    for (const stat of card.stats) expect(stat.tip.length).toBeGreaterThan(0);
+    // Its group's bane heroes are named, and the bounty is the one the kill pays on this wave.
+    const banes = sim.content.heroes.filter((h) => h.bane === def.group);
+    expect(banes.length).toBeGreaterThan(0);
+    expect(card.traits.find((t) => t.includes('more damage to it'))).toContain(banes[0]!.name.split(' ')[0]);
+    const bounty = def.bounty * sim.waves[sim.state.wave - 1]!.bountyMult;
+    expect(card.stats.find((s) => s.label === 'Bounty')!.value).toBe(String(Math.round(bounty * 10) / 10));
+
+    // Test set-up only: a shred on it lowers the armour shown and lists itself.
+    enemy.statuses.push({ kind: 'shred', value: 2, time: 1.5, by: 0, tick: 0 });
+    dispatch(sim, { type: 'setFocus', enemyId: enemy.id });
+    card = buildSnapshot(sim, view, account).enemy!;
+    expect(card.stats.find((s) => s.label === 'Armour')!.value).toBe(String(armor - 2));
+    expect(card.statuses).toEqual(['Armour -2 · 2 s']);
+    expect(card.focus).toBe(true);
+
+    expect(buildSnapshot(sim, { ...view, enemyId: -1 }, account).enemy).toBeNull();
+    expect(buildSnapshot(sim, newViewState(), account).enemy).toBeNull();
+  });
+
+  it('shows the Builder, its armed order and the name of the focused enemy', () => {
+    const sim = newSim();
+    expect(buildSnapshot(sim, newViewState(), account).builder).toEqual({ selected: false, targeting: false, focus: null });
+    dispatch(sim, { type: 'startWave' });
+    for (let i = 0; i < 600 && sim.state.enemies.length === 0; i++) step(sim);
+    const enemy = sim.state.enemies[0]!;
+    dispatch(sim, { type: 'setFocus', enemyId: enemy.id });
+    const view = { ...newViewState(), builder: true, targeting: true };
+    expect(buildSnapshot(sim, view, account).builder).toEqual({ selected: true, targeting: true, focus: sim.enemyDefs.get(enemy.defId)!.name });
+  });
+
   it('still builds after a lost run', () => {
     const sim = newSim();
     const result = runHeadless(sim, { maxSteps: 200_000 });
@@ -140,5 +184,35 @@ describe('HUD snapshot', () => {
     expect(snap.top.phase).toBe('lost');
     expect(snap.menu.running).toBe(false);
     expect(snap.talentPick).toBeNull();
+  });
+
+  it('reports Command, Train prices, every bane and the coming wave', () => {
+    const sim = newSim();
+    const start = buildSnapshot(sim, newViewState(), account).economy;
+    const def = CONTENT.balance.command;
+    expect(start.command).toEqual({ cap: def.start, used: 0, max: def.max, nextPrice: def.price.base, canBuy: false });
+    expect(start.train).toEqual([]);
+    expect(start.banes.map((b) => b.heroId)).toEqual(CONTENT.heroes.map((h) => h.id));
+    for (const b of start.banes) expect(b.groupName.length).toBeGreaterThan(0);
+    expect(start.nextWave).toMatchObject({ wave: 1, kind: 'normal' });
+    expect(start.nextWave!.enemies.reduce((n, e) => n + e.count, 0)).toBe(sim.waves[0]!.spawns.length);
+
+    dispatch(sim, { type: 'buyHero', slot: cheapestHeroSlot(sim) });
+    const hero = sim.state.bench[0]!;
+    sim.state.gold = 1000;
+    const hired = buildSnapshot(sim, newViewState(), account).economy;
+    expect(hired.command.canBuy).toBe(true);
+    expect(hired.train).toEqual([{ heroUid: hero.uid, price: CONTENT.balance.train.base, canTrain: true }]);
+
+    const contract = sim.state.contracts[0]!;
+    dispatch(sim, { type: 'setContract', contractId: contract.id, accepted: true });
+    const signed = buildSnapshot(sim, newViewState(), account).economy.nextWave!;
+    expect(signed.enemies.find((e) => e.enemyId === contract.enemyId)!.fromContracts).toBe(contract.count);
+
+    dispatch(sim, { type: 'startWave' });
+    const combat = buildSnapshot(sim, newViewState(), account).economy;
+    expect(combat.command.canBuy).toBe(false);
+    expect(combat.train[0]!.canTrain).toBe(false);
+    expect(JSON.parse(JSON.stringify(combat))).toEqual(combat);
   });
 });

@@ -6,7 +6,8 @@ export const BALANCE: BalanceDef = {
   startGold: 100,
   levelCap: 15,
   xpBase: 30,
-  xpGrowth: 1.25,
+  // 1.3 (was 1.25): heroes end a run near level 14 from XP alone, so Train has room.
+  xpGrowth: 1.3,
   xpShared: 0.5,
   baseCrit: 0.05,
   critCap: 0.6,
@@ -29,6 +30,23 @@ export const BALANCE: BalanceDef = {
   burnInterval: 0.5,
   crowdControl: { slowCap: 0.7, bossSlow: 0.5, eliteFactor: 0.5, stunCap: 3, stunGrace: 1, knockbackGap: 1.5 },
   waveClearGold: { base: 30, perWave: 1.5 },
+  // Command (DESIGN.md 3.4): four heroes on the field for free; the 5th to 8th
+  // cost 40, 80, 120 and 160.
+  command: { start: 4, max: 8, price: { base: 40, step: 40 } },
+  // Train: 10 gold for level 2, then 8 more per level (114 for level 15).
+  train: { base: 10, perLevel: 8 },
+  // Regular enemies drop an item with chance perThreat * threat: 0.4% for a
+  // Rift Slime, 1.4% for a Shard Construct, 2.5 times that for contract enemies.
+  drops: {
+    perThreat: 0.004,
+    contractMult: 2.5,
+    odds: {
+      first: { common: 70, uncommon: 25, rare: 5, epic: 0, legendary: 0 },
+      last: { common: 20, uncommon: 35, rare: 30, epic: 12, legendary: 3 },
+    },
+  },
+  // Bane bonus per enemy group. Rare groups (elites, bosses) get a larger share.
+  bane: { horde: 0.2, spirit: 0.3, construct: 0.3, elite: 0.4, boss: 0.4 },
   shop: {
     heroSlots: 3,
     itemSlots: 4,
@@ -52,10 +70,18 @@ export const BALANCE: BalanceDef = {
 /** Wave schedule and difficulty curve for one Adventure (DESIGN.md section 2). */
 export const WAVES: WaveCurveDef = {
   totalWaves: 25,
-  budget: { base: 9, linear: 3.4, quadratic: 0.12 },
+  // Base 2 (was 9): early waves have fewer mobs now that each takes several
+  // hits, so one new hero still holds wave 1.
+  budget: { base: 2, linear: 3.4, quadratic: 0.12 },
   hpGrowth: { linear: 0.2, quadratic: 0.03, cubic: 0.0102 },
+  // Regular mobs have 2.8x HP on wave 1, fading to 1x on wave 10: a level-1
+  // hero needs three hits or more on a wave-1 mob (112 HP against Aurel's 54),
+  // and a player who only buys a hero or two leaks from wave 5 and loses
+  // Adventure 1 (DESIGN.md 3.7).
+  regularHp: { start: 2.8, until: 10 },
   xpGrowth: 0.06,
-  bountyGrowth: 0,
+  // Kill gold grows 4% a wave (x1.96 on wave 25), so kills pay beside contracts.
+  bountyGrowth: 0.04,
   eliteWaves: [5, 15],
   bossWaves: [10, 20],
   finalWave: 25,

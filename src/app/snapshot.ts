@@ -1,10 +1,29 @@
+import type { TipView } from './tutorial';
 import type { BuildingId } from '@/data/buildings';
+import { ENEMY_GROUP_NAMES } from '@/data/enemies';
 import { PROGRESSION } from '@/data/progression';
 import { highestTier, levelXp, ruleText, type Account } from '@/meta/account';
-import { RARITIES, nextRarity, xpToNext, type Attribute, type HeroState, type ItemInstance, type Rarity, type Sim } from '@/sim';
+import {
+  RARITIES,
+  commandPrice,
+  dropChance,
+  nextRarity,
+  trainPrice,
+  waveMakeup,
+  xpNeeded,
+  type Attribute,
+  type EnemyGroup,
+  type HeroState,
+  type ItemInstance,
+  type Rarity,
+  type Sim,
+  type WaveKind,
+} from '@/sim';
 import type {
   AccountView,
+  BuilderView,
   ContractsView,
+  EnemyView,
   HeroView,
   HudSnapshot,
   ItemView,
@@ -22,6 +41,14 @@ import { effectText, itemIcon, itemLines, num, percent, rewardText, talentLines 
 /** View state owned by the app: everything the HUD shows that is not sim state. */
 export interface ViewState {
   selectedUid: number | null;
+  /** Heroes picked together with a drag box (two or more), or empty. */
+  groupUids: number[];
+  /** The enemy whose stats are shown. */
+  enemyId: number | null;
+  /** The Builder is selected. */
+  builder: boolean;
+  /** Focus fire is armed: the next enemy click gives the order. */
+  targeting: boolean;
   /** The building whose window is open. */
   building: BuildingId | null;
   /** Hero waiting for a tile click. */
@@ -37,11 +64,17 @@ export interface ViewState {
   /** The title screen, shown at boot until the player presses Play. */
   titleOpen: boolean;
   notice: string | null;
+  /** The first-run tip to show, worked out by the app (src/app/tutorial.ts). */
+  tip: TipView | null;
 }
 
 export function newViewState(): ViewState {
   return {
     selectedUid: null,
+    groupUids: [],
+    enemyId: null,
+    builder: false,
+    targeting: false,
     building: null,
     placingUid: null,
     paused: false,
@@ -52,6 +85,7 @@ export function newViewState(): ViewState {
     menuOpen: false,
     titleOpen: false,
     notice: null,
+    tip: null,
   };
 }
 
@@ -167,6 +201,7 @@ function rosterView(sim: Sim, view: ViewState): RosterView {
   return {
     heroes,
     selectedUid: view.selectedUid,
+    groupUids: view.groupUids.filter((uid) => s.heroes.some((h) => h.uid === uid)),
     placingUid: view.placingUid,
     topDamage: heroes.reduce((max, h) => Math.max(max, h.waveDamage), 0),
   };
@@ -203,7 +238,28 @@ function heroView(sim: Sim, view: ViewState): HeroView | null {
   const balance = sim.content.balance;
   const st = hero.stats;
   const maxed = hero.level >= balance.levelCap;
-  const attribute = (key: Attribute) => ({ label: ATTRIBUTE_CARD[key], value: String(Math.round(st[key])), hi: key === def.primary });
+  const k = balance.attr;
+  const pct = (x: number) => percent(Math.round(x * 1000) / 1000);
+  const mainLine = (key: Attribute) =>
+    key === def.primary ? [`Her main attribute: each point also adds ${num(k.damagePerPrimary)} damage to her attacks.`] : [];
+  // What each attribute does, with her current totals (DESIGN.md section 3.2; formulas in src/sim/stats.ts).
+  const attributeTip: Record<Attribute, string[]> = {
+    str: [
+      `Each point adds ${pct(k.stunPowerPerStr)} stun and knockback power.`,
+      ...mainLine('str'),
+      `Her stun power now: ${pct(st.stunPower)}.`,
+    ],
+    agi: [
+      `Each point adds ${pct(k.attackSpeedPerAgi)} attack speed and ${pct(k.critPerAgi)} critical chance.`,
+      ...mainLine('agi'),
+    ],
+    int: [
+      `Each point adds ${num(k.abilityPowerPerInt)} ability power, ${num(k.manaPerInt)} mana and ${num(k.manaRegenPerInt)} mana per second.`,
+      ...mainLine('int'),
+      `Her ability power now: ${num(Math.round(st.abilityPower))}. Mana per second: ${num(Math.round(st.manaRegen * 10) / 10)}.`,
+    ],
+  };
+  const attribute = (key: Attribute) => ({ label: ATTRIBUTE_CARD[key], value: String(Math.round(st[key])), hi: key === def.primary, tip: attributeTip[key] });
   return {
     uid: hero.uid,
     heroId: def.id,
@@ -216,7 +272,7 @@ function heroView(sim: Sim, view: ViewState): HeroView | null {
     level: hero.level,
     levelCap: balance.levelCap,
     xp: maxed ? 0 : Math.floor(hero.xp),
-    xpNeeded: maxed ? 0 : xpToNext(hero.level, balance),
+    xpNeeded: maxed ? 0 : xpNeeded(sim, hero),
     mana: Math.floor(hero.mana),
     maxMana: Math.round(st.maxMana),
     attributes: ATTRIBUTES.map((key) => ({ key, label: ATTRIBUTE_LABEL[key], value: Math.round(st[key]) })),
@@ -230,21 +286,35 @@ function heroView(sim: Sim, view: ViewState): HeroView | null {
       { label: 'Mana / s', value: num(Math.round(st.manaRegen * 10) / 10) },
     ],
     card: [
-      { label: 'Damage', value: num(Math.round(st.damage)), hi: false },
+      {
+        label: 'Damage',
+        value: num(Math.round(st.damage)),
+        hi: false,
+        tip: ['Damage of each attack, before the target\'s armour.', `${ATTRIBUTE_LABEL[def.primary]}, her main attribute, adds ${num(k.damagePerPrimary)} per point.`],
+      },
       attribute('str'),
-      { label: 'Speed', value: st.attackSpeed.toFixed(2), hi: false },
+      { label: 'Speed', value: st.attackSpeed.toFixed(2), hi: false, tip: ['Attacks per second.', `Each point of Agility adds ${pct(k.attackSpeedPerAgi)}.`] },
       attribute('agi'),
-      { label: 'Range', value: num(Math.round(st.range * 10) / 10), hi: false },
+      { label: 'Range', value: num(Math.round(st.range * 10) / 10), hi: false, tip: ['How far she reaches, in road tiles.'] },
       attribute('int'),
-      { label: 'Critical', value: percent(Math.round(st.critChance * 100) / 100), hi: false },
-      { label: 'Mana', value: String(Math.round(st.maxMana)), hi: false },
+      {
+        label: 'Critical',
+        value: percent(Math.round(st.critChance * 100) / 100),
+        hi: false,
+        tip: [`Chance that an attack deals ×${num(st.critMultiplier)} damage.`, `Each point of Agility adds ${pct(k.critPerAgi)}, up to ${pct(balance.critCap)}.`],
+      },
+      {
+        label: 'Mana',
+        value: String(Math.round(st.maxMana)),
+        hi: false,
+        tip: ['Spent on her active talents.', `She regains ${num(Math.round(st.manaRegen * 10) / 10)} per second. Intelligence adds more.`],
+      },
     ],
     innate: def.innate.map(effectText),
     talents: talentSlots(sim, hero),
     items: hero.items.map((item) => (item ? itemView(sim, item) : null)),
     prep: s.phase === 'prep',
     sellValue: Math.floor(balance.shop.heroPrice[def.rarity] * balance.shop.sellRefund),
-    focus: hero.focusId !== null,
   };
 }
 
@@ -280,9 +350,9 @@ function talentPickView(sim: Sim, view: ViewState): TalentPickView | null {
   const heroes = ownedHeroes(sim);
   const waiting = heroes.flatMap((h) => h.offers.flatMap((offer, slot) => (offer ? [{ hero: h, slot }] : [])));
   if (waiting.length === 0) return null;
-  // Cards the player asked for come first. Between waves the next waiting offer opens by itself.
-  let open = view.talentFor ? waiting.find((w) => w.hero.uid === view.talentFor!.heroUid && w.slot === view.talentFor!.slot) : undefined;
-  if (!open && s.phase === 'prep' && !view.talentSnoozed) open = waiting[0];
+  // Only the cards the player asked for open (a star on the roster and the card marks the others).
+  // Opening the next offer by itself buried a newly hired hero under windows (owner, 2026-12-12).
+  const open = view.talentFor ? waiting.find((w) => w.hero.uid === view.talentFor!.heroUid && w.slot === view.talentFor!.slot) : undefined;
   if (!open) return null;
   const { hero, slot } = open;
   return {
@@ -339,15 +409,236 @@ export function accountView(account: Account, sim: Sim): AccountView {
   };
 }
 
+const ENEMY_KIND = { regular: 'Regular', elite: 'Elite', boss: 'Boss' } as const;
+const seconds = (t: number): string => `${t < 1 ? Math.round(t * 10) / 10 : Math.round(t)} s`;
+
+/** The inspected enemy, with its numbers as the sim uses them right now (DESIGN.md, "Enemy card"). */
+export function enemyView(sim: Sim, view: ViewState): EnemyView | null {
+  if (view.enemyId === null) return null;
+  const enemy = sim.state.enemies.find((e) => e.id === view.enemyId && e.hp > 0);
+  const def = enemy && sim.enemyDefs.get(enemy.defId);
+  if (!enemy || !def) return null;
+  const mods = sim.enemyMods;
+  const balance = sim.content.balance;
+  const strongest = (kind: string): { value: number; time: number } => {
+    let value = 0;
+    let time = 0;
+    for (const st of enemy.statuses) {
+      if (st.kind !== kind) continue;
+      value = kind === 'burn' ? value + st.value : Math.max(value, st.value);
+      time = Math.max(time, st.time);
+    }
+    return { value, time };
+  };
+  const slow = strongest('slow');
+  const shred = strongest('shred');
+  const mark = strongest('mark');
+  const burn = strongest('burn');
+
+  const baseArmor = def.armor + mods.armor;
+  const armor = baseArmor - shred.value;
+  const armorTip = [
+    armor > 0 ? `Every hit on it loses ${num(armor)} damage.` : armor < 0 ? `Every hit on it deals ${num(-armor)} extra damage.` : 'Hits on it lose nothing.',
+    `A hit still deals at least ${balance.minDamage}. Burns ignore armour.`,
+  ];
+  if (mods.armor !== 0) armorTip.push(`This Adventure's affixes add ${num(mods.armor)}.`);
+  if (shred.value > 0) armorTip.push(`Shredded by ${num(shred.value)} right now (base ${num(baseArmor)}).`);
+
+  const enraged = mods.enrageSpeed > 0 && enemy.hp < enemy.maxHp * mods.enrageBelow;
+  let speed = def.speed * mods.speed * (enraged ? 1 + mods.enrageSpeed : 1);
+  if (slow.value > 0) speed *= 1 - Math.min(balance.crowdControl.slowCap, slow.value);
+  if (enemy.stun > 0) speed = 0;
+  const speedTip = ['Cells of road it walks each second.'];
+  if (enemy.stun > 0) speedTip.push('Stunned: it stands still.');
+  else if (slow.value > 0) speedTip.push(`Slowed by ${percent(Math.min(balance.crowdControl.slowCap, slow.value))} right now.`);
+  if (enraged) speedTip.push(`Enraged: ${percent(mods.enrageSpeed)} faster.`);
+
+  // Bounty and experience grow with the wave it walks in (the kill pays def × the wave's multiplier).
+  const wave = sim.waves[sim.state.wave - 1];
+  const tenths = (v: number): string => num(Math.round(v * 10) / 10);
+  const stats: EnemyView['stats'] = [
+    { label: 'Armour', value: num(armor), tip: armorTip },
+    { label: 'Speed', value: num(Math.round(speed * 10) / 10), tip: speedTip },
+    {
+      label: 'Bounty',
+      value: tenths(def.bounty * (wave ? wave.bountyMult : 1)),
+      tip: ['Gold paid when it dies. It grows a little every wave; fractions add up.'],
+    },
+    {
+      label: 'Experience',
+      value: tenths(def.xp * (wave ? wave.xpMult : 1)),
+      tip: ['Shared by the heroes that hurt it, by damage dealt.'],
+    },
+    {
+      label: 'Leak',
+      value: def.endsRun ? 'Run' : num(def.leak),
+      tip: def.endsRun ? ['If it reaches the citadel, the run is lost.'] : [`Citadel HP lost if it gets through.`],
+    },
+  ];
+
+  const traits: string[] = [];
+  if (def.kind === 'boss') traits.push('Boss: if it reaches the citadel, the run is lost.');
+  else if (def.kind === 'elite') traits.push('Elite: tough, and it pays well.');
+  const banes = sim.content.heroes.filter((h) => h.bane === def.group).map((h) => h.name.split(' ')[0]);
+  traits.push(
+    `${ENEMY_GROUP_NAMES[def.group]}: ${banes.length > 0 ? banes.join(' and ') : 'no hero'} deal${banes.length === 1 ? 's' : ''} ` +
+      `${percent(balance.bane[def.group])} more damage to it.`,
+  );
+  if (enemy.contractId !== null) traits.push('Sent through the Portal: if it gets through, the contract fails.');
+  if (def.drop) traits.push('Drops an item when it dies.');
+  else {
+    const chance = dropChance(sim, def, enemy.contractId !== null);
+    if (chance > 0) traits.push(`${percent(Math.round(chance * 1000) / 1000)} chance to drop an item when it dies.`);
+  }
+  if (mods.regen > 0) traits.push(`Regenerates ${percent(mods.regen)} of its health each second.`);
+  if (mods.control < 1) traits.push(`Shrugs off ${percent(1 - mods.control)} of stuns, slows and knockback.`);
+  if (mods.enrageSpeed > 0) traits.push(`Below ${percent(mods.enrageBelow)} health it runs ${percent(mods.enrageSpeed)} faster.`);
+
+  const statuses: string[] = [];
+  if (enemy.stun > 0) statuses.push(`Stunned · ${seconds(enemy.stun)}`);
+  if (slow.value > 0) statuses.push(`Slowed ${percent(Math.min(balance.crowdControl.slowCap, slow.value))} · ${seconds(slow.time)}`);
+  if (shred.value > 0) statuses.push(`Armour -${num(shred.value)} · ${seconds(shred.time)}`);
+  if (mark.value > 0) statuses.push(`Takes ${percent(mark.value)} more damage · ${seconds(mark.time)}`);
+  if (burn.value > 0) statuses.push(`Burning ${num(Math.round(burn.value))} per second · ${seconds(burn.time)}`);
+
+  return {
+    id: enemy.id,
+    name: def.name,
+    kind: ENEMY_KIND[def.kind],
+    color: def.visual.color,
+    hp: Math.max(0, Math.ceil(enemy.hp)),
+    maxHp: Math.round(enemy.maxHp),
+    stats,
+    traits,
+    statuses,
+    focus: sim.state.focusId === enemy.id,
+  };
+}
+
+function builderView(sim: Sim, view: ViewState): BuilderView {
+  const focusId = sim.state.focusId;
+  const enemy = focusId === null ? undefined : sim.state.enemies.find((e) => e.id === focusId && e.hp > 0);
+  return {
+    selected: view.builder,
+    targeting: view.targeting,
+    focus: enemy ? (sim.enemyDefs.get(enemy.defId)?.name ?? null) : null,
+  };
+}
+
+// ---------- economy ----------
+//
+// Command, Train, banes and the coming wave (DESIGN.md sections 3.2 and 3.4).
+// The HUD has no controls for them yet. These types live here until the HUD
+// adopts them: then they move to src/ui/store.ts, `economy` joins
+// `HudSnapshot`, and 'economy' joins the store's SECTIONS list.
+
+export interface CommandView {
+  /** Heroes allowed on the field now. */
+  cap: number;
+  /** Heroes on the field. */
+  used: number;
+  /** Highest cap that can be bought. */
+  max: number;
+  /** Price of the next Command, null at the maximum. */
+  nextPrice: number | null;
+  /** Between waves, with the gold, below the maximum and with a hero hired. */
+  canBuy: boolean;
+}
+
+export interface TrainView {
+  heroUid: number;
+  /** Gold for her next level, null at the level cap. */
+  price: number | null;
+  canTrain: boolean;
+}
+
+export interface BaneView {
+  heroId: string;
+  group: EnemyGroup;
+  groupName: string;
+  /** Damage bonus against the group, 0.3 = 30% more. */
+  bonus: number;
+}
+
+export interface WaveEnemyView {
+  enemyId: string;
+  name: string;
+  group: EnemyGroup;
+  groupName: string;
+  count: number;
+  /** How many of `count` signed portal contracts add. */
+  fromContracts: number;
+}
+
+export interface NextWaveView {
+  wave: number;
+  kind: WaveKind;
+  enemies: WaveEnemyView[];
+}
+
+export interface EconomyView {
+  command: CommandView;
+  /** One entry per owned hero, field first, then bench. */
+  train: TrainView[];
+  /** The bane of every hero in the content, for hero cards and Tavern offers. */
+  banes: BaneView[];
+  /** Between waves the next wave with the contracts signed so far; during a wave the running one. Null after the last wave. */
+  nextWave: NextWaveView | null;
+}
+
+export function economyView(sim: Sim): EconomyView {
+  const s = sim.state;
+  const prep = s.phase === 'prep';
+  const price = commandPrice(sim);
+  const makeup = waveMakeup(sim);
+  return {
+    command: {
+      cap: s.command,
+      used: s.heroes.length,
+      max: sim.content.balance.command.max,
+      nextPrice: price,
+      canBuy: prep && price !== null && s.gold >= price && s.heroes.length + s.bench.length > 0,
+    },
+    train: ownedHeroes(sim).map((h) => {
+      const cost = trainPrice(sim, h);
+      return { heroUid: h.uid, price: cost, canTrain: prep && cost !== null && s.gold >= cost };
+    }),
+    banes: sim.content.heroes.map((h) => ({
+      heroId: h.id,
+      group: h.bane,
+      groupName: ENEMY_GROUP_NAMES[h.bane],
+      bonus: sim.content.balance.bane[h.bane],
+    })),
+    nextWave: makeup && {
+      wave: makeup.wave,
+      kind: makeup.kind,
+      enemies: makeup.enemies.map((e) => ({
+        enemyId: e.enemyId,
+        name: sim.enemyDefs.get(e.enemyId)!.name,
+        group: e.group,
+        groupName: ENEMY_GROUP_NAMES[e.group],
+        count: e.count,
+        fromContracts: e.fromContracts,
+      })),
+    },
+  };
+}
+
+/** What `buildSnapshot` returns: the HUD snapshot plus the economy section the HUD has not adopted yet. */
+export type GameSnapshot = HudSnapshot & { economy: EconomyView };
+
 /** Builds the whole HUD view model. Cheap enough to run a few times per second. */
-export function buildSnapshot(sim: Sim, view: ViewState, account: Account): HudSnapshot {
+export function buildSnapshot(sim: Sim, view: ViewState, account: Account): GameSnapshot {
   const phase = sim.state.phase;
   return {
     top: topView(sim, view),
     building: view.building,
+    tip: view.titleOpen || view.menuOpen || view.result ? null : view.tip,
     shop: shopView(sim),
     roster: rosterView(sim, view),
     hero: heroView(sim, view),
+    enemy: enemyView(sim, view),
+    builder: builderView(sim, view),
     stash: stashView(sim, view),
     talentPick: talentPickView(sim, view),
     contracts: contractsView(sim),
@@ -355,5 +646,6 @@ export function buildSnapshot(sim: Sim, view: ViewState, account: Account): HudS
     result: view.result,
     account: accountView(account, sim),
     menu: { open: view.menuOpen, title: view.titleOpen, running: phase === 'prep' || phase === 'combat' },
+    economy: economyView(sim),
   };
 }

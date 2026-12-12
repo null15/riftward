@@ -24,6 +24,7 @@ import {
   WebGLRenderer,
 } from 'three';
 import { pointAt, type AttackFx, type HeroState as Hero, type Sim, type SimEvent } from '@/sim';
+import { createBuilder } from './builder';
 import { createBuildings, type BuildingId, type BuildingSpec } from './buildings';
 import { createRtsCamera } from './camera';
 import { createEffects } from './effects';
@@ -51,6 +52,12 @@ export interface Battlefield {
   onEvents(events: readonly SimEvent[]): void;
   /** Sets the selected hero from outside the view, for example a roster click in the HUD. */
   select(heroUid: number | null): void;
+  /** Marks a group of heroes picked with a drag box (two or more), or none with an empty list. */
+  selectGroup(heroUids: readonly number[]): void;
+  /** Marks the enemy whose stats the HUD shows, or none. */
+  inspect(enemyId: number | null): void;
+  /** Marks the Builder as selected. */
+  selectBuilder(on: boolean): void;
   /** While true, free build tiles are highlighted because the player is placing a hero. */
   setPlacing(active: boolean): void;
   /** Moves the camera to look at a map cell, for example after a minimap click. */
@@ -71,6 +78,12 @@ export interface BattlefieldInput {
   onTileClick?(col: number, row: number): void;
   /** Right click on an enemy (focus fire). */
   onEnemyClick?(enemyId: number): void;
+  /** Left drag on the field, as in Warcraft III: the heroes on the field inside the box, maybe none. */
+  onBoxSelect?(heroUids: number[]): void;
+  /** Left click on an enemy: show its stats. */
+  onEnemySelect?(enemyId: number): void;
+  /** Left click on the Builder. */
+  onBuilderClick?(): void;
   /** Left click on a building or its nameplate. */
   onBuildingClick?(id: string): void;
 }
@@ -92,11 +105,14 @@ const MAX_PIXEL_RATIO = 2;
 const CLICK_SLOP = 5;
 /** A right click picks the nearest enemy within this many pixels. */
 const ENEMY_PICK_PIXELS = 36;
+/** Height above the tile, in world units, of the point a drag box must enclose to take a hero (a hero is 2.4 tall). */
+const HERO_CHEST = 1.2;
 
 const COLORS = {
   rift: '#b24cff',
   core: '#6fe9ff',
   selection: '#ffd66b',
+  inspect: '#ff5a5a',
   hpBack: '#0b0a12',
   hpFill: '#7be07b',
   ember: '#ff8a3d',
@@ -195,6 +211,11 @@ export function createBattlefield(
   const specs: BuildingSpec[] = (sim.map.def.buildings ?? []).filter((b): b is BuildingSpec => labels.some((l) => l.id === b.id));
   const buildings = createBuildings(specs, (c, r) => new Vector3(wx(c), 0, wz(r)), lowQuality ? 'low' : 'high');
   scene.add(buildings.group);
+  // The Builder stands on its own cell off the road (src/render/builder.ts); maps without a spot have none.
+  const builderSpot = sim.map.def.builder;
+  const builder = builderSpot ? createBuilder(scene, wx(builderSpot[0] + 0.5), TILE_HEIGHT, wz(builderSpot[1] + 0.5)) : null;
+  let lastFocusId: number | null = null;
+  const focusAt = new Vector3();
   const tagLayer = document.createElement('div');
   tagLayer.className = 'bld-tags';
   tagLayer.style.cssText = 'position:absolute;inset:0;pointer-events:none;overflow:hidden';
@@ -209,6 +230,7 @@ export function createBattlefield(
     const tag = document.createElement('button');
     tag.type = 'button';
     tag.className = 'bld-tag';
+    tag.dataset.building = spec.id;
     tag.title = label.name;
     const key = document.createElement('span');
     key.className = 'k';
@@ -311,7 +333,66 @@ export function createBattlefield(
   rangeRing.visible = false;
   scene.add(rangeRing);
 
+  // Drag-box groups: one plain ring per hero, no range ring (that belongs to a single selection).
+  let groupUids: readonly number[] = [];
+  const groupRings: Mesh[] = [];
+  function syncGroup(): void {
+    let used = 0;
+    if (groupUids.length > 1) {
+      const pulse = 1 + Math.sin(clock * 5) * 0.04;
+      for (const hero of sim.state.heroes) {
+        if (!groupUids.includes(hero.uid)) continue;
+        let ring = groupRings[used];
+        if (!ring) {
+          ring = new Mesh(selectionRing.geometry, selectionRing.material);
+          ring.quaternion.copy(flat);
+          scene.add(ring);
+          groupRings.push(ring);
+        }
+        ring.visible = true;
+        ring.position.set(wx(hero.col + 0.5), TILE_HEIGHT + 0.03, wz(hero.row + 0.5));
+        ring.scale.setScalar(pulse);
+        used++;
+      }
+    }
+    for (let i = used; i < groupRings.length; i++) groupRings[i]!.visible = false;
+  }
+
+  // The inspected enemy wears a red ring, the same soft line as the hero ring.
+  let inspectedId: number | null = null;
+  const enemyRing = new Mesh(selectionRing.geometry, glowRing(ringGlowTexture(256, 1 / 1.4, 0.035, 0.35), 1));
+  (enemyRing.material as MeshBasicMaterial).color.set(COLORS.inspect);
+  enemyRing.quaternion.copy(flat);
+  enemyRing.visible = false;
+  scene.add(enemyRing);
+  const inspectPoint = { x: 0, y: 0 };
+  function syncInspect(alpha: number): void {
+    const enemy = inspectedId === null ? undefined : sim.state.enemies.find((e) => e.id === inspectedId);
+    enemyRing.visible = enemy !== undefined;
+    if (!enemy) return;
+    pointAt(sim.map, enemy.prevDist + (enemy.dist - enemy.prevDist) * alpha, inspectPoint);
+    enemyRing.position.set(wx(inspectPoint.x), TILE_HEIGHT + 0.04, wz(inspectPoint.y));
+    enemyRing.scale.setScalar(0.85 * (1 + Math.sin(clock * 6) * 0.05));
+  }
+
+  /** The Builder turns to the focus-fire target, points when the order is new, and marks the target. */
+  function syncBuilder(alpha: number, dt: number): void {
+    if (!builder) return;
+    const focusId = sim.state.focusId;
+    const enemy = focusId === null ? undefined : sim.state.enemies.find((e) => e.id === focusId && e.hp > 0);
+    let top = 0;
+    if (enemy) {
+      const k = scaleOfEnemy(enemy.id);
+      pointAt(sim.map, enemy.prevDist + (enemy.dist - enemy.prevDist) * alpha, inspectPoint);
+      focusAt.set(wx(inspectPoint.x), ENEMY_RADIUS * k, wz(inspectPoint.y));
+      top = ENEMY_RADIUS * 2 * k + 0.5;
+    }
+    builder.update(dt, clock, enemy ? focusAt : null, top, enemy !== undefined && focusId !== lastFocusId);
+    lastFocusId = enemy ? focusId : null;
+  }
+
   function syncSelection(): void {
+    syncGroup();
     const hero = selectedUid === null ? undefined : sim.state.heroes.find((h) => h.uid === selectedUid);
     selectionRing.visible = rangeRing.visible = hero !== undefined;
     if (!hero) return;
@@ -366,15 +447,59 @@ export function createBattlefield(
   }
   /** Where the pointer last was over the battlefield, for the placing mark. */
   let pointer: { x: number; y: number } | null = null;
+  // The drag box is a plain DOM rectangle over the canvas: drawn only while a left drag is under way.
+  const dragBox = document.createElement('div');
+  dragBox.className = 'drag-box';
+  Object.assign(dragBox.style, {
+    position: 'fixed',
+    display: 'none',
+    pointerEvents: 'none',
+    zIndex: '2',
+    border: '1px solid rgba(120, 230, 200, 0.9)',
+    background: 'rgba(120, 230, 200, 0.12)',
+    boxShadow: '0 0 0 1px rgba(0, 0, 0, 0.35)',
+  });
+  container.appendChild(dragBox);
+  let dragging = false;
+  function drawDragBox(x: number, y: number): void {
+    if (!press) return;
+    dragBox.style.display = 'block';
+    dragBox.style.left = `${Math.min(press.x, x)}px`;
+    dragBox.style.top = `${Math.min(press.y, y)}px`;
+    dragBox.style.width = `${Math.abs(x - press.x)}px`;
+    dragBox.style.height = `${Math.abs(y - press.y)}px`;
+  }
+  /** Heroes on the field whose body, at chest height, is inside a screen rectangle. */
+  function heroesInBox(x0: number, y0: number, x1: number, y1: number): number[] {
+    const rect = canvas.getBoundingClientRect();
+    const left = Math.min(x0, x1);
+    const right = Math.max(x0, x1);
+    const top = Math.min(y0, y1);
+    const bottom = Math.max(y0, y1);
+    const inside: number[] = [];
+    for (const hero of sim.state.heroes) {
+      projected.set(wx(hero.col + 0.5), TILE_HEIGHT + HERO_CHEST, wz(hero.row + 0.5)).project(camera);
+      const sx = rect.left + ((projected.x + 1) / 2) * rect.width;
+      const sy = rect.top + ((1 - projected.y) / 2) * rect.height;
+      if (sx >= left && sx <= right && sy >= top && sy <= bottom) inside.push(hero.uid);
+    }
+    return inside;
+  }
   const onPointerMove = (e: PointerEvent): void => {
     pointer = { x: e.clientX, y: e.clientY };
+    if (press && press.button === 0 && !placing && (dragging || Math.hypot(e.clientX - press.x, e.clientY - press.y) > CLICK_SLOP)) {
+      dragging = true;
+      drawDragBox(e.clientX, e.clientY);
+    }
     const building = press || placing ? null : buildingUnder(e.clientX, e.clientY);
     if (building !== hoverBuilding) {
       hoverBuilding = building;
       buildings.setHover(building);
       for (const [id, tag] of tags) tag.classList.toggle('hover', id === building);
-      canvas.style.cursor = building ? 'pointer' : '';
     }
+    // The Builder and enemies can be clicked too, so they take the pointer cursor.
+    const overUnit = building === null && !press && !placing && (builderUnder(e.clientX, e.clientY) || enemyUnder(e.clientX, e.clientY) !== null);
+    canvas.style.cursor = building || overUnit ? 'pointer' : '';
   };
   const onPointerLeave = (): void => {
     pointer = null;
@@ -382,6 +507,11 @@ export function createBattlefield(
   const projected = new Vector3();
   const pickPoint = { x: 0, y: 0 };
   /** The enemy whose body is nearest to the pointer on screen, within a small radius. */
+  function builderUnder(clientX: number, clientY: number): boolean {
+    if (!builder) return false;
+    aim(clientX, clientY);
+    return builder.pick(raycaster);
+  }
   function enemyUnder(clientX: number, clientY: number): number | null {
     const rect = canvas.getBoundingClientRect();
     let best: number | null = null;
@@ -401,11 +531,26 @@ export function createBattlefield(
   }
   function onPointerDown(e: PointerEvent): void {
     if (e.button === 0 || e.button === 2) press = { x: e.clientX, y: e.clientY, button: e.button };
+    // The drag box keeps following the pointer over the HUD and past the window edge.
+    if (e.button === 0) {
+      try {
+        canvas.setPointerCapture(e.pointerId);
+      } catch {
+        // A pointer the browser no longer tracks (or a scripted event) cannot be captured; the box still works over the canvas.
+      }
+    }
   }
   function onPointerUp(e: PointerEvent): void {
     if (!press || e.button !== press.button) return;
     const moved = Math.hypot(e.clientX - press.x, e.clientY - press.y);
+    const from = press;
     press = null;
+    if (dragging) {
+      dragging = false;
+      dragBox.style.display = 'none';
+      input.onBoxSelect?.(heroesInBox(from.x, from.y, e.clientX, e.clientY));
+      return;
+    }
     if (moved > CLICK_SLOP) return;
     if (e.button === 2) {
       const enemy = enemyUnder(e.clientX, e.clientY);
@@ -422,12 +567,25 @@ export function createBattlefield(
       if (cell) input.onTileClick?.(cell.col, cell.row);
       return;
     }
-    // Otherwise a hero is selected, a building opens its window, and empty ground clears the selection.
+    // Otherwise a hero is selected, the Builder is selected, a building opens its window, an enemy shows
+    // its stats, and empty ground clears the selection. Exact picks go first; the enemy pick is a
+    // generous circle on screen and would otherwise take clicks meant for what stands beside the road.
     const hero = heroUnder(e.clientX, e.clientY);
-    const building = hero === null ? buildingUnder(e.clientX, e.clientY) : null;
-    if (building !== null) {
-      input.onBuildingClick?.(building);
-      return;
+    if (hero === null) {
+      if (builderUnder(e.clientX, e.clientY)) {
+        input.onBuilderClick?.();
+        return;
+      }
+      const building = buildingUnder(e.clientX, e.clientY);
+      if (building !== null) {
+        input.onBuildingClick?.(building);
+        return;
+      }
+      const enemy = enemyUnder(e.clientX, e.clientY);
+      if (enemy !== null) {
+        input.onEnemySelect?.(enemy);
+        return;
+      }
     }
     selectedUid = hero;
     input.onSelect?.(hero);
@@ -619,6 +777,8 @@ export function createBattlefield(
       core.rotation.y += dt * 0.8;
       syncHeroes(dt);
       syncSelection();
+      syncInspect(alpha);
+      syncBuilder(alpha, dt);
       occupied.clear();
       for (const hero of sim.state.heroes) occupied.set(hero.row * cols + hero.col, padColor(hero.defId));
       let hover: { col: number; row: number } | null = null;
@@ -728,6 +888,18 @@ export function createBattlefield(
       selectedUid = heroUid;
     },
 
+    selectGroup(heroUids) {
+      groupUids = [...heroUids];
+    },
+
+    inspect(enemyId) {
+      inspectedId = enemyId;
+    },
+
+    selectBuilder(on) {
+      builder?.setSelected(on);
+    },
+
     setPlacing(active) {
       placing = active;
     },
@@ -754,9 +926,11 @@ export function createBattlefield(
       rts.dispose();
       world.dispose();
       buildings.dispose();
+      builder?.dispose();
       effects.dispose();
       floaters.dispose();
       tagLayer.remove();
+      dragBox.remove();
       for (const view of heroViews.values()) view.dispose();
       heroVisuals.dispose();
       bodies.dispose();
