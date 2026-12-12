@@ -876,18 +876,22 @@ the Builder tip once.
 
   | Stat | Base | Per item level | Item level 5 | Item level 25 | Weight |
   | --- | --- | --- | --- | --- | --- |
-  | Strength, Agility, Intelligence (each) | 2 | 0.3 | +4 | +10 | 8 |
-  | Damage | 2 | 0.4 | +4 | +12 | 10 |
-  | Attack speed | 2% | 0.2% | +3% | +7% | 8 |
-  | Crit chance | 1% | 0.1% | +1.5% | +3.5% | 6 |
-  | Crit damage | 5% | 0.5% | +8% | +18% | 4 |
-  | Range | 0.1 | 0.006 | +0.15 | +0.25 | 4 |
-  | Ability power | 2 | 0.5 | +5 | +15 | 6 |
-  | Mana | 5 | 1 | +10 | +30 | 3 |
-  | Mana regen | 0.2 | 0.03 | +0.35 | +0.95 | 4 |
-  | Stun power | 3% | 0.2% | +4% | +8% | 3 |
+  | Strength, Agility, Intelligence (each) | 1 | 0.16 | +2 | +5 | 8 |
+  | Damage | 1 | 0.2 | +2 | +6 | 10 |
+  | Attack speed | 1% | 0.12% | +2% | +4% | 8 |
+  | Crit chance | 0.5% | 0.06% | +1% | +2% | 6 |
+  | Crit damage | 3% | 0.3% | +5% | +11% | 4 |
+  | Range | 0.05 | 0.004 | +0.05 | +0.15 | 4 |
+  | Ability power | 1 | 0.25 | +2 | +7 | 6 |
+  | Mana | 3 | 0.6 | +6 | +18 | 3 |
+  | Mana regen | 0.1 | 0.016 | +0.2 | +0.5 | 4 |
+  | Stun power | 2% | 0.12% | +3% | +5% | 3 |
 
-  (Values at an Uncommon's scale and a middle roll.)
+  (Values at an Uncommon's scale and a middle roll; a value never rolls
+  below one step.) The first draft had twice these values: with them the
+  sensible bot won Adventure 5 81% of the time instead of 35%. Even these
+  are worth about 24 points on Adventure 5 (200 seeds), so the curve was
+  retuned for them (section 3.7).
 - **Item level**: the wave the item was made on (the wave being prepared or
   fought). A contract's item reward adds the contract's slot level, an
   expedition's loot the destination's bonus (2, 4, 6, 8). A merge's result
@@ -1039,9 +1043,13 @@ Numbers in `BALANCE.portal`.
   when its wave starts (signing alone is not a use; an unsigned contract costs
   nothing), and the slot gains a level, up to 10.
 - A slot's level scales its contracts: each level above 1 adds 12% enemies and
-  18% gold or XP. From level 6 an item reward is one rarity better, from level
-  10 two (late and sparse on purpose: one rarity up once outweighed two
-  Adventure tiers, see above). A contract shows the level it was offered at
+  10% gold or XP, so a used slot is harder for a bigger reward, a little less
+  per enemy. From level 8 an item reward is one rarity better (late and sparse
+  on purpose: one rarity up once outweighed two Adventure tiers, see above).
+  A first draft paid 18% per level, made items better from levels 6 and 10,
+  and unlocked its perks at 3, 8 and 14 (with Rift Tithe at +50%): with the
+  rest of ask A27 it took Adventure 1 to 99%, mostly through contract gold
+  and the items Pact Spoils fed into merges (see section 3.7). A contract shows the level it was offered at
   (`ContractState.level`); an offer that waits keeps its slot's level, which
   only rises when that slot is used.
 - The Portal's **attunement** is the run's uses. Its thresholds unlock run-wide
@@ -1050,12 +1058,16 @@ Numbers in `BALANCE.portal`.
   | Attunement | Unlocks |
   | --- | --- |
   | 1 | Expedition: Shattered Outskirts |
-  | 3 | Quickened Portal: slots rest 1 wave less (never under 1) |
   | 5 | Expedition: Drowned Archive |
-  | 8 | Pact Spoils: a paid contract also drops an item (the wave's drop odds) |
+  | 8 | Quickened Portal: slots rest 1 wave less (never under 1) |
   | 10 | Expedition: Ember Wastes |
-  | 14 | Rift Tithe: contract enemies pay 50% more bounty |
+  | 15 | Pact Spoils: a paid contract also drops an item (the wave's drop odds) |
   | 16 | Expedition: Heart of the Rift |
+  | 20 | Rift Tithe: contract enemies pay 25% more bounty |
+
+  The sensible bot ends a run with attunement about 29 on Adventure 1, 13 on
+  3, 11 on 5 and 6 on 10 (section 3.7), so a hard Adventure opens only the
+  first unlocks.
 
   The sim reports each threshold as it is crossed (`portalUnlocked`, at the
   wave start). `portalUnlocks(sim)` lists them all with `reached`;
@@ -1091,12 +1103,14 @@ rules in `src/sim/expeditions.ts`, numbers in `BALANCE.expedition`.
 
   | Destination | Opens at attunement | Waves away | Level | Gold | XP | Item | Item level |
   | --- | --- | --- | --- | --- | --- | --- | --- |
-  | Shattered Outskirts | 1 | 1 | 3 | 40 | 80 | 60% Common, 35% Uncommon, 5% Rare | wave + 2 |
-  | Drowned Archive | 5 | 2 | 6 | 100 | 220 | 50% Uncommon, 42% Rare, 8% Epic | wave + 4 |
-  | Ember Wastes | 10 | 2 | 9 | 170 | 600 | 55% Rare, 40% Epic, 5% Legendary | wave + 6 |
-  | Heart of the Rift | 16 | 3 | 12 | 300 | 1,600 | 70% Epic, 30% Legendary | wave + 8 |
+  | Shattered Outskirts | 1 | 1 | 3 | 40 | 80 | 65% Common, 32% Uncommon, 3% Rare | wave + 2 |
+  | Drowned Archive | 5 | 2 | 6 | 100 | 220 | 55% Uncommon, 40% Rare, 5% Epic | wave + 4 |
+  | Ember Wastes | 10 | 2 | 9 | 170 | 600 | 25% Uncommon, 55% Rare, 19% Epic, 1% Legendary | wave + 6 |
+  | Heart of the Rift | 16 | 3 | 12 | 300 | 1,600 | 35% Rare, 60% Epic, 5% Legendary | wave + 8 |
 
-  The XP is about 1.2 levels at the recommended level.
+  The XP is about 1.2 levels at the recommended level. Legendaries stay rare
+  (ask A21): the first draft's 30% on Heart of the Rift and 5% on Ember Wastes
+  went to 5% and 1%.
 - Events: `expeditionSent` (with her chance and `returnWave`),
   `expeditionRecalled`, `expeditionReturned` (success, gold, XP and the item,
   after the wave's `waveEnd`; the item's `itemGained` has source

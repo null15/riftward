@@ -18,7 +18,7 @@ export const EXPEDITIONS: ExpeditionDef[] = [
     level: 3,
     gold: 40,
     xp: 80,
-    item: { common: 60, uncommon: 35, rare: 5 },
+    item: { common: 65, uncommon: 32, rare: 3 },
     itemLevel: 2,
   },
   {
@@ -31,7 +31,7 @@ export const EXPEDITIONS: ExpeditionDef[] = [
     level: 6,
     gold: 100,
     xp: 220,
-    item: { uncommon: 50, rare: 42, epic: 8 },
+    item: { uncommon: 55, rare: 40, epic: 5 },
     itemLevel: 4,
   },
   {
@@ -44,7 +44,7 @@ export const EXPEDITIONS: ExpeditionDef[] = [
     level: 9,
     gold: 170,
     xp: 600,
-    item: { rare: 55, epic: 40, legendary: 5 },
+    item: { uncommon: 25, rare: 55, epic: 19, legendary: 1 },
     itemLevel: 6,
   },
   {
@@ -57,7 +57,7 @@ export const EXPEDITIONS: ExpeditionDef[] = [
     level: 12,
     gold: 300,
     xp: 1600,
-    item: { epic: 70, legendary: 30 },
+    item: { rare: 35, epic: 60, legendary: 5 },
     itemLevel: 8,
   },
 ];

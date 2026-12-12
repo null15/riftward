@@ -76,6 +76,9 @@ export interface RunResult {
   /** Expeditions that came back, and how many failed. */
   expeditions: number;
   expeditionsFailed: number;
+  /** Epic and Legendary items gained in the run, from any source (merges included). */
+  epics: number;
+  legendaries: number;
 }
 
 const POLICIES: Record<string, () => Policy> = {
@@ -138,6 +141,7 @@ export function playRun(
   const waveLeaks: number[] = [];
   const gold = { kills: 0, waves: 0, contracts: 0 };
   let merges = 0;
+  const gained = { epic: 0, legendary: 0 };
   const regularDrops = new Set<number>();
   const worn = new Set<number>();
   /** Each fielded hero's latest `totalDamage`, by uid, so a hero sold mid-run still counts. */
@@ -163,6 +167,10 @@ export function playRun(
           }
         }
         if (e.type === 'itemsMerged') merges += 1;
+        if (e.type === 'itemGained') {
+          const rarity = s.itemDefs.get(e.itemId)!.rarity;
+          if (rarity === 'epic' || rarity === 'legendary') gained[rarity] += 1;
+        }
         if (e.type === 'kill') gold.kills += e.gold;
         else if (e.type === 'contractResult' && e.success && e.reward.kind === 'gold') gold.contracts += e.reward.amount;
         else if (e.type === 'itemDropped' && s.enemyDefs.get(e.enemyDefId)!.kind === 'regular') regularDrops.add(e.itemUid);
@@ -212,6 +220,8 @@ export function playRun(
     topSlotLevel: Math.max(...s.portal.map((p) => p.level)),
     expeditions: s.stats.expeditions,
     expeditionsFailed: s.stats.expeditionsFailed,
+    epics: gained.epic,
+    legendaries: gained.legendary,
   };
 }
 
@@ -278,6 +288,7 @@ export function summarizeUsage(label: string, runs: RunResult[]): string {
     pad(`${(100 * mean(runs.map((r) => r.weakShare))).toFixed(1)}%`, 7),
     pad(`${avg((r) => r.attunement)}/${avg((r) => r.topSlotLevel)}`, 10),
     pad(`${avg((r) => r.expeditions)}/${avg((r) => r.expeditionsFailed)}`, 9),
+    pad(`${avg((r) => r.epics)}/${avg((r) => r.legendaries, 2)}`, 10),
   ].join(' ');
 }
 
@@ -294,6 +305,7 @@ export const USAGE_HEADER = [
   pad('weak', 7),
   pad('attune/lv', 10),
   pad('exped/f', 9),
+  pad('epic/leg', 10),
 ].join(' ');
 
 export const HEADER = [
@@ -434,7 +446,7 @@ export async function main(args: string[]): Promise<void> {
     }
   }
   if (usage) {
-    console.log('\nPer run: gold from kills, wave clears and contract rewards; Command bought; levels trained; items merged; regular drops worn/dropped; damage share dealt strong (type beats armour) and weak (armour resists); Portal attunement and highest slot level at the end; expeditions back/failed.');
+    console.log('\nPer run: gold from kills, wave clears and contract rewards; Command bought; levels trained; items merged; regular drops worn/dropped; damage share dealt strong (type beats armour) and weak (armour resists); Portal attunement and highest slot level at the end; expeditions back/failed; Epic and Legendary items gained.');
     console.log(USAGE_HEADER);
     for (const line of usageLines) console.log(line);
   }
