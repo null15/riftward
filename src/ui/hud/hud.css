@@ -564,11 +564,9 @@
 .hud .pstars .ico { width: 16px; height: 16px; fill: #3a424c; filter: drop-shadow(0 1px 1px #000); }
 .hud .pstars .ico.on { fill: var(--gold); }
 
-/* The ink title (asks A26, A30). Its own skin, not graphite: void violet, the rift's magenta as ink, thin gilt
- * lines and diamonds. A painted brush wordmark (an image, its alt text the game's name), text rows whose focused
- * row lies on a dark ink stroke lit magenta at its head, key hints at the bottom. Loadout and Profile open as framed
- * sheets of numbered cards with segmented bars. Text and rows never move once in place; the focus stroke grows
- * from the left in 160 ms. */
+/* The ink title and camp (asks A26, A30, A31). Their own skin, not graphite: void violet, the rift's magenta as
+ * ink, thin gilt lines and diamonds. The title is the moving key art, a painted brush wordmark (an image, its alt
+ * text the game's name) and two buttons, Play and Settings; Play opens the camp. Text never moves once in place. */
 .hud .ink-front { --serif: 'Riftward Serif', Georgia, serif;
   --ivory: #f4eee3; --rift: #e23fc6; --rift-rgb: 226, 63, 198; --gilt: #d9b66b; --gilt-rgb: 217, 182, 107; --void: #0c0914;
   background: var(--void); container-type: size; }
@@ -992,10 +990,6 @@
 .hud .segs { display: flex; gap: 3px; height: 6px; margin: 6px 0 2px; }
 .hud .segs > i { flex: 1; min-width: 0; background: rgba(255, 255, 255, 0.09); transform: skewX(-24deg); }
 .hud .segs > i.on { background: var(--sc, var(--bc, #d9b66b)); box-shadow: 0 0 6px color-mix(in srgb, var(--sc, var(--bc, #d9b66b)) 55%, transparent); }
-@media (prefers-reduced-motion: reduce) {
-  .hud .ink-front .col > * { animation: none; }
-  .hud .ink-front .trow::before { transition: none; }
-}
 
 
 .hud .modal { position: absolute; inset: 0; display: grid; place-items: center; background: rgba(6, 8, 10, 0.6); }
