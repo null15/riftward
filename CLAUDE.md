@@ -110,7 +110,8 @@ its own cell: a tinted wash, a crisp rim line, and a spill of light only on
 open sides (DESIGN.md section 2, "Hero pads"). The camera opens on four fifths of the map
 (`src/render/camera.ts`). All eight heroes have Meshy models with cel shading
 (`src/render/heroes.ts`) and 2D portraits (`src/ui/hud/art`, cut by
-`tools/portraits.py`); enemies are still spheres. Three buildings (Tavern T, Armoury I, Portal P) stand on the
+`tools/portraits.py`); every enemy has a Meshy model too (`src/render/enemies.ts`;
+spheres only while a file loads). Three buildings (Tavern T, Armoury I, Portal P) stand on the
 reserved map edges as procedural models (`src/render/buildings.ts`); each
 opens its own HUD window, and its nameplate clamps to the screen edge when
 the building is off screen. Combat effects (attack strokes and bolts per hero,

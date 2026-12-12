@@ -18,7 +18,6 @@ import {
   Quaternion,
   Raycaster,
   Scene,
-  SphereGeometry,
   TorusGeometry,
   Vector2,
   Vector3,
@@ -28,6 +27,7 @@ import { pointAt, type AttackFx, type HeroState as Hero, type Sim, type SimEvent
 import { createBuildings, type BuildingId, type BuildingSpec } from './buildings';
 import { createRtsCamera } from './camera';
 import { createEffects } from './effects';
+import { createEnemyBodies } from './enemies';
 import { createFloaters } from './floaters';
 import { createHeroVisuals, type HeroVisual } from './heroes';
 import { CELL, HERO_HEIGHT, TILE_HEIGHT } from './layout';
@@ -440,22 +440,17 @@ export function createBattlefield(
   canvas.addEventListener('pointerleave', onPointerLeave);
 
   // ---------- enemies ----------
-  const enemyMesh = new InstancedMesh(
-    track(new SphereGeometry(ENEMY_RADIUS, 16, 12)),
-    track(new MeshStandardMaterial({ roughness: 0.5 })),
-    MAX_ENEMIES,
-  );
+  const bodies = createEnemyBodies(scene, ENEMY_RADIUS);
   const barGeometry = track(new PlaneGeometry(1, 1));
   const hpBackMesh = new InstancedMesh(barGeometry, track(new MeshBasicMaterial({ color: COLORS.hpBack, toneMapped: false })), MAX_ENEMIES);
   const hpFillMesh = new InstancedMesh(barGeometry, track(new MeshBasicMaterial({ color: COLORS.hpFill, toneMapped: false })), MAX_ENEMIES);
-  for (const mesh of [enemyMesh, hpBackMesh, hpFillMesh]) {
+  for (const mesh of [hpBackMesh, hpFillMesh]) {
     mesh.instanceMatrix.setUsage(DynamicDrawUsage);
     mesh.frustumCulled = false; // instances move every frame; the bounding sphere would be stale
     mesh.count = 0;
     scene.add(mesh);
   }
   hpFillMesh.renderOrder = 1;
-  enemyMesh.castShadow = true;
 
   const enemyColors = new Map<string, Color>();
   const enemyScales = new Map<string, number>();
@@ -464,37 +459,38 @@ export function createBattlefield(
     enemyScales.set(def.id, def.visual.scale);
   }
   const white = new Color('#ffffff');
-  const flashTint = new Color();
   /** Enemy id to hit flash strength, 1 on the hit frame and fading to 0. */
   const flashes = new Map<number, number>();
   const flash = (enemyId: number, strength: number): void => {
     flashes.set(enemyId, Math.max(flashes.get(enemyId) ?? 0, strength));
   };
   const point = { x: 0, y: 0 };
+  const ahead = { x: 0, y: 0 };
   const position = new Vector3();
   const scale = new Vector3();
-  const noRotation = new Quaternion();
   const right = new Vector3();
   let clock = 0;
 
-  function syncEnemies(alpha: number): void {
+  function syncEnemies(alpha: number, dt: number): void {
     const enemies = sim.state.enemies;
     const count = Math.min(enemies.length, MAX_ENEMIES);
     let bars = 0;
     right.set(1, 0, 0).applyQuaternion(camera.quaternion);
+    bodies.begin();
     for (let i = 0; i < count; i++) {
       const e = enemies[i]!;
       const k = enemyScales.get(e.defId) ?? 1;
-      pointAt(sim.map, e.prevDist + (e.dist - e.prevDist) * alpha, point);
+      const dist = e.prevDist + (e.dist - e.prevDist) * alpha;
+      pointAt(sim.map, dist, point);
+      // Facing: towards a point a little further along the road.
+      pointAt(sim.map, dist + 0.2, ahead);
       const hop = Math.abs(Math.sin(clock * 7 + e.id)) * 0.14 * k;
       const x = wx(point.x);
-      const y = ENEMY_RADIUS * k + hop;
       const z = wz(point.y);
+      const yaw = Math.atan2(wx(ahead.x) - x, wz(ahead.y) - z);
       // A hit turns the body white for a moment and puffs it up a little.
       const hit = flashes.get(e.id) ?? 0;
-      const base = enemyColors.get(e.defId) ?? white;
-      enemyMesh.setMatrixAt(i, matrix.compose(position.set(x, y, z), noRotation, scale.setScalar(k * (1 + 0.12 * hit))));
-      enemyMesh.setColorAt(i, hit > 0 ? flashTint.copy(base).lerp(white, 0.85 * hit) : base);
+      bodies.add(e.defId, e.id, x, z, yaw, k, hit, enemyColors.get(e.defId) ?? white, hop);
 
       if (e.hp < e.maxHp) {
         const ratio = Math.max(0, e.hp / e.maxHp);
@@ -507,9 +503,7 @@ export function createBattlefield(
         bars++;
       }
     }
-    enemyMesh.count = count;
-    enemyMesh.instanceMatrix.needsUpdate = true;
-    if (enemyMesh.instanceColor) enemyMesh.instanceColor.needsUpdate = true;
+    bodies.end(dt);
     hpBackMesh.count = bars;
     hpFillMesh.count = bars;
     hpBackMesh.instanceMatrix.needsUpdate = true;
@@ -638,7 +632,7 @@ export function createBattlefield(
         if (next <= 0) flashes.delete(id);
         else flashes.set(id, next);
       }
-      syncEnemies(alpha);
+      syncEnemies(alpha, dt);
       effects.update(dt, camera, locate);
       if (coreKick > 0) {
         coreKick = Math.max(0, coreKick - dt * 1.6);
@@ -765,6 +759,7 @@ export function createBattlefield(
       tagLayer.remove();
       for (const view of heroViews.values()) view.dispose();
       heroVisuals.dispose();
+      bodies.dispose();
       for (const d of disposables) d.dispose();
       renderer.dispose();
       canvas.remove();

@@ -228,8 +228,8 @@ function pack(id, texture) {
   const out = join(ROOT, 'public', 'models', `${id}.glb`);
   mkdirSync(dirname(out), { recursive: true });
   const gt = (...args) => execFileSync('corepack', ['npx', '--yes', '@gltf-transform/cli@4.5.1', ...args], { stdio: 'inherit' });
-  // The most finished raw file: clips joined on the rig, the bare rig, or an unrigged model.
-  let source = ['clips.glb', 'rigged.glb', 'model.glb'].map((f) => join(raw, f)).find((f) => existsSync(f));
+  // The most finished raw file: clips joined on the rig, the rig with its walk, the bare rig, or an unrigged model.
+  let source = ['clips.glb', 'walking.glb', 'rigged.glb', 'model.glb'].map((f) => join(raw, f)).find((f) => existsSync(f));
   if (!source) throw new Error(`no raw model for "${id}" in assets-src/${id}`);
   if (texture) {
     // The repainted texture was made for model.glb. It fits the rigged model only if rigging kept the texture, and so the UVs.
@@ -242,6 +242,9 @@ function pack(id, texture) {
   gt('resize', source, tmp, '--width', '1024', '--height', '1024');
   gt('webp', tmp, tmp, '--quality', '88');
   if (!source.endsWith('model.glb')) gt('resample', tmp, tmp);
+  // Many copies on screen at once (regular enemies): fewer triangles, set per brief with `"simplify": <ratio>`.
+  const ratio = JSON.parse(readFileSync(join(HERE, 'briefs.json'), 'utf8')).units[id]?.simplify;
+  if (ratio) gt('simplify', tmp, tmp, '--ratio', String(ratio), '--error', '0.002');
   gt('prune', tmp, out);
 }
 

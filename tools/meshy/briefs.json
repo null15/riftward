@@ -89,28 +89,32 @@
       "pose": null,
       "rig": false,
       "prompt": "Rift Slime: a round glossy jelly blob monster, translucent-looking purple body with a darker violet core, two big simple eyes, a small wobbly crest of three drips on top, low and wide like a pudding.",
-      "polycount": 8000
+      "polycount": 8000,
+      "simplify": 0.3
     },
     "swarmling": {
       "style": "enemy",
       "pose": null,
       "rig": false,
       "prompt": "Swarmling: a small pink six-legged beetle-like critter with a round armoured shell, stubby legs tucked close to the body, a short pair of mandibles, two bright eyes, built low to the ground.",
-      "polycount": 6000
+      "polycount": 6000,
+      "simplify": 0.3
     },
     "wisp": {
       "style": "enemy",
       "pose": null,
       "rig": false,
       "prompt": "Void Wisp: a floating spirit made of a glowing cyan orb with a pale mask-like face and three short flame-shaped tails curling below it, no limbs.",
-      "polycount": 6000
+      "polycount": 6000,
+      "simplify": 0.3
     },
     "construct": {
       "style": "enemy",
       "pose": null,
       "rig": false,
       "prompt": "Shard Construct: a heavy squat golem built of slate-grey stone blocks bound by glowing crystal shards, thick round body, very short legs, chunky fists resting on the ground, a single glowing crystal eye.",
-      "polycount": 10000
+      "polycount": 10000,
+      "simplify": 0.3
     },
     "world-eater": {
       "style": "enemy",

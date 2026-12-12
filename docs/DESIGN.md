@@ -706,6 +706,14 @@ twice. Raw downloads go to `assets-src/` (git-ignored).
   Balance after the batch: 756 credits. Not yet seen up close: whether each
   attack clip suits its hero (the clip is chosen per hero in
   `src/render/heroes.ts`).
+- **Enemy batch (2026-12-12, 169 credits):** the four regular enemies and
+  the World Eater are Meshy models without a rig, drawn as one instanced mesh
+  per kind (`src/render/enemies.ts`) and moved by code; their meshes are
+  simplified to about 3,000 to 9,000 triangles when packed (`"simplify"` in
+  the brief), because many are on screen at once. The Rift Knight and the
+  Rift Tyrant are rigged and walk with the rig's own walk clip, one animated
+  copy each. Every enemy faces along the road. Balance after the batch: 587
+  credits.
 - **Retexture test (2026-12-11, 10 credits):** `pipeline.mjs retex kaede`
   repaints the model with `meshy-7`, using the concept sheet as the style and
   keeping the UVs; `pack kaede --texture retex` puts it in the game. The owner
