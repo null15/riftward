@@ -13,7 +13,9 @@ import { loadSettings, saveSettings, type AudioSettings } from './settings';
  *
  * Nothing here blocks the first frame: files are fetched after boot and decoded
  * on an OfflineAudioContext, so they are ready before the first press. A cue
- * asked for before then is dropped and counted, never queued.
+ * asked for before then, or while the tab is hidden, is dropped and counted.
+ * A cue asked for while a press's resume() is still landing (the click that
+ * follows the first pointerdown) waits for it, if it lands within WAKE_GRACE.
  */
 
 /** The player's level of each bus. Music sits low under everything. */
@@ -24,6 +26,10 @@ const MUSIC_FADE_IN = 1.6;
 const MUSIC_FADE_OUT = 1.2;
 /** After a run ends, the stinger plays alone this long before the calm theme returns. */
 const RESULT_MUSIC_DELAY = 3.5;
+/** How long a cue may wait for a pending resume() before it is too late to play, in ms. */
+const WAKE_GRACE = 300;
+/** At most this many cues wait for a resume. */
+const WAKE_QUEUE = 8;
 const SFX_RATE = 44100;
 /** Music decodes at 32 kHz: the 96 kbps MP3s hold nothing above 16 kHz, and it saves a third of the memory. */
 const MUSIC_RATE = 32000;
@@ -47,6 +53,8 @@ export interface AudioStats {
   missing: number;
   /** resume() calls the browser refused. */
   refusals: number;
+  /** performance.now() when the files began to load, after the first frame; null before. */
+  loadStartedAt: number | null;
   stolen: number;
   context: string;
   music: MusicId | null;
@@ -104,6 +112,7 @@ export function createAudio(store: KeyValueStore): Audio {
     dropped: 0,
     missing: 0,
     refusals: 0,
+    loadStartedAt: null,
     stolen: 0,
     context: 'none',
     music: null,
@@ -206,6 +215,8 @@ export function createAudio(store: KeyValueStore): Audio {
   let wanted: MusicId | null = null;
   let wantedAt = 0;
   let scene: AudioScene | null = null;
+  /** Set after the first frame: until then nothing is fetched (see afterFirstFrame). */
+  let loadOpen = false;
 
   function fadeOut(track: Playing): void {
     if (!ctx) return;
@@ -262,6 +273,10 @@ export function createAudio(store: KeyValueStore): Audio {
     for (const bus of BUSES) chain.setVolume(bus, BUS_LEVEL[bus]);
   }
 
+  /** True while a press's resume() is pending. */
+  let waking = false;
+  let waiting: { id: CueId; delay: number; since: number }[] = [];
+
   function unlock(): void {
     if (document.hidden) return;
     if (!ctx) {
@@ -276,15 +291,41 @@ export function createAudio(store: KeyValueStore): Audio {
       applyLevels();
       ctx.addEventListener('statechange', () => {
         stats.context = ctx!.state;
-        if (ctx!.state === 'running') void startWanted();
+        if (ctx!.state === 'running') {
+          playWaiting();
+          void startWanted();
+        }
       });
       stats.context = ctx.state;
     }
     if (ctx.state !== 'running') {
+      waking = true;
       ctx.resume().then(
-        () => void startWanted(),
-        () => stats.refusals++,
+        () => {
+          waking = false;
+          playWaiting();
+          void startWanted();
+        },
+        () => {
+          waking = false;
+          stats.dropped += waiting.length;
+          waiting = [];
+          stats.refusals++;
+        },
       );
+    }
+  }
+
+  /** Plays the cues that waited for the press's resume(), unless they waited too long. */
+  function playWaiting(): void {
+    const now = performance.now();
+    const due = waiting;
+    waiting = [];
+    for (const cue of due) {
+      if (now - cue.since > WAKE_GRACE) {
+        stats.dropped++;
+        note(cue.id, 'too late');
+      } else start(cue.id, cue.delay);
     }
   }
   for (const type of ['pointerdown', 'keydown', 'touchend'] as const) window.addEventListener(type, unlock, { capture: true });
@@ -294,20 +335,44 @@ export function createAudio(store: KeyValueStore): Audio {
     else unlock();
   });
 
-  // Fetch after the first frame has been drawn and the page is idle.
+  // Fetch only after the game's first frame has been drawn, then when the page is idle.
+  // createAudio runs early in boot; a second animation frame comes after the first
+  // paint, so no fetch or decode competes with building the world and the HUD.
   const whenIdle = (window as { requestIdleCallback?: (fn: () => void, options: { timeout: number }) => number }).requestIdleCallback;
   const idle = (fn: () => void) => (whenIdle ? whenIdle(fn, { timeout: 1500 }) : window.setTimeout(fn, 300));
-  idle(() => {
+  const afterFirstFrame = (fn: () => void) => requestAnimationFrame(() => requestAnimationFrame(() => idle(fn)));
+  afterFirstFrame(() => {
+    loadOpen = true;
+    stats.loadStartedAt = Math.round(performance.now());
     void loadEffects();
-    void musicBuffer('title');
+    const tracks: MusicId[] = scene ? [musicFor(scene), ...musicAhead(scene)] : ['title'];
+    for (const id of tracks) void musicBuffer(id);
   });
 
   // ---- Playing cues.
 
+  /** Dev builds: the last cues asked for and what became of each. */
+  const recent: string[] = [];
+  const note = (id: CueId, outcome: string) => {
+    if (!import.meta.env.DEV) return;
+    recent.push(`${id} ${outcome}`);
+    if (recent.length > 40) recent.shift();
+  };
+
   function play(id: CueId, delay = 0): void {
     stats.requested++;
+    if (ctx && ctx.state !== 'running' && waking && !document.hidden && waiting.length < WAKE_QUEUE) {
+      waiting.push({ id, delay, since: performance.now() });
+      note(id, 'waits');
+      return;
+    }
+    start(id, delay);
+  }
+
+  function start(id: CueId, delay: number): void {
     if (!ctx || !chain || !pool || ctx.state !== 'running') {
       stats.dropped++;
+      note(id, `dropped (${ctx?.state ?? 'no context'})`);
       return;
     }
     const def: CueDef = CUES[id];
@@ -315,12 +380,15 @@ export function createAudio(store: KeyValueStore): Audio {
     const take = takes[bags.get(id)!.next()];
     if (!take) {
       stats.missing++;
+      note(id, 'missing');
       return;
     }
     const rate = def.pitch ? Math.pow(2, ((Math.random() * 2 - 1) * def.pitch) / 12) : 1;
     const at = ctx.currentTime + delay;
-    if (gate.admit(id, at, (take.buffer.duration - take.offset) / rate) !== 'play') {
+    const admitted = gate.admit(id, at, (take.buffer.duration - take.offset) / rate);
+    if (admitted !== 'play') {
       stats.limited++;
+      note(id, `limited (${admitted})`);
       return;
     }
     const gain = (def.gain ?? 1) * (def.jitterDb ? dbToGain((Math.random() * 2 - 1) * def.jitterDb) : 1);
@@ -334,6 +402,7 @@ export function createAudio(store: KeyValueStore): Audio {
       protect: def.protect ?? false,
     });
     if (ok) stats.played++;
+    note(id, ok ? 'played' : 'no voice');
     stats.stolen = pool.stats.stolen;
     if (def.duckMusic) chain.duck('music', def.duckMusic.db, def.duckMusic.seconds, CHAIN.duck.lead + delay);
   }
@@ -359,7 +428,7 @@ export function createAudio(store: KeyValueStore): Audio {
       const ahead = musicAhead(next);
       keepMusic([id, ...ahead, ...(playing ? [playing.id] : [])]);
       want(id, delay);
-      for (const other of ahead) void musicBuffer(other);
+      if (loadOpen) for (const other of ahead) void musicBuffer(other);
       if (chain && (scene?.hushed ?? false) !== next.hushed) chain.hold('music', next.hushed ? HUSH_DB : 0);
       scene = { ...next };
     },
@@ -381,9 +450,11 @@ export function createAudio(store: KeyValueStore): Audio {
     },
     attachUi(root) {
       const INTERACTIVE = 'button, [role="button"], [role="radio"], [role="tab"], a[href]';
+      // No root.contains() check: an event heard here came from inside the root, and
+      // React may already have unmounted the button its own click handler acted on.
       const target = (e: Event): Element | null => {
         const el = e.target instanceof Element ? e.target.closest(INTERACTIVE) : null;
-        if (!el || !root.contains(el)) return null;
+        if (!el) return null;
         if ((el as HTMLButtonElement).disabled || el.getAttribute('aria-disabled') === 'true') return null;
         return el;
       };
@@ -411,6 +482,7 @@ export function createAudio(store: KeyValueStore): Audio {
       stats,
       settings,
       play: (cue: CueId) => play(cue),
+      recent,
       setVolume: audio.setVolume,
       get voices() {
         return pool?.active ?? 0;

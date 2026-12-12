@@ -133,9 +133,10 @@ events (`flush` in `src/app/game.ts`) and the scene (title, prep, combat,
 boss wave, result); one delegated listener on the HUD root plays hover and
 click. Music crossfades between four tracks; there are no stems. M mutes,
 except while a hero is selected in prep, where M still moves her. Volume and
-mute are stored under `riftward.audio`; the HUD has no volume slider yet. In
-dev builds `window.__riftwardAudio` exposes stats, `play(cue)` and
-`setVolume`.
+mute are stored under `riftward.audio`; the HUD has no volume slider yet.
+Nothing is fetched before the first frame. In dev builds
+`window.__riftwardAudio` exposes stats, `play(cue)`, `setVolume` and
+`recent` (the last 40 cues and what became of each: played, limited, dropped).
 
 The HUD is a port of round 4 mockup 01 (`src/ui/hud`, CSS in `hud.css`,
 scaled by window height). The title, menu and result screens use the same
