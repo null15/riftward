@@ -19,6 +19,8 @@ function findAnchor(anchor: NonNullable<TipView['anchor']>): HTMLElement | null 
 }
 
 const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v));
+/** Layer pixels under the top bar (it ends at 58; the roster starts at 80). */
+const TOP_BAR = 68;
 
 /**
  * A first-run tip (src/app/tutorial.ts): a small plate with an arrow at the
@@ -67,7 +69,8 @@ export function TipCallout() {
         // or above it.
         if (right < width * 0.15) {
           x = right + 14;
-          y = clamp((top + bottom) / 2 - h / 2, 8, height - h - 8);
+          // Kept below the top bar, which the roster starts under.
+          y = clamp((top + bottom) / 2 - h / 2, TOP_BAR, height - h - 8);
           arrowY = clamp((top + bottom) / 2 - y, 16, h - 16);
           side = 'right';
         } else if (top < height / 2 && bottom + 14 + h < height - 8) {

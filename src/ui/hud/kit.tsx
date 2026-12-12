@@ -1,4 +1,4 @@
-import { useEffect, useSyncExternalStore, type ReactNode } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type ReactNode } from 'react';
 import type { Rarity } from '@/sim';
 import sprite from './icons.svg?raw';
 
@@ -90,9 +90,6 @@ export function tipProps(content: TipContent | null) {
 /** Clears a tooltip whose element went away under the pointer (a bought offer, a closed window). */
 export const clearTip = (): void => setTip(null);
 
-/** Room a tip needs above its element, in window pixels; with less it opens below. */
-const TIP_ROOM = 170;
-
 export function Tooltip() {
   const state = useSyncExternalStore(
     (listener) => {
@@ -110,14 +107,22 @@ export function Tooltip() {
     }, 200);
     return () => window.clearInterval(timer);
   }, [state]);
+  // A tip opens above its element. When that would cross the window's top edge (the roster, the top bar)
+  // it is measured before paint and opens below instead.
+  const ref = useRef<HTMLDivElement>(null);
+  const [flipped, setFlipped] = useState<TipState | null>(null);
+  useLayoutEffect(() => {
+    if (!state || flipped === state) return;
+    const box = ref.current?.getBoundingClientRect();
+    if (box && box.top < 4) setFlipped(state);
+  }, [state, flipped]);
   if (!state) return null;
   const { content } = state;
-  // Above the element, centred on it, kept inside the window. Near the top edge (the roster, the top bar)
-  // there is no room above, so it opens below instead.
+  // Centred on the element and kept inside the window.
   const left = Math.max(8, Math.min(window.innerWidth - 288, state.x - 140));
-  const place = state.y < TIP_ROOM ? { top: state.yBelow + 8 } : { bottom: window.innerHeight - state.y + 8 };
+  const place = flipped === state ? { top: state.yBelow + 8 } : { bottom: window.innerHeight - state.y + 8 };
   return (
-    <div className="tip" style={{ left, ...place }}>
+    <div ref={ref} className="tip" style={{ left, ...place }}>
       <div className={`nm ${content.titleClass ?? ''}`}>{content.title}</div>
       {content.sub && <div className="sub">{content.sub}</div>}
       {content.lines && content.lines.length > 0 && (
