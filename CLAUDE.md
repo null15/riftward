@@ -46,6 +46,8 @@ src/audio/   Web Audio. Named cues (`assets.ts`), sim events to cues
 tools/       Dev-time scripts. `tools/meshy/pipeline.mjs` is the asset pipeline
              (tested end to end; usage in its header). Hero models come from
              turnaround sheets in `tools/meshy/concepts/` (a `views` brief).
+             `tools/meshy/reweight.py` re-weights an imported rig's skin
+             (cloth off the arms, rigid props, skin held; config per hero).
              `tools/balance` is the
              balance bot: `node --run balance -- --seeds 30 --policy sensible`.
              `tools/audio` masters and meters the sounds (usage in headers).
@@ -147,7 +149,7 @@ sett road two cells wide with a low dark kerb, the same grass everywhere a
 hero may stand, sun shadows, void backdrop). Each hero stands on a pad that stays in
 its own cell: a tinted wash, a crisp rim line, and a spill of light only on
 open sides (DESIGN.md section 2, "Hero pads"). The camera opens on four fifths of the map
-(`src/render/camera.ts`). All eight heroes have Meshy models (v2, from GPT Image turnaround sheets, DESIGN.md section 5) with cel shading
+(`src/render/camera.ts`). All nine heroes have Meshy models with cel shading: eight v2 models from GPT Image turnaround sheets, and Elowen, an owner-uploaded CC0 model re-weighted by `tools/meshy/reweight.py` (DESIGN.md section 5)
 (`src/render/heroes.ts`) and 2D portraits (`src/ui/hud/art`, cut by
 `tools/portraits.py`); every enemy has a Meshy model too (`src/render/enemies.ts`;
 spheres only while a file loads), and an enemy a portal contract brought wears

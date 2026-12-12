@@ -52,6 +52,8 @@ const MODELS: Record<string, ModelEntry> = {
   lysa: { file: 'models/lysa-v2.glb', idle: 'Idle', attack: 'mage_soell_cast_1', cast: 'Charged_Spell_Cast', release: 1.4 },
   ilyra: { file: 'models/ilyra-v2.glb', idle: 'Idle', attack: 'Thrust_Slash', cast: 'Charged_Spell_Cast_1', release: 2.2 },
   aurel: { file: 'models/aurel-v2.glb', idle: 'Idle', attack: 'mage_soell_cast_2', cast: 'Charged_Upward_Slash', release: 1.6 },
+  // Archery_Shot holds the draw at her cheek from 2.8 s and lets go at 3.95 s.
+  elowen: { file: 'models/elowen.glb', idle: 'Idle', attack: 'Archery_Shot_3', cast: 'Archery_Shot', release: 3.95 },
 };
 
 /** Outline thickness in model units (the models are about 1.7 units tall before scaling). */

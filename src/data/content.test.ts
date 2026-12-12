@@ -45,8 +45,8 @@ function checkEffect(effect: Effect, where: string): void {
 }
 
 describe('heroes', () => {
-  it('eight unique heroes, at least two per primary attribute', () => {
-    expect(heroes).toHaveLength(8);
+  it('nine unique heroes, at least two per primary attribute', () => {
+    expect(heroes).toHaveLength(9);
     expect(unique(heroes.map((h) => h.id))).toBe(true);
     expect(unique(heroes.map((h) => h.name))).toBe(true);
     for (const attribute of ['str', 'agi', 'int'] as Attribute[]) {

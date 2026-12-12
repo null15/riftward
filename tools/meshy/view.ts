@@ -6,7 +6,7 @@
 // Line-up: ids=kaede-v2,brann-v2,... draws several models in a row (cam=front only). clipAt=<index> picks
 // each model's clip by position instead of name (0 idle, 1 attack, 2 cast); tf=0.5 freezes every clip at
 // that fraction of its own length; tfs=0,0.25,0.5 freezes the models in the row at those fractions, one each
-// (ids=a,a,a shows one clip as a strip).
+// (ids=a,a,a shows one clip as a strip). clips=Idle,Attack,... names each model's clip in the row.
 import {
   ACESFilmicToneMapping,
   AnimationMixer,
@@ -35,6 +35,7 @@ const yaw = Number(q.get('yaw') ?? 0);
 const freeze = q.get('t');
 const ids = q.get('ids')?.split(',') ?? [id];
 const clipAt = q.get('clipAt');
+const clipList = q.get('clips')?.split(',');
 const tf = q.get('tf');
 const shots = ids.length > 1 ? 1 : Number(q.get('shots') ?? 1);
 const step = Number(q.get('step') ?? 360 / shots);
@@ -73,7 +74,8 @@ loaded.forEach((g, i) => {
   m.position.set((i - (loaded.length - 1) / 2) * spacing, -b.min.y * k, 0);
   m.rotation.y = (yaw * Math.PI) / 180;
   const mx = new AnimationMixer(m);
-  const c = clipAt !== null ? g.animations[Number(clipAt)] : (g.animations.find((a) => a.name === clipName) ?? g.animations[0]);
+  const own = clipList?.[i % clipList.length] ?? clipName;
+  const c = clipAt !== null ? g.animations[Number(clipAt)] : (g.animations.find((a) => a.name === own) ?? g.animations[0]);
   if (c) mx.clipAction(c).play();
   const tfList = q.get('tfs')?.split(',');
   if (tfList && c) mx.setTime(Number(tfList[i % tfList.length]) * c.duration);

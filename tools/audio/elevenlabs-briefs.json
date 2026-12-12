@@ -864,6 +864,76 @@
    "format": "wav_44100",
    "takes": 3,
    "version": 2
+  },
+  {
+   "id": "spell/elowen-cast~b",
+   "text": "A ranger draws a longbow: the tight creak of bending wood and a taut bowstring stretching, with a soft leafy rustle of forest magic gathering. Fantasy anime battle game sound effect: crisp, detailed and punchy, full range with clear mids, a short natural decay, no low drone or sub-bass rumble, no music, no voice.",
+   "duration": 0.8,
+   "influence": 0.6,
+   "model": "eleven_text_to_sound_v3",
+   "format": "wav_44100",
+   "takes": 3,
+   "version": 2
+  },
+  {
+   "id": "spell/elowen-rain-of-arrows~b",
+   "text": "A volley of arrows rains down on an area: many arrows whistling down at once, then a rapid patter of arrows thudding into earth and armour. Fantasy anime battle game sound effect: crisp, detailed and punchy, full range with clear mids, a short natural decay, no low drone or sub-bass rumble, no music, no voice.",
+   "duration": 1.5,
+   "influence": 0.6,
+   "model": "eleven_text_to_sound_v3",
+   "format": "wav_44100",
+   "takes": 3,
+   "version": 2
+  },
+  {
+   "id": "spell/elowen-binding-shot~b",
+   "text": "A heavy arrow pins a monster in place: a hard arrow thunk on impact, then creaking vines and roots snapping tight around it. Fantasy anime battle game sound effect: crisp, detailed and punchy, full range with clear mids, a short natural decay, no low drone or sub-bass rumble, no music, no voice.",
+   "duration": 1.3,
+   "influence": 0.6,
+   "model": "eleven_text_to_sound_v3",
+   "format": "wav_44100",
+   "takes": 3,
+   "version": 2
+  },
+  {
+   "id": "spell/elowen-verdant-volley~b",
+   "text": "A great burst of forest magic around an archer: a ring of arrows whooshing outward, a rush of wind through leaves and a bright magical whoomp. Fantasy anime battle game sound effect: crisp, detailed and punchy, full range with clear mids, a short natural decay, no low drone or sub-bass rumble, no music, no voice.",
+   "duration": 1.8,
+   "influence": 0.6,
+   "model": "eleven_text_to_sound_v3",
+   "format": "wav_44100",
+   "takes": 3,
+   "version": 2
+  },
+  {
+   "id": "spell/elowen-moonlit-hunt~b",
+   "text": "A ranger powers up under the moon: a soft silvery chime, a cool rising shimmer and a quick bowstring flick, focused and calm. Fantasy anime battle game sound effect: crisp, detailed and punchy, full range with clear mids, a short natural decay, no low drone or sub-bass rumble, no music, no voice.",
+   "duration": 1.4,
+   "influence": 0.6,
+   "model": "eleven_text_to_sound_v3",
+   "format": "wav_44100",
+   "takes": 3,
+   "version": 2
+  },
+  {
+   "id": "spell/elowen-heartseeker~b",
+   "text": "A single perfect arrow strikes a monster: a piercing whistle and a powerful impact with a bright ringing crack. Fantasy anime battle game sound effect: crisp, detailed and punchy, full range with clear mids, a short natural decay, no low drone or sub-bass rumble, no music, no voice.",
+   "duration": 1.5,
+   "influence": 0.6,
+   "model": "eleven_text_to_sound_v3",
+   "format": "wav_44100",
+   "takes": 3,
+   "version": 2
+  },
+  {
+   "id": "hit/elowen~b",
+   "text": "An arrow hits a monster: a short sharp arrow thunk with a fleshy thwack. Fantasy anime battle game hit sound: very short, crisp and punchy, the transient at the very start, clear mids, no low drone, no music, no voice.",
+   "duration": 0.5,
+   "influence": 0.6,
+   "model": "eleven_text_to_sound_v3",
+   "format": "wav_44100",
+   "takes": 3,
+   "version": 2
   }
  ],
  "music": [
@@ -940,6 +1010,12 @@
    "name": "Aurel Kestrane",
    "description": "A woman in her forties, a legendary sun templar: a commanding, regal, resonant and warm voice, noble and radiant, a natural leader, unhurried and powerful. Refined English accent. She is an adult woman, a hero in a fantasy anime strategy game, performed like anime game voice acting in English. Studio quality recording, close microphone, clean and dry with no reverb or background noise.",
    "text": "Aurel Kestrane. The sun rises with us. This ground is sanctified. The sun burns hotter. My oath grows stronger. Burn! By the dawn! Sunfire!"
+  },
+  {
+   "id": "elowen",
+   "name": "Elowen Thornveil",
+   "description": "A woman in her late twenties, a wildwood ranger and archer: a calm, clear and focused voice, quietly confident and keen, light and agile with a dry wit, never breathy. Neutral English accent. She is an adult woman, a hero in a fantasy anime strategy game, performed like anime game voice acting in English. Studio quality recording, close microphone, clean and dry with no reverb or background noise.",
+   "text": "Elowen Thornveil. My bow is yours. I see them from here. My aim grows truer. The wild sharpens me. Loose! Rain on them! Thorn and arrow!"
   }
  ],
  "lines": [
@@ -1516,6 +1592,78 @@
    "voice": "aurel",
    "event": "cast",
    "text": "Sunfire!",
+   "model": "eleven_v3",
+   "format": "mp3_44100_128"
+  },
+  {
+   "id": "voice/elowen/hired-1",
+   "voice": "elowen",
+   "event": "hired",
+   "text": "Elowen Thornveil. My bow is yours.",
+   "model": "eleven_v3",
+   "format": "mp3_44100_128"
+  },
+  {
+   "id": "voice/elowen/hired-2",
+   "voice": "elowen",
+   "event": "hired",
+   "text": "The forest sent me. I won't miss.",
+   "model": "eleven_v3",
+   "format": "mp3_44100_128"
+  },
+  {
+   "id": "voice/elowen/placed-1",
+   "voice": "elowen",
+   "event": "placed",
+   "text": "I see them from here.",
+   "model": "eleven_v3",
+   "format": "mp3_44100_128"
+  },
+  {
+   "id": "voice/elowen/placed-2",
+   "voice": "elowen",
+   "event": "placed",
+   "text": "Good sightline. I'll hold it.",
+   "model": "eleven_v3",
+   "format": "mp3_44100_128"
+  },
+  {
+   "id": "voice/elowen/level-1",
+   "voice": "elowen",
+   "event": "levelUp",
+   "text": "My aim grows truer.",
+   "model": "eleven_v3",
+   "format": "mp3_44100_128"
+  },
+  {
+   "id": "voice/elowen/level-2",
+   "voice": "elowen",
+   "event": "levelUp",
+   "text": "The wild sharpens me.",
+   "model": "eleven_v3",
+   "format": "mp3_44100_128"
+  },
+  {
+   "id": "voice/elowen/cast-1",
+   "voice": "elowen",
+   "event": "cast",
+   "text": "Loose!",
+   "model": "eleven_v3",
+   "format": "mp3_44100_128"
+  },
+  {
+   "id": "voice/elowen/cast-2",
+   "voice": "elowen",
+   "event": "cast",
+   "text": "Rain on them!",
+   "model": "eleven_v3",
+   "format": "mp3_44100_128"
+  },
+  {
+   "id": "voice/elowen/cast-3",
+   "voice": "elowen",
+   "event": "cast",
+   "text": "Thorn and arrow!",
    "model": "eleven_v3",
    "format": "mp3_44100_128"
   }

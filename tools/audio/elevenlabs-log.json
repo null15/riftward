@@ -76,6 +76,14 @@
    "name": "Riftward Aurel Kestrane",
    "date": "2026-12-12T14:28:27.425Z",
    "cost": 0
+  },
+  "elowen": {
+   "voice_id": "BnkGXEOdx0pGITdN6jRA",
+   "preview": 1,
+   "generated_voice_id": "BnkGXEOdx0pGITdN6jRA",
+   "name": "Riftward Elowen Thornveil",
+   "date": "2026-12-12T16:28:04.637Z",
+   "cost": 0
   }
  },
  "reconciled": {
@@ -9223,6 +9231,986 @@
    "date": "2026-12-12T14:31:47.009Z",
    "ok": true,
    "cost": 9
+  },
+  {
+   "id": "spell/elowen-cast~b",
+   "kind": "sfx",
+   "hash": "d65f97ff567021d4",
+   "request": {
+    "endpoint": "/v1/sound-generation",
+    "query": {
+     "output_format": "wav_44100"
+    },
+    "body": {
+     "text": "A ranger draws a longbow: the tight creak of bending wood and a taut bowstring stretching, with a soft leafy rustle of forest magic gathering. Fantasy anime battle game sound effect: crisp, detailed and punchy, full range with clear mids, a short natural decay, no low drone or sub-bass rumble, no music, no voice.",
+     "model_id": "eleven_text_to_sound_v3",
+     "duration_seconds": 0.8,
+     "prompt_influence": 0.6
+    }
+   },
+   "date": "2026-12-12T16:26:36.077Z",
+   "ok": true,
+   "file": "sfx/spell__elowen-cast~b.wav",
+   "bytes": 141198,
+   "seconds": 0.9,
+   "headers": {
+    "character-cost": "8",
+    "content-type": "audio/wav"
+   },
+   "creditsBefore": 26054,
+   "cost": 8
+  },
+  {
+   "id": "spell/elowen-cast~b@2",
+   "kind": "sfx",
+   "hash": "8dcf271dd5388444",
+   "request": {
+    "take": 2,
+    "endpoint": "/v1/sound-generation",
+    "query": {
+     "output_format": "wav_44100"
+    },
+    "body": {
+     "text": "A ranger draws a longbow: the tight creak of bending wood and a taut bowstring stretching, with a soft leafy rustle of forest magic gathering. Fantasy anime battle game sound effect: crisp, detailed and punchy, full range with clear mids, a short natural decay, no low drone or sub-bass rumble, no music, no voice.",
+     "model_id": "eleven_text_to_sound_v3",
+     "duration_seconds": 0.8,
+     "prompt_influence": 0.6
+    }
+   },
+   "date": "2026-12-12T16:26:37.832Z",
+   "ok": true,
+   "file": "sfx/spell__elowen-cast~b@2.wav",
+   "bytes": 141198,
+   "seconds": 1.7,
+   "headers": {
+    "character-cost": "8",
+    "content-type": "audio/wav"
+   },
+   "creditsBefore": 26054,
+   "cost": 8
+  },
+  {
+   "id": "spell/elowen-cast~b@3",
+   "kind": "sfx",
+   "hash": "e418db52828dbd62",
+   "request": {
+    "take": 3,
+    "endpoint": "/v1/sound-generation",
+    "query": {
+     "output_format": "wav_44100"
+    },
+    "body": {
+     "text": "A ranger draws a longbow: the tight creak of bending wood and a taut bowstring stretching, with a soft leafy rustle of forest magic gathering. Fantasy anime battle game sound effect: crisp, detailed and punchy, full range with clear mids, a short natural decay, no low drone or sub-bass rumble, no music, no voice.",
+     "model_id": "eleven_text_to_sound_v3",
+     "duration_seconds": 0.8,
+     "prompt_influence": 0.6
+    }
+   },
+   "date": "2026-12-12T16:26:38.667Z",
+   "ok": true,
+   "file": "sfx/spell__elowen-cast~b@3.wav",
+   "bytes": 141198,
+   "seconds": 0.8,
+   "headers": {
+    "character-cost": "8",
+    "content-type": "audio/wav"
+   },
+   "creditsBefore": 26054,
+   "cost": 8
+  },
+  {
+   "id": "spell/elowen-rain-of-arrows~b",
+   "kind": "sfx",
+   "hash": "a4c2ca2d8264be67",
+   "request": {
+    "endpoint": "/v1/sound-generation",
+    "query": {
+     "output_format": "wav_44100"
+    },
+    "body": {
+     "text": "A volley of arrows rains down on an area: many arrows whistling down at once, then a rapid patter of arrows thudding into earth and armour. Fantasy anime battle game sound effect: crisp, detailed and punchy, full range with clear mids, a short natural decay, no low drone or sub-bass rumble, no music, no voice.",
+     "model_id": "eleven_text_to_sound_v3",
+     "duration_seconds": 1.5,
+     "prompt_influence": 0.6
+    }
+   },
+   "date": "2026-12-12T16:26:39.730Z",
+   "ok": true,
+   "file": "sfx/spell__elowen-rain-of-arrows~b.wav",
+   "bytes": 261150,
+   "seconds": 1.1,
+   "headers": {
+    "character-cost": "15",
+    "content-type": "audio/wav"
+   },
+   "creditsBefore": 26054,
+   "cost": 15
+  },
+  {
+   "id": "spell/elowen-rain-of-arrows~b@2",
+   "kind": "sfx",
+   "hash": "445d2a7ec6936381",
+   "request": {
+    "take": 2,
+    "endpoint": "/v1/sound-generation",
+    "query": {
+     "output_format": "wav_44100"
+    },
+    "body": {
+     "text": "A volley of arrows rains down on an area: many arrows whistling down at once, then a rapid patter of arrows thudding into earth and armour. Fantasy anime battle game sound effect: crisp, detailed and punchy, full range with clear mids, a short natural decay, no low drone or sub-bass rumble, no music, no voice.",
+     "model_id": "eleven_text_to_sound_v3",
+     "duration_seconds": 1.5,
+     "prompt_influence": 0.6
+    }
+   },
+   "date": "2026-12-12T16:26:40.836Z",
+   "ok": true,
+   "file": "sfx/spell__elowen-rain-of-arrows~b@2.wav",
+   "bytes": 261150,
+   "seconds": 1.1,
+   "headers": {
+    "character-cost": "15",
+    "content-type": "audio/wav"
+   },
+   "creditsBefore": 26054,
+   "cost": 15
+  },
+  {
+   "id": "spell/elowen-rain-of-arrows~b@3",
+   "kind": "sfx",
+   "hash": "9f617e33ef0fd1aa",
+   "request": {
+    "take": 3,
+    "endpoint": "/v1/sound-generation",
+    "query": {
+     "output_format": "wav_44100"
+    },
+    "body": {
+     "text": "A volley of arrows rains down on an area: many arrows whistling down at once, then a rapid patter of arrows thudding into earth and armour. Fantasy anime battle game sound effect: crisp, detailed and punchy, full range with clear mids, a short natural decay, no low drone or sub-bass rumble, no music, no voice.",
+     "model_id": "eleven_text_to_sound_v3",
+     "duration_seconds": 1.5,
+     "prompt_influence": 0.6
+    }
+   },
+   "date": "2026-12-12T16:26:41.812Z",
+   "ok": true,
+   "file": "sfx/spell__elowen-rain-of-arrows~b@3.wav",
+   "bytes": 261150,
+   "seconds": 1,
+   "headers": {
+    "character-cost": "15",
+    "content-type": "audio/wav"
+   },
+   "creditsBefore": 26054,
+   "cost": 15
+  },
+  {
+   "id": "spell/elowen-binding-shot~b",
+   "kind": "sfx",
+   "hash": "3c9bdcefa8ab8485",
+   "request": {
+    "endpoint": "/v1/sound-generation",
+    "query": {
+     "output_format": "wav_44100"
+    },
+    "body": {
+     "text": "A heavy arrow pins a monster in place: a hard arrow thunk on impact, then creaking vines and roots snapping tight around it. Fantasy anime battle game sound effect: crisp, detailed and punchy, full range with clear mids, a short natural decay, no low drone or sub-bass rumble, no music, no voice.",
+     "model_id": "eleven_text_to_sound_v3",
+     "duration_seconds": 1.3,
+     "prompt_influence": 0.6
+    }
+   },
+   "date": "2026-12-12T16:26:42.860Z",
+   "ok": true,
+   "file": "sfx/spell__elowen-binding-shot~b.wav",
+   "bytes": 225870,
+   "seconds": 1,
+   "headers": {
+    "character-cost": "13",
+    "content-type": "audio/wav"
+   },
+   "creditsBefore": 26054,
+   "cost": 13
+  },
+  {
+   "id": "spell/elowen-binding-shot~b@2",
+   "kind": "sfx",
+   "hash": "9b21d69c10ba6c68",
+   "request": {
+    "take": 2,
+    "endpoint": "/v1/sound-generation",
+    "query": {
+     "output_format": "wav_44100"
+    },
+    "body": {
+     "text": "A heavy arrow pins a monster in place: a hard arrow thunk on impact, then creaking vines and roots snapping tight around it. Fantasy anime battle game sound effect: crisp, detailed and punchy, full range with clear mids, a short natural decay, no low drone or sub-bass rumble, no music, no voice.",
+     "model_id": "eleven_text_to_sound_v3",
+     "duration_seconds": 1.3,
+     "prompt_influence": 0.6
+    }
+   },
+   "date": "2026-12-12T16:26:44.435Z",
+   "ok": true,
+   "file": "sfx/spell__elowen-binding-shot~b@2.wav",
+   "bytes": 225870,
+   "seconds": 1.6,
+   "headers": {
+    "character-cost": "13",
+    "content-type": "audio/wav"
+   },
+   "creditsBefore": 26054,
+   "cost": 13
+  },
+  {
+   "id": "spell/elowen-binding-shot~b@3",
+   "kind": "sfx",
+   "hash": "0ee94f8adf83777e",
+   "request": {
+    "take": 3,
+    "endpoint": "/v1/sound-generation",
+    "query": {
+     "output_format": "wav_44100"
+    },
+    "body": {
+     "text": "A heavy arrow pins a monster in place: a hard arrow thunk on impact, then creaking vines and roots snapping tight around it. Fantasy anime battle game sound effect: crisp, detailed and punchy, full range with clear mids, a short natural decay, no low drone or sub-bass rumble, no music, no voice.",
+     "model_id": "eleven_text_to_sound_v3",
+     "duration_seconds": 1.3,
+     "prompt_influence": 0.6
+    }
+   },
+   "date": "2026-12-12T16:26:45.494Z",
+   "ok": true,
+   "file": "sfx/spell__elowen-binding-shot~b@3.wav",
+   "bytes": 225870,
+   "seconds": 1.1,
+   "headers": {
+    "character-cost": "13",
+    "content-type": "audio/wav"
+   },
+   "creditsBefore": 26054,
+   "cost": 13
+  },
+  {
+   "id": "spell/elowen-verdant-volley~b",
+   "kind": "sfx",
+   "hash": "46b9df4392ffde54",
+   "request": {
+    "endpoint": "/v1/sound-generation",
+    "query": {
+     "output_format": "wav_44100"
+    },
+    "body": {
+     "text": "A great burst of forest magic around an archer: a ring of arrows whooshing outward, a rush of wind through leaves and a bright magical whoomp. Fantasy anime battle game sound effect: crisp, detailed and punchy, full range with clear mids, a short natural decay, no low drone or sub-bass rumble, no music, no voice.",
+     "model_id": "eleven_text_to_sound_v3",
+     "duration_seconds": 1.8,
+     "prompt_influence": 0.6
+    }
+   },
+   "date": "2026-12-12T16:26:46.456Z",
+   "ok": true,
+   "file": "sfx/spell__elowen-verdant-volley~b.wav",
+   "bytes": 310542,
+   "seconds": 1,
+   "headers": {
+    "character-cost": "18",
+    "content-type": "audio/wav"
+   },
+   "creditsBefore": 26054,
+   "cost": 18
+  },
+  {
+   "id": "spell/elowen-verdant-volley~b@2",
+   "kind": "sfx",
+   "hash": "4cfe6913a6d46c98",
+   "request": {
+    "take": 2,
+    "endpoint": "/v1/sound-generation",
+    "query": {
+     "output_format": "wav_44100"
+    },
+    "body": {
+     "text": "A great burst of forest magic around an archer: a ring of arrows whooshing outward, a rush of wind through leaves and a bright magical whoomp. Fantasy anime battle game sound effect: crisp, detailed and punchy, full range with clear mids, a short natural decay, no low drone or sub-bass rumble, no music, no voice.",
+     "model_id": "eleven_text_to_sound_v3",
+     "duration_seconds": 1.8,
+     "prompt_influence": 0.6
+    }
+   },
+   "date": "2026-12-12T16:26:47.647Z",
+   "ok": true,
+   "file": "sfx/spell__elowen-verdant-volley~b@2.wav",
+   "bytes": 310542,
+   "seconds": 1.2,
+   "headers": {
+    "character-cost": "18",
+    "content-type": "audio/wav"
+   },
+   "creditsBefore": 26054,
+   "cost": 18
+  },
+  {
+   "id": "spell/elowen-verdant-volley~b@3",
+   "kind": "sfx",
+   "hash": "e7aeae9bb2ae80dc",
+   "request": {
+    "take": 3,
+    "endpoint": "/v1/sound-generation",
+    "query": {
+     "output_format": "wav_44100"
+    },
+    "body": {
+     "text": "A great burst of forest magic around an archer: a ring of arrows whooshing outward, a rush of wind through leaves and a bright magical whoomp. Fantasy anime battle game sound effect: crisp, detailed and punchy, full range with clear mids, a short natural decay, no low drone or sub-bass rumble, no music, no voice.",
+     "model_id": "eleven_text_to_sound_v3",
+     "duration_seconds": 1.8,
+     "prompt_influence": 0.6
+    }
+   },
+   "date": "2026-12-12T16:26:48.698Z",
+   "ok": true,
+   "file": "sfx/spell__elowen-verdant-volley~b@3.wav",
+   "bytes": 310542,
+   "seconds": 1,
+   "headers": {
+    "character-cost": "18",
+    "content-type": "audio/wav"
+   },
+   "creditsBefore": 26054,
+   "cost": 18
+  },
+  {
+   "id": "spell/elowen-moonlit-hunt~b",
+   "kind": "sfx",
+   "hash": "6a6ed0d824302d74",
+   "request": {
+    "endpoint": "/v1/sound-generation",
+    "query": {
+     "output_format": "wav_44100"
+    },
+    "body": {
+     "text": "A ranger powers up under the moon: a soft silvery chime, a cool rising shimmer and a quick bowstring flick, focused and calm. Fantasy anime battle game sound effect: crisp, detailed and punchy, full range with clear mids, a short natural decay, no low drone or sub-bass rumble, no music, no voice.",
+     "model_id": "eleven_text_to_sound_v3",
+     "duration_seconds": 1.4,
+     "prompt_influence": 0.6
+    }
+   },
+   "date": "2026-12-12T16:26:49.701Z",
+   "ok": true,
+   "file": "sfx/spell__elowen-moonlit-hunt~b.wav",
+   "bytes": 239982,
+   "seconds": 1,
+   "headers": {
+    "character-cost": "14",
+    "content-type": "audio/wav"
+   },
+   "creditsBefore": 26054,
+   "cost": 14
+  },
+  {
+   "id": "spell/elowen-moonlit-hunt~b@2",
+   "kind": "sfx",
+   "hash": "e943ca414d90a1e6",
+   "request": {
+    "take": 2,
+    "endpoint": "/v1/sound-generation",
+    "query": {
+     "output_format": "wav_44100"
+    },
+    "body": {
+     "text": "A ranger powers up under the moon: a soft silvery chime, a cool rising shimmer and a quick bowstring flick, focused and calm. Fantasy anime battle game sound effect: crisp, detailed and punchy, full range with clear mids, a short natural decay, no low drone or sub-bass rumble, no music, no voice.",
+     "model_id": "eleven_text_to_sound_v3",
+     "duration_seconds": 1.4,
+     "prompt_influence": 0.6
+    }
+   },
+   "date": "2026-12-12T16:26:50.561Z",
+   "ok": true,
+   "file": "sfx/spell__elowen-moonlit-hunt~b@2.wav",
+   "bytes": 239982,
+   "seconds": 0.8,
+   "headers": {
+    "character-cost": "14",
+    "content-type": "audio/wav"
+   },
+   "creditsBefore": 26054,
+   "cost": 14
+  },
+  {
+   "id": "spell/elowen-moonlit-hunt~b@3",
+   "kind": "sfx",
+   "hash": "95be8c35e1ddbbe6",
+   "request": {
+    "take": 3,
+    "endpoint": "/v1/sound-generation",
+    "query": {
+     "output_format": "wav_44100"
+    },
+    "body": {
+     "text": "A ranger powers up under the moon: a soft silvery chime, a cool rising shimmer and a quick bowstring flick, focused and calm. Fantasy anime battle game sound effect: crisp, detailed and punchy, full range with clear mids, a short natural decay, no low drone or sub-bass rumble, no music, no voice.",
+     "model_id": "eleven_text_to_sound_v3",
+     "duration_seconds": 1.4,
+     "prompt_influence": 0.6
+    }
+   },
+   "date": "2026-12-12T16:26:51.701Z",
+   "ok": true,
+   "file": "sfx/spell__elowen-moonlit-hunt~b@3.wav",
+   "bytes": 239982,
+   "seconds": 1.1,
+   "headers": {
+    "character-cost": "14",
+    "content-type": "audio/wav"
+   },
+   "creditsBefore": 26054,
+   "cost": 14
+  },
+  {
+   "id": "spell/elowen-heartseeker~b",
+   "kind": "sfx",
+   "hash": "28093a2c7bd9fb12",
+   "request": {
+    "endpoint": "/v1/sound-generation",
+    "query": {
+     "output_format": "wav_44100"
+    },
+    "body": {
+     "text": "A single perfect arrow strikes a monster: a piercing whistle and a powerful impact with a bright ringing crack. Fantasy anime battle game sound effect: crisp, detailed and punchy, full range with clear mids, a short natural decay, no low drone or sub-bass rumble, no music, no voice.",
+     "model_id": "eleven_text_to_sound_v3",
+     "duration_seconds": 1.5,
+     "prompt_influence": 0.6
+    }
+   },
+   "date": "2026-12-12T16:26:52.532Z",
+   "ok": true,
+   "file": "sfx/spell__elowen-heartseeker~b.wav",
+   "bytes": 261150,
+   "seconds": 0.8,
+   "headers": {
+    "character-cost": "15",
+    "content-type": "audio/wav"
+   },
+   "creditsBefore": 26054,
+   "cost": 15
+  },
+  {
+   "id": "spell/elowen-heartseeker~b@2",
+   "kind": "sfx",
+   "hash": "ef6bdb4c3e45cc41",
+   "request": {
+    "take": 2,
+    "endpoint": "/v1/sound-generation",
+    "query": {
+     "output_format": "wav_44100"
+    },
+    "body": {
+     "text": "A single perfect arrow strikes a monster: a piercing whistle and a powerful impact with a bright ringing crack. Fantasy anime battle game sound effect: crisp, detailed and punchy, full range with clear mids, a short natural decay, no low drone or sub-bass rumble, no music, no voice.",
+     "model_id": "eleven_text_to_sound_v3",
+     "duration_seconds": 1.5,
+     "prompt_influence": 0.6
+    }
+   },
+   "date": "2026-12-12T16:26:53.585Z",
+   "ok": true,
+   "file": "sfx/spell__elowen-heartseeker~b@2.wav",
+   "bytes": 261150,
+   "seconds": 1,
+   "headers": {
+    "character-cost": "15",
+    "content-type": "audio/wav"
+   },
+   "creditsBefore": 26054,
+   "cost": 15
+  },
+  {
+   "id": "spell/elowen-heartseeker~b@3",
+   "kind": "sfx",
+   "hash": "1053dbcd6dee7c4e",
+   "request": {
+    "take": 3,
+    "endpoint": "/v1/sound-generation",
+    "query": {
+     "output_format": "wav_44100"
+    },
+    "body": {
+     "text": "A single perfect arrow strikes a monster: a piercing whistle and a powerful impact with a bright ringing crack. Fantasy anime battle game sound effect: crisp, detailed and punchy, full range with clear mids, a short natural decay, no low drone or sub-bass rumble, no music, no voice.",
+     "model_id": "eleven_text_to_sound_v3",
+     "duration_seconds": 1.5,
+     "prompt_influence": 0.6
+    }
+   },
+   "date": "2026-12-12T16:26:54.833Z",
+   "ok": true,
+   "file": "sfx/spell__elowen-heartseeker~b@3.wav",
+   "bytes": 261150,
+   "seconds": 1.2,
+   "headers": {
+    "character-cost": "15",
+    "content-type": "audio/wav"
+   },
+   "creditsBefore": 26054,
+   "cost": 15
+  },
+  {
+   "id": "hit/elowen~b",
+   "kind": "sfx",
+   "hash": "4f1d93e9b26134d1",
+   "request": {
+    "endpoint": "/v1/sound-generation",
+    "query": {
+     "output_format": "wav_44100"
+    },
+    "body": {
+     "text": "An arrow hits a monster: a short sharp arrow thunk with a fleshy thwack. Fantasy anime battle game hit sound: very short, crisp and punchy, the transient at the very start, clear mids, no low drone, no music, no voice.",
+     "model_id": "eleven_text_to_sound_v3",
+     "duration_seconds": 0.5,
+     "prompt_influence": 0.6
+    }
+   },
+   "date": "2026-12-12T16:26:55.625Z",
+   "ok": true,
+   "file": "sfx/hit__elowen~b.wav",
+   "bytes": 84750,
+   "seconds": 0.8,
+   "headers": {
+    "character-cost": "5",
+    "content-type": "audio/wav"
+   },
+   "creditsBefore": 26054,
+   "cost": 5
+  },
+  {
+   "id": "hit/elowen~b@2",
+   "kind": "sfx",
+   "hash": "adf0972378a107d4",
+   "request": {
+    "take": 2,
+    "endpoint": "/v1/sound-generation",
+    "query": {
+     "output_format": "wav_44100"
+    },
+    "body": {
+     "text": "An arrow hits a monster: a short sharp arrow thunk with a fleshy thwack. Fantasy anime battle game hit sound: very short, crisp and punchy, the transient at the very start, clear mids, no low drone, no music, no voice.",
+     "model_id": "eleven_text_to_sound_v3",
+     "duration_seconds": 0.5,
+     "prompt_influence": 0.6
+    }
+   },
+   "date": "2026-12-12T16:26:57.010Z",
+   "ok": true,
+   "file": "sfx/hit__elowen~b@2.wav",
+   "bytes": 84750,
+   "seconds": 1.4,
+   "headers": {
+    "character-cost": "5",
+    "content-type": "audio/wav"
+   },
+   "creditsBefore": 26054,
+   "cost": 5
+  },
+  {
+   "id": "hit/elowen~b@3",
+   "kind": "sfx",
+   "hash": "54234fb9c846aa67",
+   "request": {
+    "take": 3,
+    "endpoint": "/v1/sound-generation",
+    "query": {
+     "output_format": "wav_44100"
+    },
+    "body": {
+     "text": "An arrow hits a monster: a short sharp arrow thunk with a fleshy thwack. Fantasy anime battle game hit sound: very short, crisp and punchy, the transient at the very start, clear mids, no low drone, no music, no voice.",
+     "model_id": "eleven_text_to_sound_v3",
+     "duration_seconds": 0.5,
+     "prompt_influence": 0.6
+    }
+   },
+   "date": "2026-12-12T16:26:57.718Z",
+   "ok": true,
+   "file": "sfx/hit__elowen~b@3.wav",
+   "bytes": 84750,
+   "seconds": 0.7,
+   "headers": {
+    "character-cost": "5",
+    "content-type": "audio/wav"
+   },
+   "creditsBefore": 26054,
+   "cost": 5
+  },
+  {
+   "id": "design/elowen",
+   "kind": "design",
+   "hash": "7f1d8d6945237e15",
+   "request": {
+    "endpoint": "/v1/text-to-voice/design",
+    "query": {},
+    "body": {
+     "voice_description": "A woman in her late twenties, a wildwood ranger and archer: a calm, clear and focused voice, quietly confident and keen, light and agile with a dry wit, never breathy. Neutral English accent. She is an adult woman, a hero in a fantasy anime strategy game, performed like anime game voice acting in English. Studio quality recording, close microphone, clean and dry with no reverb or background noise.",
+     "model_id": "eleven_ttv_v3",
+     "text": "Elowen Thornveil. My bow is yours. I see them from here. My aim grows truer. The wild sharpens me. Loose! Rain on them! Thorn and arrow!"
+    }
+   },
+   "date": "2026-12-12T16:27:09.964Z",
+   "ok": true,
+   "previews": [
+    {
+     "preview": 1,
+     "generated_voice_id": "BnkGXEOdx0pGITdN6jRA",
+     "file": "design/elowen-1.mp3",
+     "seconds": 14.761
+    },
+    {
+     "preview": 2,
+     "generated_voice_id": "bUvpoHdZFXnIGX1cMFD2",
+     "file": "design/elowen-2.mp3",
+     "seconds": 14.761
+    },
+    {
+     "preview": 3,
+     "generated_voice_id": "GC0tULMPtLAfecbbUil2",
+     "file": "design/elowen-3.mp3",
+     "seconds": 14.91775
+    }
+   ],
+   "headers": {
+    "content-type": "application/json"
+   },
+   "creditsBefore": 26054,
+   "creditsAfter": 26054,
+   "cost": 0
+  },
+  {
+   "id": "stt/elowen-1.mp3",
+   "kind": "stt",
+   "date": "2026-12-12T16:27:29.770Z",
+   "ok": true,
+   "cost": 4
+  },
+  {
+   "id": "stt/elowen-2.mp3",
+   "kind": "stt",
+   "date": "2026-12-12T16:27:32.961Z",
+   "ok": true,
+   "cost": 4
+  },
+  {
+   "id": "stt/elowen-1.mp3",
+   "kind": "stt",
+   "date": "2026-12-12T16:27:35.873Z",
+   "ok": true,
+   "cost": 4
+  },
+  {
+   "id": "voice/elowen/hired-1",
+   "kind": "line",
+   "hash": "4926356becb47d28",
+   "request": {
+    "endpoint": "/v1/text-to-speech/BnkGXEOdx0pGITdN6jRA",
+    "query": {
+     "output_format": "mp3_44100_128"
+    },
+    "body": {
+     "text": "Elowen Thornveil. My bow is yours.",
+     "model_id": "eleven_v3"
+    }
+   },
+   "date": "2026-12-12T16:28:10.117Z",
+   "ok": true,
+   "file": "voice/voice__elowen__hired-1.mp3",
+   "bytes": 38077,
+   "seconds": 3.5,
+   "headers": {
+    "request-id": "aSQGwROrciGfxgPhxgAk",
+    "character-cost": "14",
+    "history-item-id": "VKjINXOtVO6DqOmpoJkk",
+    "content-type": "audio/mpeg"
+   },
+   "creditsBefore": 26466,
+   "cost": 14
+  },
+  {
+   "id": "voice/elowen/hired-2",
+   "kind": "line",
+   "hash": "d3337ff459559260",
+   "request": {
+    "endpoint": "/v1/text-to-speech/BnkGXEOdx0pGITdN6jRA",
+    "query": {
+     "output_format": "mp3_44100_128"
+    },
+    "body": {
+     "text": "The forest sent me. I won't miss.",
+     "model_id": "eleven_v3"
+    }
+   },
+   "date": "2026-12-12T16:28:11.462Z",
+   "ok": true,
+   "file": "voice/voice__elowen__hired-2.mp3",
+   "bytes": 46018,
+   "seconds": 1.3,
+   "headers": {
+    "request-id": "De23rdUpQIlTUiLsWu1e",
+    "character-cost": "13",
+    "history-item-id": "L1ts6OavhgoSt7zfX1cS",
+    "content-type": "audio/mpeg"
+   },
+   "creditsBefore": 26466,
+   "cost": 13
+  },
+  {
+   "id": "voice/elowen/placed-1",
+   "kind": "line",
+   "hash": "395e79cc986a796b",
+   "request": {
+    "endpoint": "/v1/text-to-speech/BnkGXEOdx0pGITdN6jRA",
+    "query": {
+     "output_format": "mp3_44100_128"
+    },
+    "body": {
+     "text": "I see them from here.",
+     "model_id": "eleven_v3"
+    }
+   },
+   "date": "2026-12-12T16:28:12.372Z",
+   "ok": true,
+   "file": "voice/voice__elowen__placed-1.mp3",
+   "bytes": 20105,
+   "seconds": 0.9,
+   "headers": {
+    "request-id": "m6FMi5gD4nf51wX7r2vl",
+    "character-cost": "8",
+    "history-item-id": "8lMVfSUQptv2vbo9k9oV",
+    "content-type": "audio/mpeg"
+   },
+   "creditsBefore": 26466,
+   "cost": 8
+  },
+  {
+   "id": "voice/elowen/placed-2",
+   "kind": "line",
+   "hash": "052acb88c030fa66",
+   "request": {
+    "endpoint": "/v1/text-to-speech/BnkGXEOdx0pGITdN6jRA",
+    "query": {
+     "output_format": "mp3_44100_128"
+    },
+    "body": {
+     "text": "Good sightline. I'll hold it.",
+     "model_id": "eleven_v3"
+    }
+   },
+   "date": "2026-12-12T16:28:13.232Z",
+   "ok": true,
+   "file": "voice/voice__elowen__placed-2.mp3",
+   "bytes": 28046,
+   "seconds": 0.8,
+   "headers": {
+    "request-id": "SXTYHXid3fkTdqteDWQz",
+    "character-cost": "12",
+    "history-item-id": "c48IXdhOicjH8prVYygl",
+    "content-type": "audio/mpeg"
+   },
+   "creditsBefore": 26466,
+   "cost": 12
+  },
+  {
+   "id": "voice/elowen/level-1",
+   "kind": "line",
+   "hash": "6a6f33888f57dda6",
+   "request": {
+    "endpoint": "/v1/text-to-speech/BnkGXEOdx0pGITdN6jRA",
+    "query": {
+     "output_format": "mp3_44100_128"
+    },
+    "body": {
+     "text": "My aim grows truer.",
+     "model_id": "eleven_v3"
+    }
+   },
+   "date": "2026-12-12T16:28:14.024Z",
+   "ok": true,
+   "file": "voice/voice__elowen__level-1.mp3",
+   "bytes": 24284,
+   "seconds": 0.8,
+   "headers": {
+    "request-id": "JoALnghM0ePmvEGsJqK5",
+    "character-cost": "8",
+    "history-item-id": "M16UxO0TbpJ8KyuOfsLo",
+    "content-type": "audio/mpeg"
+   },
+   "creditsBefore": 26466,
+   "cost": 8
+  },
+  {
+   "id": "voice/elowen/level-2",
+   "kind": "line",
+   "hash": "c98bbea84ea62067",
+   "request": {
+    "endpoint": "/v1/text-to-speech/BnkGXEOdx0pGITdN6jRA",
+    "query": {
+     "output_format": "mp3_44100_128"
+    },
+    "body": {
+     "text": "The wild sharpens me.",
+     "model_id": "eleven_v3"
+    }
+   },
+   "date": "2026-12-12T16:28:15.296Z",
+   "ok": true,
+   "file": "voice/voice__elowen__level-2.mp3",
+   "bytes": 31807,
+   "seconds": 1.3,
+   "headers": {
+    "request-id": "mWDDw8SKBmCoVODYjSui",
+    "character-cost": "8",
+    "history-item-id": "gt3trPQsGhKOHWrBA9Y7",
+    "content-type": "audio/mpeg"
+   },
+   "creditsBefore": 26466,
+   "cost": 8
+  },
+  {
+   "id": "voice/elowen/cast-1",
+   "kind": "line",
+   "hash": "ba3c6318867ebc84",
+   "request": {
+    "endpoint": "/v1/text-to-speech/BnkGXEOdx0pGITdN6jRA",
+    "query": {
+     "output_format": "mp3_44100_128"
+    },
+    "body": {
+     "text": "Loose!",
+     "model_id": "eleven_v3"
+    }
+   },
+   "date": "2026-12-12T16:28:16.189Z",
+   "ok": true,
+   "file": "voice/voice__elowen__cast-1.mp3",
+   "bytes": 16343,
+   "seconds": 0.9,
+   "headers": {
+    "request-id": "bN5Wveme9WDjwNnh0uff",
+    "character-cost": "2",
+    "history-item-id": "tZaKGUyKfXSmdE3K2E50",
+    "content-type": "audio/mpeg"
+   },
+   "creditsBefore": 26466,
+   "cost": 2
+  },
+  {
+   "id": "voice/elowen/cast-2",
+   "kind": "line",
+   "hash": "a0baa6c530d79309",
+   "request": {
+    "endpoint": "/v1/text-to-speech/BnkGXEOdx0pGITdN6jRA",
+    "query": {
+     "output_format": "mp3_44100_128"
+    },
+    "body": {
+     "text": "Rain on them!",
+     "model_id": "eleven_v3"
+    }
+   },
+   "date": "2026-12-12T16:28:17.040Z",
+   "ok": true,
+   "file": "voice/voice__elowen__cast-2.mp3",
+   "bytes": 17597,
+   "seconds": 0.8,
+   "headers": {
+    "request-id": "EumL1VaVhN9plCpf18eC",
+    "character-cost": "5",
+    "history-item-id": "x0xZ4Civ1CTaRYf95s8u",
+    "content-type": "audio/mpeg"
+   },
+   "creditsBefore": 26466,
+   "cost": 5
+  },
+  {
+   "id": "voice/elowen/cast-3",
+   "kind": "line",
+   "hash": "bf832d5fb19b96dd",
+   "request": {
+    "endpoint": "/v1/text-to-speech/BnkGXEOdx0pGITdN6jRA",
+    "query": {
+     "output_format": "mp3_44100_128"
+    },
+    "body": {
+     "text": "Thorn and arrow!",
+     "model_id": "eleven_v3"
+    }
+   },
+   "date": "2026-12-12T16:28:17.839Z",
+   "ok": true,
+   "file": "voice/voice__elowen__cast-3.mp3",
+   "bytes": 24284,
+   "seconds": 0.8,
+   "headers": {
+    "request-id": "OD2gBhCA9HIBXyBMWxb3",
+    "character-cost": "6",
+    "history-item-id": "NHlQVLFEqUaA2eglHonz",
+    "content-type": "audio/mpeg"
+   },
+   "creditsBefore": 26466,
+   "cost": 6
+  },
+  {
+   "id": "stt/voice__elowen__cast-1.mp3",
+   "kind": "stt",
+   "date": "2026-12-12T16:28:24.592Z",
+   "ok": true,
+   "cost": 0
+  },
+  {
+   "id": "stt/voice__elowen__cast-2.mp3",
+   "kind": "stt",
+   "date": "2026-12-12T16:28:26.757Z",
+   "ok": true,
+   "cost": 0
+  },
+  {
+   "id": "stt/voice__elowen__cast-3.mp3",
+   "kind": "stt",
+   "date": "2026-12-12T16:28:28.707Z",
+   "ok": true,
+   "cost": 0
+  },
+  {
+   "id": "stt/voice__elowen__hired-1.mp3",
+   "kind": "stt",
+   "date": "2026-12-12T16:28:31.143Z",
+   "ok": true,
+   "cost": 1
+  },
+  {
+   "id": "stt/voice__elowen__hired-2.mp3",
+   "kind": "stt",
+   "date": "2026-12-12T16:28:33.250Z",
+   "ok": true,
+   "cost": 1
+  },
+  {
+   "id": "stt/voice__elowen__level-1.mp3",
+   "kind": "stt",
+   "date": "2026-12-12T16:28:35.469Z",
+   "ok": true,
+   "cost": 0
+  },
+  {
+   "id": "stt/voice__elowen__level-2.mp3",
+   "kind": "stt",
+   "date": "2026-12-12T16:28:37.612Z",
+   "ok": true,
+   "cost": 1
+  },
+  {
+   "id": "stt/voice__elowen__placed-1.mp3",
+   "kind": "stt",
+   "date": "2026-12-12T16:28:39.681Z",
+   "ok": true,
+   "cost": 0
+  },
+  {
+   "id": "stt/voice__elowen__placed-2.mp3",
+   "kind": "stt",
+   "date": "2026-12-12T16:28:41.957Z",
+   "ok": true,
+   "cost": 0
   }
  ],
  "stt": [
@@ -9279,6 +10267,78 @@
    "date": "2026-12-12T14:31:47.009Z",
    "text": "Aural Kestrain, the sun rises with us. I am sworn to this fight. This ground is sanctified. Here, I burn bright. The sun burns hotter. My oath grows stronger. Burn. By the dawn. Sunfire.",
    "cost": 9
+  },
+  {
+   "file": "elowen-1.mp3",
+   "date": "2026-12-12T16:27:29.769Z",
+   "text": "Elowyn Thornvale. My bow is yours. I see them from here. My aim grows truer. The wild sharpens me. Loose! Rain on them! Thorn and arrow!",
+   "cost": 4
+  },
+  {
+   "file": "elowen-2.mp3",
+   "date": "2026-12-12T16:27:32.961Z",
+   "text": "Elowyn Thornvale. My bow is yours. I see them from here. My aim grows truer. The wild sharpens me. Loose! Rain on them, thorn and arrow.",
+   "cost": 4
+  },
+  {
+   "file": "elowen-1.mp3",
+   "date": "2026-12-12T16:27:35.872Z",
+   "text": "Elowyn Thornvale. My bow is yours. I see them from here. My aim grows truer. The wild sharpens me. Loose! Rain on them! Thorn and arrow!",
+   "cost": 4
+  },
+  {
+   "file": "voice__elowen__cast-1.mp3",
+   "date": "2026-12-12T16:28:24.592Z",
+   "text": "Loose.",
+   "cost": 0
+  },
+  {
+   "file": "voice__elowen__cast-2.mp3",
+   "date": "2026-12-12T16:28:26.756Z",
+   "text": "Rain on them.",
+   "cost": 0
+  },
+  {
+   "file": "voice__elowen__cast-3.mp3",
+   "date": "2026-12-12T16:28:28.707Z",
+   "text": "Thorn and Arrow.",
+   "cost": 0
+  },
+  {
+   "file": "voice__elowen__hired-1.mp3",
+   "date": "2026-12-12T16:28:31.143Z",
+   "text": "Eluin Thornvale, my bow is yours.",
+   "cost": 1
+  },
+  {
+   "file": "voice__elowen__hired-2.mp3",
+   "date": "2026-12-12T16:28:33.249Z",
+   "text": "The forest sent me. I won't miss.",
+   "cost": 1
+  },
+  {
+   "file": "voice__elowen__level-1.mp3",
+   "date": "2026-12-12T16:28:35.469Z",
+   "text": "My aim grows truer.",
+   "cost": 0
+  },
+  {
+   "file": "voice__elowen__level-2.mp3",
+   "date": "2026-12-12T16:28:37.612Z",
+   "text": "The wild sharpens me.",
+   "cost": 1
+  },
+  {
+   "file": "voice__elowen__placed-1.mp3",
+   "date": "2026-12-12T16:28:39.680Z",
+   "text": "I see them from here.",
+   "cost": 0
+  },
+  {
+   "file": "voice__elowen__placed-2.mp3",
+   "date": "2026-12-12T16:28:41.956Z",
+   "text": "Good sight line. I'll hold it.",
+   "cost": 0
   }
  ]
 }

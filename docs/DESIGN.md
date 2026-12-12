@@ -545,6 +545,7 @@ the Builder tip once.
   | Lysa | Spirits | her hex binds void spirits |
   | Ilyra | Horde | the beam runs through a line of enemies |
   | Aurel | Constructs | the sunforge melts them |
+  | Elowen | Elites | her marks and pinning shots single out the strongest |
 
   The big groups (Horde, Constructs) go to heroes that deal less damage,
   the small ones (Elites, Bosses) to the two that deal the most, so no hero
@@ -554,7 +555,11 @@ the Builder tip once.
   Aurel 11.7% and 12.4%, Ilyra 8.8% and 9.5%, Orrin 8.5% and 9.4%, Brann
   6.6% and 6.3%. A first draft gave the Horde to Hilde and Lysa, which
   helped the strongest heroes most. The starter five cover every group but
-  Elites; Hilde, the first unlock, brings them. The player plans from the
+  Elites; Hilde, the first unlock, brings them. Elowen (2026-12-12, the
+  ninth hero, unlocked by clearing Adventure 3) shares Elites with Hilde;
+  with the real pool on Adventures 4 and 7 (100 seeds, `--share`) she deals
+  12.7% and 12.2% of the team's damage, fourth and fifth of nine, behind
+  Hilde (17.8, 18.9), Kaede (15.7, 15.5) and Lysa or Juno. The player plans from the
   coming wave's make-up (`waveMakeup` in `src/sim/economy.ts`).
 - Ability bar: 4 slots, unlocked at hero level 1, 4, 8 and 12. Each slot offers 3
   cards from that hero's pool. Slot 4 offers ultimates only.
@@ -624,7 +629,8 @@ the Builder tip once.
   Kaede a wind crescent, Brann a short sword wave (he stands 1.5 cells or more
   from the road), Hilde a ground shock that runs low across the ground to
   her target, Juno a tracer, Orrin ball lightning, Lysa a void orb on a
-  high arc, Ilyra a star lance, Aurel a spinning gold sun-hammer. The sim
+  high arc, Ilyra a star lance, Aurel a spinning gold sun-hammer, Elowen a
+  green arrow on a low lob. The sim
   has already dealt the damage; the hit's flash, sparks, numbers, procs and
   kill wait until the projectile lands, the HP bar holds until then, and a
   body killed by a shot in flight stays drawn until it lands. If the
@@ -885,10 +891,11 @@ the Builder tip once.
   seeds it was tuned on), the others 300 (seeds 1 to 300). "Real" is the pool of an
   account that won each lower Adventure once (`--pool real`): five heroes on
   Adventure 1, seven on 2 (Hilde at account level 2, Ilyra for clearing
-  Adventure 1), all eight from 3 (Aurel for clearing Adventure 2).
-  "Starter" is a new account's five, "all" is all eight. Starter on
-  Adventure 1 and all from Adventure 3 are the same pools as real, so those
-  cells repeat the real row. Read a real cell as plus or minus 4, the others
+  Adventure 1), eight on 3 (Aurel for clearing Adventure 2), all nine
+  from 4 (Elowen for clearing Adventure 3). "Starter" is a new account's
+  five, "all" is every hero (eight in the rows below, measured before
+  Elowen joined). Starter on Adventure 1 and all from Adventure 3 were the
+  same pools as real, so those cells repeat the real row. Read a real cell as plus or minus 4, the others
   as plus or minus 5.
 
   | Adventure | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 |
@@ -897,6 +904,12 @@ the Builder tip once.
   | Bot, real | 90% | 75% | 64% | 52% | 38% | 27% | 22% | 14% | 16% | 13% |
   | Bot, starter | 90% | 58% | 22% | 19% | 12% | 8% | 6% | 5% | 5% | 5% |
   | Bot, all | 98% | 88% | 64% | 52% | 38% | 27% | 22% | 14% | 16% | 13% |
+  | Bot, real with Elowen | | | | 49% | 40% | 35% | 23% | 23% | 12% | 13% |
+
+  - Elowen joined on 2026-12-12 (real pool from Adventure 4; 300 seeds per
+    cell, seeds 1 to 300). The targets on 5, 7 and 10 still hold (40, 23
+    and 13%). Adventures 6 and 8 rose by 8 and 9 points, past the noise;
+    neither has a target, and the curve still falls from 4 to 10.
 
   - Retuned on 2026-12-12 when Command began at 1 (section 3.4), by
     Command's prices only. The real row's 600-seed cells are Adventures 1,
@@ -1221,6 +1234,31 @@ twice. Raw downloads go to `assets-src/` (git-ignored).
   reference image), framed to mid-thigh, so `tools/portraits.py` places each
   head crop by hand (`HEAD_BOXES`: hats, a crown, a hammer and raised hands
   pull the automatic crop off the face).
+- **Elowen, the ninth hero (2026-12-12, owner upload):** an elf ranger
+  model by atori, published under CC0 on Meshy's community page and
+  uploaded to us by the owner, then rigged by Meshy's auto-rigger with three
+  of its clips (Idle, Archery_Shot_3, Archery_Shot; 14 Meshy credits).
+  CC0 needs no credit; we name the creator anyway. Two fixes before she
+  shipped: bare skin the texture left uncovered was repainted
+  (`--texture covered`), and the rig's skin weights were redone by
+  `tools/meshy/reweight.py` (config `tools/meshy/reweight/elowen.json`).
+  The auto-rig had weighted her cape and skirt panels to the arms, so they
+  sailed out with every draw; the tool moves cloth weight off the arm
+  chains (by distance from the arm bones, blended into the spine by
+  height), keeps the rig's own weights on the bow and string so the bow
+  stays curved, holds bare skin (found by its texture colour, then opened
+  to drop cream-lining flecks) and smooths the seam over welded vertices.
+  Checked in the real renderer at game size in the idle, attack and cast
+  frames; small bow shards remain in the draw and were accepted. Her cast
+  plays Archery_Shot from the held draw (release at 3.95 s, measured from
+  the hands' path). Her 2D portrait was drawn with GPT Image 2.6 from our
+  own render of the model, by the owner's exception
+  (`tools/meshy/concepts/README.md`; prompt in
+  `tools/meshy/concepts/elowen/prompt.md`, about 2,000 ElevenLabs credits for
+  four variations); the portrait closes her neckline, the model does not.
+  Her voice, nine lines, a cast sound, five impacts and two arrow hits are
+  ElevenLabs takes (about 1,200 credits), screened by measurement and not
+  yet heard by a person. The model is 40,226 triangles and 4.4 MB.
 
 ## 6. Schedule
 

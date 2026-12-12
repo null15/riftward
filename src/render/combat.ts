@@ -76,6 +76,7 @@ const SHOTS: Record<string, ShotStyle> = {
   lysa: { kind: 'orb', speed: 22, size: 1.2, arc: 0.9, trail: 1.5 },
   ilyra: { kind: 'lance', speed: 60, size: 0.95, arc: 0, trail: 3.6 },
   aurel: { kind: 'hammer', speed: 26, size: 0.9, arc: 0.7, trail: 1.3 },
+  elowen: { kind: 'tracer', speed: 46, size: 0.85, arc: 0.45, trail: 2.4 },
 };
 /** A hero without an entry above flies by her attack look. */
 const BY_FX: Record<AttackFx, ShotStyle> = {

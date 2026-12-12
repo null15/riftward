@@ -11,7 +11,8 @@ import { doNothing, passive, sensible, type Policy } from './policy';
  *   --first-seed N   first bot seed (default 1), to split one table over several processes
  *   --tiers 1,2,3    Adventure tiers (default 1,2,3)
  *   --pool NAME      hero pool: "starter" (a new account), "all", or "real": what an account
- *                    that won each lower Adventure once has (5 heroes on A1, 7 on A2, 8 from A3).
+ *                    that won each lower Adventure once has (5 heroes on A1, 7 on A2, 8 on A3,
+ *                    9 from A4).
  *                    Default: starter and all
  *   --policy NAME    sensible, heroes-only, passive (one or two heroes, nothing else), nothing,
  *                    or sensible with one part switched off:
@@ -19,6 +20,7 @@ import { doNothing, passive, sensible, type Policy } from './policy';
  *                    no-matchups; few-contracts signs at most one contract a wave
  *                    (default: sensible and nothing)
  *   --usage          also print gold by source and how often each economy system is used
+ *   --share          also print each hero's share of the team's damage
  *   --waves          also print the average time and leaks of every wave, and the first wave that leaked
  *   --hits           also print how many basic hits (no crit, no talent procs) Kaede needs on each
  *                    regular of waves 1, 5, 10, 15 and 25 on Adventure 1: at level 1, at the level
@@ -54,6 +56,8 @@ export interface RunResult {
   dropsWorn: number;
   /** Share of all damage dealt with a bane bonus. */
   baneShare: number;
+  /** Damage dealt by each hero, by hero id (from `damage` events). */
+  damageByHero: Record<string, number>;
 }
 
 const POLICIES: Record<string, () => Policy> = {
@@ -80,6 +84,7 @@ export function playRun(content: Content, seed: number, tier: number, heroPool: 
   const gold = { kills: 0, waves: 0, contracts: 0 };
   const regularDrops = new Set<number>();
   const worn = new Set<number>();
+  const damageByHero: Record<string, number> = {};
   const result = runHeadless(sim, {
     maxSteps: 2_000_000,
     onPrep: (s) => {
@@ -90,6 +95,10 @@ export function playRun(content: Content, seed: number, tier: number, heroPool: 
     onEvents: (s, events) => {
       if (s.state.enemies.length > peakEnemies) peakEnemies = s.state.enemies.length;
       for (const e of events) {
+        if (e.type === 'damage') {
+          const defId = s.state.heroes.find((h) => h.uid === e.heroUid)?.defId;
+          if (defId) damageByHero[defId] = (damageByHero[defId] ?? 0) + e.amount;
+        }
         if (e.type === 'kill') gold.kills += e.gold;
         else if (e.type === 'contractResult' && e.success && e.reward.kind === 'gold') gold.contracts += e.reward.amount;
         else if (e.type === 'itemDropped' && s.enemyDefs.get(e.enemyDefId)!.kind === 'regular') regularDrops.add(e.itemUid);
@@ -128,6 +137,7 @@ export function playRun(content: Content, seed: number, tier: number, heroPool: 
     regularDrops: regularDrops.size,
     dropsWorn: worn.size,
     baneShare: s.stats.damage > 0 ? s.stats.baneDamage / s.stats.damage : 0,
+    damageByHero,
   };
 }
 
@@ -359,5 +369,15 @@ export async function main(args: string[]): Promise<void> {
     }
   }
   if (args.includes('--hits')) hitsReport(content, firstSeed, seeds);
+  if (args.includes('--share')) {
+    console.log('\nShare of the team\'s damage by hero, all runs of a row summed.');
+    for (const [label, runs] of perWave) {
+      const total: Record<string, number> = {};
+      for (const r of runs) for (const [id, d] of Object.entries(r.damageByHero)) total[id] = (total[id] ?? 0) + d;
+      const sum = Object.values(total).reduce((a, b) => a + b, 0);
+      const parts = Object.entries(total).sort((a, b) => b[1] - a[1]).map(([id, d]) => `${id} ${((100 * d) / sum).toFixed(1)}%`);
+      console.log(`${label}: ${parts.join(', ')}`);
+    }
+  }
 
 }

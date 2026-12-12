@@ -56,7 +56,7 @@ function AccountLine({ account }: { account: AccountView }) {
  * Title line-up order, left to right; the middle stands in front. Hilde holds her hammer up on her right, so she
  * stands at the right end, behind her neighbour, where the hammer cannot cover another face.
  */
-const LINEUP_ORDER = ['brann', 'orrin', 'juno', 'kaede', 'lysa', 'ilyra', 'aurel', 'hilde'];
+const LINEUP_ORDER = ['brann', 'orrin', 'juno', 'elowen', 'kaede', 'lysa', 'ilyra', 'aurel', 'hilde'];
 const lineupRank = (id: string) => {
   const i = LINEUP_ORDER.indexOf(id);
   return i < 0 ? LINEUP_ORDER.length : i;
