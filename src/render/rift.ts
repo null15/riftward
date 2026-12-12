@@ -31,7 +31,7 @@ import { glowTexture } from './procedural';
  * It must never be mistaken for the player's Portal building (a stone ring with a violet and pink
  * swirl), so it has no ring, no stone frame and no violet: crimson, black and ember gold only.
  *
- * Cost: one opaque quad and one additive quad with small shaders, two ground quads, one instanced mesh of
+ * Cost: one opaque quad and one blended quad with small shaders, two ground quads, one instanced mesh of
  * rocks and one of embers. Everything moves on the render clock.
  */
 export interface Rift {
@@ -58,6 +58,7 @@ const PALETTE = {
   rim: new Color(2.4, 0.75, 0.22),
   core: new Color(2.6, 1.6, 0.8),
   ember: new Color(1.6, 0.32, 0.08),
+  halo: new Color(0.95, 0.12, 0.06),
   rock: '#2b2224',
 };
 
@@ -72,16 +73,22 @@ const TEAR_GLSL = /* glsl */ `
     f = f * f * (3.0 - 2.0 * f);
     return mix(mix(hash(i), hash(i + vec2(1.0, 0.0)), f.x), mix(hash(i + vec2(0.0, 1.0)), hash(i + vec2(1.0, 1.0)), f.x), f.y);
   }
+  /** A random value per node, joined by straight lines: sharp kinks, not smooth waves. */
+  float zig(float y, float n, float seed) {
+    float t = y * n;
+    float i = floor(t);
+    return mix(hash(vec2(i, seed)), hash(vec2(i + 1.0, seed)), fract(t));
+  }
   /** Half width of the tear at height y (0 at the road, 1 at the top), in units of the tear's width. */
   float halfWidth(float y) {
-    // A lens, fuller low down where the bodies come through, pinched to points at both ends.
-    float lens = pow(max(sin(3.14159 * clamp(y, 0.0, 1.0)), 0.0), 0.75) * (1.0 - 0.25 * y);
-    // Torn edges: coarse jags that hold still, and fine ones that crawl.
-    float jag = noise(vec2(y * 7.0, 3.1)) * 0.55 + noise(vec2(y * 21.0, uTime * 0.9)) * 0.3;
-    return lens * (0.28 + 0.18 * jag + 0.03 * uFlare);
+    // Fuller low down where the bodies come through, pinched to splinters at both ends.
+    float body = pow(max(sin(3.14159 * clamp(y, 0.0, 1.0)), 0.0), 0.6) * (1.0 - 0.3 * y);
+    // Torn edges: coarse straight-cut jags that hold still, and fine ones that crawl.
+    float jag = zig(y, 9.0, 3.1) * 0.7 + zig(y, 23.0, 5.3) * 0.35 + noise(vec2(y * 31.0, uTime * 1.2)) * 0.12;
+    return body * (0.13 + 0.22 * jag + 0.03 * uFlare);
   }
-  /** The tear's centre line wanders a little from side to side. */
-  float centre(float y) { return (noise(vec2(y * 3.0, 7.7)) - 0.5) * 0.12; }
+  /** The tear's centre line zigzags like a crack. */
+  float centre(float y) { return (zig(y, 6.0, 7.7) - 0.5) * 0.16 + (zig(y, 15.0, 2.2) - 0.5) * 0.06; }
 `;
 
 const VERTEX = /* glsl */ `
@@ -126,10 +133,14 @@ const TEAR_FRAGMENT = /* glsl */ `
   }
 `;
 
-/** The glow round the tear, drawn additively on a larger quad: a halo that hugs the rim and flickers. */
+/**
+ * Round the tear, on a larger quad with normal blending: a thin crimson burn hugging the rim and a dark
+ * stain spreading from it, as if the world round the wound were charred. Normal blending, so the grass
+ * behind it does not turn the red to yellow.
+ */
 const GLOW_FRAGMENT = /* glsl */ `
   ${TEAR_GLSL}
-  uniform vec3 uRim;
+  uniform vec3 uHalo;
   uniform vec2 uSpan;
   varying vec2 vUv;
   void main() {
@@ -142,12 +153,14 @@ const GLOW_FRAGMENT = /* glsl */ `
     float flicker = 0.8 + 0.2 * noise(vec2(y * 6.0, uTime * 6.0));
     // Only outside the tear (the solid tear draws its own inside), and nothing at the quad's edges.
     float beyond = step(0.0, outside);
-    float halo = exp(-outside * 16.0) * beyond;
-    float wide = exp(-outside * 6.0) * 0.18 * beyond;
+    float burn = exp(-outside * 26.0) * beyond;
+    float stain = exp(-outside * 6.0) * beyond * (0.75 + 0.25 * noise(vec2(x * 14.0, y * 10.0 - uTime * 0.4)));
     vec2 q = abs(vUv - 0.5) * 2.0;
     float frame = (1.0 - smoothstep(0.6, 1.0, q.x)) * (1.0 - smoothstep(0.7, 1.0, q.y));
-    float light = (halo * 0.8 + wide) * ends * frame * flicker * (1.0 + 0.8 * uFlare);
-    gl_FragColor = vec4(uRim * light, 1.0);
+    float heat = clamp(burn * flicker * (1.0 + 0.8 * uFlare), 0.0, 1.0);
+    vec3 color = mix(vec3(0.05, 0.006, 0.01), uHalo, heat);
+    float alpha = clamp(heat * 0.95 + stain * 0.6, 0.0, 1.0) * ends * frame;
+    gl_FragColor = vec4(color, alpha);
     #include <colorspace_fragment>
   }
 `;
@@ -253,6 +266,7 @@ export function createRift(scene: Scene, base: Vector3, heading: number, quality
     uDeep: { value: PALETTE.deep },
     uRim: { value: PALETTE.rim },
     uCore: { value: PALETTE.core },
+    uHalo: { value: PALETTE.halo },
     uSpan: { value: new Vector2(1.7, 1.25) },
   };
 
@@ -271,7 +285,6 @@ export function createRift(scene: Scene, base: Vector3, heading: number, quality
         fragmentShader: GLOW_FRAGMENT,
         transparent: true,
         depthWrite: false,
-        blending: AdditiveBlending,
         side: DoubleSide,
       }),
     ),

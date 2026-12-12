@@ -55,17 +55,40 @@ const WARD = new Color('#6fe9ff');
 const HURT = new Color('#ff3b55');
 const STONE = { light: '#8f8c93', mid: '#77747d', dark: '#5b5862', trim: '#a39fa6' };
 
-/** The seal's carving: two ring bands of glyphs, a ward star, and a small eye. White lines on transparency. */
-function sealTexture(size: number): CanvasTexture {
+/**
+ * The seal's carving: two ring bands of glyphs, a ward star, and a small eye. `stone` paints the slab
+ * with the carving cut into it as dark grooves (the colour map); otherwise white lines on black (the
+ * emissive map, so the grooves glow).
+ */
+function sealTexture(size: number, stone: boolean): CanvasTexture {
   const canvas = document.createElement('canvas');
   canvas.width = canvas.height = size;
   const ctx = canvas.getContext('2d')!;
   const u = size / 256;
+  ctx.fillStyle = stone ? '#55525c' : 'black';
+  ctx.fillRect(0, 0, size, size);
+  if (stone) {
+    // Weathering: soft darker and lighter blotches, from a fixed seed.
+    let seed = 11;
+    const rand = (): number => {
+      seed = (seed * 16807) % 2147483647;
+      return seed / 2147483647;
+    };
+    for (let i = 0; i < 70; i++) {
+      ctx.globalAlpha = 0.06 + rand() * 0.08;
+      ctx.fillStyle = rand() < 0.5 ? '#2e2c33' : '#7a7782';
+      ctx.beginPath();
+      ctx.arc(rand() * size, rand() * size, (6 + rand() * 26) * u, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+  }
   ctx.translate(size / 2, size / 2);
-  ctx.strokeStyle = 'white';
-  ctx.fillStyle = 'white';
-  ctx.shadowColor = 'white';
-  ctx.shadowBlur = 5 * u;
+  const ink = stone ? '#25232a' : 'white';
+  ctx.strokeStyle = ink;
+  ctx.fillStyle = ink;
+  ctx.shadowColor = ink;
+  ctx.shadowBlur = (stone ? 1.5 : 5) * u;
   ctx.lineCap = 'round';
   const ring = (r: number, w: number, a: number): void => {
     ctx.globalAlpha = a;
@@ -132,13 +155,16 @@ const VEIL_FRAGMENT = /* glsl */ `
   varying vec2 vUv;
   void main() {
     float foot = pow(1.0 - vUv.y, 1.6);
-    float lattice = abs(sin((vUv.x * 18.0 + vUv.y * 6.0) * 3.14159)) * abs(sin((vUv.x * 18.0 - vUv.y * 6.0) * 3.14159));
-    lattice = smoothstep(0.75, 1.0, lattice);
+    // Thin upright strands, each with light running up it at its own pace.
+    float column = floor(vUv.x * 28.0);
+    float strand = pow(abs(cos(vUv.x * 28.0 * 3.14159)), 18.0);
+    float pace = 1.5 + fract(sin(column * 12.9898) * 43758.5453) * 1.5;
+    float lattice = strand * smoothstep(0.55, 1.0, sin(vUv.y * 9.0 - uTime * pace + column * 1.7));
     float run = 0.5 + 0.5 * sin(vUv.y * 14.0 - uTime * 2.5 + vUv.x * 4.0);
     // A hit ripples out from the middle of the veil.
     float ripple = uHit * (0.5 + 0.5 * sin((abs(vUv.x - 0.5) * 30.0) - (1.0 - uHit) * 30.0));
     float edges = smoothstep(0.0, 0.08, vUv.x) * smoothstep(1.0, 0.92, vUv.x);
-    float light = (foot * (0.35 + 0.25 * run) + lattice * 0.35 * (0.4 + foot)) * edges * uStrength;
+    float light = (foot * (0.3 + 0.2 * run) + lattice * 0.6 * (0.3 + foot)) * edges * uStrength;
     light += ripple * foot * edges * 1.2;
     gl_FragColor = vec4(uColor * light, 1.0);
     #include <colorspace_fragment>
@@ -165,9 +191,9 @@ export function createWard(scene: Scene, end: Vector3, heading: Vector3, quality
   // ---------- stone, built with the buildings' kit ----------
   const kit = new Kit(quality === 'high' ? 10 : 7, 977);
   const lit = new Color(1, 1, 1);
-  // The seal: a low round slab set into the road, with a raised rim.
-  kit.cylinder(1.78, 1.84, 0.05, 0, -0.03, 0, STONE.dark, { segments: 28, jitter: 0.03 });
-  kit.cylinder(1.86, 1.9, 0.07, 0, -0.03, 0, STONE.mid, { segments: 28 });
+  // The seal: a low round slab set into the road. Its carved face is a disc laid just above the slab's top
+  // (y 0.04), so the slab shows only as a pale rim round it. No jitter: a raised vertex would poke through.
+  kit.cylinder(1.86, 1.92, 0.07, 0, -0.03, 0, STONE.trim, { segments: 28 });
   // Two pylons at the road's end, one at each kerb, with a glowing rune band and a crystal on top.
   const pylonX = 2.35;
   for (const side of [-1, 1]) {
@@ -194,11 +220,13 @@ export function createWard(scene: Scene, end: Vector3, heading: Vector3, quality
   });
   kit.frame(ob, 0.62, 0, Math.PI / 4, () => {
     kit.cylinder(0.36, 0.56, 2.5, 0, 0, 0, STONE.light, { segments: 4, jitter: 0.03 });
-    kit.cylinder(0.0, 0.46, 0.5, 0, 2.5, 0, STONE.trim, { segments: 4 });
-    // Four clawed arms round the top that cup the crystal.
+    // A flat capital, and a cradle of four prongs rising from its corners round the floating crystal.
+    kit.cylinder(0.52, 0.4, 0.2, 0, 2.5, 0, STONE.trim, { segments: 4 });
     for (let k = 0; k < 4; k++) {
       const a = (k / 4) * Math.PI * 2;
-      kit.box(0.1, 0.9, 0.12, Math.cos(a) * 0.36, 2.75, Math.sin(a) * 0.36, STONE.trim, { rot: [Math.sin(a) * 0.35, 0, -Math.cos(a) * 0.35] });
+      const cx = Math.sin(a);
+      const cz = Math.cos(a);
+      kit.cylinder(0.02, 0.08, 0.75, cx * 0.44, 2.66, cz * 0.44, STONE.trim, { segments: 4, rot: [cz * 0.22, 0, -cx * 0.22] });
     }
   });
   // Rune channels down the obelisk's faces towards the road and the camera.
@@ -219,19 +247,22 @@ export function createWard(scene: Scene, end: Vector3, heading: Vector3, quality
   root.add(runes);
 
   // ---------- light ----------
-  // The seal's carving, a dim inlay that turns slowly.
+  // The seal's face: lit stone with the carving cut into it, the grooves glowing faintly. It turns slowly.
+  const sealSize = quality === 'high' ? 512 : 256;
   const sealMaterial = own(
-    new MeshBasicMaterial({
-      map: own(sealTexture(quality === 'high' ? 512 : 256)),
-      transparent: true,
-      depthWrite: false,
-      blending: AdditiveBlending,
-      toneMapped: false,
+    new MeshStandardMaterial({
+      map: own(sealTexture(sealSize, true)),
+      emissiveMap: own(sealTexture(sealSize, false)),
+      emissive: WARD,
+      roughness: 0.85,
+      polygonOffset: true,
+      polygonOffsetFactor: -1,
+      polygonOffsetUnits: -1,
     }),
   );
   const sealDisc = new Mesh(own(new CircleGeometry(1.74, 48).rotateX(-Math.PI / 2)), sealMaterial);
-  sealDisc.position.y = 0.035;
-  sealDisc.renderOrder = 2;
+  sealDisc.position.y = 0.045;
+  sealDisc.receiveShadow = true;
   root.add(sealDisc);
 
   // The veil: an arc of light from pylon to pylon, bulging back up the road.
@@ -242,7 +273,7 @@ export function createWard(scene: Scene, end: Vector3, heading: Vector3, quality
     uStrength: { value: 0.6 },
   };
   const veilRadius = 1.75;
-  const veilHeight = 1.7;
+  const veilHeight = 1.5;
   const veil = new Mesh(
     own(new CylinderGeometry(veilRadius, veilRadius, veilHeight, 24, 1, true, Math.PI, Math.PI).translate(0, veilHeight / 2, 0)),
     own(
@@ -262,11 +293,11 @@ export function createWard(scene: Scene, end: Vector3, heading: Vector3, quality
   root.add(veil);
 
   // The ward crystal, floating and turning above the obelisk, with a halo and three small shards in orbit.
-  const crystalAt = new Vector3(ob, 4.05, 0);
+  const crystalAt = new Vector3(ob, 4.1, 0);
   const crystalMaterial = own(
-    new MeshStandardMaterial({ color: WARD, emissive: WARD, emissiveIntensity: 0.9, roughness: 0.25, metalness: 0.1, flatShading: true }),
+    new MeshStandardMaterial({ color: '#0d3540', emissive: WARD, emissiveIntensity: 0.7, roughness: 0.2, metalness: 0.2, flatShading: true }),
   );
-  const crystal = new Mesh(own(new OctahedronGeometry(0.42, 0).scale(1, 1.9, 1)), crystalMaterial);
+  const crystal = new Mesh(own(new OctahedronGeometry(0.34, 0).scale(1, 1.8, 1)), crystalMaterial);
   crystal.castShadow = true;
   crystal.position.copy(crystalAt);
   root.add(crystal);
@@ -323,11 +354,11 @@ export function createWard(scene: Scene, end: Vector3, heading: Vector3, quality
       const beat = 0.5 + 0.5 * Math.sin(time * (2 + 5 * (1 - calm)));
 
       color.copy(WARD).lerp(HURT, hurt);
-      crystalMaterial.color.copy(color);
       crystalMaterial.emissive.copy(color);
-      crystalMaterial.emissiveIntensity = 0.5 + 0.6 * calm + 0.25 * beat * (1 - calm) + 1.6 * kick;
+      crystalMaterial.emissiveIntensity = 0.35 + 0.45 * calm + 0.25 * beat * (1 - calm) + 1.6 * kick;
       runeMaterial.color.copy(color).multiplyScalar(0.7 + 0.5 * calm + 0.4 * threat + 1.4 * kick);
-      sealMaterial.color.copy(color).multiplyScalar(0.28 + 0.2 * calm + 0.35 * threat + 1.2 * kick);
+      sealMaterial.emissive.copy(color);
+      sealMaterial.emissiveIntensity = 0.28 + 0.14 * calm + 0.5 * threat + 1.6 * kick;
       sealDisc.rotation.y = time * 0.08;
       haloMaterial.color.copy(color).multiplyScalar(0.35 + 0.35 * calm + 0.15 * beat + 1.2 * kick);
       veilUniforms.uTime.value = time;
