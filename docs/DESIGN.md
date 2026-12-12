@@ -440,8 +440,9 @@ Consequences:
   Left-drag on the field draws a selection box as in Warcraft III: one hero
   inside selects her, two or more form a group (a ring on each, a strip of
   portraits above Start wave; a portrait narrows the selection to her). A
-  group has no focus order of its own: focus fire is the Builder's. Item icons come from the first stat an item
-  changes (`itemIcon` in `src/app/describe.ts`). Hero portraits are
+  group has no focus order of its own: focus fire is the Builder's. Each item has a painted icon
+  (`src/ui/hud/items`, ask A13), framed in its rarity colour; the glyph from
+  its first stat (`itemIcon` in `src/app/describe.ts`) is the fallback. Hero portraits are
   placeholders until the Meshy batch. The old stub panels are deleted; the
   menu and result screens still use the stub style.
   When the real HUD exists the opening view must be fitted to the part of the
@@ -1150,6 +1151,21 @@ twice. Raw downloads go to `assets-src/` (git-ignored).
   figure (the MVP cut-in, the title screen) and a head-and-shoulders crop
   (medals: roster, hero card, shop). The prompt must insist on a waist-up
   framing: two of eight first came back full-body and were redrawn.
+- **2D art v3 (2026-12-12, third playtest; asks A24, A25, A13):** the owner
+  kept Juno, Kaede and Lysa and crossed out the other five portraits. The
+  split was pose, expression and value, not line style: the kept three turn
+  and twist, bring a hand up by the face, wear a specific asymmetric look and
+  have a dark mass beside the face. Brann, Orrin, Ilyra, Aurel and Hilde were
+  redrawn to those rules at an eye-level camera, with no floating effects.
+  Ilyra and Aurel stay the palest (white and gold costumes). The title key
+  art (`src/ui/hud/art/key.webp`, 2560 by 1440, and `key-small.webp`) is
+  Kaede mid draw-cut in graphite and teal with amber accents and a calm left
+  40% for the menu; nothing of the owner's card-game reference was fed to the
+  generator, and its palette, star motif and frame are not used. Every item
+  has a 128 px painted icon without a frame (`src/ui/hud/items`); the HUD
+  draws the rarity frame. Prompts, picks and costs: `docs/notes/portraits-v3.md`.
+  To re-cut a portrait elsewhere, copy `tools/meshy/concepts/<id>-v2/portrait-v3.webp`
+  in first, or `tools/portraits.py` will cut the v2 picture.
 - **Audio (2026-12-12, CC0 first, then ElevenLabs):** every shipped file is
   either CC0 (Kenney, rubberduck, Juhani Junkala and others on OpenGameArt) or
   generated with ElevenLabs on the owner's paid Starter plan, whose terms allow
