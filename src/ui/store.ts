@@ -138,7 +138,7 @@ export interface HeroView {
   attributes: { key: Attribute; label: string; value: number }[];
   stats: { label: string; value: string }[];
   /** The eight numbers on the hero card, in reading order (left column then right, row by row); `hi` marks the primary attribute. */
-  card: { label: string; value: string; hi: boolean }[];
+  card: { label: string; value: string; hi: boolean; /** What the number means, shown on hover. */ tip: string[] }[];
   innate: string[];
   talents: TalentSlotView[];
   items: (ItemView | null)[];

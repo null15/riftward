@@ -32,6 +32,22 @@ export function Roster() {
   );
 }
 
+/** While a hero waits for a tile, one short line says what to do (no card: owner, 2026-12-12). */
+export function PlacingPrompt() {
+  const roster = useSection('roster');
+  const hero = roster.heroes.find((h) => h.uid === roster.placingUid);
+  if (!hero) return null;
+  return (
+    <div className="plate placing-tip" role="status">
+      <Portrait heroId={hero.heroId} className="chip" />
+      <div>
+        <div className="cap">Place {hero.name}</div>
+        <div className="sub">Click a lit lawn tile. Esc keeps her on the bench.</div>
+      </div>
+    </div>
+  );
+}
+
 const NEXT_SPEED: Record<GameSpeed, GameSpeed> = { 1: 2, 2: 3, 3: 1 };
 
 /** Start wave and speed between waves; pause and speed during a wave. */

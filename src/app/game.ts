@@ -173,14 +173,15 @@ export function startGame(root: HTMLElement): void {
       if (!QUIET_EVENTS.has(e.type)) urgent = true;
       switch (e.type) {
         case 'heroBought':
-          // A new hero is ready to be placed right away: the Tavern gives way to her card.
-          view.selectedUid = e.heroUid;
+          // A new hero is ready to be placed right away. The Tavern closes and only a short
+          // placing prompt shows: her card waits until the player clicks her (owner, 2026-12-12:
+          // card, talents and stash all at once was "bombarded with UI").
+          view.selectedUid = null;
           view.placingUid = e.heroUid;
           view.building = null;
           break;
         case 'heroPlaced':
           if (view.placingUid === e.heroUid) view.placingUid = null;
-          view.selectedUid = e.heroUid;
           break;
         case 'heroBenched':
           if (view.selectedUid === e.heroUid) view.placingUid = e.heroUid;

@@ -40,11 +40,13 @@ describe('HUD snapshot', () => {
     expect(JSON.parse(JSON.stringify(snap))).toEqual(snap);
   });
 
-  it('offers the first talent as soon as a hero is bought, and shows the hero panel', () => {
+  it('marks the first talent on a bought hero, opens it only on request, and shows the hero panel', () => {
     const sim = newSim();
     expect(dispatch(sim, { type: 'buyHero', slot: cheapestHeroSlot(sim) }).ok).toBe(true);
     const hero = sim.state.bench[0]!;
-    const view = { ...newViewState(), selectedUid: hero.uid, placingUid: hero.uid };
+    // The cards never open by themselves (owner, 2026-12-12): the roster and the card show a star.
+    expect(buildSnapshot(sim, { ...newViewState(), placingUid: hero.uid }, account).talentPick).toBeNull();
+    const view = { ...newViewState(), selectedUid: hero.uid, placingUid: hero.uid, talentFor: { heroUid: hero.uid, slot: 0 } };
     const snap = buildSnapshot(sim, view, account);
 
     expect(snap.roster.heroes).toHaveLength(1);
@@ -63,9 +65,9 @@ describe('HUD snapshot', () => {
     expect(panel.items).toHaveLength(CONTENT.balance.inventorySlots);
     expect(panel.maxMana).toBeGreaterThan(0);
 
-    // "Decide later" hides the cards; asking for them by hand brings them back.
-    expect(buildSnapshot(sim, { ...view, talentSnoozed: true }, account).talentPick).toBeNull();
-    expect(buildSnapshot(sim, { ...view, talentSnoozed: true, talentFor: { heroUid: hero.uid, slot: 0 } }, account).talentPick).not.toBeNull();
+    // Closing the cards hides them; asking for them by hand brings them back.
+    expect(buildSnapshot(sim, { ...view, talentFor: null }, account).talentPick).toBeNull();
+    expect(buildSnapshot(sim, { ...view, talentSnoozed: true }, account).talentPick).not.toBeNull();
 
     const card = snap.talentPick!.cards[0]!;
     expect(dispatch(sim, { type: 'pickTalent', heroUid: hero.uid, slot: 0, talentId: card.id }).ok).toBe(true);

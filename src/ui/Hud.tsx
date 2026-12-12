@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { HudContext, useSection } from '@/ui/context';
 import { BuildingWindow } from '@/ui/hud/Buildings';
-import { Go, Roster } from '@/ui/hud/General';
+import { Go, PlacingPrompt, Roster } from '@/ui/hud/General';
 import { HeroCard, Stash } from '@/ui/hud/HeroCard';
 import { IconSheet, Tooltip } from '@/ui/hud/kit';
 import { MvpCutIn, Summary, TalentPick } from '@/ui/hud/Moments';
@@ -16,12 +16,27 @@ export interface HudProps {
   actions: HudActions;
 }
 
+interface HudScale {
+  zoom: number;
+  /** The layer's size before zoom, in CSS pixels: zoomed, it fills the window. */
+  width: number;
+  height: number;
+}
+
 /**
  * The HUD grows with the window: drawn for 720 px tall, never smaller, and up
  * to 1.5 times on a tall screen. Set on resize, never per frame.
+ *
+ * The layer is sized in pixels, not percentages: with the standard CSS zoom a
+ * percentage resolves against the unzoomed window, so a 1/zoom percentage
+ * left the HUD in the top-left 80% of a 1080p window (owner's playtest,
+ * 2026-12-12). Pixel lengths are multiplied by zoom in every engine.
  */
-function useHudScale(): number {
-  const measure = () => Math.min(1.5, Math.max(1, window.innerHeight / 860));
+function useHudScale(): HudScale {
+  const measure = (): HudScale => {
+    const zoom = Math.min(1.5, Math.max(1, window.innerHeight / 860));
+    return { zoom, width: window.innerWidth / zoom, height: window.innerHeight / zoom };
+  };
   const [scale, setScale] = useState(measure);
   useEffect(() => {
     const onResize = () => setScale(measure());
@@ -54,6 +69,7 @@ function Modes() {
       ) : (
         <>
           <Roster />
+          <PlacingPrompt />
           <Go />
           {building && <BuildingWindow />}
         </>
@@ -73,7 +89,7 @@ export function Hud({ store, actions }: HudProps) {
   return (
     <HudContext.Provider value={value}>
       {/* Zoom scales lengths, so the layer is made smaller by the same factor to still fill the window. */}
-      <div className="hud" style={{ zoom: scale, right: 'auto', bottom: 'auto', width: `${100 / scale}%`, height: `${100 / scale}%` }}>
+      <div className="hud" style={{ zoom: scale.zoom, right: 'auto', bottom: 'auto', width: `${scale.width}px`, height: `${scale.height}px` }}>
         <IconSheet />
         <Modes />
       </div>

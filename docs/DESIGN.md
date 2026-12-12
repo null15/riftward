@@ -387,7 +387,14 @@ Consequences:
   hero card and stash in hero mode; one window per building; the talent pick
   strip and the wave summary. The layer is scaled with CSS `zoom` by the
   window height divided by 860, between 1 and 1.5, so it reads the same from
-  1024 by 640 to 3440 by 1440. Item icons come from the first stat an item
+  1024 by 640 to 3440 by 1440. Its size is set in pixels (window size over
+  zoom): a percentage size left the HUD in the top-left 80% of a 1080p window
+  in the owner's playtest. Owner's playtest fixes (2026-12-12): buying a hero
+  shows only a one-line placing prompt (no card, no talent cards); talent
+  cards never open by themselves, a star on the roster and the card marks
+  them; an empty stash is hidden; each number on the hero card explains
+  itself on hover (what the attribute does, and "her main attribute" when it
+  is); the Armoury forge lets the player pick which items to forge. Item icons come from the first stat an item
   changes (`itemIcon` in `src/app/describe.ts`). Hero portraits are
   placeholders until the Meshy batch. The old stub panels are deleted; the
   menu and result screens still use the stub style.
@@ -502,6 +509,7 @@ asks for a second press within 3 s, since it abandons the run.
 - An item gives flat or percent stats (attributes, damage, attack speed, range,
   crit, ability power, mana) and from Rare upward one passive effect.
 - Merge: 3 items of the same rarity become 1 random item of the next rarity.
+  The player picks the three in the Armoury forge (owner, 2026-12-12).
   **OPEN:** owner may prefer "3 identical items become the same item one rarity
   higher".
 - Sources: shop, elite and boss drops, portal contracts.

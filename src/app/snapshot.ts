@@ -203,7 +203,28 @@ function heroView(sim: Sim, view: ViewState): HeroView | null {
   const balance = sim.content.balance;
   const st = hero.stats;
   const maxed = hero.level >= balance.levelCap;
-  const attribute = (key: Attribute) => ({ label: ATTRIBUTE_CARD[key], value: String(Math.round(st[key])), hi: key === def.primary });
+  const k = balance.attr;
+  const pct = (x: number) => percent(Math.round(x * 1000) / 1000);
+  const mainLine = (key: Attribute) =>
+    key === def.primary ? [`Her main attribute: each point also adds ${num(k.damagePerPrimary)} damage to her attacks.`] : [];
+  // What each attribute does, with her current totals (DESIGN.md section 3.2; formulas in src/sim/stats.ts).
+  const attributeTip: Record<Attribute, string[]> = {
+    str: [
+      `Each point adds ${pct(k.stunPowerPerStr)} stun and knockback power.`,
+      ...mainLine('str'),
+      `Her stun power now: ${pct(st.stunPower)}.`,
+    ],
+    agi: [
+      `Each point adds ${pct(k.attackSpeedPerAgi)} attack speed and ${pct(k.critPerAgi)} critical chance.`,
+      ...mainLine('agi'),
+    ],
+    int: [
+      `Each point adds ${num(k.abilityPowerPerInt)} ability power, ${num(k.manaPerInt)} mana and ${num(k.manaRegenPerInt)} mana per second.`,
+      ...mainLine('int'),
+      `Her ability power now: ${num(Math.round(st.abilityPower))}. Mana per second: ${num(Math.round(st.manaRegen * 10) / 10)}.`,
+    ],
+  };
+  const attribute = (key: Attribute) => ({ label: ATTRIBUTE_CARD[key], value: String(Math.round(st[key])), hi: key === def.primary, tip: attributeTip[key] });
   return {
     uid: hero.uid,
     heroId: def.id,
@@ -230,14 +251,29 @@ function heroView(sim: Sim, view: ViewState): HeroView | null {
       { label: 'Mana / s', value: num(Math.round(st.manaRegen * 10) / 10) },
     ],
     card: [
-      { label: 'Damage', value: num(Math.round(st.damage)), hi: false },
+      {
+        label: 'Damage',
+        value: num(Math.round(st.damage)),
+        hi: false,
+        tip: ['Damage of each attack, before the target\'s armour.', `${ATTRIBUTE_LABEL[def.primary]}, her main attribute, adds ${num(k.damagePerPrimary)} per point.`],
+      },
       attribute('str'),
-      { label: 'Speed', value: st.attackSpeed.toFixed(2), hi: false },
+      { label: 'Speed', value: st.attackSpeed.toFixed(2), hi: false, tip: ['Attacks per second.', `Each point of Agility adds ${pct(k.attackSpeedPerAgi)}.`] },
       attribute('agi'),
-      { label: 'Range', value: num(Math.round(st.range * 10) / 10), hi: false },
+      { label: 'Range', value: num(Math.round(st.range * 10) / 10), hi: false, tip: ['How far she reaches, in road tiles.'] },
       attribute('int'),
-      { label: 'Critical', value: percent(Math.round(st.critChance * 100) / 100), hi: false },
-      { label: 'Mana', value: String(Math.round(st.maxMana)), hi: false },
+      {
+        label: 'Critical',
+        value: percent(Math.round(st.critChance * 100) / 100),
+        hi: false,
+        tip: [`Chance that an attack deals ×${num(st.critMultiplier)} damage.`, `Each point of Agility adds ${pct(k.critPerAgi)}, up to ${pct(balance.critCap)}.`],
+      },
+      {
+        label: 'Mana',
+        value: String(Math.round(st.maxMana)),
+        hi: false,
+        tip: ['Spent on her active talents.', `She regains ${num(Math.round(st.manaRegen * 10) / 10)} per second. Intelligence adds more.`],
+      },
     ],
     innate: def.innate.map(effectText),
     talents: talentSlots(sim, hero),
@@ -280,9 +316,9 @@ function talentPickView(sim: Sim, view: ViewState): TalentPickView | null {
   const heroes = ownedHeroes(sim);
   const waiting = heroes.flatMap((h) => h.offers.flatMap((offer, slot) => (offer ? [{ hero: h, slot }] : [])));
   if (waiting.length === 0) return null;
-  // Cards the player asked for come first. Between waves the next waiting offer opens by itself.
-  let open = view.talentFor ? waiting.find((w) => w.hero.uid === view.talentFor!.heroUid && w.slot === view.talentFor!.slot) : undefined;
-  if (!open && s.phase === 'prep' && !view.talentSnoozed) open = waiting[0];
+  // Only the cards the player asked for open (a star on the roster and the card marks the others).
+  // Opening the next offer by itself buried a newly hired hero under windows (owner, 2026-12-12).
+  const open = view.talentFor ? waiting.find((w) => w.hero.uid === view.talentFor!.heroUid && w.slot === view.talentFor!.slot) : undefined;
   if (!open) return null;
   const { hero, slot } = open;
   return {
