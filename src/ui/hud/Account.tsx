@@ -15,27 +15,20 @@ import type {
 import { Icon, Portrait, figureUrl, tipProps } from './kit';
 
 /**
- * The account sheets on the ink title (ask A29): Progression (levels, Adventures, talents, prestige) and Profile
- * (lifetime numbers, heroes, recent runs). Each is one wide framed sheet with tabs; Left and Right switch tabs
- * (the title's key handler), Escape closes. Depth comes from numbers and tracks, not paragraphs (ask A28).
+ * The account's panes (asks A29, A31), shown in the camp's tabs (`Hub.tsx`): levels, talents, prestige, lifetime
+ * numbers, heroes and recent runs, and the Adventure cards. Depth comes from numbers and tracks, not paragraphs
+ * (ask A28).
  */
 
 const whole = new Intl.NumberFormat('en-US', { maximumFractionDigits: 0 });
 const compact = new Intl.NumberFormat('en-US', { notation: 'compact', maximumFractionDigits: 1 });
 const when = new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit', hour12: false });
-const ROMAN = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X'];
+export const ROMAN = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X'];
 /** How long a pressed Prestige waits for the second press, in milliseconds. */
 const ARM_MS = 3000;
 
-/** The tabs of each sheet, in order. The title steps through them with Left and Right. */
-export const SHEET_TABS = {
-  progression: ['Levels', 'Adventures', 'Talents', 'Prestige'],
-  profile: ['Overview', 'Heroes', 'History'],
-} as const;
-export type SheetName = keyof typeof SHEET_TABS;
-
 /** Minutes and seconds of a run, `14:05`. */
-const clock = (s: number): string => `${Math.floor(s / 60)}:${String(Math.round(s % 60)).padStart(2, '0')}`;
+export const clock = (s: number): string => `${Math.floor(s / 60)}:${String(Math.round(s % 60)).padStart(2, '0')}`;
 /** Time played, `3 h 12 m` or `41 m`. */
 const played = (s: number): string => (s >= 3600 ? `${Math.floor(s / 3600)} h ${Math.floor((s % 3600) / 60)} m` : `${Math.floor(s / 60)} m`);
 
@@ -63,60 +56,8 @@ export function Stars({ count, max }: { count: number; max?: number }) {
   );
 }
 
-/** The framed sheet with its tab strip. The chosen tab takes focus, so Enter never presses something behind it. */
-function Sheet({ name, tab, onTab, onClose, extra, children }: {
-  name: SheetName;
-  tab: number;
-  onTab: (tab: number) => void;
-  onClose: () => void;
-  extra?: ReactNode;
-  children: ReactNode;
-}) {
-  const tabs = useRef<(HTMLButtonElement | null)[]>([]);
-  useEffect(() => {
-    tabs.current[tab]?.focus({ preventScroll: true });
-  }, [tab]);
-  const label = name === 'progression' ? 'Progression' : 'Profile';
-  return (
-    <section className={`plate sheet acc ${name}`} aria-label={label}>
-      <div className="hd">
-        <span className="cap">{label}</span>
-        <div className="tabs" role="tablist" aria-label={label}>
-          {SHEET_TABS[name].map((t, i) => (
-            <button
-              key={t}
-              ref={(el) => {
-                tabs.current[i] = el;
-              }}
-              type="button"
-              role="tab"
-              aria-selected={i === tab}
-              tabIndex={i === tab ? 0 : -1}
-              className={`tab ${i === tab ? 'on' : ''}`}
-              onClick={() => onTab(i)}
-            >
-              <span className="no">{ROMAN[i]}</span>
-              {t}
-            </button>
-          ))}
-        </div>
-        {extra}
-        <span className="keys" aria-hidden="true">
-          <b className="kc">←</b>
-          <b className="kc">→</b>
-          <b className="kc wide">Esc</b>
-        </span>
-        <button type="button" className="x" aria-label="Close" onClick={onClose} />
-      </div>
-      <div className="body" role="tabpanel" aria-label={SHEET_TABS[name][tab]}>
-        {children}
-      </div>
-    </section>
-  );
-}
-
 /** One reward as a chip: a talent point, a hero (her portrait), a title, the next Adventure or prestige. */
-function Reward({ r }: { r: RewardView }) {
+export function Reward({ r }: { r: RewardView }) {
   return (
     <span className={`rw ${r.kind}`}>
       {r.kind === 'hero' && r.heroId ? <Portrait heroId={r.heroId} className="rp" /> : <Icon name={REWARD_ICON[r.kind]} />}
@@ -127,7 +68,7 @@ function Reward({ r }: { r: RewardView }) {
 const REWARD_ICON: Record<RewardView['kind'], string> = { points: 'crest', hero: 'crest', title: 'flag', tier: 'portal', prestige: 'star' };
 
 /** A label over a number, the sheets' small fact. */
-function Fact({ label, value, sub, tone }: { label: string; value: ReactNode; sub?: ReactNode; tone?: string }) {
+export function Fact({ label, value, sub, tone }: { label: string; value: ReactNode; sub?: ReactNode; tone?: string }) {
   return (
     <div className={`fact ${tone ?? ''}`}>
       <span className="fl">{label}</span>
@@ -140,32 +81,8 @@ function Fact({ label, value, sub, tone }: { label: string; value: ReactNode; su
 // ---------------------------------------------------------------------------------------------------------------
 // Progression
 
-export function ProgressionSheet({ account, tab, onTab, onClose }: { account: AccountView; tab: number; onTab: (tab: number) => void; onClose: () => void }) {
-  const free = account.loadout.free;
-  return (
-    <Sheet
-      name="progression"
-      tab={tab}
-      onTab={onTab}
-      onClose={onClose}
-      extra={
-        free > 0 ? (
-          <span className="hfree num" {...tipProps({ title: 'Talent points', lines: [`${free} to spend in Talents.`] })}>
-            {free} free
-          </span>
-        ) : null
-      }
-    >
-      {tab === 0 && <LevelsPane account={account} />}
-      {tab === 1 && <LadderPane account={account} />}
-      {tab === 2 && <TalentsPane account={account} />}
-      {tab === 3 && <PrestigePane account={account} />}
-    </Sheet>
-  );
-}
-
 /** The account's level and title, a track of every level and what it gives, and what comes next. */
-function LevelsPane({ account }: { account: AccountView }) {
+export function LevelsPane({ account }: { account: AccountView }) {
   const track = useRef<HTMLDivElement>(null);
   // Open on the account's level, not on level 1.
   useLayoutEffect(() => {
@@ -263,18 +180,8 @@ function LevelCard({ step }: { step: LevelStepView }) {
 }
 
 /** Every Adventure: open or not, how hard, what clearing it gives and the account's record on it. */
-function LadderPane({ account }: { account: AccountView }) {
-  return (
-    <div className="pane ladder">
-      {account.ladder.map((t) => (
-        <AdventureCard key={t.tier} t={t} of={account.ladder.length} />
-      ))}
-    </div>
-  );
-}
-
 /** Threat is the tier itself: enemy HP alone is not monotonic, since affixes carry the middle tiers. */
-function AdventureCard({ t, of }: { t: TierStepView; of: number }) {
+export function AdventureCard({ t, of }: { t: TierStepView; of: number }) {
   return (
     <div className={`adv ${t.state}`}>
       <div className="ah">
@@ -335,7 +242,7 @@ const nodeY = (row: number) => (row - 1) * (NODE + ROW_GAP);
  * The account talent tree (ask A16): three branches side by side, four rows each, the last a choice of two.
  * Click adds a rank, right-click takes one back. Changes are saved at once and apply from the next run.
  */
-function TalentsPane({ account }: { account: AccountView }) {
+export function TalentsPane({ account }: { account: AccountView }) {
   const { loadout, resetLoadout } = useActions();
   const view = account.loadout;
   return (
@@ -457,7 +364,7 @@ function Branch({ index, branch, onRank }: { index: number; branch: LoadoutBranc
 }
 
 /** Stars, what prestige needs, what it gives, resets and keeps, and the button that asks for a second press. */
-function PrestigePane({ account }: { account: AccountView }) {
+export function PrestigePane({ account }: { account: AccountView }) {
   const { prestige } = useActions();
   const [armed, setArmed] = useState(false);
   useEffect(() => {
@@ -528,18 +435,8 @@ function PrestigeCol({ title, tone, items }: { title: string; tone: string; item
 // ---------------------------------------------------------------------------------------------------------------
 // Profile
 
-export function ProfileSheet({ account, tab, onTab, onClose }: { account: AccountView; tab: number; onTab: (tab: number) => void; onClose: () => void }) {
-  return (
-    <Sheet name="profile" tab={tab} onTab={onTab} onClose={onClose}>
-      {tab === 0 && <OverviewPane account={account} />}
-      {tab === 1 && <HeroesPane account={account} />}
-      {tab === 2 && <HistoryPane account={account} />}
-    </Sheet>
-  );
-}
-
 /** Lifetime numbers as tiles and a record per Adventure played. */
-function OverviewPane({ account }: { account: AccountView }) {
+export function OverviewPane({ account }: { account: AccountView }) {
   const s = account.stats;
   const rate = s.runs > 0 ? Math.round((s.wins / s.runs) * 100) : 0;
   const tiles: { label: string; value: string; sub?: string; icon: string }[] = [
@@ -604,7 +501,7 @@ function OverviewPane({ account }: { account: AccountView }) {
 }
 
 /** A relic card per hero: her figure, attack type and record. Locked heroes are dimmed with what unlocks them. */
-function HeroesPane({ account }: { account: AccountView }) {
+export function HeroesPane({ account }: { account: AccountView }) {
   return (
     <div className="pane heroes">
       {account.heroes.map((h) => (
@@ -653,7 +550,7 @@ function HeroCard({ h }: { h: AccountHeroView }) {
 }
 
 /** The last runs, newest first. */
-function HistoryPane({ account }: { account: AccountView }) {
+export function HistoryPane({ account }: { account: AccountView }) {
   if (account.history.length === 0) {
     return (
       <div className="pane history">

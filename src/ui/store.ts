@@ -506,12 +506,29 @@ export interface ResultView {
   saved: boolean;
 }
 
+/** The front screens (ask A31): the title (Play, Settings), the camp behind Play, and Settings. */
+export type FrontPanel = 'title' | 'camp' | 'settings';
+
+/** The player's settings. Levels are 0 to 1. */
+export interface SettingsView {
+  volume: number;
+  muted: boolean;
+  music: number;
+  effects: number;
+  voice: number;
+  /** The frame-rate readout is shown (F2). */
+  fps: boolean;
+}
+
 export interface MenuView {
   open: boolean;
   /** The title screen is up: the game behind it waits and the general HUD is hidden. */
   title: boolean;
+  /** Which front screen shows while `title` is up. */
+  panel: FrontPanel;
   /** A run is in progress, so starting another one abandons it. */
   running: boolean;
+  settings: SettingsView;
 }
 
 /**
@@ -664,8 +681,16 @@ export interface HudActions {
   setMenu(open: boolean): void;
   /** Starts a new Adventure. The run in progress, if any, is abandoned. */
   newRun(tier: number): void;
-  /** Leaves the title screen into the given Adventure. */
+  /** Leaves the camp into the given Adventure. */
   play(tier: number): void;
+  /** Shows one of the front screens over the title's world. */
+  setPanel(panel: FrontPanel): void;
+  /** Leaves the run for the camp. The run in progress, if any, is abandoned. */
+  toCamp(): void;
+  /** Changes sound levels or mute. Saved at once. */
+  setAudio(levels: Partial<Omit<SettingsView, 'fps'>>): void;
+  /** Shows or hides the frame-rate readout (F2). Saved at once. */
+  toggleFps(): void;
   /** Adds (1) or takes back (-1) a rank of a loadout node. Saved at once; applies from the next run. */
   loadout(nodeId: string, delta: 1 | -1): void;
   /** Takes back every loadout point. */

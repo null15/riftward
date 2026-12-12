@@ -33,6 +33,8 @@ import { VoiceDirector, barksFor } from './voice';
 
 /** The player's level of each bus. Music sits low under everything; the heroes' voices sit under the effects. */
 const BUS_LEVEL: Record<Bus, number> = { music: 0.35, sfx: 0.9, ui: 0.75, voice: 0.7 };
+/** The player's Settings level that scales each bus. */
+const PART: Record<Bus, (s: AudioSettings) => number> = { music: (s) => s.music, sfx: (s) => s.effects, ui: (s) => s.effects, voice: (s) => s.voice };
 /** How far the music steps back while the menu is open or the game is paused, in dB. */
 const HUSH_DB = 6;
 /** Tries per file before a sound or a track is given up for the session (a bad decode retried on every scene change). */
@@ -114,6 +116,8 @@ export interface Audio {
   toggleMute(): boolean;
   /** Master volume 0 to 1. Saved. */
   setVolume(volume: number): void;
+  /** Any of the levels and mute at once (Settings). Saved. */
+  setLevels(levels: Partial<AudioSettings>): void;
   /** Interface sounds from one delegated listener on the HUD root: hover, focus and click of buttons. */
   attachUi(root: HTMLElement): void;
   /** A command the player sent and whether the sim took it. */
@@ -298,7 +302,7 @@ export function createAudio(store: KeyValueStore): Audio {
   function applyLevels(): void {
     if (!chain) return;
     chain.setMaster(settings.muted ? 0 : settings.volume);
-    for (const bus of BUSES) chain.setVolume(bus, BUS_LEVEL[bus]);
+    for (const bus of BUSES) chain.setVolume(bus, BUS_LEVEL[bus] * PART[bus](settings));
   }
 
   /** True while a press's resume() is pending. */
@@ -499,6 +503,15 @@ export function createAudio(store: KeyValueStore): Audio {
     },
     setVolume(volume) {
       settings.volume = Math.min(1, Math.max(0, volume));
+      saveSettings(store, settings);
+      applyLevels();
+    },
+    setLevels(levels) {
+      for (const key of ['volume', 'music', 'effects', 'voice'] as const) {
+        const value = levels[key];
+        if (typeof value === 'number' && Number.isFinite(value)) settings[key] = Math.min(1, Math.max(0, value));
+      }
+      if (typeof levels.muted === 'boolean') settings.muted = levels.muted;
       saveSettings(store, settings);
       applyLevels();
     },

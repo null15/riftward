@@ -62,6 +62,8 @@ import type {
   TipLine,
   TipTone,
   TopView,
+  FrontPanel,
+  SettingsView,
 } from '@/ui/store';
 import { effectParts, effectText, itemIcon, itemLines, num, percent, rewardShort, rewardText, talentLines } from './describe';
 
@@ -91,8 +93,10 @@ export interface ViewState {
   meter: { open: boolean; tab: 'wave' | 'run' };
   result: ResultView | null;
   menuOpen: boolean;
-  /** The title screen, shown at boot until the player presses Play. */
+  /** The title screen, shown at boot until the player presses Begin in the camp. */
   titleOpen: boolean;
+  /** Which front screen shows while `titleOpen`: the title, the camp (account and Adventure pick) or Settings. */
+  panel: FrontPanel;
   notice: string | null;
   /** The first-run tip to show, worked out by the app (src/app/tutorial.ts). */
   tip: TipView | null;
@@ -116,6 +120,7 @@ export function newViewState(): ViewState {
     result: null,
     menuOpen: false,
     titleOpen: false,
+    panel: 'title',
     notice: null,
     tip: null,
   };
@@ -863,7 +868,10 @@ function meterView(sim: Sim, view: ViewState): MeterView {
 }
 
 /** Builds the whole HUD view model. Cheap enough to run a few times per second. */
-export function buildSnapshot(sim: Sim, view: ViewState, account: Account): HudSnapshot {
+/** The player's settings, shown on the Settings screen. Not sim state and not view state: the app reads them from their own stores. */
+export const DEFAULT_PREFS: SettingsView = { volume: 0.8, muted: false, music: 1, effects: 1, voice: 1, fps: true };
+
+export function buildSnapshot(sim: Sim, view: ViewState, account: Account, prefs: SettingsView = DEFAULT_PREFS): HudSnapshot {
   const phase = sim.state.phase;
   return {
     top: topView(sim, view),
@@ -881,7 +889,7 @@ export function buildSnapshot(sim: Sim, view: ViewState, account: Account): HudS
     meter: meterView(sim, view),
     result: view.result,
     account: accountView(account, sim),
-    menu: { open: view.menuOpen, title: view.titleOpen, running: phase === 'prep' || phase === 'combat' },
+    menu: { open: view.menuOpen, title: view.titleOpen, panel: view.panel, running: phase === 'prep' || phase === 'combat', settings: prefs },
     economy: economyView(sim),
   };
 }

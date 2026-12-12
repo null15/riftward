@@ -13,7 +13,7 @@ import { createBattlefield, type Battlefield } from '@/render/battlefield';
 import { DT, createSim, dispatch, drainEvents, findHero, movePrice, step, type Command, type GameSpeed, type Sim, type SimEvent } from '@/sim';
 import { GAME_NAME } from '@/ui/brand';
 import { mountHud } from '@/ui/mount';
-import { createHudStore, type HudActions, type SummaryView } from '@/ui/store';
+import { createHudStore, type HudActions, type SettingsView, type SummaryView } from '@/ui/store';
 import { rewardText } from './describe';
 import { buildSnapshot, newViewState, type ViewState } from './snapshot';
 
@@ -94,6 +94,12 @@ export function startGame(root: HTMLElement): void {
     },
   };
 
+  /** The Settings screen's values, read from their own stores. */
+  function prefs(): SettingsView {
+    const { volume, muted, music, effects, voice } = audio.settings;
+    return { volume, muted, music, effects, voice, fps: fps.shown };
+  }
+
   function notify(text: string): void {
     run.view.notice = text;
     noticeUntil = performance.now() + NOTICE_SECONDS * 1000;
@@ -103,9 +109,10 @@ export function startGame(root: HTMLElement): void {
    * Swaps the run for a fresh one. The one render also warms the shaders when the title hides the world, because
    * the loop does not draw under the title and Play would otherwise pay for them on its first frame.
    */
-  function replaceRun(tier: number, titleOpen: boolean) {
+  function replaceRun(tier: number, titleOpen: boolean, panel: ViewState['panel'] = 'title') {
     run.battlefield.dispose();
     run = createRun(tier, titleOpen);
+    run.view.panel = panel;
     audio.newRun();
     accumulator = 0;
     refresh();
@@ -217,7 +224,7 @@ export function startGame(root: HTMLElement): void {
   function refresh(): void {
     syncView();
     syncTip();
-    store.set(buildSnapshot(run.sim, run.view, account));
+    store.set(buildSnapshot(run.sim, run.view, account, prefs()));
     const { view } = run;
     audio.setView({
       building: view.building,
@@ -564,23 +571,56 @@ export function startGame(root: HTMLElement): void {
       account = next;
       saveAccount(saves, account);
       // The open Adventures changed: the world behind the title becomes Adventure 1.
-      if (run.view.titleOpen) replaceRun(1, true);
+      if (run.view.titleOpen) replaceRun(1, true, run.view.panel);
       else refresh();
     },
     play(tier) {
-      // The world behind the title is already the chosen Adventure's first prep phase: Play only lifts the title,
-      // unless the loadout changed since that run was made (its perks are fixed when the sim is created).
+      // The world behind the camp is already the chosen Adventure's first prep phase: Begin only lifts the front
+      // screens, unless the loadout changed since that run was made (its perks are fixed when the sim is created).
       if (run.view.titleOpen && run.sim.tier === tier && run.sim.state.wave === 0 && run.loadout === account.loadout) {
         run.view.titleOpen = false;
         refresh();
       } else actions.newRun(tier);
     },
+    setPanel(panel) {
+      if (!run.view.titleOpen) {
+        // Settings from the in-run menu: the run waits under the front screens, which the back key returns from.
+        if (panel !== 'settings') return;
+        run.view.titleOpen = true;
+        run.view.menuOpen = false;
+        settingsFromRun = true;
+      } else if (settingsFromRun && panel !== 'settings') {
+        settingsFromRun = false;
+        run.view.titleOpen = false;
+        run.view.menuOpen = true;
+        run.view.panel = 'title';
+        refresh();
+        return;
+      }
+      run.view.panel = panel;
+      refresh();
+    },
+    toCamp() {
+      settingsFromRun = false;
+      // Behind the camp waits a fresh first prep phase of the highest open Adventure, so Begin starts at once.
+      replaceRun(highestTier(account, CONTENT.adventure.maxTier), true, 'camp');
+    },
+    setAudio(levels) {
+      audio.setLevels(levels);
+      refresh();
+    },
+    toggleFps() {
+      fps.toggle();
+      refresh();
+    },
   };
+  /** Settings was opened from the in-run menu, so leaving it goes back to that menu, not to the title. */
+  let settingsFromRun = false;
 
   // Every session opens on the title screen, over the highest Adventure the account may start.
   document.title = GAME_NAME;
   let run = createRun(highestTier(account, CONTENT.adventure.maxTier), true);
-  const store = createHudStore(buildSnapshot(run.sim, run.view, account));
+  const store = createHudStore(buildSnapshot(run.sim, run.view, account, prefs()));
   syncView();
   mountHud(hudHost, { store, actions });
   // After the HUD mounts, so React's click handlers (and the game sounds they cause) run first.
@@ -593,7 +633,7 @@ export function startGame(root: HTMLElement): void {
     if (e.repeat || e.ctrlKey || e.metaKey || e.altKey) return;
     if (e.code === 'F2') {
       e.preventDefault();
-      fps.toggle();
+      actions.toggleFps();
       return;
     }
     const { sim, view } = run;

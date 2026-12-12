@@ -180,11 +180,15 @@ describe('settings', () => {
     expect(loadSettings(store)).toEqual(DEFAULT_SETTINGS);
     store.setItem(AUDIO_KEY, '{nope');
     expect(loadSettings(store)).toEqual(DEFAULT_SETTINGS);
-    store.setItem(AUDIO_KEY, JSON.stringify({ volume: 7, muted: 'yes' }));
-    expect(loadSettings(store)).toEqual({ volume: 1, muted: false });
-    expect(saveSettings(store, { volume: 0.25, muted: true })).toBe(true);
-    expect(JSON.parse(store.getItem(AUDIO_KEY)!)).toEqual({ volume: 0.25, muted: true });
-    expect(loadSettings(store)).toEqual({ volume: 0.25, muted: true });
+    store.setItem(AUDIO_KEY, JSON.stringify({ volume: 7, muted: 'yes', music: -1, voice: 'loud' }));
+    expect(loadSettings(store)).toEqual({ volume: 1, muted: false, music: 0, effects: 1, voice: 1 });
+    // A save from before the part levels keeps its volume and gets full parts.
+    store.setItem(AUDIO_KEY, JSON.stringify({ volume: 0.4, muted: true }));
+    expect(loadSettings(store)).toEqual({ volume: 0.4, muted: true, music: 1, effects: 1, voice: 1 });
+    const mine = { volume: 0.25, muted: true, music: 0.5, effects: 0.75, voice: 0 };
+    expect(saveSettings(store, mine)).toBe(true);
+    expect(JSON.parse(store.getItem(AUDIO_KEY)!)).toEqual(mine);
+    expect(loadSettings(store)).toEqual(mine);
     expect(AUDIO_KEY).toBe('riftward.audio');
   });
 });

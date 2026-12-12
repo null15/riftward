@@ -12,6 +12,8 @@ export interface FpsMeter {
   /** Call once per animation frame with its timestamp. */
   tick(now: number): void;
   toggle(): void;
+  /** The readout is on. */
+  readonly shown: boolean;
 }
 
 function stored(): boolean {
@@ -37,6 +39,9 @@ export function createFpsMeter(parent: HTMLElement): FpsMeter {
   let worst = 0;
 
   return {
+    get shown() {
+      return shown;
+    },
     tick(now) {
       if (previous >= 0) worst = Math.max(worst, now - previous);
       previous = now;

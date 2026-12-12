@@ -132,7 +132,7 @@ describe('HUD snapshot', () => {
     expect(snap.top.enemiesLeft).toBe(sim.waves[0]!.spawns.length);
     expect(snap.shop.open).toBe(true);
     expect(snap.contracts.open).toBe(false);
-    expect(snap.menu).toEqual({ open: false, title: false, running: true });
+    expect(snap.menu).toMatchObject({ open: false, title: false, panel: 'title', running: true });
   });
 
   it('shows a clicked enemy with its real armour, statuses and focus, and drops it when it is gone', () => {

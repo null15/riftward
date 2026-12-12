@@ -143,5 +143,7 @@
   letter-spacing: 0.02em;
   font-variant-numeric: tabular-nums;
 }
+/* On the front screens the bottom right holds Begin: the readout moves under the camp's header. */
+.rw-title .fps-meter { bottom: auto; top: clamp(68px, 7.9vh, 102px); }
 .fps-meter[data-tone='ok'] { color: #f0d27a; }
 .fps-meter[data-tone='low'] { color: #ff8a7a; }
