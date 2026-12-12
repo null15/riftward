@@ -193,7 +193,7 @@ describe('enemies, waves and contracts', () => {
   // A hit is one basic attack with no crit and no talent proc: damage minus armor.
   const hits = (hp: number, armor: number, damage: number) => Math.ceil(hp / Math.max(balance.minDamage, damage - armor));
 
-  it('no one-shots: a level-1 hero with no items needs three hits or more on every wave-1 regular, on every tier', () => {
+  it('wave 1 has no one-shots: a level-1 hero with no items needs three hits or more on every wave-1 regular, on every tier', () => {
     for (let tier = 1; tier <= adventure.maxTier; tier++) {
       const wave1 = buildWaves(CONTENT, 1, tier)[0]!;
       for (const e of enemies.filter((x) => x.kind === 'regular' && x.minWave <= 1)) {

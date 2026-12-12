@@ -604,12 +604,16 @@ Everything in this section is **DEFAULT** unless marked otherwise.
   Rift Slime has 112 HP and the hardest hitter, Aurel, deals 54 (a hit is a
   basic attack with no crit and no talent proc; a test checks every hero on
   every tier). To keep wave 1 holdable by one new hero, the threat budget's
-  base fell from 9 to 2: wave 1 has 5 Rift Slimes instead of 12. On a higher
+  base fell from 9 to 2: wave 1 has 6 Rift Slimes instead of 13. On a higher
   Adventure the boost and the tier's HP multiplier do not stack, the larger
   applies, so every tier opens with the same wave-1 mobs and the affixes make
   the early difference. Stacked, Adventures 8 to 10 died on waves 2 to 7.
   Fewer early mobs also give less early XP: a lone Juno no longer reaches
-  level 2 on wave 1.
+  level 2 on wave 1. Swarmlings (from wave 3, 54 HP there) still die to one
+  hit from Aurel and two from Brann at level 1; the rule covers wave-1 mobs.
+  The owner's path (Kaede alone, no items, no Train, no contracts; 30
+  seeds) now holds waves 1 and 2, leaks from wave 3 or 4 and loses on wave
+  5 or 6 (4.7 waves cleared on average).
 - Hits to kill (balance bot, `--hits`, 200 sensible runs on Adventure 1
   with a new account's heroes): Kaede against each regular, one basic hit
   being her damage minus armor with no crit and no talent proc. "XP only"
@@ -698,8 +702,10 @@ Everything in this section is **DEFAULT** unless marked otherwise.
   account that won each lower Adventure once (`--pool real`): five heroes on
   Adventure 1, seven on 2 (Hilde at account level 2, Ilyra for clearing
   Adventure 1), all eight from 3 (Aurel for clearing Adventure 2).
-  "Starter" is a new account's five, "all" is all eight. Read a real cell
-  as plus or minus 4, the others as plus or minus 5.
+  "Starter" is a new account's five, "all" is all eight. Starter on
+  Adventure 1 and all from Adventure 3 are the same pools as real, so those
+  cells repeat the real row. Read a real cell as plus or minus 4, the others
+  as plus or minus 5.
 
   | Adventure | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 |
   | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |

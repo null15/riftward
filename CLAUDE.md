@@ -101,7 +101,7 @@ for gold), item drops from regular enemies, and banes (each hero deals extra
 damage to one enemy group); the sim, the bot and the snapshot's `economy`
 section have them, the HUD has no controls for them yet. Early regular
 mobs have 2.8 times their HP on wave 1, fading out by wave 10, so no
-level-1 hero one-shots them (DESIGN.md 3.6); the bot's `passive` policy (a
+level-1 hero one-shots a wave-1 mob (DESIGN.md 3.6); the bot's `passive` policy (a
 hero or two, nothing else) loses Adventure 1. The tier curve is
 tuned with the bot for the heroes a player has on each tier (`--pool real`,
 DESIGN.md section 3.7): 91% on Adventure 1 (a few lives lost on wave 2, the
