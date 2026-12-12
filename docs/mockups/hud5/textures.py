@@ -12,7 +12,8 @@ Tiling textures (each wraps without a seam):
   gr-face  the face of a button or slot, a shade lighter than the body (256 px);
   gr-strip a title strip, brushed along its length (512 x 64);
   grain    a mid-grey grain that CSS lays over a colour (background-blend-mode), so even a bar fill is a material;
-  gm-body, gm-face, gm-well  the gunmetal set.
+  gm-body, gm-face, gm-well  the gunmetal set; gm-brushed and gm-frame are round 4's variant 07 body and cut-corner
+                             frame (docs/mockups/hud4/tex/v07-*.webp), copied, not baked here.
 
 Shaped consoles (RGBA, drawn at their size on a 1920 x 1080 screen): a silhouette, lit as a height field from the
 top left, so every edge has a bevel and a dark outer line, with the body texture inside. A real build would cut
@@ -156,7 +157,7 @@ def inset(poly, d):
 
 def consoles():
     gr = np.asarray(Image.open(os.path.join(TEX, 'gr-body.webp')).convert('RGB')).astype(float)
-    gm = np.asarray(Image.open(os.path.join(TEX, 'gm-body.webp')).convert('RGB')).astype(float)
+    gm = np.asarray(Image.open(os.path.join(TEX, 'gm-brushed.webp')).convert('RGB')).astype(float)
 
     # Layout A: full width, 248 tall; the base's top edge at y 48, a crown rising to y 0 between x 600 and 1320.
     w, h = 1920, 248

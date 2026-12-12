@@ -46,7 +46,7 @@
 <symbol id="merge" viewBox="0 0 24 24"><g fill="currentColor"><path d="M2 3h5v5H2zM2 10h5v5H2zM2 17h5v5H2z" opacity=".7"/><path d="M8.500 5.200h2.300l4 5.600-4 5.600H8.500l3.400-4.800H8.500v-1.600h3.400z" opacity=".85"/><path d="M15.500 7.500h7v9h-7z"/></g></symbol>
 <symbol id="train" viewBox="0 0 24 24"><path fill="currentColor" d="M12 2l8 8h-5v3H9v-3H4zM9 15h6v2.500H9zM9 19.500h6V22H9z"/></symbol>
 <symbol id="sell" viewBox="0 0 24 24"><path fill="currentColor" fill-rule="evenodd" d="M12.600 2.500H21v8.400L11.400 20.500a2 2 0 0 1-2.800 0L3.500 15.400a2 2 0 0 1 0-2.800zM17 5.200a1.800 1.800 0 1 0 0 3.600 1.800 1.800 0 0 0 0-3.600z"/></symbol>
-<symbol id="grip" viewBox="0 0 24 24"><path fill="currentColor" d="M5 7h14v2H5zM5 11h14v2H5zM5 15h14v2H5z"/></symbol>
+<symbol id="grip" viewBox="0 0 24 24"><g fill="currentColor"><circle cx="9" cy="6" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="9" cy="18" r="2"/><circle cx="15" cy="6" r="2"/><circle cx="15" cy="12" r="2"/><circle cx="15" cy="18" r="2"/></g></symbol>
 <symbol id="hourglass" viewBox="0 0 24 24"><path fill="currentColor" d="M5 2h14v2h-1.500c0 3.700-2.200 6-4 8 1.800 2 4 4.300 4 8H19v2H5v-2h1.500c0-3.700 2.200-6 4-8-1.800-2-4-4.300-4-8H5zm3.600 18h6.800c-.4-2-1.900-3.700-3.400-5.300-1.500 1.600-3 3.300-3.400 5.300z"/></symbol>
 <symbol id="pause" viewBox="0 0 24 24"><path fill="currentColor" d="M6 4h4v16H6zM14 4h4v16h-4z"/></symbol>
 <symbol id="fast" viewBox="0 0 24 24"><path fill="currentColor" d="M2 5l9 7-9 7zM12 5l9 7-9 7z"/></symbol>

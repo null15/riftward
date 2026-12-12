@@ -1,0 +1,108 @@
+<!-- Frame 10: the camp's Adventure tab with Adventure 4 chosen. No enemy list. The dossier gives what changes from
+     tier to tier (enemy HP, enemy count), the run's shape (elites on 5 and 15, bosses on 10 and 20, the last wave),
+     and the affixes: Adventure 4 draws three of the five with the run seed, so three sockets are lit and the two
+     others stay dark. -->
+<style>
+.camp-scrim { position: absolute; inset: 0; z-index: 0; background: url(tex/grain.webp) 0 0 / 256px, #07090c; background-blend-mode: overlay; opacity: 0.5; }
+.stage > .plate, .stage > .abs { z-index: 1; }
+.world { left: 40px; top: 96px; width: 440px; height: 880px; padding: 18px 20px; display: flex; flex-direction: column; gap: 12px; }
+.thumb { position: relative; height: 222px; border-radius: 4px; overflow: hidden; box-shadow: 0 0 0 1px var(--shadow), inset 0 0 0 1px rgba(255, 255, 255, 0.08); }
+.thumb img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 50%; display: block; }
+.ladder { display: flex; flex-direction: column; gap: 6px; }
+.lrow { height: 47px; padding: 0 14px; display: flex; align-items: center; gap: 12px; }
+.lrow .n { width: 30px; }
+.lrow .end { margin-left: auto; display: flex; align-items: center; gap: 6px; }
+.lrow.sel { box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.75), 0 0 0 2px var(--accent), 0 0 14px rgba(var(--accent-rgb), 0.4); }
+.lrow.lock { opacity: 0.5; }
+.dos { left: 496px; top: 96px; width: 944px; height: 604px; padding: 22px 28px; display: flex; flex-direction: column; gap: 18px; }
+.facts3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+.fact { height: 104px; padding: 14px 18px; display: flex; flex-direction: column; justify-content: space-between; }
+.fact .row { gap: 8px; }
+.sockets { display: flex; gap: 14px; align-items: center; }
+.sock { width: 84px; height: 84px; border-radius: 42px; display: grid; place-items: center; }
+.sock .ic { width: 34px; height: 34px; }
+.sock.lit { color: var(--warn); box-shadow: inset 0 0 0 2px var(--warn), 0 0 18px rgba(255, 178, 74, 0.5), inset 0 2px 6px rgba(0, 0, 0, 0.7); }
+.sock.dark { color: rgba(150, 160, 170, 0.25); }
+.tl { position: relative; height: 132px; padding: 0 24px; }
+.tl .track { position: absolute; left: 36px; right: 36px; top: 62px; height: 8px; }
+.tl .tick { position: absolute; top: 58px; width: 2px; height: 16px; margin-left: -1px; border-radius: 1px; background: url(tex/grain.webp) 0 0 / 64px, #5a6672; background-blend-mode: overlay; }
+.tl .mk { position: absolute; top: 14px; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; gap: 30px; }
+.tl .mk .ic { width: 30px; height: 30px; }
+.tl .mk .num { font-weight: 700; }
+.rec { left: 1456px; top: 96px; width: 424px; height: 424px; padding: 18px 20px; display: flex; flex-direction: column; gap: 12px; }
+.rec .ln5 { height: 56px; padding: 0 16px; display: flex; align-items: center; gap: 10px; }
+.rec .ln5 .v { margin-left: auto; display: flex; align-items: center; gap: 8px; }
+.rec .ln5 .port { width: 40px; height: 40px; }
+</style>
+<div class="stage" data-skin="graphite" data-tab="adventure">
+  <img class="bg" src="art/camp.jpg" alt="">
+  <div class="camp-scrim"></div>
+<!--#include camp-->
+
+  <!-- World and tier -->
+  <div class="plate abs world" data-box="world">
+    <div class="row" style="gap:10px"><svg class="ic s28 c-acc"><use href="#i-crest"/></svg><span class="t-l">The Crossroads</span></div>
+    <div class="thumb"><img src="art/prep.jpg" alt=""></div>
+    <div class="ladder">
+      <div class="well lrow"><span class="n t-m num">1</span><span class="b">Adventure</span><span class="end c-good"><svg class="ic s20"><use href="#i-check"/></svg><span class="num bb">20</span><svg class="ic s20 c-bad"><use href="#i-heart"/></svg></span></div>
+      <div class="well lrow"><span class="n t-m num">2</span><span class="b">Adventure</span><span class="end c-good"><svg class="ic s20"><use href="#i-check"/></svg><span class="num bb">19</span><svg class="ic s20 c-bad"><use href="#i-heart"/></svg></span></div>
+      <div class="well lrow"><span class="n t-m num">3</span><span class="b">Adventure</span><span class="end c-good"><svg class="ic s20"><use href="#i-check"/></svg><span class="num bb">17</span><svg class="ic s20 c-bad"><use href="#i-heart"/></svg></span></div>
+      <div class="well lrow sel"><span class="n t-m num">4</span><span class="b">Adventure</span><span class="end c-good"><svg class="ic s20"><use href="#i-check"/></svg><span class="num bb">14</span><svg class="ic s20 c-bad"><use href="#i-heart"/></svg></span></div>
+      <div class="well lrow"><span class="n t-m num">5</span><span class="b">Adventure</span><span class="end c-good"><svg class="ic s20"><use href="#i-check"/></svg><span class="num bb">11</span><svg class="ic s20 c-bad"><use href="#i-heart"/></svg></span></div>
+      <div class="well lrow"><span class="n t-m num">6</span><span class="b">Adventure</span><span class="end c-good"><svg class="ic s20"><use href="#i-check"/></svg><span class="num bb">8</span><svg class="ic s20 c-bad"><use href="#i-heart"/></svg></span></div>
+      <div class="well lrow"><span class="n t-m num">7</span><span class="b">Adventure</span><span class="end c-good"><svg class="ic s20"><use href="#i-check"/></svg><span class="num bb">3</span><svg class="ic s20 c-bad"><use href="#i-heart"/></svg></span></div>
+      <div class="well lrow"><span class="n t-m num">8</span><span class="b">Adventure</span></div>
+      <div class="well lrow lock"><span class="n t-m num">9</span><span class="b">Adventure</span><span class="end"><svg class="ic s20"><use href="#i-lock"/></svg></span></div>
+      <div class="well lrow lock"><span class="n t-m num">10</span><span class="b">Adventure</span><span class="end"><svg class="ic s20"><use href="#i-lock"/></svg></span></div>
+    </div>
+  </div>
+
+  <!-- The dossier -->
+  <div class="plate abs dos" data-box="dossier">
+    <div class="row" style="gap:16px;align-items:baseline"><span class="t-xl">Adventure <span class="num">4</span></span><span class="t-m dim">The Crossroads</span></div>
+    <div class="facts3">
+      <div class="well fact"><span class="dim">Enemy health</span><span class="row"><svg class="ic s24 c-bad"><use href="#i-heart"/></svg><span class="t-l num c-bad" style="font-family:var(--f-text);font-weight:700">×1.55</span></span></div>
+      <div class="well fact"><span class="dim">Enemies</span><span class="row"><svg class="ic s24 c-warn"><use href="#e-swarmling"/></svg><span class="t-l num c-warn" style="font-family:var(--f-text);font-weight:700">+6%</span></span></div>
+      <div class="well fact"><span class="dim">Waves</span><span class="row"><svg class="ic s24 c-acc"><use href="#i-flag"/></svg><span class="t-l num" style="font-family:var(--f-text);font-weight:700">25</span></span></div>
+    </div>
+
+    <div class="col" style="gap:10px">
+      <div class="row" style="gap:12px"><span class="t-l">Affixes</span><span class="t-m num c-warn">3</span><span class="dim">drawn when the run begins</span></div>
+      <div class="well sockets" style="padding:18px 22px">
+        <div class="well sock lit"><svg class="ic"><use href="#question"/></svg></div>
+        <div class="well sock lit"><svg class="ic"><use href="#question"/></svg></div>
+        <div class="well sock lit"><svg class="ic"><use href="#question"/></svg></div>
+        <div class="well sock dark"><svg class="ic"><use href="#i-lock"/></svg></div>
+        <div class="well sock dark"><svg class="ic"><use href="#i-lock"/></svg></div>
+      </div>
+    </div>
+
+    <div class="col" style="gap:10px">
+      <span class="t-l">The run</span>
+      <div class="well tl" id="tl">
+        <div class="bar track"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Records -->
+  <div class="plate abs rec" data-box="records">
+    <span class="t-l">Records</span>
+    <div class="well ln5"><svg class="ic s24 c-good"><use href="#i-check"/></svg>Cleared<span class="v"><span class="t-m num">3</span></span></div>
+    <div class="well ln5"><svg class="ic s24 c-bad"><use href="#i-heart"/></svg>Most lives left<span class="v"><span class="t-m num">14</span></span></div>
+    <div class="well ln5"><svg class="ic s24 dim"><use href="#hourglass"/></svg>Fastest<span class="v"><span class="t-m num">24:18</span></span></div>
+    <div class="well ln5"><svg class="ic s24 c-bad"><use href="#i-sword"/></svg>Top hero<span class="v"><span class="port"><img src="hud:art/orrin-head.webp" alt=""></span><span class="t-m num">61,204</span></span></div>
+    <div class="well ln5"><svg class="ic s24 c-gold"><use href="#elite"/></svg>Bosses down<span class="v"><span class="t-m num">6</span><span class="dim">/</span><span class="t-m num">6</span></span></div>
+  </div>
+</div>
+<script>
+(() => {
+  const tl = document.getElementById('tl'), L = 36, W = 944 - 56 - 72;
+  const x = (w) => L + ((w - 1) / 24) * W;
+  let h = '';
+  for (let w = 1; w <= 25; w++) h += `<span class="tick" style="left:${x(w)}px"></span>`;
+  const mk = (w, icon, cls) => `<div class="mk ${cls}" style="left:${x(w)}px"><svg class="ic"><use href="#${icon}"/></svg><span class="num">${w}</span></div>`;
+  h += mk(1, 'i-play', 'dim') + mk(5, 'elite', 'c-warn') + mk(10, 'e-tyrant', 'c-bad') + mk(15, 'elite', 'c-warn') + mk(20, 'e-tyrant', 'c-bad') + mk(25, 'e-eater', 'c-bad');
+  tl.insertAdjacentHTML('beforeend', h);
+})();
+</script>

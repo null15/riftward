@@ -1,0 +1,36 @@
+<!-- The camp's frame: the top bar (Back, the five tabs, the account) and the footer (the chosen Adventure, Begin).
+     The stage's data-tab names the open tab. Same type and material as the battle HUD; no tracked capitals. -->
+<style>
+.cbar { left: 0; top: 0; width: 1920px; height: 76px; border-radius: 0; border-width: 0 0 1px; padding: 0 24px; display: flex; align-items: center; gap: 16px; }
+.cbar .tabs { position: absolute; left: 50%; top: 0; transform: translateX(-50%); height: 76px; display: flex; align-items: stretch; gap: 8px; }
+.ctab { position: relative; display: flex; align-items: center; gap: 10px; padding: 0 18px; color: var(--ink-2); }
+.ctab .kcap { min-width: 24px; height: 24px; }
+.stage[data-tab=adventure] .ctab.adventure, .stage[data-tab=runes] .ctab.runes { color: var(--ink); }
+.stage[data-tab=adventure] .ctab.adventure::after, .stage[data-tab=runes] .ctab.runes::after { content: ''; position: absolute; left: 10px; right: 10px; bottom: 0; height: 4px; border-radius: 2px 2px 0 0;
+  background: url(tex/grain.webp) 0 0 / 256px, var(--accent); background-blend-mode: overlay; box-shadow: 0 0 12px rgba(var(--accent-rgb), 0.6); }
+.acct { margin-left: auto; display: flex; align-items: center; gap: 12px; }
+.acct .lv { width: 48px; height: 48px; display: grid; place-items: center; }
+.acct .bar { width: 160px; height: 8px; }
+.cfoot { left: 0; top: 992px; width: 1920px; height: 88px; border-radius: 0; border-width: 1px 0 0; padding: 0 24px 0 32px; display: flex; align-items: center; gap: 18px; }
+.cfoot .go3 { margin-left: auto; width: 320px; height: 60px; font-size: 30px; }
+</style>
+  <div class="plate abs cbar" data-box="camp bar">
+    <div class="btn"><span class="k">Esc</span><span style="padding-left:30px">Back</span></div>
+    <div class="tabs">
+      <div class="ctab adventure"><span class="kcap">1</span><span class="t-m">Adventure</span></div>
+      <div class="ctab runes"><span class="kcap">2</span><span class="t-m">Runes</span></div>
+      <div class="ctab progress"><span class="kcap">3</span><span class="t-m">Progress</span></div>
+      <div class="ctab prestige"><span class="kcap">4</span><span class="t-m">Prestige</span></div>
+      <div class="ctab records"><span class="kcap">5</span><span class="t-m">Records</span></div>
+    </div>
+    <div class="acct">
+      <div class="well lv"><span class="t-m num">14</span></div>
+      <div class="col" style="gap:6px"><span class="b">Account level</span><div class="bar"><div class="fill" style="--c:var(--xp);width:62%"></div></div></div>
+    </div>
+  </div>
+  <div class="plate abs cfoot" data-box="camp footer">
+    <span class="t-l">Adventure <span class="num">4</span></span>
+    <span class="dim">The Crossroads</span>
+    <span class="chip"><svg class="ic"><use href="#i-flag"/></svg><span class="num">25</span><span class="dim">waves</span></span>
+    <div class="btn primary go3"><span class="k">Enter</span>Begin</div>
+  </div>

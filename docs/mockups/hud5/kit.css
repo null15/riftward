@@ -27,7 +27,12 @@
   font: 500 19px/1.3 var(--f-text); color: var(--ink); font-variant-numeric: tabular-nums lining-nums; }
 .stage[data-skin=gunmetal] { --accent: #b4e33d; --accent-rgb: 180, 227, 61; --accent-hi: #dcf79a; --accent-lo: #5f8a14;
   --edge: #7a828a; --edge-hi: rgba(210, 218, 226, 0.32);
-  --body: url(tex/gm-body.webp); --body-size: 256px; --well: url(tex/gm-well.webp); --face: url(tex/gm-face.webp); --strip: url(tex/gm-face.webp); }
+  --body: url(tex/gm-brushed.webp); --body-size: 256px; --well: url(tex/gm-well.webp); --face: url(tex/gm-face.webp); --strip: url(tex/gm-face.webp); }
+/* Gunmetal (round 4's 07): brushed metal, square corners, the cut-corner frame laid over each plate (it does not move the layout). */
+.stage[data-skin=gunmetal] .plate { border-radius: 2px; box-shadow: 0 8px 22px rgba(0, 0, 0, 0.55), 0 2px 4px rgba(0, 0, 0, 0.5); }
+.stage[data-skin=gunmetal] .plate:not(.abs) { position: relative; }
+.stage[data-skin=gunmetal] .plate::before { content: ''; position: absolute; inset: -1px; border: 7px solid transparent; border-image: url(tex/gm-frame.webp) 14 / 7px / 0 stretch; pointer-events: none; z-index: 1; }
+.stage[data-skin=gunmetal] .well, .stage[data-skin=gunmetal] .btn, .stage[data-skin=gunmetal] .slot, .stage[data-skin=gunmetal] .port, .stage[data-skin=gunmetal] .chip { border-radius: 2px; }
 .stage *, .stage *::before, .stage *::after { box-sizing: border-box; }
 .bg { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; z-index: -1; }
 .abs { position: absolute; }

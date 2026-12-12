@@ -1,0 +1,100 @@
+<!-- Frame 7: the talent pick, reworked. Straight cards on the same graphite as the rest of the HUD (no slanted ink
+     plates), one emblem each, the kind, then what changes as before and after numbers. Keys 1 to 3; Later (Esc)
+     keeps the star on her portrait. The path along the bottom shows her four talent levels. Kaede's real offer for
+     her level 4 slot: Afterimage, Keen Edge, Gale Step. -->
+<style>
+.scrim { position: absolute; inset: 0; z-index: 0; background: url(tex/grain.webp) 0 0 / 256px, #05070a; background-blend-mode: overlay; opacity: 0.74; }
+.fig { position: absolute; left: 96px; top: 120px; height: 960px; z-index: 1;
+  -webkit-mask-image: linear-gradient(#000 70%, transparent 98%); mask-image: linear-gradient(#000 70%, transparent 98%);
+  filter: drop-shadow(0 0 40px rgba(88, 227, 154, 0.18)); }
+.tp { left: 700px; top: 190px; width: 1124px; height: 676px; z-index: 2; padding: 24px 28px; }
+.tp .hd3 { display: flex; align-items: center; gap: 16px; height: 56px; }
+.tp .hd3 .attr { display: flex; align-items: center; gap: 6px; }
+.tp .cards3 { margin-top: 18px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+.tc { position: relative; height: 440px; padding: 18px 20px 20px; display: flex; flex-direction: column; gap: 12px; }
+.tc .em { height: 168px; display: grid; place-items: center; border-radius: 4px; }
+.tc .em svg { width: 136px; height: 136px; filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.7)); }
+.tc .kc { position: absolute; left: 12px; top: 12px; min-width: 40px; height: 40px; border-radius: 5px; display: grid; place-items: center; z-index: 2;
+  background: var(--face) 0 0 / 256px; border: 1px solid var(--edge); box-shadow: 0 0 0 1px var(--shadow), inset 0 1px 0 rgba(255, 255, 255, 0.14), inset 0 -2px 0 rgba(0, 0, 0, 0.3); font: 700 23px/1.2 var(--f-text); }
+.tc .kind { display: flex; align-items: center; gap: 10px; }
+.tc .lines { display: flex; flex-direction: column; gap: 4px; }
+.tc .ln { display: flex; align-items: center; gap: 8px; height: 32px; white-space: nowrap; }
+.tc .ln .ic { width: 22px; height: 22px; color: var(--ink-3); }
+.tc .ln .v { margin-left: auto; display: flex; align-items: center; gap: 6px; font-weight: 700; }
+.tc .ln .v .ic { width: 18px; height: 18px; color: var(--ink-3); }
+.tc .chips { margin-top: auto; display: flex; gap: 8px; }
+.tc.hov { box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.75), 0 0 0 2px var(--accent), 0 0 24px rgba(var(--accent-rgb), 0.45); }
+.tc.hov .kc { border-color: var(--accent-hi); color: var(--accent-hi); }
+.path { position: absolute; left: 28px; right: 28px; bottom: 24px; height: 96px; padding: 0 24px; display: flex; align-items: center; gap: 18px; }
+.path .node { display: flex; align-items: center; gap: 12px; }
+.path .node .slot { width: 64px; height: 64px; }
+.path .node .slot > svg.em2 { position: absolute; inset: 4px; width: 56px; height: 56px; }
+.path .link { flex: 1; height: 4px; border-radius: 2px; }
+.path .node.now .slot { box-shadow: 0 0 0 1px var(--shadow), 0 0 0 3px var(--gold), 0 0 16px rgba(244, 198, 92, 0.7); }
+.path .later { margin-left: 10px; }
+</style>
+<div class="stage" data-skin="graphite">
+  <img class="bg" src="art/hero.jpg" alt="">
+  <div class="scrim"></div>
+  <img class="fig" src="hud:art/kaede.webp" alt="">
+
+  <div class="plate abs tp" data-box="talent pick">
+    <div class="hd3">
+      <span class="t-xl">Kaede</span>
+      <span class="attr t-m c-agi"><svg class="ic s28"><use href="#a-agi"/></svg>Agility</span>
+      <span class="t-m dim">Blade Dancer</span>
+      <span class="chip c-gold" style="margin-left:auto;height:40px;padding:0 14px"><svg class="ic"><use href="#i-star"/></svg><span class="b">Level</span><span class="num bb">4</span><span class="b">talent</span></span>
+    </div>
+
+    <div class="cards3">
+      <div class="well tc">
+        <span class="kc">1</span>
+        <div class="plate em"><svg><use href="#t-afterimage"/></svg></div>
+        <span class="t-l">Afterimage</span>
+        <div class="kind"><span class="chip">Passive</span><span class="dim">Every third hit</span></div>
+        <div class="lines">
+          <div class="ln"><svg class="ic"><use href="#i-sword"/></svg>Extra hit<span class="v"><span class="num c-good">80%</span><span class="dim" style="font-weight:500">damage</span></span></div>
+          <div class="ln"><svg class="ic"><use href="#i-bolt"/></svg>Damage, about<span class="v num c-good">+27%</span></div>
+        </div>
+      </div>
+      <div class="well tc hov">
+        <span class="kc">2</span>
+        <div class="plate em"><svg><use href="#t-keen-edge"/></svg></div>
+        <span class="t-l">Keen Edge</span>
+        <div class="kind"><span class="chip">Passive</span><span class="dim">Always</span></div>
+        <div class="lines">
+          <div class="ln"><svg class="ic"><use href="#i-crit"/></svg>Crit chance<span class="v"><span class="num dim">31%</span><svg class="ic"><use href="#arrow"/></svg><span class="num c-good">43%</span></span></div>
+          <div class="ln"><svg class="ic"><use href="#i-crit"/></svg>Crit damage<span class="v"><span class="num dim">×2</span><svg class="ic"><use href="#arrow"/></svg><span class="num c-good">×2.4</span></span></div>
+        </div>
+        <div class="chips"><span class="chip"><svg class="ic" style="width:22px;height:22px"><use href="#t-bleeding-edge"/></svg><span class="c-good">More</span><span class="c-str">bleeds</span></span></div>
+      </div>
+      <div class="well tc">
+        <span class="kc">3</span>
+        <div class="plate em"><svg><use href="#t-gale-step"/></svg></div>
+        <span class="t-l">Gale Step</span>
+        <div class="kind"><span class="chip c-acc">Active</span><span class="dim">On herself</span></div>
+        <div class="lines">
+          <div class="ln"><svg class="ic"><use href="#i-bolt"/></svg>Attack speed<span class="v num c-good">+50%</span></div>
+          <div class="ln"><svg class="ic"><use href="#i-range"/></svg>Range<span class="v"><span class="num dim">3.5</span><svg class="ic"><use href="#arrow"/></svg><span class="num c-good">4.1</span></span></div>
+        </div>
+        <div class="chips">
+          <span class="chip c-mana"><svg class="ic"><use href="#i-mana"/></svg><span class="num">25</span></span>
+          <span class="chip"><svg class="ic dim"><use href="#hourglass"/></svg><span class="num">9</span><span class="dim">s</span></span>
+          <span class="chip"><svg class="ic c-good"><use href="#up"/></svg><span class="num">4</span><span class="dim">s</span></span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Her talent path -->
+    <div class="well path">
+      <div class="node"><div class="slot"><svg class="em2"><use href="#t-bleeding-edge"/></svg><span class="badge num">1</span></div></div>
+      <div class="link fill" style="--c:var(--accent)"></div>
+      <div class="node now"><div class="slot"><svg class="ic ghost" style="color:rgba(244,198,92,.7)"><use href="#question"/></svg><span class="badge num">4</span></div></div>
+      <div class="link bar"></div>
+      <div class="node"><div class="slot"><svg class="ic ghost"><use href="#i-lock"/></svg><span class="badge num dim">7</span></div></div>
+      <div class="link bar"></div>
+      <div class="node"><div class="slot" style="box-shadow:inset 0 0 0 2px rgba(244,198,92,.35)"><svg class="ic ghost"><use href="#i-lock"/></svg><span class="badge num dim">10</span></div><span class="b c-gold">Ultimate</span></div>
+      <div class="btn later"><span class="k">Esc</span><span style="padding-left:28px">Later</span></div>
+    </div>
+  </div>
+</div>

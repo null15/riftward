@@ -1,0 +1,117 @@
+<!-- Frame 9: the camp's Runes tab as cards. The equipped hand on top with the capacity it uses (each pip in the
+     colour of the rune using it), the collection below, filtered by school. Every card: cost in its corner, icon,
+     name, the bonus in green, the drawback in red; a locked card says how it unlocks. The runes are the 75 of the
+     rune work in progress (t3/runes-expedition-affinity); the account is level 14 with Adventure 7 cleared. -->
+<style>
+.camp-scrim { position: absolute; inset: 0; z-index: 0; background: url(tex/grain.webp) 0 0 / 256px, #07090c; background-blend-mode: overlay; opacity: 0.55; }
+.stage > .plate, .stage > .abs { z-index: 1; }
+.hand { left: 40px; top: 96px; width: 1840px; height: 270px; padding: 20px; display: flex; gap: 20px; }
+.capcol { width: 268px; display: flex; flex-direction: column; gap: 10px; padding: 4px 4px 0; }
+.pips { display: flex; gap: 5px; }
+.pips .pip { flex: 1; height: 14px; border-radius: 3px; }
+.pips .pip.free { background: var(--well) 0 0 / 256px; box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.85), 0 1px 0 rgba(255, 255, 255, 0.07); }
+.hcards { flex: 1; display: grid; grid-template-columns: repeat(7, 1fr); gap: 14px; }
+.coll { left: 40px; top: 382px; width: 1840px; height: 594px; padding: 16px 20px 20px; }
+.coll .ch { display: flex; align-items: center; gap: 10px; height: 44px; margin-bottom: 14px; }
+.coll .ch .chip { height: 40px; padding: 0 14px; }
+.coll .ch .chip.on { box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.75), 0 0 0 2px var(--accent); }
+.cgrid9 { display: grid; grid-template-columns: repeat(9, minmax(0, 1fr)); gap: 12px; }
+.rcard { position: relative; height: 240px; padding: 12px 12px 10px; display: flex; flex-direction: column; align-items: center; gap: 6px; text-align: center; overflow: hidden; }
+.rcard .sbar { position: absolute; left: 0; right: 0; top: 0; height: 4px; }
+.rcard .cost { position: absolute; left: 8px; top: 10px; min-width: 34px; height: 34px; padding: 0 6px; display: grid; place-items: center; color: var(--sc); }
+.rcard .ricon { width: 60px; height: 60px; border-radius: 30px; display: grid; place-items: center; color: var(--sc); flex: none; }
+.rcard .ricon .ic { width: 30px; height: 30px; filter: drop-shadow(0 0 6px color-mix(in srgb, var(--sc) 60%, transparent)); }
+.rcard .nm { font-weight: 700; white-space: nowrap; }
+.rcard .para { line-height: 1.2; }
+.rcard.big { height: 230px; }
+.rcard.big .ricon { width: 72px; height: 72px; border-radius: 36px; }
+.rcard.big .ricon .ic { width: 36px; height: 36px; }
+.rcard.big .nm { font-size: 23px; }
+.rcard.lock { opacity: 0.6; }
+.rcard.lock .ricon { color: var(--ink-3); }
+.rcard .lk { margin-top: auto; display: flex; align-items: center; gap: 6px; color: var(--ink-2); font-weight: 600; }
+.rcard.empty { justify-content: center; }
+.rcard.empty .ic { width: 30px; height: 30px; color: rgba(160, 175, 190, 0.25); }
+.more { position: absolute; right: 20px; bottom: 20px; }
+</style>
+<div class="stage" data-skin="graphite" data-tab="runes">
+  <img class="bg" src="art/camp.jpg" alt="">
+  <div class="camp-scrim"></div>
+<!--#include camp-->
+
+  <div class="plate abs hand" data-box="equipped">
+    <div class="capcol">
+      <span class="t-l">Equipped</span>
+      <div class="row" style="gap:10px;align-items:baseline"><span class="t-xl num">6</span><span class="t-l dim">/ <span class="num">7</span></span><span class="dim" style="margin-left:6px">capacity</span></div>
+      <div class="pips" id="pips"></div>
+      <div class="row dim" style="gap:8px;margin-top:6px"><svg class="ic s20 c-xp"><use href="#up"/></svg>Level <span class="num c-ink bb">15</span><span class="c-good b">+1</span></div>
+      <div class="btn off" style="margin-top:auto;width:120px"><svg class="ic"><use href="#clear"/></svg>Clear</div>
+    </div>
+    <div class="hcards" id="hand"></div>
+  </div>
+
+  <div class="plate abs coll" data-box="collection">
+    <div class="ch">
+      <span class="t-l" style="margin-right:12px">Collection</span>
+      <span class="chip on b">All</span>
+      <span class="chip b" style="color:#e8b54a"><svg class="ic"><use href="#i-coins"/></svg>Coffers</span>
+      <span class="chip b" style="color:#4fc3a1"><svg class="ic"><use href="#i-crest"/></svg>Command</span>
+      <span class="chip b" style="color:#7fa2ff"><svg class="ic"><use href="#i-shield"/></svg>Ward</span>
+      <span class="chip b" style="color:#e23fc6"><svg class="ic"><use href="#i-portal"/></svg>Pacts</span>
+      <span class="row" style="margin-left:auto;gap:8px"><span class="dim">Owned</span><span class="t-m num">48</span><span class="dim">/</span><span class="t-m num">75</span></span>
+    </div>
+    <div class="cgrid9" id="coll"></div>
+  </div>
+</div>
+<script>
+(() => {
+  const S = { coffers: '#e8b54a', command: '#4fc3a1', ward: '#7fa2ff', rift: '#e23fc6' };
+  // [name, school, icon, cost, bonus, drawback, lock]
+  const hand = [
+    ['War Chest', 'coffers', 'coins', 1, '+15 starting gold'],
+    ['Quickdraw', 'command', 'bolt', 2, '+6% attack speed'],
+    ['Stone Ward', 'ward', 'heart', 1, '+3 starting lives'],
+    ['Pathfinder', 'ward', 'spyglass', 1, '+15% expedition success'],
+    ['Greed Pact', 'rift', 'coins', 1, '+25% gold from kills', '+12% enemy HP'],
+  ];
+  const coll = [
+    ['Haggler', 'coffers', 'reroll', 1, '+1 free reroll each prep'],
+    ['Interest', 'coffers', 'bag', 2, '+5% interest, at most 10'],
+    ['Scavenger', 'coffers', 'bag', 1, '+60% item drops', '+10% Armoury prices'],
+    ['Tax Collector', 'coffers', 'coins', 1, '+12% gold per wave', '+20% Train prices'],
+    ['Treasure Hunter', 'coffers', 'skull', 1, '+75% gold from elites', '+5% elite HP'],
+    ['Windfall', 'coffers', 'chest', 2, '+100 starting gold', '−25% gold per wave', 'Level 21'],
+    ['Drillmaster', 'command', 'xp', 1, '+8% hero XP'],
+    ['Bloodlust', 'command', 'bolt', 1, '+12% attack speed', '−0.3 range'],
+    ['Killer Instinct', 'command', 'crit', 1, '+12% crit chance', '−4% attack damage'],
+    ['Spellweaver', 'command', 'mana', 1, '+40% mana regen', '−4% attack damage'],
+    ['Overcharge', 'command', 'star', 2, '+25% ability power', '−15% mana regen'],
+    ['Sunder', 'ward', 'gloves', 2, '−3 enemy armour', '+5% enemy speed'],
+    ['Mire', 'ward', 'anklet', 2, '−8% enemy speed', '+4% enemy HP'],
+    ['Giant Slayer', 'ward', 'skull', 1, '−20% elite HP', '+3% enemy speed', 'Clear Adventure 8'],
+    ['Rift Bargain', 'rift', 'portal', 0, '+60 starting gold', '+8% enemy HP', 'Clear Adventure 9'],
+    ['Blood Pact', 'rift', 'heart', -1, '+1 capacity', '−6 starting lives', 'Level 20'],
+    ['Frenzy Pact', 'rift', 'star', 1, '+20% attack damage', '+15% enemy HP', 'Prestige 4'],
+    ['Void Pact', 'rift', 'skull', -3, '+3 capacity', '+15% enemy HP', 'Prestige 5'],
+  ];
+  const card = ([name, school, icon, cost, good, bad, lock], big) => {
+    const c = cost < 0 ? `<span class="t-m num c-good">+${-cost}</span>` : `<span class="t-m num">${cost}</span>`;
+    return `<div class="well rcard${big ? ' big' : ''}${lock ? ' lock' : ''}" style="--sc:${S[school]}">
+      <div class="sbar fill" style="--c:${S[school]}"></div>
+      <div class="well cost">${c}</div>
+      <div class="plate ricon"><svg class="ic"><use href="#i-${lock ? 'lock' : icon}"/></svg></div>
+      <span class="nm">${name}</span>
+      <span class="para c-good">${good}</span>
+      ${bad ? `<span class="para c-bad">${bad}</span>` : ''}
+      ${lock ? `<span class="lk t-s">${lock}</span>` : ''}
+    </div>`;
+  };
+  document.getElementById('hand').innerHTML = hand.map((r) => card(r, true)).join('') +
+    '<div class="well rcard big empty"></div><div class="well rcard big empty"></div>';
+  document.getElementById('coll').innerHTML = coll.map((r) => card(r)).join('');
+  const pips = [];
+  for (const [, school, , cost] of hand) for (let i = 0; i < cost; i++) pips.push(`<span class="pip fill" style="--c:${S[school]}"></span>`);
+  while (pips.length < 7) pips.push('<span class="pip free"></span>');
+  document.getElementById('pips').innerHTML = pips.join('');
+})();
+</script>
