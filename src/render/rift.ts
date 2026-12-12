@@ -375,7 +375,7 @@ export function createRift(scene: Scene, base: Vector3, heading: number, quality
       uniforms.uTime.value = time;
       uniforms.uFlare.value = flare;
       // Dim on the road (nothing there may outshine the enemies), brighter as one comes through.
-      crackMaterial.color.setScalar(0.28 + 0.08 * Math.sin(time * 1.7) + 0.35 * flare).multiply(PALETTE.ember);
+      crackMaterial.color.setScalar(0.2 + 0.06 * Math.sin(time * 1.7) + 0.35 * flare).multiply(PALETTE.ember);
 
       for (let i = 0; i < rockCount; i++) {
         const r = rockSeeds[i]!;

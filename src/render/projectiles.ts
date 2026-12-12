@@ -25,8 +25,10 @@ import { ATLAS_COLS, ATLAS_ROWS, atlasOffset, projectileAtlas, SHAPE, type Shape
  * shock, a tracer, ball lightning, a void orb, a star lance or a spinning sun-hammer. The sim has already
  * dealt the damage; a projectile only carries the hit's feedback (its payload) to the moment it lands.
  *
- * Everything is drawn from three instanced meshes (heads from one texture atlas, trails, hammers) with
- * fixed pools, so a wave at full speed allocates nothing per frame.
+ * Everything is drawn from five instanced meshes with fixed pools, so a wave at full speed allocates
+ * nothing per frame: trails and heads each twice, once in her colour with normal blending (so the shape
+ * keeps its hue over a bright road) and once as an additive hot core on top, plus the gold hammers. The
+ * heads come from one texture atlas.
  */
 
 export type ShotKind = 'crescent' | 'cleave' | 'quake' | 'tracer' | 'spark' | 'orb' | 'lance' | 'hammer';
