@@ -862,7 +862,45 @@ the Builder tip once.
   and from 19 to 8% on 5: items carried more of the old curve than any
   other system, and the retune (section 3.7) gives it back through enemy HP.
 - Sources: shop, elite and boss drops, portal contracts, and chance drops
-  from regular enemies (section 3.4).
+  from regular enemies (section 3.4), expeditions (section 3.5) and the
+  loadout's Quartermaster.
+- **Rolled stats** (DEFAULT, 2026-12-12; owner, ask A27: "RPG elements on
+  heroes, gear stats"). Every item rolls **affixes** when it is made:
+  Common 0, Uncommon 1, Rare 2, Epic 2, Legendary 3, each a different stat.
+  An affix is a plain stat modifier on top of the item's own stats; it lives
+  on the item instance (`ItemInstance.affixes`) and reaches the hero only
+  through `collectModifiers` (rule 5). Its value is (base + per level x item
+  level) x the rarity's scale (Uncommon 1, Rare 1.2, Epic 1.4, Legendary
+  1.7) x a roll of 0.8 to 1.2, rounded to the stat's step
+  (`BALANCE.gear`):
+
+  | Stat | Base | Per item level | Item level 5 | Item level 25 | Weight |
+  | --- | --- | --- | --- | --- | --- |
+  | Strength, Agility, Intelligence (each) | 2 | 0.3 | +4 | +10 | 8 |
+  | Damage | 2 | 0.4 | +4 | +12 | 10 |
+  | Attack speed | 2% | 0.2% | +3% | +7% | 8 |
+  | Crit chance | 1% | 0.1% | +1.5% | +3.5% | 6 |
+  | Crit damage | 5% | 0.5% | +8% | +18% | 4 |
+  | Range | 0.1 | 0.006 | +0.15 | +0.25 | 4 |
+  | Ability power | 2 | 0.5 | +5 | +15 | 6 |
+  | Mana | 5 | 1 | +10 | +30 | 3 |
+  | Mana regen | 0.2 | 0.03 | +0.35 | +0.95 | 4 |
+  | Stun power | 3% | 0.2% | +4% | +8% | 3 |
+
+  (Values at an Uncommon's scale and a middle roll.)
+- **Item level**: the wave the item was made on (the wave being prepared or
+  fought). A contract's item reward adds the contract's slot level, an
+  expedition's loot the destination's bonus (2, 4, 6, 8). A merge's result
+  takes the highest level of the three, or the wave if higher, and rolls new
+  affixes. The loadout's starting item is level 1. A shop offer rolls its
+  item's level and affixes with the offer and shows them before it is
+  bought; a locked offer keeps them.
+- Affixes come from a second seeded stream (`state.gearRng`, the run seed
+  with an offset), never the run's main one, so shop, drop, contract and
+  combat rolls are the same as they were before affixes. Selling an item
+  pays its rarity's price, affixes or not.
+- HUD (lead): every item view and shop offer carries `level` and `affixes`,
+  short lines such as "+12 Damage" or "+5% Attack speed" (`affixText`).
 
 ### 3.4 Shop and economy
 

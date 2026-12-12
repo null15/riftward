@@ -65,7 +65,7 @@ import type {
   TipTone,
   TopView,
 } from '@/ui/store';
-import { effectParts, effectText, itemIcon, itemLines, num, percent, rewardShort, rewardText, talentLines } from './describe';
+import { affixText, effectParts, effectText, itemIcon, itemLines, num, percent, rewardShort, rewardText, talentLines } from './describe';
 
 /** View state owned by the app: everything the HUD shows that is not sim state. */
 export interface ViewState {
@@ -141,6 +141,8 @@ function itemView(sim: Sim, item: ItemInstance): ItemView {
     rarity: def.rarity,
     lines: itemLines(def),
     sell: Math.floor(shop.itemPrice[def.rarity] * shop.sellRefund),
+    level: item.level,
+    affixes: item.affixes.map(affixText),
   };
 }
 
@@ -210,6 +212,8 @@ function shopView(sim: Sim): ShopView {
         price: offer.price,
         locked: offer.locked,
         affordable: offer.price <= s.gold,
+        level: offer.level,
+        affixes: offer.affixes.map(affixText),
       };
     }),
     rerollCost: s.shop.rerollCost,

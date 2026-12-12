@@ -111,7 +111,7 @@ export function returnExpeditions(sim: Sim): void {
     let item = null;
     if (success) {
       const rarity = rollRarity(s, def.item, (r) => sim.itemsByRarity[r].length > 0 && (def.item[r] ?? 0) > 0);
-      if (rarity) item = giveRandomItem(sim, rarity, 'expedition');
+      if (rarity) item = giveRandomItem(sim, rarity, 'expedition', s.wave + def.itemLevel);
     }
     recomputeStats(sim, hero);
     grantXp(sim, hero, xp);

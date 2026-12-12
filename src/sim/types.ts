@@ -338,6 +338,34 @@ export interface BalanceDef {
   portal: PortalDef;
   /** Expeditions (DESIGN.md 3.5, ask A27): her success chance and what a failure still brings. */
   expedition: ExpeditionRulesDef;
+  /** Rolled item stats (DESIGN.md 3.3, ask A27). */
+  gear: GearDef;
+}
+
+/**
+ * Rolled item stats (DESIGN.md 3.3, "Rolled stats"; ask A27: "gear stats"). Every item rolls `count`
+ * affixes for its rarity when it is made, each a different stat from `affixes`. An affix's value is
+ * (base + perLevel * item level) * scale[rarity] * a roll between `roll.min` and `roll.max`, rounded to
+ * its `step`. The item level is the wave it was made on (plus the slot level for a contract's reward,
+ * plus the destination's bonus for an expedition's).
+ */
+export interface GearDef {
+  count: RarityWeights;
+  scale: RarityWeights;
+  roll: { min: number; max: number };
+  affixes: GearAffixDef[];
+}
+
+export interface GearAffixDef {
+  stat: StatKey;
+  /** 'add' gives a flat value, 'mul' a share (0.05 = +5%). */
+  mode: 'add' | 'mul';
+  base: number;
+  perLevel: number;
+  /** Relative chance to be rolled. */
+  weight: number;
+  /** The value is rounded to this step, and never rolls below it. */
+  step: number;
 }
 
 /**
@@ -624,6 +652,10 @@ export type GameSpeed = 1 | 2 | 3;
 export interface ItemInstance {
   uid: number;
   defId: string;
+  /** Item level: the wave it was made on, plus the slot level (contracts) or the destination's bonus (expeditions). */
+  level: number;
+  /** Rolled affixes (DESIGN.md 3.3): stat modifiers on top of the item's own. */
+  affixes: StatModifier[];
 }
 
 export interface HeroBuff {
@@ -730,6 +762,9 @@ export interface ShopItemOffer {
   itemId: string;
   price: number;
   locked: boolean;
+  /** The item's level and affixes, rolled with the offer: the item bought is this one. */
+  level: number;
+  affixes: StatModifier[];
 }
 
 export interface ShopState {
@@ -832,6 +867,11 @@ export interface SimState {
   /** Leaks of this run that cost no lives so far (the loadout's Bulwark). */
   freeLeaksUsed: number;
   rng: number;
+  /**
+   * A second seeded stream, for item affixes only (DESIGN.md 3.3): rolling them never moves the main
+   * stream, so shop, drop and combat rolls stay where they were before items had affixes.
+   */
+  gearRng: number;
   phase: Phase;
   tier: number;
   /** Ids of this run's affixes. */

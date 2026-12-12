@@ -1,23 +1,29 @@
 import { OK, fail, findHero, type Sim } from './core';
+import { currentItemLevel, rollAffixes } from './gear';
 import { recomputeAllStats } from './heroes';
 import { pick } from './rng';
-import type { CommandResult, ItemInstance, ItemSource, Rarity } from './types';
+import type { CommandResult, ItemInstance, ItemSource, Rarity, StatModifier } from './types';
 import { RARITIES, rollRarity } from './rarity';
 
-/** Adds a new item to the stash. */
-export function giveItem(sim: Sim, itemId: string, source: ItemSource): ItemInstance {
-  if (!sim.itemDefs.has(itemId)) throw new Error(`unknown item "${itemId}"`);
-  const item: ItemInstance = { uid: sim.state.nextId++, defId: itemId };
+/**
+ * Adds a new item to the stash. Its level is `level` (default: the wave being prepared or fought) and
+ * its affixes are rolled for its rarity and level, unless `affixes` are given (a shop offer's).
+ */
+export function giveItem(sim: Sim, itemId: string, source: ItemSource, level?: number, affixes?: StatModifier[]): ItemInstance {
+  const def = sim.itemDefs.get(itemId);
+  if (!def) throw new Error(`unknown item "${itemId}"`);
+  const itemLevel = level ?? currentItemLevel(sim);
+  const item: ItemInstance = { uid: sim.state.nextId++, defId: itemId, level: itemLevel, affixes: affixes ?? rollAffixes(sim, def.rarity, itemLevel) };
   sim.state.stash.push(item);
   sim.events.push({ type: 'itemGained', itemUid: item.uid, itemId, source });
   return item;
 }
 
 /** Adds a random item of one rarity to the stash. Returns null when the rarity has no items. */
-export function giveRandomItem(sim: Sim, rarity: Rarity, source: ItemSource): ItemInstance | null {
+export function giveRandomItem(sim: Sim, rarity: Rarity, source: ItemSource, level?: number): ItemInstance | null {
   const pool = sim.itemsByRarity[rarity];
   if (pool.length === 0) return null;
-  return giveItem(sim, pick(sim.state, pool).id, source);
+  return giveItem(sim, pick(sim.state, pool).id, source, level);
 }
 
 export function equipItem(sim: Sim, itemUid: number, heroUid: number, slot?: number): CommandResult {
@@ -51,7 +57,8 @@ export function unequipItem(sim: Sim, heroUid: number, slot: number): CommandRes
 
 /**
  * Merge: `mergeCount` stash items of one rarity become one random item whose rarity is rolled
- * from `mergeOdds` (mostly the same rarity, sometimes one up, rarely two).
+ * from `mergeOdds` (mostly the same rarity, sometimes one up, rarely two). Its level is the highest
+ * of the three and the current wave; its affixes are rolled anew.
  */
 export function mergeItems(sim: Sim, itemUids: readonly number[]): CommandResult {
   const s = sim.state;
@@ -65,9 +72,10 @@ export function mergeItems(sim: Sim, itemUids: readonly number[]): CommandResult
   const usable = (r: Rarity): boolean => sim.itemsByRarity[r].length > 0 && (odds?.[r] ?? 0) > 0;
   if (!odds || !RARITIES.some(usable)) return fail('these items cannot be merged further');
 
+  const level = Math.max(currentItemLevel(sim), ...items.map((i) => i!.level));
   s.stash = s.stash.filter((i) => !itemUids.includes(i.uid));
   const rolled = rollRarity(s, odds, usable)!;
-  const result = giveRandomItem(sim, rolled, 'merge')!;
+  const result = giveRandomItem(sim, rolled, 'merge', level)!;
   s.stats.itemsMerged += 1;
   sim.events.push({ type: 'itemsMerged', consumed: [...itemUids], itemUid: result.uid, itemId: result.defId, from: rarity, rarity: rolled });
   return OK;

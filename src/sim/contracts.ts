@@ -248,12 +248,12 @@ export function settleContracts(sim: Sim): void {
       } else if (reward.kind === 'xp') {
         for (const hero of s.heroes) if (isFinished(hero)) grantXp(sim, hero, reward.amount);
       } else {
-        giveRandomItem(sim, reward.rarity, 'contract');
+        giveRandomItem(sim, reward.rarity, 'contract', s.wave + contract.level);
       }
       if (spoils) {
         const odds = oddsAtWave(sim.content.balance.drops.odds, Math.max(1, s.wave), sim.waves.length);
         const rarity = rollRarity(s, odds, (r) => sim.itemsByRarity[r].length > 0 && odds[r] > 0);
-        if (rarity) giveRandomItem(sim, rarity, 'contract');
+        if (rarity) giveRandomItem(sim, rarity, 'contract', s.wave + contract.level);
       }
     } else {
       s.stats.contractsFailed += 1;

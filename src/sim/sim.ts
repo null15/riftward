@@ -8,6 +8,7 @@ import { recallExpedition, returnExpeditions, sendExpedition } from './expeditio
 import { benchHero, pickTalent, placeHero, recomputeStats, sellHero } from './heroes';
 import { equipItem, giveRandomItem, mergeItems, sellItem, unequipItem } from './items';
 import { NO_PERKS, interestGold, mendedLives } from './perks';
+import { gearSeed } from './gear';
 import { buildMap } from './map';
 import { RARITIES } from './rarity';
 import { rngSeed } from './rng';
@@ -68,6 +69,7 @@ export function createSim(content: Content, seed: number, options: SimOptions = 
       tick: 0,
       freeLeaksUsed: 0,
       rng: rngSeed(seed),
+      gearRng: gearSeed(seed),
       phase: 'prep',
       tier,
       affixes: affixes.map((a) => a.id),
@@ -116,7 +118,7 @@ export function createSim(content: Content, seed: number, options: SimOptions = 
   sim.state.shop = emptyShop(sim);
   openShop(sim);
   refreshPortal(sim);
-  for (let i = 0; i < perks.startItems; i++) giveRandomItem(sim, 'common', 'loadout');
+  for (let i = 0; i < perks.startItems; i++) giveRandomItem(sim, 'common', 'loadout', 1);
   sim.events = []; // the opening rolls are not news
   return sim;
 }

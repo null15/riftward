@@ -114,6 +114,28 @@ export const BALANCE: BalanceDef = {
   // Expeditions (ask A27): 75% at the recommended level, 10 points per level above or below, 40 to 95%.
   // A failure still brings 40% of the gold and XP, no item.
   expedition: { chance: { base: 0.75, perLevel: 0.1, min: 0.4, max: 0.95 }, failShare: 0.4 },
+  // Rolled item stats (DESIGN.md 3.3, ask A27: "gear stats"): affixes per rarity, each a different stat,
+  // worth (base + perLevel * item level) * scale[rarity] * a roll of 0.8 to 1.2. Item level is the wave
+  // (plus the slot level for contract rewards, the destination's bonus for expedition loot).
+  gear: {
+    count: { common: 0, uncommon: 1, rare: 2, epic: 2, legendary: 3 },
+    scale: { common: 1, uncommon: 1, rare: 1.2, epic: 1.4, legendary: 1.7 },
+    roll: { min: 0.8, max: 1.2 },
+    affixes: [
+      { stat: 'str', mode: 'add', base: 2, perLevel: 0.3, weight: 8, step: 1 },
+      { stat: 'agi', mode: 'add', base: 2, perLevel: 0.3, weight: 8, step: 1 },
+      { stat: 'int', mode: 'add', base: 2, perLevel: 0.3, weight: 8, step: 1 },
+      { stat: 'damage', mode: 'add', base: 2, perLevel: 0.4, weight: 10, step: 1 },
+      { stat: 'attackSpeed', mode: 'mul', base: 0.02, perLevel: 0.002, weight: 8, step: 0.01 },
+      { stat: 'critChance', mode: 'add', base: 0.01, perLevel: 0.001, weight: 6, step: 0.005 },
+      { stat: 'critMultiplier', mode: 'add', base: 0.05, perLevel: 0.005, weight: 4, step: 0.01 },
+      { stat: 'range', mode: 'add', base: 0.1, perLevel: 0.006, weight: 4, step: 0.05 },
+      { stat: 'abilityPower', mode: 'add', base: 2, perLevel: 0.5, weight: 6, step: 1 },
+      { stat: 'maxMana', mode: 'add', base: 5, perLevel: 1, weight: 3, step: 1 },
+      { stat: 'manaRegen', mode: 'add', base: 0.2, perLevel: 0.03, weight: 4, step: 0.05 },
+      { stat: 'stunPower', mode: 'mul', base: 0.03, perLevel: 0.002, weight: 3, step: 0.01 },
+    ],
+  },
 };
 
 /** Wave schedule and difficulty curve for one Adventure (DESIGN.md section 2). */

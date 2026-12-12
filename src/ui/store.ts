@@ -63,6 +63,10 @@ export interface ItemView {
   lines: string[];
   /** Gold paid when sold from the stash. */
   sell: number;
+  /** Item level (DESIGN.md 3.3): the wave it was made on, plus the slot level or the destination's bonus. */
+  level: number;
+  /** Its rolled affixes as short lines, for its tooltip: "+12 Damage", "+5% Attack speed". */
+  affixes: string[];
 }
 
 export interface ShopItemView {
@@ -76,6 +80,9 @@ export interface ShopItemView {
   price: number;
   locked: boolean;
   affordable: boolean;
+  /** The offer's item level and rolled affixes (the item bought is this one): "+12 Damage". */
+  level: number;
+  affixes: string[];
 }
 
 export interface ShopView {

@@ -221,4 +221,49 @@ describe('HUD snapshot', () => {
     expect(combat.train[0]!.canTrain).toBe(false);
     expect(JSON.parse(JSON.stringify(combat))).toEqual(combat);
   });
+
+  it('shows slot levels, attunement, thresholds, expeditions, away heroes and item affixes (ask A27)', () => {
+    const sim = newSim(3);
+    sim.state.gold = 1000;
+    dispatch(sim, { type: 'buyHero', slot: cheapestHeroSlot(sim) });
+    dispatch(sim, { type: 'buyHero', slot: cheapestHeroSlot(sim) });
+    const [a, b] = sim.state.bench;
+    dispatch(sim, { type: 'buyCommand' });
+    const start = buildSnapshot(sim, newViewState(), account).contracts;
+    expect(start.attunement).toBe(0);
+    expect(start.slots.map((p) => [p.level, p.maxLevel])).toEqual([1, 2, 3, 4, 5].map(() => [1, 10]));
+    expect(start.list.every((c) => c.level === 1)).toBe(true);
+    expect(start.unlocks.map((u) => u.attunement)).toEqual([...start.unlocks.map((u) => u.attunement)].sort((x, y) => x - y));
+    expect(start.unlocks.every((u) => !u.reached)).toBe(true);
+    expect(start.expeditions.map((e) => e.id)).toEqual(CONTENT.expeditions.map((e) => e.id));
+    const near = start.expeditions[0]!;
+    expect(near).toMatchObject({ unlocked: false, blocker: `opens at attunement ${near.attunement}`, away: null, returnWave: 1 + near.waves });
+    expect(near.items.reduce((sum, i) => sum + i.chance, 0)).toBeCloseTo(1);
+    expect(near.chances.map((c) => c.uid)).toEqual([a!.uid, b!.uid]);
+
+    sim.state.attunement = near.attunement;
+    expect(dispatch(sim, { type: 'sendExpedition', heroUid: a!.uid, expeditionId: near.id })).toEqual({ ok: true });
+    const sent = buildSnapshot(sim, newViewState(), account);
+    expect(sent.contracts.expeditions[0]!.away).toMatchObject({ uid: a!.uid, returnWave: 1 + near.waves });
+    expect(sent.contracts.expeditions[0]!.blocker).toBe('a hero is already there');
+    expect(sent.roster.away).toEqual([
+      expect.objectContaining({ uid: a!.uid, expeditionId: near.id, returnWave: 1 + near.waves, wavesLeft: near.waves, canRecall: true }),
+    ]);
+    expect(sent.roster.heroes.map((h) => h.uid)).toEqual([b!.uid]);
+
+    // Items of Uncommon and up roll affixes: a shop offer shows them, and the item bought keeps them.
+    let slot = -1;
+    for (let i = 0; i < 30 && slot < 0; i++) {
+      slot = sim.state.shop.items.findIndex((o) => o !== null && o.affixes.length > 0);
+      if (slot < 0) dispatch(sim, { type: 'rerollShop', kind: 'item' });
+    }
+    const offer = buildSnapshot(sim, newViewState(), account).shop.items[slot]!;
+    expect(offer.affixes.length).toBe(CONTENT.balance.gear.count[offer.rarity]);
+    for (const line of offer.affixes) expect(line).toMatch(/^\+[\d.]+%? [A-Z][a-z]+( [a-z]+)?$/);
+    expect(offer.level).toBe(1);
+    dispatch(sim, { type: 'buyItem', slot });
+    const bought = buildSnapshot(sim, newViewState(), account).stash.items.at(-1)!;
+    expect(bought).toMatchObject({ defId: offer.defId, level: 1, affixes: offer.affixes });
+    expect(JSON.parse(JSON.stringify(sent))).toEqual(sent);
+  });
 });
