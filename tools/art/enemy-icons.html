@@ -1,0 +1,22 @@
+<!doctype html>
+<!--
+  Dev-time only, never shipped: renders each enemy model as a small cel-shaded icon for the HUD
+  (ask A45, the wave band's enemy icons). Open it on the dev server (`node --run dev`, then
+  /tools/art/enemy-icons.html); it draws every icon on the page and, with ?post=URL, POSTs each
+  PNG to URL/<kind>.png. `tools/art/enemy-icons.py` turns the PNGs into src/ui/hud/art/enemies/*.webp.
+-->
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Enemy icons</title>
+    <style>
+      body { margin: 0; padding: 16px; background: #20242b; color: #ccd; font: 13px sans-serif; }
+      figure { display: inline-block; margin: 8px; text-align: center; }
+      canvas { background: repeating-conic-gradient(#2a2f37 0 25%, #333943 0 50%) 0 0 / 16px 16px; }
+    </style>
+  </head>
+  <body>
+    <div id="out"></div>
+    <script type="module" src="./enemy-icons.ts"></script>
+  </body>
+</html>

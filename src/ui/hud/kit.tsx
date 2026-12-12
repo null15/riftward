@@ -40,6 +40,18 @@ export const figureUrls = (): string[] =>
     .filter(([path]) => path.endsWith('.webp') && !path.endsWith('-head.webp') && !path.startsWith('./art/key'))
     .map(([, url]) => url);
 
+const ENEMY_ART = import.meta.glob<string>('./art/enemies/*.webp', { eager: true, query: '?url', import: 'default' });
+
+/**
+ * An enemy kind's icon, rendered from its own field model (`tools/art/enemy-icons.html`, ask A45). A kind with no
+ * icon yet shows its initial. `pact` rings it in the Portal's pink for enemies a signed contract adds.
+ */
+export function EnemyIcon({ enemyId, name, pact, className }: { enemyId: string; name: string; pact?: boolean; className?: string }) {
+  const url = ENEMY_ART[`./art/enemies/${enemyId}.webp`];
+  const cls = ['eicon', pact ? 'pact' : '', className ?? ''].join(' ').trim();
+  return url ? <img className={cls} src={url} alt={name} draggable={false} /> : <span className={`${cls} none`} aria-label={name}>{name.charAt(0)}</span>;
+}
+
 /** The title's key art (ask A25): 2560 by 1440, and a 1280 by 720 copy for small windows. */
 export const KEY_ART = { large: ART['./art/key.webp']!, small: ART['./art/key-small.webp']! };
 

@@ -1,8 +1,8 @@
 import type { GameSpeed } from '@/sim';
-import type { EconomyView, NextWaveView } from '@/ui/store';
+import type { EconomyView, NextWaveView, TipLine, WaveEnemyView } from '@/ui/store';
 import { useActions, useSection } from '@/ui/context';
-import { armorLabel, armorSentence } from './matchup';
-import { Icon, Portrait, tipProps } from './kit';
+import { armorLabel } from './matchup';
+import { EnemyIcon, Icon, Portrait, tipProps, type TipContent } from './kit';
 
 /**
  * The column of portraits on the left edge: the Builder first (it stands off screen in the opening view, so
@@ -134,23 +134,41 @@ export function GroupPanel() {
 const NEXT_SPEED: Record<GameSpeed, GameSpeed> = { 1: 2, 2: 3, 3: 1 };
 const WAVE_TAG = { normal: null, elite: 'Elite', boss: 'Boss', final: 'Final boss' } as const;
 
-/** A wave's hover: each enemy with its count, wave trait and armour, and the heroes strong against that armour. */
-function waveTip(economy: EconomyView, w: NextWaveView) {
+/** A wave's hover (ask A50): each enemy as a labelled row (count and name, its armour), then who answers each armour. */
+function waveTip(economy: EconomyView, w: NextWaveView): TipContent {
   const tag = WAVE_TAG[w.kind];
-  return {
-    title: `Wave ${w.wave}`,
-    sub: tag || undefined,
-    lines: w.enemies.map(
-      (e) =>
-        `${e.count} ${e.name}${e.trait ? ` (${e.trait.name})` : ''}, ${armorLabel(e.armorType, e.armorName)}${e.fromContracts > 0 ? `, ${e.fromContracts} from contracts` : ''}. ${armorSentence(economy, e.armorType)}`,
-    ),
-  };
+  const lines: TipLine[] = w.enemies.map((e) => ({
+    label: `${e.count} ${e.name}${e.trait ? ` (${e.trait.name})` : ''}`,
+    value: armorLabel(e.armorType, e.armorName),
+    tone: e.fromContracts > 0 ? ('accent' as const) : undefined,
+  }));
+  const armours = [...new Map(w.enemies.map((e) => [e.armorType, e])).values()];
+  const answers = armours.flatMap((e): TipLine[] => {
+    const names = economy.matchups.filter((m) => m.strong.some((s) => s.armorType === e.armorType)).map((m) => m.heroName);
+    return names.length > 0 ? [{ label: armorLabel(e.armorType, e.armorName), value: names.join(', '), tone: 'good' }] : [];
+  });
+  if (answers.length > 0) lines.push({ section: 'Strong against it' }, ...answers);
+  const pact = w.enemies.reduce((n, e) => n + e.fromContracts, 0);
+  if (pact > 0) lines.push({ hint: `${pact} from signed contracts.` });
+  return { title: `Wave ${w.wave}`, sub: tag || undefined, lines };
+}
+
+/** One enemy kind in a wave: its icon and count, with its name when there is room. */
+function WaveFoe({ e, named }: { e: WaveEnemyView; named: boolean }) {
+  return (
+    <span className={`wf ${e.fromContracts > 0 ? 'deal' : ''}`}>
+      <EnemyIcon enemyId={e.enemyId} name={e.name} pact={e.fromContracts > 0} />
+      <span className="num">{e.count}</span>
+      {named && <span className="wf-nm ell">{e.name}</span>}
+    </span>
+  );
 }
 
 /**
- * The wave dock under the title at the top of the screen (owner, 2026-12-12, ask A19: "I want to move this UI,
- * start wave etc at the top, you can hover to see detailed info"): the coming wave in one line and the two after it (ask A23; a hover lists each
- * enemy, its group and the heroes who answer it), Start wave or Pause, and the speed.
+ * The wave band under the title (asks A19, A23 and A45: "put start wave in center below wave 1 of 25 ... current
+ * wave left side and wave about to come on right side, icons"): on the left the wave about to start, or the one
+ * running, with each enemy's icon, count and name; Start wave or Pause and the speed in the centre; on the right
+ * the next two waves as icons. A hover on either side lists each enemy and the heroes who answer it.
  */
 export function WaveDock() {
   const top = useSection('top');
@@ -159,46 +177,28 @@ export function WaveDock() {
   if (top.phase !== 'prep' && top.phase !== 'combat') return null;
   const prep = top.phase === 'prep';
   const warn = prep && top.fielded === 0 ? 'Place a hero first' : null;
-  // Ask A23: the next wave and the two after it. Between waves the first is the coming one; during a wave,
-  // the one after it.
-  const [next, ...later] = economy.upcoming;
-  const tag = next ? WAVE_TAG[next.kind] : null;
+  const now = economy.nextWave;
+  const later = economy.upcoming.filter((w) => w.wave !== now?.wave).slice(0, 2);
+  const tag = now ? WAVE_TAG[now.kind] : null;
   return (
     <div className="dock pe">
-      {next && (
-        <div className="nw" {...tipProps(waveTip(economy, next))}>
-          <span className="nw-lbl">Next</span>
-          {tag && <span className="tag">{tag}</span>}
-          {next.enemies.slice(0, 3).map((e) => (
-            <span key={e.enemyId} className={`nw-e ${e.fromContracts > 0 ? 'deal' : ''}`}>
-              <span className="num">{e.count}</span>
-              <span className="ell">{e.name}</span>
-            </span>
-          ))}
-          {next.enemies.length > 3 && <span className="nw-more">+{next.enemies.length - 3}</span>}
-        </div>
-      )}
-      {later.map((w) => {
-        const laterTag = WAVE_TAG[w.kind];
-        const lead = w.enemies.reduce<(typeof w.enemies)[number] | undefined>((best, e) => (best && best.count >= e.count ? best : e), undefined);
-        const rest = w.enemies.length - (laterTag ? 0 : 1);
-        return (
-          <div key={w.wave} className="nw later" {...tipProps(waveTip(economy, w))}>
-            <span className="nw-lbl num">W{w.wave}</span>
-            {laterTag ? (
-              <span className="tag">{laterTag}</span>
-            ) : (
-              lead && (
-                <span className="nw-e">
-                  <span className="num">{lead.count}</span>
-                  <span className="ell">{lead.name}</span>
-                </span>
-              )
+      <div className="wb-side now">
+        {now && (
+          <div className="wb" {...tipProps(waveTip(economy, now))}>
+            <span className="wb-lbl">{prep ? 'Coming' : 'Now'}</span>
+            {tag && <span className="tag">{tag}</span>}
+            {now.enemies.slice(0, 3).map((e) => (
+              <WaveFoe key={e.enemyId} e={e} named={now.enemies.length <= 2} />
+            ))}
+            {now.enemies.length > 3 && <span className="nw-more">+{now.enemies.length - 3}</span>}
+            {!prep && (
+              <span className="wb-left" {...tipProps({ title: 'Enemies left', lines: ['On the road and still to come out of the rift.'] })}>
+                <span className="num">{top.enemiesLeft}</span> left
+              </span>
             )}
-            {rest > 0 && <span className="nw-more">+{rest}</span>}
           </div>
-        );
-      })}
+        )}
+      </div>
       <div className="go">
         {prep ? (
           <button type="button" className="btn start" disabled={warn !== null} onClick={() => send({ type: 'startWave' })} {...tipProps(warn ? { title: warn } : null)}>
@@ -219,6 +219,21 @@ export function WaveDock() {
         >
           <span className="n num">{top.speed}×</span>
         </button>
+      </div>
+      <div className="wb-side next">
+        {later.map((w) => {
+          const laterTag = WAVE_TAG[w.kind];
+          return (
+            <div key={w.wave} className="wb later" {...tipProps(waveTip(economy, w))}>
+              <span className="wb-lbl num">W{w.wave}</span>
+              {laterTag && <span className="tag">{laterTag}</span>}
+              {w.enemies.slice(0, 3).map((e) => (
+                <WaveFoe key={e.enemyId} e={e} named={false} />
+              ))}
+              {w.enemies.length > 3 && <span className="nw-more">+{w.enemies.length - 3}</span>}
+            </div>
+          );
+        })}
       </div>
     </div>
   );

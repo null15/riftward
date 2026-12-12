@@ -95,20 +95,34 @@
 .hud .placing-tip .cap { font-size: 16px; }
 .hud .group-panel { position: absolute; left: 50%; bottom: 76px; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 8px 12px; white-space: nowrap; }
 .hud .group-panel .row-chips { display: flex; gap: 8px; }
-/* The wave dock under the title (ask A19): the next wave, Start wave or Pause, and the speed. */
-.hud .dock { position: absolute; left: 50%; top: 58px; transform: translateX(-50%); display: flex; align-items: center; gap: 8px; white-space: nowrap; }
+/* The wave band under the title (asks A19, A23, A45): this wave left, Start wave centred, the next two right. */
+.hud .dock { position: absolute; left: 50%; top: 58px; transform: translateX(-50%); width: min(960px, calc(100% - 152px)); display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 8px; white-space: nowrap; pointer-events: none; }
+.hud .dock > * { pointer-events: auto; }
+.hud .dock .wb-side { display: flex; gap: 6px; min-width: 0; pointer-events: none; }
+.hud .dock .wb-side > * { pointer-events: auto; }
+.hud .dock .wb-side.now { justify-content: flex-end; }
+.hud .dock .wb-side.next { justify-content: flex-start; }
 .hud .dock .go { display: flex; gap: 6px; }
 .hud .dock .go .start { width: 176px; height: 40px; }
 .hud .dock .go .speed { width: 40px; height: 40px; }
-.hud .dock .nw { display: flex; align-items: center; gap: 10px; height: 40px; padding: 0 12px; border-radius: 4px; max-width: 300px; overflow: hidden;
+.hud .dock .wb { display: flex; align-items: center; gap: 10px; height: 40px; padding: 0 12px 0 10px; border-radius: 4px; min-width: 0; overflow: hidden;
   background: url(./tex/v01-body.webp) 0 0 / 256px 256px; border: 1.5px solid var(--edge); box-shadow: 0 0 0 1px var(--shadow), 0 6px 16px rgba(0, 0, 0, 0.45); cursor: help; }
-.hud .dock .nw-lbl { font: 800 11px/1 var(--f); text-transform: uppercase; letter-spacing: 0.08em; color: var(--ink-lo); }
+.hud .dock .wb.later { gap: 6px; padding: 0 10px 0 8px; opacity: 0.88; }
+.hud .dock .wb-lbl { font: 800 11px/1 var(--f); text-transform: uppercase; letter-spacing: 0.08em; color: var(--ink-lo); }
 .hud .dock .tag { font: 800 11px/1 var(--f); text-transform: uppercase; letter-spacing: 0.06em; color: #ffb14d; }
-.hud .dock .nw-e { display: inline-flex; gap: 4px; align-items: baseline; min-width: 0; font-size: 13px; color: #dfe4e9; }
-.hud .dock .nw-e .num { font-weight: 800; color: #fff; }
-.hud .dock .nw-e.deal .num { color: #e889c8; }
+.hud .dock .wf { display: inline-flex; align-items: center; gap: 3px; min-width: 0; font-size: 13px; color: #dfe4e9; }
+.hud .dock .wf .num { font-weight: 800; color: #fff; }
+.hud .dock .wf.deal .num { color: #e889c8; }
+.hud .dock .wf-nm { margin-left: 2px; max-width: 110px; }
+.hud .dock .wb.later .wf .num { font-size: 12px; }
 .hud .dock .nw-more { font: 700 12px/1 var(--f); color: var(--ink-lo); }
-.hud .dock .nw.later { max-width: 168px; gap: 8px; padding: 0 10px; opacity: 0.86; }
+.hud .dock .wb-left { margin-left: 2px; padding-left: 10px; border-left: 1px solid rgba(255, 255, 255, 0.1); font-size: 12px; color: var(--ink-lo); }
+.hud .dock .wb-left .num { font-weight: 800; color: #fff; }
+/* Enemy icons (ask A45), rendered from each kind's field model. */
+.hud .eicon { flex: none; width: 30px; height: 30px; object-fit: contain; }
+.hud .wb.later .eicon { width: 26px; height: 26px; }
+.hud .eicon.pact { border-radius: 50%; box-shadow: 0 0 0 1.5px rgba(226, 63, 198, 0.85), 0 0 8px rgba(226, 63, 198, 0.5); }
+.hud .eicon.none { display: inline-grid; place-items: center; border-radius: 50%; background: rgba(255, 255, 255, 0.08); font: 800 13px/1 var(--f); color: var(--ink-hi); }
 
 /* The building bar along the bottom edge (ask A19): one console button per building. */
 .hud .bbar { position: absolute; left: 50%; bottom: 10px; transform: translateX(-50%); display: flex; gap: 6px; padding: 5px; border-radius: 6px;

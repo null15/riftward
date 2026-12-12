@@ -414,9 +414,19 @@ Consequences:
   damage meter; the talent pick. Third playtest layout (owner, 2026-12-12,
   ask A19: "move this UI, start wave etc at the top, you can hover to see
   detailed info" and "the portal, tavern, items, blabla to display at the
-  bottom"): the wave dock sits under the wave title (`WaveDock` in
-  `General.tsx`: a Next chip whose hover lists every enemy of the next wave
-  with its group, Start wave or Pause on Space, the speed button); the
+  bottom"): the wave band sits under the wave title (`WaveDock` in
+  `General.tsx`; ask A45: "put start wave in center below wave 1 of 25 ...
+  current wave left side and wave about to come on right side, icons"). A
+  three-column grid keeps Start wave (Pause during a wave, Space) and the
+  speed button centred under the title; on its left the wave about to
+  start ("Coming") or running ("Now", with the enemies left), each enemy
+  as its icon, count and, for one or two kinds, its name; on its right the
+  next two waves as icons and counts. Enemy icons are rendered from each
+  kind's own field model (`tools/art/enemy-icons.html`, encoded by
+  `tools/art/enemy-icons.py` into `src/ui/hud/art/enemies/`, 128 px with a
+  dark outline; `EnemyIcon` in `kit.tsx`); enemies a signed contract adds
+  have a pink ring and count. A hover lists each enemy and its armour, then
+  the heroes strong against each armour; the
   building bar (`BuildingBar.tsx`) is centred on the bottom edge with one
   button per building (icon, name, a status line, its key). In windows 660
   pixels tall or less and 1200 wide or less it moves left of the hero card.
