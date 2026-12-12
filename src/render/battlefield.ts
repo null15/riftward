@@ -823,7 +823,16 @@ export function createBattlefield(
     enemyScale: (defId) => enemyScales.get(defId) ?? 1,
     enemyBody: (enemyId, defId) => bodyKind(defId, portalIds.has(enemyId)),
     flash,
-    onLand: (landing) => input.onLand?.(landing),
+    onLand: (landing) => {
+      // Ask A47: the big moments knock the camera. An ultimate landing, an elite or a boss falling.
+      if (landing.kind === 'cast' && landing.big) rts.shake(0.42);
+      else if (landing.kind === 'kill') {
+        const kind = sim.enemyDefs.get(landing.enemyDefId)?.kind;
+        if (kind === 'boss') rts.shake(0.75);
+        else if (kind === 'elite') rts.shake(0.4);
+      }
+      input.onLand?.(landing);
+    },
   });
 
   // ---------- per-frame view of the world ----------
@@ -934,6 +943,7 @@ export function createBattlefield(
           }
           case 'leak': {
             ward.leak();
+            rts.shake(0.35);
             floaters.alarm();
             floaters.pop(above(ward.crystal, 1.1), `−${e.hpLost}`, 'leak');
             effects.ring(ward.seal, leakColor, 2.4 * CELL, 0.6);
@@ -1041,7 +1051,13 @@ export function createBattlefield(
       const rect = canvas.getBoundingClientRect();
       return { x: Math.round(rect.left + ((p.x + 1) / 2) * rect.width), y: Math.round(rect.top + ((1 - p.y) / 2) * rect.height) };
     };
-    (window as unknown as { __battlefield?: Battlefield & { screenOf: typeof screenOf; info: typeof renderer.info } }).__battlefield = { ...api, screenOf, info: renderer.info };
+    (window as unknown as { __battlefield?: Battlefield & { screenOf: typeof screenOf; info: typeof renderer.info; shake: (t: number) => void; cameraAt: () => number[] } }).__battlefield = {
+      ...api,
+      screenOf,
+      info: renderer.info,
+      shake: (t: number) => rts.shake(t),
+      cameraAt: () => camera.position.toArray(),
+    };
   }
   return api;
 }

@@ -26,6 +26,11 @@ export interface RtsCamera {
   /** Screen-edge panning, on by default; off while a title, menu or result covers the map. */
   setEdgePan(on: boolean): void;
   setViewport(width: number, height: number): void;
+  /**
+   * Shakes the view (ask A47): adds `trauma` (0 to 1, summed and capped at 1), which fades in about two thirds of a
+   * second. The offset grows with the square of the trauma, so small knocks stay subtle. Off under reduced motion.
+   */
+  shake(trauma: number): void;
   dispose(): void;
 }
 
@@ -59,6 +64,9 @@ const WHEEL_ZOOM = 0.0014;
 const EDGE_PX = 12;
 /** Higher is snappier. Applies to pan and zoom smoothing. */
 const SMOOTHING = 14;
+/** Trauma lost per second, and the largest shake offset as a share of the camera's distance (about 0.4 units at the opening view). */
+const SHAKE_FADE = 1.5;
+const SHAKE_REACH = 0.011;
 
 const PAN_KEYS: Record<string, readonly [number, number]> = {
   KeyW: [0, -1],
@@ -241,9 +249,14 @@ export function createRtsCamera(options: RtsCameraOptions): RtsCamera {
   element.addEventListener('auxclick', onAuxClick);
   document.addEventListener('mouseout', onPageLeave);
 
+  // Shake: trauma fades linearly; the offset is a sum of incommensurate sines, a cheap smooth noise.
+  const still = typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let trauma = 0;
+  let shakeClock = 0;
+  const jolt = { x: 0, y: 0 };
   function place(): void {
-    camera.position.set(now.x, sinE * now.distance, now.z + cosE * now.distance);
-    camera.lookAt(now.x, 0, now.z);
+    camera.position.set(now.x + jolt.x, sinE * now.distance + jolt.y, now.z + cosE * now.distance);
+    camera.lookAt(now.x + jolt.x, jolt.y, now.z);
     camera.updateMatrixWorld();
   }
   /** Sets the zoom limits for the current window shape and, until the player takes over, the default view. */
@@ -312,7 +325,21 @@ export function createRtsCamera(options: RtsCameraOptions): RtsCamera {
       now.x += (goal.x - now.x) * t;
       now.z += (goal.z - now.z) * t;
       now.distance += (goal.distance - now.distance) * t;
+      if (trauma > 0) {
+        trauma = Math.max(0, trauma - dt * SHAKE_FADE);
+        shakeClock += dt;
+        const amp = trauma * trauma * SHAKE_REACH * now.distance;
+        jolt.x = amp * (Math.sin(shakeClock * 47) * 0.6 + Math.sin(shakeClock * 83 + 1.3) * 0.4);
+        jolt.y = amp * (Math.sin(shakeClock * 59 + 0.7) * 0.6 + Math.sin(shakeClock * 97 + 2.1) * 0.4);
+      } else {
+        jolt.x = jolt.y = 0;
+      }
       place();
+    },
+
+    shake(amount) {
+      if (still) return;
+      trauma = Math.min(1, trauma + amount);
     },
 
     setEdgePan(on) {

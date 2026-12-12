@@ -374,7 +374,12 @@ Consequences:
   of a window edge (owner, 2026-12-12, ask A12: "not possible to move camera
   with cursor on edges like in RTS"; `EDGE_PX` in `src/render/camera.ts`,
   off while a menu covers the field and when the mouse leaves the page),
-  never beyond what the furthest zoom shows. No minimap yet.
+  never beyond what the furthest zoom shows. No minimap yet. The big
+  moments knock the camera (ask A47, `shake` in `camera.ts`): an ultimate
+  landing (trauma 0.42), an elite falling (0.4), a boss falling (0.75), a
+  leak (0.35). Trauma fades at 1.5 a second and the offset is its square
+  times 1.1% of the camera's distance, so a boss's fall moves the view about
+  10 pixels at 1080p and an ultimate about 3; reduced motion turns it off.
 - **Scale (owner, 2026-12-11):** one cell is 2 world units and a hero is 2.4
   tall (1.2 cells; it was 3.8 before the match to Reference A). Enemies walk
   in one line through the middle of the
