@@ -38,7 +38,7 @@ import { ringGlowTexture } from './procedural';
 import { createRift } from './rift';
 import { createWard } from './ward';
 import { createProgressRings, type ProgressRing } from './progress';
-import { createWorld } from './world';
+import { createWorld, type PadMark } from './world';
 
 /**
  * 3D view of the battlefield. It only reads sim state and reacts to sim events;
@@ -814,7 +814,7 @@ export function createBattlefield(
 
   // ---------- per-frame view of the world ----------
   /** Cells that hold a hero, with the colour of the pad under it: her level's tier (ask A05), grey at level 1. */
-  const occupied = new Map<number, Color>();
+  const occupied = new Map<number, PadMark>();
   const tierColors = new Map<string, Color>();
   const tierColor = (level: number): Color => {
     const hex = levelTier(level).color;
@@ -828,11 +828,13 @@ export function createBattlefield(
     if (!color) padColors.set(defId, (color = new Color(sim.heroDefs.get(defId)?.visual.color ?? '#ffffff')));
     return color;
   };
-  const dimColors = new Map<number, Color>();
-  const dimmed = (uid: number, color: Color, k: number): Color => {
-    let out = dimColors.get(uid);
-    if (!out) dimColors.set(uid, (out = new Color()));
-    return out.copy(color).multiplyScalar(k);
+  const padMarks = new Map<number, PadMark>();
+  const padMark = (uid: number, color: Color, bright: number): PadMark => {
+    let mark = padMarks.get(uid);
+    if (!mark) padMarks.set(uid, (mark = { color, bright }));
+    mark.color = color;
+    mark.bright = bright;
+    return mark;
   };
   let aspect = 1;
 
@@ -862,7 +864,7 @@ export function createBattlefield(
       for (const hero of sim.state.heroes) {
         // An unfinished hero's pad is dim and brightens as the Builder finishes her.
         const color = tierColor(hero.level);
-        occupied.set(hero.row * cols + hero.col, hero.progress >= 1 ? color : dimmed(hero.uid, color, 0.35 + 0.45 * hero.progress));
+        occupied.set(hero.row * cols + hero.col, padMark(hero.uid, color, hero.progress >= 1 ? 1 : 0.35 + 0.45 * hero.progress));
       }
       let hover: { col: number; row: number } | null = null;
       if (placing && pointer) {

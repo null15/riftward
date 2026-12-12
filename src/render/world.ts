@@ -55,11 +55,17 @@ export interface World {
    * @param clock seconds since start, for slow animation
    * @param view where the camera looks; the shadow frustum follows it
    * @param placing true while the player is placing a hero: every free cell a hero may stand on shows
-   * @param occupied tile keys (row * cols + col) that hold a hero, with the colour of that hero's pad
+   * @param occupied tile keys (row * cols + col) that hold a hero, with that hero's pad: its colour
+   *   (one shared object per colour, so its tint is cached) and how bright it is, 1 for a finished hero
    * @param hover the cell under the pointer, marked while placing: bright if a hero fits there, red if not
    */
-  update(clock: number, view: WorldView, placing: boolean, occupied: ReadonlyMap<number, Color>, hover: { col: number; row: number } | null): void;
+  update(clock: number, view: WorldView, placing: boolean, occupied: ReadonlyMap<number, PadMark>, hover: { col: number; row: number } | null): void;
   dispose(): void;
+}
+/** One hero's pad: its colour and its brightness (below 1 while the Builder has not finished her). */
+export interface PadMark {
+  color: Color;
+  bright: number;
 }
 export interface WorldView {
   readonly x: number;
@@ -481,12 +487,14 @@ export function createWorld(scene: Scene, map: MapRuntime, quality: keyof typeof
     return tint;
   };
   const lineColor = new Color();
+  const padWash = new Color();
+  const padLight = new Color();
   const padPosition = new Vector3();
   const padScale = new Vector3();
   const noTurn = new Quaternion();
   /** How much of a cell the kerb covers on a lawn cell beside the road. */
   const kerbInset = KERB.width / CELL;
-  const isPad = (occupied: ReadonlyMap<number, Color>, c: number, r: number): boolean =>
+  const isPad = (occupied: ReadonlyMap<number, PadMark>, c: number, r: number): boolean =>
     c >= 0 && r >= 0 && c < cols && r < rows && occupied.has(r * cols + c);
   const isRoadCell = (c: number, r: number): boolean => c >= 0 && r >= 0 && c < cols && r < rows && map.pathTiles.has(r * cols + c);
   // The cell under the pointer while placing.
@@ -648,8 +656,10 @@ export function createWorld(scene: Scene, map: MapRuntime, quality: keyof typeof
       }
       marks.instanceColor!.needsUpdate = true;
       let padCount = 0;
-      for (const [key, color] of occupied) {
-        const [tint, light] = padTint(color);
+      for (const [key, pad] of occupied) {
+        const [baseTint, baseLight] = padTint(pad.color);
+        const tint = padWash.copy(baseTint).multiplyScalar(pad.bright);
+        const light = padLight.copy(baseLight).multiplyScalar(pad.bright);
         const c = key % cols;
         const r = Math.floor(key / cols);
         // Sides beside the road stop at the kerb's inner face and do not spill.

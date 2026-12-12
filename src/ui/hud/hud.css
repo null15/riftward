@@ -72,7 +72,7 @@
 .hud .sq { width: 40px; height: 40px; border-radius: 4px; display: grid; place-items: center; position: relative; flex: none;
   background: linear-gradient(var(--btn-hi), var(--btn-lo)); border: 1px solid var(--btn-edge); box-shadow: 0 0 0 1px var(--shadow), inset 0 1px 0 rgba(255, 255, 255, 0.08); }
 .hud .sq .ico { width: 20px; height: 20px; fill: #c9d1d9; }
-.hud .notice { position: absolute; left: 50%; top: 64px; transform: translateX(-50%); max-width: 560px; padding: 6px 14px; border-radius: 4px; text-align: center;
+.hud .notice { position: absolute; left: 50%; top: 106px; z-index: 5; transform: translateX(-50%); max-width: 560px; padding: 6px 14px; border-radius: 4px; text-align: center;
   background: rgba(12, 15, 18, 0.88); border: 1px solid var(--edge-lo); box-shadow: 0 0 0 1px var(--shadow); font-size: 15px; color: #ffe7a8; }
 
 /* Hero column (general mode): every owned hero; a click selects. Level at the foot, a star when a talent waits. */

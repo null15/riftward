@@ -211,7 +211,8 @@ describe('HUD snapshot', () => {
 
     dispatch(sim, { type: 'startWave' });
     const combat = buildSnapshot(sim, newViewState(), account).economy;
-    expect(combat.command.canBuy).toBe(false);
+    // Command trades during waves (A14); Train does not.
+    expect(combat.command.canBuy).toBe(true);
     expect(combat.train[0]!.canTrain).toBe(false);
     expect(JSON.parse(JSON.stringify(combat))).toEqual(combat);
   });

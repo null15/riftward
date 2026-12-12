@@ -595,7 +595,8 @@ export function economyView(sim: Sim): EconomyView {
       used: s.heroes.length,
       max: sim.content.balance.command.max,
       nextPrice: price,
-      canBuy: prep && price !== null && s.gold >= price && s.heroes.length + s.bench.length > 0,
+      // Command trades during waves too, like the shop (A14); Train stays between waves.
+      canBuy: (prep || s.phase === 'combat') && price !== null && s.gold >= price && s.heroes.length + s.bench.length > 0,
     },
     train: ownedHeroes(sim).map((h) => {
       const cost = trainPrice(sim, h);
