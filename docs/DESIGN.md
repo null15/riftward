@@ -184,6 +184,20 @@ Consequences:
   07's gunmetal skin and its brackets round the selected pad are the first
   extras if time allows. The real HUD is ported from the 01 mockup CSS in
   one timeboxed pass, with no new options shown to the owner.
+- **HUD round 5 (owner, 2026-12-12, fourth playtest, asks A35 and A39):**
+  "Fix the font, my first impression seeing this UI is that it gives me a
+  headache, because it feels \"all over the place\"" and "I believe we're
+  gonna need mockups". The mockup rounds are open again (round 5,
+  `docs/mockups/hud5`, built from the owner's reference images). LOCKED
+  type system, from its sheet `01-type`: Barlow for text and numbers,
+  Barlow Condensed for titles and headings (both SIL OFL, bundled in
+  `src/ui/hud/fonts`), five sizes and no others (title 35, heading 24,
+  value 18, body 15, caption 13 layer pixels, so 44, 30, 23, 19 and 16 at
+  1080p; tokens `--fs-title` to `--fs-cap` in `hud.css`), sentence case, no
+  letter spacing, tabular digits, colour for the category of a word
+  (attribute, attack, armour, rarity, value). Mulish and the Marcellus serif
+  are gone from the HUD, the camp and the title. `src/ui/hud/type.test.ts`
+  fails on a size off the scale, a third face, tracking or forced capitals.
 - **HUD mockups, round 4 (2026-12-12, owner picked 01 and 07):** ten
   variations of skin B in `docs/mockups/hud4`, each in three states (nothing
   selected, Kaede selected, Tavern clicked); renders in

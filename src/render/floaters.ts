@@ -70,7 +70,7 @@ export function createFloaters(container: HTMLElement): Floaters {
   for (let i = 0; i < POOL; i++) {
     const el = document.createElement('div');
     el.style.cssText =
-      "position:absolute;left:0;top:0;white-space:nowrap;font-family:'Mulish HUD',system-ui,sans-serif;" +
+      "position:absolute;left:0;top:0;white-space:nowrap;font-family:'Barlow HUD',system-ui,sans-serif;" +
       'font-variant-numeric:lining-nums tabular-nums;letter-spacing:0.01em;display:none;will-change:transform,opacity;' +
       'transform-origin:50% 100%;' +
       'text-shadow:0 1px 0 #000,0 0 3px rgba(0,0,0,0.9),0 0 8px rgba(0,0,0,0.6)';
