@@ -1,0 +1,23 @@
+{
+  "note": "Which item each tile of each generated sheet is, in reading order; null = not used. Sheets are in /root/.local/share/riftward/art-src/icons (outside the repo). Prompts and picks: docs/notes/portraits-v3.md.",
+  "sheets": [
+    {
+      "file": "sheetA-VDHL0hdqyTqzPIgmY82O.png",
+      "generation": "VDHL0hdqyTqzPIgmY82O",
+      "tiles": [
+        "iron-band", "swift-anklet", "sage-charm", null, "hunting-gloves", "spyglass",
+        "ogre-gauntlets", "windrunner-boots", "star-codex", null, null, "focus-crystal", "stormcoil",
+        "frostbrand", "ember-heart", "breaker-maul", null, "riftblade", "staff-of-nine-suns", null,
+        "phantom-cloak", "war-drum", null, "heart-of-the-rift", "crown-of-the-crossroads", null, null
+      ]
+    },
+    {
+      "file": "sheetB-QbWY41qqvT45LOdxJxV5.png",
+      "generation": "QbWY41qqvT45LOdxJxV5",
+      "tiles": [
+        "mana-vial", null, "whetstone", "worldsplitter",
+        "serrated-blade", "farsight-lens", "hunters-sigil", "titans-girdle"
+      ]
+    }
+  ]
+}

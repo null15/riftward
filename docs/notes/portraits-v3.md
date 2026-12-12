@@ -70,7 +70,7 @@ and the icons.
 katana sweeps up across her body from her hip, a teal slash trail behind it,
 amber eyes locked on the viewer with a small dangerous smile. Bold ink,
 flat colour fields, halftone dot screens in the teal background. The left of
-the picture is a flat graphite field (`#16202a`) with a few faint teal speed
+the picture is a flat graphite field (`#162029`) with a few faint teal speed
 lines, for the title and menu.
 
 - **Direction only from the owner's reference.** Nothing of that card game
@@ -117,3 +117,57 @@ Prompt:
 > Her design, exactly as in the references: glossy black hair in a high ponytail tied with a red cord and a small silver wind-chime hairpin, side bangs that frame the face; a jade-green cropped jacket with a layered white collar, wide sleeves ending at the elbow and gold wind-swirl embroidery on the hems; a jade and gold lamellar guard on her left shoulder; black fingerless arm guards; a katana with a white cord-wrapped hilt and a dark red lacquered scabbard. She is an adult woman and fully dressed.
 >
 > Constraints: no text, no letters, no logo, no frame, no border, no signature, no watermark, no second character, no stars, no star shapes.
+
+## 4. Item icons (A13)
+
+`src/ui/hud/items/<itemId>.webp`: one square painted icon per item in
+`src/data/items.ts` (26), 128 px, 3.7 to 7.2 KB each (145 KB in all).
+`src/ui/hud/items/index.ts` exports `ITEM_ICONS`, a `Record<string, string>`
+from item id to the file's URL (Vite `import.meta.glob` with `?url`), and
+`index.test.ts` checks that every item has exactly one icon and nothing
+else does, that each is 128 x 128 and under 15 KB.
+
+- **The idea from Azeroth Survivors 3** (`addon/AS3/Bag.lua`, read only):
+  a square painted icon inside a frame drawn in the rarity's colour. No code
+  or art was copied. Here the icon has no frame of its own; the HUD draws
+  it in CSS. AS3's rarity colours, for reference: Common white, Uncommon
+  `#1fff00`, Rare `#0070dd`, Epic `#a335ee`, Legendary `#ff8000`.
+- **Style:** a hand-painted fantasy RPG inventory icon. One object centred
+  at about 80% of the tile, a slight three-quarter angle, a bold dark
+  outline, a warm key light from the top left and a teal rim light on the
+  right, on its own dark vignette that glows in the object's own colour.
+  Every icon reads at 40 px (`tools/art/sheets/icons.webp` shows each at
+  128 px and at 40 px in its rarity frame).
+- **How:** two grid sheets from GPT Image 2.6 Sunburst (16:9, 2K, high,
+  opaque, 275 credits each), the same style paragraph in both, so they
+  match. Sheet A asked for 28 tiles (26 items and two spare designs); the
+  model drew 27, dropping the mana vial, and made the tiles uneven. Sheet B
+  (8 tiles) drew the mana vial and new designs for six icons that were weak
+  or alike at 40 px: the whetstone (a grey block, low contrast), the
+  serrated blade (thin), the farsight lens and the hunter's sigil (two
+  round gold discs), the Titan's girdle (read as a bracelet) and
+  Worldsplitter (too plain for a legendary). B's versions won all seven.
+  `tools/art/icons.json` records which tile is which item;
+  `python3 -I tools/art/icons.py --src /root/.local/share/riftward/art-src/icons`
+  finds the tiles by their black gutters, pads each to a square with its own
+  border colour (so nothing is cut off) and writes the WebP files.
+- **Sheets** (outside the repo): `sheetA-VDHL0hdqyTqzPIgmY82O.png`,
+  `sheetB-QbWY41qqvT45LOdxJxV5.png` in `/root/.local/share/riftward/art-src/icons`.
+
+Sheet A prompt:
+
+> A sprite sheet of 28 inventory item icons for an original fantasy hero tower-defense game, arranged in an exact grid of 7 columns and 4 rows of equal square tiles that fill the whole image, separated by thin straight pure black gutters. Every tile holds exactly one item and nothing else.
+>
+> Icon style, the same for all 28 so they read as one set: a hand-painted fantasy RPG inventory icon. One object, centred, filling about 80% of its tile, seen at a slight three-quarter angle, with a bold, clean dark outline and big simple readable shapes so it reads at 40 pixels. Lit from the top left by a warm key light with a crisp highlight, a cool teal rim light on the right edge, rich saturated colour, crisp painted edges, no blur. Each tile has its own dark vignette background: near-black graphite at the edges and corners, rising to a soft glow in the item's own main colour right behind the object. No frame, no border, no bevel, no text, no letters, no numbers, no watermark.
+>
+> Tiles, left to right, top to bottom:
+> Row 1: 1. a heavy dark iron ring band with rivets; 2. a silver anklet chain with three small white feather charms; 3. a small carved jade amulet on a leather cord, a blue rune glowing in its centre; 4. a grey whetstone block with a few bright orange sparks flying off one end; 5. a pair of brown leather archer's gloves with a red wrist strap; 6. a brass spyglass, extended, with a leather grip; 7. a small round glass vial of glowing blue mana liquid with a cork.
+> Row 2: 8. a huge iron gauntlet with knuckle spikes and green-grey leather; 9. a pair of light green leather boots with small white wings at the ankles; 10. a thick dark blue book with a gold eight-pointed star on the cover and gold corners; 11. a short dagger with a long jagged serrated steel edge and a black grip; 12. a round monocle lens in an ornate gold rim, the glass glowing pale gold; 13. a tall violet faceted crystal in a small silver claw stand; 14. a copper coil spring crackling with violet-blue lightning.
+> Row 3: 15. a straight sword blade sheathed in jagged pale blue ice and frost; 16. a glowing orange-red ember stone shaped like a heart, small flames licking its top; 17. a heavy war maul with a square grey stone head bound in iron bands; 18. a round bronze medallion engraved with an arrowhead over a target ring; 19. a curved sword with a dark violet blade split by a glowing magenta crack; 20. the top of a golden staff crowned by a ring of nine small blazing suns; 21. a massive wide leather belt with a huge golden buckle.
+> Row 4: 22. a hooded dark teal cloak whose edges fade into ghostly mist; 23. a small round war drum of hide and wood, painted with a red band, two drumsticks crossed on it; 24. a massive greatsword cracked down its blade with molten orange light; 25. a dark crystal heart with a swirling magenta rift glowing inside; 26. a golden crown with four tall points and a teal compass gem at its front; 27. a small round jade charm carved with a spiral, on a blue cord; 28. a bronze disc sigil engraved with a hawk's eye and crossed arrows.
+
+Sheet B prompt: the same first two paragraphs for "8 inventory item icons ...
+4 columns and 2 rows of equal tiles", then:
+
+> Row 1: 1. a small round-bellied glass flask of glowing bright blue mana liquid, a cork stopper and a leather tie at the neck; 2. a slim corked glass vial of glowing bright blue liquid with a silver cap, standing upright; 3. a dark slate whetstone with a short steel blade being drawn along it, bright orange sparks flying; 4. a colossal ornate greatsword, its broad blade split down the middle by a glowing molten-orange fissure, a heavy gold crossguard.
+> Row 2: 5. a curved short sword with a saw-toothed edge and a red-wrapped grip; 6. an ornate brass eyepiece lens with a glowing golden eye shape in the glass; 7. a bronze emblem shaped like a hawk's head with two crossed arrows behind it; 8. a massive armoured war belt of overlapping iron plates with a large golden lion-head buckle.
