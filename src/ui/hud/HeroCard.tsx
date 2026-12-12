@@ -1,7 +1,7 @@
 import { useActions, useSection } from '@/ui/context';
 import type { HeroView, TalentSlotView, TipTone } from '@/ui/store';
 import { matchupOf, matchupSentence, matchupShort } from './matchup';
-import { Icon, ItemPic, Portrait, Window, clearTip, rarityClass, rarityFrame, rarityName, tipProps } from './kit';
+import { Icon, ItemPic, Portrait, Window, clearTip, itemTip, rarityClass, rarityFrame, rarityName, tipProps } from './kit';
 
 /** The colour of a stat's value in its tooltip: attributes in their own colours (ask A15). */
 const STAT_TONE: Record<string, TipTone | undefined> = { Strength: 'str', Agility: 'agi', Intellect: 'int', Intelligence: 'int', Mana: 'mana', Damage: 'gold', Critical: 'gold' };
@@ -132,7 +132,7 @@ export function HeroCard() {
                 clearTip();
                 send({ type: 'unequipItem', heroUid: hero.uid, slot });
               }}
-              {...tipProps({ title: item.name, sub: rarityName(item.rarity), titleClass: rarityClass(item.rarity), lines: [...item.lines, 'Click to put it in the stash.'] })}
+              {...tipProps(itemTip(item, 'Click to put it in the stash.'))}
             >
               <ItemPic id={item.defId} icon={item.icon} />
             </button>
@@ -228,12 +228,7 @@ export function Stash() {
               clearTip();
               send({ type: 'equipItem', itemUid: item.uid, heroUid: hero.uid });
             }}
-            {...tipProps({
-              title: item.name,
-              sub: rarityName(item.rarity),
-              titleClass: rarityClass(item.rarity),
-              lines: [...item.lines, stash.equipTo?.free ? `Click to give it to ${hero.name}.` : `${hero.name} has no free slot.`],
-            })}
+            {...tipProps(itemTip(item, stash.equipTo?.free ? `Click to give it to ${hero.name}.` : `${hero.name} has no free slot.`))}
           >
             <ItemPic id={item.defId} icon={item.icon} />
           </button>

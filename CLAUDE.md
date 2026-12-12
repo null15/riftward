@@ -140,15 +140,23 @@ on the hero card (L), each hero's attack type in its colour on her card and
 Tavern offer, armour and wave-trait chips on the enemy card (the armour
 chip's hover is the damage table's column), the next three waves beside
 Start wave, the five Portal slots left (easy) to right (hard) with skulls
-for difficulty and a resting slot's return wave, the forge's result odds,
-and a floater naming each dropped item. Early regular
+for difficulty, each slot's level and a resting slot's return wave, the
+forge's result odds, and a floater naming each dropped item. Ask A27 added
+RPG systems (DESIGN.md 3.3 and 3.5): each Portal slot levels up when its
+contract's wave starts (bigger contracts, better rewards), the run's uses
+(attunement) unlock Portal perks and four expedition destinations, a hero
+sent on an expedition is away for a few waves and comes back with gold, XP
+and an item, and every item rolls affixes scaled by its item level. The
+Portal window shows the attunement track and has Contracts and
+Expeditions tabs; item tooltips show item level and affixes. Early regular
 mobs have 2.8 times their HP on wave 1, fading out by wave 10, so no
 level-1 hero one-shots a wave-1 mob (DESIGN.md 3.6); the bot's `passive` policy (a
 hero or two, nothing else) loses Adventure 1. The tier curve is
 tuned with the bot for the heroes a player has on each tier (`--pool real`,
 DESIGN.md section 3.7), retuned after asks A17 to A23 (types, Portal,
-merge odds, levelling, random waves): 91% on Adventure 1, 77% on 2, 61% on
-3, 40% on 5, 26% on 7, 12% on 10, with no runes. `--runes`
+merge odds, levelling, random waves) and again after ask A27 (Portal slot
+levels and attunement, expeditions, rolled item stats): 94% on Adventure 1,
+74% on 2, 64% on 3, 41% on 5, 27% on 7, 13% on 10, with no runes. `--runes`
 measures a rune set (DESIGN.md 3.7, "Runes").
 `--hits` prints hits to kill per wave. Per-hero balance was never tuned. Keep the crowd-control limits in
 `src/data/balance.ts` (`stunCap`, `stunGrace`, `knockbackGap`): they prevent a

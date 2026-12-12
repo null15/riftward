@@ -189,6 +189,79 @@
 .hud .pslot.rest { justify-content: flex-start; opacity: 0.72; background: repeating-linear-gradient(135deg, rgba(255, 255, 255, 0.025) 0 6px, transparent 6px 12px), rgba(8, 11, 14, 0.5); }
 .hud .pslot.rest .pdiff .ico.lit { fill: rgba(255, 255, 255, 0.3); }
 .hud .prest { margin: auto 0; display: flex; flex-direction: column; align-items: center; gap: 2px; text-align: center; }
+/* Slot level (ask A27): beside the skulls, gilt once the slot has been used. */
+.hud .pdiff .plv { margin-left: auto; font: 800 11px/1 var(--f); color: var(--ink-lo); }
+.hud .pdiff .plv.up { color: #ecc46a; }
+
+/* Attunement (ask A27): the run's contract uses on a track; each threshold a node, lit once reached. */
+.hud .attune { margin: 0 0 8px; padding: 8px 10px 6px; border-radius: 3px; background: rgba(8, 11, 14, 0.42); box-shadow: inset 0 0 0 1px var(--edge-lo); }
+.hud .at-hd { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.hud .at-hd > .ico { width: 16px; height: 16px; fill: #e889c8; flex: none; }
+.hud .at-hd .cap { font: 800 12px/1 var(--f); letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-lo); }
+.hud .at-hd .at-n { font: 800 18px/1 var(--f); color: #fff; }
+.hud .at-hd .sub { min-width: 0; }
+.hud .at-track { position: relative; height: 36px; margin: 4px 12px 0; }
+.hud .at-track::before, .hud .at-fill { content: ''; position: absolute; left: 0; top: 11px; height: 3px; border-radius: 2px; }
+.hud .at-track::before { right: 0; background: rgba(255, 255, 255, 0.1); }
+.hud .at-fill { width: calc(var(--at) * 100%); background: linear-gradient(90deg, #8a3d77, #e889c8); box-shadow: 0 0 8px rgba(232, 137, 200, 0.5); }
+.hud .at-node { position: absolute; top: 0; left: calc(var(--at) * 100%); transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; gap: 2px; }
+.hud .at-node .ico { width: 24px; height: 24px; padding: 4px; border-radius: 50%; background: #14181c; box-shadow: 0 0 0 1px var(--edge-lo); fill: var(--ink-lo); }
+.hud .at-node .num { font: 800 11px/1 var(--f); color: var(--ink-lo); }
+.hud .at-node.on .ico { fill: #fff; background: #6a2d5c; box-shadow: 0 0 0 1px #e889c8, 0 0 8px rgba(232, 137, 200, 0.6); }
+.hud .at-node.on.perk .ico { fill: #1a1206; background: #ecc46a; box-shadow: 0 0 0 1px #ffe7a8, 0 0 8px rgba(236, 196, 106, 0.6); }
+.hud .at-node.on .num { color: var(--ink-hi); }
+
+/* The Portal's two tabs: contracts and expeditions. */
+.hud .ptabs { display: flex; gap: 4px; margin: 0 0 8px; border-bottom: 1px solid var(--edge-lo); }
+.hud .ptab { position: relative; display: flex; align-items: center; gap: 8px; padding: 6px 12px 8px; font: 800 13px/1 var(--f); letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-lo); }
+.hud .ptab:hover { color: var(--ink-hi); }
+.hud .ptab.on { color: #fff; box-shadow: inset 0 -2px 0 #e889c8; }
+.hud .ptab .sub { letter-spacing: 0; text-transform: none; font-weight: 700; }
+.hud .ptab .dot { width: 7px; height: 7px; border-radius: 50%; background: #e889c8; box-shadow: 0 0 8px #e889c8; }
+
+/* Expeditions (ask A27): four destination cards, then the heroes at home with their chance at the chosen one. */
+.hud .xlist { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+.hud .xcard { position: relative; display: flex; flex-direction: column; align-items: stretch; gap: 6px; min-height: 128px; padding: 10px 8px 8px; border-radius: 3px; text-align: left;
+  background: rgba(8, 11, 14, 0.42); box-shadow: inset 0 0 0 1px var(--edge-lo); }
+.hud button.xcard:hover { background: linear-gradient(180deg, rgba(255, 255, 255, 0.07), rgba(0, 0, 0, 0.1)), rgba(8, 11, 14, 0.42); }
+.hud .xcard.on { background: linear-gradient(180deg, rgba(232, 137, 200, 0.2), rgba(232, 137, 200, 0.04) 70%), rgba(8, 11, 14, 0.42);
+  box-shadow: inset 0 0 0 1px #e889c8, 0 0 10px rgba(232, 137, 200, 0.3); }
+.hud .xcard.locked { opacity: 0.6; background: repeating-linear-gradient(135deg, rgba(255, 255, 255, 0.025) 0 6px, transparent 6px 12px), rgba(8, 11, 14, 0.5); }
+.hud .xcard.away { box-shadow: inset 0 0 0 1px rgba(232, 137, 200, 0.55); }
+.hud .xt { display: flex; align-items: baseline; gap: 6px; min-width: 0; }
+.hud .xt .xtier { line-height: 1.2; }
+.hud .xtier { font: 800 13px/1 var(--f); color: #e889c8; flex: none; }
+.hud .xn { font: 700 14px/1.2 var(--f); color: var(--ink-hi); min-height: 34px; }
+.hud .xfacts { display: flex; gap: 10px; }
+.hud .xfacts .num { font-weight: 800; color: #fff; }
+.hud .xrew { display: flex; align-items: center; gap: 8px; font: 800 13px/1 var(--f); }
+.hud .xrew > span { display: flex; align-items: center; gap: 3px; }
+.hud .xrew .ico { width: 14px; height: 14px; fill: currentColor; }
+.hud .xrew .gold-t { color: var(--gold); } .hud .xrew .xp-t { color: #8fcfff; }
+.hud .xfoot { margin-top: auto; }
+.hud .xcard .seal { text-align: center; }
+.hud .xlock { display: flex; align-items: center; justify-content: center; gap: 4px; font: 800 11px/1 var(--f); letter-spacing: 0.06em; text-transform: uppercase; color: var(--ink-lo); }
+.hud .xlock .ico { width: 12px; height: 12px; fill: currentColor; }
+.hud .xaway { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.hud .xwho { display: flex; align-items: center; gap: 6px; min-width: 0; }
+.hud .xwho .grow { min-width: 0; }
+.hud .xaway .chip { width: 30px; height: 30px; flex: none; }
+.hud .xrecall { justify-content: center; }
+.hud .xaway .nm { font: 700 13px/1.1 var(--f); color: var(--ink-hi); }
+.hud .btn.small { height: 24px; padding: 0 8px; font-size: 12px; }
+.hud .xc.good { color: #7fe39a; } .hud .xc.fair { color: #ecc46a; } .hud .xc.poor { color: var(--bad); }
+.hud .xsend { margin-top: 10px; }
+.hud .xsend b.ink { color: var(--ink-hi); }
+.hud .xheroes { display: flex; flex-wrap: wrap; gap: 10px 12px; margin-top: 8px; }
+.hud .xh { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.hud .xh .xc { font: 800 13px/1 var(--f); }
+.hud .xh:hover .chip { border-color: #e889c8; box-shadow: 0 0 0 1px var(--shadow), 0 0 10px rgba(232, 137, 200, 0.55); }
+.hud .afx-t { color: #7fe39a; }
+
+/* A hero away on an expedition, at the end of the hero column: faded, the Portal's sigil, waves left at the foot. */
+.hud .chip.away > img { filter: saturate(0.2) brightness(0.55); }
+.hud .chip.away::after { content: ''; position: absolute; inset: 0; border-radius: 3px; border: 1px solid rgba(232, 137, 200, 0.7); }
+.hud .chip .away-ic { position: absolute; left: 50%; top: 50%; width: 22px; height: 22px; transform: translate(-50%, -50%); fill: #e889c8; filter: drop-shadow(0 0 4px rgba(0, 0, 0, 0.9)); z-index: 2; }
 
 /* Slots and thumbnails: square, a dark inset well, a steel frame. */
 .hud .medal { position: relative; flex: none; display: grid; place-items: center; border-radius: 4px; background: linear-gradient(#171b20, #0e1114);

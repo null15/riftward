@@ -952,8 +952,12 @@ the Builder tip once.
   with an offset), never the run's main one, so shop, drop, contract and
   combat rolls are the same as they were before affixes. Selling an item
   pays its rarity's price, affixes or not.
-- HUD (lead): every item view and shop offer carries `level` and `affixes`,
+- HUD: every item view and shop offer carries `level` and `affixes`,
   short lines such as "+12 Damage" or "+5% Attack speed" (`affixText`).
+  Every item tooltip (`itemTip` in `src/ui/hud/kit.tsx`) reads "Rarity ·
+  Item level N", then the item's own stats, then each affix as a row with
+  its amount in green; an Armoury offer's line ends with its affixes in
+  green.
 
 ### 3.4 Shop and economy
 
@@ -1167,10 +1171,22 @@ rules in `src/sim/expeditions.ts`, numbers in `BALANCE.expedition`.
   after the wave's `waveEnd`; the item's `itemGained` has source
   'expedition'). Sound: leaving and recall use the bench sound, a return the
   contract win or fail sound.
-- HUD (lead): the snapshot carries every destination with its lock, length,
-  level, reward, who is there and every home hero's chance
-  (`contracts.expeditions`), the away heroes (`roster.away`), each slot's
-  level and the thresholds (`contracts.slots`, `contracts.unlocks`).
+- HUD (`src/ui/hud/Buildings.tsx`): the Portal window opens on the
+  attunement track (the run's uses on a line to 20, each threshold a node,
+  a star for a perk and the Portal sigil for a destination, lit once
+  reached, with "Next at N" beside the count), then two tabs. Contracts are
+  the five slots as before, each with its level ("Lv 3", gilt once used).
+  Expeditions are the four destinations as cards (tier, name, waves away,
+  recommended level, gold, XP and a chest in the likeliest rarity's
+  colour; the tooltip has the full odds and the chance rule). A locked card
+  names its attunement; a card with a hero there shows her, the wave she is
+  back for and her chance, and Recall while she can still be called back. A
+  free card is chosen with a click (the first free one is chosen by
+  default), and under the cards every hero at home shows her chance there,
+  green from 75%, gilt from 60%, red below; a click sends her. The tab
+  carries "N away" and a dot while a destination is free between waves. An
+  away hero stays at the foot of the hero column, faded under the Portal's
+  sigil, with the waves left where the level usually is.
 - Balance bot: the sensible policy sends every hero Command keeps on the bench,
   to the deepest open destination where her chance is at least 60% (else the
   nearest open one), and with five heroes on the field and two clean waves the
@@ -1528,7 +1544,18 @@ rules in `src/sim/expeditions.ts`, numbers in `BALANCE.expedition`.
   - The tier targets in section 3.7 assume no runes. Runes make a tier
     easier on purpose; the balance bot measures by how much
     (`--runes war-chest,haggler` or a school name), and the targets are not
-    retuned for it.
+    retuned for it. Measured after the A27 retune (sensible bot, real pool,
+    100 seeds, so read each cell as plus or minus 8):
+
+    | Runes | Capacity | Adventure 3 | Adventure 5 | Adventure 10 |
+    | --- | --- | --- | --- | --- |
+    | None | 0 | 64% | 35% | 15% |
+    | War Chest, Haggler, Stone Ward (a new account's) | 3 | 76% | 41% | 13% |
+    | War Chest, Interest, Vanguard, Stone Ward | 6 | 89% | 61% | 27% |
+
+    A full starting set is worth about a tier on the easy end and nothing
+    measurable on Adventure 10; six capacity (account level 9 without
+    prestige) is worth about two tiers.
 - **Prestige** (DEFAULT, 2026-12-12, ask A16). Once the account has cleared
   Adventure 5, it may prestige: the cleared Adventures go back to none (so
   only Adventure 1 is open again) and the account gains a prestige star,

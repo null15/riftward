@@ -70,6 +70,25 @@ export const rarityName = (rarity: Rarity): string => rarity.charAt(0).toUpperCa
 /** An item's frame in its rarity's colour, as in WoW: white, green, blue, purple, orange (ask A13). */
 export const rarityFrame = (rarity: Rarity): string => `rf-${rarity}`;
 
+/** "+12 Damage" as a tooltip row: the stat on the left, the rolled amount on the right in green. */
+const affixRow = (text: string): TipLine => {
+  const space = text.indexOf(' ');
+  return space < 0 ? text : { label: text.slice(space + 1), value: text.slice(0, space), tone: 'good' };
+};
+
+/**
+ * An item's tooltip: its rarity and item level, what every copy of it does, then the stats this one rolled
+ * (ask A27, DESIGN.md 3.3 "Rolled stats"), then what a click does.
+ */
+export function itemTip(item: { name: string; rarity: Rarity; lines: string[]; level: number; affixes: string[] }, ...hints: string[]): TipContent {
+  return {
+    title: item.name,
+    sub: `${rarityName(item.rarity)} · Item level ${item.level}`,
+    titleClass: rarityClass(item.rarity),
+    lines: [...item.lines, ...item.affixes.map(affixRow), ...hints],
+  };
+}
+
 // ---------- tooltips ----------
 
 export interface TipContent {

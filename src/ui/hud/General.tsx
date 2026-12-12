@@ -59,6 +59,27 @@ export function Roster() {
           </Portrait>
         </button>
       ))}
+      {roster.away.map((hero) => (
+        <div
+          key={hero.uid}
+          className="chip-btn"
+          aria-label={`${hero.name}, on an expedition`}
+          {...tipProps({
+            title: hero.name,
+            sub: `Level ${hero.level} · on an expedition`,
+            lines: [
+              `At ${hero.destination}, ${Math.round(hero.chance * 100)}% chance of success.`,
+              `Back on the bench for wave ${hero.returnWave}.`,
+              ...(hero.canRecall ? ['The Portal can still call her back before the wave starts.'] : []),
+            ],
+          })}
+        >
+          <Portrait heroId={hero.heroId} className="chip away">
+            <Icon name="portal" className="away-ic" />
+            <span className="lv num">{hero.wavesLeft > 0 ? hero.wavesLeft : '·'}</span>
+          </Portrait>
+        </div>
+      ))}
     </div>
   );
 }
