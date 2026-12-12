@@ -40,9 +40,12 @@ src/render/  Three.js battlefield and RTS camera. Reads sim state and events.
 src/ui/      React + Tailwind + shadcn/ui HUD. Reads snapshots, sends commands.
 src/app/     Bootstrap, fixed-step game loop, sim-to-HUD snapshot.
 src/meta/    Account save: level, tier unlocks, hero unlocks, lifetime stats.
+src/audio/   Web Audio. Named cues (`assets.ts`), sim events to cues
+             (`mapping.ts`), buses and limiter (`chain.ts`), the engine.
 tools/       Dev-time scripts. `tools/meshy/pipeline.mjs` is the asset pipeline
              (tested end to end; usage in its header). `tools/balance` is the
              balance bot: `node --run balance -- --seeds 30 --policy sensible`.
+             `tools/audio` masters and meters the sounds (usage in headers).
 docs/        DESIGN.md.
 ```
 
@@ -88,6 +91,13 @@ Rules. The first one is enforced by `tsconfig.sim.json` and
   share one effect vocabulary (`Effect`, `Action`, `Area` in
   `src/sim/types.ts`), run by `src/sim/combat.ts`. New commands and events go
   in `src/sim/types.ts`, tests beside the code.
+- **Sound:** a cue in `src/audio/assets.ts` (`CUES`) naming files under
+  `public/audio/`, and a rule in `src/audio/mapping.ts` if a sim event plays
+  it. A new `SimEvent` fails typecheck in `cuesForEvents` until it has a case
+  there (list it with the silent ones if it makes no sound). A new file needs a row in `tools/audio/sources.json` and a run of
+  `tools/audio/master.py`, which rewrites `docs/AUDIO_CREDITS.md`; the asset
+  test fails on a file that is missing, unnamed or uncredited. CC0 only
+  unless the owner approves otherwise.
 - **Headless runs:** `runHeadless` in `src/sim/headless.ts` plays a sim to the
   end. Use it for tests and for the balance bot.
 
@@ -98,8 +108,11 @@ items with merging, talents, portal contracts, focus fire, ten Adventure tiers,
 account save, and a balance bot. Economy systems (DESIGN.md 3.2, 3.4):
 Command (heroes allowed on the field, bought at the Tavern), Train (a level
 for gold), item drops from regular enemies, and banes (each hero deals extra
-damage to one enemy group); the sim, the bot and the snapshot's `economy`
-section have them, the HUD has no controls for them yet. Early regular
+damage to one enemy group). The HUD shows them: a Command badge on the top
+bar and a Command button at the Tavern (C), Train on the hero card (L), each
+hero's bane on her card and Tavern offer, the enemy group and its bane heroes
+on the enemy card, the next wave above Start wave, and a floater naming each
+dropped item. Early regular
 mobs have 2.8 times their HP on wave 1, fading out by wave 10, so no
 level-1 hero one-shots a wave-1 mob (DESIGN.md 3.6); the bot's `passive` policy (a
 hero or two, nothing else) loses Adventure 1. The tier curve is
@@ -129,6 +142,18 @@ her and releases by the ability's area shape (`spells.ts`). Low-level effects
 `effects.ts` and `floaters.ts`. Enemies come out of a torn rift
 (`rift.ts`) and march on the Ward (`ward.ts`), which shows lives and reacts
 to leaks. No props or landmarks yet.
+
+Audio (`src/audio`, DESIGN.md section 5) is a first pass from free CC0
+sounds, measured but not yet heard by a person. The loop feeds it the sim's
+events (`flush` in `src/app/game.ts`), each command's result (a refusal
+beeps, the Builder's focus order has its own sound) and the scene (title,
+prep, combat, boss wave, result); one delegated listener on the HUD root
+plays hover and click, and the error sound for an `aria-disabled` control. Music crossfades between four tracks; there are no stems. M mutes,
+except while a hero is selected in prep, where M still moves her. Volume and
+mute are stored under `riftward.audio`; the HUD has no volume slider yet.
+Nothing is fetched before the first frame. In dev builds
+`window.__riftwardAudio` exposes stats, `play(cue)`, `setVolume` and
+`recent` (the last 40 cues and what became of each: played, limited, dropped).
 
 The HUD is a port of round 4 mockup 01 (`src/ui/hud`, CSS in `hud.css`,
 scaled by window height). The title, menu and result screens use the same

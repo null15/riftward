@@ -20,7 +20,7 @@ import {
   Vector3,
   WebGLRenderer,
 } from 'three';
-import { pointAt, type HeroState as Hero, type Sim, type SimEvent } from '@/sim';
+import { pointAt, type HeroState as Hero, type Rarity, type Sim, type SimEvent } from '@/sim';
 import { createBuilder } from './builder';
 import { createBuildings, type BuildingId, type BuildingSpec } from './buildings';
 import { createRtsCamera } from './camera';
@@ -116,6 +116,15 @@ const COLORS = {
   ember: '#ff8a3d',
   leak: '#ff3b55',
   levelUp: '#ffd66b',
+};
+
+/** Item drop floaters take the HUD's rarity colours (hud.css, --r-*). */
+const DROP_COLOR: Record<Rarity, string> = {
+  common: '#e3e8ec',
+  uncommon: '#6fdc9a',
+  rare: '#6fb6ff',
+  epic: '#d58cff',
+  legendary: '#f3c560',
 };
 
 export function createBattlefield(
@@ -770,6 +779,12 @@ export function createBattlefield(
           case 'abilityCast':
             combat.handle(e);
             break;
+          case 'itemDropped': {
+            const name = sim.itemDefs.get(e.itemId)?.name;
+            if (name) floaters.pop(new Vector3(wx(e.x), ENEMY_RADIUS * 2 + 0.6, wz(e.y)), name, 'drop', DROP_COLOR[e.rarity]);
+            effects.rise(new Vector3(wx(e.x), 0, wz(e.y)), new Color(DROP_COLOR[e.rarity]));
+            break;
+          }
           case 'leak': {
             ward.leak();
             floaters.alarm();

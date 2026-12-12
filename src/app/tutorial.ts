@@ -1,4 +1,4 @@
-import type { Sim } from '@/sim';
+import { trainPrice, type Sim } from '@/sim';
 import type { KeyValueStore } from '@/meta/storage';
 
 /**
@@ -105,12 +105,34 @@ const TIPS: readonly Tip[] = [
     done: (sim) => sim.state.heroes.concat(sim.state.bench).some((h) => h.talents.some((t) => t !== null)),
   },
   {
+    id: 'train',
+    title: 'Train a hero',
+    text: 'Gold also buys levels. Select a hero and press Train (L) on her card. Trained levels never slow the experience she earns in fights.',
+    anchor: 'roster',
+    show: (sim) =>
+      prep(sim) &&
+      sim.state.wave >= 2 &&
+      sim.state.heroes.concat(sim.state.bench).some((h) => {
+        const price = trainPrice(sim, h);
+        return price !== null && sim.state.gold >= price;
+      }),
+    done: (sim) => sim.state.stats.levelsTrained > 0,
+  },
+  {
     id: 'portal',
     title: 'Portal contracts',
     text: 'The Portal (P) adds extra enemies to the next wave for a reward. The reward is paid only if none of them gets through.',
     anchor: 'portal',
     show: (sim) => prep(sim) && sim.state.wave >= 2,
     done: (sim) => sim.state.contracts.some((c) => c.accepted),
+  },
+  {
+    id: 'command',
+    title: 'More heroes on the field',
+    text: 'Command (the flag at the top) is how many heroes may stand on the field. Buy more at the Tavern: open it with T, then press C.',
+    anchor: 'tavern',
+    show: (sim) => prep(sim) && sim.state.wave >= 3,
+    done: (sim) => sim.state.stats.commandBought > 0,
   },
 ];
 

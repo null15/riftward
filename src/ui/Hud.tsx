@@ -3,7 +3,7 @@ import { HudContext, useSection } from '@/ui/context';
 import { BuilderCard, TargetPrompt } from '@/ui/hud/BuilderCard';
 import { BuildingWindow } from '@/ui/hud/Buildings';
 import { EnemyCard } from '@/ui/hud/EnemyCard';
-import { Go, GroupPanel, PlacingPrompt, Roster } from '@/ui/hud/General';
+import { Go, GroupPanel, NextWave, PlacingPrompt, Roster } from '@/ui/hud/General';
 import { HeroCard, Stash } from '@/ui/hud/HeroCard';
 import { IconSheet, Tooltip } from '@/ui/hud/kit';
 import { MvpCutIn, Summary, TalentPick } from '@/ui/hud/Moments';
@@ -74,6 +74,7 @@ function Modes() {
           <Roster />
           <PlacingPrompt />
           <GroupPanel />
+          <NextWave />
           <Go />
           {building && <BuildingWindow />}
           <EnemyCard />

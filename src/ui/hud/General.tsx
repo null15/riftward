@@ -1,5 +1,6 @@
 import type { GameSpeed } from '@/sim';
 import { useActions, useSection } from '@/ui/context';
+import { groupSentence } from './bane';
 import { Icon, Portrait, tipProps } from './kit';
 
 /**
@@ -100,6 +101,44 @@ export function GroupPanel() {
 }
 
 const NEXT_SPEED: Record<GameSpeed, GameSpeed> = { 1: 2, 2: 3, 3: 1 };
+const WAVE_TAG = { normal: null, elite: 'Elite', boss: 'Boss', final: 'Final boss' } as const;
+
+/**
+ * Between waves, what the next wave brings, just above Start wave: each enemy
+ * with its count, and on hover its group and the heroes who beat it.
+ */
+export function NextWave() {
+  const top = useSection('top');
+  const economy = useSection('economy');
+  const next = economy.nextWave;
+  if (top.phase !== 'prep' || !next) return null;
+  const tag = WAVE_TAG[next.kind];
+  return (
+    <div className="plate pe nextwave">
+      <span className="cap">
+        Wave <span className="num">{next.wave}</span>
+      </span>
+      {tag && <span className="tag">{tag}</span>}
+      {next.enemies.map((e) => (
+        <span
+          key={e.enemyId}
+          className={`nw-e ${e.fromContracts > 0 ? 'deal' : ''}`}
+          {...tipProps({
+            title: e.name,
+            sub: e.groupName,
+            lines: [
+              groupSentence(economy, e.group),
+              ...(e.fromContracts > 0 ? [`${e.fromContracts} of the ${e.count} come from signed portal contracts.`] : []),
+            ],
+          })}
+        >
+          <span className="num">{e.count}</span>
+          <span className="ell">{e.name}</span>
+        </span>
+      ))}
+    </div>
+  );
+}
 
 /** Start wave and speed between waves; pause and speed during a wave. */
 export function Go() {

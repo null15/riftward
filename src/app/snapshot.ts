@@ -12,17 +12,16 @@ import {
   waveMakeup,
   xpNeeded,
   type Attribute,
-  type EnemyGroup,
   type HeroState,
   type ItemInstance,
   type Rarity,
   type Sim,
-  type WaveKind,
 } from '@/sim';
 import type {
   AccountView,
   BuilderView,
   ContractsView,
+  EconomyView,
   EnemyView,
   HeroView,
   HudSnapshot,
@@ -528,63 +527,6 @@ function builderView(sim: Sim, view: ViewState): BuilderView {
 // ---------- economy ----------
 //
 // Command, Train, banes and the coming wave (DESIGN.md sections 3.2 and 3.4).
-// The HUD has no controls for them yet. These types live here until the HUD
-// adopts them: then they move to src/ui/store.ts, `economy` joins
-// `HudSnapshot`, and 'economy' joins the store's SECTIONS list.
-
-export interface CommandView {
-  /** Heroes allowed on the field now. */
-  cap: number;
-  /** Heroes on the field. */
-  used: number;
-  /** Highest cap that can be bought. */
-  max: number;
-  /** Price of the next Command, null at the maximum. */
-  nextPrice: number | null;
-  /** Between waves, with the gold, below the maximum and with a hero hired. */
-  canBuy: boolean;
-}
-
-export interface TrainView {
-  heroUid: number;
-  /** Gold for her next level, null at the level cap. */
-  price: number | null;
-  canTrain: boolean;
-}
-
-export interface BaneView {
-  heroId: string;
-  group: EnemyGroup;
-  groupName: string;
-  /** Damage bonus against the group, 0.3 = 30% more. */
-  bonus: number;
-}
-
-export interface WaveEnemyView {
-  enemyId: string;
-  name: string;
-  group: EnemyGroup;
-  groupName: string;
-  count: number;
-  /** How many of `count` signed portal contracts add. */
-  fromContracts: number;
-}
-
-export interface NextWaveView {
-  wave: number;
-  kind: WaveKind;
-  enemies: WaveEnemyView[];
-}
-
-export interface EconomyView {
-  command: CommandView;
-  /** One entry per owned hero, field first, then bench. */
-  train: TrainView[];
-  /** The bane of every hero in the content, for hero cards and Tavern offers. */
-  banes: BaneView[];
-  /** Between waves the next wave with the contracts signed so far; during a wave the running one. Null after the last wave. */
-  nextWave: NextWaveView | null;
-}
 
 export function economyView(sim: Sim): EconomyView {
   const s = sim.state;
@@ -605,6 +547,7 @@ export function economyView(sim: Sim): EconomyView {
     }),
     banes: sim.content.heroes.map((h) => ({
       heroId: h.id,
+      heroName: h.name.split(' ')[0]!,
       group: h.bane,
       groupName: ENEMY_GROUP_NAMES[h.bane],
       bonus: sim.content.balance.bane[h.bane],
@@ -624,11 +567,8 @@ export function economyView(sim: Sim): EconomyView {
   };
 }
 
-/** What `buildSnapshot` returns: the HUD snapshot plus the economy section the HUD has not adopted yet. */
-export type GameSnapshot = HudSnapshot & { economy: EconomyView };
-
 /** Builds the whole HUD view model. Cheap enough to run a few times per second. */
-export function buildSnapshot(sim: Sim, view: ViewState, account: Account): GameSnapshot {
+export function buildSnapshot(sim: Sim, view: ViewState, account: Account): HudSnapshot {
   const phase = sim.state.phase;
   return {
     top: topView(sim, view),

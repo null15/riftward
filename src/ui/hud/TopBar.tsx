@@ -10,6 +10,7 @@ const KIND_LINE: Record<string, string> = { elite: 'An elite joins this wave', b
  */
 export function TopBar() {
   const top = useSection('top');
+  const { command } = useSection('economy');
   const { setMenu, openBuilding } = useActions();
   const kindLine = KIND_LINE[top.waveKind];
   const lowLives = top.baseHp <= top.maxBaseHp / 4;
@@ -77,6 +78,23 @@ export function TopBar() {
               <Icon name="slime" />
               <span className="n num">{top.enemiesLeft}</span>
             </div>
+            <button
+              type="button"
+              className="res r-cmd"
+              onClick={() => openBuilding('tavern')}
+              {...tipProps({
+                title: 'Command',
+                lines: [
+                  `${command.used} of ${command.cap} heroes on the field. Heroes past that wait on the bench.`,
+                  command.nextPrice === null ? 'At its maximum.' : `Buy more at the Tavern: the next costs ${command.nextPrice} gold.`,
+                ],
+              })}
+            >
+              <Icon name="flag" />
+              <span className="n num">
+                {command.used}/{command.cap}
+              </span>
+            </button>
             <button
               type="button"
               className="res r-deal"

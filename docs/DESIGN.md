@@ -464,8 +464,9 @@ Owner: "There should be a tutorial for first time playthrough to tell them
 about Tavern, Items etc. It does not need to be extensive, just simple."
 `src/app/tutorial.ts` holds a short ordered list of tips: hire a hero (points
 at the Tavern), place her, start the wave (points at Start wave), focus fire,
-buy items (points at the Armoury), give her the item, pick a talent, portal
-contracts. One tip shows at a time, when the game reaches its moment, as a
+buy items (points at the Armoury), give her the item, pick a talent, train a
+hero (once gold buys a level, from wave 2), portal contracts, and Command
+(from wave 3, points at the Tavern). One tip shows at a time, when the game reaches its moment, as a
 small graphite plate with an arrow and a soft ring around its target
 (`src/ui/hud/Tutorial.tsx`). A tip ends by itself when the player does what it
 says, or with "Got it"; "Skip tips" ends them all. The place in the list is
@@ -576,8 +577,8 @@ saved per browser under `riftward.tutorial`, so the tips show once.
   high arc, Ilyra a star lance, Aurel a spinning gold sun-hammer. The sim
   has already dealt the damage; the hit's flash, sparks, numbers, procs and
   kill wait until the projectile lands, the HP bar holds until then, and a
-  body killed by a shot in flight stays drawn until it lands. If the target is gone the shot flies
-  to where it was and bursts. Every hit flashes the enemy white; a splash
+  body killed by a shot in flight stays drawn until it lands. If the
+  target is gone the shot flies to where it was and bursts. Every hit flashes the enemy white; a splash
   that hits something shows a ring at its radius; a kill bursts into shards
   of the enemy's colour. Numbers float up only for critical hits, ability
   damage, gold from kills, level ups and cast names; an ordinary hit has no
@@ -653,8 +654,7 @@ saved per browser under `riftward.tutorial`, so the tips show once.
   stand on the field at once. Benched heroes do not count. A run starts with
   4 (3 in the first version, before the early mobs got tougher; section
   3.6); each purchase at the Tavern adds one, between waves, up to 8 (the
-  roster). Prices: 40, 80, 120 and 160 gold for the 5th to the 8th. Until
-  the HUD has a Command control, a player stays at 4. Placing a hero from the bench over the
+  roster). Prices: 40, 80, 120 and 160 gold for the 5th to the 8th. Placing a hero from the bench over the
   cap is refused (in combat too); moving a hero on the field is not. Named
   Command: short, and it says what it limits.
 - **Drops from regular enemies** (DEFAULT, 2026-12-12; owner: "Mobs and
@@ -665,6 +665,18 @@ saved per browser under `riftward.tutorial`, so the tips show once.
   wave 1 to 20/35/30/12/3% on wave 25. Elites and bosses keep their own
   tables. The sim reports every kill drop with the enemy's position
   (`itemDropped`), for the renderer.
+- **Economy in the HUD** (DEFAULT, 2026-12-12). A flag badge on the top bar
+  shows Command as heroes on the field over the cap and opens the Tavern; the
+  Tavern's footer has Command (key C) beside Reroll, with its price. The hero
+  card's orders are Move, Bench, Train (key L, with its price) and Sell. A
+  hero's bane ("+30% vs Constructs") is the line under her class on her card
+  and under her name on a Tavern offer. The enemy card names its group and the
+  heroes who deal it extra damage. Between waves a small plate above Start
+  wave lists the next wave (count and name of each enemy, contract enemies'
+  counts in the Portal's pink; a hover names the group and its bane heroes).
+  A dropped item rises from the kill as its name in its rarity's colour.
+  Tooltips also show on disabled buttons, so a greyed Command or Train says
+  why.
 
 ### 3.5 Portal contracts
 
@@ -887,8 +899,11 @@ src/
   render/   Three.js scene. Reads sim state, interpolates, plays VFX from events.
   ui/       React HUD and screens. Reads throttled snapshots, sends commands.
   meta/     Account save and progression (localStorage, versioned).
+  audio/    Web Audio: one asset map of named cues, event-to-cue mapping,
+            buses, limiter, voice pool, music per scene. Reads sim events.
   app/      Bootstrap, game loop, screen routing.
-tools/      Dev-time scripts: asset pipeline (Meshy), balance bot.
+tools/      Dev-time scripts: asset pipeline (Meshy), balance bot, audio
+            mastering and meter (`tools/audio`).
 public/     Shipped assets: models, textures, audio, fonts.
 docs/       This file and notes.
 ```
@@ -946,7 +961,21 @@ twice. Raw downloads go to `assets-src/` (git-ignored).
   figure (the MVP cut-in, the title screen) and a head-and-shoulders crop
   (medals: roster, hero card, shop). The prompt must insist on a waist-up
   framing: two of eight first came back full-body and were redrawn.
-- **Audio:** ElevenLabs for hero barks, announcer and sound effects.
+- **Audio (2026-12-12, free first):** every sound is CC0 (Kenney, rubberduck,
+  Juhani Junkala and others on OpenGameArt; the list with links and dates is
+  `docs/AUDIO_CREDITS.md`). `tools/audio/sources.json` names the source files
+  and how each shipped file is mixed from them; `python3 -I
+  tools/audio/master.py --src <download dir>` trims, levels and encodes them
+  into `public/audio/` and rewrites the credits and `docs/AUDIO_LEVELS.md`.
+  One-shots are levelled on their loudest 100 ms, music to about -16.5 LUFS,
+  everything at or under -1.5 dBTP. Format: MP3 (mono 80 kbps for effects,
+  stereo 96 kbps for music), because Safari's `decodeAudioData` is unreliable
+  with Ogg and Opus; the engine trims MP3 lead-in and sets loop points
+  itself. 66 files, 4.8 MB. The game names sounds only through the cue map in
+  `src/audio/assets.ts`, so a file can be swapped without code changes.
+  ElevenLabs (hero barks, announcer, per-spell sounds, a score with stems)
+  waits on the owner's yes: no money is spent on audio until then. Nobody
+  has listened to the mix yet.
 - **Credit plan (1,000 Meshy credits):** concept 6, model 15, rig 5, clips 3
   each, so about 38 per hero with four clips. 8 heroes ~305, 3 bosses + 2
   elites ~190, portraits and UI art ~150, retries ~355.
@@ -993,7 +1022,8 @@ owner closed the HUD mockups. The sim loop, account save and tiers exist;
 what a player sees does not.
 
 State on 2026-12-12: the economy systems (Command, Train, drops from
-regular enemies, banes) are in the sim and the bot, without HUD controls.
+regular enemies, banes) are in the sim, the bot and the HUD (section 3.2:
+"Economy in the HUD").
 Early mobs take several hits (section 3.6, after the owner's "I pretty
 much oneshot all mobs"), and a passive player loses Adventure 1. The tier
 curve is tuned for the heroes a player has on each tier (section 3.7): the
@@ -1004,7 +1034,9 @@ enemies are spheres.
 
 Done on 2026-12-12: the tier curve; the three buildings with models, windows
 and nameplates; the real HUD (mockup 01); combat effects and floating
-numbers; the MVP cut-in. Still missing: audio, first-run hints, settings, and fitting the opening view to the screen the HUD leaves
+numbers; the MVP cut-in; a first audio pass from free sounds (measured, not
+yet heard by a person). Still missing: first-run hints, settings (a volume
+slider), and fitting the opening view to the screen the HUD leaves
 free (the camera still frames as if the HUD were absent).
 
 | Date | Goal |
@@ -1012,7 +1044,7 @@ free (the camera still frames as if the HUD were absent).
 | Dec 12 | Buildings (Tavern, Armoury, Portal) on the reserved ground, each opening its own window; the shop split by building. Real HUD ported from mockup 01. Balance pass on the tier curve (headless, in parallel) |
 | Dec 13 | Combat you can read: an attack effect per attack type, hit flash, death burst, damage numbers, gold pops, leak flash. MVP cut-in after each wave |
 | Dec 14 | Meshy batch for the seven other heroes and the enemies (owner's go needed), building models, title screen |
-| Dec 15 | Audio (ElevenLabs), first-run hints, settings. First private preview deploy (owner's go and sign-in needed) |
+| Dec 15 | Audio (free pass done Dec 12; ElevenLabs only with the owner's yes), first-run hints, settings. First private preview deploy (owner's go and sign-in needed) |
 | Dec 16 | Performance at all five window sizes, polish, final balance |
 | Dec 17 | Submit. Game page media (banner, gallery, video). Fix review notes |
 | Dec 18 | Buffer. Deadline 23:59 PT |
