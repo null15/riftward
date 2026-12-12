@@ -2,13 +2,14 @@ import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, typ
 import type { Rarity } from '@/sim';
 import type { TipLine, TipTone } from '../store';
 import sprite from './icons.svg?raw';
+import sprite5 from './icons5.svg?raw';
 import { ITEM_ICONS } from './items';
 
 /** Small parts shared by the HUD: icons, portraits, tooltips. */
 
 /** The icon sheet, inlined once at the root of the HUD so every <Icon> can point into it. */
 export function IconSheet() {
-  return <span aria-hidden="true" dangerouslySetInnerHTML={{ __html: sprite }} />;
+  return <span aria-hidden="true" dangerouslySetInnerHTML={{ __html: sprite + sprite5 }} />;
 }
 
 export function Icon({ name, className }: { name: string; className?: string }) {
@@ -25,6 +26,11 @@ const ART = import.meta.glob<string>('./art/*.{jpg,webp}', { eager: true, query:
  * Head-and-shoulders picture of a hero by id (for medals), or undefined when there is none yet. The transparent
  * cut from her 2D portrait (`tools/portraits.py`) wins over an old placeholder JPG.
  */
+/** A hero's whole 2D portrait (Tavern offers), or her head when there is no whole one. */
+export function portraitArt(heroId: string): string | undefined {
+  return ART[`./art/${heroId}.webp`] ?? portraitUrl(heroId);
+}
+
 export function portraitUrl(heroId: string): string | undefined {
   return ART[`./art/${heroId}-head.webp`] ?? ART[`./art/${heroId}.jpg`];
 }

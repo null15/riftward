@@ -64,7 +64,7 @@ const TIPS: readonly Tip[] = [
   {
     id: 'hire',
     title: 'Hire a hero',
-    text: 'Heroes are your towers. Open the Tavern (T) and hire one with gold.',
+    text: 'Heroes are your towers. Hire one from the Tavern\'s offers at the bottom: click her card.',
     anchor: 'tavern',
     show: (sim) => prep(sim) && owned(sim) === 0,
     done: (sim) => owned(sim) > 0,
@@ -106,7 +106,7 @@ const TIPS: readonly Tip[] = [
   {
     id: 'command',
     title: 'More heroes on the field',
-    text: 'Command (the flag at the top) is how many heroes may stand on the field. You start with 1. Buy more at the Tavern: open it with T, then press C.',
+    text: 'Command (the flag) is how many heroes may stand on the field. You start with 1. Buy more with the arrow beside it, or press C.',
     anchor: 'command',
     // Early: the moment a hero waits on the bench and the field is full, even before wave 1.
     show: (sim) => prep(sim) && ((sim.state.bench.length > 0 && sim.state.heroes.length >= sim.state.command) || sim.state.wave >= 1),
@@ -116,7 +116,7 @@ const TIPS: readonly Tip[] = [
   {
     id: 'items',
     title: 'Buy items',
-    text: 'Gold also buys items at the Armoury (I). The forge there turns three items of one rarity into one better item.',
+    text: 'Gold also buys items at the Armoury (I). Merge turns three items of one rarity into one new item.',
     anchor: 'armoury',
     show: (sim) => prep(sim) && sim.state.wave >= 1,
     done: (sim) => sim.state.stash.length + itemsHeld(sim) > 0,
@@ -124,7 +124,7 @@ const TIPS: readonly Tip[] = [
   {
     id: 'equip',
     title: 'Give her the item',
-    text: 'Bought items wait in the stash. Select a hero, then click an item in the stash beside her card.',
+    text: 'Bought items wait in the stash at the bottom right. Drag one onto a hero\'s portrait to give it to her.',
     anchor: 'roster',
     show: (sim) => prep(sim) && sim.state.stash.length > 0,
     done: (sim) => itemsHeld(sim) > 0,

@@ -6,17 +6,20 @@ import type { TipView } from '@/ui/store';
 function findAnchor(anchor: NonNullable<TipView['anchor']>): HTMLElement | null {
   const HUD_ANCHORS: Partial<Record<NonNullable<TipView['anchor']>, string>> = {
     start: '.hud .go .start',
-    // The first hero's portrait: the roster column also holds the Builder and runs down the whole edge.
-    roster: '.hud .roster .chip-btn:not(.builder-chip)',
-    builder: '.hud .builder-chip',
-    stash: '.hud .stash',
-    command: '.hud .r-cmd',
-    // The star on the open hero card, else the star on her portrait in the roster.
-    talent: document.querySelector('.hud .c-tal .node.ready') ? '.hud .c-tal .node.ready' : '.hud .roster .tstar',
+    // The first hero's portrait in the console (ask A42).
+    roster: '.hud .cs-chips .chip-btn',
+    builder: '.hud .cs-bman',
+    stash: '.hud .cs-stash',
+    command: '.hud .cs-cmd',
+    tavern: '.hud .cs-tavern',
+    // The star on the open hero card, else the star on her portrait in the console.
+    talent: document.querySelector('.hud .c-tal .node.ready') ? '.hud .c-tal .node.ready' : '.hud .cs-chips .tstar',
   };
-  // A building's tip points at its window while the window is open, else at its button on the building bar,
-  // which is always on screen (a nameplate leaves the screen with its building).
-  const selector = HUD_ANCHORS[anchor] ?? (document.querySelector(`.hud .win.${anchor}`) ? `.hud .win.${anchor}` : `.hud .bbar .bb[data-building="${anchor}"]`);
+  // A building's tip points at its window while the window is open, else at its way in that is always on screen:
+  // the console's Armoury button, the Portal's contracts counter on the top bar.
+  const DOORS: Record<string, string> = { armoury: '.hud .cs-armoury', portal: '.hud .r-deal' };
+  const selector = HUD_ANCHORS[anchor] ?? (document.querySelector(`.hud .win.${anchor}`) ? `.hud .win.${anchor}` : (DOORS[anchor] ?? ''));
+  if (!selector) return null;
   const el = document.querySelector<HTMLElement>(selector);
   if (!el) return null;
   const r = el.getBoundingClientRect();
@@ -91,10 +94,7 @@ export function TipCallout() {
           side = 'above';
         }
         if (side !== 'right') {
-          // Right of the roster column, whose portraits stay clickable under a tip.
-          const roster = document.querySelector('.hud .roster')?.getBoundingClientRect();
-          const minX = roster && roster.width > 0 ? roster.right / zoom + 8 : 8;
-          x = clamp(cx - w / 2, minX, width - w - 8);
+          x = clamp(cx - w / 2, 8, width - w - 8);
           arrowX = clamp(cx - x, 16, w - 16);
         }
         // Never over an open window (a building, a card): the plate moves to the window's left, its arrow

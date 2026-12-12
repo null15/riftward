@@ -1,10 +1,10 @@
 import { useEffect, useMemo, useState } from 'react';
 import { HudContext, useSection } from '@/ui/context';
-import { BuilderCard, TargetPrompt } from '@/ui/hud/BuilderCard';
+import { TargetPrompt } from '@/ui/hud/TargetPrompt';
 import { BuildingWindow } from '@/ui/hud/Buildings';
+import { Console } from '@/ui/hud/Console';
 import { EnemyCard } from '@/ui/hud/EnemyCard';
-import { BuildingBar } from '@/ui/hud/BuildingBar';
-import { GroupPanel, PlacingPrompt, Roster, WaveDock } from '@/ui/hud/General';
+import { GroupPanel, PlacingPrompt, WaveDock } from '@/ui/hud/General';
 import { HeroCard, Stash } from '@/ui/hud/HeroCard';
 import { IconSheet, Tooltip } from '@/ui/hud/kit';
 import { DamageMeter } from '@/ui/hud/Meter';
@@ -52,12 +52,12 @@ function useHudScale(): HudScale {
 }
 
 /**
- * Two modes (DESIGN.md, "HUD brief, round 3"). With nothing selected, a small
- * general HUD: the top bar with the wave dock under it (Start wave, speed, the
- * next wave), the hero column, the damage meter and the building bar along the
- * bottom. A selected hero swaps the column and the meter for her card and the
- * stash. A building opens its own window in the meter's place. The top bar, the
- * wave dock and the building bar stay in both modes.
+ * Two modes (DESIGN.md, "HUD brief, round 3" and "HUD round 5"). With nothing
+ * selected: the top bar with the wave dock under it (Start wave, speed, the next
+ * waves), the damage meter, and the console at the bottom centre (Builder, heroes,
+ * Tavern offers, stash, merge; asks A42 and A43). A selected hero swaps the
+ * console and the meter for her card and the stash. The Armoury and the Portal
+ * open their own windows; the Tavern lights its row of the console.
  */
 function Modes() {
   const hero = useSection('hero');
@@ -65,16 +65,15 @@ function Modes() {
   const menu = useSection('menu');
   const pick = useSection('talentPick');
   const enemy = useSection('enemy');
-  const builder = useSection('builder');
-  // The meter keeps the right side only while no window wants it: a building, an enemy card, the Builder's card.
-  const meterRoom = !building && !enemy && !builder.selected;
+  // The meter keeps the right side only while no window wants it: a building's window or an enemy card. The
+  // Tavern has no window any more (ask A42): its offers are in the console.
+  const meterRoom = (!building || building === 'tavern') && !enemy;
   // The title screen stands alone: no general HUD behind it.
   if (menu.title) return <Title />;
   return (
     <>
       <TopBar />
       <WaveDock />
-      {!pick && <BuildingBar />}
       {hero ? (
         // Her talent cards take the stage while they are open; her card comes back after the pick.
         !pick && (
@@ -85,13 +84,12 @@ function Modes() {
         )
       ) : (
         <>
-          <Roster />
+          {!pick && <Console />}
           <PlacingPrompt />
           <GroupPanel />
           {building && <BuildingWindow />}
           {meterRoom && <DamageMeter />}
           <EnemyCard />
-          <BuilderCard />
           <TargetPrompt />
         </>
       )}

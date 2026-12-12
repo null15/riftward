@@ -198,6 +198,29 @@ Consequences:
   (attribute, attack, armour, rarity, value). Mulish and the Marcellus serif
   are gone from the HUD, the camp and the title. `src/ui/hud/type.test.ts`
   fails on a size off the scale, a third face, tracking or forced capitals.
+- **The console** (owner, 2026-12-12, fourth playtest, asks A42, A43 and
+  A51; layout from round 5 mockup `02b-prep-dock`): "quick glance yk of
+  everywhere like items heroes builder, some buttons like quick merge etc.
+  ... center, bottom", "Remove the builder UI window" and "Tavern should be
+  at the bottom center". With nothing selected, one plate sits on the
+  bottom centre (`Console.tsx`, 900 layer pixels wide, `--console-h` tall)
+  with three cells. The Builder: its icon (a click selects it), its state
+  (Idle, Walking, Working), the hero it is finishing with her progress, the
+  heroes waiting for it, Focus fire (F) and Clear. The middle: every hero
+  as a portrait chip (field, then bench, then away; a click selects her),
+  heroes on the field over Command, and Command's price (C); under them the
+  Tavern's three offers (art, first name, main attribute, attack type,
+  price; a lock in the corner; her full tooltip on hover), Reroll (R) and
+  Lock all. The items: the stash as a 4 by 2 grid, rarest first (drag an
+  item onto a hero chip to equip it; right-click twice to sell), Merge with
+  the number of merges ready, and the Armoury (I). Merge opens the quick
+  merge: the weakest three items of the lowest rarity that can merge, an
+  arrow, a die for the rolled result, the result odds as one bar, and Merge
+  (Enter; Escape closes it). The Tavern has no window: T, the Tavern on the
+  map and the Command badge light the console's Tavern row. The Builder has
+  no window either, and the building bar and the roster column are gone.
+  Selecting a hero still swaps the console for her card (the round 5 hero
+  card is next).
 - **HUD mockups, round 4 (2026-12-12, owner picked 01 and 07):** ten
   variations of skin B in `docs/mockups/hud4`, each in three states (nothing
   selected, Kaede selected, Tavern clicked); renders in
@@ -256,7 +279,8 @@ Consequences:
     the reserved building ground, and mockup 07's hero card on the right with
     a small stash beside it. The talent pick is a strip along the bottom, so
     the hero and her range stay in view. The Tavern window opens beside the
-    Tavern nameplate and holds the three hero offers and Reroll.
+    Tavern nameplate and holds the three hero offers and Reroll (since
+    replaced by the console, round 5).
   - Skins: A, gold leaf (07's black plate, cusped gold hairline, dotted
     medallions); B, slate (01's window construction in cool graphite with a
     steel edge and a teal accent, Mulish, without the reference's watermark,
@@ -428,8 +452,7 @@ Consequences:
   when hovered or open. Their frame cost on a real GPU is not measured yet.
 - **HUD (state, 2026-12-12):** the real HUD is a port of mockup 01 of round
   4 (`src/ui/hud`, plain CSS scoped under `.hud` in `hud.css`). It has the
-  top bar, the roster column, the wave dock and the building bar in general
-  mode; the hero card and stash in hero mode; one window per building; the
+  top bar, the wave dock and the console in general mode; the hero card and stash in hero mode; one window per building; the
   damage meter; the talent pick. Third playtest layout (owner, 2026-12-12,
   ask A19: "move this UI, start wave etc at the top, you can hover to see
   detailed info" and "the portal, tavern, items, blabla to display at the
@@ -445,10 +468,9 @@ Consequences:
   `tools/art/enemy-icons.py` into `src/ui/hud/art/enemies/`, 128 px with a
   dark outline; `EnemyIcon` in `kit.tsx`); enemies a signed contract adds
   have a pink ring and count. A hover lists each enemy and its armour, then
-  the heroes strong against each armour; the
-  building bar (`BuildingBar.tsx`) is centred on the bottom edge with one
-  button per building (icon, name, a status line, its key). In windows 660
-  pixels tall or less and 1200 wide or less it moves left of the hero card.
+  the heroes strong against each armour; the console (below, "The
+  console") holds the Builder, the heroes, the Tavern and the stash on the
+  bottom edge, and replaced the building bar and the roster column.
   The after-wave Summary window is gone (ask A03: "it's annoying to
   constantly hide it every wave"): the damage meter (`Meter.tsx`, ask A04)
   stands at top right in general mode, folds from its header, shows this
@@ -811,10 +833,10 @@ the Builder tip once.
   on"). The Builder is a plain chalk stickman with an ink outline
   (`src/render/builder.ts`); cosmetics wait for later. It starts on its own
   cell off the road (`MapDef.builder`) and walks (next bullet). It starts
-  outside the opening view, so a stickman chip heads the roster: a click
+  outside the opening view, so its icon heads the console: a click
   selects the Builder and turns the camera to it, and the focus-fire tip
-  points at the chip. Click it for its window: Focus
-  fire (F) arms the order and the next click on an enemy gives it; Clear drops
+  points at it. The console's Builder cell has Focus
+  fire (F), which arms the order and the next click on an enemy gives it; Clear drops
   it. A right-click on an enemy gives the same order from anywhere, whatever is
   selected. The order is for every hero: the Builder turns, points, a line runs
   from its hand to the enemy, and a mark hangs over the enemy while the order
@@ -1068,14 +1090,15 @@ the Builder tip once.
   legendary, was 50/45/5%). The sim reports every kill drop with the enemy's position
   (`itemDropped`), for the renderer.
 - **Economy in the HUD** (DEFAULT, 2026-12-12). A flag badge on the top bar
-  shows Command as heroes on the field over the cap and opens the Tavern; the
-  Tavern's footer has Command (key C) beside Reroll, with its price. The hero
+  shows Command as heroes on the field over the cap and lights the Tavern
+  row of the console, whose hero row has Command (key C) with its price. The hero
   card's orders are Move (M, with its gold price; greyed with the reason when
   gold is short), Bench, Train (key L, with its price) and Sell. An
   unfinished hero's portrait is pale with a progress well and her card says
   whether the Builder is finishing her, on the way, or not coming ("Waiting
-  for the Builder"); her roster chip has a thin progress bar. The Builder's
-  card shows its job with progress and lists the heroes waiting for it. A
+  for the Builder"); her console chip has a thin progress bar. The
+  console's Builder cell shows its job with progress and lists the heroes
+  waiting for it. A
   hero's attack type ("Light attack" in its type's colour, its multipliers
   on hover) is the line under her class on her card and under her name on a
   Tavern offer. The enemy card has armour and wave-trait chips (section

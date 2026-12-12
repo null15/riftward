@@ -705,11 +705,14 @@ export function startGame(root: HTMLElement): void {
       actions.openBuilding(view.building === building.id ? null : building.id);
       return;
     }
-    if (e.code === 'KeyR' && (view.building === 'tavern' || view.building === 'armoury')) {
-      actions.send({ type: 'rerollShop', kind: view.building === 'tavern' ? 'hero' : 'item' });
+    // The console (ask A42) shows the Tavern's offers whenever no hero is selected: R rerolls them and C buys
+    // Command from there. With the Armoury open, R rerolls its items instead.
+    const consoleUp = view.selectedUid === null;
+    if (e.code === 'KeyR' && (view.building === 'armoury' || consoleUp)) {
+      actions.send({ type: 'rerollShop', kind: view.building === 'armoury' ? 'item' : 'hero' });
       return;
     }
-    if (e.code === 'KeyC' && view.building === 'tavern') {
+    if (e.code === 'KeyC' && consoleUp) {
       actions.send({ type: 'buyCommand' });
       return;
     }
@@ -720,7 +723,7 @@ export function startGame(root: HTMLElement): void {
       if (e.code === 'KeyX') return actions.send({ type: 'sellHero', heroUid: hero.uid });
       if (e.code === 'KeyL') return actions.send({ type: 'trainHero', heroUid: hero.uid });
     }
-    if (view.builder && e.code === 'KeyF') return actions.aimFocus(!view.targeting);
+    if (e.code === 'KeyF' && (view.builder || view.selectedUid === null)) return actions.aimFocus(!view.targeting);
     if (e.code === 'Space') {
       e.preventDefault();
       if (sim.state.phase === 'prep') actions.send({ type: 'startWave' });
