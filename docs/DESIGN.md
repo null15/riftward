@@ -529,13 +529,28 @@ the Builder tip once.
   - **Intelligence:** attack damage for Intelligence heroes, plus ability power and
     mana regeneration. Mana pays for auto-cast abilities.
 - Heroes cannot be attacked. Enemies only walk the path.
-- XP comes from damage dealt and kills. Level cap 15 per run. The XP for a
-  level grows 30% per level (it was 25%), so XP alone takes a hero to about
-  level 14 by the end of a run and Train has room.
+- XP comes from damage dealt and kills. Level cap 15 per run. **Harder
+  levelling** (owner, 2026-12-12, third playtest, ask A06: "Make lvling
+  harder"): level 2 takes 34 XP and each level 40% more than the one before
+  (`xpBase`, `xpGrowth`; it was 30 XP and 30%, and 25% before that). The
+  balance bot's Kaede on Adventure 1 (median of the runs that reached the
+  wave, 60 seeds, before the retune of section 3.7):
+
+  | Before wave | 5 | 10 | 15 | 25 |
+  | --- | --- | --- | --- | --- |
+  | XP only, now | 3 | 5 | 8 | 11 |
+  | XP only, before | 3 | 5 | 9 | 12 |
+  | Trained, now | 3 | 5 | 9 | 13 |
+  | Trained, before | 3 | 6 | 12 | 15 |
+
+  The cap is now a goal, not a certainty: before, a trained hero reached
+  level 15 by the last wave in most runs.
 - **Train** (DEFAULT, 2026-12-12; owner: "lvl up Manually"): between waves
   the player buys one level for an owned hero with gold, on the field or on
-  the bench. The price rises with her level: 10 gold for level 2, then 8
-  more per level (114 for level 15, 868 from 1 to 15). A trained level is a
+  the bench. The price rises with her level: 15 gold for level 2, then 14
+  more per level (197 for level 15, 1,484 from 1 to 15; it was 10 and 8,
+  114 and 868 until ask A06, so gold cannot buy past the steeper XP curve).
+  The bot trains 10 levels a run on Adventure 1 (13 before). A trained level is a
   level like any other: same stats, talent slots open at the same levels.
   XP keeps its own pace: the next level from XP needs the XP it would have
   needed without the trained levels, so a bought level stays a level ahead.
@@ -601,8 +616,11 @@ the Builder tip once.
   on her card and Tavern offer, and an enemy's armour type with the heroes
   strong and weak against it on the enemy card and the next-wave plate
   (`economy.matchups`, `nextWave.enemies[].armorType`).
-- Ability bar: 4 slots, unlocked at hero level 1, 4, 8 and 12. Each slot offers 3
-  cards from that hero's pool. Slot 4 offers ultimates only.
+- Ability bar: 4 slots, unlocked at hero level 1, 4, 7 and 10 (8 and 12
+  for the last two until ask A06: with the steeper XP curve a level-12
+  ultimate came around wave 20 for a trained hero and never from XP alone;
+  at level 10 it comes around wave 17 trained and 22 from XP). Each slot
+  offers 3 cards from that hero's pool. Slot 4 offers ultimates only.
 - Inventory: 6 slots (2 by 3), like Warcraft III.
 - Focus fire belongs to the Builder (DEFAULT, 2026-12-12; owner: "Builder should
   have the focus fire ability. All towers focus the unit the builder focus fire

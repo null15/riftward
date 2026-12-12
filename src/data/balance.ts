@@ -5,9 +5,10 @@ export const BALANCE: BalanceDef = {
   baseHp: 20,
   startGold: 100,
   levelCap: 15,
-  xpBase: 30,
-  // 1.3 (was 1.25): heroes end a run near level 14 from XP alone, so Train has room.
-  xpGrowth: 1.3,
+  // Harder levelling (owner, 2026-12-12, ask A06: "Make lvling harder"): 34 XP for level 2, then
+  // 40% more per level (was 30 and 30%). XP alone ends a run near level 10 (was 12).
+  xpBase: 34,
+  xpGrowth: 1.4,
   xpShared: 0.5,
   baseCrit: 0.05,
   critCap: 0.6,
@@ -23,7 +24,9 @@ export const BALANCE: BalanceDef = {
     manaRegenPerInt: 0.1,
   },
   mana: { base: 50, regenBase: 1.5 },
-  talentSlotLevels: [1, 4, 8, 12],
+  // Slots open at levels 1, 4, 7 and 10 (were 8 and 12 for the last two): with the harder levelling
+  // of ask A06 a level-12 ultimate came on wave 20 for a trained hero and never from XP alone.
+  talentSlotLevels: [1, 4, 7, 10],
   talentOfferSize: 3,
   inventorySlots: 6,
   mergeCount: 3,
@@ -44,8 +47,8 @@ export const BALANCE: BalanceDef = {
   // the 5th hero, so a team grows on waves 2 to 5 about as it did when Command
   // began at 4 for free. Tuned with the bot (3.7).
   command: { start: 1, max: 8, prices: [5, 5, 10, 20, 50, 80, 110] },
-  // Train: 10 gold for level 2, then 8 more per level (114 for level 15).
-  train: { base: 10, perLevel: 8 },
+  // Train: 15 gold for level 2, then 14 more per level (197 for level 15; was 10 and 8, 114 for 15).
+  train: { base: 15, perLevel: 14 },
   // The Builder walks 3.5 cells a second and finishes a new hero in 2.5 seconds of work (DESIGN.md 3.2).
   builder: { speed: 3.5, finishSeconds: 2.5 },
   // Moving a hero on the field: 10 gold, then 15 more for each earlier move of hers.

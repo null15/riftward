@@ -271,9 +271,12 @@ function hitsReport(content: Content, firstSeed: number, seeds: number): void {
   }
   const waves = buildWaves(content, 1, 1);
   const minDamage = content.balance.minDamage;
-  const hits = (hp: number, armor: number, damage: number): string => String(Math.ceil(hp / Math.max(minDamage, damage - armor)));
+  // Her attack type against the enemy kind's armour type multiplies what is left after armor.
+  let multiplier = 1;
+  const hits = (hp: number, armor: number, damage: number): string =>
+    String(Math.ceil(hp / Math.max(minDamage, Math.round((damage - armor) * multiplier))));
   const level1 = deriveHeroStats(def, 1, content.balance).damage;
-  console.log(`\nHits to kill, A1, ${def.name}: basic attack, no crit, no talent proc. ${seeds} sensible runs, starter pool; level and damage are medians.`);
+  console.log(`\nHits to kill, A1, ${def.name}: basic attack, no crit, no talent proc, her attack type against the kind's armour type. ${seeds} sensible runs, starter pool; level and damage are medians.`);
   console.log(`${'wave'.padEnd(6)}${'enemy'.padEnd(18)}${pad('hp', 6)}${pad('armor', 6)} ${pad('level 1', 10)} ${pad('XP only', 12)} ${pad('trained', 12)} ${pad('equipped', 12)}`);
   for (const w of marks) {
     const list = samples.get(w)!;
@@ -286,6 +289,7 @@ function hitsReport(content: Content, firstSeed: number, seeds: number): void {
     for (const enemy of content.enemies) {
       if (enemy.kind !== 'regular' || enemy.minWave > w) continue;
       const hp = spawnHp(enemy, wave);
+      multiplier = content.balance.damageTable[def.attack.type][enemy.armorType];
       console.log(
         `${String(w).padEnd(6)}${enemy.name.padEnd(18)}${pad(hp, 6)}${pad(enemy.armor, 6)} ` +
           `${pad(`${hits(hp, enemy.armor, level1)} (${Math.round(level1)})`, 10)} ` +
