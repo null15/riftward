@@ -316,8 +316,10 @@ export function startGame(root: HTMLElement): void {
       }
       refresh();
     },
-    selectBuilder() {
-      const { view } = run;
+    selectBuilder(pan) {
+      const { view, sim } = run;
+      const spot = sim.map.def.builder;
+      if (pan && spot) run.battlefield.lookAt(spot[0], spot[1]);
       view.selectedUid = null;
       view.placingUid = null;
       view.groupUids = [];

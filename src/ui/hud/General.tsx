@@ -2,13 +2,30 @@ import type { GameSpeed } from '@/sim';
 import { useActions, useSection } from '@/ui/context';
 import { Icon, Portrait, tipProps } from './kit';
 
-/** The column of hero portraits on the left edge: every owned hero. A click selects her; a benched hero is then placed. */
+/**
+ * The column of portraits on the left edge: the Builder first (it stands off screen in the opening view, so
+ * this is how a new player finds it), then every owned hero. A click selects; a benched hero is then placed.
+ */
 export function Roster() {
   const roster = useSection('roster');
-  const { select } = useActions();
-  if (roster.heroes.length === 0) return null;
+  const builder = useSection('builder');
+  const { select, selectBuilder } = useActions();
   return (
     <div className="roster pe">
+      <button
+        type="button"
+        className="chip-btn builder-chip"
+        onClick={() => selectBuilder(true)}
+        aria-label="Builder"
+        {...tipProps({ title: 'Builder', sub: 'Focus fire', lines: ['Your unit on the field. Click to select it and look at it.'] })}
+      >
+        <div className={`medal chip ${builder.selected ? 'placing' : ''}`}>
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="12" cy="5" r="3" />
+            <path d="M12 8v7M12 10l-5 3.5M12 10l5 3.5M12 15l-4 6.5M12 15l4 6.5" />
+          </svg>
+        </div>
+      </button>
       {roster.heroes.map((hero) => (
         <button
           key={hero.uid}

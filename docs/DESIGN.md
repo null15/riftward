@@ -499,7 +499,10 @@ saved per browser under `riftward.tutorial`, so the tips show once.
   have the focus fire ability. All towers focus the unit the builder focus fire
   on"). The Builder is a plain chalk stickman with an ink outline on its own
   cell off the road (`MapDef.builder`, `src/render/builder.ts`); it does not
-  move or build, and cosmetics wait for later. Click it for its window: Focus
+  move or build, and cosmetics wait for later. It stands outside the opening
+  view (every cell in that view is road or lawn), so a stickman chip heads the
+  roster: a click selects the Builder and turns the camera to it, and the
+  focus-fire tip points at the chip. Click it for its window: Focus
   fire (F) arms the order and the next click on an enemy gives it; Clear drops
   it. A right-click on an enemy gives the same order from anywhere, whatever is
   selected. The order is for every hero: the Builder turns, points, a line runs

@@ -13,7 +13,7 @@ import type { KeyValueStore } from '@/meta/storage';
  */
 
 /** What a tip points at. The HUD finds the element; null means no arrow. */
-export type TipAnchor = 'tavern' | 'armoury' | 'portal' | 'start' | 'roster' | 'stash';
+export type TipAnchor = 'tavern' | 'armoury' | 'portal' | 'start' | 'roster' | 'stash' | 'builder';
 
 export interface TipView {
   id: string;
@@ -75,8 +75,8 @@ const TIPS: readonly Tip[] = [
   {
     id: 'focus',
     title: 'Focus fire',
-    text: 'Click an enemy to see its armour and traits. Right-click it: your Builder marks it and every hero attacks it first.',
-    anchor: null,
+    text: 'Click an enemy to see its armour and traits. Right-click it: your Builder (here) marks it and every hero attacks it first.',
+    anchor: 'builder',
     show: (sim) => sim.state.phase === 'combat' && sim.state.wave === 1,
     done: (sim) => sim.state.wave > 1 || (sim.state.wave === 1 && prep(sim)),
   },

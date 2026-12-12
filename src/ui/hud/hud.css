@@ -386,3 +386,6 @@
 .hud .builder-card .b-order .nm.none { color: var(--ink-lo); font-weight: 600; }
 .hud .target-tip { position: absolute; left: 50%; bottom: 76px; transform: translateX(-50%); padding: 8px 16px; white-space: nowrap; text-align: center; }
 .hud .target-tip .cap { font-size: 16px; }
+.hud .builder-chip .chip { display: grid; place-items: center; background: linear-gradient(#2a3139, #161b20); }
+.hud .builder-chip svg { width: 32px; height: 32px; fill: none; stroke: #ece6da; stroke-width: 2.2; stroke-linecap: round; filter: drop-shadow(0 1px 1px #000); }
+.hud .builder-chip svg circle { fill: #ece6da; }

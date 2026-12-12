@@ -265,7 +265,7 @@ export interface TipView {
   title: string;
   text: string;
   /** What it points at: a building nameplate, Start wave, the roster, the stash, or nothing. */
-  anchor: 'tavern' | 'armoury' | 'portal' | 'start' | 'roster' | 'stash' | null;
+  anchor: 'tavern' | 'armoury' | 'portal' | 'start' | 'roster' | 'stash' | 'builder' | null;
   step: number;
   total: number;
 }
@@ -298,8 +298,8 @@ export interface HudActions {
   openBuilding(id: BuildingId | null): void;
   /** Starts tile placement for a hero, or cancels it with null. */
   place(heroUid: number | null): void;
-  /** Selects the Builder (and clears every other selection). */
-  selectBuilder(): void;
+  /** Selects the Builder (and clears every other selection); `pan` also turns the camera to it. */
+  selectBuilder(pan?: boolean): void;
   /** Arms focus fire, so the next click on an enemy gives the order, or disarms it. Selects the Builder. */
   aimFocus(on: boolean): void;
   /** Shows an enemy's stats (and clears the hero selection), or hides them with null. */

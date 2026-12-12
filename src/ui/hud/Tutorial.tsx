@@ -4,14 +4,13 @@ import type { TipView } from '@/ui/store';
 
 /** The element a tip points at, wherever it lives (HUD, or a building nameplate drawn by the renderer). */
 function findAnchor(anchor: NonNullable<TipView['anchor']>): HTMLElement | null {
-  const selector =
-    anchor === 'start'
-      ? '.hud .go .start'
-      : anchor === 'roster'
-        ? '.hud .roster'
-        : anchor === 'stash'
-          ? '.hud .stash'
-          : `.bld-tag[data-building="${anchor}"]`;
+  const HUD_ANCHORS: Partial<Record<NonNullable<TipView['anchor']>, string>> = {
+    start: '.hud .go .start',
+    roster: '.hud .roster',
+    builder: '.hud .builder-chip',
+    stash: '.hud .stash',
+  };
+  const selector = HUD_ANCHORS[anchor] ?? `.bld-tag[data-building="${anchor}"]`;
   const el = document.querySelector<HTMLElement>(selector);
   if (!el) return null;
   const r = el.getBoundingClientRect();

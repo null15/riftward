@@ -62,6 +62,8 @@ interface TipState {
   content: TipContent;
   x: number;
   y: number;
+  /** Bottom edge of the element, for a tip that opens below it. */
+  yBelow: number;
   /** The element described. The tip goes when it does, or when the pointer is no longer over it. */
   target: HTMLElement;
 }
@@ -79,7 +81,7 @@ export function tipProps(content: TipContent | null) {
   return {
     onPointerEnter: (e: React.PointerEvent<HTMLElement>) => {
       const rect = e.currentTarget.getBoundingClientRect();
-      setTip({ content, x: rect.left + rect.width / 2, y: rect.top, target: e.currentTarget });
+      setTip({ content, x: rect.left + rect.width / 2, y: rect.top, yBelow: rect.bottom, target: e.currentTarget });
     },
     onPointerLeave: () => setTip(null),
   };
@@ -87,6 +89,9 @@ export function tipProps(content: TipContent | null) {
 
 /** Clears a tooltip whose element went away under the pointer (a bought offer, a closed window). */
 export const clearTip = (): void => setTip(null);
+
+/** Room a tip needs above its element, in window pixels; with less it opens below. */
+const TIP_ROOM = 170;
 
 export function Tooltip() {
   const state = useSyncExternalStore(
@@ -107,11 +112,12 @@ export function Tooltip() {
   }, [state]);
   if (!state) return null;
   const { content } = state;
-  // Above the element, centred on it, kept inside the window.
+  // Above the element, centred on it, kept inside the window. Near the top edge (the roster, the top bar)
+  // there is no room above, so it opens below instead.
   const left = Math.max(8, Math.min(window.innerWidth - 288, state.x - 140));
-  const bottom = window.innerHeight - state.y + 8;
+  const place = state.y < TIP_ROOM ? { top: state.yBelow + 8 } : { bottom: window.innerHeight - state.y + 8 };
   return (
-    <div className="tip" style={{ left, bottom }}>
+    <div className="tip" style={{ left, ...place }}>
       <div className={`nm ${content.titleClass ?? ''}`}>{content.title}</div>
       {content.sub && <div className="sub">{content.sub}</div>}
       {content.lines && content.lines.length > 0 && (
