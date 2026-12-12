@@ -6,7 +6,8 @@ import type { TipView } from '@/ui/store';
 function findAnchor(anchor: NonNullable<TipView['anchor']>): HTMLElement | null {
   const HUD_ANCHORS: Partial<Record<NonNullable<TipView['anchor']>, string>> = {
     start: '.hud .go .start',
-    roster: '.hud .roster',
+    // The first hero's portrait: the roster column also holds the Builder and runs down the whole edge.
+    roster: '.hud .roster .chip-btn:not(.builder-chip)',
     builder: '.hud .builder-chip',
     stash: '.hud .stash',
   };
@@ -53,6 +54,7 @@ export function TipCallout() {
       let y = 76;
       let side = 'none';
       let arrowX = w / 2;
+      let arrowY = h / 2;
       if (target) {
         const r = target.getBoundingClientRect();
         const left = r.left / zoom;
@@ -60,16 +62,25 @@ export function TipCallout() {
         const right = r.right / zoom;
         const bottom = r.bottom / zoom;
         const cx = (left + right) / 2;
-        // Below the target when it sits in the upper half and there is room, otherwise above it.
-        if (top < height / 2 && bottom + 14 + h < height - 8) {
+        // Beside a target on the left edge (the roster), so the plate hides neither the top bar nor the
+        // portraits under it. Otherwise below the target when it sits in the upper half and there is room,
+        // or above it.
+        if (right < width * 0.15) {
+          x = right + 14;
+          y = clamp((top + bottom) / 2 - h / 2, 8, height - h - 8);
+          arrowY = clamp((top + bottom) / 2 - y, 16, h - 16);
+          side = 'right';
+        } else if (top < height / 2 && bottom + 14 + h < height - 8) {
           y = bottom + 14;
           side = 'below';
         } else {
           y = top - 14 - h;
           side = 'above';
         }
-        x = clamp(cx - w / 2, 8, width - w - 8);
-        arrowX = clamp(cx - x, 16, w - 16);
+        if (side !== 'right') {
+          x = clamp(cx - w / 2, 8, width - w - 8);
+          arrowX = clamp(cx - x, 16, w - 16);
+        }
         halo.style.display = 'block';
         halo.style.transform = `translate(${left - 6}px, ${top - 6}px)`;
         halo.style.width = `${right - left + 12}px`;
@@ -79,6 +90,7 @@ export function TipCallout() {
       }
       el.style.transform = `translate(${Math.round(x)}px, ${Math.round(clamp(y, 8, height - h - 8))}px)`;
       el.style.setProperty('--ax', `${Math.round(arrowX)}px`);
+      el.style.setProperty('--ay', `${Math.round(arrowY)}px`);
       if (el.dataset.side !== side) el.dataset.side = side;
     };
     raf = requestAnimationFrame(place);

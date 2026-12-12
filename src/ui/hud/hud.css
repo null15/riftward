@@ -389,3 +389,4 @@
 .hud .builder-chip .chip { display: grid; place-items: center; background: linear-gradient(#2a3139, #161b20); }
 .hud .builder-chip svg { width: 32px; height: 32px; fill: none; stroke: #ece6da; stroke-width: 2.2; stroke-linecap: round; filter: drop-shadow(0 1px 1px #000); }
 .hud .builder-chip svg circle { fill: #ece6da; }
+.hud .tipcallout[data-side='right']::after { display: block; left: -17px; top: calc(var(--ay, 50%) - 8px); border-right-color: rgba(var(--accent-rgb), 0.8); }
