@@ -79,7 +79,7 @@ export interface BattlefieldInput {
   onTileClick?(col: number, row: number): void;
   /** Right click on an enemy (focus fire). */
   onEnemyClick?(enemyId: number): void;
-  /** Right click on a hero on the field (an unfinished one: send the Builder to finish her). */
+  /** Right click on an unfinished hero on the field: send the Builder to finish her. */
   onHeroRightClick?(heroUid: number): void;
   /** Right click on open ground, no enemy or hero under the pointer (with the Builder selected: walk it there). */
   onGroundRightClick?(col: number, row: number): void;
@@ -612,9 +612,11 @@ export function createBattlefield(
     }
     if (moved > CLICK_SLOP) return;
     if (e.button === 2) {
-      // A hero is an exact pick, so she goes first; then the enemy circle; then the ground.
+      // An unfinished hero is an exact pick, so she goes first (the Builder goes to her); then the enemy
+      // circle; then the ground. A finished hero lets the click through, so focus fire still reaches an
+      // enemy behind her.
       const hero = heroUnder(e.clientX, e.clientY);
-      if (hero !== null) {
+      if (hero !== null && (sim.state.heroes.find((h) => h.uid === hero)?.progress ?? 1) < 1) {
         input.onHeroRightClick?.(hero);
         return;
       }

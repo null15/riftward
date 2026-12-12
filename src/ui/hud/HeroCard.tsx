@@ -52,6 +52,7 @@ function TalentNode({ hero, slot }: { hero: HeroView; slot: TalentSlotView }) {
 export function HeroCard() {
   const hero = useSection('hero');
   const economy = useSection('economy');
+  const gold = useSection('top').gold;
   const { send, select, place } = useActions();
   if (!hero) return null;
   const bane = baneOf(economy, hero.heroId);
@@ -152,10 +153,12 @@ export function HeroCard() {
           {...tipProps({
             title: hero.onField ? 'Move to another cell' : 'Place on any grass cell',
             sub: 'Between waves',
-            lines:
-              hero.movePrice === null
+            lines: [
+              ...(hero.movePrice === null
                 ? ['From the bench it is free. She starts unfinished, and the Builder comes to finish her.']
-                : [`Costs ${hero.movePrice} gold. Each move of hers costs more than the last.`, 'She keeps her progress. Benching her and placing her again is free, but she starts over.'],
+                : [`Costs ${hero.movePrice} gold. Each move of hers costs more than the last.`, 'She keeps her progress. Benching her and placing her again is free, but she starts over.']),
+              ...(!hero.prep ? ['Only between waves.'] : hero.movePrice !== null && gold < hero.movePrice ? [`Not enough gold: you have ${gold}.`] : []),
+            ],
           })}
         >
           <span className="k">M</span>
