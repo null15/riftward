@@ -58,7 +58,7 @@ describe('first-run tips', () => {
     dismissTip(state);
     expect(currentTip(state, sim)).toBeNull();
     sim.state.wave = 3;
-    expect(currentTip(state, sim)).toMatchObject({ id: 'command', anchor: 'tavern' });
+    expect(currentTip(state, sim)).toMatchObject({ id: 'command', anchor: 'command' });
     expect(dispatch(sim, { type: 'buyCommand' }).ok).toBe(true);
     advanceTutorial(state, sim);
     expect(currentTip(state, sim)).toBeNull();

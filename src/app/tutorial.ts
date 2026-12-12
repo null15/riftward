@@ -13,7 +13,7 @@ import type { KeyValueStore } from '@/meta/storage';
  */
 
 /** What a tip points at. The HUD finds the element; null means no arrow. */
-export type TipAnchor = 'tavern' | 'armoury' | 'portal' | 'start' | 'roster' | 'stash' | 'builder';
+export type TipAnchor = 'tavern' | 'armoury' | 'portal' | 'start' | 'roster' | 'stash' | 'builder' | 'talent' | 'command';
 
 export interface TipView {
   id: string;
@@ -100,7 +100,7 @@ const TIPS: readonly Tip[] = [
     id: 'talent',
     title: 'Pick a talent',
     text: 'A star on a portrait means a talent is ready. Select the hero and click the star on her card.',
-    anchor: 'roster',
+    anchor: 'talent',
     show: (sim) => prep(sim) && sim.state.wave >= 1 && sim.state.heroes.concat(sim.state.bench).some((h) => h.offers.some((o) => o !== null)),
     done: (sim) => sim.state.heroes.concat(sim.state.bench).some((h) => h.talents.some((t) => t !== null)),
   },
@@ -130,7 +130,7 @@ const TIPS: readonly Tip[] = [
     id: 'command',
     title: 'More heroes on the field',
     text: 'Command (the flag at the top) is how many heroes may stand on the field. Buy more at the Tavern: open it with T, then press C.',
-    anchor: 'tavern',
+    anchor: 'command',
     show: (sim) => prep(sim) && sim.state.wave >= 3,
     done: (sim) => sim.state.stats.commandBought > 0,
   },

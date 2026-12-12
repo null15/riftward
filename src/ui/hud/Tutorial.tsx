@@ -10,6 +10,9 @@ function findAnchor(anchor: NonNullable<TipView['anchor']>): HTMLElement | null 
     roster: '.hud .roster .chip-btn:not(.builder-chip)',
     builder: '.hud .builder-chip',
     stash: '.hud .stash',
+    command: '.hud .r-cmd',
+    // The star on the open hero card, else the star on her portrait in the roster.
+    talent: document.querySelector('.hud .c-tal .node.ready') ? '.hud .c-tal .node.ready' : '.hud .roster .tstar',
   };
   // A building's tip points at its window while the window is open: the nameplate is then beside it, and a
   // plate placed under the nameplate would cover the very offers the tip is about.
@@ -35,6 +38,7 @@ export function TipCallout() {
   const { dismissTip, skipTips } = useActions();
   const plate = useRef<HTMLDivElement>(null);
   const ring = useRef<HTMLDivElement>(null);
+  const pointer = useRef<HTMLDivElement>(null);
   const id = tip?.id;
   const anchor = tip?.anchor ?? null;
 
@@ -45,7 +49,8 @@ export function TipCallout() {
       raf = requestAnimationFrame(place);
       const el = plate.current;
       const halo = ring.current;
-      if (!el || !halo) return;
+      const arrow = pointer.current;
+      if (!el || !halo || !arrow) return;
       // The HUD layer is scaled with CSS zoom; window pixels are divided by it to get layer pixels.
       const layer = el.closest<HTMLElement>('.hud');
       const zoom = Number.parseFloat(layer?.style.zoom || '1') || 1;
@@ -95,7 +100,7 @@ export function TipCallout() {
         // Never over an open window (a building, a card): the plate moves to the window's left, its arrow
         // pointing right at the target.
         const py = clamp(y, 8, height - h - 8);
-        for (const win of document.querySelectorAll<HTMLElement>('.hud .win')) {
+        for (const win of document.querySelectorAll<HTMLElement>('.hud .win, .hud .card')) {
           const b = win.getBoundingClientRect();
           const wl = b.left / zoom;
           const wt = b.top / zoom;
@@ -113,8 +118,27 @@ export function TipCallout() {
         halo.style.transform = `translate(${left - 6}px, ${top - 6}px)`;
         halo.style.width = `${right - left + 12}px`;
         halo.style.height = `${bottom - top + 12}px`;
+        // A drawn arrow from the plate to the ring whenever the two do not touch, so a small target (a star
+        // on a card) is never in doubt. The plate's own notch is hidden then.
+        const py0 = clamp(y, 8, height - h - 8);
+        const tx = cx;
+        const ty = (top + bottom) / 2;
+        const sx = clamp(tx, x, x + w);
+        const sy = clamp(ty, py0, py0 + h);
+        const ex = clamp(sx, left - 6, right + 6);
+        const ey = clamp(sy, top - 6, bottom + 6);
+        const length = Math.hypot(ex - sx, ey - sy);
+        if (length > 28) {
+          arrow.style.display = 'block';
+          arrow.style.width = `${Math.round(length - 4)}px`;
+          arrow.style.transform = `translate(${sx}px, ${sy - 1.5}px) rotate(${Math.atan2(ey - sy, ex - sx)}rad)`;
+          side = 'none';
+        } else {
+          arrow.style.display = 'none';
+        }
       } else {
         halo.style.display = 'none';
+        arrow.style.display = 'none';
       }
       el.style.transform = `translate(${Math.round(x)}px, ${Math.round(clamp(y, 8, height - h - 8))}px)`;
       el.style.setProperty('--ax', `${Math.round(arrowX)}px`);
@@ -129,6 +153,7 @@ export function TipCallout() {
   return (
     <>
       <div ref={ring} className="tip-ring" aria-hidden="true" />
+      <div ref={pointer} className="tip-arrow" aria-hidden="true" />
       <div ref={plate} className="plate pe tipcallout" role="status" aria-live="polite">
         <div className="tc-hd">
           <span className="cap">{tip.title}</span>

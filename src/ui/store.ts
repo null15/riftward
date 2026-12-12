@@ -265,7 +265,7 @@ export interface TipView {
   title: string;
   text: string;
   /** What it points at: a building nameplate, Start wave, the roster, the stash, or nothing. */
-  anchor: 'tavern' | 'armoury' | 'portal' | 'start' | 'roster' | 'stash' | 'builder' | null;
+  anchor: 'tavern' | 'armoury' | 'portal' | 'start' | 'roster' | 'stash' | 'builder' | 'talent' | 'command' | null;
   step: number;
   total: number;
 }
