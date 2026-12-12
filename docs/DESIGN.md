@@ -981,7 +981,11 @@ twice. Raw downloads go to `assets-src/` (git-ignored).
   itself. 66 files, 4.8 MB. The game names sounds only through the cue map in
   `src/audio/assets.ts`, so a file can be swapped without code changes.
   ElevenLabs (hero barks, announcer, per-spell sounds, a score with stems):
-  the owner approved the spend in principle on 2026-12-12 and picks the plan.
+  the owner bought Starter (USD 1, 30k credits) on 2026-12-12. The ElevenLabs
+  plugin is installed for Claude Code (user scope) and signed in to the hosted
+  MCP server with the owner's account (OAuth, no key on disk). Its creative
+  tools cover speech, music, images and video; sound effects need the API
+  (an API key the owner has not given yet).
   As read on elevenlabs.io on 2026-12-12: no free trial of a paid plan; the
   free tier (10k credits) is non-commercial with attribution, so it cannot
   ship; Starter is USD 1 the first month (offer ends 2026-12-15), then 6, with
