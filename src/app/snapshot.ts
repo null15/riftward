@@ -110,6 +110,7 @@ function itemView(sim: Sim, item: ItemInstance): ItemView {
   const shop = sim.content.balance.shop;
   return {
     uid: item.uid,
+    defId: def.id,
     name: def.name,
     icon: itemIcon(def),
     rarity: def.rarity,
@@ -176,6 +177,7 @@ function shopView(sim: Sim): ShopView {
       const def = sim.itemDefs.get(offer.itemId)!;
       return {
         slot,
+        defId: def.id,
         name: def.name,
         icon: itemIcon(def),
         rarity: def.rarity,

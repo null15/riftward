@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { BUILDINGS, type BuildingId } from '@/data/buildings';
 import { useActions, useSection } from '@/ui/context';
 import { baneOf, baneSentence, baneShort } from './bane';
-import { Coin, Icon, Portrait, Price, Window, clearTip, rarityClass, rarityFrame, rarityName, tipProps } from './kit';
+import { Coin, Icon, ItemPic, Portrait, Price, Window, clearTip, rarityClass, rarityFrame, rarityName, tipProps } from './kit';
 
 const ATTRIBUTE_NAME = { str: 'Strength', agi: 'Agility', int: 'Intelligence' } as const;
 
@@ -212,7 +212,7 @@ function Forge() {
               onClick={() => toggle(item.uid)}
               {...tipProps({ title: item.name, sub: rarityName(item.rarity), titleClass: rarityClass(item.rarity), lines: [...item.lines, pick.includes(item.uid) ? 'Click to take it out of the forge.' : 'Click to put it in the forge.'] })}
             >
-              <Icon name={item.icon} />
+              <ItemPic id={item.defId} icon={item.icon} />
             </button>
           ))}
         </div>
@@ -265,7 +265,7 @@ export function Armoury() {
               tip={{ title: offer.name, sub: rarityName(offer.rarity), titleClass: rarityClass(offer.rarity), lines: [...offer.lines, 'It goes to the stash.'] }}
             >
               <div className={`medal slot full ${rarityFrame(offer.rarity)}`}>
-                <Icon name={offer.icon} />
+                <ItemPic id={offer.defId} icon={offer.icon} />
               </div>
               <div className="grow">
                 <div className={`nm ell ${rarityClass(offer.rarity)}`}>{offer.name}</div>

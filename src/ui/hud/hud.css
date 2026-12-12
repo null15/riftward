@@ -181,6 +181,10 @@
   box-shadow: 0 0 0 1px var(--shadow), inset 0 0 9px color-mix(in srgb, var(--rc) 45%, transparent); }
 .hud .medal.slot.full.rf-common { border-color: #9aa3ad; background: radial-gradient(circle at 50% 45%, #2f3842, #14181c); box-shadow: 0 0 0 1px var(--shadow), inset 0 0 8px rgba(0, 0, 0, 0.6); }
 .hud .medal.slot.full.rf-legendary { box-shadow: 0 0 0 1px var(--shadow), 0 0 8px color-mix(in srgb, var(--rc) 55%, transparent), inset 0 0 10px color-mix(in srgb, var(--rc) 55%, transparent); }
+/* A painted icon covers the medal's own inner glow, so the glow is drawn again over it. */
+.hud .medal.slot.full[class*='rf-']:has(> img)::after { content: ''; position: absolute; inset: 0; border-radius: 3px; pointer-events: none;
+  box-shadow: inset 0 0 7px color-mix(in srgb, var(--rc) 50%, transparent); }
+.hud .medal.slot.full.rf-common:has(> img)::after { box-shadow: inset 0 0 6px rgba(0, 0, 0, 0.55); }
 .hud button.medal.slot.full[class*='rf-']:hover { border-color: var(--rc); filter: brightness(1.15); }
 .hud .medal.node.ready { border-color: var(--accent); box-shadow: 0 0 0 1px var(--shadow), 0 0 12px rgba(var(--accent-rgb), 0.55), inset 0 0 10px rgba(var(--accent-rgb), 0.25); }
 .hud .medal.node.ready .ico { fill: var(--gold); }

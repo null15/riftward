@@ -54,6 +54,8 @@ export interface ShopHeroView {
 
 export interface ItemView {
   uid: number;
+  /** Item id (`src/data/items.ts`), for its painted icon. */
+  defId: string;
   name: string;
   /** Symbol name in the HUD icon sheet. */
   icon: string;
@@ -65,6 +67,8 @@ export interface ItemView {
 
 export interface ShopItemView {
   slot: number;
+  /** Item id (`src/data/items.ts`), for its painted icon. */
+  defId: string;
   name: string;
   icon: string;
   rarity: Rarity;

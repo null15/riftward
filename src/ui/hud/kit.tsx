@@ -2,6 +2,7 @@ import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, typ
 import type { Rarity } from '@/sim';
 import type { TipLine, TipTone } from '../store';
 import sprite from './icons.svg?raw';
+import { ITEM_ICONS } from './items';
 
 /** Small parts shared by the HUD: icons, portraits, tooltips. */
 
@@ -34,7 +35,16 @@ export function figureUrl(heroId: string): string | undefined {
 }
 
 /** Every figure, so a screen that shows one can decode them all ahead of time and never pop one in late. */
-export const figureUrls = (): string[] => Object.entries(ART).filter(([path]) => path.endsWith('.webp') && !path.endsWith('-head.webp')).map(([, url]) => url);
+export const figureUrls = (): string[] =>
+  Object.entries(ART)
+    .filter(([path]) => path.endsWith('.webp') && !path.endsWith('-head.webp') && !path.startsWith('./art/key'))
+    .map(([, url]) => url);
+
+/** An item's painted icon (`src/ui/hud/items`), or its glyph from the icon sheet while it has none. */
+export function ItemPic({ id, icon }: { id: string; icon: string }) {
+  const url = ITEM_ICONS[id];
+  return url ? <img src={url} alt="" draggable={false} /> : <Icon name={icon} />;
+}
 
 export function Portrait({ heroId, className, children }: { heroId: string; className?: string; children?: ReactNode }) {
   const url = portraitUrl(heroId);

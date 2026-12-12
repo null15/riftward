@@ -4,7 +4,7 @@ import { baneOf, baneSentence, baneShort } from './bane';
 
 /** The colour of a stat's value in its tooltip: attributes in their own colours (ask A15). */
 const STAT_TONE: Record<string, TipTone | undefined> = { Strength: 'str', Agility: 'agi', Intellect: 'int', Intelligence: 'int', Mana: 'mana', Damage: 'gold', Critical: 'gold' };
-import { Icon, Portrait, Window, clearTip, rarityClass, rarityFrame, rarityName, tipProps } from './kit';
+import { Icon, ItemPic, Portrait, Window, clearTip, rarityClass, rarityFrame, rarityName, tipProps } from './kit';
 
 const ATTRIBUTE_NAME = { str: 'Strength', agi: 'Agility', int: 'Intelligence' } as const;
 /** What the Builder does about an unfinished hero, in one short line under her class. */
@@ -134,7 +134,7 @@ export function HeroCard() {
               }}
               {...tipProps({ title: item.name, sub: rarityName(item.rarity), titleClass: rarityClass(item.rarity), lines: [...item.lines, 'Click to put it in the stash.'] })}
             >
-              <Icon name={item.icon} />
+              <ItemPic id={item.defId} icon={item.icon} />
             </button>
           ) : (
             <div key={`empty-${slot}`} className="medal slot" />
@@ -235,7 +235,7 @@ export function Stash() {
               lines: [...item.lines, stash.equipTo?.free ? `Click to give it to ${hero.name}.` : `${hero.name} has no free slot.`],
             })}
           >
-            <Icon name={item.icon} />
+            <ItemPic id={item.defId} icon={item.icon} />
           </button>
         ))}
       </div>
