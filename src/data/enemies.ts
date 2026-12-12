@@ -117,7 +117,7 @@ export const ENEMIES: EnemyDef[] = [
     endsRun: true,
     threat: 0,
     minWave: 0,
-    drop: { rare: 50, epic: 45, legendary: 5 },
+    drop: { rare: 55, epic: 42, legendary: 3 },
     visual: { color: '#ff4d6d', scale: 2.6 },
   },
   {

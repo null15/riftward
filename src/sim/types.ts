@@ -280,6 +280,11 @@ export interface BalanceDef {
   inventorySlots: number;
   /** Items of one rarity consumed by a merge. */
   mergeCount: number;
+  /**
+   * Rarity odds of a merge's result, by the rarity of the items merged (DESIGN.md 3.3). A rarity
+   * left out cannot be merged further.
+   */
+  mergeOdds: Partial<Record<Rarity, Partial<RarityWeights>>>;
   /** Seconds between two damage ticks of a burn. */
   burnInterval: number;
   crowdControl: {
@@ -750,7 +755,7 @@ export type Command =
   /** Moves an item from the stash into a hero's inventory. Without `slot` the first free slot is used; an occupied slot swaps. */
   | { type: 'equipItem'; itemUid: number; heroUid: number; slot?: number }
   | { type: 'unequipItem'; heroUid: number; slot: number }
-  /** Merges stash items of one rarity into one random item of the next rarity. */
+  /** Merges stash items of one rarity into one random item; its rarity is rolled (BalanceDef.mergeOdds). */
   | { type: 'mergeItems'; itemUids: number[] }
   | { type: 'sellItem'; itemUid: number }
   /** Picks one card of the open offer in a hero's ability slot (0-based). */
@@ -808,7 +813,8 @@ export type SimEvent =
   | { type: 'heroSold'; heroUid: number; heroId: string; gold: number }
   | { type: 'shopRolled'; reroll: boolean; kind?: ShopKind }
   | { type: 'itemGained'; itemUid: number; itemId: string; source: ItemSource }
-  | { type: 'itemsMerged'; consumed: number[]; itemUid: number; itemId: string }
+  /** `from` is the rarity of the items merged, `rarity` the rarity the roll gave the result. */
+  | { type: 'itemsMerged'; consumed: number[]; itemUid: number; itemId: string; from: Rarity; rarity: Rarity }
   | { type: 'itemSold'; itemUid: number; itemId: string; gold: number }
   /** A talent offer was rolled for an ability slot (0-based). */
   | { type: 'talentOffered'; heroUid: number; slot: number }

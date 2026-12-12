@@ -726,10 +726,33 @@ the Builder tip once.
 - Rarities: Common, Uncommon, Rare, Epic, Legendary.
 - An item gives flat or percent stats (attributes, damage, attack speed, range,
   crit, ability power, mana) and from Rare upward one passive effect.
-- Merge: 3 items of the same rarity become 1 random item of the next rarity.
-  The player picks the three in the Armoury forge (owner, 2026-12-12).
-  **OPEN:** owner may prefer "3 identical items become the same item one rarity
-  higher".
+- Merge (owner, 2026-12-12, third playtest, ask A21: "Items should also be
+  much harder to gain, like if you want to fuse 3 common to 1 uncommon you
+  have like 30% chance for uncommon, 65% for common and 5% for rare. Then so
+  on. Like Legendary items should be rare and hard to get."): 3 items of the
+  same rarity become 1 random item whose rarity is rolled
+  (`BALANCE.mergeOdds`, the run's seeded RNG). The player picks the three in
+  the Armoury forge (owner, 2026-12-12). The `itemsMerged` event names the
+  rarity merged (`from`) and the rarity rolled (`rarity`), so the HUD can
+  show the roll.
+
+  | Merging three | Common | Uncommon | Rare | Epic | Legendary |
+  | --- | --- | --- | --- | --- | --- |
+  | Common | 65% | 30% | 5% | | |
+  | Uncommon | | 68% | 28% | 4% | |
+  | Rare | | | 72% | 25% | 3% |
+  | Epic | | | | 85% | 15% |
+  | Legendary | cannot be merged | | | | |
+
+  A merge never rolls down, and each step up is a little harder than the one
+  before. Legendaries also come from the shop (at most 2% of item offers, on
+  the last wave), regular drops (at most 1%), the Rift Tyrant (3%) and the
+  hardest portal contract (section 3.5). Until 2026-12-12 a merge always gave
+  the next rarity; the shop offered a Legendary in 7% of late item slots and
+  drops in 3%. With the tighter odds the bot (sensible, real pool, 100 seeds,
+  before the retune) fell from 71 to 42% on Adventure 1, from 52 to 42% on 3
+  and from 19 to 8% on 5: items carried more of the old curve than any
+  other system, and the retune (section 3.7) gives it back through enemy HP.
 - Sources: shop, elite and boss drops, portal contracts, and chance drops
   from regular enemies (section 3.4).
 
@@ -744,7 +767,9 @@ the Builder tip once.
 - Reroll costs gold and gets more expensive within one prep phase. Offers can be
   locked to carry over. The Tavern rerolls only heroes and the Armoury only
   items; the two share one price.
-- Rarity odds improve with wave number.
+- Rarity odds improve with wave number. Item offers go from 70/25/5% common,
+  uncommon, rare on wave 1 to 20/35/30/13/2% common to legendary on wave 25
+  (was 15/30/30/18/7% before ask A21, section 3.3).
 - Gold comes from kills, wave clear bonus, and portal contracts. Kill
   bounties grow 4% a wave (1.96 times on wave 25; they did not grow before
   2026-12-12), and contract gold rewards are 60% of their first values, so
@@ -775,8 +800,10 @@ the Builder tip once.
   the stash with chance 0.4% times the enemy's threat (0.4% for a Rift
   Slime, 1.4% for a Shard Construct), 2.5 times that for an enemy a portal
   contract brought. Rarity odds rise from 70/25/5% common, uncommon, rare on
-  wave 1 to 20/35/30/12/3% on wave 25. Elites and bosses keep their own
-  tables. The sim reports every kill drop with the enemy's position
+  wave 1 to 35/35/22/7/1% on wave 25 (20/35/30/12/3% until the merge odds of
+  ask A21, section 3.3). Elites and bosses keep their own tables (the Rift
+  Knight 55/40/5% uncommon, rare, epic; the Rift Tyrant 55/42/3% rare, epic,
+  legendary, was 50/45/5%). The sim reports every kill drop with the enemy's position
   (`itemDropped`), for the renderer.
 - **Economy in the HUD** (DEFAULT, 2026-12-12). A flag badge on the top bar
   shows Command as heroes on the field over the cap and opens the Tavern; the

@@ -220,6 +220,7 @@ export function tinyContent(hero: Partial<HeroDef> = {}, over: Partial<Content> 
       talentOfferSize: 3,
       inventorySlots: 6,
       mergeCount: 3,
+      mergeOdds: { common: { uncommon: 1 }, uncommon: { rare: 1 }, rare: { epic: 1 }, epic: { legendary: 1 } },
       burnInterval: 0.5,
       crowdControl: { slowCap: 0.7, bossSlow: 0.5, eliteFactor: 0.5, stunCap: 100, stunGrace: 0, knockbackGap: 0 },
       waveClearGold: { base: 10, perWave: 0 },

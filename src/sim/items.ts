@@ -1,8 +1,8 @@
 import { OK, fail, findHero, type Sim } from './core';
 import { recomputeAllStats } from './heroes';
-import { nextRarity } from './rarity';
 import { pick } from './rng';
 import type { CommandResult, ItemInstance, ItemSource, Rarity } from './types';
+import { RARITIES, rollRarity } from './rarity';
 
 /** Adds a new item to the stash. */
 export function giveItem(sim: Sim, itemId: string, source: ItemSource): ItemInstance {
@@ -49,7 +49,10 @@ export function unequipItem(sim: Sim, heroUid: number, slot: number): CommandRes
   return OK;
 }
 
-/** Merge: `mergeCount` stash items of one rarity become one random item of the next rarity. */
+/**
+ * Merge: `mergeCount` stash items of one rarity become one random item whose rarity is rolled
+ * from `mergeOdds` (mostly the same rarity, sometimes one up, rarely two).
+ */
 export function mergeItems(sim: Sim, itemUids: readonly number[]): CommandResult {
   const s = sim.state;
   const need = sim.content.balance.mergeCount;
@@ -58,13 +61,15 @@ export function mergeItems(sim: Sim, itemUids: readonly number[]): CommandResult
   if (items.some((i) => !i)) return fail('every item must be in the stash');
   const rarity = sim.itemDefs.get(items[0]!.defId)!.rarity;
   if (items.some((i) => sim.itemDefs.get(i!.defId)!.rarity !== rarity)) return fail('the items must share one rarity');
-  const next = nextRarity(rarity);
-  if (!next || sim.itemsByRarity[next].length === 0) return fail('these items cannot be merged further');
+  const odds = sim.content.balance.mergeOdds[rarity];
+  const usable = (r: Rarity): boolean => sim.itemsByRarity[r].length > 0 && (odds?.[r] ?? 0) > 0;
+  if (!odds || !RARITIES.some(usable)) return fail('these items cannot be merged further');
 
   s.stash = s.stash.filter((i) => !itemUids.includes(i.uid));
-  const result = giveRandomItem(sim, next, 'merge')!;
+  const rolled = rollRarity(s, odds, usable)!;
+  const result = giveRandomItem(sim, rolled, 'merge')!;
   s.stats.itemsMerged += 1;
-  sim.events.push({ type: 'itemsMerged', consumed: [...itemUids], itemUid: result.uid, itemId: result.defId });
+  sim.events.push({ type: 'itemsMerged', consumed: [...itemUids], itemUid: result.uid, itemId: result.defId, from: rarity, rarity: rolled });
   return OK;
 }
 

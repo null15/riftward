@@ -27,6 +27,15 @@ export const BALANCE: BalanceDef = {
   talentOfferSize: 3,
   inventorySlots: 6,
   mergeCount: 3,
+  // Merging three items rolls the result's rarity (owner, 2026-12-12, ask A21: "if you want to fuse
+  // 3 common to 1 uncommon you have like 30% chance for uncommon, 65% for common and 5% for rare").
+  // Each step up is a little harder; Legendary cannot be merged further.
+  mergeOdds: {
+    common: { common: 65, uncommon: 30, rare: 5 },
+    uncommon: { uncommon: 68, rare: 28, epic: 4 },
+    rare: { rare: 72, epic: 25, legendary: 3 },
+    epic: { epic: 85, legendary: 15 },
+  },
   burnInterval: 0.5,
   crowdControl: { slowCap: 0.7, bossSlow: 0.5, eliteFactor: 0.5, stunCap: 3, stunGrace: 1, knockbackGap: 1.5 },
   waveClearGold: { base: 30, perWave: 1.5 },
@@ -48,7 +57,8 @@ export const BALANCE: BalanceDef = {
     contractMult: 2.5,
     odds: {
       first: { common: 70, uncommon: 25, rare: 5, epic: 0, legendary: 0 },
-      last: { common: 20, uncommon: 35, rare: 30, epic: 12, legendary: 3 },
+      // Tightened with the merge odds (A21): Legendary drops are rare.
+      last: { common: 35, uncommon: 35, rare: 22, epic: 7, legendary: 1 },
     },
   },
   // Attack type (rows) against armour type (columns), after flat armor (DESIGN.md 3.2). Light
@@ -76,7 +86,8 @@ export const BALANCE: BalanceDef = {
     },
     itemOdds: {
       first: { common: 70, uncommon: 25, rare: 5, epic: 0, legendary: 0 },
-      last: { common: 15, uncommon: 30, rare: 30, epic: 18, legendary: 7 },
+      // Tightened with the merge odds (A21): a Legendary is one offer in 50 on the last wave (was 7).
+      last: { common: 20, uncommon: 35, rare: 30, epic: 13, legendary: 2 },
     },
   },
   maxContracts: 2,
