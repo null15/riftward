@@ -9,8 +9,9 @@ import type { AdventureDef } from '../sim/types';
  * Tuned with the balance bot (tools/balance) for a steady fall in win rate
  * from tier to tier. The steps are small because the outcome is steep: on
  * Adventure 1, 30% more enemy HP takes a sensible player from about 95% wins
- * to about 45%. Each affix costs about as much as one tier of HP. Tiers 7 to
- * 10 add no affix (there are five), so HP alone carries them.
+ * to about 45%. At these values the affixes are mostly flavour (each moves
+ * the bot's win rate by a few points), so HP carries the curve; tiers 7 to 10
+ * add no affix at all (there are five).
  */
 export const ADVENTURE: AdventureDef = {
   maxTier: 10,

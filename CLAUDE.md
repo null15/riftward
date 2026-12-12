@@ -96,9 +96,10 @@ Rules. The first one is enforced by `tsconfig.sim.json` and
 The gameplay loop is built and tested headless: shop, bench and placement,
 items with merging, talents, portal contracts, focus fire, ten Adventure tiers,
 account save, and a balance bot. The tier curve is tuned with the bot
-(DESIGN.md section 3.7): win rate falls steadily from Adventure 1 (92% with a
-new account's heroes, a few lives lost to the elite) to Adventure 10 (16% with
-all eight heroes). Per-hero balance was never tuned. Keep the crowd-control limits in
+(DESIGN.md section 3.7): win rate falls steadily from Adventure 1 (94% with a
+new account's heroes, a few lives lost to the elite) to Adventure 10 (14% with
+all eight heroes). Starter Adventures 5 and 7 miss their targets (OPEN, section
+7). Per-hero balance was never tuned. Keep the crowd-control limits in
 `src/data/balance.ts` (`stunCap`, `stunGrace`, `knockbackGap`): they prevent a
 soft-lock.
 
