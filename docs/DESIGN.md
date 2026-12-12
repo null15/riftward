@@ -697,9 +697,13 @@ the Builder tip once.
   the whole table at 1 79%: the rest of the table is worth about 8 points.
   The final table keeps Fortified's resistances mild (0.8, 0.9) and leaves
   the rest to the retune (section 3.7). The HUD names a hero's attack type
-  on her card and Tavern offer, and an enemy's armour type with the heroes
-  strong and weak against it on the enemy card and the next-wave plate
-  (`economy.matchups`, `nextWave.enemies[].armorType`).
+  on her card and Tavern offer in one colour per type (Light pale cyan,
+  Heavy orange, Piercing green, Arcane violet, Celestial gold; her row of
+  the table on hover). The enemy card has chips for its armour type (its
+  column of the table on hover, best attack first, with the heroes of each
+  attack type) and its pack's wave trait, and a line naming the heroes
+  strong and weak against it. The wave plates name each enemy's armour
+  type on hover (`economy.matchups`, `economy.upcoming`).
 - Ability bar: 4 slots, unlocked at hero level 1, 4, 7 and 10 (8 and 12
   for the last two until ask A06: with the steeper XP curve a level-12
   ultimate came around wave 20 for a trained hero and never from XP alone;
@@ -836,7 +840,9 @@ the Builder tip once.
   (`BALANCE.mergeOdds`, the run's seeded RNG). The player picks the three in
   the Armoury forge (owner, 2026-12-12). The `itemsMerged` event names the
   rarity merged (`from`) and the rarity rolled (`rarity`), so the HUD can
-  show the roll.
+  show the roll. Once the player picks an item, the forge lists the odds
+  of each result in its rarity's colour ("Result: 65% Common, 30%
+  Uncommon, 5% Rare"), and its button reads "Forge 3/3 Common".
 
   | Merging three | Common | Uncommon | Rare | Epic | Legendary |
   | --- | --- | --- | --- | --- | --- |
@@ -916,13 +922,14 @@ the Builder tip once.
   whether the Builder is finishing her, on the way, or not coming ("Waiting
   for the Builder"); her roster chip has a thin progress bar. The Builder's
   card shows its job with progress and lists the heroes waiting for it. A
-  hero's attack type ("Light attack", its multipliers on hover) is the line
-  under her class on her card and under her name on a Tavern offer (a stopgap
-  until the lead's HUD pass for ask A17). The enemy card names its armour
-  type and the heroes strong and weak against it. Between waves a small plate
-  above Start wave lists the next wave (count and name of each enemy,
-  contract enemies' counts in the Portal's pink; a hover names the armour
-  type and the heroes strong against it).
+  hero's attack type ("Light attack" in its type's colour, its multipliers
+  on hover) is the line under her class on her card and under her name on a
+  Tavern offer. The enemy card has armour and wave-trait chips (section
+  3.2). Beside Start wave, a plate lists the next wave (count and name of
+  each enemy, contract enemies' counts in the Portal's pink) and two
+  smaller plates the two after it (the wave number with its largest group,
+  or Elite or Boss), between waves and during one (ask A23); a hover lists
+  each enemy with its armour type and the heroes strong against it.
   A dropped item rises from the kill as its name in its rarity's colour.
   Tooltips also show on disabled buttons, so a greyed Command or Train says
   why.
@@ -962,6 +969,14 @@ LOCKED by the owner (ask A18, 2026-12-12); numbers DEFAULT.
   rarity on every tier (2026-12-12). The old upgrade, one rarity better
   from Adventure 3, was worth more than two tiers of difficulty and made
   Adventure 3 easier than Adventure 2 in the balance bot.
+- HUD: the Portal window shows the five slots as cards, left to right.
+  Each card's top edge and skulls (one to five lit) wear its difficulty's
+  colour and name: Easy green, Fair lime, Hard amber, Brutal orange, Deadly
+  red. A card names the contract, its enemies and its reward (gold, XP for
+  each hero, or an item in its rarity's colour) and signs or unsigns on a
+  click; a signed card glows in the Portal's pink. A resting slot is a
+  dimmed, hatched card with "Back for wave N"; every hover says how long
+  the slot rests once signed.
 - Sim: `portalSlots(sim)` gives each slot's difficulty, its contract (or
   null) and `readyIn`, the prep phases until it refills (0 while it holds a
   contract). `state.portal` keeps each slot's difficulty and refill wave.
@@ -1277,29 +1292,54 @@ LOCKED by the owner (ask A18, 2026-12-12); numbers DEFAULT.
     last row of each branch is a choice node: one of two, as in WoW.
   - Left click adds a rank, right click takes one back (refused while a
     lower node depends on it or a row gate would break). Reset refunds all.
-  - **Coffers:** War Chest (3 ranks, +10 starting gold each), Haggler (the
-    first reroll of each prep phase is free), Interest (2 ranks, 4% of
-    unspent gold at each wave's end, at most 10 gold per rank), Quartermaster
-    (start with a random Common item), then Recruiter (Tavern heroes 10%
+  - **Coffers:** War Chest (3 ranks, +8 starting gold each), Haggler (the
+    first reroll of each prep phase is free), Interest (2 ranks, 3% of
+    unspent gold at each wave's end, at most 8 gold per rank), Quartermaster
+    (start with a random Common item), then Recruiter (Tavern heroes 5%
     cheaper) or Arms Dealer (Armoury items 10% cheaper).
-  - **Command:** Drillmaster (3 ranks, heroes earn 5% more XP each), Field
+  - **Command:** Drillmaster (3 ranks, heroes earn 3% more XP each), Field
     Marshal (start with Command 2), Swift Builder (2 ranks, the Builder walks
-    and builds 15% faster each), Drill Yard (2 ranks, Train 10% cheaper
-    each), then Vanguard (heroes deal 6% more attack damage) or Arcanum
-    (heroes regain mana 20% faster).
-  - **Ward:** Stone Ward (3 ranks, 2 more lives each), Pact Broker (2 ranks,
-    contract rewards 10% higher each), Watchtower (heroes +0.3 range),
-    Bulwark (the first enemy through each wave costs no life), then Bounty
-    Board (elites and bosses give 50% more gold) or Mending (regain a life
-    after every fifth wave, never above the run's starting lives). A boss
-    that leaks always costs its lives, Bulwark or not.
+    and builds 15% faster each), Drill Yard (2 ranks, Train 5% cheaper
+    each), then Vanguard (heroes deal 3% more attack damage) or Arcanum
+    (heroes regain mana 10% faster).
+  - **Ward:** Stone Ward (3 ranks, 1 more life each), Pact Broker (2 ranks,
+    contract rewards 6% higher each), Watchtower (heroes +0.2 range),
+    Bulwark (the first 3 enemies through in a run cost no lives), then
+    Bounty Board (elites and bosses give 30% more gold) or Mending (regain
+    a life after every fifth wave, never above the run's starting lives). A
+    boss that leaks always costs its lives, Bulwark or not.
   - Perks reach the sim as plain numbers on `SimOptions` (`RunPerks` in
     `src/sim/perks.ts`, with the arithmetic beside them); hero perks enter
     as `StatModifier` values in `deriveHeroStats`. The same seed and loadout
     give the same run.
   - The tier targets in section 3.7 assume an empty loadout. A full
     loadout makes a tier easier on purpose; the balance bot measures by how
-    much, and the targets are not retuned for it.
+    much (`--loadout`), and the targets are not retuned for it.
+  - Measured (2026-12-12, sensible bot, real pool, 200 seeds per cell,
+    bot seeds 1 to 200; read a cell as plus or minus 5). A branch is all
+    its nodes at full rank with the first of its choice pair, about 8 or 9
+    points (account level 9 or 10); "all" is the whole tree, 25 points.
+
+    | Loadout | Adventure 3 | Adventure 5 | Adventure 10 |
+    | --- | --- | --- | --- |
+    | None | 56% | 35% | 9% |
+    | Coffers | 74% | 53% | 26% |
+    | Command | 79% | 51% | 24% |
+    | Ward | 81% | 60% | 23% |
+    | All | 94% | 81% | 46% |
+
+    The first draft of the values (the larger numbers: +10 gold, 5% XP,
+    6% damage, 2 lives a rank, 10% off Tavern heroes, a free leak every
+    wave) gave 83 to 90% on Adventure 3 per branch and 67% on Adventure 10
+    with the whole tree. Halving the percentages moved the branches little,
+    because a few one-point nodes carried them. Alone on Adventure 3:
+    Recruiter at 10% +20 points, Bulwark at one free leak a wave +12, Field
+    Marshal +8, Mending +7, Quartermaster +3, Haggler +2. Recruiter went to
+    5% and Bulwark to 3 free leaks a run. The rest of the gap is the curve:
+    the outcome is so steep (see above) that a few percent of power moves
+    a middle tier by 15 to 25 points. Accepted (lead, 2026-12-12): a
+    veteran's full tree still loses Adventure 10 about half the time, and
+    each prestige replays the climb with more points on purpose.
 - **Prestige** (DEFAULT, 2026-12-12, ask A16). Once the account has cleared
   Adventure 5, it may prestige: the cleared Adventures go back to none (so
   only Adventure 1 is open again) and the account gains a prestige star,
@@ -1650,14 +1690,14 @@ owner closed the HUD mockups. The sim loop, account save and tiers exist;
 what a player sees does not.
 
 State on 2026-12-12: the economy systems (Command, Train, drops from
-regular enemies, banes) are in the sim, the bot and the HUD (section 3.2:
+regular enemies, attack and armour types) are in the sim, the bot and the HUD (section 3.2:
 "Economy in the HUD").
 Early mobs take several hits (section 3.6, after the owner's "I pretty
 much oneshot all mobs"), and a passive player loses Adventure 1. The tier
 curve is tuned for the heroes a player has on each tier (section 3.7): the
-bot wins Adventure 1 in 90% of runs with 14.8 of 20 lives left, Adventure 2
-in 75%, 3 in 64%, 5 in 38%, 7 in 22% and 10 in 13% (retuned when Command
-began at 1). The Builder walks and finishes heroes, who may stand on any
+bot wins Adventure 1 in 91% of runs, Adventure 2 in 77%, 3 in 61%, 5 in
+40%, 7 in 26% and 10 in 12% with an empty loadout (retuned after asks A17
+to A23). The Builder walks and finishes heroes, who may stand on any
 grass cell, and moving a placed hero costs gold (section 3.2). Per-hero
 balance is not tuned. Only Kaede has a model; seven heroes are capsules and
 enemies are spheres.
@@ -1693,7 +1733,7 @@ free (the camera still frames as if the HUD were absent).
   from the bench, or a short prep timer, would close that; the owner has not
   asked for either.
 - Command's maximum equals the roster (8), so by mid-run the bench is empty
-  and choosing heroes by bane per wave never comes up. A maximum below the
+  and choosing heroes by matchup per wave never comes up. A maximum below the
   roster would make the bench a choice, but a benched hero earns no XP.
 - Whether to enter the sponsor tracks. Meshy's track needs a post on X about the
   game. Each sponsor track needs the email of the owner's account there.

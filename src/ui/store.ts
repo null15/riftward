@@ -188,6 +188,10 @@ export interface EnemyView {
   maxHp: number;
   /** Numbers in the stat well; each explains itself on hover. */
   stats: { label: string; value: string; tip: TipLine[] }[];
+  /** Its armour type (this pack's, if a wave trait changed it) with the damage table's column for it (ask A17). */
+  armor: { type: ArmorType; name: string; tip: TipLine[] };
+  /** Its pack's wave trait, or null. */
+  trait: { name: string; description: string } | null;
   /** Plain sentences about what makes it special. */
   traits: string[];
   /** Effects on it now, with seconds left. */
@@ -199,7 +203,7 @@ export interface EnemyView {
 export interface StashView {
   items: ItemView[];
   /** One entry per rarity that has enough items for a merge. */
-  merges: { rarity: Rarity; into: Rarity; uids: number[] }[];
+  merges: { rarity: Rarity; into: Rarity; uids: number[]; odds: { rarity: Rarity; chance: number }[] }[];
   mergeCount: number;
   /** Selected hero that an item click equips, or null. */
   equipTo: { uid: number; name: string; free: boolean } | null;
@@ -246,6 +250,11 @@ export interface ContractView {
   enemyKind: 'regular' | 'elite' | 'boss';
   count: number;
   reward: string;
+  /** The reward in a few words for a Portal card: "+24 gold", "+30 XP each", "Rare item". */
+  rewardShort: string;
+  rewardKind: 'gold' | 'xp' | 'item';
+  /** The item's rarity for an item reward, else null. */
+  rewardRarity: Rarity | null;
   accepted: boolean;
   leaked: boolean;
 }
@@ -259,6 +268,10 @@ export interface PortalSlotView {
   contract: ContractView | null;
   /** Prep phases until an empty slot refills (1 = before the wave after next); 0 while it holds a contract. */
   readyIn: number;
+  /** The wave whose prep phase refills an empty slot; 0 while it holds a contract. */
+  readyWave: number;
+  /** Waves the slot rests after its contract is signed, counted from the start of that wave. */
+  cooldown: number;
 }
 
 export interface ContractsView {
@@ -269,8 +282,7 @@ export interface ContractsView {
   accepted: number;
   /** The contracts in the slots, left to right: offers, signed ones, and during a wave those that wait. */
   list: ContractView[];
-  // TODO(lead): ask A18 wants five slots left (easy) to right (hard) with a difficulty mark and the
-  // cooldown of an empty slot; `slots` has them.
+  /** The five slots, left (easiest) to right (hardest), each with its contract or its cooldown (ask A18). */
   slots: PortalSlotView[];
 }
 

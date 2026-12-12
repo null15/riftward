@@ -1,8 +1,11 @@
 import type { ArmorType } from '@/sim';
 import type { EconomyView, MatchupView } from '@/ui/store';
 
-// TODO(lead): the attack and armour types (DESIGN.md 3.2, ask A17) replaced banes; these helpers
-// only keep the old bane spots readable. The HUD should show the type chips and the damage table.
+// Words for the attack and armour types (DESIGN.md 3.2, ask A17) on hero cards, Tavern offers, the
+// enemy card and the wave plates.
+
+/** "Heavy armour", but "Unarmoured" alone. */
+export const armorLabel = (armorType: ArmorType, armorName: string): string => (armorType === 'unarmored' ? armorName : `${armorName} armour`);
 
 const pct = (multiplier: number): string => `${Math.round(Math.abs(multiplier - 1) * 100)}%`;
 

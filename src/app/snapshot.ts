@@ -57,9 +57,10 @@ import type {
   TalentPickView,
   TalentSlotView,
   TipLine,
+  TipTone,
   TopView,
 } from '@/ui/store';
-import { effectParts, effectText, itemIcon, itemLines, num, percent, rewardText, talentLines } from './describe';
+import { effectParts, effectText, itemIcon, itemLines, num, percent, rewardShort, rewardText, talentLines } from './describe';
 
 /** View state owned by the app: everything the HUD shows that is not sim state. */
 export interface ViewState {
@@ -387,7 +388,12 @@ function stashView(sim: Sim, view: ViewState): StashView {
     const uids = byRarity.get(rarity);
     const into = nextRarity(rarity);
     if (!uids || uids.length < need || !into || sim.itemsByRarity[into].length === 0) continue;
-    merges.push({ rarity, into, uids: uids.slice(0, need) });
+    // The result's rarity is rolled (ask A21); the forge shows the odds, in percent of the rarities it can make.
+    const weights = sim.content.balance.mergeOdds[rarity] ?? {};
+    const usable = RARITIES.filter((r) => sim.itemsByRarity[r].length > 0 && (weights[r] ?? 0) > 0);
+    const total = usable.reduce((sum, r) => sum + weights[r]!, 0);
+    const odds = usable.map((r) => ({ rarity: r, chance: Math.round((weights[r]! / total) * 100) }));
+    merges.push({ rarity, into, uids: uids.slice(0, need), odds });
   }
   const hero = view.selectedUid === null ? undefined : ownedHeroes(sim).find((h) => h.uid === view.selectedUid);
   return {
@@ -454,6 +460,9 @@ function contractsView(sim: Sim): ContractsView {
       enemyKind: enemy?.kind ?? 'regular',
       count: c.count,
       reward: rewardText(c.reward),
+      rewardShort: rewardShort(c.reward),
+      rewardKind: c.reward.kind,
+      rewardRarity: c.reward.kind === 'item' ? c.reward.rarity : null,
       accepted: c.accepted,
       leaked: c.leaked,
     };
@@ -463,7 +472,14 @@ function contractsView(sim: Sim): ContractsView {
     max: s.portal.length,
     accepted: s.contracts.filter((c) => c.accepted).length,
     list: s.contracts.map(view),
-    slots: portalSlots(sim).map((p) => ({ slot: p.slot, difficulty: p.difficulty, contract: p.contract && view(p.contract), readyIn: p.readyIn })),
+    slots: portalSlots(sim).map((p) => ({
+      slot: p.slot,
+      difficulty: p.difficulty,
+      contract: p.contract && view(p.contract),
+      readyIn: p.readyIn,
+      readyWave: p.contract ? 0 : s.portal[p.slot]!.readyWave,
+      cooldown: sim.content.balance.portal.cooldowns[p.slot] ?? 0,
+    })),
   };
 }
 
@@ -605,8 +621,6 @@ export function enemyView(sim: Sim, view: ViewState): EnemyView | null {
   const traits: string[] = [];
   if (def.kind === 'boss') traits.push('Boss: if it reaches the citadel, the run is lost.');
   else if (def.kind === 'elite') traits.push('Elite: tough, and it pays well.');
-  // TODO(lead): its armour type and its pack's wave trait deserve chips of their own on the card.
-  if (trait) traits.push(`${trait.name}: ${trait.description}`);
   traits.push(armorTrait(sim, enemy.armorType));
   if (enemy.contractId !== null) traits.push('Sent through the Portal: if it gets through, the contract fails.');
   if (def.drop) traits.push('Drops an item when it dies.');
@@ -633,6 +647,8 @@ export function enemyView(sim: Sim, view: ViewState): EnemyView | null {
     hp: Math.max(0, Math.ceil(enemy.hp)),
     maxHp: Math.round(enemy.maxHp),
     stats,
+    armor: { type: enemy.armorType, name: ARMOR_TYPE_NAMES[enemy.armorType], tip: armorColumn(sim, enemy.armorType) },
+    trait: trait ? { name: trait.name, description: trait.description } : null,
     traits,
     statuses,
     focus: sim.state.focusId === enemy.id,
@@ -674,6 +690,19 @@ function matchupView(sim: Sim, heroId: string, fullName: string, attack: AttackT
 }
 
 /** "Heavy armour: Kaede and Orrin deal it more damage; Brann and Juno less." */
+/** The damage table's column for one armour type, best attack first: "Light ×1.5 · Kaede". */
+function armorColumn(sim: Sim, armorType: ArmorType): TipLine[] {
+  const table = sim.content.balance.damageTable;
+  return (Object.keys(table) as AttackType[])
+    .map((attack) => ({ attack, multiplier: table[attack][armorType] }))
+    .sort((a, b) => b.multiplier - a.multiplier)
+    .map(({ attack, multiplier }) => {
+      const names = sim.content.heroes.filter((h) => h.attack.type === attack).map((h) => h.name.split(' ')[0]!);
+      const tone: TipTone | undefined = multiplier > 1 ? 'good' : multiplier < 1 ? 'bad' : undefined;
+      return { label: `${ATTACK_TYPE_NAMES[attack]}${names.length > 0 ? ` (${names.join(', ')})` : ''}`, value: `×${num(multiplier)}`, tone };
+    });
+}
+
 function armorTrait(sim: Sim, armorType: ArmorType): string {
   const heroes = (types: AttackType[]): string[] =>
     sim.content.heroes.filter((h) => types.includes(h.attack.type)).map((h) => h.name.split(' ')[0]!);
@@ -681,7 +710,8 @@ function armorTrait(sim: Sim, armorType: ArmorType): string {
   const weak = heroes(attacksResistedBy(sim.content, armorType));
   const parts = [`${strong.length > 0 ? strong.join(', ') : 'no hero'} deal${strong.length === 1 ? 's' : ''} it more damage`];
   if (weak.length > 0) parts.push(`${weak.join(', ')} less`);
-  return `${ARMOR_TYPE_NAMES[armorType]} armour: ${parts.join('; ')}.`;
+  const label = armorType === 'unarmored' ? ARMOR_TYPE_NAMES[armorType] : `${ARMOR_TYPE_NAMES[armorType]} armour`;
+  return `${label}: ${parts.join('; ')}.`;
 }
 
 export function economyView(sim: Sim): EconomyView {
@@ -704,7 +734,6 @@ export function economyView(sim: Sim): EconomyView {
     }),
     matchups: sim.content.heroes.map((h) => matchupView(sim, h.id, h.name, h.attack.type)),
     nextWave: makeup && waveView(sim, makeup),
-    // TODO(lead): ask A23 wants the next wave and the two after it on the HUD (top bar, details on hover).
     upcoming: upcomingWaves(sim, 3).map((w) => waveView(sim, w)),
   };
 }

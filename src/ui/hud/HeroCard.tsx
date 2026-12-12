@@ -101,7 +101,7 @@ export function HeroCard() {
             {FINISH_LINE[finish.state]}
           </div>
         ) : (
-          <div className={`sub ell ${bane ? 'bane' : ''}`}>{bane ? matchupShort(bane) : ATTRIBUTE_NAME[hero.primary]}</div>
+          <div className={`sub ell ${bane ? `bane atk-${bane.attackType}` : ''}`}>{bane ? matchupShort(bane) : ATTRIBUTE_NAME[hero.primary]}</div>
         )}
       </div>
       <div className="c-lvl">

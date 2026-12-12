@@ -1,5 +1,6 @@
 import { useActions, useSection } from '@/ui/context';
-import { Window, tipProps } from './kit';
+import { Icon, Window, tipProps } from './kit';
+import { armorLabel } from './matchup';
 
 /**
  * The enemy the player clicked: health, the numbers that decide how hard it is to kill, what makes it
@@ -22,6 +23,20 @@ export function EnemyCard() {
       </div>
       <div className="xp hp" {...tipProps({ title: 'Health', lines: ['Hits lose damage to armour first.'] })}>
         <i style={{ width: `${Math.max(2, share * 100)}%` }} />
+      </div>
+      <div className="e-types">
+        <span
+          className={`tchip arm arm-${enemy.armor.type}`}
+          {...tipProps({ title: armorLabel(enemy.armor.type, enemy.armor.name), sub: 'Damage it takes, by attack type', lines: enemy.armor.tip })}
+        >
+          <Icon name="shield" />
+          {armorLabel(enemy.armor.type, enemy.armor.name)}
+        </span>
+        {enemy.trait && (
+          <span className="tchip trait" {...tipProps({ title: enemy.trait.name, sub: 'Wave trait of its pack', lines: [enemy.trait.description] })}>
+            {enemy.trait.name}
+          </span>
+        )}
       </div>
       <div className="well e-stats">
         {enemy.stats.map((stat) => (

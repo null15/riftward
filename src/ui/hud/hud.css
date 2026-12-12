@@ -106,6 +106,7 @@
 .hud .dock .nw-e .num { font-weight: 800; color: #fff; }
 .hud .dock .nw-e.deal .num { color: #e889c8; }
 .hud .dock .nw-more { font: 700 12px/1 var(--f); color: var(--ink-lo); }
+.hud .dock .nw.later { max-width: 168px; gap: 8px; padding: 0 10px; opacity: 0.86; }
 
 /* The building bar along the bottom edge (ask A19): one console button per building. */
 .hud .bbar { position: absolute; left: 50%; bottom: 10px; transform: translateX(-50%); display: flex; gap: 6px; padding: 5px; border-radius: 6px;
@@ -162,6 +163,30 @@
 .hud .seal { font: 800 12px/1 var(--f); letter-spacing: 0.08em; text-transform: uppercase; padding: 4px 6px; border-radius: 3px; border: 1px solid var(--edge-lo); color: var(--ink-lo); }
 .hud .seal.on { color: #1a1206; background: var(--gold); border-color: var(--gold); }
 .hud .seal.lost { color: var(--bad); border-color: var(--bad); }
+
+/* Portal: five slots, easiest on the left (ask A18). Each card wears its difficulty's colour (--dc) on its top edge and skulls. */
+.hud .win.portal { width: 616px; }
+.hud .pslots { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; }
+.hud .pslot { position: relative; display: flex; flex-direction: column; align-items: stretch; gap: 6px; min-height: 184px; padding: 10px 8px 8px; border-radius: 3px;
+  background: rgba(8, 11, 14, 0.42); box-shadow: inset 0 0 0 1px var(--edge-lo), inset 0 3px 0 var(--dc); text-align: left; }
+.hud button.pslot:hover:not(:disabled) { background: linear-gradient(180deg, rgba(255, 255, 255, 0.07), rgba(0, 0, 0, 0.1)), rgba(8, 11, 14, 0.42); }
+.hud .pslot.on { background: linear-gradient(180deg, rgba(232, 137, 200, 0.22), rgba(232, 137, 200, 0.04) 70%), rgba(8, 11, 14, 0.42);
+  box-shadow: inset 0 0 0 1px #e889c8, inset 0 3px 0 var(--dc), 0 0 10px rgba(232, 137, 200, 0.35); }
+.hud .pslot.lost { box-shadow: inset 0 0 0 1px var(--bad), inset 0 3px 0 var(--dc); }
+.hud .pdiff { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 1px; }
+.hud .pdiff .ico { width: 13px; height: 13px; fill: rgba(255, 255, 255, 0.14); }
+.hud .pdiff .ico.lit { fill: var(--dc); filter: drop-shadow(0 0 3px rgba(0, 0, 0, 0.8)); }
+.hud .pdiff-nm { flex-basis: 100%; font: 800 11px/1 var(--f); letter-spacing: 0.08em; text-transform: uppercase; color: var(--dc); }
+.hud .pname { font: 700 15px/1.2 var(--f); color: var(--ink-hi); min-height: 36px; }
+.hud .pfoe { line-height: 1.25; }
+.hud .pfoe .num { font-weight: 800; color: #fff; }
+.hud .prew { display: flex; align-items: center; gap: 5px; min-width: 0; font: 800 13px/1.2 var(--f); }
+.hud .prew .ico { width: 14px; height: 14px; fill: currentColor; }
+.hud .prew.gold-t { color: var(--gold); } .hud .prew.xp-t { color: #8fcfff; }
+.hud .pslot .seal { margin-top: auto; text-align: center; }
+.hud .pslot.rest { justify-content: flex-start; opacity: 0.72; background: repeating-linear-gradient(135deg, rgba(255, 255, 255, 0.025) 0 6px, transparent 6px 12px), rgba(8, 11, 14, 0.5); }
+.hud .pslot.rest .pdiff .ico.lit { fill: rgba(255, 255, 255, 0.3); }
+.hud .prest { margin: auto 0; display: flex; flex-direction: column; align-items: center; gap: 2px; text-align: center; }
 
 /* Slots and thumbnails: square, a dark inset well, a steel frame. */
 .hud .medal { position: relative; flex: none; display: grid; place-items: center; border-radius: 4px; background: linear-gradient(#171b20, #0e1114);
@@ -423,6 +448,8 @@
 .hud .forge .btn { padding-left: 10px; }
 .hud .forge .forge-ic { width: 16px; height: 16px; fill: var(--gold); }
 .hud .forge-items { display: flex; flex-wrap: wrap; gap: 6px; }
+.hud .forge-odds { display: flex; flex-wrap: wrap; gap: 4px 10px; }
+.hud .forge-odds .num { font-weight: 800; }
 .hud .forge-items .medal { width: 40px; height: 40px; cursor: pointer; }
 .hud .forge-items .medal.on { border-color: var(--accent); box-shadow: 0 0 0 1px var(--shadow), 0 0 10px rgba(var(--accent-rgb), 0.55); }
 
@@ -614,6 +641,14 @@
 
 /* Economy (DESIGN.md 3.2, 3.4): a hero's bane on her card and offer, the next wave above Start wave. */
 .hud .bane { color: #8fd6c8; }
+/* Attack and armour types (DESIGN.md 3.2, ask A17): one colour per attack type on hero cards and Tavern offers. */
+.hud .atk-light { color: #9fe3ff; } .hud .atk-heavy { color: #ffa36b; } .hud .atk-piercing { color: #b4e67a; }
+.hud .atk-arcane { color: #c79bff; } .hud .atk-celestial { color: #ffe38a; }
+.hud .enemy-card .e-types { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 4px 0; }
+.hud .tchip { display: inline-flex; align-items: center; gap: 5px; padding: 2px 8px; border-radius: 3px; font: 700 13px/1.4 var(--f); cursor: help; }
+.hud .tchip .ico { width: 13px; height: 13px; }
+.hud .tchip.arm { color: #dfe6ee; background: rgba(160, 180, 200, 0.12); box-shadow: inset 0 0 0 1px rgba(160, 180, 200, 0.45); }
+.hud .tchip.trait { color: #ffd9a8; background: rgba(255, 138, 61, 0.12); box-shadow: inset 0 0 0 1px rgba(255, 138, 61, 0.45); }
 
 /* The damage meter (src/ui/hud/Meter.tsx, asks A03 and A04): right side of the general HUD, never needs closing. */
 .hud .meter { right: 16px; top: 106px; width: 272px; padding: 0 0 8px; }

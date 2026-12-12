@@ -120,8 +120,10 @@ Rules. The first one is enforced by `tsconfig.sim.json` and
 ## Current state
 
 The gameplay loop is built and tested headless: shop, bench and placement,
-items with merging, talents, portal contracts, focus fire, ten Adventure tiers,
-account save, and a balance bot. The Builder is a sim unit (DESIGN.md 3.2,
+items with merging (the result's rarity is rolled), talents, a five-slot
+Portal of contracts, focus fire, ten Adventure tiers, seeded random waves,
+attack and armour types, account save with a loadout tree, and a balance
+bot. The Builder is a sim unit (DESIGN.md 3.2,
 `src/sim/builder.ts`): a hero may stand on any cell off the road and the
 buildings, starts unfinished at 0% (no attacks, no XP) and fights once the
 Builder has walked to her and finished her. Placing sends it; the last hero
@@ -130,19 +132,24 @@ Builder selected a right-click on ground walks it. Moving a placed hero costs
 gold (10, then 15 more per earlier move of hers). Economy systems (DESIGN.md
 3.2, 3.4): Command (heroes allowed on the field: 1 at the start, then 5, 5,
 10, 20, 50, 80 and 110 gold at the Tavern), Train (a level
-for gold), item drops from regular enemies, and banes (each hero deals extra
-damage to one enemy group). The HUD shows them: a Command badge on the top
-bar and a Command button at the Tavern (C), Train on the hero card (L), each
-hero's bane on her card and Tavern offer, the enemy group and its bane heroes
-on the enemy card, the next wave beside Start wave, and a floater naming each
-dropped item. Early regular
+for gold), item drops from regular enemies, and attack and armour types
+(each hero's attack type against each enemy's armour type picks a damage
+multiplier, `damageTable` in `src/data/balance.ts`). The HUD shows them: a
+Command badge on the top bar and a Command button at the Tavern (C), Train
+on the hero card (L), each hero's attack type in its colour on her card and
+Tavern offer, armour and wave-trait chips on the enemy card (the armour
+chip's hover is the damage table's column), the next three waves beside
+Start wave, the five Portal slots left (easy) to right (hard) with skulls
+for difficulty and a resting slot's return wave, the forge's result odds,
+and a floater naming each dropped item. Early regular
 mobs have 2.8 times their HP on wave 1, fading out by wave 10, so no
 level-1 hero one-shots a wave-1 mob (DESIGN.md 3.6); the bot's `passive` policy (a
 hero or two, nothing else) loses Adventure 1. The tier curve is
 tuned with the bot for the heroes a player has on each tier (`--pool real`,
-DESIGN.md section 3.7), retuned for Command starting at 1: 90% on Adventure 1
-(a few lives lost on wave 2, the elites and late waves), 75% on 2, 64% on 3,
-38% on 5, 22% on 7, 13% on 10.
+DESIGN.md section 3.7), retuned after asks A17 to A23 (types, Portal,
+merge odds, levelling, random waves): 91% on Adventure 1, 77% on 2, 61% on
+3, 40% on 5, 26% on 7, 12% on 10, with an empty loadout. `--loadout`
+measures a loadout (DESIGN.md 3.7, "Loadout").
 `--hits` prints hits to kill per wave. Per-hero balance was never tuned. Keep the crowd-control limits in
 `src/data/balance.ts` (`stunCap`, `stunGrace`, `knockbackGap`): they prevent a
 soft-lock.
@@ -202,8 +209,8 @@ key art (`src/ui/hud/art/key.webp`) with live type, Play focused (Enter
 starts), and two sheets on the plate: Loadout, the account talent tree
 (`src/data/loadout.ts`, rules in `src/meta/loadout.ts`; DESIGN.md 3.7), and
 Profile, with stats, hero medals and prestige. The loadout's perks
-(`RunPerks`, `src/sim/perks.ts`) are chosen and saved but do not reach the
-sim yet.
+(`RunPerks`, `src/sim/perks.ts`) reach the sim through `SimOptions.perks`;
+no loadout gives the same run as before the tree.
 The talent pick breaks from the plate on purpose: slanted ink plates over a
 scrim with the hero's figure, keys 1 to 3 to pick (DESIGN.md, "Talent pick").
 Since the third playtest: Start wave, speed and the next wave sit in a dock
@@ -251,7 +258,7 @@ view with `select` and `setPlacing`; that bends rule 7 and is accepted for now.
   second), so `battlefield.ts` drops to a low quality tier there; frame rate
   must be measured on real hardware. In dev builds `window.__battlefield`
   exposes `lookAt(col, row)` to aim the camera for a screenshot, and
-  `window.__riftward` exposes the sim, `send(command)` and `advance(seconds)`.
+  `window.__riftward` exposes the sim, `send(command)`, `actions` (the HUD's) and `advance(seconds)`.
   `?seed=N` fixes the run.
 - The Meshy key is in `/root/.config/riftward/meshy.env` (outside the repo,
   expires 2027-01-10). Run the pipeline with

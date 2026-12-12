@@ -1,6 +1,7 @@
 import type { GameSpeed } from '@/sim';
+import type { EconomyView, NextWaveView } from '@/ui/store';
 import { useActions, useSection } from '@/ui/context';
-import { armorSentence } from './matchup';
+import { armorLabel, armorSentence } from './matchup';
 import { Icon, Portrait, tipProps } from './kit';
 
 /**
@@ -112,9 +113,21 @@ export function GroupPanel() {
 const NEXT_SPEED: Record<GameSpeed, GameSpeed> = { 1: 2, 2: 3, 3: 1 };
 const WAVE_TAG = { normal: null, elite: 'Elite', boss: 'Boss', final: 'Final boss' } as const;
 
+/** A wave's hover: each enemy with its count, wave trait and armour, and the heroes strong against that armour. */
+function waveTip(economy: EconomyView, w: NextWaveView) {
+  const tag = WAVE_TAG[w.kind];
+  return {
+    title: `Wave ${w.wave}${tag ? ` · ${tag}` : ''}`,
+    lines: w.enemies.map(
+      (e) =>
+        `${e.count} ${e.name}${e.trait ? ` (${e.trait.name})` : ''}, ${armorLabel(e.armorType, e.armorName)}${e.fromContracts > 0 ? `, ${e.fromContracts} from contracts` : ''}. ${armorSentence(economy, e.armorType)}`,
+    ),
+  };
+}
+
 /**
  * The wave dock under the title at the top of the screen (owner, 2026-12-12, ask A19: "I want to move this UI,
- * start wave etc at the top, you can hover to see detailed info"): the coming wave in one line (a hover lists each
+ * start wave etc at the top, you can hover to see detailed info"): the coming wave in one line and the two after it (ask A23; a hover lists each
  * enemy, its group and the heroes who answer it), Start wave or Pause, and the speed.
  */
 export function WaveDock() {
@@ -124,21 +137,14 @@ export function WaveDock() {
   if (top.phase !== 'prep' && top.phase !== 'combat') return null;
   const prep = top.phase === 'prep';
   const warn = prep && top.fielded === 0 ? 'Place a hero first' : null;
-  const next = economy.nextWave;
+  // Ask A23: the next wave and the two after it. Between waves the first is the coming one; during a wave,
+  // the one after it.
+  const [next, ...later] = economy.upcoming;
   const tag = next ? WAVE_TAG[next.kind] : null;
   return (
     <div className="dock pe">
-      {prep && next && (
-        <div
-          className="nw"
-          {...tipProps({
-            title: `Wave ${next.wave}${tag ? ` · ${tag}` : ''}`,
-            lines: next.enemies.map(
-              (e) =>
-                `${e.count} ${e.name}${e.trait ? ` (${e.trait.name})` : ''}, ${e.armorName} armour${e.fromContracts > 0 ? `, ${e.fromContracts} from contracts` : ''}. ${armorSentence(economy, e.armorType)}`,
-            ),
-          })}
-        >
+      {next && (
+        <div className="nw" {...tipProps(waveTip(economy, next))}>
           <span className="nw-lbl">Next</span>
           {tag && <span className="tag">{tag}</span>}
           {next.enemies.slice(0, 3).map((e) => (
@@ -150,6 +156,27 @@ export function WaveDock() {
           {next.enemies.length > 3 && <span className="nw-more">+{next.enemies.length - 3}</span>}
         </div>
       )}
+      {later.map((w) => {
+        const laterTag = WAVE_TAG[w.kind];
+        const lead = w.enemies.reduce<(typeof w.enemies)[number] | undefined>((best, e) => (best && best.count >= e.count ? best : e), undefined);
+        const rest = w.enemies.length - (laterTag ? 0 : 1);
+        return (
+          <div key={w.wave} className="nw later" {...tipProps(waveTip(economy, w))}>
+            <span className="nw-lbl num">W{w.wave}</span>
+            {laterTag ? (
+              <span className="tag">{laterTag}</span>
+            ) : (
+              lead && (
+                <span className="nw-e">
+                  <span className="num">{lead.count}</span>
+                  <span className="ell">{lead.name}</span>
+                </span>
+              )
+            )}
+            {rest > 0 && <span className="nw-more">+{rest}</span>}
+          </div>
+        );
+      })}
       <div className="go">
         {prep ? (
           <button type="button" className="btn start" disabled={warn !== null} onClick={() => send({ type: 'startWave' })} {...tipProps(warn ? { title: warn } : null)}>

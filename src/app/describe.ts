@@ -191,6 +191,13 @@ export function itemLines(item: ItemDef): string[] {
   return lines;
 }
 
+/** A contract's reward in a few words, for a Portal card. */
+export function rewardShort(reward: ContractReward): string {
+  if (reward.kind === 'gold') return `+${num(reward.amount)} gold`;
+  if (reward.kind === 'xp') return `+${num(reward.amount)} XP each`;
+  return `${reward.rarity[0]!.toUpperCase()}${reward.rarity.slice(1)} item`;
+}
+
 export function rewardText(reward: ContractReward): string {
   if (reward.kind === 'gold') return `${num(reward.amount)} gold`;
   if (reward.kind === 'xp') return `${num(reward.amount)} XP for every hero on the field`;

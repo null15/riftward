@@ -1,6 +1,7 @@
-import { useState } from 'react';
+import { useState, type CSSProperties } from 'react';
 import { BUILDINGS, type BuildingId } from '@/data/buildings';
 import { useActions, useSection } from '@/ui/context';
+import type { PortalSlotView } from '@/ui/store';
 import { matchupOf, matchupSentence, matchupShort } from './matchup';
 import { Coin, Icon, ItemPic, Portrait, Price, Window, clearTip, rarityClass, rarityFrame, rarityName, tipProps } from './kit';
 
@@ -148,7 +149,7 @@ export function Tavern() {
               <div className="grow">
                 <div className={`nm ell ${rarityClass(offer.rarity)}`}>{offer.name}</div>
                 <div className="sub ell">{offer.title}</div>
-                {bane && <div className="sub ell bane">{matchupShort(bane)}</div>}
+                {bane && <div className={`sub ell bane atk-${bane.attackType}`}>{matchupShort(bane)}</div>}
               </div>
               <Price amount={offer.price} dear={!offer.affordable} />
               <Lock locked={offer.locked} onToggle={() => send({ type: 'lockOffer', kind: 'hero', slot, locked: !offer.locked })} />
@@ -198,7 +199,7 @@ function Forge() {
       <div className="sub small">
         {items.length === 0
           ? 'Stash empty. Bought items wait here until you give them to a hero.'
-          : `Forge: pick ${stash.mergeCount} stash items of one rarity to make one of the next.`}
+          : `Forge: pick ${stash.mergeCount} stash items of one rarity. The new item is often the same rarity, sometimes better.`}
       </div>
       {items.length > 0 && (
         <div className="forge-items">
@@ -232,8 +233,8 @@ function Forge() {
           <span>
             {merge ? (
               <>
-                Forge <span className="num">{pick.length}</span>/<span className="num">{stash.mergeCount}</span> <span className={rarityClass(merge.rarity)}>{merge.rarity}</span> into{' '}
-                <span className={rarityClass(merge.into)}>{merge.into}</span>
+                Forge <span className="num">{pick.length}</span>/<span className="num">{stash.mergeCount}</span>{' '}
+                <span className={rarityClass(merge.rarity)}>{rarityName(merge.rarity)}</span>
               </>
             ) : rarity ? (
               `Not enough ${rarity} items to forge`
@@ -242,6 +243,16 @@ function Forge() {
             )}
           </span>
         </button>
+      )}
+      {merge && (
+        <div className="forge-odds sub small" aria-label="Forge result odds">
+          <span>Result:</span>
+          {merge.odds.map((o) => (
+            <span key={o.rarity} className={rarityClass(o.rarity)}>
+              <span className="num">{o.chance}%</span> {rarityName(o.rarity)}
+            </span>
+          ))}
+        </div>
       )}
     </div>
   );
@@ -294,44 +305,91 @@ export function Armoury() {
 }
 
 /** The Portal: contracts that add enemies to the next wave for a reward. */
+/** The Portal's difficulty marks, slot 1 (left) to 5 (right): a name and a colour from green to red (ask A18). */
+const DIFFICULTY = [
+  { name: 'Easy', color: '#7fd17f' },
+  { name: 'Fair', color: '#c6d66a' },
+  { name: 'Hard', color: '#e8b54a' },
+  { name: 'Brutal', color: '#ef8a4a' },
+  { name: 'Deadly', color: '#ec4f5a' },
+] as const;
+
+const REWARD_ICON = { gold: 'coins', xp: 'xp', item: 'chest' } as const;
+
+function PortalSlot({ slot, open }: { slot: PortalSlotView; open: boolean }) {
+  const { send } = useActions();
+  const mark = DIFFICULTY[Math.min(DIFFICULTY.length, Math.max(1, slot.difficulty)) - 1]!;
+  const style = { '--dc': mark.color } as CSSProperties;
+  const skulls = (
+    <div className="pdiff" aria-label={`Difficulty ${slot.difficulty} of 5`}>
+      {DIFFICULTY.map((_, i) => (
+        <Icon key={i} name="skull" className={i < slot.difficulty ? 'lit' : ''} />
+      ))}
+      <span className="pdiff-nm">{mark.name}</span>
+    </div>
+  );
+  const rest = `Once signed, this slot rests ${slot.cooldown} waves from the start of that wave, then refills.`;
+  const c = slot.contract;
+  if (!c) {
+    return (
+      <div
+        className="pslot rest"
+        style={style}
+        {...tipProps({ title: `${mark.name} slot`, lines: [`Resting. A new ${mark.name.toLowerCase()} contract comes before wave ${slot.readyWave}.`, rest] })}
+      >
+        {skulls}
+        <div className="prest">
+          <span className="sub small">Back for</span>
+          <span className="n num">Wave {slot.readyWave}</span>
+        </div>
+      </div>
+    );
+  }
+  const kind = c.enemyKind !== 'regular' ? ` (${c.enemyKind})` : '';
+  return (
+    <button
+      type="button"
+      className={`pslot ${c.accepted ? 'on' : ''} ${c.leaked ? 'lost' : ''}`}
+      style={style}
+      disabled={!open}
+      onClick={() => send({ type: 'setContract', contractId: c.id, accepted: !c.accepted })}
+      {...tipProps({
+        title: c.name,
+        sub: `${mark.name} · difficulty ${slot.difficulty} of 5`,
+        lines: [`${c.count} ${c.enemyName}${kind} join the next wave.`, `Reward: ${c.reward}, paid if none of them gets through.`, rest],
+      })}
+    >
+      {skulls}
+      <span className="pname">{c.name}</span>
+      <span className="pfoe sub small">
+        <span className="num">{c.count}</span> × {c.enemyName}
+      </span>
+      <span className={`prew ${c.rewardRarity ? rarityClass(c.rewardRarity) : c.rewardKind === 'gold' ? 'gold-t' : 'xp-t'}`}>
+        <Icon name={REWARD_ICON[c.rewardKind]} />
+        <span className="ell">{c.rewardShort}</span>
+      </span>
+      <span className={`seal ${c.leaked ? 'lost' : c.accepted ? 'on' : ''}`}>{c.leaked ? 'Broken' : c.accepted ? 'Signed' : 'Sign'}</span>
+    </button>
+  );
+}
+
 export function Portal() {
   const contracts = useSection('contracts');
-  const { send } = useActions();
   const { def, close } = useBuilding('portal');
-  const full = contracts.accepted >= contracts.max;
   return (
     <Window className="win portal" title={def.name} hotkey={def.key} onClose={close}>
       <p className="sub blurb">
-        Extra enemies join the next wave. The reward is paid only if none of them reaches the core. Signed{' '}
+        Sign any number: their enemies join the next wave, easiest on the left. A reward is paid only if none of its enemies gets
+        through. Signed{' '}
         <span className="num">
           {contracts.accepted} of {contracts.max}
         </span>
         .
       </p>
-      <div className="rows">
-        {contracts.list.length === 0 && <div className="row short empty">No contracts until the next wave.</div>}
-        {contracts.list.map((c) => {
-          const canSign = contracts.open && (c.accepted || !full);
-          return (
-            <button
-              key={c.id}
-              type="button"
-              className={`row short ${c.accepted ? 'on' : ''}`}
-              disabled={!canSign}
-              onClick={() => send({ type: 'setContract', contractId: c.id, accepted: !c.accepted })}
-            >
-              <div className="grow">
-                <div className="nm ell">{c.name}</div>
-                <div className="sub small">
-                  <span className="num">{c.count}</span> × {c.enemyName}
-                  {c.enemyKind !== 'regular' && ` (${c.enemyKind})`}
-                </div>
-                <div className="sub small hot">{c.reward}</div>
-              </div>
-              <span className={`seal ${c.leaked ? 'lost' : c.accepted ? 'on' : ''}`}>{c.leaked ? 'Broken' : c.accepted ? 'Signed' : 'Sign'}</span>
-            </button>
-          );
-        })}
+      <div className="pslots">
+        {contracts.slots.map((p) => (
+          <PortalSlot key={p.slot} slot={p} open={contracts.open} />
+        ))}
       </div>
       {!contracts.open && <p className="closed">Contracts are signed between waves.</p>}
     </Window>
