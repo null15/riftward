@@ -1,7 +1,7 @@
 import { isFinished } from './builder';
 import { DT, TICK_RATE, type Sim } from './core';
 import { forEachEffect, grantXp, recomputeStats } from './heroes';
-import { baneMultiplier, rollKillDrop } from './economy';
+import { rollKillDrop } from './economy';
 import { pointAt } from './map';
 import { nextFloat } from './rng';
 import type {
@@ -421,13 +421,15 @@ export function dealDamage(
     else if (st.kind === 'shred' && st.value > shred) shred = st.value;
   }
   if (source !== 'burn') armor -= shred;
-  // A hero's bane bonus multiplies what is left after armor, so it means the same against every enemy.
-  const bane = hero ? baneMultiplier(sim, hero, def) : 1;
-  const amount = Math.max(sim.content.balance.minDamage, Math.round((raw - armor) * (1 + mark) * bane));
+  // The attack type against the armour type multiplies what is left after armor, so it means the same
+  // against every enemy. A burn outliving its hero keeps no type.
+  const matchup = hero ? sim.content.balance.damageTable[sim.heroDefs.get(hero.defId)!.attack.type][enemy.armorType] : 1;
+  const amount = Math.max(sim.content.balance.minDamage, Math.round((raw - armor) * (1 + mark) * matchup));
   const credited = Math.min(amount, enemy.hp); // overkill does not count towards MVP or XP
   enemy.hp -= amount;
   s.stats.damage += credited;
-  if (bane > 1) s.stats.baneDamage += credited;
+  if (matchup > 1) s.stats.strongDamage += credited;
+  else if (matchup < 1) s.stats.weakDamage += credited;
   if (hero) {
     enemy.damageBy[hero.uid] = (enemy.damageBy[hero.uid] ?? 0) + credited;
     hero.waveDamage += credited;

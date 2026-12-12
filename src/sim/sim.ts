@@ -92,7 +92,8 @@ export function createSim(content: Content, seed: number, options: SimOptions = 
         commandBought: 0,
         levelsTrained: 0,
         itemsDropped: 0,
-        baneDamage: 0,
+        strongDamage: 0,
+        weakDamage: 0,
       },
     },
     events: [],
@@ -255,6 +256,7 @@ function spawnDue(sim: Sim, wave: WaveDef): void {
       pushGate: 0,
       statuses: [],
       contractId: spawn.contractId ?? null,
+      armorType: def.armorType,
       damageBy: {},
     });
     s.spawnCursor += 1;

@@ -544,45 +544,63 @@ the Builder tip once.
   worse when it trained. Between waves only: the talent pick a level may open
   is made in the calm of prep. (Until 2026-12-12 every purchase was between
   waves; the shop now trades during waves too, section 3.4.)
-- **Banes** (DEFAULT, 2026-12-12; owner: "Some heroes stronger on certain
-  mobs"): every enemy belongs to one group (Horde, Spirits, Constructs,
-  Elites, Bosses) and every hero deals extra damage to one group, her bane.
-  The bonus multiplies the damage left after armor, from every source the
-  hero owns (attacks, procs, abilities, burns). Rare groups get a larger
-  bonus because they are a smaller share of a run: Horde 20%, Spirits and
-  Constructs 30%, Elites and Bosses 40%.
+- **Attack and armour types** (DEFAULT, 2026-12-12; owner, third playtest,
+  ask A17: "Heroes should have attack types and whatnot like Light or Heavy
+  or Celestial etc - and mobs should be like Heavy armor who take more from
+  Light etc or Flying and so on ... So Kaede no more +40% vs bosses type
+  shit"). They replace the banes of the second playtest, which are gone from
+  data, sim, bot and HUD. Every hero has one attack type (`attack.type`),
+  every enemy one armour type (`armorType`), and a damage table
+  (`BALANCE.damageTable`) multiplies a hero's damage after flat armor by the
+  entry of the pair, from every source she owns (attacks, procs, abilities,
+  burns). Flat armor stays a separate number (the Plated affix, shred).
 
-  | Hero | Bane | Why |
+  | Attack \ Armour | Unarmoured | Light | Heavy | Spirit | Flying | Fortified |
+  | --- | --- | --- | --- | --- | --- | --- |
+  | Light | 1.1 | 0.9 | **1.5** | 0.6 | 0.75 | 1.0 |
+  | Heavy | 1.0 | 1.3 | 0.75 | 0.75 | 0.6 | **1.3** |
+  | Piercing | 1.2 | **1.5** | 0.6 | 1.0 | **1.5** | 0.8 |
+  | Arcane | 1.0 | 0.75 | 1.25 | **1.5** | 1.25 | 0.9 |
+  | Celestial | 0.8 | 1.0 | 1.0 | **1.5** | 1.0 | 1.15 |
+
+  | Hero | Attack type | Why |
   | --- | --- | --- |
-  | Brann | Constructs | heavy blows for armored enemies |
-  | Orrin | Horde | lightning jumps through packs |
-  | Juno | Spirits | the longest reach catches the fastest enemies |
-  | Hilde | Elites | the Rift Breaker breaks knights |
-  | Kaede | Bosses | single-target cuts |
-  | Lysa | Spirits | her hex binds void spirits |
-  | Ilyra | Horde | the beam runs through a line of enemies |
-  | Aurel | Constructs | the sunforge melts them |
-  | Elowen | Elites | her marks and pinning shots single out the strongest |
+  | Brann | Heavy | shield blows |
+  | Hilde | Heavy | the Rift Breaker's ground shock |
+  | Kaede | Light | quick cuts that find the gaps in plate |
+  | Juno | Piercing | bullets |
+  | Elowen | Piercing | arrows |
+  | Orrin | Arcane | storm lightning |
+  | Lysa | Arcane | void hexes |
+  | Ilyra | Celestial | star lances |
+  | Aurel | Celestial | the sunforge |
 
-  The big groups (Horde, Constructs) go to heroes that deal less damage,
-  the small ones (Elites, Bosses) to the two that deal the most, so no hero
-  becomes best through her bane. Balance bot, Adventure 3 with all eight
-  heroes, share of the team's damage without and with banes: Hilde 20.5% and
-  18.5%, Kaede 17.0% and 14.9%, Lysa 15.2% and 15.9%, Juno 12.2% and 13.2%,
-  Aurel 11.7% and 12.4%, Ilyra 8.8% and 9.5%, Orrin 8.5% and 9.4%, Brann
-  6.6% and 6.3%. A first draft gave the Horde to Hilde and Lysa, which
-  helped the strongest heroes most. The starter five cover every group but
-  Elites; Hilde, the first unlock, brings them. Elowen (2026-12-12, the
-  ninth hero, unlocked by clearing Adventure 3) shares Elites with Hilde;
-  with the real pool on Adventures 4 and 7 (100 seeds, `--share`) she deals
-  12.7% and 12.2% of the team's damage, fourth and fifth of nine, behind
-  Hilde (17.9, 19.0), Kaede (15.5, 15.3) and Lysa or Juno. Command caps
-  the field at eight, so with nine heroes one is left out: the bot, which
-  never sells, fills its eight seats before the legendary Aurel appears in
-  the shop, and fields her in 12 to 26% of runs from Adventure 3 on with
-  Elowen in the pool, against 82% without her. A player can sell a hero to
-  make room. The player plans from the
-  coming wave's make-up (`waveMakeup` in `src/sim/economy.ts`).
+  | Enemy | Armour type |
+  | --- | --- |
+  | Rift Slime | Unarmoured |
+  | Swarmling | Light |
+  | Void Wisp | Spirit |
+  | Shard Construct | Heavy |
+  | Rift Knight, Rift Tyrant, World Eater | Fortified |
+
+  Rules, checked by `src/data/content.test.ts`: every multiplier is
+  between 0.5 and 1.6; no attack type is at least as good as another against
+  every armour type; every enemy kind is weak to one attack type and resists
+  another; every armour type has a strong answer among the starter five
+  (Brann, Orrin, Juno, Kaede, Lysa); Light beats Heavy (the owner's example);
+  and the Fortified elites and bosses take at most 30% more from any type, so
+  no hero is a boss killer by type. Over the enemy HP of a run (bot,
+  Adventure 1, `--types`) each attack type averages 1.00 to 1.06.
+  The first draft resisted Light (0.8), Piercing (0.6) and Arcane (0.8) on
+  Fortified: four of the starter five then dealt less to the Rift Knight,
+  who leaked on wave 5 in 57% of the bot's runs, and Adventure 1 fell from
+  90% to 65% (100 seeds). With every Fortified entry at 1 it was 87%, with
+  the whole table at 1 79%: the rest of the table is worth about 8 points.
+  The final table keeps Fortified's resistances mild (0.8, 0.9) and leaves
+  the rest to the retune (section 3.7). The HUD names a hero's attack type
+  on her card and Tavern offer, and an enemy's armour type with the heroes
+  strong and weak against it on the enemy card and the next-wave plate
+  (`economy.matchups`, `nextWave.enemies[].armorType`).
 - Ability bar: 4 slots, unlocked at hero level 1, 4, 8 and 12. Each slot offers 3
   cards from that hero's pool. Slot 4 offers ultimates only.
 - Inventory: 6 slots (2 by 3), like Warcraft III.
@@ -639,7 +657,7 @@ the Builder tip once.
   now (affixes, shred, slow, stun, enrage and this wave's bounty and experience
   growth included), each explained on hover. Below them its effects with
   seconds left (stun, slow, shred, mark, burn) and plain-sentence traits (boss,
-  its bane group and the heroes who deal it extra damage, portal contract, item
+  its armour type and the heroes strong and weak against it, portal contract, item
   drop or drop chance, the Adventure's regeneration, tenacity and enrage). A Focus fire button gives the Builder's
   order. The card closes with Esc, its cross, a hero or building click, or when
   the enemy dies or leaks.
@@ -769,11 +787,13 @@ the Builder tip once.
   whether the Builder is finishing her, on the way, or not coming ("Waiting
   for the Builder"); her roster chip has a thin progress bar. The Builder's
   card shows its job with progress and lists the heroes waiting for it. A
-  hero's bane ("+30% vs Constructs") is the line under her class on her card
-  and under her name on a Tavern offer. The enemy card names its group and the
-  heroes who deal it extra damage. Between waves a small plate above Start
-  wave lists the next wave (count and name of each enemy, contract enemies'
-  counts in the Portal's pink; a hover names the group and its bane heroes).
+  hero's attack type ("Light attack", its multipliers on hover) is the line
+  under her class on her card and under her name on a Tavern offer (a stopgap
+  until the lead's HUD pass for ask A17). The enemy card names its armour
+  type and the heroes strong and weak against it. Between waves a small plate
+  above Start wave lists the next wave (count and name of each enemy,
+  contract enemies' counts in the Portal's pink; a hover names the armour
+  type and the heroes strong against it).
   A dropped item rises from the kill as its name in its rarity's colour.
   Tooltips also show on disabled buttons, so a greyed Command or Train says
   why.
@@ -807,9 +827,9 @@ the Builder tip once.
   rollers, crawling masses, constructs. Heroes, elites and bosses are rigged.
   Plain coded shapes are not acceptable as final art.
 - Enemy traits: fast, armored, swarm, healer, shielded, flying (ignores slows).
-- Enemy groups (for banes, section 3.2): Horde (Rift Slime, Swarmling),
-  Spirits (Void Wisp), Constructs (Shard Construct), Elites (Rift Knight),
-  Bosses (Rift Tyrant, World Eater).
+- Armour types (section 3.2): Unarmoured (Rift Slime), Light (Swarmling),
+  Spirit (Void Wisp), Heavy (Shard Construct), Fortified (Rift Knight, Rift
+  Tyrant, World Eater).
 - Waves are generated from a threat budget curve. Elite and boss waves are
   hand-tuned. A headless bot plays the sim to balance the curve.
 - **Tough early mobs** (DEFAULT, 2026-12-12; owner playtest of the deployed

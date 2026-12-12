@@ -1,17 +1,24 @@
 import type { TipView } from './tutorial';
 import type { BuildingId } from '@/data/buildings';
-import { ENEMY_GROUP_NAMES } from '@/data/enemies';
+import { ARMOR_TYPE_NAMES } from '@/data/enemies';
+import { ATTACK_TYPE_NAMES } from '@/data/heroes';
 import { PROGRESSION } from '@/data/progression';
 import { highestTier, levelXp, ruleText, type Account } from '@/meta/account';
 import {
   RARITIES,
+  attacksResistedBy,
+  attacksStrongAgainst,
   commandPrice,
   dropChance,
   movePrice,
   nextRarity,
+  strongAgainst,
   trainPrice,
+  weakAgainst,
   waveMakeup,
   xpNeeded,
+  type ArmorType,
+  type AttackType,
   type Attribute,
   type HeroState,
   type ItemInstance,
@@ -20,6 +27,7 @@ import {
 } from '@/sim';
 import type {
   AccountView,
+  ArmorMatchView,
   BuilderView,
   ContractsView,
   EconomyView,
@@ -28,6 +36,7 @@ import type {
   HeroView,
   HudSnapshot,
   ItemView,
+  MatchupView,
   ResultView,
   RosterView,
   ShopView,
@@ -496,11 +505,8 @@ export function enemyView(sim: Sim, view: ViewState): EnemyView | null {
   const traits: string[] = [];
   if (def.kind === 'boss') traits.push('Boss: if it reaches the citadel, the run is lost.');
   else if (def.kind === 'elite') traits.push('Elite: tough, and it pays well.');
-  const banes = sim.content.heroes.filter((h) => h.bane === def.group).map((h) => h.name.split(' ')[0]);
-  traits.push(
-    `${ENEMY_GROUP_NAMES[def.group]}: ${banes.length > 0 ? banes.join(' and ') : 'no hero'} deal${banes.length === 1 ? 's' : ''} ` +
-      `${percent(balance.bane[def.group])} more damage to it.`,
-  );
+  // TODO(lead): its armour type deserves a chip of its own on the card, not only a trait line.
+  traits.push(armorTrait(sim, enemy.armorType));
   if (enemy.contractId !== null) traits.push('Sent through the Portal: if it gets through, the contract fails.');
   if (def.drop) traits.push('Drops an item when it dies.');
   else {
@@ -549,7 +555,33 @@ function builderView(sim: Sim, view: ViewState): BuilderView {
 
 // ---------- economy ----------
 //
-// Command, Train, banes and the coming wave (DESIGN.md sections 3.2 and 3.4).
+// Command, Train, matchups and the coming wave (DESIGN.md sections 3.2 and 3.4).
+
+function armorMatch(sim: Sim, attack: AttackType, armorType: ArmorType): ArmorMatchView {
+  return { armorType, name: ARMOR_TYPE_NAMES[armorType], multiplier: sim.content.balance.damageTable[attack][armorType] };
+}
+
+function matchupView(sim: Sim, heroId: string, fullName: string, attack: AttackType): MatchupView {
+  return {
+    heroId,
+    heroName: fullName.split(' ')[0]!,
+    attackType: attack,
+    attackName: ATTACK_TYPE_NAMES[attack],
+    strong: strongAgainst(sim.content, attack).map((a) => armorMatch(sim, attack, a)),
+    weak: weakAgainst(sim.content, attack).map((a) => armorMatch(sim, attack, a)),
+  };
+}
+
+/** "Heavy armour: Kaede and Orrin deal it more damage; Brann and Juno less." */
+function armorTrait(sim: Sim, armorType: ArmorType): string {
+  const heroes = (types: AttackType[]): string[] =>
+    sim.content.heroes.filter((h) => types.includes(h.attack.type)).map((h) => h.name.split(' ')[0]!);
+  const strong = heroes(attacksStrongAgainst(sim.content, armorType));
+  const weak = heroes(attacksResistedBy(sim.content, armorType));
+  const parts = [`${strong.length > 0 ? strong.join(', ') : 'no hero'} deal${strong.length === 1 ? 's' : ''} it more damage`];
+  if (weak.length > 0) parts.push(`${weak.join(', ')} less`);
+  return `${ARMOR_TYPE_NAMES[armorType]} armour: ${parts.join('; ')}.`;
+}
 
 export function economyView(sim: Sim): EconomyView {
   const s = sim.state;
@@ -568,21 +600,15 @@ export function economyView(sim: Sim): EconomyView {
       const cost = trainPrice(sim, h);
       return { heroUid: h.uid, price: cost, canTrain: prep && cost !== null && s.gold >= cost };
     }),
-    banes: sim.content.heroes.map((h) => ({
-      heroId: h.id,
-      heroName: h.name.split(' ')[0]!,
-      group: h.bane,
-      groupName: ENEMY_GROUP_NAMES[h.bane],
-      bonus: sim.content.balance.bane[h.bane],
-    })),
+    matchups: sim.content.heroes.map((h) => matchupView(sim, h.id, h.name, h.attack.type)),
     nextWave: makeup && {
       wave: makeup.wave,
       kind: makeup.kind,
       enemies: makeup.enemies.map((e) => ({
         enemyId: e.enemyId,
         name: sim.enemyDefs.get(e.enemyId)!.name,
-        group: e.group,
-        groupName: ENEMY_GROUP_NAMES[e.group],
+        armorType: e.armorType,
+        armorName: ARMOR_TYPE_NAMES[e.armorType],
         count: e.count,
         fromContracts: e.fromContracts,
       })),

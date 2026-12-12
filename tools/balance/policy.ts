@@ -1,10 +1,12 @@
 import {
+  ARMOR_TYPES,
   RARITIES,
   commandPrice,
   dispatch,
   spawnHp,
   trainPrice,
-  type EnemyGroup,
+  type ArmorType,
+  type AttackType,
   type HeroDef,
   type HeroState,
   type ItemDef,
@@ -45,7 +47,7 @@ export interface SensibleOptions {
   train: boolean;
   /** Use items that regular enemies drop. Off: such items stay in the stash, unused. */
   drops: boolean;
-  /** Prefer heroes whose bane matches the coming waves, when hiring and when choosing who fights. */
+  /** Prefer heroes whose attack type beats the armour of the coming waves, when hiring and when choosing who fights. */
   matchups: boolean;
   /** Most heroes hired in a run. */
   maxHeroes: number;
@@ -91,8 +93,8 @@ export const passive = (): Policy =>
 
 /**
  * A sensible but not expert player: buys every hero it can afford and field
- * (buying Command for her when needed), preferring heroes whose bane matches
- * the coming waves; puts each on the free tile that covers the most path where
+ * (buying Command for her when needed), preferring heroes whose attack type
+ * beats the armour of the coming waves; puts each on the free tile that covers the most path where
  * enemies have been seen, moves a hero that had nothing to shoot at, spends the
  * rest on items, gives each item (bought or dropped) to the hero it suits best,
  * merges spares, trains the cheapest hero with spare gold, picks a talent as
@@ -178,8 +180,8 @@ function shop(sim: Sim, opt: SensibleOptions): void {
   const s = sim.state;
   for (let round = 0; round < 3; round++) {
     // Heroes first: the best one the gold allows, as long as she can take the field
-    // (with one more Command if needed). With matchups, a hero whose bane fills the
-    // coming waves counts for more than her price.
+    // (with one more Command if needed). With matchups, a hero whose attack type beats
+    // the armour of the coming waves counts for more than her price.
     for (;;) {
       const owned = s.heroes.length + s.bench.length;
       const extra = owned < s.command ? 0 : opt.command ? commandPrice(sim) : null;
@@ -190,7 +192,7 @@ function shop(sim: Sim, opt: SensibleOptions): void {
         const offer = s.shop.heroes[slot];
         if (!offer || offer.price + extra > s.gold) continue;
         const def = sim.heroDefs.get(offer.heroId)!;
-        const score = offer.price * (opt.matchups ? baneValue(sim, def.bane, comingShares(sim, 3)) : 1);
+        const score = offer.price * (opt.matchups ? typeValue(sim, def.attack.type, comingShares(sim, 3)) : 1);
         if (score > bestScore) {
           best = slot;
           bestScore = score;
@@ -231,27 +233,34 @@ function shop(sim: Sim, opt: SensibleOptions): void {
 
 // ---------- matchups ----------
 
-type Shares = Record<EnemyGroup, number>;
+type Shares = Record<ArmorType, number>;
 
-/** Share of the enemy HP in each group over the next `waves` waves (contracts left out). */
+/** Share of the enemy HP of each armour type over the next `waves` waves (contracts left out). */
 function comingShares(sim: Sim, waves: number): Shares {
-  const shares: Shares = { horde: 0, spirit: 0, construct: 0, elite: 0, boss: 0 };
+  const shares = Object.fromEntries(ARMOR_TYPES.map((a) => [a, 0])) as Shares;
   let total = 0;
   for (const wave of sim.waves.slice(sim.state.wave, sim.state.wave + waves)) {
     for (const spawn of wave.spawns) {
       const def = sim.enemyDefs.get(spawn.enemyId)!;
       const hp = spawnHp(def, wave);
-      shares[def.group] += hp;
+      shares[def.armorType] += hp;
       total += hp;
     }
   }
-  if (total > 0) for (const g of Object.keys(shares) as EnemyGroup[]) shares[g] /= total;
+  if (total > 0) for (const a of ARMOR_TYPES) shares[a] /= total;
   return shares;
 }
 
-/** 1 plus the bane bonus times the share of the enemies it applies to. */
-function baneValue(sim: Sim, bane: EnemyGroup, shares: Shares): number {
-  return 1 + sim.content.balance.bane[bane] * shares[bane];
+/** The damage multiplier an attack type averages over the coming enemy HP (1 when nothing is coming). */
+function typeValue(sim: Sim, attack: AttackType, shares: Shares): number {
+  const row = sim.content.balance.damageTable[attack];
+  let value = 0;
+  let total = 0;
+  for (const a of ARMOR_TYPES) {
+    value += shares[a] * row[a];
+    total += shares[a];
+  }
+  return total > 0 ? value / total : 1;
 }
 
 /** A rough measure of a hero's strength: her price, her level, her items. */
@@ -263,7 +272,7 @@ function power(sim: Sim, hero: HeroState): number {
 
 /** How much the hero is worth in the next wave. */
 function matchupValue(sim: Sim, hero: HeroState, shares: Shares): number {
-  return power(sim, hero) * baneValue(sim, sim.heroDefs.get(hero.defId)!.bane, shares);
+  return power(sim, hero) * typeValue(sim, sim.heroDefs.get(hero.defId)!.attack.type, shares);
 }
 
 /**

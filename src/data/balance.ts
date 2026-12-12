@@ -51,8 +51,18 @@ export const BALANCE: BalanceDef = {
       last: { common: 20, uncommon: 35, rare: 30, epic: 12, legendary: 3 },
     },
   },
-  // Bane bonus per enemy group. Rare groups (elites, bosses) get a larger share.
-  bane: { horde: 0.2, spirit: 0.3, construct: 0.3, elite: 0.4, boss: 0.4 },
+  // Attack type (rows) against armour type (columns), after flat armor (DESIGN.md 3.2). Light
+  // blades find the gaps in Heavy plate (owner, 2026-12-12); Piercing brings down Flying packs.
+  // Every armour type has an attack type it is weak to and one it resists, no row beats another
+  // everywhere, and the Fortified elites and bosses take at most 30% more from anything.
+  damageTable: {
+    light: { unarmored: 1.1, light: 0.9, heavy: 1.5, spirit: 0.6, flying: 0.75, fortified: 1 },
+    heavy: { unarmored: 1, light: 1.3, heavy: 0.75, spirit: 0.75, flying: 0.6, fortified: 1.3 },
+    piercing: { unarmored: 1.2, light: 1.5, heavy: 0.6, spirit: 1, flying: 1.5, fortified: 0.8 },
+    arcane: { unarmored: 1, light: 0.75, heavy: 1.25, spirit: 1.5, flying: 1.25, fortified: 0.9 },
+    celestial: { unarmored: 0.8, light: 1, heavy: 1, spirit: 1.5, flying: 1, fortified: 1.15 },
+  },
+
   shop: {
     heroSlots: 3,
     itemSlots: 4,

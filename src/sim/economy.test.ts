@@ -260,45 +260,57 @@ describe('drops from regular enemies', () => {
   });
 });
 
-describe('bane', () => {
-  /** The tester's bane is 'construct'; 'dummy' is horde. */
-  function baneContent(bonus: number): Content {
+describe('attack and armour types', () => {
+  /** The tester's attack type is Light; 'dummy' is Unarmoured, 'golem' Heavy. */
+  function typedContent(multiplier: number): Content {
     const c = tinyContent();
-    c.balance.bane.construct = bonus;
-    c.enemies.push({ ...c.enemies.find((e) => e.id === 'dummy')!, id: 'golem', group: 'construct' });
+    c.balance.damageTable.light.heavy = multiplier;
+    c.enemies.push({ ...c.enemies.find((e) => e.id === 'dummy')!, id: 'golem', armorType: 'heavy' });
     return c;
   }
 
   const hits = (events: SimEvent[], enemyId: number): number[] =>
     events.flatMap((e) => (e.type === 'damage' && e.enemyId === enemyId ? [e.amount] : []));
 
-  it('multiplies her damage against her bane group only, after armor', () => {
-    const sim = createSim(baneContent(0.3), 1);
+  it('multiplies her damage by her attack type against its armour type, after armor', () => {
+    const sim = createSim(typedContent(1.5), 1);
     fieldHero(sim, 'tester', 10, 0);
     startEmptyWave(sim);
     const golem = spawnEnemy(sim, 'golem', 10);
     let events = run(sim, 0.5);
-    expect(hits(events, golem.id)).toEqual([130]);
-    expect(sim.state.stats.baneDamage).toBe(130);
+    expect(hits(events, golem.id)).toEqual([150]);
+    expect(sim.state.stats.strongDamage).toBe(150);
     sim.state.enemies = [];
     const dummy = spawnEnemy(sim, 'dummy', 10);
     events = run(sim, 1);
     expect(hits(events, dummy.id)).toEqual([100]);
+    expect(sim.state.stats.weakDamage).toBe(0);
 
-    // Armor comes off first: (100 - 30) * 1.3 = 91.
-    const armored = createSim(baneContent(0.3), 1);
-    armored.enemyDefs.get('golem')!.armor = 30;
-    fieldHero(armored, 'tester', 10, 0);
-    startEmptyWave(armored);
-    const tough = spawnEnemy(armored, 'golem', 10);
-    expect(hits(run(armored, 0.5), tough.id)).toEqual([91]);
+    // Armor comes off first: (100 - 30) * 1.5 = 105. A resisted type deals less: (100 - 30) * 0.6 = 42.
+    for (const [multiplier, expected] of [
+      [1.5, 105],
+      [0.6, 42],
+    ] as const) {
+      const armored = createSim(typedContent(multiplier), 1);
+      armored.enemyDefs.get('golem')!.armor = 30;
+      fieldHero(armored, 'tester', 10, 0);
+      startEmptyWave(armored);
+      const tough = spawnEnemy(armored, 'golem', 10);
+      expect(hits(run(armored, 0.5), tough.id)).toEqual([expected]);
+    }
   });
 
-  it('every enemy group is the bane of at least one hero, and every hero has one', () => {
-    const groups = new Set(CONTENT.enemies.map((e) => e.group));
-    const banes = new Set(CONTENT.heroes.map((h) => h.bane));
-    expect([...groups].sort()).toEqual([...banes].sort());
-    for (const g of groups) expect(CONTENT.balance.bane[g]).toBeGreaterThan(0);
+  it('a wave trait may give one enemy another armour type than its kind', () => {
+    const sim = createSim(typedContent(1.5), 1);
+    fieldHero(sim, 'tester', 10, 0);
+    startEmptyWave(sim);
+    const dummy = spawnEnemy(sim, 'dummy', 10);
+    dummy.armorType = 'heavy';
+    expect(hits(run(sim, 0.5), dummy.id)).toEqual([150]);
+  });
+
+  it('the owner\'s example holds: Heavy armour takes more from Light attacks', () => {
+    expect(CONTENT.balance.damageTable.light.heavy).toBeGreaterThan(1);
   });
 });
 
@@ -317,7 +329,7 @@ describe('wave make-up', () => {
     const entry = signed.enemies.find((e) => e.enemyId === contract.enemyId)!;
     expect(entry.fromContracts).toBe(contract.count);
     expect(signed.enemies.reduce((n, e) => n + e.count, 0)).toBe(sim.waves[0]!.spawns.length + contract.count);
-    expect(entry.group).toBe(sim.enemyDefs.get(contract.enemyId)!.group);
+    expect(entry.armorType).toBe(sim.enemyDefs.get(contract.enemyId)!.armorType);
 
     // During the wave it describes the running wave, the same way.
     dispatch(sim, { type: 'startWave' });
@@ -330,6 +342,6 @@ describe('wave make-up', () => {
     sim.state.wave = elite - 1;
     const makeup = waveMakeup(sim)!;
     expect(makeup).toMatchObject({ wave: elite, kind: 'elite' });
-    expect(makeup.enemies.find((e) => e.enemyId === CONTENT.waves.eliteId)).toMatchObject({ count: 1, group: 'elite' });
+    expect(makeup.enemies.find((e) => e.enemyId === CONTENT.waves.eliteId)).toMatchObject({ count: 1, armorType: 'fortified' });
   });
 });

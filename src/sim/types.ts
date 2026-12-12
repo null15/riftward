@@ -12,10 +12,12 @@ export type Attributes = Record<Attribute, number>;
 export type Rarity = 'common' | 'uncommon' | 'rare' | 'epic' | 'legendary';
 export type RarityWeights = Record<Rarity, number>;
 /**
- * Enemy groups for hero matchups. Every enemy belongs to one group, and every
- * hero deals extra damage to one group (her bane, `HeroDef.bane`).
+ * Matchups (DESIGN.md 3.2): every hero has one attack type and every enemy one
+ * armour type. `BalanceDef.damageTable` multiplies a hero's damage, after flat
+ * armor, by the pair's entry, from every source the hero owns.
  */
-export type EnemyGroup = 'horde' | 'spirit' | 'construct' | 'elite' | 'boss';
+export type AttackType = 'light' | 'heavy' | 'piercing' | 'arcane' | 'celestial';
+export type ArmorType = 'unarmored' | 'light' | 'heavy' | 'spirit' | 'flying' | 'fortified';
 
 // ---------- effect vocabulary ----------
 //
@@ -125,6 +127,8 @@ export interface HeroDef {
   /** Attribute gain per hero level. */
   growth: Attributes;
   attack: {
+    /** Her attack type: with the enemy's armour type it picks a damage multiplier (`BalanceDef.damageTable`). */
+    type: AttackType;
     baseDamage: number;
     /** Attacks per second before Agility is applied. */
     baseSpeed: number;
@@ -134,8 +138,6 @@ export interface HeroDef {
   innate: PassiveEffect[];
   /** Talent pool. Needs at least 6 non-ultimates and 4 ultimates so offers vary between runs. */
   talents: TalentDef[];
-  /** The enemy group she deals extra damage to (`BalanceDef.bane` sets how much). */
-  bane: EnemyGroup;
   /** Render hints. The sim ignores them. */
   visual: { color: string; fx: AttackFx };
 }
@@ -165,8 +167,8 @@ export interface EnemyDef {
   id: string;
   name: string;
   kind: EnemyKind;
-  /** Matchup group: heroes whose bane is this group deal it extra damage. */
-  group: EnemyGroup;
+  /** Armour type: with a hero's attack type it picks a damage multiplier (`BalanceDef.damageTable`). */
+  armorType: ArmorType;
   hp: number;
   speed: number;
   /** Flat damage reduction per hit. */
@@ -317,8 +319,11 @@ export interface BalanceDef {
    * brought. The rarity odds run from `first` (wave 1) to `last` (the final wave).
    */
   drops: { perThreat: number; contractMult: number; odds: { first: RarityWeights; last: RarityWeights } };
-  /** Damage bonus of a hero against her bane group (0.25 = 25% more damage). */
-  bane: Record<EnemyGroup, number>;
+  /**
+   * Damage multiplier of each attack type against each armour type, applied
+   * after flat armor to every hit and burn of a hero (1.5 = 50% more damage).
+   */
+  damageTable: Record<AttackType, Record<ArmorType, number>>;
   shop: ShopDef;
   /** Most contracts the player may accept per prep phase. */
   maxContracts: number;
@@ -593,6 +598,8 @@ export interface EnemyState {
   statuses: EnemyStatus[];
   /** Portal contract this enemy belongs to, or null. */
   contractId: number | null;
+  /** Its armour type: its kind's, unless a wave trait changed it. */
+  armorType: ArmorType;
   /** Damage dealt per hero uid, used to split XP. */
   damageBy: Record<number, number>;
 }
@@ -650,8 +657,10 @@ export interface RunStats {
   levelsTrained: number;
   /** Items dropped by killed enemies (regular, elite and boss). */
   itemsDropped: number;
-  /** Damage dealt with a bane bonus. */
-  baneDamage: number;
+  /** Damage dealt where the attack type is strong against the armour type (multiplier above 1). */
+  strongDamage: number;
+  /** Damage dealt where the armour type resists the attack type (multiplier below 1). */
+  weakDamage: number;
 }
 
 /**

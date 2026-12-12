@@ -1,5 +1,5 @@
 import type { BuildingId } from '@/data/buildings';
-import type { Attribute, Command, EnemyGroup, GameSpeed, Phase, Rarity, RunStats, TalentKind, WaveKind } from '@/sim';
+import type { ArmorType, AttackType, Attribute, Command, GameSpeed, Phase, Rarity, RunStats, TalentKind, WaveKind } from '@/sim';
 
 /**
  * What the HUD shows. The app layer builds a snapshot from sim state; the UI
@@ -310,21 +310,33 @@ export interface TrainView {
   canTrain: boolean;
 }
 
-export interface BaneView {
+/** One armour type and the multiplier an attack type deals to it. */
+export interface ArmorMatchView {
+  armorType: ArmorType;
+  /** "Heavy", "Unarmoured" ... */
+  name: string;
+  /** 1.5 = 50% more damage, 0.6 = 40% less. */
+  multiplier: number;
+}
+
+/** A hero's attack type and how it fares against each armour type (DESIGN.md 3.2). */
+export interface MatchupView {
   heroId: string;
   /** Her first name, as the HUD names heroes in sentences. */
   heroName: string;
-  group: EnemyGroup;
-  groupName: string;
-  /** Damage bonus against the group, 0.3 = 30% more. */
-  bonus: number;
+  attackType: AttackType;
+  attackName: string;
+  /** Armour types she deals more damage to, best first. */
+  strong: ArmorMatchView[];
+  /** Armour types that resist her, most resistant first. */
+  weak: ArmorMatchView[];
 }
 
 export interface WaveEnemyView {
   enemyId: string;
   name: string;
-  group: EnemyGroup;
-  groupName: string;
+  armorType: ArmorType;
+  armorName: string;
   count: number;
   /** How many of `count` signed portal contracts add. */
   fromContracts: number;
@@ -340,8 +352,8 @@ export interface EconomyView {
   command: CommandView;
   /** One entry per owned hero, field first, then bench. */
   train: TrainView[];
-  /** The bane of every hero in the content, for hero cards and Tavern offers. */
-  banes: BaneView[];
+  /** The attack type and matchups of every hero in the content, for hero cards and Tavern offers. */
+  matchups: MatchupView[];
   /** Between waves the next wave with the contracts signed so far; during a wave the running one. Null after the last wave. */
   nextWave: NextWaveView | null;
 }
@@ -364,7 +376,7 @@ export interface HudSnapshot {
   result: ResultView | null;
   account: AccountView;
   menu: MenuView;
-  /** Command, Train, banes and the coming wave. */
+  /** Command, Train, matchups and the coming wave. */
   economy: EconomyView;
 }
 

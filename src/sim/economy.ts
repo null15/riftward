@@ -3,13 +3,13 @@ import { levelUp } from './heroes';
 import { giveRandomItem } from './items';
 import { oddsAtWave, rollRarity } from './rarity';
 import { nextFloat } from './rng';
-import type { CommandResult, EnemyDef, EnemyGroup, EnemyState, HeroState, WaveKind } from './types';
+import type { ArmorType, CommandResult, EnemyDef, EnemyState, HeroState, WaveKind } from './types';
 
 /**
  * The economy systems beside the shop (DESIGN.md section 3.4): Command (how
  * many heroes may stand on the field), Train (a level for gold), the price of
- * moving a hero, item drops from regular enemies, bane matchups, and the
- * make-up of the coming wave.
+ * moving a hero, item drops from regular enemies, and the make-up of the
+ * coming wave.
  */
 
 // ---------- Command ----------
@@ -119,19 +119,11 @@ export function rollKillDrop(sim: Sim, def: EnemyDef, enemy: EnemyState): void {
   });
 }
 
-// ---------- bane ----------
-
-/** Damage multiplier of a hero against an enemy: 1 plus her bane bonus when the enemy is in her bane group. */
-export function baneMultiplier(sim: Sim, hero: HeroState, enemy: EnemyDef): number {
-  const bane = sim.heroDefs.get(hero.defId)!.bane;
-  return bane === enemy.group ? 1 + sim.content.balance.bane[bane] : 1;
-}
-
 // ---------- wave make-up ----------
 
 export interface WaveMakeupEntry {
   enemyId: string;
-  group: EnemyGroup;
+  armorType: ArmorType;
   /** All enemies of this type in the wave, contract enemies included. */
   count: number;
   /** How many of `count` the signed portal contracts add. */
@@ -160,7 +152,7 @@ export function waveMakeup(sim: Sim): WaveMakeup | null {
   const add = (enemyId: string, count: number, contract: boolean): void => {
     let entry = entries.get(enemyId);
     if (!entry) {
-      entry = { enemyId, group: sim.enemyDefs.get(enemyId)!.group, count: 0, fromContracts: 0 };
+      entry = { enemyId, armorType: sim.enemyDefs.get(enemyId)!.armorType, count: 0, fromContracts: 0 };
       entries.set(enemyId, entry);
     }
     entry.count += count;

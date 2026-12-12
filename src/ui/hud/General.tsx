@@ -1,6 +1,6 @@
 import type { GameSpeed } from '@/sim';
 import { useActions, useSection } from '@/ui/context';
-import { groupSentence } from './bane';
+import { armorSentence } from './matchup';
 import { Icon, Portrait, tipProps } from './kit';
 
 /**
@@ -114,7 +114,7 @@ const WAVE_TAG = { normal: null, elite: 'Elite', boss: 'Boss', final: 'Final bos
 
 /**
  * Between waves, what the next wave brings, just above Start wave: each enemy
- * with its count, and on hover its group and the heroes who beat it.
+ * with its count, and on hover its armour type and the heroes who beat it.
  */
 export function NextWave() {
   const top = useSection('top');
@@ -136,9 +136,9 @@ export function NextWave() {
           className={`nw-e ${e.fromContracts > 0 ? 'deal' : ''}`}
           {...tipProps({
             title: e.name,
-            sub: e.groupName,
+            sub: `${e.armorName} armour`,
             lines: [
-              groupSentence(economy, e.group),
+              armorSentence(economy, e.armorType),
               ...(e.fromContracts > 0 ? [`${e.fromContracts} of the ${e.count} come from signed portal contracts.`] : []),
             ],
           })}

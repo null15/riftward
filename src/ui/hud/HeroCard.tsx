@@ -1,6 +1,6 @@
 import { useActions, useSection } from '@/ui/context';
 import type { HeroView, TalentSlotView } from '@/ui/store';
-import { baneOf, baneSentence, baneShort } from './bane';
+import { matchupOf, matchupSentence, matchupShort } from './matchup';
 import { Icon, Portrait, Window, clearTip, rarityClass, rarityName, tipProps } from './kit';
 
 const ATTRIBUTE_NAME = { str: 'Strength', agi: 'Agility', int: 'Intelligence' } as const;
@@ -55,7 +55,7 @@ export function HeroCard() {
   const gold = useSection('top').gold;
   const { send, select, place } = useActions();
   if (!hero) return null;
-  const bane = baneOf(economy, hero.heroId);
+  const bane = matchupOf(economy, hero.heroId);
   const train = economy.train.find((t) => t.heroUid === hero.uid);
   const ready = hero.talents.some((t) => t.state === 'offer');
   const xpShare = hero.xpNeeded > 0 ? Math.min(1, hero.xp / hero.xpNeeded) : 1;
@@ -87,18 +87,18 @@ export function HeroCard() {
           title: hero.title,
           sub: `${rarityName(hero.rarity)} · ${ATTRIBUTE_NAME[hero.primary]}`,
           titleClass: rarityClass(hero.rarity),
-          lines: [...hero.innate, ...(bane ? [baneSentence(bane)] : [])],
+          lines: [...hero.innate, ...(bane ? [matchupSentence(bane)] : [])],
         })}
       >
         <div className="nm cls ell">{hero.title}</div>
-        {/* Her bane is what a player chooses heroes by; the stats well already marks her main attribute.
+        {/* Her attack type is what a player chooses heroes by; the stats well already marks her main attribute.
             While she is unfinished the line says what the Builder does about her instead. */}
         {finish ? (
           <div className={`sub ell fin-line ${finish.state}`} {...finishTip}>
             {FINISH_LINE[finish.state]}
           </div>
         ) : (
-          <div className={`sub ell ${bane ? 'bane' : ''}`}>{bane ? baneShort(bane) : ATTRIBUTE_NAME[hero.primary]}</div>
+          <div className={`sub ell ${bane ? 'bane' : ''}`}>{bane ? matchupShort(bane) : ATTRIBUTE_NAME[hero.primary]}</div>
         )}
       </div>
       <div className="c-lvl">

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { RARITIES, buildWaves, createSim, deriveHeroStats, spawnHp } from '../sim';
+import { ARMOR_TYPES, ATTACK_TYPES, RARITIES, buildWaves, createSim, deriveHeroStats, spawnHp } from '../sim';
 import type { Action, Attribute, Effect, Rarity } from '../sim/types';
 import { CONTENT } from './index';
 
@@ -112,6 +112,48 @@ describe('heroes', () => {
   });
 });
 
+describe('attack and armour types', () => {
+  const table = balance.damageTable;
+
+  it('every multiplier is between 0.5 and 1.6', () => {
+    for (const attack of ATTACK_TYPES) {
+      for (const armor of ARMOR_TYPES) {
+        expect(table[attack][armor], `${attack} on ${armor}`).toBeGreaterThanOrEqual(0.5);
+        expect(table[attack][armor], `${attack} on ${armor}`).toBeLessThanOrEqual(1.6);
+      }
+    }
+  });
+
+  it('no attack type is better than another against every armour type', () => {
+    for (const a of ATTACK_TYPES) {
+      for (const b of ATTACK_TYPES) {
+        if (a === b) continue;
+        const better = ARMOR_TYPES.some((armor) => table[a][armor] > table[b][armor]);
+        expect(better, `${b} is at least as good as ${a} everywhere`).toBe(true);
+      }
+    }
+  });
+
+  it('every enemy kind is weak to one attack type and resists another', () => {
+    for (const e of enemies) {
+      expect(ATTACK_TYPES.some((t) => table[t][e.armorType] > 1), `${e.id} weak to something`).toBe(true);
+      expect(ATTACK_TYPES.some((t) => table[t][e.armorType] < 1), `${e.id} resists something`).toBe(true);
+    }
+  });
+
+  it('every armour type, those a wave trait gives included, has a strong answer among the starter heroes', () => {
+    const starters = heroes.filter((h) => ['brann', 'orrin', 'juno', 'kaede', 'lysa'].includes(h.id));
+    for (const armor of ARMOR_TYPES) {
+      expect(starters.some((h) => table[h.attack.type][armor] > 1), armor).toBe(true);
+    }
+  });
+
+  it('every attack type belongs to a hero, and the Fortified elites and bosses take at most 30% more from any', () => {
+    expect(new Set(heroes.map((h) => h.attack.type))).toEqual(new Set(ATTACK_TYPES));
+    for (const t of ATTACK_TYPES) expect(table[t].fortified, t).toBeLessThanOrEqual(1.3);
+  });
+});
+
 describe('items', () => {
   it('about 24 items across all five rarities', () => {
     expect(items.length).toBeGreaterThanOrEqual(22);
@@ -205,8 +247,10 @@ describe('enemies, waves and contracts', () => {
       const wave1 = buildWaves(CONTENT, 1, tier)[0]!;
       for (const e of enemies.filter((x) => x.kind === 'regular' && x.minWave <= 1)) {
         for (const h of heroes) {
+          // Her attack type against its armour type counts too: (damage - armor) * multiplier per hit.
           const damage = deriveHeroStats(h, 1, balance).damage;
-          expect(hits(spawnHp(e, wave1), e.armor, damage), `${h.id} on ${e.id}, tier ${tier}`).toBeGreaterThanOrEqual(3);
+          const perHit = (damage - e.armor) * balance.damageTable[h.attack.type][e.armorType] + e.armor;
+          expect(hits(spawnHp(e, wave1), e.armor, perHit), `${h.id} on ${e.id}, tier ${tier}`).toBeGreaterThanOrEqual(3);
         }
       }
     }

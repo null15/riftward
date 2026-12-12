@@ -423,7 +423,7 @@ describe('hero-side actions', () => {
     const content = tinyContent({
       innate: [onHit([{ do: 'buff', who: 'allies', radius: 2, mods: [{ stat: 'range', add: 1 }], seconds: 5 }])],
     });
-    content.heroes.push({ ...content.heroes[0]!, id: 'bystander', innate: [], attack: { baseDamage: 1, baseSpeed: 1, range: 0.1 } });
+    content.heroes.push({ ...content.heroes[0]!, id: 'bystander', innate: [], attack: { type: 'light', baseDamage: 1, baseSpeed: 1, range: 0.1 } });
     const sim = createSim(content, 1);
     const caster = fieldHero(sim, 'tester', 10, 0);
     const near = fieldHero(sim, 'bystander', 11, 0);

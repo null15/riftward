@@ -7,7 +7,6 @@ export { deriveHeroStats, xpToNext } from './stats';
 export { RARITIES, nextRarity, oddsAtWave } from './rarity';
 export { buildWaves, spawnHp } from './waves';
 export {
-  baneMultiplier,
   commandPrice,
   dropChance,
   movePrice,
@@ -18,4 +17,5 @@ export {
 } from './economy';
 export { finishHeroes, runHeadless, type HeadlessOptions, type HeadlessResult } from './headless';
 export { WORK_REACH, isFinished } from './builder';
+export { ARMOR_TYPES, ATTACK_TYPES, attacksResistedBy, attacksStrongAgainst, damageMultiplier, strongAgainst, weakAgainst } from './matchups';
 export type * from './types';

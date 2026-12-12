@@ -3,7 +3,7 @@ import { createHero, placeHero, recomputeAllStats } from './heroes';
 import { giveItem } from './items';
 import { pointAt } from './map';
 import { dispatch } from './sim';
-import type { Content, EnemyDef, EnemyState, HeroDef, HeroState, ItemInstance } from './types';
+import type { ArmorType, AttackType, Content, EnemyDef, EnemyState, HeroDef, HeroState, ItemInstance } from './types';
 
 /**
  * Shortcuts for tests only: they skip the shop so a test can set up the exact
@@ -122,6 +122,7 @@ export function spawnEnemy(sim: Sim, enemyId: string, dist: number, hp?: number)
     pushGate: 0,
     statuses: [],
     contractId: null,
+    armorType: def.armorType,
     damageBy: {},
   };
   pointAt(sim.map, dist, enemy);
@@ -131,11 +132,17 @@ export function spawnEnemy(sim: Sim, enemyId: string, dist: number, hp?: number)
 
 // ---------- a tiny content set with round numbers ----------
 
+/** A damage table of ones: every attack type deals plain damage to every armour type. */
+export function evenTable(): Record<AttackType, Record<ArmorType, number>> {
+  const row = (): Record<ArmorType, number> => ({ unarmored: 1, light: 1, heavy: 1, spirit: 1, flying: 1, fortified: 1 });
+  return { light: row(), heavy: row(), piercing: row(), arcane: row(), celestial: row() };
+}
+
 const enemy = (id: string, over: Partial<EnemyDef>): EnemyDef => ({
   id,
   name: id,
   kind: 'regular',
-  group: over.kind === 'elite' ? 'elite' : over.kind === 'boss' ? 'boss' : 'horde',
+  armorType: over.kind === 'regular' || over.kind === undefined ? 'unarmored' : 'fortified',
   hp: 10_000,
   speed: 0,
   armor: 0,
@@ -170,10 +177,9 @@ export function tinyContent(hero: Partial<HeroDef> = {}, over: Partial<Content> 
         rarity: 'common',
         baseAttributes: { str: 10, agi: 10, int: 10 },
         growth: { str: 0, agi: 0, int: 0 },
-        attack: { baseDamage: 100, baseSpeed: 1, range: 3 },
+        attack: { type: 'light', baseDamage: 100, baseSpeed: 1, range: 3 },
         innate: [],
         talents: [],
-        bane: 'construct',
         visual: { color: '#ffffff', fx: 'slash' },
         ...hero,
       },
@@ -222,7 +228,7 @@ export function tinyContent(hero: Partial<HeroDef> = {}, over: Partial<Content> 
       builder: { speed: 4, finishSeconds: 2 },
       move: { base: 10, step: 15 },
       drops: { perThreat: 0, contractMult: 1, odds: { first: rarities, last: rarities } },
-      bane: { horde: 0, spirit: 0, construct: 0, elite: 0, boss: 0 },
+      damageTable: evenTable(),
       shop: {
         heroSlots: 3,
         itemSlots: 4,
