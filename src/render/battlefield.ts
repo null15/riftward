@@ -902,6 +902,22 @@ export function createBattlefield(
             effects.rise(new Vector3(wx(e.x), 0, wz(e.y)), new Color(DROP_COLOR[e.rarity]));
             break;
           }
+          case 'expeditionReturned': {
+            // Ask A27: she comes back through the Portal. Her name and what she brought rise over it.
+            const at = tagAnchors.get('portal');
+            const name = sim.heroDefs.get(e.heroId)?.name ?? '';
+            if (!at || !name) break;
+            const item = e.itemId ? sim.itemDefs.get(e.itemId) : undefined;
+            floaters.pop(at.clone(), item ? `${name}: ${item.name}` : `${name} came back empty-handed`, 'drop', item ? DROP_COLOR[item.rarity] : '#b8c1ca');
+            floaters.pop(at.clone().setY(at.y - 0.9), `+${e.gold}`, 'gold');
+            if (item) effects.rise(at.clone().setY(0), new Color(DROP_COLOR[item.rarity]));
+            break;
+          }
+          case 'portalUnlocked': {
+            const at = tagAnchors.get('portal');
+            if (at) floaters.pop(at.clone().setY(at.y + 0.9), `Attunement ${e.attunement}: ${e.name}`, 'level');
+            break;
+          }
           case 'leak': {
             ward.leak();
             floaters.alarm();

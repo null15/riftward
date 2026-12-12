@@ -1170,7 +1170,10 @@ rules in `src/sim/expeditions.ts`, numbers in `BALANCE.expedition`.
   `expeditionRecalled`, `expeditionReturned` (success, gold, XP and the item,
   after the wave's `waveEnd`; the item's `itemGained` has source
   'expedition'). Sound: leaving and recall use the bench sound, a return the
-  contract win or fail sound.
+  contract win or fail sound. On the field her name and the item she brought
+  (in its rarity's colour, or "came back empty-handed") and the gold rise
+  over the Portal; a crossed attunement threshold names itself there too
+  (`src/render/battlefield.ts`).
 - HUD (`src/ui/hud/Buildings.tsx`): the Portal window opens on the
   attunement track (the run's uses on a line to 20, each threshold a node,
   a star for a perk and the Portal sigil for a destination, lit once

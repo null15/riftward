@@ -1,4 +1,5 @@
 import { useState, type CSSProperties } from 'react';
+import { BALANCE } from '@/data/balance';
 import { BUILDINGS, type BuildingId } from '@/data/buildings';
 import { useActions, useSection } from '@/ui/context';
 import type { ExpeditionView, PortalSlotView } from '@/ui/store';
@@ -322,21 +323,23 @@ function PortalSlot({ slot, open }: { slot: PortalSlotView; open: boolean }) {
   const { send } = useActions();
   const mark = DIFFICULTY[Math.min(DIFFICULTY.length, Math.max(1, slot.difficulty)) - 1]!;
   const style = { '--dc': mark.color } as CSSProperties;
+  // A contract shows the level it was offered at; a resting slot its own (one higher once its wave started).
+  const shown = slot.contract?.level ?? slot.level;
   const skulls = (
     <div className="pdiff" aria-label={`Difficulty ${slot.difficulty} of 5`}>
       {DIFFICULTY.map((_, i) => (
         <Icon key={i} name="skull" className={i < slot.difficulty ? 'lit' : ''} />
       ))}
-      <span className={`plv num ${slot.level > 1 ? 'up' : ''}`}>Lv {slot.level}</span>
+      <span className={`plv num ${shown > 1 ? 'up' : ''}`}>Lv {shown}</span>
       <span className="pdiff-nm">{mark.name}</span>
     </div>
   );
   const rest = `Once signed, this slot rests ${slot.cooldown} waves from the start of that wave, then refills.`;
   // Ask A27: "each portal used +1 level on that meaning harder but better stuff".
   const level =
-    slot.level >= slot.maxLevel
-      ? `Slot level ${slot.level}, its highest: the most enemies and the biggest rewards.`
-      : `Slot level ${slot.level} of ${slot.maxLevel}. Each wave a contract from this slot starts, it gains a level: more enemies, bigger rewards.`;
+    shown >= slot.maxLevel
+      ? `Slot level ${shown}, its highest: the most enemies and the biggest rewards.`
+      : `Slot level ${shown} of ${slot.maxLevel}. Each wave a contract from this slot starts, it gains a level: more enemies, bigger rewards.`;
   const c = slot.contract;
   if (!c) {
     return (
@@ -384,6 +387,7 @@ function PortalSlot({ slot, open }: { slot: PortalSlotView; open: boolean }) {
 const UNLOCK_ICON = { perk: 'star', expedition: 'portal' } as const;
 const ROMAN = ['I', 'II', 'III', 'IV'] as const;
 const pct = (share: number): string => `${Math.round(share * 100)}%`;
+const CHANCE = BALANCE.expedition.chance;
 const capital = (text: string): string => text.charAt(0).toUpperCase() + text.slice(1);
 /** A chance of success in the colour of how safe it is: green at the recommended level or above, red near the floor. */
 const chanceTone = (chance: number): string => (chance >= 0.75 ? 'good' : chance >= 0.6 ? 'fair' : 'poor');
@@ -452,7 +456,7 @@ function expeditionTip(e: ExpeditionView) {
       e.text,
       `Success: ${e.gold} gold, ${e.xp} XP for her and an item (${e.items.map((i) => `${pct(i.chance)} ${rarityName(i.rarity)}`).join(', ')}).`,
       `Failure: ${pct(e.failShare)} of the gold and XP, no item.`,
-      'Her chance is 75% at the level shown, 10 points more or less per level, between 40% and 95%.',
+      `Her chance is ${pct(CHANCE.base)} at the level shown, ${Math.round(CHANCE.perLevel * 100)} points more or less per level, between ${pct(CHANCE.min)} and ${pct(CHANCE.max)}.`,
       ...(e.unlocked ? [] : [`Opens at attunement ${e.attunement}.`]),
     ],
   };

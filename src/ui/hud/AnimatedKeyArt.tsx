@@ -258,7 +258,11 @@ export function AnimatedKeyArt({ artSrc, srcSet, rigSrc, blinkSrc, className = '
     let cw = 1;
     let ch = 1;
     let dpr = 1;
+    // A resize clears both canvases: the next frame is drawn even while paused, or the cleared (opaque black)
+    // canvas would cover the still under the camp.
+    let stale = true;
     const resize = () => {
+      stale = true;
       // Layout size, not the bounding box: the title's settle animation scales the host.
       const r = { width: host.clientWidth, height: host.clientHeight };
       dpr = Math.min(window.devicePixelRatio || 1, 2, MAX_BACKING_WIDTH / Math.max(1, r.width));
@@ -459,7 +463,7 @@ export function AnimatedKeyArt({ artSrc, srcSet, rigSrc, blinkSrc, className = '
         const rawDt = Math.min(0.05, (now - last) / 1000);
         last = now;
         // Covered by the camp or Settings: keep the last frame and spend nothing on the GPU.
-        if (pausedRef.current && drawn) {
+        if (pausedRef.current && drawn && !stale) {
           raf = requestAnimationFrame(tick);
           return;
         }
@@ -572,6 +576,7 @@ export function AnimatedKeyArt({ artSrc, srcSet, rigSrc, blinkSrc, className = '
           fx.fill();
         }
         fx.restore();
+        stale = false;
         if (!drawn) {
           drawn = true;
           show(true);
@@ -594,6 +599,10 @@ export function AnimatedKeyArt({ artSrc, srcSet, rigSrc, blinkSrc, className = '
       if (prog) gl.deleteProgram(prog);
       img?.style.removeProperty('transform');
       img?.style.removeProperty('transform-origin');
+      // Unmounted for good (a run began; React removed the canvas before this cleanup): free the context now
+      // rather than at garbage collection, so it never counts against the battlefield's. Under StrictMode's
+      // trial remount the canvas is still attached and keeps its context.
+      if (!glCanvas.isConnected) gl.getExtension('WEBGL_lose_context')?.loseContext();
     };
   }, [artSrc, rigSrc, blinkSrc]);
 
