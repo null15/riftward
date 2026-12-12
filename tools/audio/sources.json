@@ -1,0 +1,152 @@
+{
+  "packs": {
+    "kenney-interface": { "name": "Interface Sounds", "author": "Kenney", "url": "https://kenney.nl/assets/interface-sounds", "licence": "CC0 1.0", "date": "2026-12-12", "dir": "interface-sounds/x/Audio", "note": "License.txt in the download: CC0." },
+    "kenney-ui": { "name": "UI Audio", "author": "Kenney", "url": "https://kenney.nl/assets/ui-audio", "licence": "CC0 1.0", "date": "2026-12-12", "dir": "ui-audio/x/Audio", "note": "License.txt in the download: CC0." },
+    "kenney-rpg": { "name": "RPG Audio", "author": "Kenney", "url": "https://kenney.nl/assets/rpg-audio", "licence": "CC0 1.0", "date": "2026-12-12", "dir": "rpg-audio/x/Audio", "note": "License.txt in the download: CC0." },
+    "kenney-impact": { "name": "Impact Sounds", "author": "Kenney", "url": "https://kenney.nl/assets/impact-sounds", "licence": "CC0 1.0", "date": "2026-12-12", "dir": "impact-sounds/x/Audio", "note": "License.txt in the download: CC0." },
+    "kenney-casino": { "name": "Casino Audio", "author": "Kenney", "url": "https://kenney.nl/assets/casino-audio", "licence": "CC0 1.0", "date": "2026-12-12", "dir": "casino-audio/x/Audio", "note": "License.txt in the download: CC0." },
+    "kenney-jingles": { "name": "Music Jingles", "author": "Kenney", "url": "https://kenney.nl/assets/music-jingles", "licence": "CC0 1.0", "date": "2026-12-12", "dir": "music-jingles/x/Audio", "note": "License.txt in the download: CC0." },
+    "rubberduck-rpg": { "name": "80 CC0 RPG SFX", "author": "rubberduck", "url": "https://opengameart.org/content/80-cc0-rpg-sfx", "licence": "CC0 1.0", "date": "2026-12-12", "dir": "oga-rpgsfx/x" },
+    "rubberduck-creature-1": { "name": "80 CC0 creature SFX", "author": "rubberduck", "url": "https://opengameart.org/content/80-cc0-creature-sfx", "licence": "CC0 1.0", "date": "2026-12-12", "dir": "oga-creature1/x" },
+    "rubberduck-creature-2": { "name": "80 CC0 creature SFX #2", "author": "rubberduck", "url": "https://opengameart.org/content/80-cc0-creture-sfx-2", "licence": "CC0 1.0", "date": "2026-12-12", "dir": "oga-creature2/x" },
+    "rubberduck-slime": { "name": "40 CC0 water / splash / slime SFX", "author": "rubberduck", "url": "https://opengameart.org/content/40-cc0-water-splash-slime-sfx", "licence": "CC0 1.0", "date": "2026-12-12", "dir": "oga-slime/x" },
+    "rubberduck-bang": { "name": "25 CC0 bang / firework SFX", "author": "rubberduck", "url": "https://opengameart.org/content/25-cc0-bang-firework-sfx", "licence": "CC0 1.0", "date": "2026-12-12", "dir": "oga-bang25/x" },
+    "rubberduck-100": { "name": "100 CC0 SFX", "author": "rubberduck", "url": "https://opengameart.org/content/100-cc0-sfx", "licence": "CC0 1.0", "date": "2026-12-12", "dir": "oga-sfx100/x" },
+    "artisticdude-swishes": { "name": "Swishes Sound Pack", "author": "artisticdude", "url": "https://opengameart.org/content/swishes-sound-pack", "licence": "CC0 1.0", "date": "2026-12-12", "dir": "oga-swishes/x/swishes" },
+    "combat150-comigo": { "name": "150 Combat Sound Effects", "author": "Cosmo Myzrail Gorynych (CoMiGo), collected by untamedpixels", "url": "https://opengameart.org/content/150-combat-sound-effects", "origin": "[Bleeps and Bloops](https://comigo.itch.io/bleeps-n-bloops)", "licence": "CC0 1.0", "date": "2026-12-12", "dir": "oga-combat150/x", "note": "LICENSES.txt in the download: every file CC0, with its original source." },
+    "combat150-kenney-scifi": { "name": "150 Combat Sound Effects", "author": "Kenney, collected by untamedpixels", "url": "https://opengameart.org/content/150-combat-sound-effects", "origin": "[Sci-fi Sounds](https://kenney.nl/assets/sci-fi-sounds)", "licence": "CC0 1.0", "date": "2026-12-12", "dir": "oga-combat150/x" },
+    "combat150-lentikula-basic": { "name": "150 Combat Sound Effects", "author": "lentikula, collected by untamedpixels", "url": "https://opengameart.org/content/150-combat-sound-effects", "origin": "[Basic Spell Impacts](https://lentikula.itch.io/freecc0-basic-spell-impacts-sfx)", "licence": "CC0 1.0", "date": "2026-12-12", "dir": "oga-combat150/x" },
+    "combat150-lentikula-druid": { "name": "150 Combat Sound Effects", "author": "lentikula, collected by untamedpixels", "url": "https://opengameart.org/content/150-combat-sound-effects", "origin": "[Druid Spell Impacts](https://lentikula.itch.io/druid-spell-impacts)", "licence": "CC0 1.0", "date": "2026-12-12", "dir": "oga-combat150/x" },
+    "combat150-lentikula-healing": { "name": "150 Combat Sound Effects", "author": "lentikula, collected by untamedpixels", "url": "https://opengameart.org/content/150-combat-sound-effects", "origin": "[Healing Spell Impacts](https://lentikula.itch.io/healing-spell-impacts)", "licence": "CC0 1.0", "date": "2026-12-12", "dir": "oga-combat150/x" },
+    "jaggedstone-magic": { "name": "Magic Spell SFX", "author": "JaggedStone", "url": "https://opengameart.org/content/magic-spell-sfx", "licence": "CC0 1.0", "date": "2026-12-12", "dir": "oga-magic7" },
+    "someoneman-cure": { "name": "Cure Magic", "author": "Someoneman", "url": "https://opengameart.org/content/cure-magic", "licence": "CC0 1.0", "date": "2026-12-12", "dir": "oga-cure/x" },
+    "ogrebane-teleport": { "name": "Teleport Spell", "author": "Ogrebane", "url": "https://opengameart.org/content/teleport-spell", "licence": "CC0 1.0", "date": "2026-12-12", "dir": "oga-teleport" },
+    "trazzz-roar": { "name": "CC0 Deep Monster Roar", "author": "trazzz123", "url": "https://opengameart.org/content/cc0-deep-monster-roar", "licence": "CC0 1.0", "date": "2026-12-12", "dir": "oga-roar" },
+    "stumpy-horn": { "name": "They're coming (generic horn sound)", "author": "StumpyStrust", "url": "https://opengameart.org/content/their-coming-generic-horn-sound", "licence": "CC0 1.0", "date": "2026-12-12", "dir": "oga-horn" },
+    "wobbleboxx-levelup": { "name": "Level up, power up, coin get (13 sounds)", "author": "wobbleboxx", "url": "https://opengameart.org/content/level-up-power-up-coin-get-13-sounds", "licence": "CC0 1.0", "date": "2026-12-12", "dir": "oga-levelup/x" },
+    "yd-alarm": { "name": "Short alarm", "author": "yd", "url": "https://opengameart.org/content/short-alarm", "licence": "CC0 1.0", "date": "2026-12-12", "dir": "alarms" },
+    "cleyton-gameover": { "name": "Game Over Theme (No Hope)", "author": "CleytonKauffman", "url": "https://opengameart.org/content/game-over-theme", "licence": "CC0 1.0", "date": "2026-12-12", "dir": "oga-gameover/x/GameOver-Music" },
+    "juhani-calm": { "name": "JRPG Music Pack #4 [Calm]", "author": "Juhani Junkala (SubspaceAudio)", "url": "https://opengameart.org/content/jrpg-pack-4-calm", "licence": "CC0 1.0", "date": "2026-12-12", "dir": "oga-jrpg4/x", "note": "INFO.txt in the download: CC0." },
+    "juhani-exploration": { "name": "JRPG Music Pack #1 [Exploration]", "author": "Juhani Junkala (SubspaceAudio)", "url": "https://opengameart.org/content/jrpg-pack-1-exploration", "licence": "CC0 1.0", "date": "2026-12-12", "dir": "oga-jrpg1/x", "note": "INFO.txt in the download: CC0." },
+    "juhani-action": { "name": "JRPG Music Pack #5 [Action]", "author": "Juhani Junkala (SubspaceAudio)", "url": "https://opengameart.org/content/jrpg-pack-5-action", "licence": "CC0 1.0", "date": "2026-12-12", "dir": "oga-jrpg5/x", "note": "INFO.txt in the download: CC0." },
+    "juhani-boss": { "name": "Epic Boss Battle [Seamlessly Looping]", "author": "Juhani Junkala (SubspaceAudio)", "url": "https://opengameart.org/content/boss-battle-music", "licence": "CC0 1.0", "date": "2026-12-12", "dir": "oga-boss" }
+  },
+  "sounds": [
+    { "out": "ui/hover-1.mp3", "target": -31, "layers": [{ "pack": "kenney-ui", "file": "rollover4.ogg" }] },
+    { "out": "ui/hover-2.mp3", "target": -31, "layers": [{ "pack": "kenney-ui", "file": "rollover5.ogg" }] },
+    { "out": "ui/click.mp3", "target": -25, "layers": [{ "pack": "kenney-interface", "file": "select_002.ogg" }] },
+    { "out": "ui/select.mp3", "target": -25, "layers": [{ "pack": "kenney-interface", "file": "select_005.ogg" }] },
+    { "out": "ui/open.mp3", "target": -24, "layers": [{ "pack": "kenney-rpg", "file": "bookOpen.ogg" }] },
+    { "out": "ui/close.mp3", "target": -25, "layers": [{ "pack": "kenney-rpg", "file": "bookClose.ogg" }] },
+    { "out": "ui/error.mp3", "target": -23, "layers": [{ "pack": "kenney-interface", "file": "error_008.ogg" }] },
+
+    { "out": "eco/buy-hero.mp3", "target": -20, "layers": [
+      { "pack": "kenney-rpg", "file": "handleCoins.ogg", "filter": "highshelf=f=6000:g=-5" },
+      { "pack": "kenney-interface", "file": "confirmation_004.ogg", "gain": -6, "delay": 180 }
+    ] },
+    { "out": "eco/buy-item.mp3", "target": -20, "layers": [
+      { "pack": "kenney-rpg", "file": "dropLeather.ogg" },
+      { "pack": "rubberduck-rpg", "file": "item_coins_01.ogg", "gain": -8, "delay": 60, "filter": "highshelf=f=6000:g=-5" }
+    ] },
+    { "out": "eco/gold-1.mp3", "target": -27, "max": 0.35, "fade": 0.15, "layers": [{ "pack": "rubberduck-rpg", "file": "item_coins_02.ogg", "filter": "highshelf=f=5000:g=-6" }] },
+    { "out": "eco/gold-2.mp3", "target": -27, "max": 0.35, "fade": 0.15, "layers": [{ "pack": "rubberduck-rpg", "file": "item_coins_01.ogg", "filter": "highshelf=f=5000:g=-6" }] },
+    { "out": "eco/gold-pile.mp3", "target": -21, "layers": [{ "pack": "rubberduck-rpg", "file": "item_coins_04.ogg", "filter": "highshelf=f=6000:g=-5" }] },
+    { "out": "eco/sell.mp3", "target": -21, "layers": [{ "pack": "rubberduck-rpg", "file": "item_coins_03.ogg", "filter": "highshelf=f=6000:g=-5" }] },
+    { "out": "eco/reroll.mp3", "target": -21, "layers": [{ "pack": "kenney-casino", "file": "card-fan-1.ogg" }] },
+    { "out": "eco/merge.mp3", "target": -19, "layers": [
+      { "pack": "rubberduck-rpg", "file": "item_gem_01.ogg" },
+      { "pack": "jaggedstone-magic", "file": "magical_3.ogg", "gain": -4, "delay": 40 }
+    ] },
+    { "out": "eco/level-up.mp3", "target": -20, "layers": [{ "pack": "wobbleboxx-levelup", "file": "Rise02.aif" }] },
+    { "out": "eco/talent.mp3", "target": -20, "layers": [
+      { "pack": "kenney-interface", "file": "confirmation_004.ogg" },
+      { "pack": "kenney-rpg", "file": "bookPlace1.ogg", "gain": -10 }
+    ] },
+    { "out": "eco/loot.mp3", "target": -21, "layers": [{ "pack": "rubberduck-rpg", "file": "item_gem_03.ogg", "filter": "highshelf=f=6000:g=-4" }] },
+    { "out": "eco/contract-win.mp3", "target": -18, "layers": [{ "pack": "kenney-jingles", "file": "Pizzicato jingles/jingles_PIZZI12.ogg" }] },
+    { "out": "eco/contract-fail.mp3", "target": -19, "layers": [{ "pack": "kenney-jingles", "file": "Pizzicato jingles/jingles_PIZZI04.ogg" }] },
+
+    { "out": "battle/place.mp3", "target": -19, "layers": [
+      { "pack": "kenney-impact", "file": "impactSoft_heavy_000.ogg" },
+      { "pack": "kenney-impact", "file": "footstep_grass_001.ogg", "gain": 4 }
+    ] },
+    { "out": "battle/bench.mp3", "target": -22, "layers": [{ "pack": "kenney-rpg", "file": "cloth1.ogg" }] },
+    { "out": "battle/wave-start.mp3", "target": -16, "layers": [{ "pack": "rubberduck-100", "file": "gong_02.ogg" }] },
+    { "out": "battle/boss-horn.mp3", "target": -15, "max": 3.6, "fade": 0.8, "layers": [{ "pack": "stumpy-horn", "file": "theircoming3_0.ogg" }] },
+    { "out": "battle/wave-cleared.mp3", "target": -17, "layers": [{ "pack": "kenney-jingles", "file": "Pizzicato jingles/jingles_PIZZI10.ogg" }] },
+    { "out": "battle/leak.mp3", "target": -17, "max": 0.9, "fade": 0.2, "layers": [{ "pack": "yd-alarm", "file": "alarm_0.ogg" }] },
+    { "out": "battle/boss-arrive.mp3", "target": -14, "layers": [
+      { "pack": "rubberduck-rpg", "file": "creature_roar_03.ogg" },
+      { "pack": "combat150-kenney-scifi", "file": "03_explosions_destruction/low_frequency_explosion_001_48kHz_16bit_1s_a63b8c61_s04.wav", "gain": -4 }
+    ] },
+    { "out": "battle/elite-arrive.mp3", "target": -17, "layers": [{ "pack": "rubberduck-creature-2", "file": "roar_05.ogg" }] },
+
+    { "out": "hit/slash-1.mp3", "target": -19, "layers": [
+      { "pack": "artisticdude-swishes", "file": "swish-7.wav" },
+      { "pack": "rubberduck-rpg", "file": "blade_01.ogg", "gain": 2, "delay": 45, "filter": "highshelf=f=6000:g=-6" }
+    ] },
+    { "out": "hit/slash-2.mp3", "target": -19, "layers": [
+      { "pack": "artisticdude-swishes", "file": "swish-4.wav" },
+      { "pack": "rubberduck-rpg", "file": "blade_02.ogg", "gain": 2, "delay": 45, "filter": "highshelf=f=6000:g=-6" }
+    ] },
+    { "out": "hit/smash-1.mp3", "target": -18, "layers": [
+      { "pack": "kenney-impact", "file": "impactPunch_heavy_000.ogg" },
+      { "pack": "kenney-impact", "file": "impactPlate_heavy_000.ogg", "gain": -2 }
+    ] },
+    { "out": "hit/smash-2.mp3", "target": -18, "layers": [
+      { "pack": "kenney-impact", "file": "impactPunch_heavy_001.ogg" },
+      { "pack": "kenney-impact", "file": "impactPlate_heavy_002.ogg", "gain": -2 }
+    ] },
+    { "out": "hit/shot-1.mp3", "target": -19, "layers": [{ "pack": "rubberduck-bang", "file": "shot_01.ogg" }] },
+    { "out": "hit/shot-2.mp3", "target": -19, "layers": [{ "pack": "rubberduck-bang", "file": "shot_03.ogg" }] },
+    { "out": "hit/orb.mp3", "target": -20, "layers": [{ "pack": "combat150-comigo", "file": "04_magic_spells/EnergyZap_s01.wav" }] },
+    { "out": "hit/beam.mp3", "target": -21, "layers": [{ "pack": "rubberduck-rpg", "file": "spell_01.ogg", "filter": "highshelf=f=6000:g=-4" }] },
+    { "out": "hit/lightning.mp3", "target": -21, "layers": [{ "pack": "combat150-comigo", "file": "04_magic_spells/ElectroZap_s01.wav", "filter": "highshelf=f=6000:g=-5" }] },
+    { "out": "hit/crit.mp3", "target": -20, "layers": [{ "pack": "kenney-impact", "file": "impactMetal_heavy_002.ogg" }] },
+
+    { "out": "death/small-1.mp3", "target": -22, "layers": [{ "pack": "rubberduck-slime", "file": "slime_04.ogg" }] },
+    { "out": "death/small-2.mp3", "target": -22, "layers": [{ "pack": "rubberduck-creature-2", "file": "slime_02.ogg" }] },
+    { "out": "death/large-1.mp3", "target": -18, "layers": [
+      { "pack": "rubberduck-creature-1", "file": "troll_03.ogg" },
+      { "pack": "kenney-impact", "file": "impactSoft_heavy_001.ogg", "gain": -3, "delay": 120 }
+    ] },
+    { "out": "death/large-2.mp3", "target": -18, "layers": [
+      { "pack": "rubberduck-creature-2", "file": "roar_06.ogg" },
+      { "pack": "kenney-impact", "file": "impactPunch_heavy_001.ogg", "gain": -3, "delay": 150 }
+    ] },
+    { "out": "death/boss.mp3", "target": -14, "max": 3.0, "fade": 1.0, "layers": [
+      { "pack": "trazzz-roar", "file": "monster_roar.wav", "start": 0.1, "length": 2.8 },
+      { "pack": "combat150-kenney-scifi", "file": "03_explosions_destruction/explosion_crunch_001_48kHz_16bit_1.36s_5803a7f0_s04.wav", "gain": -2, "delay": 300 }
+    ] },
+
+    { "out": "spell/brann-cast.mp3", "target": -20, "layers": [
+      { "pack": "artisticdude-swishes", "file": "swish-3.wav" },
+      { "pack": "kenney-impact", "file": "impactMetal_heavy_001.ogg", "gain": -4, "delay": 80 }
+    ] },
+    { "out": "spell/brann-impact.mp3", "target": -17, "max": 1.6, "fade": 0.6, "layers": [{ "pack": "combat150-lentikula-druid", "file": "04_magic_spells/Earth Spell Impact 3_s07.wav" }] },
+    { "out": "spell/orrin-cast.mp3", "target": -21, "layers": [{ "pack": "combat150-comigo", "file": "04_magic_spells/HeavyZap_s01.wav", "filter": "highshelf=f=6000:g=-4" }] },
+    { "out": "spell/orrin-impact.mp3", "target": -17, "max": 1.8, "fade": 0.7, "layers": [{ "pack": "combat150-lentikula-basic", "file": "04_magic_spells/Lightning Spell Impact 4_s06.wav" }] },
+    { "out": "spell/juno-cast.mp3", "target": -22, "layers": [{ "pack": "kenney-rpg", "file": "metalClick.ogg", "filter": "highshelf=f=6000:g=-5" }] },
+    { "out": "spell/juno-impact.mp3", "target": -17, "layers": [{ "pack": "rubberduck-bang", "file": "cannon_01.ogg" }] },
+    { "out": "spell/hilde-cast.mp3", "target": -20, "layers": [{ "pack": "artisticdude-swishes", "file": "swish-5.wav" }] },
+    { "out": "spell/hilde-impact.mp3", "target": -17, "max": 1.6, "fade": 0.6, "layers": [{ "pack": "combat150-lentikula-druid", "file": "04_magic_spells/Plant Spell Impact 5_s07.wav" }] },
+    { "out": "spell/kaede-cast.mp3", "target": -21, "max": 0.8, "fade": 0.3, "layers": [{ "pack": "rubberduck-rpg", "file": "blade_03.ogg", "filter": "highshelf=f=6000:g=-6" }] },
+    { "out": "spell/kaede-impact.mp3", "target": -17, "max": 1.6, "fade": 0.6, "layers": [{ "pack": "combat150-lentikula-druid", "file": "04_magic_spells/Wind Spell Impact 3_s07.wav" }] },
+    { "out": "spell/lysa-cast.mp3", "target": -21, "max": 1.2, "fade": 0.4, "layers": [{ "pack": "jaggedstone-magic", "file": "magical_3.ogg" }] },
+    { "out": "spell/lysa-impact.mp3", "target": -17, "max": 1.6, "fade": 0.6, "layers": [{ "pack": "combat150-lentikula-basic", "file": "04_magic_spells/Ice Spell Impact 3_s06.wav" }] },
+    { "out": "spell/ilyra-cast.mp3", "target": -23, "max": 1.0, "fade": 0.4, "layers": [{ "pack": "someoneman-cure", "file": "Cure5.wav", "filter": "lowpass=f=7000" }] },
+    { "out": "spell/ilyra-impact.mp3", "target": -17, "max": 1.6, "fade": 0.6, "layers": [{ "pack": "combat150-lentikula-healing", "file": "04_magic_spells/Healing Spell Impact 15_s08.wav", "filter": "highshelf=f=6000:g=-3" }] },
+    { "out": "spell/aurel-cast.mp3", "target": -20, "max": 1.2, "fade": 0.4, "layers": [{ "pack": "ogrebane-teleport", "file": "teleport.wav" }] },
+    { "out": "spell/aurel-impact.mp3", "target": -17, "max": 1.6, "fade": 0.6, "layers": [{ "pack": "combat150-lentikula-basic", "file": "04_magic_spells/Fire Spell Impact 5_s06.wav" }] },
+    { "out": "spell/ultimate.mp3", "target": -16, "max": 2.2, "fade": 0.8, "layers": [{ "pack": "combat150-lentikula-healing", "file": "04_magic_spells/Healing Spell Impact 11_s08.wav" }] },
+
+    { "out": "run/victory.mp3", "target": -14, "layers": [{ "pack": "kenney-jingles", "file": "Hit jingles/jingles_HIT11.ogg" }] },
+    { "out": "run/defeat.mp3", "target": -15, "max": 7.0, "fade": 2.0, "bitrate": "96k", "layers": [{ "pack": "cleyton-gameover", "file": "No Hope.wav" }] }
+  ],
+  "music": [
+    { "out": "music/title.mp3", "pack": "juhani-calm", "file": "Calm1 - A Place I Call Home.ogg", "lufs": -16 },
+    { "out": "music/prep.mp3", "pack": "juhani-exploration", "file": "Exploration1 - Grasslands.ogg", "lufs": -16 },
+    { "out": "music/combat.mp3", "pack": "juhani-action", "file": "Action2 - Army Approaching.ogg", "lufs": -16 },
+    { "out": "music/boss.mp3", "pack": "juhani-boss", "file": "Juhani_Junkala_-_Epic_Boss_Battle_Seamlessly_Looping.wav", "lufs": -16 }
+  ]
+}
