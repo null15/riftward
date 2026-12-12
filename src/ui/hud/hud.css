@@ -379,3 +379,10 @@
 .hud .enemy-card .e-traits { margin: 10px 4px 0; padding: 0; list-style: none; font: 500 14px/1.3 var(--f); color: var(--ink); }
 .hud .enemy-card .e-traits li { position: relative; padding-left: 14px; margin-top: 4px; }
 .hud .enemy-card .e-traits li::before { content: ''; position: absolute; left: 2px; top: 7px; width: 5px; height: 5px; transform: rotate(45deg); background: var(--ink-lo); }
+.hud .c-ord .wide { grid-column: span 2; }
+
+/* Builder: the player's unit that owns focus fire. */
+.hud .builder-card .b-order { display: flex; align-items: center; justify-content: space-between; margin-top: 4px; }
+.hud .builder-card .b-order .nm.none { color: var(--ink-lo); font-weight: 600; }
+.hud .target-tip { position: absolute; left: 50%; bottom: 76px; transform: translateX(-50%); padding: 8px 16px; white-space: nowrap; text-align: center; }
+.hud .target-tip .cap { font-size: 16px; }

@@ -60,7 +60,7 @@ export function GroupPanel() {
   return (
     <div className="plate pe group-panel" role="group" aria-label={`${group.length} heroes selected`}>
       <div className="sub">
-        <span className="num">{group.length}</span> heroes · right-click an enemy: they focus it
+        <span className="num">{group.length}</span> heroes selected
       </div>
       <div className="row-chips">
         {group.map((hero) => (

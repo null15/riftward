@@ -7,7 +7,7 @@ import { Portrait, figureUrl, tipProps } from './kit';
 /** Full-screen screens in the graphite skin: the title at boot, the menu from the top bar, the result of a run. */
 
 const whole = new Intl.NumberFormat('en-US', { maximumFractionDigits: 0 });
-const CONTROLS = 'WASD or the screen edge moves the camera, the wheel zooms. Click a hero to select her, right-click an enemy to focus fire. Space starts a wave or pauses, 1 2 3 set the speed, Esc steps back.';
+const CONTROLS = 'WASD or the screen edge moves the camera, the wheel zooms. Click a hero to select her or an enemy to see it, right-click an enemy to focus fire. Space starts a wave or pauses, 1 2 3 set the speed, Esc steps back.';
 /** How long a pressed "Start" that would abandon a run waits for the second press, in milliseconds. */
 const ARM_MS = 3000;
 

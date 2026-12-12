@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { HudContext, useSection } from '@/ui/context';
+import { BuilderCard, TargetPrompt } from '@/ui/hud/BuilderCard';
 import { BuildingWindow } from '@/ui/hud/Buildings';
 import { EnemyCard } from '@/ui/hud/EnemyCard';
 import { Go, GroupPanel, PlacingPrompt, Roster } from '@/ui/hud/General';
@@ -76,6 +77,8 @@ function Modes() {
           <Go />
           {building && <BuildingWindow />}
           <EnemyCard />
+          <BuilderCard />
+          <TargetPrompt />
         </>
       )}
       <Summary />

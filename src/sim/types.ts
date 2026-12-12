@@ -207,6 +207,8 @@ export interface MapDef {
    * sim ignores them; each opens a window of the HUD (DESIGN.md, "Buildings").
    */
   buildings?: ReadonlyArray<MapBuilding>;
+  /** The cell the Builder stands on, off the road, the lawn and the buildings, as [col, row]. Render only. */
+  builder?: readonly [number, number];
 }
 
 export interface MapBuilding {

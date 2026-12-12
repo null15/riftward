@@ -397,8 +397,8 @@ Consequences:
   is); the Armoury forge lets the player pick which items to forge.
   Left-drag on the field draws a selection box as in Warcraft III: one hero
   inside selects her, two or more form a group (a ring on each, a strip of
-  portraits above Start wave; a portrait narrows the selection to her), and
-  a right-clicked enemy becomes the group's focus-fire target. Item icons come from the first stat an item
+  portraits above Start wave; a portrait narrows the selection to her). A
+  group has no focus order of its own: focus fire is the Builder's. Item icons come from the first stat an item
   changes (`itemIcon` in `src/app/describe.ts`). Hero portraits are
   placeholders until the Meshy batch. The old stub panels are deleted; the
   menu and result screens still use the stub style.
@@ -495,8 +495,18 @@ saved per browser under `riftward.tutorial`, so the tips show once.
 - Ability bar: 4 slots, unlocked at hero level 1, 4, 8 and 12. Each slot offers 3
   cards from that hero's pool. Slot 4 offers ultimates only.
 - Inventory: 6 slots (2 by 3), like Warcraft III.
-- Focus fire: select one or more heroes and right-click an enemy. With nothing
-  selected the order applies to every hero in range.
+- Focus fire belongs to the Builder (DEFAULT, 2026-12-12; owner: "Builder should
+  have the focus fire ability. All towers focus the unit the builder focus fire
+  on"). The Builder is a plain chalk stickman with an ink outline on its own
+  cell off the road (`MapDef.builder`, `src/render/builder.ts`); it does not
+  move or build, and cosmetics wait for later. Click it for its window: Focus
+  fire (F) arms the order and the next click on an enemy gives it; Clear drops
+  it. A right-click on an enemy gives the same order from anywhere, whatever is
+  selected. The order is for every hero: the Builder turns, points, a line runs
+  from its hand to the enemy, and a mark hangs over the enemy while the order
+  stands. The hero card has no Focus button, and a drag-selected group has no
+  order of its own. The sim still accepts per-hero orders (`setFocus` with
+  `heroUids`); nothing in the HUD sends one.
 - Enemy card (DEFAULT, 2026-12-12; `src/ui/hud/EnemyCard.tsx`, `enemyView` in
   `src/app/snapshot.ts`). A left click on an enemy shows its card in the
   building window's place, with a red ring under the enemy: name, kind, health,
@@ -504,7 +514,7 @@ saved per browser under `riftward.tutorial`, so the tips show once.
   now (affixes, shred, slow, stun and enrage included), each explained on hover.
   Below them its effects with seconds left (stun, slow, shred, mark, burn) and
   plain-sentence traits (boss, portal contract, item drop, the Adventure's
-  regeneration, tenacity and enrage). A Focus fire button gives the global
+  regeneration, tenacity and enrage). A Focus fire button gives the Builder's
   order. The card closes with Esc, its cross, a hero or building click, or when
   the enemy dies or leaks.
 - Combat feedback (DEFAULT, 2026-12-12; `src/render/effects.ts` and

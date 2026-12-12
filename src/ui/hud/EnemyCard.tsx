@@ -54,7 +54,7 @@ export function EnemyCard() {
           onClick={() => send({ type: 'setFocus', enemyId: enemy.focus ? null : enemy.id })}
           {...tipProps({
             title: enemy.focus ? 'Clear focus fire' : 'Focus fire',
-            lines: ['Every hero without an order of her own attacks it first while it is in range.', 'Right-click an enemy does the same.'],
+            lines: ['Your Builder marks it: every hero attacks it first while it is in range.', 'Right-click an enemy does the same.'],
           })}
         >
           <span>{enemy.focus ? 'Focused' : 'Focus fire'}</span>

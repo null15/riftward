@@ -5,6 +5,7 @@ import { highestTier, levelXp, ruleText, type Account } from '@/meta/account';
 import { RARITIES, nextRarity, xpToNext, type Attribute, type HeroState, type ItemInstance, type Rarity, type Sim } from '@/sim';
 import type {
   AccountView,
+  BuilderView,
   ContractsView,
   EnemyView,
   HeroView,
@@ -28,6 +29,10 @@ export interface ViewState {
   groupUids: number[];
   /** The enemy whose stats are shown. */
   enemyId: number | null;
+  /** The Builder is selected. */
+  builder: boolean;
+  /** Focus fire is armed: the next enemy click gives the order. */
+  targeting: boolean;
   /** The building whose window is open. */
   building: BuildingId | null;
   /** Hero waiting for a tile click. */
@@ -52,6 +57,8 @@ export function newViewState(): ViewState {
     selectedUid: null,
     groupUids: [],
     enemyId: null,
+    builder: false,
+    targeting: false,
     building: null,
     placingUid: null,
     paused: false,
@@ -292,7 +299,6 @@ function heroView(sim: Sim, view: ViewState): HeroView | null {
     items: hero.items.map((item) => (item ? itemView(sim, item) : null)),
     prep: s.phase === 'prep',
     sellValue: Math.floor(balance.shop.heroPrice[def.rarity] * balance.shop.sellRefund),
-    focus: hero.focusId !== null,
   };
 }
 
@@ -473,6 +479,16 @@ export function enemyView(sim: Sim, view: ViewState): EnemyView | null {
   };
 }
 
+function builderView(sim: Sim, view: ViewState): BuilderView {
+  const focusId = sim.state.focusId;
+  const enemy = focusId === null ? undefined : sim.state.enemies.find((e) => e.id === focusId && e.hp > 0);
+  return {
+    selected: view.builder,
+    targeting: view.targeting,
+    focus: enemy ? (sim.enemyDefs.get(enemy.defId)?.name ?? null) : null,
+  };
+}
+
 /** Builds the whole HUD view model. Cheap enough to run a few times per second. */
 export function buildSnapshot(sim: Sim, view: ViewState, account: Account): HudSnapshot {
   const phase = sim.state.phase;
@@ -484,6 +500,7 @@ export function buildSnapshot(sim: Sim, view: ViewState, account: Account): HudS
     roster: rosterView(sim, view),
     hero: heroView(sim, view),
     enemy: enemyView(sim, view),
+    builder: builderView(sim, view),
     stash: stashView(sim, view),
     talentPick: talentPickView(sim, view),
     contracts: contractsView(sim),

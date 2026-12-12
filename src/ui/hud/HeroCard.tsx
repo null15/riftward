@@ -48,7 +48,7 @@ function TalentNode({ hero, slot }: { hero: HeroView; slot: TalentSlotView }) {
  */
 export function HeroCard() {
   const hero = useSection('hero');
-  const { send, select, place, focus } = useActions();
+  const { send, select, place } = useActions();
   if (!hero) return null;
   const ready = hero.talents.some((t) => t.state === 'offer');
   const xpShare = hero.xpNeeded > 0 ? Math.min(1, hero.xp / hero.xpNeeded) : 1;
@@ -113,17 +113,8 @@ export function HeroCard() {
           <span className="k">B</span>
           <span>Bench</span>
         </button>
-        <button
-          type="button"
-          className={`btn ${hero.focus ? 'on' : ''}`}
-          disabled={!hero.onField}
-          onClick={() => focus(hero.uid)}
-          {...tipProps({ title: hero.focus ? 'Clear focus fire' : 'Focus fire', lines: ['Right-click an enemy: she attacks it first while it is in range.'] })}
-        >
-          <span className="k">F</span>
-          <span>Focus</span>
-        </button>
-        <button type="button" className="btn" disabled={!hero.prep} onClick={() => send({ type: 'sellHero', heroUid: hero.uid })} {...tipProps({ title: 'Sell', lines: ['Her items go back to the stash.'] })}>
+        {/* Focus fire is the Builder's order now, for every hero (owner, 2026-12-12). */}
+        <button type="button" className="btn wide" disabled={!hero.prep} onClick={() => send({ type: 'sellHero', heroUid: hero.uid })} {...tipProps({ title: 'Sell', lines: ['Her items go back to the stash.'] })}>
           <span className="k">X</span>
           <span>Sell</span>
           <span className="grow" />

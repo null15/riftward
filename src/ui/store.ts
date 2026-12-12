@@ -147,8 +147,15 @@ export interface HeroView {
   /** Moving, benching and selling are for the prep phase. */
   prep: boolean;
   sellValue: number;
-  /** This hero has a focus-fire order of its own. */
-  focus: boolean;
+}
+
+/** The Builder: the player's unit that gives the focus-fire order (src/render/builder.ts). */
+export interface BuilderView {
+  selected: boolean;
+  /** Focus fire is armed: the next click on an enemy gives the order. */
+  targeting: boolean;
+  /** Name of the enemy under the standing order, or null. */
+  focus: string | null;
 }
 
 /** The enemy the player clicked: what it is, how tough it is and what is on it right now. */
@@ -273,6 +280,7 @@ export interface HudSnapshot {
   hero: HeroView | null;
   /** The enemy being inspected, or null. */
   enemy: EnemyView | null;
+  builder: BuilderView;
   stash: StashView;
   talentPick: TalentPickView | null;
   contracts: ContractsView;
@@ -290,8 +298,10 @@ export interface HudActions {
   openBuilding(id: BuildingId | null): void;
   /** Starts tile placement for a hero, or cancels it with null. */
   place(heroUid: number | null): void;
-  /** Focus fire for one hero: clears a standing order, or explains how to give one. */
-  focus(heroUid: number): void;
+  /** Selects the Builder (and clears every other selection). */
+  selectBuilder(): void;
+  /** Arms focus fire, so the next click on an enemy gives the order, or disarms it. Selects the Builder. */
+  aimFocus(on: boolean): void;
   /** Shows an enemy's stats (and clears the hero selection), or hides them with null. */
   inspect(enemyId: number | null): void;
   /** Opens the talent cards of one hero slot. */
@@ -326,6 +336,7 @@ const SECTIONS: (keyof HudSnapshot)[] = [
   'roster',
   'hero',
   'enemy',
+  'builder',
   'stash',
   'talentPick',
   'contracts',

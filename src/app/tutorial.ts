@@ -75,7 +75,7 @@ const TIPS: readonly Tip[] = [
   {
     id: 'focus',
     title: 'Focus fire',
-    text: 'Click an enemy to see its armour and traits. Right-click it: your heroes attack it first. Drag a box over heroes to give the order to a group.',
+    text: 'Click an enemy to see its armour and traits. Right-click it: your Builder marks it and every hero attacks it first.',
     anchor: null,
     show: (sim) => sim.state.phase === 'combat' && sim.state.wave === 1,
     done: (sim) => sim.state.wave > 1 || (sim.state.wave === 1 && prep(sim)),
