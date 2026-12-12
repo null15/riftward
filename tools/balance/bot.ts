@@ -18,6 +18,7 @@ import { doNothing, passive, sensible, type Policy } from './policy';
  *                    or sensible with one part switched off:
  *                    no-contracts, no-talents, no-items, no-command, no-train, no-drops,
  *                    no-matchups; few-contracts signs at most one contract a wave
+ *                    (sensible signs any number, up to a share of the wave it can take)
  *                    (default: sensible and nothing)
  *   --usage          also print gold by source and how often each economy system is used
  *   --share          also print each hero's share of the team's damage

@@ -6,6 +6,7 @@ import {
   spawnHp,
   trainPrice,
   upcomingWaves,
+  waveBudget,
   type ArmorType,
   type AttackType,
   type HeroDef,
@@ -38,7 +39,7 @@ export interface SensibleOptions {
   talents: boolean;
   /** Accept portal contracts when the last wave went well. */
   contracts: boolean;
-  /** Most contracts signed per wave (the rules allow two). */
+  /** Most contracts signed per wave (the rules allow any number). */
   contractLimit: number;
   /** Reroll the shop with spare gold. */
   rerolls: boolean;
@@ -60,7 +61,7 @@ const ALL_ON: SensibleOptions = {
   items: true,
   talents: true,
   contracts: true,
-  contractLimit: 2,
+  contractLimit: Infinity,
   rerolls: true,
   command: true,
   train: true,
@@ -100,7 +101,9 @@ export const passive = (): Policy =>
  * rest on items, gives each item (bought or dropped) to the hero it suits best,
  * merges spares, trains the cheapest hero with spare gold, picks a talent as
  * soon as one is offered (an arbitrary card of the three), and signs portal
- * contracts while the citadel is not taking damage.
+ * contracts while the citadel is not taking damage, more of them the longer
+ * the waves stay clean. With matchups, Train and items also go first to the
+ * heroes whose attack type beats the coming armour.
  */
 export function sensible(options: Partial<SensibleOptions> = {}, name = 'sensible'): Policy {
   const opt = { ...ALL_ON, ...options };
@@ -139,8 +142,8 @@ export function sensible(options: Partial<SensibleOptions> = {}, name = 'sensibl
     }
     if (opt.matchups) fieldForMatchups(sim);
     placeBench(sim, stretch, opt.matchups);
-    if (opt.items) manageItems(sim, ignored);
-    if (opt.train) train(sim, 0, false);
+    if (opt.items) manageItems(sim, ignored, opt.matchups);
+    if (opt.train) train(sim, 0, false, opt.matchups);
     if (opt.talents) pickTalents(sim);
     if (opt.contracts) signContracts(sim, cleanWaves, opt.contractLimit);
   }
@@ -152,7 +155,7 @@ export function sensible(options: Partial<SensibleOptions> = {}, name = 'sensibl
     }
     for (const e of events) {
       if (e.type === 'talentOffered' && opt.talents) pickTalents(sim);
-      else if (e.type === 'itemGained' && opt.items) manageItems(sim, ignored);
+      else if (e.type === 'itemGained' && opt.items) manageItems(sim, ignored, opt.matchups);
     }
   }
 
@@ -215,7 +218,7 @@ function shop(sim: Sim, opt: SensibleOptions): void {
     const reserve = (owned < 3 ? 70 : owned < wanted ? 40 : 0) + command;
 
     // A level that opens a talent slot is worth more than another item.
-    if (opt.train && round === 0) train(sim, reserve, true);
+    if (opt.train && round === 0) train(sim, reserve, true, opt.matchups);
 
     if (opt.items) {
       const slots = s.shop.items
@@ -301,11 +304,14 @@ function fieldForMatchups(sim: Sim): void {
  * Buys levels for heroes on the field and keeps `reserve` gold. With
  * `slotsOnly`, only levels that open a talent slot (before the items);
  * otherwise any level with gold to spare, the cheapest first (the lowest hero).
+ * With `matchups`, a hero whose attack type suits the coming waves counts as
+ * cheaper: her price is divided by her type's average multiplier.
  */
-function train(sim: Sim, reserve: number, slotsOnly: boolean): void {
+function train(sim: Sim, reserve: number, slotsOnly: boolean, matchups: boolean): void {
   const s = sim.state;
   const slotLevels = sim.content.balance.talentSlotLevels;
   const keep = reserve + (slotsOnly ? 20 + 4 * s.wave : 40 + 6 * s.wave);
+  const shares = matchups ? comingShares(sim, 3) : null;
   for (;;) {
     let best: HeroState | null = null;
     let bestPrice = Infinity;
@@ -313,9 +319,10 @@ function train(sim: Sim, reserve: number, slotsOnly: boolean): void {
       const price = trainPrice(sim, hero);
       if (price === null || s.gold - price < keep) continue;
       if (slotsOnly && !slotLevels.includes(hero.level + 1)) continue;
-      if (price < bestPrice) {
+      const cost = shares ? price / typeValue(sim, sim.heroDefs.get(hero.defId)!.attack.type, shares) : price;
+      if (cost < bestPrice) {
         best = hero;
-        bestPrice = price;
+        bestPrice = cost;
       }
     }
     if (!best || !dispatch(sim, { type: 'trainHero', heroUid: best.uid }).ok) return;
@@ -425,10 +432,13 @@ function fit(hero: HeroDef, item: ItemDef): number {
 
 const rank = (sim: Sim, defId: string): number => RARITIES.indexOf(sim.itemDefs.get(defId)!.rarity);
 
-function manageItems(sim: Sim, ignored: ReadonlySet<number>): void {
+function manageItems(sim: Sim, ignored: ReadonlySet<number>, matchups: boolean): void {
   const s = sim.state;
   const heroes = (): HeroState[] => [...s.heroes, ...s.bench];
   const stash = () => s.stash.filter((i) => !ignored.has(i.uid));
+  // With matchups, a hero whose attack type beats the coming armour gets more out of an item.
+  const shares = matchups ? comingShares(sim, 3) : null;
+  const typeFit = (hero: HeroState): number => (shares ? typeValue(sim, sim.heroDefs.get(hero.defId)!.attack.type, shares) : 1);
   for (let pass = 0; pass < 12; pass++) {
     let changed = false;
 
@@ -440,7 +450,7 @@ function manageItems(sim: Sim, ignored: ReadonlySet<number>): void {
       for (const hero of heroes()) {
         if (!hero.items.some((i) => i === null)) continue;
         // Carries first: a hero that deals more of the damage gets more out of an item.
-        const score = fit(sim.heroDefs.get(hero.defId)!, def) * (1 + hero.totalDamage / (1 + s.stats.damage));
+        const score = fit(sim.heroDefs.get(hero.defId)!, def) * (1 + hero.totalDamage / (1 + s.stats.damage)) * typeFit(hero);
         if (score > bestScore) {
           best = hero;
           bestScore = score;
@@ -477,20 +487,38 @@ function manageItems(sim: Sim, ignored: ReadonlySet<number>): void {
 
 // ---------- contracts ----------
 
+/**
+ * Extra enemies a sensible player takes on, as a share of the next wave's
+ * threat budget, after 1, 2, 3, 4 and 5 or more clean waves in a row.
+ */
+const CONTRACT_APPETITE = [0, 0.35, 0.6, 1, 1.2, 1.5];
+
+/**
+ * Signs portal contracts while the Ward is safe: nothing while a lone hero
+ * holds the field, before a boss, after a leak or below 60% of the Ward's
+ * HP; otherwise contracts up to a share of the next wave's threat that grows
+ * with the clean waves behind (`CONTRACT_APPETITE`). Hardest slot first, since
+ * a harder slot pays more for each enemy. Elites only after three clean
+ * waves, one Rift Knight at a time. At most `most` contracts a wave.
+ */
 function signContracts(sim: Sim, cleanWaves: number, most: number): void {
   const s = sim.state;
-  // A lone hero has no room for extra enemies: early mobs take several hits each.
   if (s.heroes.length < 2) return;
   const nextWave = sim.waves[s.wave];
-  // Never on top of a boss, never while the citadel is bleeding.
   if (!nextWave || nextWave.kind === 'boss' || nextWave.kind === 'final') return;
   if (cleanWaves < 1 || s.baseHp < sim.content.balance.baseHp * 0.6) return;
+  const budget = waveBudget(sim.content.waves, s.wave + 1);
+  let room = CONTRACT_APPETITE[Math.min(cleanWaves, CONTRACT_APPETITE.length - 1)]! * budget;
   let signed = 0;
-  const limit = Math.min(most, cleanWaves >= 3 ? 2 : 1);
-  for (const contract of s.contracts) {
-    if (signed >= limit) break;
-    const elite = sim.enemyDefs.get(contract.enemyId)!.kind !== 'regular';
-    if (elite && (cleanWaves < 3 || contract.count > 1)) continue;
-    if (dispatch(sim, { type: 'setContract', contractId: contract.id, accepted: true }).ok) signed += 1;
+  for (const contract of [...s.contracts].sort((a, b) => b.difficulty - a.difficulty)) {
+    if (signed >= most) break;
+    const def = sim.enemyDefs.get(contract.enemyId)!;
+    if (def.kind !== 'regular' && (cleanWaves < 3 || contract.count > 1)) continue;
+    const threat = contract.count * def.threat;
+    if (threat > room) continue;
+    if (dispatch(sim, { type: 'setContract', contractId: contract.id, accepted: true }).ok) {
+      signed += 1;
+      room -= threat;
+    }
   }
 }
