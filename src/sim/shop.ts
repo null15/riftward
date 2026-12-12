@@ -1,6 +1,6 @@
 import { OK, fail, type Sim } from './core';
 import { rollAffixes } from './gear';
-import { createHero } from './heroes';
+import { createHero, levelUp } from './heroes';
 import { giveItem } from './items';
 import { discounted } from './perks';
 import { oddsAtWave, rollRarity } from './rarity';
@@ -127,11 +127,11 @@ function heroPrice(sim: Sim, hero: HeroDef): number {
   return discounted(sim.content.balance.shop.heroPrice[hero.rarity], sim.perks.heroDiscount);
 }
 
-/** The next reroll's price: the runes' free rerolls first, then the rising price of the phase. */
+/** The next reroll's price: the runes' free rerolls first, then the rising price of the phase, after the runes' discount. */
 function rerollPrice(sim: Sim): number {
   const def = sim.content.balance.shop.reroll;
   const paid = sim.state.shop.rerolls - sim.perks.freeRerolls;
-  return paid < 0 ? 0 : def.base + def.step * paid;
+  return paid < 0 ? 0 : discounted(def.base + def.step * paid, sim.perks.rerollDiscount);
 }
 
 /** The free roll at the start of every prep phase. */
@@ -151,6 +151,8 @@ export function buyHero(sim: Sim, slot: number): CommandResult {
   s.shop.heroes[slot] = null;
   const hero = createHero(sim, offer.heroId);
   sim.events.push({ type: 'heroBought', heroUid: hero.uid, heroId: hero.defId, price: offer.price });
+  // Veteran recruits (a rune): she arrives some levels up, like levels from XP, never past the cap.
+  for (let i = 0; i < sim.perks.recruitLevels && hero.level < sim.content.balance.levelCap; i++) levelUp(sim, hero);
   return OK;
 }
 

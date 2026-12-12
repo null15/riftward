@@ -17,10 +17,10 @@ import type { CommandResult, ExpeditionDef, ExpeditionState, HeroState } from '.
  * with the run's RNG, so a run that sends nobody draws nothing.
  */
 
-/** Her chance of success at a destination, from her level against the recommended level. */
+/** Her chance of success at a destination, from her level against the recommended level, and the runes' points. */
 export function expeditionChance(sim: Sim, hero: HeroState, def: ExpeditionDef): number {
   const c = sim.content.balance.expedition.chance;
-  return Math.min(c.max, Math.max(c.min, c.base + c.perLevel * (hero.level - def.level)));
+  return Math.min(c.max, Math.max(c.min, c.base + c.perLevel * (hero.level - def.level) + sim.perks.expeditionChance));
 }
 
 /** The wave whose prep phase a hero sent now would be back in. */

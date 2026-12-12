@@ -7,7 +7,7 @@ import { buyCommand, trainHero } from './economy';
 import { recallExpedition, returnExpeditions, sendExpedition } from './expeditions';
 import { benchHero, pickTalent, placeHero, recomputeStats, sellHero } from './heroes';
 import { equipItem, giveRandomItem, mergeItems, sellItem, unequipItem } from './items';
-import { NO_PERKS, interestGold, mendedLives, startLives } from './perks';
+import { NO_PERKS, boosted, interestGold, mendedLives, shareMult, startLives, withEnemyPerks } from './perks';
 import { gearSeed } from './gear';
 import { buildMap } from './map';
 import { RARITIES } from './rarity';
@@ -47,7 +47,8 @@ export function createSim(content: Content, seed: number, options: SimOptions = 
   const perks = options.perks ?? NO_PERKS;
 
   const traitDefs = new Map(content.waves.traits.map((t) => [t.id, t]));
-  const traitMods = new Map(content.waves.traits.map((t) => [t.id, traitModsOf(affixes, t)]));
+  // The runes' enemy speed and armor ride on the affixes' modifiers, so every reader (combat, the enemy card) sees them.
+  const traitMods = new Map(content.waves.traits.map((t) => [t.id, withEnemyPerks(traitModsOf(affixes, t), perks)]));
 
   const map = buildMap(content.map);
   const sim: Sim = {
@@ -55,7 +56,7 @@ export function createSim(content: Content, seed: number, options: SimOptions = 
     map,
     tier,
     affixes,
-    enemyMods: enemyModsOf(affixes),
+    enemyMods: withEnemyPerks(enemyModsOf(affixes), perks),
     traitDefs,
     traitMods,
     waves,
@@ -262,7 +263,7 @@ function spawnDue(sim: Sim, wave: WaveDef): void {
     const spawn = s.spawns[s.spawnCursor]!;
     const def = sim.enemyDefs.get(spawn.enemyId)!;
     const trait = spawn.trait === undefined ? undefined : sim.traitDefs.get(spawn.trait);
-    const hp = spawnHp(def, wave, trait) * (1 + sim.perks.enemyHp);
+    const hp = spawnHp(def, wave, trait) * (1 + sim.perks.enemyHp) * (def.kind === 'regular' ? 1 : shareMult(sim.perks.bossHp));
     const start = sim.map.points[0]!;
     s.enemies.push({
       id: s.nextId++,
@@ -291,7 +292,7 @@ function endWave(sim: Sim, wave: WaveDef): void {
   const s = sim.state;
   const reward = sim.content.balance.waveClearGold;
   // Interest is paid on the gold the player kept through the wave, before the clear reward.
-  const gold = Math.round(reward.base + reward.perWave * wave.number) + interestGold(s.gold, sim.perks);
+  const gold = boosted(Math.round(reward.base + reward.perWave * wave.number), sim.perks.waveGold) + interestGold(s.gold, sim.perks);
   s.gold += gold;
   s.stats.goldEarned += gold;
   s.stats.wavesCleared += 1;
