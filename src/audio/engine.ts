@@ -452,11 +452,11 @@ export function createAudio(store: KeyValueStore): Audio {
       const INTERACTIVE = 'button, [role="button"], [role="radio"], [role="tab"], a[href]';
       // No root.contains() check: an event heard here came from inside the root, and
       // React may already have unmounted the button its own click handler acted on.
+      const control = (e: Event): Element | null => (e.target instanceof Element ? e.target.closest(INTERACTIVE) : null);
+      const refused = (el: Element) => (el as HTMLButtonElement).disabled || el.getAttribute('aria-disabled') === 'true';
       const target = (e: Event): Element | null => {
-        const el = e.target instanceof Element ? e.target.closest(INTERACTIVE) : null;
-        if (!el) return null;
-        if ((el as HTMLButtonElement).disabled || el.getAttribute('aria-disabled') === 'true') return null;
-        return el;
+        const el = control(e);
+        return el && !refused(el) ? el : null;
       };
       let hovered: Element | null = null;
       root.addEventListener('pointerover', (e) => {
@@ -470,8 +470,11 @@ export function createAudio(store: KeyValueStore): Audio {
       });
       // Registered after React's own listener on the same root, so a game sound answering
       // this click (a purchase, a window opening) has already played and outranks it.
+      // A control the HUD marks aria-disabled (an offer the player cannot afford) still
+      // gets the click, and answers it with the not-allowed sound.
       root.addEventListener('click', (e) => {
-        if (target(e)) play('ui.click');
+        const el = control(e);
+        if (el) play(refused(el) ? 'ui.error' : 'ui.click');
       });
     },
   };
