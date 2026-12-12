@@ -86,6 +86,7 @@ describe('the Builder finishes new heroes', () => {
 
   it('goes to the last hero placed; an earlier one waits for a right-click', () => {
     const sim = createSim(CONTENT, 1);
+    sim.state.command = 2;
     const [a, b] = heroTiles(sim) as [Cell, Cell];
     const kaede = grantHero(sim, 'kaede');
     const juno = grantHero(sim, 'juno');

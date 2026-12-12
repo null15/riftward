@@ -20,7 +20,7 @@ function run(sim: Sim, seconds: number): SimEvent[] {
 const plainItem = (id: string, rarity: Rarity): ItemDef => ({ id, name: id, rarity, mods: [{ stat: 'damage', add: 1 }] });
 
 describe('Command', () => {
-  /** Real content: three heroes fit on the field for free. */
+  /** Real content: five heroes on the bench; one fits on the field for free. */
   function sim3(): { sim: Sim; uids: number[] } {
     const sim = createSim(CONTENT, 3);
     const uids = ['brann', 'orrin', 'juno', 'kaede', 'lysa'].map((id) => grantHero(sim, id).uid);
@@ -40,7 +40,7 @@ describe('Command', () => {
     expect(sim.state.bench).toHaveLength(uids.length - start);
     expect(dispatch(sim, { type: 'placeHero', heroUid: uids[0]!, ...tiles[start]! }).ok).toBe(true);
     // Benching one frees her place.
-    expect(dispatch(sim, { type: 'benchHero', heroUid: uids[1]! }).ok).toBe(true);
+    expect(dispatch(sim, { type: 'benchHero', heroUid: uids[0]! }).ok).toBe(true);
     expect(dispatch(sim, { type: 'placeHero', heroUid: uids[start]!, ...tiles[start + 1]! }).ok).toBe(true);
   });
 
@@ -58,7 +58,9 @@ describe('Command', () => {
       paid.push(price);
     }
     expect(sim.state.command).toBe(def.max);
-    expect(paid).toEqual(paid.map((_, n) => def.price.base + def.price.step * n));
+    expect(paid).toEqual(def.prices);
+    // Each purchase costs at least as much as the one before.
+    paid.forEach((price, n) => expect(price).toBeGreaterThanOrEqual(paid[n - 1] ?? 0));
     expect(dispatch(sim, { type: 'buyCommand' }).ok).toBe(false);
     expect(sim.state.stats.commandBought).toBe(def.max - def.start);
     const events = drainEvents(sim);

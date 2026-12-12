@@ -30,9 +30,11 @@ export const BALANCE: BalanceDef = {
   burnInterval: 0.5,
   crowdControl: { slowCap: 0.7, bossSlow: 0.5, eliteFactor: 0.5, stunCap: 3, stunGrace: 1, knockbackGap: 1.5 },
   waveClearGold: { base: 30, perWave: 1.5 },
-  // Command (DESIGN.md 3.4): four heroes on the field for free; the 5th to 8th
-  // cost 40, 80, 120 and 160.
-  command: { start: 4, max: 8, price: { base: 40, step: 40 } },
+  // Command (DESIGN.md 3.4): one hero on the field for free (owner, 2026-12-12:
+  // "start should be 1/1"); the nth purchase costs prices[n - 1]. Cheap up to
+  // the 5th hero, so a team grows on waves 2 to 5 about as it did when Command
+  // began at 4 for free. Tuned with the bot (3.7).
+  command: { start: 1, max: 8, prices: [5, 5, 10, 20, 50, 80, 110] },
   // Train: 10 gold for level 2, then 8 more per level (114 for level 15).
   train: { base: 10, perLevel: 8 },
   // The Builder walks 3.5 cells a second and finishes a new hero in 2.5 seconds of work (DESIGN.md 3.2).

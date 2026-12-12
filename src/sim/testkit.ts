@@ -217,7 +217,7 @@ export function tinyContent(hero: Partial<HeroDef> = {}, over: Partial<Content> 
       burnInterval: 0.5,
       crowdControl: { slowCap: 0.7, bossSlow: 0.5, eliteFactor: 0.5, stunCap: 100, stunGrace: 0, knockbackGap: 0 },
       waveClearGold: { base: 10, perWave: 0 },
-      command: { start: 10, max: 12, price: { base: 10, step: 10 } },
+      command: { start: 10, max: 12, prices: [10, 20] },
       train: { base: 10, perLevel: 10 },
       builder: { speed: 4, finishSeconds: 2 },
       move: { base: 10, step: 15 },

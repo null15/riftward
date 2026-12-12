@@ -69,9 +69,10 @@ const ALL_ON: SensibleOptions = {
 
 /**
  * A passive player, like the owner's playtest ("I bought Kaede and I havent
- * done much"): hires one or two heroes, places them, picks the talent cards
- * that open on their own, and does nothing else: no items, no Train, no
- * Command, no contracts, no rerolls, no moves. Adventure 1 must beat it.
+ * done much"): hires one or two heroes (buying the Command the second needs),
+ * places them, picks the talent cards that open on their own, and does
+ * nothing else: no items, no Train, no contracts, no rerolls, no moves.
+ * Adventure 1 must beat it.
  */
 export const passive = (): Policy =>
   sensible(
@@ -79,7 +80,6 @@ export const passive = (): Policy =>
       items: false,
       contracts: false,
       rerolls: false,
-      command: false,
       train: false,
       drops: false,
       matchups: false,

@@ -52,6 +52,7 @@ describe('determinism', () => {
 describe('commands', () => {
   it('rejects bad placements and accepts a move only between waves', () => {
     const sim = createSim(CONTENT, 1);
+    sim.state.command = 2;
     const kaede = grantHero(sim, 'kaede');
     const juno = grantHero(sim, 'juno');
     const [a, b] = heroTiles(sim) as [Cell, Cell];

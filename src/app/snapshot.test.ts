@@ -190,7 +190,7 @@ describe('HUD snapshot', () => {
     const sim = newSim();
     const start = buildSnapshot(sim, newViewState(), account).economy;
     const def = CONTENT.balance.command;
-    expect(start.command).toEqual({ cap: def.start, used: 0, max: def.max, nextPrice: def.price.base, canBuy: false });
+    expect(start.command).toEqual({ cap: def.start, used: 0, max: def.max, nextPrice: def.prices[0], canBuy: false });
     expect(start.train).toEqual([]);
     expect(start.banes.map((b) => b.heroId)).toEqual(CONTENT.heroes.map((h) => h.id));
     for (const b of start.banes) expect(b.groupName.length).toBeGreaterThan(0);

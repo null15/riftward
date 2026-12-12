@@ -142,6 +142,13 @@ describe('items', () => {
     }
   });
 
+  it('Command starts at one hero and has a price, never falling, for every step to the maximum', () => {
+    // Owner, 2026-12-12: Command "start should be 1/1".
+    expect(balance.command.start).toBe(1);
+    expect(balance.command.prices).toHaveLength(balance.command.max - balance.command.start);
+    balance.command.prices.forEach((price, n) => expect(price).toBeGreaterThanOrEqual(balance.command.prices[n - 1] ?? 1));
+  });
+
   it('prices rise with rarity', () => {
     for (const table of [balance.shop.itemPrice, balance.shop.heroPrice]) {
       for (let i = 1; i < RARITIES.length; i++) expect(table[RARITIES[i]!]).toBeGreaterThan(table[RARITIES[i - 1]!]);

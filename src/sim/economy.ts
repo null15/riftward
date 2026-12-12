@@ -19,7 +19,7 @@ export function commandPrice(sim: Sim): number | null {
   const def = sim.content.balance.command;
   const bought = sim.state.command - def.start;
   if (sim.state.command >= def.max) return null;
-  return def.price.base + def.price.step * bought;
+  return def.prices[bought] ?? null;
 }
 
 /** True when one more hero may come off the bench onto the field. */

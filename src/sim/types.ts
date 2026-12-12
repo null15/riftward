@@ -298,9 +298,10 @@ export interface BalanceDef {
   /**
    * Command: how many heroes may stand on the field at once. Benched heroes do
    * not count. The run starts at `start`; the nth purchase (at the Tavern,
-   * between waves) costs base + step * (n - 1) and adds one, up to `max`.
+   * between waves) costs `prices[n - 1]` and adds one, up to `max`
+   * (`prices` holds max - start entries).
    */
-  command: { start: number; max: number; price: { base: number; step: number } };
+  command: { start: number; max: number; prices: number[] };
   /** Train: gold for one hero level between waves, base + perLevel * (level - 1), up to the level cap. */
   train: { base: number; perLevel: number };
   /**
