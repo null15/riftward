@@ -52,8 +52,8 @@ export interface ContextLike {
   createBufferSource(): SourceLike;
 }
 
-export type Bus = 'music' | 'sfx' | 'ui';
-export const BUSES: readonly Bus[] = ['music', 'sfx', 'ui'];
+export type Bus = 'music' | 'sfx' | 'ui' | 'voice';
+export const BUSES: readonly Bus[] = ['music', 'sfx', 'ui', 'voice'];
 
 export const CHAIN = {
   glue: { threshold: -15, knee: 14, ratio: 4, attack: 0.006, release: 0.18 },
@@ -127,7 +127,7 @@ export function createChain(ctx: ContextLike): Chain {
   const volumes = {} as Record<Bus, GainLike>;
   const ducks = {} as Record<Bus, GainLike>;
   const holds = {} as Record<Bus, GainLike>;
-  const duckUntil = { music: 0, sfx: 0, ui: 0 } as Record<Bus, number>;
+  const duckUntil = { music: 0, sfx: 0, ui: 0, voice: 0 } as Record<Bus, number>;
   for (const bus of BUSES) {
     const volume = ctx.createGain();
     const hold = ctx.createGain();

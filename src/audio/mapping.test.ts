@@ -2,7 +2,21 @@ import { describe, expect, it } from 'vitest';
 import { CONTENT } from '@/data';
 import type { SimEvent } from '@/sim/types';
 import { CUES, isCueId } from './assets';
-import { ArrivalWatch, cueForCommand, cuesForEvents, deathCue, musicAhead, musicFor, spellCue, viewCues, type AudioLookup, type AudioScene, type AudioView } from './mapping';
+import {
+  ArrivalWatch,
+  cueForCommand,
+  cuesForEvents,
+  cuesForLanding,
+  deathCue,
+  musicAhead,
+  musicFor,
+  spellCue,
+  viewCues,
+  type AudioLanding,
+  type AudioLookup,
+  type AudioScene,
+  type AudioView,
+} from './mapping';
 
 /** Hero uid n is the nth hero of the roster. */
 const heroes = CONTENT.heroes;
@@ -17,6 +31,13 @@ const lookup: AudioLookup = {
 };
 const uidOf = (heroId: string) => heroes.findIndex((h) => h.id === heroId) + 1;
 const cues = (...events: SimEvent[]) => cuesForEvents(events, lookup).map((r) => r.cue);
+const landed = (landing: AudioLanding) => cuesForLanding(landing, lookup).map((r) => r.cue);
+const strike = (heroId: string, crit = false): AudioLanding => ({
+  kind: 'strike',
+  heroDefId: heroId,
+  fx: heroes.find((h) => h.id === heroId)!.visual.fx,
+  crit,
+});
 const hit = (heroUid: number, extra: Partial<Extract<SimEvent, { type: 'damage' }>> = {}): SimEvent => ({
   type: 'damage',
   heroUid,
@@ -31,9 +52,10 @@ const hit = (heroUid: number, extra: Partial<Extract<SimEvent, { type: 'damage' 
 });
 
 describe('content coverage', () => {
-  it('gives every hero a hit sound for her attack look', () => {
+  it('gives every hero a hit sound for her attack look, played when the blow lands', () => {
     for (const hero of heroes) {
-      const played = cues(hit(uidOf(hero.id)));
+      expect(cues(hit(uidOf(hero.id))), hero.id).toEqual([]);
+      const played = landed(strike(hero.id));
       expect(played, hero.id).toHaveLength(1);
       expect(played[0]!.startsWith('hit.'), hero.id).toBe(true);
     }
@@ -47,10 +69,12 @@ describe('content coverage', () => {
         actives++;
         expect(spellCue('cast', talent.id, hero.id), talent.id).not.toBeNull();
         expect(spellCue('impact', talent.id, hero.id), talent.id).not.toBeNull();
+        // The cast sounds with the event; the impact waits for the spell to land.
         const played = cues({ type: 'abilityCast', heroUid: uidOf(hero.id), talentId: talent.id, slot: 0, targetId: null, x: 0, y: 0 });
-        expect(played, talent.id).toContain(`spell.cast.${hero.id}`);
-        expect(played, talent.id).toContain(`spell.impact.${hero.id}`);
-        expect(played.includes('spell.ultimate'), talent.id).toBe(talent.kind === 'ultimate');
+        expect(played, talent.id).toEqual([spellCue('cast', talent.id, hero.id)]);
+        const impact = landed({ kind: 'cast', heroDefId: hero.id, talentId: talent.id, big: talent.kind === 'ultimate' });
+        expect(impact[0], talent.id).toBe(spellCue('impact', talent.id, hero.id));
+        expect(impact.includes('spell.ultimate'), talent.id).toBe(talent.kind === 'ultimate');
       }
     }
     expect(actives).toBeGreaterThan(16);
@@ -76,20 +100,13 @@ describe('content coverage', () => {
 describe('event to sound', () => {
   const kaede = uidOf('kaede');
 
-  it('sounds only a basic attack’s own hit, plus a crit layer', () => {
-    expect(cues(hit(kaede, { splash: true }))).toEqual([]);
-    expect(cues(hit(kaede, { source: 'proc' }))).toEqual([]);
-    expect(cues(hit(kaede, { source: 'burn' }))).toEqual([]);
-    expect(cues(hit(kaede, { source: 'ability' }))).toEqual([]);
-    expect(cues(hit(kaede, { crit: true }))).toEqual(['hit.slash', 'hit.crit']);
-    expect(cues(hit(0))).toEqual([]);
-  });
-
-  it('collapses a batch of 500 hits into one sound per cue', () => {
-    const batch = Array.from({ length: 500 }, (_, i) => hit(1 + (i % heroes.length), { crit: i % 7 === 0 }));
-    const played = cues(...batch);
-    expect(new Set(played).size).toBe(played.length);
-    expect(played.length).toBeLessThanOrEqual(7);
+  it('leaves hits and kills to their landing, with a crit layer on a critical blow', () => {
+    expect(cues(hit(kaede), hit(kaede, { crit: true }), hit(kaede, { source: 'proc' }))).toEqual([]);
+    expect(cues({ type: 'kill', heroUid: kaede, enemyId: 1, enemyDefId: 'wisp', gold: 1, x: 0, y: 0 })).toEqual([]);
+    // Kaede has hits of her own; Orrin falls back to her attack look's.
+    expect(landed(strike('kaede'))).toEqual(['hit.kaede']);
+    expect(landed(strike('kaede', true))).toEqual(['hit.kaede', 'hit.crit']);
+    expect(landed(strike('orrin'))).toEqual(['hit.lightning']);
   });
 
   it('maps the economy', () => {
@@ -132,8 +149,9 @@ describe('event to sound', () => {
     expect(cues({ type: 'waveStart', wave: 10, kind: 'boss', contracts: 0 })).toEqual(['battle.bossWave']);
     expect(cues({ type: 'waveStart', wave: 25, kind: 'final', contracts: 0 })).toEqual(['battle.bossWave']);
     expect(cues({ type: 'leak', enemyId: 1, enemyDefId: 'wisp', hpLost: 1, baseHp: 19 })).toEqual(['battle.leak']);
-    expect(cues({ type: 'kill', heroUid: 1, enemyId: 1, enemyDefId: 'wisp', gold: 1, x: 0, y: 0 })).toEqual(['death.small', 'eco.gold']);
-    expect(cues({ type: 'kill', heroUid: 1, enemyId: 1, enemyDefId: 'wisp', gold: 0, x: 0, y: 0 })).toEqual(['death.small']);
+    expect(landed({ kind: 'kill', enemyDefId: 'wisp', gold: 1 })).toEqual(['death.small', 'eco.gold']);
+    expect(cuesForLanding({ kind: 'kill', enemyDefId: 'wisp', gold: 1 }, lookup)[1]!.delay).toBeGreaterThan(0);
+    expect(landed({ kind: 'kill', enemyDefId: 'wisp', gold: 0 })).toEqual(['death.small']);
     expect(cues({ type: 'waveEnd', wave: 1, gold: 5, mvp: null })).toEqual(['battle.waveCleared', 'eco.goldPile']);
     expect(cues({ type: 'contractResult', contractId: 1, success: true, reward: { kind: 'gold', amount: 3 } })).toEqual(['eco.contractWin']);
     expect(cues({ type: 'contractResult', contractId: 1, success: false, reward: { kind: 'gold', amount: 3 } })).toEqual(['eco.contractFail']);
@@ -149,11 +167,11 @@ describe('event to sound', () => {
     expect(cues({ type: 'runLost', wave: 7, reason: 'baseDestroyed' })).toEqual(['run.defeat']);
   });
 
-  it('delays a spell impact after its cast', () => {
-    const [cast, impact] = cuesForEvents([{ type: 'abilityCast', heroUid: kaede, talentId: 'kaede.wind-slash', slot: 0, targetId: 3, x: 0, y: 0 }], lookup);
-    expect(cast).toEqual({ cue: 'spell.cast.kaede', delay: 0 });
-    expect(impact!.cue).toBe('spell.impact.kaede');
-    expect(impact!.delay).toBeGreaterThan(0);
+  it('plays a spell’s cast at its event and its impact only when it lands', () => {
+    const requests = cuesForEvents([{ type: 'abilityCast', heroUid: kaede, talentId: 'kaede.wind-slash', slot: 0, targetId: 3, x: 0, y: 0 }], lookup);
+    expect(requests).toEqual([{ cue: spellCue('cast', 'kaede.wind-slash', 'kaede'), delay: 0 }]);
+    const impact = cuesForLanding({ kind: 'cast', heroDefId: 'kaede', talentId: 'kaede.wind-slash', big: false }, lookup);
+    expect(impact).toEqual([{ cue: spellCue('impact', 'kaede.wind-slash', 'kaede'), delay: 0 }]);
   });
 
   it('only ever names cues that exist', () => {

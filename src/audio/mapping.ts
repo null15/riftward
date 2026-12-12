@@ -22,8 +22,18 @@ export interface CueRequest {
   delay: number;
 }
 
-/** Seconds from a spell's cast sound to its impact sound. */
-export const IMPACT_DELAY = 0.12;
+/**
+ * A blow, spell or kill landing on screen, as the battlefield reports it (render's `Landing`). Hits,
+ * spell impacts and deaths sound then, not at their sim event: the sim applies a hit at once, but the
+ * player sees it land when the projectile or spell arrives.
+ */
+export type AudioLanding =
+  | { kind: 'strike'; heroDefId: string; fx: AttackFx; crit: boolean }
+  | { kind: 'cast'; heroDefId: string; talentId: string; big: boolean }
+  | { kind: 'kill'; enemyDefId: string; gold: number };
+
+/** Seconds from a kill's burst to its coins. */
+const GOLD_DELAY = 0.05;
 /** Seconds from a wave's end to the coins of its reward. */
 const REWARD_DELAY = 0.35;
 /** Regular enemies drawn at least this large (EnemyDef.visual.scale) die with the large sound. */
@@ -37,6 +47,12 @@ const HIT: Record<AttackFx, CueId> = {
   beam: 'hit.beam',
   lightning: 'hit.lightning',
 };
+
+/** A hero's own hit sound when the asset map has one (`hit.kaede`), else her attack look's. */
+export function hitCue(heroDefId: string, fx: AttackFx): CueId {
+  const own = `hit.${heroDefId}`;
+  return isCueId(own) ? own : HIT[fx];
+}
 
 export function deathCue(enemy: { kind: EnemyKind; scale: number } | undefined): CueId {
   if (!enemy) return 'death.small';
@@ -73,19 +89,9 @@ export function cuesForEvents(events: readonly SimEvent[], lookup: AudioLookup):
       case 'waveStart':
         add(e.kind === 'boss' || e.kind === 'final' ? 'battle.bossWave' : 'battle.waveStart');
         break;
-      case 'damage': {
-        // Only a basic attack's own hit sounds. Chains, cleaves, procs and burns stay quiet,
-        // or a pack of enemies would turn every swing into a wall of hits.
-        if (e.source !== 'attack' || e.splash) break;
-        const defId = lookup.heroDefId(e.heroUid);
-        const fx = defId === undefined ? undefined : lookup.heroFx(defId);
-        if (fx) add(HIT[fx]);
-        if (e.crit) add('hit.crit');
-        break;
-      }
+      // A hit and a kill sound when they land on screen (cuesForLanding), not here.
+      case 'damage':
       case 'kill':
-        add(deathCue(lookup.enemy(e.enemyDefId)));
-        if (e.gold > 0) add('eco.gold', 0.05);
         break;
       case 'leak':
         add('battle.leak');
@@ -138,13 +144,10 @@ export function cuesForEvents(events: readonly SimEvent[], lookup: AudioLookup):
       case 'talentPicked':
         add('eco.talent');
         break;
-      case 'abilityCast': {
-        const heroId = lookup.heroDefId(e.heroUid);
-        add(spellCue('cast', e.talentId, heroId));
-        add(spellCue('impact', e.talentId, heroId), IMPACT_DELAY);
-        if (lookup.talentKind(e.talentId) === 'ultimate') add('spell.ultimate', IMPACT_DELAY);
+      case 'abilityCast':
+        // The charge starts now; the impact sounds when the spell lands (cuesForLanding).
+        add(spellCue('cast', e.talentId, lookup.heroDefId(e.heroUid)));
         break;
-      }
       case 'contractResult':
         if (!ended) add(e.success ? 'eco.contractWin' : 'eco.contractFail', REWARD_DELAY);
         break;
@@ -162,6 +165,33 @@ export function cuesForEvents(events: readonly SimEvent[], lookup: AudioLookup):
     }
   }
   return out;
+}
+
+/**
+ * The cues for a blow, spell or kill that has just landed on screen. Only a basic attack's own blow
+ * reports a strike (chains, cleaves, procs and burns land with it, quietly), so a pack of enemies
+ * does not turn every swing into a wall of hits. The engine's per-cue limits thin out a crowd of landings.
+ */
+export function cuesForLanding(landing: AudioLanding, lookup: AudioLookup): CueRequest[] {
+  switch (landing.kind) {
+    case 'strike': {
+      const out: CueRequest[] = [{ cue: hitCue(landing.heroDefId, landing.fx), delay: 0 }];
+      if (landing.crit) out.push({ cue: 'hit.crit', delay: 0 });
+      return out;
+    }
+    case 'cast': {
+      const out: CueRequest[] = [];
+      const impact = spellCue('impact', landing.talentId, landing.heroDefId);
+      if (impact) out.push({ cue: impact, delay: 0 });
+      if (lookup.talentKind(landing.talentId) === 'ultimate') out.push({ cue: 'spell.ultimate', delay: 0 });
+      return out;
+    }
+    case 'kill': {
+      const out: CueRequest[] = [{ cue: deathCue(lookup.enemy(landing.enemyDefId)), delay: 0 }];
+      if (landing.gold > 0) out.push({ cue: 'eco.gold', delay: GOLD_DELAY });
+      return out;
+    }
+  }
 }
 
 /**

@@ -973,17 +973,19 @@ twice. Raw downloads go to `assets-src/` (git-ignored).
   figure (the MVP cut-in, the title screen) and a head-and-shoulders crop
   (medals: roster, hero card, shop). The prompt must insist on a waist-up
   framing: two of eight first came back full-body and were redrawn.
-- **Audio (2026-12-12, free first):** every sound is CC0 (Kenney, rubberduck,
-  Juhani Junkala and others on OpenGameArt; the list with links and dates is
-  `docs/AUDIO_CREDITS.md`). `tools/audio/sources.json` names the source files
-  and how each shipped file is mixed from them; `python3 -I
-  tools/audio/master.py --src <download dir>` trims, levels and encodes them
-  into `public/audio/` and rewrites the credits and `docs/AUDIO_LEVELS.md`.
-  One-shots are levelled on their loudest 100 ms, music to about -16.5 LUFS,
-  everything at or under -1.5 dBTP. Format: MP3 (mono 80 kbps for effects,
-  stereo 96 kbps for music), because Safari's `decodeAudioData` is unreliable
-  with Ogg and Opus; the engine trims MP3 lead-in and sets loop points
-  itself. 66 files, 4.8 MB. The game names sounds only through the cue map in
+- **Audio (2026-12-12, CC0 first, then ElevenLabs):** every shipped file is
+  either CC0 (Kenney, rubberduck, Juhani Junkala and others on OpenGameArt) or
+  generated with ElevenLabs on the owner's paid Starter plan, whose terms allow
+  commercial use; `docs/AUDIO_CREDITS.md` lists each file's source, pack,
+  licence and date. `tools/audio/sources.json` names the source files and how
+  each shipped file is mixed from them; `python3 -I tools/audio/master.py --src
+  <download dir>` trims, levels and encodes them into `public/audio/` and
+  rewrites the credits and `docs/AUDIO_LEVELS.md`. One-shots are levelled on
+  their loudest 100 ms, music to about -16.5 LUFS, everything at or under -1.5
+  dBTP. Format: MP3 (mono 80 kbps for effects, 64 kbps for voices, stereo 96
+  kbps for music), because Safari's `decodeAudioData` is unreliable with Ogg
+  and Opus; the engine trims MP3 lead-in and sets loop points itself. 170
+  files, 6.2 MB. The game names sounds only through the cue map in
   `src/audio/assets.ts`, so a file can be swapped without code changes.
   ElevenLabs (hero barks, announcer, per-spell sounds, a score with stems):
   the owner bought Starter (USD 1, 30k credits) on 2026-12-12. The ElevenLabs
@@ -999,8 +1001,63 @@ twice. Raw downloads go to `assets-src/` (git-ignored).
   ship; Starter is USD 1 the first month (offer ends 2026-12-15), then 6, with
   30k credits; Creator is USD 11 the first month, then 22, with 121k credits.
   A sound effect costs 200 credits, music about 900 a minute. It needs the
-  owner's account; the key comes in through the secret card, never chat. Nobody
-  has listened to the mix yet.
+  owner's account; the key comes in through the secret card, never chat.
+  The account shows 40,000 credits a month on Starter.
+  **ElevenLabs pass (2026-12-12, 10,216 credits of a 30,000 job cap; 24,376
+  left on the account, which also paid 5,408 for images outside this job):** `tools/audio/elevenlabs.mjs` buys from the briefs
+  in `tools/audio/elevenlabs-briefs.json` and records every prompt, setting,
+  request id and cost in `tools/audio/elevenlabs-log.json`; a request already
+  there is never bought again. The key lives in
+  `/root/.config/riftward/elevenlabs.env`, outside the repo and the build. Raw
+  takes are in `/root/.local/share/riftward/audio-src/elevenlabs` (outside the
+  repo). What shipped:
+  - Spells: a cast sound per hero and an impact per active talent (34), plus
+    a swell under every ultimate's impact. The impact plays when the effect
+    lands on screen: `CombatView` reports each landing (`onLand`: a strike, a
+    cast or a kill) and `cuesForLanding` in `src/audio/mapping.ts` turns it
+    into cues, so hits, impacts and deaths follow the picture and the sim is
+    unchanged. The cast sound still plays on the sim's `abilityCast` event.
+  - Remade the cues measured too bright: the eight casts, gold pile, loot and
+    sell. The Builder's focus order has its own target-lock sound.
+  - Hits: Juno and Kaede have hits of their own. The other heroes' generated
+    hits peaked 150 to 200 ms after their start, too late for a blow, so they
+    keep the CC0 hits by attack look. The per-kill gold tick also stays CC0:
+    the generated ones were almost all above 8 kHz.
+  - Music: an original instrumental score for title, prep, combat and boss
+    (music_v2_5, no vocals). `master.py` folds each track into a seamless
+    loop: it searches a range of cut points by harmony (chroma) and rhythm
+    (onsets), crossfades the seam with equal power, limits three copies so
+    the limiter sees the wrap, and keeps a 0.1 s pad on each side so the
+    seam sits clear of the MP3 edge. Loops: title 59.6 s, prep 68.6 s,
+    combat 111.4 s, boss 75.6 s. `MUSIC` in `assets.ts` carries `loopStart`,
+    `loopSeconds` and `pad`.
+  - Voices: eight designed voices (adult women, written from each hero's
+    character; no clone, no real person or known character), nine lines each:
+    hired (2), placed (2), level up (2), casting (3). The voice director
+    (`src/audio/voice.ts`) speaks one line at a time, the player's own action
+    first, with a cooldown per hero and kind of line; a level-up line plays
+    half the time and a cast line 30% of the time, an ultimate's line 90%;
+    lines are dropped, never queued. Voices have their own bus at 0.7 against
+    the effects' 0.9 and duck the music by 3 dB. Every line was transcribed
+    back (Scribe) and matched its script; Juno's name came back as "Do no
+    veil", which may be the transcriber.
+  - The v3 sound model puts most of its energy under 150 Hz, even when asked
+    for a crisp sound, so on laptop speakers a generated impact levelled
+    like a CC0 one played about 4 dB quieter. Generated effects are
+    high-passed at 90 Hz with a 14 dB low shelf at 220 Hz: their loudest
+    100 ms now loses about 3 dB above 200 Hz (CC0 effects: 1.5 to 2 dB),
+    which leaves some weight for headphones. Nine impacts rose to their peak
+    over 100 to 240 ms; their run-up is trimmed (40 to 100 ms, `atrim` in
+    the row), and each now comes within about 5 dB of its peak in its first
+    60 ms. Event Horizon keeps its 100 ms swell. `tools/audio/screen.py`
+    ranks takes by measurement (late peak, clipping, harshness, cut tail)
+    and `tools/audio/voices.py` measures voices (pitch, range, brightness).
+  - Credits (the account's usage by product): sound effects 3,236 (230
+    takes), music 5,064 (4 tracks, about 12.5 a second), voice design 1,269
+    (9 calls), lines 581, transcription 66.
+    Voice slots: 8 of 10 used.
+  Nobody has listened to the ElevenLabs pass yet: every pick and level was
+  set by measurement, and the owner's ears decide.
 - **Credit plan (1,000 Meshy credits):** concept 6, model 15, rig 5, clips 3
   each, so about 38 per hero with four clips. 8 heroes ~305, 3 bosses + 2
   elites ~190, portraits and UI art ~150, retries ~355.

@@ -1,10 +1,23 @@
 import type { KeyValueStore } from '@/meta/storage';
 import type { Command, SimEvent } from '@/sim/types';
-import { CUES, MUSIC, type CueDef, type CueId, type MusicId } from './assets';
+import { CUES, MUSIC, type CueDef, type CueId, type MusicDef, type MusicId } from './assets';
 import { BUSES, CHAIN, createChain, createVoicePool, dbToGain, type Bus, type Chain, type VoicePool } from './chain';
 import { CueGate, TakeBag } from './gate';
-import { ArrivalWatch, cueForCommand, cuesForEvents, musicAhead, musicFor, viewCues, type AudioLookup, type AudioScene, type AudioView } from './mapping';
+import {
+  ArrivalWatch,
+  cueForCommand,
+  cuesForEvents,
+  cuesForLanding,
+  musicAhead,
+  musicFor,
+  viewCues,
+  type AudioLanding,
+  type AudioLookup,
+  type AudioScene,
+  type AudioView,
+} from './mapping';
 import { loadSettings, saveSettings, type AudioSettings } from './settings';
+import { VoiceDirector, barksFor } from './voice';
 
 /**
  * The game's sound: one AudioContext, unlocked by the first key or pointer
@@ -18,8 +31,8 @@ import { loadSettings, saveSettings, type AudioSettings } from './settings';
  * follows the first pointerdown) waits for it, if it lands within WAKE_GRACE.
  */
 
-/** The player's level of each bus. Music sits low under everything. */
-const BUS_LEVEL: Record<Bus, number> = { music: 0.35, sfx: 0.9, ui: 0.75 };
+/** The player's level of each bus. Music sits low under everything; the heroes' voices sit under the effects. */
+const BUS_LEVEL: Record<Bus, number> = { music: 0.35, sfx: 0.9, ui: 0.75, voice: 0.7 };
 /** How far the music steps back while the menu is open or the game is paused, in dB. */
 const HUSH_DB = 6;
 /** Tries per file before a sound or a track is given up for the session (a bad decode retried on every scene change). */
@@ -88,6 +101,8 @@ export interface Audio {
   readonly settings: Readonly<AudioSettings>;
   /** Sim events of one frame, the enemies on the road (for arrivals) and how to read the run. */
   onSim(events: readonly SimEvent[], enemies: readonly { id: number; defId: string }[], lookup: AudioLookup): void;
+  /** A blow, spell or kill landed on screen: its hit, impact or death sound plays now. */
+  onLand(landing: AudioLanding, lookup: AudioLookup): void;
   /** The windows on screen; plays their open and close sounds. */
   setView(view: AudioView): void;
   /** Where the player is; picks the music. */
@@ -124,6 +139,7 @@ export function createAudio(store: KeyValueStore): Audio {
   const cueDefs: Readonly<Record<string, CueDef>> = CUES;
   const gate = new CueGate(cueDefs);
   const arrivals = new ArrivalWatch();
+  const voices = new VoiceDirector();
   const samples = new Map<string, (Sample | null)[]>();
   const bags = new Map<string, TakeBag>();
   for (const [id, def] of Object.entries(cueDefs)) {
@@ -244,13 +260,15 @@ export function createAudio(store: KeyValueStore): Audio {
     const buffer = await musicBuffer(id);
     if (!buffer || wanted !== id || !ctx || !chain || playing?.id === id || ctx.state !== 'running') return;
     if (playing) fadeOut(playing);
-    const def: { loopSeconds: number; gain?: number } = MUSIC[id];
-    const lead = buffer.duration - def.loopSeconds > 0.02 ? MP3_DELAY : 0;
+    const def: MusicDef = MUSIC[id];
+    const into = def.loopStart ?? 0;
+    const length = into + def.loopSeconds + (def.pad ?? 0);
+    const lead = buffer.duration - length > 0.02 ? MP3_DELAY : 0;
     const source = ctx.createBufferSource();
     source.buffer = buffer;
     source.loop = true;
-    source.loopStart = lead;
-    source.loopEnd = Math.min(buffer.duration, lead + def.loopSeconds);
+    source.loopStart = lead + into;
+    source.loopEnd = Math.min(buffer.duration, lead + into + def.loopSeconds);
     const gain = ctx.createGain();
     const at = Math.max(ctx.currentTime, wantedAt);
     gain.gain.setValueAtTime(0, at);
@@ -258,7 +276,7 @@ export function createAudio(store: KeyValueStore): Audio {
     source.connect(gain);
     // The chain is typed for tests without Web Audio; here its buses are real nodes.
     gain.connect(chain.volumes.music as unknown as AudioNode);
-    source.start(at, lead);
+    source.start(at, lead + into);
     playing = { id, source, gain };
     stats.music = id;
   }
@@ -361,29 +379,35 @@ export function createAudio(store: KeyValueStore): Audio {
 
   // ---- Playing cues.
 
-  /** Dev builds: the last cues asked for and what became of each. */
+  /**
+   * Dev builds: the last cues asked for and what became of each, with the spell casts and landings
+   * that asked for them, each line led by performance.now() in seconds, so a check can compare a
+   * spell's landing with its impact sound.
+   */
   const recent: string[] = [];
-  const note = (id: CueId, outcome: string) => {
+  const trace = (line: string) => {
     if (!import.meta.env.DEV) return;
-    recent.push(`${id} ${outcome}`);
-    if (recent.length > 40) recent.shift();
+    recent.push(`${(performance.now() / 1000).toFixed(3)} ${line}`);
+    if (recent.length > 200) recent.shift();
   };
+  const note = (id: CueId, outcome: string) => trace(`${id} ${outcome}`);
 
-  function play(id: CueId, delay = 0): void {
+  /** Plays a cue. Returns how long the take lasts in seconds, or null if it did not start now. */
+  function play(id: CueId, delay = 0): number | null {
     stats.requested++;
     if (ctx && ctx.state !== 'running' && waking && !document.hidden && waiting.length < WAKE_QUEUE) {
       waiting.push({ id, delay, since: performance.now() });
       note(id, 'waits');
-      return;
+      return null;
     }
-    start(id, delay);
+    return start(id, delay);
   }
 
-  function start(id: CueId, delay: number): void {
+  function start(id: CueId, delay: number): number | null {
     if (!ctx || !chain || !pool || ctx.state !== 'running') {
       stats.dropped++;
       note(id, `dropped (${ctx?.state ?? 'no context'})`);
-      return;
+      return null;
     }
     const def: CueDef = CUES[id];
     const takes = samples.get(id)!;
@@ -391,7 +415,7 @@ export function createAudio(store: KeyValueStore): Audio {
     if (!take) {
       stats.missing++;
       note(id, 'missing');
-      return;
+      return null;
     }
     const rate = def.pitch ? Math.pow(2, ((Math.random() * 2 - 1) * def.pitch) / 12) : 1;
     const at = ctx.currentTime + delay;
@@ -399,7 +423,7 @@ export function createAudio(store: KeyValueStore): Audio {
     if (admitted !== 'play') {
       stats.limited++;
       note(id, `limited (${admitted})`);
-      return;
+      return null;
     }
     const gain = (def.gain ?? 1) * (def.jitterDb ? dbToGain((Math.random() * 2 - 1) * def.jitterDb) : 1);
     const ok = pool.play(take.buffer, {
@@ -415,6 +439,7 @@ export function createAudio(store: KeyValueStore): Audio {
     note(id, ok ? 'played' : 'no voice');
     stats.stolen = pool.stats.stolen;
     if (def.duckMusic) chain.duck('music', def.duckMusic.db, def.duckMusic.seconds, CHAIN.duck.lead + delay);
+    return ok ? (take.buffer.duration - take.offset) / rate : null;
   }
 
   let view: AudioView | null = null;
@@ -425,7 +450,19 @@ export function createAudio(store: KeyValueStore): Audio {
     onSim(events, enemies, lookup) {
       for (const cue of arrivals.update(enemies, lookup)) play(cue);
       if (events.length === 0) return;
+      if (import.meta.env.DEV) for (const e of events) if (e.type === 'abilityCast') trace(`event abilityCast ${e.talentId}`);
       for (const request of cuesForEvents(events, lookup)) play(request.cue, request.delay);
+      // At most one hero speaks, under the effects, by the voice director's rules.
+      const now = performance.now() / 1000;
+      const line = voices.pick(barksFor(events, lookup), now);
+      if (line) {
+        const seconds = play(line);
+        if (seconds !== null) voices.spoke(now, seconds);
+      }
+    },
+    onLand(landing, lookup) {
+      if (import.meta.env.DEV && landing.kind === 'cast') trace(`land cast ${landing.talentId}`);
+      for (const request of cuesForLanding(landing, lookup)) play(request.cue, request.delay);
     },
     setView(next) {
       if (view) for (const cue of viewCues(view, next)) play(cue);
@@ -442,7 +479,9 @@ export function createAudio(store: KeyValueStore): Audio {
       if (chain && (scene?.hushed ?? false) !== next.hushed) chain.hold('music', next.hushed ? HUSH_DB : 0);
       scene = { ...next };
     },
-    play,
+    play(cue, delay) {
+      play(cue, delay);
+    },
     onCommand(command, ok) {
       const cue = cueForCommand(command, ok);
       if (cue) play(cue);
@@ -450,6 +489,7 @@ export function createAudio(store: KeyValueStore): Audio {
     newRun() {
       arrivals.reset();
       gate.clear();
+      voices.reset();
     },
     toggleMute() {
       settings.muted = !settings.muted;

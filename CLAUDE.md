@@ -99,8 +99,12 @@ Rules. The first one is enforced by `tsconfig.sim.json` and
   it. A new `SimEvent` fails typecheck in `cuesForEvents` until it has a case
   there (list it with the silent ones if it makes no sound). A new file needs a row in `tools/audio/sources.json` and a run of
   `tools/audio/master.py`, which rewrites `docs/AUDIO_CREDITS.md`; the asset
-  test fails on a file that is missing, unnamed or uncredited. CC0 only
-  unless the owner approves otherwise.
+  test fails on a file that is missing, unnamed or uncredited. Sources are
+  CC0, or generated with ElevenLabs (the owner approved it and pays for the
+  Starter plan): buy through `tools/audio/elevenlabs.mjs`, which keeps every
+  prompt, request id and cost in `tools/audio/elevenlabs-log.json` and never
+  buys the same request twice; `tools/audio/screen.py` ranks the takes by
+  measurement. Anything else needs the owner's approval.
 - **Headless runs:** `runHeadless` in `src/sim/headless.ts` plays a sim to the
   end. Use it for tests and for the balance bot.
 
@@ -148,17 +152,28 @@ her and releases by the ability's area shape (`spells.ts`). Low-level effects
 (`rift.ts`) and march on the Ward (`ward.ts`), which shows lives and reacts
 to leaks. No props or landmarks yet.
 
-Audio (`src/audio`, DESIGN.md section 5) is a first pass from free CC0
-sounds, measured, then heard and liked by the owner on 2026-12-12. The loop feeds it the sim's
+Audio (`src/audio`, DESIGN.md section 5) mixes free CC0 sounds (the first
+pass, measured, then heard and liked by the owner on 2026-12-12) with an
+ElevenLabs pass: an original score for title, prep, combat and boss (each a
+seamless loop), a cast sound per hero and an impact per active talent, and
+eight hero voices. The ElevenLabs pass is measured but has not been heard by
+a person yet. The loop feeds it the sim's
 events (`flush` in `src/app/game.ts`), each command's result (a refusal
 beeps, the Builder's focus order has its own sound) and the scene (title,
 prep, combat, boss wave, result); one delegated listener on the HUD root
-plays hover and click, and the error sound for an `aria-disabled` control. Music crossfades between four tracks; there are no stems. M mutes,
+plays hover and click, and the error sound for an `aria-disabled` control.
+Hits, spell impacts and deaths play when they land on screen: the combat
+view reports each landing (`onLand`) and `cuesForLanding` maps it. Voice
+lines go through the director in `src/audio/voice.ts` (one line at a time,
+cooldowns per hero and kind of line) on their own bus under the effects.
+Music crossfades between four tracks; there are no stems. M mutes,
 except while a hero is selected in prep, where M still moves her. Volume and
 mute are stored under `riftward.audio`; the HUD has no volume slider yet.
 Nothing is fetched before the first frame. In dev builds
 `window.__riftwardAudio` exposes stats, `play(cue)`, `setVolume` and
-`recent` (the last 40 cues and what became of each: played, limited, dropped).
+`recent` (the last 200 lines: each cue and what became of it, played,
+limited or dropped, and each `abilityCast` event and cast landing, all
+stamped in seconds, so impact timing can be checked).
 
 The HUD is a port of round 4 mockup 01 (`src/ui/hud`, CSS in `hud.css`,
 scaled by window height). The title, menu and result screens use the same

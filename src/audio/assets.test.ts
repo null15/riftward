@@ -47,7 +47,7 @@ describe('audio assets', () => {
 
   it('stays under the size budget', () => {
     const bytes = onDisk.reduce((sum, file) => sum + statSync(join(AUDIO, file)).size, 0);
-    expect(bytes).toBeLessThan(6 * 1024 * 1024);
+    expect(bytes).toBeLessThan(10 * 1024 * 1024);
   });
 
   it('gives every cue sane limits', () => {

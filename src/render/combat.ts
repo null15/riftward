@@ -29,6 +29,17 @@ export interface CombatView {
   dispose(): void;
 }
 
+/**
+ * A moment combat feedback lands on screen, for the sound: a blow or bolt arrives (`strike`), a spell's
+ * effect lands (`cast`: a bolt arriving, or a line, nova, storm or buff leaving her), or a killed enemy
+ * bursts (`kill`). Each delivery reports its landing once. When no visual can carry it (every record in
+ * flight), it lands at once, so a sound is never lost.
+ */
+export type Landing =
+  | { kind: 'strike'; heroDefId: string; fx: AttackFx; crit: boolean }
+  | { kind: 'cast'; heroDefId: string; talentId: string; big: boolean }
+  | { kind: 'kill'; enemyDefId: string; gold: number };
+
 export interface CombatContext {
   sim: Sim;
   scene: Scene;
@@ -47,6 +58,8 @@ export interface CombatContext {
   enemyBody(enemyId: number, defId: string): string;
   /** Starts an enemy's white hit flash at `strength` (0..1). */
   flash(enemyId: number, strength: number): void;
+  /** Called when a blow, a spell or a kill lands on screen (the sound plays then, not at the sim event). */
+  onLand?(landing: Landing): void;
 }
 
 /**
@@ -98,6 +111,10 @@ interface Delivery {
   kind: 'strike' | 'cast';
   heroUid: number;
   defId: string;
+  /** The spell a cast delivery carries; empty for a strike. */
+  talentId: string;
+  /** Set once its landing has been reported, so a delivery never sounds twice. */
+  sounded: boolean;
   fx: AttackFx;
   style: ShotStyle;
   color: Color;
@@ -156,6 +173,8 @@ export function createCombatView(ctx: CombatContext): CombatView {
       kind: 'strike',
       heroUid: 0,
       defId: '',
+      talentId: '',
+      sounded: false,
       fx: 'slash',
       style: SHOTS.kaede!,
       color: new Color(),
@@ -192,6 +211,7 @@ export function createCombatView(ctx: CombatContext): CombatView {
       d.times.length = 0;
       d.kills.length = 0;
       d.done = false;
+      d.sounded = false;
       d.released = false;
       d.age = 0;
       d.tick = 0;
@@ -303,6 +323,32 @@ export function createCombatView(ctx: CombatContext): CombatView {
     }
   }
 
+  // ---------- landings (for the sound) ----------
+  const landStrikeMsg = { kind: 'strike' as const, heroDefId: '', fx: 'slash' as AttackFx, crit: false };
+  const landCastMsg = { kind: 'cast' as const, heroDefId: '', talentId: '', big: false };
+  const landKillMsg = { kind: 'kill' as const, enemyDefId: '', gold: 0 };
+  function soundStrike(defId: string, fx: AttackFx, crit: boolean): void {
+    if (!ctx.onLand) return;
+    landStrikeMsg.heroDefId = defId;
+    landStrikeMsg.fx = fx;
+    landStrikeMsg.crit = crit;
+    ctx.onLand(landStrikeMsg);
+  }
+  function soundCast(defId: string, talentId: string, big: boolean): void {
+    if (!ctx.onLand) return;
+    landCastMsg.heroDefId = defId;
+    landCastMsg.talentId = talentId;
+    landCastMsg.big = big;
+    ctx.onLand(landCastMsg);
+  }
+  /** A delivery's landing, reported once. */
+  function sound(d: Delivery): void {
+    if (d.sounded) return;
+    d.sounded = true;
+    if (d.kind === 'strike') soundStrike(d.defId, d.fx, d.crit);
+    else soundCast(d.defId, d.talentId, d.big);
+  }
+
   // ---------- feedback ----------
   const at = new Vector3();
   const from = new Vector3();
@@ -313,6 +359,11 @@ export function createCombatView(ctx: CombatContext): CombatView {
     at.set(ghost ? ghost.x : wx(e.x), ctx.enemyRadius * k, ghost ? ghost.z : wz(e.y));
     dropGhost(e.enemyId);
     effects.burst(at, ctx.enemyColor(e.enemyDefId), k);
+    if (ctx.onLand) {
+      landKillMsg.enemyDefId = e.enemyDefId;
+      landKillMsg.gold = e.gold;
+      ctx.onLand(landKillMsg);
+    }
     if (e.gold > 0) floaters.pop(lift.copy(at).setY(at.y + ctx.enemyRadius * k + 0.3), `+${e.gold}`, 'gold');
   }
   function deliverKills(d: Delivery, enemyId: number | null): void {
@@ -340,6 +391,7 @@ export function createCombatView(ctx: CombatContext): CombatView {
   });
 
   function landStrike(d: Delivery, landAt: Vector3, landFrom: Vector3, crit: boolean): void {
+    sound(d);
     effects.strike(d.fx, landFrom, landAt, d.color, crit);
     clearPending(d.enemyId, d.amount);
     ctx.flash(d.enemyId, 1);
@@ -366,6 +418,7 @@ export function createCombatView(ctx: CombatContext): CombatView {
 
   function landCast(d: Delivery, landAt: Vector3): void {
     // The bolt of a targeted spell has arrived: the impact, then every hit at once.
+    sound(d);
     if (d.shape === 'circle') spells.blast(effects, landAt, d.color, d.reach, d.big);
     else spells.impact(effects, landAt, d.color, d.shape === 'chain' ? 1.4 : 1.8, d.big);
     from.copy(landAt);
@@ -400,14 +453,16 @@ export function createCombatView(ctx: CombatContext): CombatView {
     hitPoint(e, at);
     view?.attack(at.x, at.z);
     if (!d) {
-      // Every record is in flight: show the hit at once.
+      // Every record is in flight: show the hit, and sound it, at once.
       ctx.flash(e.enemyId, 1);
+      soundStrike(hero.defId, sim.heroDefs.get(hero.defId)?.visual.fx ?? 'slash', e.crit);
       lastDamage = null;
       return;
     }
     d.kind = 'strike';
     d.heroUid = hero.uid;
     d.defId = hero.defId;
+    d.talentId = '';
     d.fx = sim.heroDefs.get(hero.defId)?.visual.fx ?? 'slash';
     d.style = styleOf(hero.defId);
     d.color.copy(heroColor(hero.defId));
@@ -427,12 +482,16 @@ export function createCombatView(ctx: CombatContext): CombatView {
     const active = talent?.effects.find((x) => x.kind === 'active');
     const d = take();
     if (!d || !active || active.kind !== 'active') {
+      // Nothing to draw it with: its sound still lands, at once.
+      if (d) d.live = false;
+      soundCast(hero.defId, e.talentId, e.slot >= 3);
       open.delete(hero.uid);
       return;
     }
     d.kind = 'cast';
     d.heroUid = hero.uid;
     d.defId = hero.defId;
+    d.talentId = e.talentId;
     d.fx = sim.heroDefs.get(hero.defId)?.visual.fx ?? 'slash';
     d.style = styleOf(hero.defId);
     d.color.copy(heroColor(hero.defId));
@@ -485,6 +544,8 @@ export function createCombatView(ctx: CombatContext): CombatView {
       handsOf(hero, d.aim.x, d.aim.z, d.hands);
     }
     spells.release(effects, d.hands, d.feet, d.color, d.big);
+    // A line, nova, storm or buff lands as it leaves her; a bolt sounds when it arrives (landCast).
+    if (d.shape !== 'target' && d.shape !== 'circle' && d.shape !== 'chain') sound(d);
     const t0 = d.age;
     switch (d.shape) {
       case 'target':

@@ -24,7 +24,9 @@ import { pointAt, type HeroState as Hero, type Rarity, type Sim, type SimEvent }
 import { createBuilder } from './builder';
 import { createBuildings, type BuildingId, type BuildingSpec } from './buildings';
 import { createRtsCamera } from './camera';
-import { createCombatView } from './combat';
+import { createCombatView, type Landing } from './combat';
+
+export type { Landing } from './combat';
 import { createEffects } from './effects';
 import { bodyKind, createEnemyBodies } from './enemies';
 import { createFloaters } from './floaters';
@@ -86,6 +88,8 @@ export interface BattlefieldInput {
   onBuilderClick?(): void;
   /** Left click on a building or its nameplate. */
   onBuildingClick?(id: string): void;
+  /** A blow, spell or kill landed on screen: the moment its sound should play. */
+  onLand?(landing: Landing): void;
 }
 
 /** What a building's nameplate says. Where it stands comes from the map. */
@@ -724,6 +728,7 @@ export function createBattlefield(
     enemyScale: (defId) => enemyScales.get(defId) ?? 1,
     enemyBody: (enemyId, defId) => bodyKind(defId, portalIds.has(enemyId)),
     flash,
+    onLand: (landing) => input.onLand?.(landing),
   });
 
   // ---------- per-frame view of the world ----------

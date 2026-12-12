@@ -107,6 +107,8 @@ export function startGame(root: HTMLElement): void {
         run.view.targeting = false;
         actions.send({ type: 'setFocus', enemyId });
       },
+      // Hits, spell impacts and deaths sound when the battlefield shows them land, not at their sim event.
+      onLand: (landing) => audio.onLand(landing, lookup),
     });
     return { sim, battlefield, view: { ...newViewState(), titleOpen }, signed: new Map(), finished: false };
   }
