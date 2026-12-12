@@ -4,7 +4,7 @@ import { BuildingWindow } from '@/ui/hud/Buildings';
 import { Go, Roster } from '@/ui/hud/General';
 import { HeroCard, Stash } from '@/ui/hud/HeroCard';
 import { IconSheet, Tooltip } from '@/ui/hud/kit';
-import { Summary, TalentPick } from '@/ui/hud/Moments';
+import { MvpCutIn, Summary, TalentPick } from '@/ui/hud/Moments';
 import { TopBar } from '@/ui/hud/TopBar';
 import '@/ui/hud/hud.css';
 import { MenuScreen, ResultScreen } from '@/ui/panels/EndScreens';
@@ -57,6 +57,7 @@ function Modes() {
       )}
       <Summary />
       <TalentPick />
+      <MvpCutIn />
     </>
   );
 }

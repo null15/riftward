@@ -1,5 +1,9 @@
+import { useEffect, useState, type CSSProperties } from 'react';
 import { useActions, useSection } from '@/ui/context';
-import { Portrait, Window, clearTip } from './kit';
+import { Portrait, Window, clearTip, portraitUrl } from './kit';
+
+/** How long the MVP cut-in stays, entrance and exit included, in wall-clock milliseconds. */
+const CUT_IN_MS = 1900;
 
 /** Three talent cards from the hero's own pool, in a strip along the bottom so the hero and her range stay in view. */
 export function TalentPick() {
@@ -75,5 +79,45 @@ export function Summary() {
         ))}
       </div>
     </Window>
+  );
+}
+
+/**
+ * The MVP cut-in: when a wave is cleared, a slanted band crosses the middle of the screen with the best hero's
+ * portrait, name and numbers, then leaves. It plays once per wave, never takes a click (the band lets the pointer
+ * through) and runs on CSS animations, so React renders it twice: on and off. Reduced motion shows it still.
+ */
+export function MvpCutIn() {
+  const summary = useSection('summary');
+  const wave = summary?.mvp ? summary.wave : null;
+  const [shown, setShown] = useState<number | null>(null);
+  useEffect(() => {
+    if (wave === null) return;
+    setShown(wave);
+    const timer = window.setTimeout(() => setShown(null), CUT_IN_MS);
+    return () => window.clearTimeout(timer);
+  }, [wave]);
+  const mvp = summary?.mvp;
+  if (!mvp || shown === null || shown !== summary.wave) return null;
+  const art = portraitUrl(mvp.heroId);
+  return (
+    <div className="cutin" key={shown} style={{ '--hc': mvp.color } as CSSProperties} aria-live="polite">
+      <div className="band">
+        <div className="speed" />
+      </div>
+      {art && (
+        <div className="art">
+          <img src={art} alt="" draggable={false} />
+        </div>
+      )}
+      <div className="text">
+        <div className="tag">MVP · Wave {summary.wave}</div>
+        <div className="who">{mvp.name}</div>
+        <div className="what">
+          {mvp.title} · <span className="num">{mvp.damage.toLocaleString('en-US')}</span> damage · <span className="num">{mvp.kills}</span>{' '}
+          {mvp.kills === 1 ? 'kill' : 'kills'}
+        </div>
+      </div>
+    </div>
   );
 }

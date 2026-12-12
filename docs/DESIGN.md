@@ -466,6 +466,11 @@ Everything in this section is **DEFAULT** unless marked otherwise.
   an ordinary hit has no number, so the ones that matter stay readable. A
   leak flashes the screen edges red once and makes the core swell and burn
   red.
+- MVP cut-in (DEFAULT, 2026-12-12; `MvpCutIn` in `src/ui/hud/Moments.tsx`):
+  when a wave is cleared, a slanted graphite band crosses the middle of the
+  screen for 1.9 s with the MVP's portrait, name, class, damage and kills,
+  edged in her colour. It takes no clicks and plays once per wave; reduced
+  motion shows it without movement.
 
 ### 3.3 Items
 
