@@ -113,8 +113,10 @@ lines, for the title and menu.
   quality 88. The halftone dots hold up at 100% with no moire.
 - **For the lead:** `kit.tsx` globs `./art/*.webp`, so `figureUrls()` now
   also returns `key.webp` and `key-small.webp`, and the MVP screen
-  (`Moments.tsx`) would decode them with the hero figures. Filter `key`
-  out there, or move the files when wiring them.
+  (`Moments.tsx`) would decode them with the hero figures. Seen in the dev
+  build: both files (630 KB together) are fetched shortly after Play is
+  pressed. The same glob is on `main`. Filter `key` out there, or move the
+  files when wiring them.
 
 Prompt:
 
@@ -167,6 +169,13 @@ else does, that each is 128 x 128 and under 15 KB.
   border colour (so nothing is cut off) and writes the WebP files.
 - **Sheets** (outside the repo): `sheetA-VDHL0hdqyTqzPIgmY82O.png`,
   `sheetB-QbWY41qqvT45LOdxJxV5.png` in `/root/.local/share/riftward/art-src/icons`.
+- **For the lead:** on `main` (8b277cd), items still show a glyph chosen
+  by their first stat (`itemIcon()` in `src/app/describe.ts`, the `icon`
+  field of the snapshot). Nothing reads `ITEM_ICONS` yet. Wiring it means
+  passing the item id (or the URL from `ITEM_ICONS[def.id]`) to the slot
+  that draws the rarity frame. That is outside this stream's paths. This
+  branch merges into `main` without conflicts (checked with
+  `git merge-tree`).
 
 Sheet A prompt:
 
@@ -199,15 +208,43 @@ tall, and `<id>-head.webp`, 320 x 400), so nothing that uses them changes.
 - **Model and settings:** GPT Image 2.6 Sunburst, 3:4, 1K (768 x 1024), high,
   transparent, with the hero's v2 turnaround sheet wired in as the reference
   image, one take per run (312 credits). The v2 portraits were drawn at 2K.
-  At 1K the 900 px figure is cut from a 1024 px source, and the head crop
-  (about 280 x 350 px of source) is scaled up a little, by about 1.15, to
-  320 x 400. At the sizes the HUD shows (up to 96 px for a medal) this does
-  not show. Alpha tops out at 253 to 254, as in the v2 set. All five were
-  checked over dark, mid-grey and cream backgrounds: no fringe, no holes.
+  At 1K the 900 px figure is cut from a 1024 px source. The head crop is
+  scaled up to 320 x 400: by 1.15 for Brann, Orrin and Hilde (278 x 348 px
+  of source), 1.19 for Ilyra (270 x 338) and 1.26 for Aurel (254 x 317).
+  At the sizes the HUD shows a medal (about 56 px in the Tavern, up to 96
+  px) this does not show. Faces and hands were also checked at 100% in the
+  900 px figures beside Kaede's (cut from 2K): the line is as crisp and no
+  hand is malformed. Alpha tops out at 253 to 254, as in the v2 set. All
+  five were checked over dark, mid-grey and cream backgrounds: no fringe,
+  no holes.
+- **Seen in the running HUD** (dev build, preview at 1280 x 800): the title
+  line-up (Brann and Orrin beside Juno, Kaede and Lysa) and the Tavern
+  window (Brann's medal beside Lysa's and Juno's). They sit as one set. The
+  other three were checked only on the contact sheets, not in the HUD.
+- **Against the turnaround sheets** (front view beside the take): outfit,
+  hair, colours and props match, including the sides. Brann's scar is on
+  her left cheek and her scabbard at her left hip. Hilde's shaved side is
+  her left. Aurel's red gems are on the circlet, the breastplate and the
+  crossguard. Orrin's quill case is at her left hip. Three deviations:
+  - Orrin holds the tome open in her hand, and it no longer clearly hangs
+    on its chain.
+  - Ilyra's javelin of light is not on her sheet. It is her attack, drawn
+    as a held prop.
+  - Brann's sleeves are plain cloth, not the sheet's quilting, as the
+    prompt asked (less clutter).
 - **Prompts:** every prompt, word for word, is in
-  `tools/meshy/concepts/<id>-v2/prompt.md` under "Portrait v3", and the
-  picked source is beside it as `portrait-v3.webp`. The originals (PNG) are
-  in `/root/.local/share/riftward/art-src/portraits/`, outside the repo.
+  `tools/meshy/concepts/<id>-v2/prompt.md` under "Portrait v3". That
+  includes the two first takes that were not used (Ilyra, Aurel). The
+  picked source is beside it as `portrait-v3.webp`. The originals (PNG)
+  are in `/root/.local/share/riftward/art-src/portraits/`, outside the
+  repo.
+- **Re-cutting:** `tools/portraits.py` reads `assets-src/<id>/portrait.png`,
+  which is not in git. In any other checkout that file is still the v2
+  portrait. Running the script there would overwrite the new art with a v2
+  cut through the new head boxes. To re-cut, copy the v3 source in first.
+  For example, convert `tools/meshy/concepts/<id>-v2/portrait-v3.webp` to
+  PNG as `assets-src/<id>/portrait.png`. Name the heroes explicitly; never
+  run the script with no ids.
 - **What the prompts share:** the v2 design paragraph (the sheet's outfit,
   hair, colours and props), then six changes from section 1:
   - "An eye-level camera. Her head is turned three-quarters and tilted a
@@ -228,7 +265,25 @@ tall, and `<id>-head.webp`, 320 x 400), so nothing that uses them changes.
 - **What changed, honestly:** pose, gesture, expression and the loss of the
   floating effects changed a lot. The line is only a little heavier than in
   v2: the model draws much the same line whatever the prompt says. The set
-  still reads as one with Juno, Kaede and Lysa.
+  still reads as one with Juno, Kaede and Lysa. The dark value anchor only
+  half landed. In greyscale 64 px medals, the 10th percentile of the
+  figure's values is:
+
+  | Hero | v2 | v3 |
+  | --- | --- | --- |
+  | Ilyra | 104 | 85 |
+  | Aurel | 91 | 68 |
+  | Kaede (kept) | | 26 |
+  | Lysa (kept) | | 35 |
+  | Juno (kept) | | 50 |
+
+  The value spread (90th minus 10th percentile) of Ilyra and Aurel now
+  beats Juno's (142 and 138 against 125). Still, they are the palest
+  medals: the model keeps to the costume's own colours (white, gold) and
+  will not put a truly dark mass by the face. Their faces now read through
+  the expression and the hand by the face, not through value. Fixing the
+  value fully would need a design change (a dark cape or hair), which is
+  out of scope for a redraw.
 
 | Hero | Generation | Pose and expression | Head box |
 | --- | --- | --- | --- |
