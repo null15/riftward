@@ -1,0 +1,131 @@
+<!-- Skin A, gold leaf: the hero card of round 2 mockup 07 (owner: "not too bad for hero card"), carried to every panel.
+     Near-black plates with a faint damask, a small cusp in the middle of each side and one gold hairline 6 px inside the
+     edge; white small capitals over a gold rule that fades at both ends; round medallions ringed in gold dots.
+     The top bar keeps mockup 10's composition (owner: "I like the things at the top") in the same black and gold. -->
+<style>
+@font-face { font-family: SC; font-weight: 700; src: url(FONT:cormorant-sc-latin-700-normal.woff2) format('woff2'); }
+@font-face { font-family: SC; font-weight: 600; src: url(FONT:cormorant-sc-latin-600-normal.woff2) format('woff2'); }
+@font-face { font-family: Ale; font-weight: 800; src: url(FONT:alegreya-latin-800-normal.woff2) format('woff2'); }
+@font-face { font-family: Ale; font-weight: 700; src: url(FONT:alegreya-latin-700-normal.woff2) format('woff2'); }
+@font-face { font-family: Ale; font-weight: 500; src: url(FONT:alegreya-latin-500-normal.woff2) format('woff2'); }
+.stage { font: 700 17px/1.25 Ale, serif; color: #fff; }
+.topfade { background: linear-gradient(rgba(6, 6, 6, 0.9), rgba(6, 6, 6, 0.74) 56%, rgba(6, 6, 6, 0)); }
+.topfade::after { content: ''; position: absolute; inset: 0; background: url(tex/gr-plate.webp) 0 0 / 512px 512px; opacity: 0.5; mix-blend-mode: screen;
+  -webkit-mask-image: linear-gradient(#000, rgba(0, 0, 0, 0.6) 56%, transparent); mask-image: linear-gradient(#000, rgba(0, 0, 0, 0.6) 56%, transparent); }
+.cap { font: 700 18px/1.3 SC, serif; letter-spacing: 0.08em; color: #f4f1ea; text-shadow: 0 1px 2px #000; }
+.title { font-size: 32px; letter-spacing: 0.1em; line-height: 1.2; position: relative; padding-bottom: 6px; }
+.title::after { content: ''; position: absolute; left: 12%; right: 12%; bottom: 0; height: 1.5px; background: linear-gradient(90deg, rgba(201, 164, 91, 0), #c9a45b 20%, #f1d696 50%, #c9a45b 80%, rgba(201, 164, 91, 0)); }
+.sub { font: 600 16px/1.25 SC, serif; letter-spacing: 0.04em; color: #b8b0a0; text-shadow: 0 1px 2px #000; }
+.nm { font: 800 19px/1.25 Ale, serif; color: #fff; text-shadow: 0 1px 3px rgba(0, 0, 0, 0.9); }
+.gold { font: 800 20px/1.25 Ale, serif; color: #e6c47e; text-shadow: 0 1px 2px #000; }
+.n { font: 800 18px/1.25 Ale, serif; color: #fff; text-shadow: 0 1px 2px #000, 0 0 6px rgba(0, 0, 0, 0.8); }
+.desc { font: 500 16px/1.3 Ale, serif; color: #ddd6c8; margin-top: 6px; }
+.hot { color: #e6c47e; }
+
+/* Top bar */
+.p-body { fill: #1b2a40; stroke: #0a0a0a; stroke-width: 2; }
+.p-line { stroke: url(#gl); stroke-width: 1.4; }
+.h-body { fill: #19191b; stroke: #0a0a0a; stroke-width: 2; }
+.h-line { stroke: url(#gl); stroke-width: 1.4; }
+.hexb .star { fill: #f1d696; filter: drop-shadow(0 0 4px rgba(240, 200, 120, 0.8)) drop-shadow(0 1px 1px #000); }
+.res svg { filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.9)); }
+.r-gold svg { fill: url(#gl); } .r-life svg { fill: #d0453a; } .r-foe svg { fill: #a685e6; } .r-deal svg { fill: #e889c8; }
+.sq { width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; position: relative; background: radial-gradient(circle at 50% 40%, #232323, #0c0c0c); box-shadow: 0 0 0 1.5px #c9a45b, 0 2px 6px rgba(0, 0, 0, 0.7); }
+.sq svg { width: 20px; height: 20px; fill: #e6c47e; }
+.sq.big { width: 48px; height: 48px; }
+
+/* Plates: a clipped black body; the gold hairline is drawn by the script below. */
+.plate { filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.55)); }
+.plate > .bg { position: absolute; inset: 0; background: url(tex/gr-plate.webp) 0 0 / 512px 512px, #121212; }
+.plate > svg.leaf { position: absolute; inset: 0; overflow: visible; pointer-events: none; }
+.plate > .hd { position: absolute; left: 0; right: 0; top: 14px; height: 32px; display: flex; justify-content: center; align-items: center; }
+.plate > .hd::after { content: ''; position: absolute; left: 32px; right: 32px; bottom: -4px; height: 1.5px; background: linear-gradient(90deg, rgba(201, 164, 91, 0), #c9a45b 18%, #f1d696 50%, #c9a45b 82%, rgba(201, 164, 91, 0)); }
+.plate .x { display: none; }
+.plate > .body { position: absolute; left: 28px; right: 28px; top: 60px; }
+.plate > .ft { position: absolute; left: 28px; right: 28px; bottom: 20px; }
+.stash > .hd { top: 8px; height: 28px; } .stash > .hd .cap { font-size: 16px; } .stash > .hd::after { left: 20px; right: 20px; bottom: -2px; }
+.stash > .body { top: 42px; left: 0; right: 0; }
+.row { position: relative; }
+.row.on::before { content: ''; position: absolute; left: -12px; right: -12px; top: 4px; bottom: 4px; background: radial-gradient(60% 120% at 30% 50%, rgba(230, 190, 110, 0.16), rgba(230, 190, 110, 0)); border-top: 1px solid rgba(201, 164, 91, 0.35); border-bottom: 1px solid rgba(201, 164, 91, 0.35); }
+.row.tc { padding-top: 4px; }
+.row.tc.on::before { top: -4px; bottom: -8px; }
+.row.dear { opacity: 0.62; } .row.dear .gold { color: #e07a62; }
+.price { gap: 6px; } .coin { width: 18px; height: 18px; fill: url(#gl); }
+.gold.short { min-width: 0; }
+
+/* Medallions: portrait or icon in a ring of gold dots (drawn by the script). */
+.medal { position: relative; flex: none; display: grid; place-items: center; }
+.medal > img { width: 80%; height: 80%; border-radius: 50%; object-fit: cover; display: block; }
+.medal > svg.ring { position: absolute; inset: 0; overflow: visible; pointer-events: none; }
+.medal .ic { width: 55%; height: 55%; fill: url(#gl); }
+.medal.emblem { background: radial-gradient(circle, #1d1d1d, #0b0b0b 72%); border-radius: 50%; }
+.medal.slot:not(.full) { opacity: 0.7; }
+.medal.node.locked { opacity: 0.85; } .medal.node.locked .num { font: 800 15px/1.2 Ale, serif; color: #a69d8c; }
+.medal.chip .lv { position: absolute; right: -4px; bottom: -4px; width: 20px; height: 20px; border-radius: 50%; display: grid; place-items: center; background: #0d0d0d; box-shadow: 0 0 0 1.2px #c9a45b; font: 800 14px/1 Ale, serif; color: #f4f1ea; }
+.medal.chip .tstar { position: absolute; right: -6px; top: -6px; width: 18px; height: 18px; fill: #f1d696; filter: drop-shadow(0 0 4px rgba(240, 200, 120, 0.9)) drop-shadow(0 1px 1px #000); }
+.medal.chip .lv, .medal.chip .tstar { z-index: 2; }
+.roster .medal.chip { filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.7)); }
+.roster .medal.chip::before { content: ''; position: absolute; inset: 0; border-radius: 50%; background: #0d0d0d; }
+.roster .medal.chip > img { position: relative; }
+
+/* Level and experience */
+.xp { height: 8px; border-radius: 4px; background: #0a0a0a; box-shadow: 0 0 0 1px rgba(201, 164, 91, 0.55); overflow: hidden; }
+.xp > i { display: block; height: 100%; background: linear-gradient(90deg, #a07a3a, #f1d696); }
+.lvl .nm { font-size: 18px; }
+.stats { column-gap: 28px; }
+.stats > div { height: 28px; }
+.stats .nm { font-size: 18px; }
+.stats .hi .sub, .stats .hi .nm { color: #e6c47e; }
+
+/* Buttons: a gold-ringed pill with the key in a gold disc. */
+.btn { height: 32px; display: flex; align-items: center; gap: 8px; padding: 0 12px 0 4px; border: 1.5px solid #c9a45b; border-radius: 16px; background: rgba(0, 0, 0, 0.45); font: 700 16px/1.25 Ale, serif; color: #f4f1ea; }
+.btn .gold { font-size: 17px; }
+.k { display: inline-grid; place-items: center; width: 24px; height: 24px; flex: none; border-radius: 50%; background: linear-gradient(#f1d696, #b08a44); color: #141414; font: 800 14px/1 Ale, serif; }
+.k.wide { width: auto; padding: 0 8px; border-radius: 12px; font-size: 13px; }
+.btn.go { border-width: 2px; border-radius: 24px; padding: 0 20px 0 8px; justify-content: center; gap: 12px; font: 700 20px/1.25 SC, serif; letter-spacing: 0.06em;
+  background: radial-gradient(80% 140% at 50% 50%, rgba(240, 200, 120, 0.3), rgba(0, 0, 0, 0.6)); box-shadow: 0 0 16px rgba(240, 200, 120, 0.3), 0 4px 10px rgba(0, 0, 0, 0.6); }
+.btn.go .k.wide { height: 26px; }
+.ft .btn { width: 100%; }
+
+/* Building nameplates */
+.tag { height: 32px; gap: 8px; padding: 0 14px 0 4px; border-radius: 16px; background: rgba(10, 10, 10, 0.82); box-shadow: 0 0 0 1.5px #c9a45b, 0 4px 10px rgba(0, 0, 0, 0.6); }
+.tag .t { font: 700 17px/1.25 SC, serif; letter-spacing: 0.08em; color: #f4f1ea; }
+.tag::after { content: ''; position: absolute; left: 50%; bottom: -7px; margin-left: -6px; border: 6px solid transparent; border-bottom: 0; border-top-color: #c9a45b; }
+</style>
+<svg width="0" height="0" style="position:absolute">
+  <linearGradient id="gl" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8f6c2e"/><stop offset="0.3" stop-color="#e8c983"/><stop offset="0.5" stop-color="#b8924c"/><stop offset="0.72" stop-color="#f2d99c"/><stop offset="1" stop-color="#9a773a"/></linearGradient>
+</svg>
+<script>
+(() => {
+  // Plates: a clipped black body and a gold hairline 6 px inside, both with a cusp in the middle of each side.
+  const shape = (x0, y0, x1, y1, r, p) => {
+    const cx = (x0 + x1) / 2, cy = (y0 + y1) / 2, s = 20;
+    return `M${x0 + r} ${y0}L${cx - s} ${y0}Q${cx - 4} ${y0} ${cx} ${y0 - p}Q${cx + 4} ${y0} ${cx + s} ${y0}L${x1 - r} ${y0}Q${x1} ${y0} ${x1} ${y0 + r}` +
+      `L${x1} ${cy - s}Q${x1} ${cy - 4} ${x1 + p} ${cy}Q${x1} ${cy + 4} ${x1} ${cy + s}L${x1} ${y1 - r}Q${x1} ${y1} ${x1 - r} ${y1}` +
+      `L${cx + s} ${y1}Q${cx + 4} ${y1} ${cx} ${y1 + p}Q${cx - 4} ${y1} ${cx - s} ${y1}L${x0 + r} ${y1}Q${x0} ${y1} ${x0} ${y1 - r}` +
+      `L${x0} ${cy + s}Q${x0} ${cy + 4} ${x0 - p} ${cy}Q${x0} ${cy - 4} ${x0} ${cy - s}L${x0} ${y0 + r}Q${x0} ${y0} ${x0 + r} ${y0}Z`;
+  };
+  for (const pl of document.querySelectorAll('.plate')) {
+    const w = parseFloat(pl.style.width), h = parseFloat(pl.style.height);
+    const bg = document.createElement('div'); bg.className = 'bg'; bg.style.clipPath = `path('${shape(0, 0, w, h, 14, 8)}')`;
+    pl.insertBefore(bg, pl.firstChild);
+    pl.insertAdjacentHTML('beforeend', `<svg class="leaf" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}"><path d="${shape(6, 6, w - 6, h - 6, 10, 5)}" fill="none" stroke="url(#gl)" stroke-width="1.7"/></svg>`);
+    for (const c of [...pl.children]) if (!c.classList.contains('bg') && !c.classList.contains('leaf')) pl.appendChild(c);
+  }
+  // Medallions: an outer gold ring, a ring of gold dots, an inner ring. A ready talent glows.
+  for (const m of document.querySelectorAll('.medal')) {
+    const d = parseFloat(m.style.width), c = d / 2, big = d > 80;
+    const dots = 2 * Math.PI * (c - (big ? 7 : 4)) / Math.max(14, Math.round(d / 3.2));
+    const glow = m.classList.contains('ready');
+    m.insertAdjacentHTML('beforeend', `<svg class="ring" viewBox="0 0 ${d} ${d}">` +
+      (glow ? `<circle cx="${c}" cy="${c}" r="${c + 3}" fill="rgba(240,200,120,.28)" filter="blur(4px)"/>` : '') +
+      `<circle cx="${c}" cy="${c}" r="${c - 1}" fill="none" stroke="url(#gl)" stroke-width="${big ? 2 : 1.4}"/>` +
+      `<circle cx="${c}" cy="${c}" r="${c - (big ? 7 : 4)}" fill="none" stroke="#d9b66e" stroke-width="${big ? 2.2 : 1.6}" stroke-linecap="round" stroke-dasharray="0 ${dots.toFixed(2)}"/>` +
+      `<circle cx="${c}" cy="${c}" r="${c - (big ? 13 : 7)}" fill="none" stroke="url(#gl)" stroke-width="${big ? 1.4 : 1}"/></svg>`);
+    if (glow) m.querySelector('svg.ring').style.inset = '0';
+  }
+})();
+</script>
+<style>
+.stage[data-state=tavern] [data-box=b-tavern] { box-shadow: 0 0 0 1.5px #f1d696, 0 0 14px rgba(240, 200, 120, 0.55), 0 4px 10px rgba(0, 0, 0, 0.6); }
+</style>

@@ -112,13 +112,16 @@ open sides (DESIGN.md section 2, "Hero pads"). The camera opens on four fifths o
 spheres. No props, landmarks, buildings or attack effects yet.
 
 The HUD works but is a plain stub (`src/ui`), and its side panels cover both
-ends of the road. The owner rejected flat UI and then the first three
-mockups (`docs/mockups/hud`). Ten new mockups, each built faithfully after one
-of the owner's reference images, are in `docs/mockups/hud2`
-(`python3 docs/mockups/hud2/textures.py` bakes the textures,
-`python3 docs/mockups/hud2/build.py` writes the pages into `out/`; each page
-logs a layout check to the console). The owner has not picked one: write no
-HUD code before that.
+ends of the road. The owner rejected flat UI, then the first three mockups
+(`docs/mockups/hud`), then gave notes on ten more (`docs/mockups/hud2`). The
+owner's rules now: a small general HUD with nothing selected; selecting a hero
+swaps it for her card; each building on the map (Tavern and so on) opens its
+own window; no rarity symbols (DESIGN.md, "HUD brief, round 3"). Round 3 is
+one layout in three skins and four states in `docs/mockups/hud3`
+(`python3 docs/mockups/hud3/textures.py` bakes skin B's texture,
+`python3 docs/mockups/hud3/build.py` writes every skin in every state into
+`out/`; each page logs a layout check and its screen footprint to the
+console). The owner has not picked a skin: write no HUD code before that.
 
 Selection and placing state live in `src/app/game.ts` and are pushed to the
 view with `select` and `setPlacing`; that bends rule 7 and is accepted for now.

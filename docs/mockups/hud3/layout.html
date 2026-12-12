@@ -1,0 +1,140 @@
+<!-- Round 3 layout, shared by every skin. One DOM, four states (set by build.py on .stage[data-state]):
+     general  nothing selected: top bar, hero column, Start wave, building nameplates;
+     hero     Kaede selected: top bar and her card (with the stash beside it); the rest is hidden;
+     talent   as hero, with her talent offer open beside the card;
+     tavern   nothing selected, the Tavern building clicked: general plus the Tavern window.
+     Elements list the states they show in with data-states. Skins style the classes and may decorate them with a script. -->
+<style>
+.stage { position: relative; width: 1280px; height: 720px; overflow: hidden; }
+.stage * { box-sizing: border-box; }
+.stage[data-state=general] [data-states]:not([data-states~=general]),
+.stage[data-state=hero] [data-states]:not([data-states~=hero]),
+.stage[data-state=talent] [data-states]:not([data-states~=talent]),
+.stage[data-state=tavern] [data-states]:not([data-states~=tavern]) { display: none !important; }
+.abs { position: absolute; }
+.fx { display: flex; align-items: center; }
+.col { display: flex; flex-direction: column; }
+.grow { flex: 1; min-width: 0; }
+.ctr { text-align: center; }
+.num { font-variant-numeric: tabular-nums lining-nums; }
+.topbar { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; }
+.res { width: 48px; display: flex; flex-direction: column; align-items: center; }
+.res svg { width: 26px; height: 26px; }
+.stats { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+.stats > div { display: flex; align-items: center; }
+.orders { display: grid; grid-template-columns: 1fr 1fr; }
+.badge-n { position: absolute; }
+.cursor { position: absolute; width: 22px; height: 22px; fill: #f4f1ea; stroke: #111; stroke-width: 1.2; filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.6)); z-index: 9; }
+</style>
+<div class="stage" data-state="STATE">
+  <img class="abs" data-states="general tavern" src="art/world-free.jpg" width="1280" height="720" style="left:0;top:0">
+  <img class="abs" data-states="hero talent" src="art/world-hero.jpg" width="1280" height="720" style="left:0;top:0">
+  <div class="topfade abs" style="left:0;right:0;top:0;height:96px"></div>
+
+  <!-- Top bar, in every state: the place and tier, talents waiting, the wave, resources, the menu. -->
+  <div class="topbar abs" data-box="top" data-g="top" style="left:16px;top:12px;width:1248px;height:52px">
+    <div class="fx" style="gap:12px">
+      <div class="medal emblem" style="width:48px;height:48px"><svg class="ic"><use href="#i-crest"/></svg></div>
+      <div><div class="cap" style="font-size:20px">The Crossroads</div><div class="sub">No affixes</div></div>
+      <div class="pennant" style="position:relative;width:36px;height:46px;margin-left:8px" title="Adventure 1"><svg width="36" height="46" viewBox="0 0 36 46"><path class="p-body" d="M2 2h32v30L18 44 2 32z"/><path class="p-line" d="M5 5h26v25L18 40 5 30z" fill="none"/></svg>
+        <span class="cap num abs" style="left:0;top:6px;width:36px;text-align:center;font-size:20px">1</span></div>
+      <div class="hexb" style="position:relative;width:46px;height:46px" title="Talents waiting"><svg width="46" height="46" viewBox="0 0 46 46"><path class="h-body" d="M23 3l17 10v20L23 43 6 33V13z"/><path class="h-line" d="M23 8l13 7.500v15L23 38 10 30.500v-15z" fill="none"/></svg>
+        <span class="cap num abs" style="left:0;top:11px;width:46px;text-align:center;font-size:19px">1</span>
+        <svg class="abs star" style="left:31px;top:-3px;width:18px;height:18px"><use href="#i-star"/></svg></div>
+    </div>
+    <div class="cap title ctr">Wave <span class="num">1</span> of 25</div>
+    <div class="fx" style="justify-content:flex-end;gap:16px">
+      <div class="res r-gold"><svg><use href="#i-coins"/></svg><span class="n num">85</span></div>
+      <div class="res r-life"><svg><use href="#i-heart"/></svg><span class="n num">20</span></div>
+      <div class="res r-foe"><svg><use href="#i-slime"/></svg><span class="n num">13</span></div>
+      <div class="res r-deal"><svg><use href="#i-portal"/></svg><span class="n num">1/2</span></div>
+      <div class="sq menu" style="margin-left:8px"><svg><use href="#i-menu"/></svg></div>
+    </div>
+  </div>
+
+  <!-- Hero column (general, tavern): every owned hero; click selects. Level at the foot, a star when a talent waits. -->
+  <div class="abs col roster" data-states="general tavern" data-box="roster" data-g="roster" style="left:16px;top:96px;width:48px;gap:8px">
+    <div class="medal chip" style="width:48px;height:48px"><img src="art/kaede.jpg" alt=""><span class="lv num">1</span><svg class="tstar"><use href="#i-star"/></svg></div>
+    <div class="medal chip" style="width:48px;height:48px"><img src="art/juno.jpg" alt=""><span class="lv num">1</span></div>
+    <div class="medal chip" style="width:48px;height:48px"><img src="art/lysa.jpg" alt=""><span class="lv num">1</span></div>
+    <div class="medal chip" style="width:48px;height:48px"><img src="art/orrin.jpg" alt=""><span class="lv num">1</span></div>
+  </div>
+
+  <!-- Building nameplates (general, tavern). The buildings are not modelled yet; the plates mark the reserved ground. -->
+  <div class="abs fx tag" data-states="general tavern" data-box="b-tavern" style="left:1148px;top:184px"><span class="k">T</span><span class="t">Tavern</span></div>
+  <div class="abs fx tag" data-states="general tavern" data-box="b-armoury" style="left:256px;top:628px"><span class="k">A</span><span class="t">Armoury</span></div>
+  <div class="abs fx tag" data-states="general tavern" data-box="b-portal" style="left:944px;top:628px"><span class="k">P</span><span class="t">Portal</span></div>
+
+  <!-- Start wave and speed (general, tavern), one cluster in the middle of the bottom edge. -->
+  <div class="abs fx" data-states="general tavern" data-box="go" data-g="go" style="left:500px;top:656px;width:280px;height:48px;gap:8px">
+    <div class="btn go grow" style="height:48px"><span class="k wide">Space</span><span>Start wave</span></div>
+    <div class="sq big"><span class="n num">1×</span></div>
+  </div>
+
+  <!-- Tavern window (tavern): heroes only, opened from the Tavern building. -->
+  <div class="plate abs" data-states="tavern" data-box="tavern" data-g="tavern" style="left:768px;top:80px;width:368px;height:344px">
+    <div class="hd"><span class="cap">Tavern</span><span class="x"></span></div>
+    <div class="body col" style="gap:4px">
+      <div class="row fx on" style="height:72px;gap:14px"><div class="medal port" style="width:56px;height:56px"><img src="art/brann.jpg" alt=""></div>
+        <div class="grow"><div class="nm">Brann Ironvow</div><div class="sub">Bulwark Knight</div></div><span class="price fx"><svg class="coin"><use href="#i-coins"/></svg><span class="gold num">50</span></span></div>
+      <div class="row fx" style="height:72px;gap:14px"><div class="medal port" style="width:56px;height:56px"><img src="art/hilde.jpg" alt=""></div>
+        <div class="grow"><div class="nm">Hilde Varr</div><div class="sub">Rift Breaker</div></div><span class="price fx"><svg class="coin"><use href="#i-coins"/></svg><span class="gold num">70</span></span></div>
+      <div class="row fx dear" style="height:72px;gap:14px"><div class="medal port" style="width:56px;height:56px"><img src="art/ilyra.jpg" alt=""></div>
+        <div class="grow"><div class="nm">Ilyra Venn</div><div class="sub">Star Lancer</div></div><span class="price fx"><svg class="coin"><use href="#i-coins"/></svg><span class="gold num short">130</span></span></div>
+    </div>
+    <div class="ft fx"><div class="btn"><span class="k">R</span><span>Reroll</span><span class="grow"></span><svg class="coin"><use href="#i-coins"/></svg><span class="gold num">5</span></div></div>
+  </div>
+  <svg class="cursor" data-states="tavern" style="left:1004px;top:176px"><use href="#i-cursor"/></svg>
+
+  <!-- Hero card (hero, talent): the hero, level and experience, stats, items, talents, orders. -->
+  <div class="plate abs card" data-states="hero talent" data-box="hero" data-g="hero" style="left:896px;top:80px;width:368px;height:600px">
+    <div class="hd"><span class="cap">Kaede Ashwind</span><span class="x"></span></div>
+    <div class="body col" style="gap:0">
+      <div class="medal port big" style="width:128px;height:128px;align-self:center"><img src="art/kaede.jpg" alt="" style="object-position:50% 30%"></div>
+      <div class="nm ctr" style="font-size:24px;margin-top:8px">Blade Dancer</div>
+      <div class="fx lvl" style="gap:10px;margin-top:8px;height:24px"><span class="sub">Level</span><span class="nm num">1</span><div class="xp grow"><i style="width:3%"></i></div><span class="sub num">0 / 30</span></div>
+      <div class="stats well" style="margin-top:12px">
+        <div><span class="sub grow">Damage</span><span class="nm num">35</span></div><div><span class="sub grow">Strength</span><span class="nm num">13</span></div>
+        <div><span class="sub grow">Speed</span><span class="nm num">1.56</span></div><div class="hi"><span class="sub grow">Agility</span><span class="nm num">25</span></div>
+        <div><span class="sub grow">Range</span><span class="nm num">3.5</span></div><div><span class="sub grow">Intellect</span><span class="nm num">9</span></div>
+        <div><span class="sub grow">Critical</span><span class="nm num">25%</span></div><div><span class="sub grow">Mana</span><span class="nm num">68</span></div>
+      </div>
+      <div class="fx slots" style="justify-content:space-between;margin-top:12px">
+        <div class="medal slot full" style="width:44px;height:44px"><svg class="ic"><use href="#i-gloves"/></svg></div>
+        <div class="medal slot" style="width:44px;height:44px"></div><div class="medal slot" style="width:44px;height:44px"></div><div class="medal slot" style="width:44px;height:44px"></div><div class="medal slot" style="width:44px;height:44px"></div><div class="medal slot" style="width:44px;height:44px"></div>
+      </div>
+      <div class="fx talents" style="gap:12px;margin-top:12px">
+        <div class="medal node ready" style="width:44px;height:44px"><svg class="ic"><use href="#i-star"/></svg></div>
+        <span class="sub hot grow">Talent ready</span>
+        <div class="medal node locked" style="width:36px;height:36px"><span class="num">4</span></div>
+        <div class="medal node locked" style="width:36px;height:36px"><span class="num">8</span></div>
+        <div class="medal node locked" style="width:36px;height:36px"><span class="num">12</span></div>
+      </div>
+      <div class="orders" style="gap:8px 12px;margin-top:16px">
+        <div class="btn"><span class="k">M</span><span>Move</span></div><div class="btn"><span class="k">B</span><span>Bench</span></div>
+        <div class="btn"><span class="k">F</span><span>Focus</span></div><div class="btn"><span class="k">X</span><span>Sell</span><span class="grow"></span><span class="gold num">25</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Stash beside the card (hero; the talent offer takes its place): items no hero carries; click one to give it to the selected hero. -->
+  <div class="plate abs stash" data-states="hero" data-box="stash" data-g="stash" style="left:752px;top:432px;width:128px;height:96px">
+    <div class="hd"><span class="cap">Stash</span></div>
+    <div class="body fx" style="justify-content:center"><div class="medal slot full" style="width:44px;height:44px"><svg class="ic"><use href="#i-spyglass"/></svg></div></div>
+  </div>
+
+  <!-- Talent offer (talent): three cards from Kaede's pool, opened from the star on her card. A strip along the bottom,
+       so the hero and her range stay in view; its bottom edge is the card's. -->
+  <div class="plate abs offer" data-states="talent" data-box="talent" data-g="talent" style="left:16px;top:504px;width:864px;height:176px">
+    <div class="hd"><span class="cap">Choose a talent</span><span class="x"></span></div>
+    <div class="body" style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));column-gap:24px">
+      <div class="row tc on"><div class="fx" style="gap:12px"><div class="medal node" style="width:44px;height:44px"><svg class="ic"><use href="#i-sword"/></svg></div><div><div class="nm">Wind Slash</div><div class="sub">Active, <span class="num">5</span> s, <span class="num">20</span> mana</div></div></div>
+        <div class="desc">Slashes a line 3.5 cells long for 140% damage.</div></div>
+      <div class="row tc"><div class="fx" style="gap:12px"><div class="medal node" style="width:44px;height:44px"><svg class="ic"><use href="#i-bolt"/></svg></div><div><div class="nm">Gale Step</div><div class="sub">Active, <span class="num">9</span> s, <span class="num">25</span> mana</div></div></div>
+        <div class="desc">+50% attack speed and +0.6 range for 4 seconds.</div></div>
+      <div class="row tc"><div class="fx" style="gap:12px"><div class="medal node" style="width:44px;height:44px"><svg class="ic"><use href="#i-crit"/></svg></div><div><div class="nm">Keen Edge</div><div class="sub">Passive</div></div></div>
+        <div class="desc">+12% critical chance, +40% critical damage.</div></div>
+    </div>
+  </div>
+  <svg class="cursor" data-states="talent" style="left:72px;top:596px"><use href="#i-cursor"/></svg>
+</div>

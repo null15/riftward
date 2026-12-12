@@ -102,6 +102,34 @@ Consequences:
     bottom edges.
   - No solid fills or 1 px solid outlines for state. A glow is a soft
     falloff, never a flat ring.
+- **HUD brief, round 3 (owner, 2026-12-12, on the ten round 2 mockups):**
+  "the UI should be minimalistic, clicking the hero pops up a UI related to
+  her and hides rest like lvl up, items etc. Deselect means bringing up the
+  general UI back again. It should not cover screen too much the general UI,
+  rest can cover a bit more since they can be hidden by deselection." "Like
+  on mockup 10 I like the things at the top, albeit slightly polishing
+  needed." "Mockup #7 is not too bad for hero card rest is bad." "I don't
+  like the name Tavern or smashing multiple systems into the UI. We have a
+  tavern building which brings up the tavern UI for example." "Mockup 3 quite
+  decent but not really it either. The rarity symbol just outright sucks."
+  "Mockup #1 is also good but perhaps "too" identical in colors and stuff to
+  reference, which could be a problem. But don't exaggerate I don't mean
+  identical is bad but perhaps not too identical." Pass or fail statements
+  added to the round 2 list:
+  - Two modes. With nothing selected the general HUD is small: the top bar,
+    a column of hero portraits, Start wave and speed, and nameplates on the
+    buildings, about 11% of the screen. Selecting a hero hides the general
+    HUD and shows her card (level and experience, stats, items, talents,
+    orders); Escape or a click on the ground brings the general HUD back.
+    The hero mode may cover more (about a third, half with the talent pick
+    open). The top bar stays in both modes, because gold, lives and the wave
+    matter in both (our choice; the owner may want it hidden too).
+  - One system per window. A building on the map opens its own window: the
+    Tavern sells heroes only. Items and contracts get their own buildings
+    (Armoury and Portal, with keys T, A and P, are proposals).
+  - No emblem that is not a control or a number. No rarity symbol, gem or
+    winged badge.
+  - A skin takes a reference's construction but not its exact colours.
 - **Hero pads (2026-12-11, second pass):** the first glow pass was
   rejected: "nothing like the reference image, like they're overlapping each
   other". Each pad drew on a quad 1.6 cells wide and painted into its
@@ -117,7 +145,34 @@ Consequences:
   kerb's inner face. The line shimmers by 3%. Before and after:
   `docs/mockups/hud2/renders/pads-before-after.jpg`. The selection ring and
   the attack range are soft lines over a faint wash.
-- **HUD mockups, round 2 (2026-12-11, owner's pick is OPEN):** the owner
+- **HUD mockups, round 3 (2026-12-12, owner's pick is OPEN):** one layout
+  in three skins, each shown in four states, in `docs/mockups/hud3`; renders
+  in `docs/mockups/hud3/renders` (`all-twelve.jpg` shows them together).
+  - Layout: mockup 10's top bar (the place and Adventure tier, a pennant for
+    the tier, a badge for talents waiting, the wave, gold, lives, enemies,
+    contracts signed, the menu), a column of hero portraits on the left edge,
+    Start wave and speed in the middle of the bottom edge, nameplates on
+    the reserved building ground, and mockup 07's hero card on the right with
+    a small stash beside it. The talent pick is a strip along the bottom, so
+    the hero and her range stay in view. The Tavern window opens beside the
+    Tavern nameplate and holds the three hero offers and Reroll.
+  - Skins: A, gold leaf (07's black plate, cusped gold hairline, dotted
+    medallions); B, slate (01's window construction in cool graphite with a
+    steel edge and a teal accent, Mulish, without the reference's watermark,
+    help button, tabs and checkboxes); C, navy (03's navy window with a thin
+    gold frame, without the gem, wing plates and hexagonal price plates;
+    numbers in Noto Sans because Cinzel and Marcellus draw 1 like I).
+  - States: nothing selected (footprint 10.7 to 10.9%, 12 words), hero
+    selected (32.3%, 26 words), talent pick (47.5%, 54 words), Tavern clicked
+    (24.4 to 24.6%, 26 words). The backdrop was captured again from the game
+    with the current pads, one camera for both frames (Kaede selected with
+    her range, and nothing selected).
+  - Tools: `layout.html` is the one DOM; `skins/*.html` style it;
+    `build.py` writes every skin in every state to `out/` and logs the
+    layout check plus the footprint; `textures.py` bakes skin B's graphite.
+    Buildings are not modelled; the nameplates mark where they go. Hero art
+    is placeholder except Kaede.
+- **HUD mockups, round 2 (2026-12-11, superseded by round 3):** the owner
   rejected round 1 and its kit: "ditch it ALL. I don't like the symbol being
   reference to rarity, ugly UI. Everything is bland. Use my reference images
   FAITHFULLY please almost copy paste." Ten mockups in `docs/mockups/hud2`,
@@ -234,17 +289,18 @@ Consequences:
   ranges are set for that: the first numbers times 1.35, plus 0.5 (melee 2.7
   cells, ranged up to 5.4). Apply the same rule to every new hero. Heroes are
   selected with a click and show a selection circle and their range.
-- **Buildings (reserved, OPEN):** the owner's sketch keeps the east side and
-  the south side of the map for "clickable units for system things" (shop,
-  portal and the like). Columns 15 and 16 and rows 10 and 11 of the map are
-  kept free for them. In the references these are buildings beside the lawn
-  with a hotkey label.
-  Nothing is built and no click contract exists yet.
+- **Buildings (owner, 2026-12-12):** systems live in buildings on the map,
+  not in the HUD: "We have a tavern building which brings up the tavern UI".
+  Clicking a building opens its own window. Columns 15 and 16 and rows 10
+  and 11 of the map are kept free for them; in the references these are
+  buildings beside the lawn with a hotkey label. Which buildings besides the
+  Tavern, their names and keys are OPEN (round 3 proposes Armoury for items
+  and Portal for contracts, keys T, A, P). Nothing is modelled yet.
 - **HUD (state, 2026-12-11):** a working plain HUD exists (shop, portal
   contracts, hero panel, stash, roster, talent cards). It is a stub in the
   flat style the owner rejected, and its side panels, 288 px each, cover both
   ends of the road. The owner rejected it again on 2026-12-11 (see the HUD
-  brief above). Three mockups of its replacement wait for the owner's pick.
+  brief above). Round 3 mockups of its replacement wait for the owner's pick.
   When the real HUD exists the opening view must be fitted to the part of the
   screen it leaves free (`aimAt` and `fit` in `src/render/camera.ts` take the
   screen edges as their limits).
@@ -462,7 +518,7 @@ twice. Raw downloads go to `assets-src/` (git-ignored).
 ## 7. Open questions
 
 - Final game title (3 to 40 characters).
-- What the buildings on the east and south side are, and how they are used.
+- Which buildings besides the Tavern exist, their names and hotkeys.
 - Item merge rule (section 3.3).
 - Whether to enter the sponsor tracks. Meshy's track needs a post on X about the
   game. Each sponsor track needs the email of the owner's account there.
