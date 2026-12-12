@@ -982,8 +982,10 @@ twice. Raw downloads go to `assets-src/` (git-ignored).
   and Opus; the engine trims MP3 lead-in and sets loop points itself. 170
   files, 6.2 MB. The game names sounds only through the cue map in
   `src/audio/assets.ts`, so a file can be swapped without code changes.
-  **ElevenLabs pass (2026-12-12, 10,768 credits of a 30,000 job cap; 29,232
-  left on the account):** `tools/audio/elevenlabs.mjs` buys from the briefs
+  The owner bought Starter on 2026-12-12 (USD 1 the first month, offer ends
+  2026-12-15, then USD 6 a month); the account shows 40,000 credits a month.
+  **ElevenLabs pass (2026-12-12, 10,216 credits of a 30,000 job cap; 24,376
+  left on the account, which also paid 5,408 for images outside this job):** `tools/audio/elevenlabs.mjs` buys from the briefs
   in `tools/audio/elevenlabs-briefs.json` and records every prompt, setting,
   request id and cost in `tools/audio/elevenlabs-log.json`; a request already
   there is never bought again. The key lives in
@@ -1021,13 +1023,19 @@ twice. Raw downloads go to `assets-src/` (git-ignored).
     back (Scribe) and matched its script; Juno's name came back as "Do no
     veil", which may be the transcriber.
   - The v3 sound model puts most of its energy under 150 Hz, even when asked
-    for a crisp sound. Generated effects are high-passed at 60 Hz with an 8 dB
-    low shelf at 160 Hz, which brings their centre of brightness to 230-900
-    Hz, near the CC0 families. `tools/audio/screen.py` ranks takes by
-    measurement (late peak, clipping, harshness, cut tail) and
-    `tools/audio/voices.py` measures voices (pitch, range, brightness).
-  - Credits: sound effects 3,236 (230 takes), lines 581, transcription 66,
-    music and voice designs 6,885 together (they report no per-call cost).
+    for a crisp sound, so on laptop speakers a generated impact levelled
+    like a CC0 one played about 4 dB quieter. Generated effects are
+    high-passed at 90 Hz with a 14 dB low shelf at 220 Hz: their loudest
+    100 ms now loses about 3 dB above 200 Hz (CC0 effects: 1.5 to 2 dB),
+    which leaves some weight for headphones. Nine impacts rose to their peak
+    over 100 to 240 ms; their run-up is trimmed (40 to 100 ms, `atrim` in
+    the row), and each now comes within about 5 dB of its peak in its first
+    60 ms. Event Horizon keeps its 100 ms swell. `tools/audio/screen.py`
+    ranks takes by measurement (late peak, clipping, harshness, cut tail)
+    and `tools/audio/voices.py` measures voices (pitch, range, brightness).
+  - Credits (the account's usage by product): sound effects 3,236 (230
+    takes), music 5,064 (4 tracks, about 12.5 a second), voice design 1,269
+    (9 calls), lines 581, transcription 66.
     Voice slots: 8 of 10 used.
   Nobody has listened to any of it: every pick and level was set by
   measurement, and the owner's ears decide.
