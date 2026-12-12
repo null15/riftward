@@ -1,8 +1,9 @@
-import { useEffect, useRef, useState, type CSSProperties, type PointerEvent as ReactPointerEvent } from 'react';
+import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react';
 import { GAME_NAME, TAGLINE } from '@/ui/brand';
 import { useActions, useSection } from '@/ui/context';
-import type { AccountView, LoadoutBranchView, LoadoutNodeView, TipLine } from '@/ui/store';
-import { Icon, KEY_ART, Portrait, WORDMARK, tipProps } from './kit';
+import type { AccountView } from '@/ui/store';
+import { ProfileSheet, ProgressionSheet, SHEET_TABS, Stars, type SheetName } from './Account';
+import { KEY_ART, Portrait, WORDMARK, tipProps } from './kit';
 
 /** Full-screen screens in the graphite skin: the title at boot, the menu from the top bar, the result of a run. */
 
@@ -49,26 +50,16 @@ function AccountLine({ account }: { account: AccountView }) {
   );
 }
 
-/** Prestige stars, filled for each one the account holds. */
-function Stars({ count, max }: { count: number; max?: number }) {
-  return (
-    <span className="pstars" aria-label={`${count} prestige ${count === 1 ? 'star' : 'stars'}`}>
-      {Array.from({ length: max ?? count }, (_, i) => (
-        <Icon key={i} name="star" className={i < count ? 'on' : ''} />
-      ))}
-    </span>
-  );
-}
-
-type FrontPanel = 'play' | 'loadout' | 'profile';
+type FrontPanel = 'play' | SheetName;
 
 /** The title's menu rows, top to bottom: arrow keys walk them, hover focuses them. */
-const ROWS = ['play', 'loadout', 'profile'] as const;
+const ROWS = ['play', 'progression', 'profile'] as const;
 
 /**
- * The title (ask A26): the ink key art full bleed, a brush wordmark, and a column of text rows (Play, Loadout,
- * Profile) whose focused row sits on a brush stroke. Up and Down walk the rows, Left and Right pick the Adventure,
- * Enter presses. Loadout and Profile open as framed sheets over the art; Escape or Done brings Play back.
+ * The title (asks A26, A30): the ink key art full bleed, a painted wordmark, and a column of text rows (Play,
+ * Progression, Profile) whose focused row sits on an ink stroke. Up and Down walk the rows, Left and Right pick the
+ * Adventure, Enter presses. Progression and Profile open as framed sheets with tabs (`Account.tsx`, ask A29): Left
+ * and Right switch tabs there, Escape brings Play back.
  */
 export function Title() {
   const menu = useSection('menu');
@@ -77,6 +68,11 @@ export function Title() {
   const { play } = useActions();
   const [tier, setTier] = useState(() => account.tiers[account.tiers.length - 1] ?? 1);
   const [panel, setPanel] = useState<FrontPanel>('play');
+  const [tab, setTab] = useState(0);
+  const open = (sheet: SheetName) => {
+    setTab(0);
+    setPanel(sheet);
+  };
   const rows = useRef<(HTMLButtonElement | null)[]>([]);
   const lastPanel = useRef<FrontPanel>('play');
   // Closing a sheet hands focus back to the row that opened it.
@@ -100,10 +96,19 @@ export function Title() {
     if (!menu.title) return;
     const onKey = (e: KeyboardEvent) => {
       if (panel !== 'play') {
-        if (e.key !== 'Escape') return;
-        e.preventDefault();
-        e.stopPropagation();
-        setPanel('play');
+        // The camera pans on arrows: a sheet keeps them. Left and Right switch its tabs.
+        if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
+          e.preventDefault();
+          e.stopPropagation();
+          const count = SHEET_TABS[panel].length;
+          setTab((t) => Math.max(0, Math.min(count - 1, t + (e.key === 'ArrowRight' ? 1 : -1))));
+        } else if (e.key === 'ArrowUp' || e.key === 'ArrowDown') {
+          e.stopPropagation();
+        } else if (e.key === 'Escape') {
+          e.preventDefault();
+          e.stopPropagation();
+          setPanel('play');
+        }
         return;
       }
       const list = rows.current.filter((b): b is HTMLButtonElement => b !== null);
@@ -173,15 +178,15 @@ export function Title() {
               </button>
             </div>
           )}
-          <button type="button" className="trow" onClick={() => setPanel('loadout')} {...rowProps(1)}>
-            <span className="lbl">Loadout</span>
+          <button type="button" className="trow" onClick={() => open('progression')} {...rowProps(1)}>
+            <span className="lbl">Progression</span>
             {free > 0 && (
               <span className="free num" aria-label={`${free} free`}>
                 {free}
               </span>
             )}
           </button>
-          <button type="button" className="trow" onClick={() => setPanel('profile')} {...rowProps(2)}>
+          <button type="button" className="trow" onClick={() => open('profile')} {...rowProps(2)}>
             <span className="lbl">Profile</span>
           </button>
         </nav>
@@ -202,238 +207,9 @@ export function Title() {
           <b className="kc wide">Enter</b> Confirm
         </span>
       </div>
-      {panel === 'loadout' && <LoadoutSheet account={account} onClose={() => setPanel('play')} />}
-      {panel === 'profile' && <ProfileSheet account={account} onClose={() => setPanel('play')} />}
+      {panel === 'progression' && <ProgressionSheet account={account} tab={tab} onTab={setTab} onClose={() => setPanel('play')} />}
+      {panel === 'profile' && <ProfileSheet account={account} tab={tab} onTab={setTab} onClose={() => setPanel('play')} />}
     </div>
-  );
-}
-
-/** A bar of equal segments, `value` of `max` lit, in the colour of `--sc` (the relic cards' stat bars). */
-function Segs({ value, max, color }: { value: number; max: number; color?: string }) {
-  const n = Math.max(1, Math.min(max, 24));
-  const lit = Math.round((Math.min(value, max) / Math.max(1, max)) * n);
-  return (
-    <span className="segs" style={color ? ({ '--sc': color } as CSSProperties) : undefined} aria-hidden="true">
-      {Array.from({ length: n }, (_, i) => (
-        <i key={i} className={i < lit ? 'on' : ''} />
-      ))}
-    </span>
-  );
-}
-
-/** Node size and gaps of the loadout tree, in HUD pixels; the edges are drawn from the same numbers. */
-const NODE = 52;
-const COL_GAP = 30;
-const ROW_GAP = 34;
-const nodeX = (col: number) => col * (NODE + COL_GAP);
-const nodeY = (row: number) => (row - 1) * (NODE + ROW_GAP);
-
-/**
- * The account talent tree (ask A16): three branches side by side, four rows each, the last a choice of two.
- * Click adds a rank, right-click takes one back. Changes are saved at once and apply from the next run.
- */
-function LoadoutSheet({ account, onClose }: { account: AccountView; onClose: () => void }) {
-  const { loadout, resetLoadout } = useActions();
-  const view = account.loadout;
-  return (
-    <section className="plate sheet loadout" aria-label="Loadout">
-      <div className="hd">
-        <span className="cap">Loadout</span>
-        <span className="sub pts">
-          <b className={`num ${view.free > 0 ? 'hot' : ''}`}>{view.free}</b> of {view.total} points free
-        </span>
-        <button type="button" className="x" aria-label="Close" onClick={onClose} />
-      </div>
-      <div className="body">
-        <div className="trees">
-          {view.branches.map((branch, i) => (
-            <Branch key={branch.id} index={i + 1} branch={branch} onRank={loadout} />
-          ))}
-        </div>
-        <div className="foot">
-          <span
-            className="sub small"
-            {...tipProps({ title: 'Loadout points', lines: ['One per account level above 1, two per prestige star.', { hint: 'Click a talent: +1 rank. Right-click: −1.' }] })}
-          >
-            Next point at level <b className="num">{view.nextPoint.level}</b> · {whole.format(view.nextPoint.xp)} XP
-          </span>
-          <button type="button" className="btn" aria-disabled={view.spent === 0} onClick={resetLoadout}>
-            Reset
-          </button>
-          <button type="button" className="btn start" autoFocus onClick={onClose}>
-            Done
-          </button>
-        </div>
-      </div>
-    </section>
-  );
-}
-
-function Branch({ index, branch, onRank }: { index: number; branch: LoadoutBranchView; onRank: (id: string, delta: 1 | -1) => void }) {
-  const byId = new Map(branch.nodes.map((n) => [n.id, n]));
-  // A choice row shows its two options side by side, left and right of the middle.
-  const place = (n: LoadoutNodeView): { x: number; y: number } => {
-    const pair = n.choice ? branch.nodes.filter((o) => o.choice === n.choice) : [];
-    const offset = pair.length === 2 ? (pair[0] === n ? -0.5 : 0.5) * (NODE + COL_GAP * 0.6) : 0;
-    return { x: nodeX(n.col) + offset, y: nodeY(n.row) };
-  };
-  const width = nodeX(2) + NODE;
-  const height = nodeY(4) + NODE;
-  const spentAbove = (row: number) => branch.nodes.filter((n) => n.row < row).reduce((sum, n) => sum + n.rank, 0);
-  // A choice pair takes points in one of its two nodes, so the branch holds the larger of each pair.
-  const pairs = new Map<string, number>();
-  let most = 0;
-  for (const n of branch.nodes) {
-    if (n.choice) pairs.set(n.choice, Math.max(pairs.get(n.choice) ?? 0, n.maxRank));
-    else most += n.maxRank;
-  }
-  for (const m of pairs.values()) most += m;
-  return (
-    <div className="branch" style={{ '--bc': branch.color } as CSSProperties}>
-      <div className="art" aria-hidden="true">
-        <span className="no num">{String(index).padStart(2, '0')}</span>
-        <Icon name={branch.nodes[0]?.icon ?? 'crest'} />
-      </div>
-      <div className="bh">
-        <span className="nm">{branch.name}</span>
-        <span className="sub small num">
-          {branch.spent}/{most}
-        </span>
-      </div>
-      <Segs value={branch.spent} max={most} />
-      <p className="sub small bt">{branch.text}</p>
-      <div className="tree" style={{ width, height }}>
-        <svg className="edges" width={width} height={height} aria-hidden="true">
-          {branch.nodes.flatMap((n) =>
-            n.requires.map((r) => {
-              const parent = byId.get(r);
-              if (!parent) return null;
-              const a = place(parent);
-              const b = place(n);
-              const lit = parent.rank > 0 && (n.rank > 0 || n.addBlock === null);
-              return <line key={`${r}-${n.id}`} className={lit ? 'lit' : ''} x1={a.x + NODE / 2} y1={a.y + NODE} x2={b.x + NODE / 2} y2={b.y} />;
-            }),
-          )}
-        </svg>
-        {[2, 3, 4].map((row) => {
-          const need = branch.gates[row - 1] ?? 0;
-          const met = spentAbove(row) >= need;
-          return (
-            <span key={row} className={`gate num ${met ? 'met' : ''}`} style={{ top: nodeY(row) - ROW_GAP / 2 - 8 }} {...tipProps({ title: `Row ${row}`, lines: [`Needs ${need} points above.`] })}>
-              {need}
-            </span>
-          );
-        })}
-        {branch.nodes.map((n) => {
-          const { x, y } = place(n);
-          const state = n.rank > 0 ? 'taken' : n.addBlock === null ? 'open' : 'locked';
-          const lines: TipLine[] = [n.text];
-          if (n.next) lines.push({ label: 'Next rank', value: n.next });
-          if (n.choice) lines.push('Pick one of the pair.');
-          if (n.addBlock && n.rank < n.maxRank) lines.push({ label: 'Locked', value: n.addBlock, tone: 'bad' });
-          const canAdd = n.addBlock === null;
-          const canTake = n.rank > 0 && n.removeBlock === null;
-          const hint = canAdd && canTake ? 'Click +1 · Right-click −1' : canAdd ? 'Click +1' : canTake ? 'Right-click −1' : null;
-          if (hint) lines.push({ hint });
-          return (
-            <button
-              key={n.id}
-              type="button"
-              className={`lnode ${state} ${n.rank >= n.maxRank ? 'max' : ''} ${n.choice ? 'choice' : ''}`}
-              style={{ left: x, top: y, width: NODE, height: NODE }}
-              aria-label={`${n.name}, rank ${n.rank} of ${n.maxRank}`}
-              aria-disabled={n.addBlock !== null}
-              onClick={() => onRank(n.id, 1)}
-              onContextMenu={(e) => {
-                e.preventDefault();
-                onRank(n.id, -1);
-              }}
-              {...tipProps({ title: n.name, sub: `Rank ${n.rank} of ${n.maxRank}`, lines })}
-            >
-              <Icon name={n.icon} />
-              <span className="rk num">
-                {n.rank}/{n.maxRank}
-              </span>
-            </button>
-          );
-        })}
-      </div>
-    </div>
-  );
-}
-
-/** The account: level, prestige, lifetime numbers and heroes. Prestige asks for a second press. */
-function ProfileSheet({ account, onClose }: { account: AccountView; onClose: () => void }) {
-  const { prestige } = useActions();
-  const [armed, setArmed] = useState(false);
-  useEffect(() => {
-    if (!armed) return;
-    const timer = window.setTimeout(() => setArmed(false), ARM_MS);
-    return () => window.clearTimeout(timer);
-  }, [armed]);
-  const p = account.prestige;
-  const stats: [string, string][] = [
-    ['Adventures won', `${whole.format(account.stats.wins)} of ${whole.format(account.stats.runs)}`],
-    ['Highest cleared', account.highestCleared > 0 ? `Adventure ${account.highestCleared}` : 'None yet'],
-    ['Best wave', whole.format(account.stats.bestWave)],
-    ['Kills', whole.format(account.stats.kills)],
-    ['Loadout points', `${account.loadout.total} (${account.loadout.free} free)`],
-  ];
-  return (
-    <section className="plate sheet profile" aria-label="Profile">
-      <div className="hd">
-        <span className="cap">Profile</span>
-        <button type="button" className="x" aria-label="Close" onClick={onClose} />
-      </div>
-      <div className="body">
-        <div className="lvl">
-          <span className="big num">{account.level}</span>
-          <div className="grow">
-            <span className="sub">Account level</span>
-            <Segs value={account.xp} max={Math.max(1, account.xpNeeded)} />
-            <span className="sub small num">
-              {whole.format(account.xp)} / {whole.format(account.xpNeeded)} XP
-            </span>
-          </div>
-        </div>
-        <div className="well stats">
-          {stats.map(([label, value]) => (
-            <span key={label} style={{ display: 'contents' }}>
-              <span className="sub">{label}</span>
-              <span className="nm num">{value}</span>
-            </span>
-          ))}
-        </div>
-        <div className="sec prestige">
-          <div className="row-line">
-            <span className="nm">Prestige</span>
-            <Stars count={p.stars} max={p.maxStars} />
-          </div>
-          <p className="sub small">Clear Adventure {p.needCleared}: Adventures restart at 1, +1 star (2 loadout points). The rest stays.</p>
-          <button
-            type="button"
-            className={`btn ${armed ? 'warn' : ''}`}
-            aria-disabled={p.blocker !== null}
-            {...tipProps(p.blocker ? { title: 'Prestige', lines: [{ label: 'Locked', value: p.blocker, tone: 'bad' }] } : null)}
-            onClick={() => {
-              if (p.blocker) return;
-              if (!armed) return setArmed(true);
-              setArmed(false);
-              prestige();
-            }}
-          >
-            {armed ? 'Reset the cleared Adventures? Press again' : p.blocker ? 'Prestige (locked)' : 'Prestige'}
-          </button>
-        </div>
-        <div className="sec">
-          <span className="sub">Heroes</span>
-          <HeroMedals account={account} />
-        </div>
-        <button type="button" className="btn start" autoFocus onClick={onClose}>
-          Done
-        </button>
-      </div>
-    </section>
   );
 }
 

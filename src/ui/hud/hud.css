@@ -604,9 +604,194 @@
 .hud .ink-front .lnode .rk { background: var(--void); }
 .hud .ink-front .branch .gate { background: var(--void); }
 .hud .ink-front .well { border-radius: 2px; background: rgba(12, 9, 20, 0.6); box-shadow: inset 0 0 0 1px rgba(var(--gilt-rgb), 0.25); }
-.hud .ink-front .sheet.profile .lvl .big { font: 400 64px/1 var(--serif); color: var(--ivory); }
-.hud .ink-front .sheet.profile .prestige .nm { font: 400 18px/1.2 var(--serif); letter-spacing: 0.12em; text-transform: uppercase; }
 .hud .ink-front .medals .hm { box-shadow: inset 0 0 0 1px rgba(var(--gilt-rgb), 0.35); }
+/* The account sheets on the ink title (ask A29, `Account.tsx`): one wide framed sheet with roman-numbered tabs in
+ * its header. Every pane fits 1024x640 without scrolling except the long lists (the level track scrolls sideways,
+ * the history and the Adventure records down). Cards are dark violet with thin gilt edges; magenta marks where the
+ * account stands now, gilt what it has reached. */
+.hud .ink-front > .sheet.acc { width: min(1180px, calc(100% - 40px)); height: min(720px, calc(100% - 32px)); max-height: none; overflow: hidden; }
+.hud .acc { --dim: #a79db6; --text: #e6dfee; --edge: rgba(var(--gilt-rgb), 0.24); --card: linear-gradient(#17112a, #0e0a18); }
+.hud .acc > .hd .cap { flex: none; }
+.hud .acc > .hd .tabs { display: flex; align-self: stretch; margin: 0 auto 0 26px; }
+.hud .acc .tab { display: flex; align-items: center; gap: 8px; padding: 0 16px; font: 400 15px/1 var(--serif); letter-spacing: 0.14em; text-transform: uppercase;
+  color: var(--dim); outline: none; transition: color 120ms ease-out; }
+.hud .acc .tab .no { font-size: 12px; color: rgba(var(--gilt-rgb), 0.7); }
+.hud .acc .tab:hover, .hud .acc .tab:focus-visible { color: var(--ivory); }
+.hud .acc .tab.on { color: #fff; text-shadow: 0 0 14px rgba(var(--rift-rgb), 0.7);
+  box-shadow: inset 0 -2px 0 var(--rift), inset 0 -14px 14px -10px rgba(var(--rift-rgb), 0.45); }
+.hud .acc .tab.on .no { color: var(--gilt); }
+.hud .acc > .hd .hfree { margin-right: 14px; padding: 3px 10px; font: 400 14px/1.2 var(--serif); letter-spacing: 0.08em; color: #fff;
+  background: rgba(var(--rift-rgb), 0.85); box-shadow: 0 0 12px rgba(var(--rift-rgb), 0.6); }
+.hud .acc > .hd .keys { display: flex; gap: 4px; margin: 0 12px 0 0; }
+.hud .acc > .hd .keys .kc { min-width: 22px; height: 22px; font-size: 12px; }
+.hud .ink-front > .sheet.acc > .body { box-sizing: border-box; height: 100%; display: flex; flex-direction: column; padding: 70px 22px 18px; }
+.hud .acc .pane { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 14px; }
+.hud .acc .sub { font-family: var(--serif); font-weight: 400; letter-spacing: 0.04em; color: var(--dim); }
+.hud .acc .sub b { font-weight: 400; color: var(--ivory); }
+.hud .acc .well { background: rgba(12, 9, 20, 0.55); box-shadow: inset 0 0 0 1px var(--edge); }
+.hud .acc .fact { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.hud .acc .fl { font: 400 12px/1.2 var(--serif); letter-spacing: 0.12em; text-transform: uppercase; color: var(--dim); }
+.hud .acc .fv { font: 400 22px/1.1 var(--serif); color: var(--ivory); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.hud .acc .fs { font: 400 13px/1.2 var(--serif); color: #b9b0c6; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.hud .acc .fv .pstars .ico { width: 18px; height: 18px; }
+.hud .acc .pstars .ico.on { fill: var(--gilt); }
+
+/* Levels: the account's band, the track of levels, what comes next. */
+.hud .acc .band { flex: none; display: flex; align-items: center; gap: 22px; padding: 12px 20px 12px 26px;
+  background: linear-gradient(90deg, rgba(var(--rift-rgb), 0.16), rgba(12, 9, 20, 0.5) 55%); box-shadow: inset 0 0 0 1px var(--edge); }
+.hud .acc .emblem { flex: none; width: 56px; height: 56px; margin: 4px 6px; display: grid; place-items: center; transform: rotate(45deg);
+  border: 2px solid var(--gilt); background: radial-gradient(circle, #2c1e3d, var(--void));
+  box-shadow: 0 0 18px rgba(var(--gilt-rgb), 0.35), inset 0 0 0 4px var(--void), inset 0 0 0 5px rgba(var(--gilt-rgb), 0.4); }
+.hud .acc .emblem .num { transform: rotate(-45deg); font: 400 28px/1 var(--serif); color: var(--ivory); }
+.hud .acc .band .grow { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.hud .acc .band .segs { height: 7px; }
+.hud .acc .ttl { font: 400 26px/1.1 var(--serif); letter-spacing: 0.14em; text-transform: uppercase; color: var(--ivory); }
+.hud .acc .band > .fact { padding-left: 20px; border-left: 1px solid var(--edge); }
+.hud .acc .track-well { flex: 1; min-height: 0; background: rgba(12, 9, 20, 0.55); box-shadow: inset 0 0 0 1px var(--edge); }
+.hud .acc .track { box-sizing: border-box; height: 100%; display: flex; gap: 12px; padding: 18px 18px 12px; overflow: auto hidden; }
+.hud .acc .lc { position: relative; flex: none; width: 140px; display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 12px 8px 10px;
+  background: var(--card); box-shadow: inset 0 0 0 1px var(--edge); }
+.hud .acc .lc::after { content: ''; position: absolute; left: 100%; top: 33px; width: 12px; height: 2px; background: rgba(var(--gilt-rgb), 0.35); }
+.hud .acc .lc:last-child::after { display: none; }
+.hud .acc .lno { width: 42px; height: 42px; display: grid; place-items: center; border-radius: 50%; font: 400 20px/1 var(--serif); color: var(--ivory);
+  border: 1px solid rgba(var(--gilt-rgb), 0.5); background: var(--void); }
+.hud .acc .lxp { height: 16px; display: flex; align-items: center; }
+.hud .acc .lxp .ico { width: 14px; height: 14px; fill: var(--gilt); }
+.hud .acc .lrw { align-self: stretch; display: flex; flex-direction: column; gap: 5px; margin-top: 2px; }
+.hud .acc .lc.done { opacity: 0.7; }
+.hud .acc .lc.done .lno { color: var(--gilt); border-color: var(--gilt); background: rgba(var(--gilt-rgb), 0.14); }
+.hud .acc .lc.done::after { background: var(--gilt); }
+.hud .acc .lc.now { background: linear-gradient(rgba(var(--rift-rgb), 0.26), #0e0a18 72%); box-shadow: inset 0 0 0 1px var(--rift), 0 0 18px rgba(var(--rift-rgb), 0.4); }
+.hud .acc .lc.now .lno { border-color: var(--rift); box-shadow: 0 0 12px rgba(var(--rift-rgb), 0.8); }
+.hud .acc .lc.next { box-shadow: inset 0 0 0 1px rgba(var(--gilt-rgb), 0.7); }
+.hud .acc .you { position: absolute; left: 50%; top: 0; transform: translate(-50%, -50%); padding: 0 8px; font: 400 11px/16px var(--serif); letter-spacing: 0.16em;
+  text-transform: uppercase; color: #fff; background: var(--rift); }
+.hud .acc .rw { display: flex; align-items: center; gap: 6px; min-width: 0; padding: 4px 6px; font: 400 13px/1.2 var(--serif); color: var(--text);
+  background: rgba(255, 255, 255, 0.04); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.06); }
+.hud .acc .rw .ico { flex: none; width: 16px; height: 16px; fill: var(--gilt); }
+.hud .acc .rw.title .ico { fill: #c9a3ff; }
+.hud .acc .rw.tier .ico { fill: var(--rift); }
+.hud .acc .rw.hero { color: #fff; box-shadow: inset 0 0 0 1px rgba(var(--rift-rgb), 0.55); }
+.hud .acc .rw .rp { width: 22px; height: 22px; border: 0; }
+.hud .acc .ell { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.hud .acc .lc .rw { flex-direction: column; justify-content: center; gap: 7px; padding: 12px 6px 10px; text-align: center; font-size: 13px; }
+.hud .acc .lc .rw .ell { white-space: normal; }
+.hud .acc .lc .rw .ico { width: 30px; height: 30px; filter: drop-shadow(0 0 8px rgba(var(--gilt-rgb), 0.45)); }
+.hud .acc .lc .rw.title .ico { filter: drop-shadow(0 0 8px rgba(201, 163, 255, 0.5)); }
+.hud .acc .lc .rw .rp { width: 64px; height: 64px; box-shadow: 0 0 0 1px rgba(var(--rift-rgb), 0.7), 0 0 14px rgba(var(--rift-rgb), 0.45); }
+.hud .acc .lc .rw.hero { background: radial-gradient(90% 70% at 50% 35%, rgba(var(--rift-rgb), 0.22), transparent 75%), rgba(255, 255, 255, 0.03); }
+.hud .acc .nexts { flex: none; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.hud .acc .next { display: flex; align-items: center; gap: 14px; min-width: 0; padding: 10px 16px; background: rgba(12, 9, 20, 0.55); box-shadow: inset 0 0 0 1px var(--edge); }
+.hud .acc .next > .ico { flex: none; width: 26px; height: 26px; fill: var(--gilt); }
+.hud .acc .next .np { width: 40px; height: 40px; border: 0; }
+.hud .acc .next .fv { font-size: 18px; }
+
+/* Adventures: ten cards, five a row. */
+.hud .acc .ladder { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); grid-auto-rows: minmax(0, 1fr); gap: 12px; overflow: auto; }
+.hud .acc .adv { display: flex; flex-direction: column; gap: 7px; min-height: 0; padding: 10px 12px; background: var(--card); box-shadow: inset 0 0 0 1px var(--edge); }
+.hud .acc .adv .ah { display: flex; align-items: center; justify-content: space-between; padding-bottom: 6px; border-bottom: 1px solid var(--edge); }
+.hud .acc .ano { font: 400 26px/1 var(--serif); color: var(--ivory); }
+.hud .acc .ast { display: flex; align-items: center; gap: 4px; font: 400 12px/1 var(--serif); letter-spacing: 0.12em; text-transform: uppercase; color: var(--dim); }
+.hud .acc .ast .ico { width: 13px; height: 13px; fill: currentColor; }
+.hud .acc .adv.cleared { box-shadow: inset 0 0 0 1px rgba(var(--gilt-rgb), 0.6); }
+.hud .acc .adv.cleared .ast { color: var(--gilt); }
+.hud .acc .adv.open { box-shadow: inset 0 0 0 1px rgba(var(--rift-rgb), 0.75), 0 0 14px rgba(var(--rift-rgb), 0.25); }
+.hud .acc .adv.open .ast { color: #ff8fe8; }
+.hud .acc .adv.locked { opacity: 0.55; }
+.hud .acc .afacts, .hud .acc .arec, .hud .acc .hst { display: grid; grid-template-columns: 1fr auto; gap: 1px 8px; font: 400 13px/1.35 var(--serif); color: var(--dim); }
+.hud .acc .afacts b, .hud .acc .arec b, .hud .acc .hst b { font-weight: 400; color: var(--ivory); text-align: right; }
+.hud .acc .afacts .segs { align-self: center; width: 84px; height: 5px; margin: 0; gap: 2px; }
+.hud .acc .arw { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 4px; }
+.hud .acc .arw .rw { padding: 3px 6px; }
+.hud .acc .arec { padding-top: 6px; border-top: 1px solid var(--edge); }
+.hud .acc .arec .none { grid-column: 1 / -1; color: #7d7390; }
+
+/* Talents: the tree with a slimmer emblem band, and its points. */
+.hud .acc .talents { align-items: center; }
+.hud .acc .talents .trees { display: flex; justify-content: center; gap: 18px; }
+.hud .acc .branch .art { height: 46px; }
+.hud .acc .branch .art .ico { width: 28px; height: 28px; }
+.hud .acc .branch .art .no { top: 12px; font-size: 18px; }
+.hud .acc .talents .foot { align-self: stretch; display: flex; align-items: center; gap: 16px; padding-top: 2px; }
+.hud .acc .talents .foot .pts { font: 400 16px/1 var(--serif); letter-spacing: 0.06em; color: var(--ivory); }
+.hud .acc .talents .foot .pts b { font-weight: 400; font-size: 20px; }
+.hud .acc .talents .foot .pts b.hot { color: #ff8fe8; }
+.hud .acc .talents .foot .sub { flex: 1; }
+
+/* Prestige: the stars, the requirement, what it gives, resets and keeps. */
+.hud .acc .prestige { align-items: center; justify-content: center; gap: 14px; }
+.hud .acc .pstar-row { display: flex; gap: 26px; margin: 8px 0 4px; }
+.hud .acc .pstar { width: 58px; height: 58px; display: grid; place-items: center; transform: rotate(45deg); border: 1px solid rgba(var(--gilt-rgb), 0.45);
+  background: rgba(12, 9, 20, 0.6); }
+.hud .acc .pstar .ico { width: 30px; height: 30px; transform: rotate(-45deg); fill: #2e2640; }
+.hud .acc .pstar.on { border-color: var(--gilt); box-shadow: 0 0 18px rgba(var(--gilt-rgb), 0.5), inset 0 0 12px rgba(var(--gilt-rgb), 0.25); }
+.hud .acc .pstar.on .ico { fill: var(--gilt); filter: drop-shadow(0 0 6px rgba(var(--gilt-rgb), 0.8)); }
+.hud .acc .pcount { font: 400 18px/1 var(--serif); letter-spacing: 0.16em; text-transform: uppercase; color: var(--ivory); }
+.hud .acc .preq { display: flex; flex-direction: column; align-items: center; gap: 4px; width: 340px; }
+.hud .acc .preq .pv { font: 400 20px/1.2 var(--serif); color: var(--ivory); }
+.hud .acc .preq .segs { align-self: stretch; height: 8px; }
+.hud .acc .pcols { display: grid; grid-template-columns: repeat(3, 230px); gap: 14px; margin-top: 4px; }
+.hud .acc .pcol { display: flex; flex-direction: column; gap: 8px; padding: 12px 16px 14px; background: rgba(12, 9, 20, 0.55); box-shadow: inset 0 0 0 1px var(--edge); }
+.hud .acc .pct { padding-bottom: 7px; font: 400 14px/1 var(--serif); letter-spacing: 0.16em; text-transform: uppercase; border-bottom: 1px solid var(--edge); }
+.hud .acc .pcol.gain .pct { color: #9be29a; }
+.hud .acc .pcol.reset .pct { color: #ff9a8a; }
+.hud .acc .pcol.keep .pct { color: var(--gilt); }
+.hud .acc .pci { display: flex; align-items: center; gap: 10px; font: 400 15px/1.25 var(--serif); color: var(--text); }
+.hud .acc .pci .dia { width: 5px; height: 5px; box-shadow: none; }
+.hud .ink-front > .sheet.acc .pbtn { min-width: 280px; height: 46px; margin-top: 6px; }
+
+/* Overview: the band, ten tiles of lifetime numbers, a record per Adventure played. */
+.hud .acc .tiles { flex: none; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; }
+.hud .acc .tile { display: flex; align-items: center; gap: 12px; min-width: 0; padding: 10px 12px; background: var(--card); box-shadow: inset 0 0 0 1px var(--edge); }
+.hud .acc .tile > .ico { flex: none; width: 22px; height: 22px; fill: var(--gilt); }
+.hud .acc .recs { flex: 1; min-height: 0; overflow: auto; }
+.hud .acc .rrow { display: grid; grid-template-columns: 1.4fr repeat(4, 1fr); padding: 6px 18px; font: 400 15px/1.3 var(--serif); color: var(--text); }
+.hud .acc .rrow.head { position: sticky; top: 0; font-size: 12px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--dim);
+  background: #0f0b19; box-shadow: inset 0 -1px 0 var(--edge); }
+.hud .acc .rrow.cleared > :first-child { color: var(--gilt); }
+.hud .acc .rrow:nth-child(odd):not(.head) { background: rgba(255, 255, 255, 0.025); }
+.hud .acc .none, .hud .acc .hist.empty { padding: 22px; text-align: center; font: 400 16px/1.3 var(--serif); color: #8a809a; }
+.hud .acc .hist.empty { flex: 1; display: grid; place-items: center; }
+
+/* Heroes: a relic card each, five a row. */
+.hud .acc .heroes { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); grid-auto-rows: minmax(0, 1fr); gap: 12px; overflow: auto; }
+.hud .acc .hcard { position: relative; display: flex; flex-direction: column; min-height: 0; overflow: hidden; background: var(--card);
+  box-shadow: inset 0 0 0 1px rgba(var(--gilt-rgb), 0.32), 0 8px 18px rgba(0, 0, 0, 0.4); }
+.hud .acc .hart { position: relative; flex: 1; min-height: 70px; overflow: hidden; box-shadow: inset 0 -1px 0 rgba(var(--gilt-rgb), 0.35);
+  background: radial-gradient(80% 90% at 50% 100%, color-mix(in srgb, var(--hc) 45%, transparent), transparent 75%), linear-gradient(#1d172b, #120e1d); }
+.hud .acc .hart > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 6%; }
+.hud .acc .hart > .hp { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+.hud .acc .hcard.locked .hart > img { filter: grayscale(1) brightness(0.32); }
+.hud .acc .hart > .ico { position: absolute; left: 50%; top: 50%; width: 28px; height: 28px; margin: -14px 0 0 -14px; fill: #cfc6dc; }
+.hud .acc .mvp { position: absolute; right: 6px; top: 6px; display: flex; align-items: center; gap: 3px; padding: 0 6px; font: 400 13px/18px var(--serif);
+  color: var(--void); background: var(--gilt); }
+.hud .acc .mvp .ico { width: 12px; height: 12px; fill: var(--void); }
+.hud .acc .hnm { display: flex; align-items: baseline; justify-content: space-between; gap: 6px; padding: 8px 12px 4px; }
+.hud .acc .hnm .nm { font: 400 16px/1.1 var(--serif); letter-spacing: 0.1em; text-transform: uppercase; color: var(--ivory); }
+.hud .acc .hnm .atk { font: 400 11px/1 var(--serif); letter-spacing: 0.1em; text-transform: uppercase; }
+.hud .acc .hst { padding: 0 12px 10px; font-size: 12px; line-height: 1.3; }
+.hud .acc .hrule { margin: 0; padding: 0 12px 12px; font: 400 13px/1.3 var(--serif); color: var(--dim); }
+.hud .acc .hcard.locked .hnm .nm { color: var(--dim); }
+
+/* History: a row per run, newest first. */
+.hud .acc .history { gap: 4px; }
+.hud .acc .hrow { display: grid; grid-template-columns: 76px 1.3fr repeat(7, minmax(0, 0.8fr)) 2.2fr; align-items: center; gap: 8px; padding: 6px 14px;
+  font: 400 15px/1.2 var(--serif); color: var(--text); }
+.hud .acc .hrow.head { padding-top: 0; padding-bottom: 2px; font-size: 12px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--dim); }
+.hud .acc .hist { flex: 1; min-height: 0; overflow: auto; }
+.hud .acc .hist .hrow { box-shadow: inset 0 -1px 0 rgba(255, 255, 255, 0.05); }
+.hud .acc .hrow .rv { padding: 3px 0; font-size: 12px; letter-spacing: 0.12em; text-transform: uppercase; text-align: center; }
+.hud .acc .hrow.won .rv { color: var(--void); background: var(--gilt); }
+.hud .acc .hrow.lost .rv { color: #ffb4a8; box-shadow: inset 0 0 0 1px rgba(255, 120, 100, 0.55); }
+.hud .acc .hrow .adv-c { display: flex; flex-direction: column; min-width: 0; }
+.hud .acc .hrow .adv-c b { font-weight: 400; color: var(--ivory); }
+.hud .acc .hrow .gx { color: var(--gilt); }
+.hud .acc .hh { display: flex; gap: 5px; }
+.hud .acc .hh .hm { position: relative; width: 32px; height: 32px; }
+.hud .acc .hh .port { width: 32px; height: 32px; }
+.hud .acc .hh .hm.top .port { box-shadow: 0 0 0 1px var(--gilt), 0 0 8px rgba(var(--gilt-rgb), 0.5); }
+.hud .acc .hh .lv { position: absolute; right: -4px; bottom: -4px; min-width: 15px; padding: 0 3px; font: 400 10px/14px var(--serif); text-align: center;
+  color: var(--ivory); background: var(--void); box-shadow: inset 0 0 0 1px rgba(var(--gilt-rgb), 0.6); }
 .hud .segs { display: flex; gap: 3px; height: 6px; margin: 6px 0 2px; }
 .hud .segs > i { flex: 1; min-width: 0; background: rgba(255, 255, 255, 0.09); transform: skewX(-24deg); }
 .hud .segs > i.on { background: var(--sc, var(--bc, #d9b66b)); box-shadow: 0 0 6px color-mix(in srgb, var(--sc, var(--bc, #d9b66b)) 55%, transparent); }
@@ -615,11 +800,7 @@
   .hud .ink-front .trow::before { transition: none; }
 }
 
-/* The loadout (ask A16): three branches of nodes joined by their edges, the row gates at the left of each row. */
-.hud .plate.sheet.loadout { width: min(860px, calc(100% - 32px)); }
-.hud .sheet.loadout .hd .pts { margin-left: auto; margin-right: 44px; }
-.hud .sheet.loadout .hd .pts b { font-size: 17px; }
-.hud .sheet.loadout .trees { display: flex; justify-content: center; gap: 18px; }
+/* The talent tree (ask A16): three branches of nodes joined by their edges, the row gates at the left of each row. */
 .hud .branch { padding: 10px 12px 14px 34px; border-radius: 6px; background: rgba(6, 8, 10, 0.45);
   box-shadow: inset 0 0 0 1px #2b323a, inset 0 3px 0 color-mix(in srgb, var(--bc) 80%, transparent); }
 .hud .branch .bh { display: flex; justify-content: space-between; align-items: baseline; }
@@ -649,20 +830,6 @@
   color: var(--ink-lo); background: #0b0f14; border: 1px solid #4d5762; }
 .hud .lnode.taken .rk { color: var(--bc); border-color: var(--bc); }
 .hud .lnode.max .rk { color: #fff; background: color-mix(in srgb, var(--bc) 55%, #000); }
-.hud .sheet.loadout .foot { display: flex; align-items: center; gap: 10px; }
-.hud .sheet.loadout .foot .sub { flex: 1; }
-.hud .sheet.loadout .foot .btn { height: 40px; padding: 0 18px; }
-
-.hud .plate.sheet.profile { width: 560px; }
-.hud .sheet.profile .lvl { display: flex; align-items: center; gap: 16px; }
-.hud .sheet.profile .lvl .big { font: 800 52px/1 var(--f); color: var(--ink-hi); text-shadow: 0 2px 2px rgba(0, 0, 0, 0.7); min-width: 64px; text-align: center; }
-.hud .sheet.profile .lvl .grow { display: flex; flex-direction: column; gap: 4px; }
-.hud .sheet.profile .prestige .row-line { display: flex; align-items: center; gap: 10px; }
-.hud .sheet.profile .prestige p { margin: 0; }
-.hud .sheet.profile .prestige .btn { justify-content: center; }
-.hud .plate.sheet.profile > .body { gap: 12px; }
-.hud .sheet.profile .well.stats { grid-template-columns: 1fr auto 1fr auto; }
-.hud .sheet.profile > .body > .btn.start { height: 40px; justify-content: center; }
 
 .hud .modal { position: absolute; inset: 0; display: grid; place-items: center; background: rgba(6, 8, 10, 0.6); }
 .hud .plate.sheet { position: relative; width: 520px; max-height: calc(100% - 96px); overflow: auto; }
