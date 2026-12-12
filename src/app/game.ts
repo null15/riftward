@@ -409,7 +409,7 @@ export function startGame(root: HTMLElement): void {
       refresh();
     },
     dismissTip() {
-      dismissTip(tutorial);
+      dismissTip(tutorial, run.sim);
       saveTutorial(saves, tutorial);
       refresh();
     },

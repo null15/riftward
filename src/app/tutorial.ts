@@ -1,4 +1,4 @@
-import { trainPrice, type Sim } from '@/sim';
+import { isFinished, trainPrice, type Sim } from '@/sim';
 import type { KeyValueStore } from '@/meta/storage';
 
 /**
@@ -10,6 +10,10 @@ import type { KeyValueStore } from '@/meta/storage';
  * A tip shows when the game reaches its moment and ends by itself when the
  * player does what it says, or with "Got it". "Skip tips" ends them all. The
  * place in the list is saved per browser, so the tips appear once.
+ *
+ * A tip marked `early` may show ahead of its place in the list when its
+ * moment comes first, for example Command when a second hero waits on the
+ * bench before wave 1. It then goes before the tip whose turn it is.
  */
 
 /** What a tip points at. The HUD finds the element; null means no arrow. */
@@ -30,6 +34,8 @@ export interface TutorialState {
   next: number;
   /** The player chose "Skip tips". */
   off: boolean;
+  /** Ids of `early` tips finished ahead of their place in the list. */
+  early: string[];
 }
 
 interface Tip {
@@ -41,6 +47,8 @@ interface Tip {
   show(sim: Sim): boolean;
   /** The player has done what the tip says. */
   done(sim: Sim): boolean;
+  /** May show ahead of its place in the list (see the note at the top). */
+  early?: boolean;
 }
 
 const owned = (sim: Sim): number => sim.state.heroes.length + sim.state.bench.length;
@@ -59,10 +67,18 @@ const TIPS: readonly Tip[] = [
   {
     id: 'place',
     title: 'Place her by the road',
-    text: 'Click a lit lawn tile. She attacks every enemy that comes within her range.',
+    text: 'Click any lit grass cell. She attacks every enemy that comes within her range, so near the road is best.',
     anchor: null,
     show: (sim) => prep(sim) && sim.state.heroes.length === 0 && sim.state.bench.length > 0,
     done: (sim) => sim.state.heroes.length > 0,
+  },
+  {
+    id: 'finish',
+    title: 'The Builder finishes her',
+    text: 'A new hero cannot fight until the Builder (here) has finished her. It goes to the last hero placed. Right-click any unfinished hero to send it to her.',
+    anchor: 'builder',
+    show: (sim) => prep(sim) && sim.state.heroes.some((h) => !isFinished(h)),
+    done: (sim) => sim.state.wave > 0 || sim.state.heroes.some(isFinished),
   },
   {
     id: 'start',
@@ -79,6 +95,16 @@ const TIPS: readonly Tip[] = [
     anchor: 'builder',
     show: (sim) => sim.state.phase === 'combat' && sim.state.wave === 1,
     done: (sim) => sim.state.wave > 1 || (sim.state.wave === 1 && prep(sim)),
+  },
+  {
+    id: 'command',
+    title: 'More heroes on the field',
+    text: 'Command (the flag at the top) is how many heroes may stand on the field. You start with 1. Buy more at the Tavern: open it with T, then press C.',
+    anchor: 'command',
+    // Early: the moment a hero waits on the bench and the field is full, even before wave 1.
+    show: (sim) => prep(sim) && ((sim.state.bench.length > 0 && sim.state.heroes.length >= sim.state.command) || sim.state.wave >= 1),
+    done: (sim) => sim.state.stats.commandBought > 0,
+    early: true,
   },
   {
     id: 'items',
@@ -126,14 +152,6 @@ const TIPS: readonly Tip[] = [
     show: (sim) => prep(sim) && sim.state.wave >= 2,
     done: (sim) => sim.state.contracts.some((c) => c.accepted),
   },
-  {
-    id: 'command',
-    title: 'More heroes on the field',
-    text: 'Command (the flag at the top) is how many heroes may stand on the field. Buy more at the Tavern: open it with T, then press C.',
-    anchor: 'command',
-    show: (sim) => prep(sim) && sim.state.wave >= 3,
-    done: (sim) => sim.state.stats.commandBought > 0,
-  },
 ];
 
 export const TUTORIAL_KEY = 'riftward.tutorial';
@@ -141,11 +159,14 @@ export const TUTORIAL_KEY = 'riftward.tutorial';
 export function loadTutorial(store: KeyValueStore): TutorialState {
   try {
     const raw = JSON.parse(store.getItem(TUTORIAL_KEY) ?? 'null') as Partial<TutorialState> | null;
-    if (raw && typeof raw.next === 'number') return { next: Math.max(0, Math.floor(raw.next)), off: raw.off === true };
+    if (raw && typeof raw.next === 'number') {
+      const early = Array.isArray(raw.early) ? raw.early.filter((id): id is string => typeof id === 'string') : [];
+      return { next: Math.max(0, Math.floor(raw.next)), off: raw.off === true, early };
+    }
   } catch {
     // A damaged entry starts the tips again.
   }
-  return { next: 0, off: false };
+  return { next: 0, off: false, early: [] };
 }
 
 export function saveTutorial(store: KeyValueStore, state: TutorialState): void {
@@ -156,6 +177,15 @@ export function saveTutorial(store: KeyValueStore, state: TutorialState): void {
   }
 }
 
+/** Index of an `early` tip further down the list whose moment has come, or -1. */
+function earlyIndex(state: TutorialState, sim: Sim): number {
+  for (let i = state.next + 1; i < TIPS.length; i++) {
+    const tip = TIPS[i]!;
+    if (tip.early && !state.early.includes(tip.id) && !tip.done(sim) && tip.show(sim)) return i;
+  }
+  return -1;
+}
+
 /**
  * Moves past every tip the player has already done, in order. Returns true
  * when the place changed, so the caller saves it.
@@ -163,21 +193,30 @@ export function saveTutorial(store: KeyValueStore, state: TutorialState): void {
 export function advanceTutorial(state: TutorialState, sim: Sim): boolean {
   if (state.off) return false;
   const start = state.next;
-  while (state.next < TIPS.length && TIPS[state.next]!.done(sim)) state.next++;
-  return state.next !== start;
+  const earlyDone = state.early.length;
+  for (let i = state.next + 1; i < TIPS.length; i++) {
+    const tip = TIPS[i]!;
+    if (tip.early && !state.early.includes(tip.id) && tip.done(sim)) state.early.push(tip.id);
+  }
+  while (state.next < TIPS.length && (state.early.includes(TIPS[state.next]!.id) || TIPS[state.next]!.done(sim))) state.next++;
+  return state.next !== start || state.early.length !== earlyDone;
 }
 
 /** "Got it": ends the shown tip even if the player has not done it. */
-export function dismissTip(state: TutorialState): void {
-  if (state.next < TIPS.length) state.next++;
+export function dismissTip(state: TutorialState, sim: Sim): void {
+  const early = earlyIndex(state, sim);
+  if (early >= 0) state.early.push(TIPS[early]!.id);
+  else if (state.next < TIPS.length) state.next++;
 }
 
 /** The tip to show now, or null. */
 export function currentTip(state: TutorialState, sim: Sim): TipView | null {
   if (state.off || state.next >= TIPS.length) return null;
-  const tip = TIPS[state.next]!;
-  if (!tip.show(sim)) return null;
-  return { id: tip.id, title: tip.title, text: tip.text, anchor: tip.anchor, step: state.next + 1, total: TIPS.length };
+  const early = earlyIndex(state, sim);
+  const index = early >= 0 ? early : state.next;
+  const tip = TIPS[index]!;
+  if (early < 0 && !tip.show(sim)) return null;
+  return { id: tip.id, title: tip.title, text: tip.text, anchor: tip.anchor, step: index + 1, total: TIPS.length };
 }
 
 export const TIP_COUNT = TIPS.length;
