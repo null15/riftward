@@ -204,11 +204,14 @@ stamped in seconds, so impact timing can be checked).
 
 The HUD is a port of round 4 mockup 01 (`src/ui/hud`, CSS in `hud.css`,
 scaled by window height). The menu and result screens use the graphite
-plate (`src/ui/hud/Screens.tsx`). Every session opens on the title: full-bleed
-key art (`src/ui/hud/art/key.webp`) with live type, Play focused (Enter
-starts), and two sheets on the plate: Loadout, the account talent tree
-(`src/data/loadout.ts`, rules in `src/meta/loadout.ts`; DESIGN.md 3.7), and
-Profile, with stats, hero medals and prestige. The loadout's perks
+plate (`src/ui/hud/Screens.tsx`). Every session opens on the title, its own
+ink skin (`.ink-front`, ask A26, DESIGN.md 3.0): full-bleed key art
+(`src/ui/hud/art/key.webp`, encoded by `tools/art/keyart.py`), a brush
+wordmark on a magenta swipe (mask from `tools/art/brush.py`), text rows
+walked with the arrow keys (Play focused, Enter starts), and two framed
+sheets: Loadout, the account talent tree (`src/data/loadout.ts`, rules in
+`src/meta/loadout.ts`; DESIGN.md 3.7), and Profile, with stats, hero medals
+and prestige. The loadout's perks
 (`RunPerks`, `src/sim/perks.ts`) reach the sim through `SimOptions.perks`;
 no loadout gives the same run as before the tree.
 The talent pick breaks from the plate on purpose: slanted ink plates over a

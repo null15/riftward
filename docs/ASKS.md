@@ -5,8 +5,18 @@ and its state. States: open, in progress, done (seen in the preview), done
 (unseen), waiting on owner. A note is done only when it has been seen working
 in the game. Newest round first.
 
-Rows 29 to 53 use the ids A01 to A25 in commit messages and DESIGN.md. "On
+Rows 29 to 53 use the ids A01 to A25 in commit messages and DESIGN.md, and
+rows 54 on continue from A26. "On
 main" means committed but not yet seen in the deployed build.
+
+## Round 2026-12-12, evening notes
+
+| # | Owner's note | Reading | State |
+| --- | --- | --- | --- |
+| 54 (A26) | "Reprompt and redo title screen, be unique and make UI look cool, dont need to stick to graphite here, something like this blows hard" [reference 1: a dark ink-brush title, huge brush lettering top left, a menu of text rows with a brush-stroke highlight, key hints bottom left, a warrior filling the right] [reference 2, sent with no text: "Choose your relic", four numbered dark cards with thin gold frames, art on top, coloured segmented stat bars] | New key art and a new title layout with the reference's energy (big brush wordmark, text-row menu with a brush highlight, key hints), in Riftward's own world and colours, not the reference's (no red moon, crows, mask or pagodas). The title's Loadout and Profile sheets take the card look of reference 2. Graphite stays for the in-game HUD. | in progress |
+| 55 (A27) | "I want to mix the game with RPG elements on heroes, gear stats, portal sending stuff unlocks stuff, each portal used +1 level on that meaning harder but better stuff, certain thresholds unlock some stuff, heroes can be sent on adventure to collect but unavailable to defend for whatever long adventure is and more. COOK. DELIVER. ONE-SHOT. DYNAMICO GAMEPLAY MUCH FUN!" | Each Portal slot levels up when used (bigger contracts, better rewards); the Portal's total uses (attunement) unlock expeditions and other run perks at thresholds; heroes go on expeditions through the Portal for a few waves and come back with loot, away from the defence; every item rolls random stats scaled by its item level. | in progress (rules by a sim agent; HUD by the lead) |
+| 56 (A28) | "Dont overexplain, like you dont need to spell out the difficulty name, just the skulls is enough to tell users how risky it is. Theres over explanation in several places, fix. brief. concise." | Skulls alone on the Portal cards; a sweep of every HUD text (blurbs, tooltips, sheet footers) down to what a player needs. | in progress |
+| 57 (A29) | "btw completely rework the loadout and profile to accomodate and match the new UI and make it even more expansive and in-depth, its barebones right now. Profile should contain a lot more info like data on runs so far and whatnot, then you have Progression and in there you can see account XP, what u get for each lvl on account XP and blabla, then talent tree then prestige and blabla, get it?" | The title's sheets become two wide framed screens in the A26 skin. Progression: account XP and level, a track of every level's reward (loadout points, heroes, titles) and of every Adventure's clear reward, the talent tree, prestige. Profile: lifetime numbers, a record per Adventure, a card per hero with her numbers, and the history of recent runs. The save records the run details this needs (save version 3). | in progress |
 
 ## Round 2026-12-12, third playtest (three Adventures played; Nightveil preview)
 
@@ -36,7 +46,7 @@ main" means committed but not yet seen in the deployed build.
 | 50 (A22) | "Units need a mana bar as well so you can tell how much mana someone currently has." | A mana bar under each hero on the field. | done (seen in the preview) |
 | 51 (A23) | "Mobs each round should be randomized, not always same mobs ... Give ability to see what mobs will spawn next and the 2 after it." | Seeded random wave make-up (similar threat, different enemies and traits); the HUD shows the next three waves. | done (seen in the preview: the next wave and the two after it beside Start wave, between waves and during one) |
 | 52 (A24) | "The 2D texture aside of 3 still looks slop. [line-up: Juno, Kaede and Lysa circled; Brann, Orrin, Ilyra, Aurel and Hilde crossed out] ... like this is the kind of stuff thats cool [bold ink title art]" | Redraw the five crossed-out portraits, bolder, keeping each one matched to her 3D model. Direction from the reference only; none of its palette, motifs or art. | done (seen in the running HUD: hero card portrait, talent-pick figure, Profile and Menu medals; the 3D canvas was hidden for those screenshots because the machine was under load, so the 2D and 3D were not seen side by side) |
-| 53 (A25) | "change the start screen, no need to show all characters, make it catch the users attention. Loadout, profile view, prestige, account lvl blabla then play when ready." | A title with one striking key art, and panels for Loadout, Profile, Prestige and account level before Play. | done (seen in the preview at 1024x640 and 1920x1080: key art title, Play focused, Loadout and Profile sheets, prestige) |
+| 53 (A25) | "change the start screen, no need to show all characters, make it catch the users attention. Loadout, profile view, prestige, account lvl blabla then play when ready." | A title with one striking key art, and panels for Loadout, Profile, Prestige and account level before Play. | done (seen in the preview at 1024x640 and 1920x1080: key art title, Play focused, Loadout and Profile sheets, prestige); its graphite title is superseded by A26 |
 
 ## Round 2026-12-12, second playtest (Nightveil preview)
 

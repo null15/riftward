@@ -542,16 +542,25 @@ Everything in this section is **DEFAULT** unless marked otherwise.
 
 The game is called **Riftward** (owner, 2026-12-12); the name and the line
 under it live in `src/ui/brand.ts`. Every session opens on the title screen
-(`src/ui/hud/Screens.tsx`): the live map of the Adventure behind a dark scrim
-on the left and bottom, the name as live type, the account's unlocked heroes
-standing on the right as their 2D portraits, and one graphite panel with the
-Adventure choice (shown once a second Adventure is open), Play (focused on
-load, so Enter plays) and the account level. Behind the title the map takes no
-input (`inert`), the building nameplates are hidden and Escape does nothing.
-Play lifts the title over a run that is already built, so there is no second
-wait. The in-run menu and the result screen are windows of the same plate over
-the dimmed game. Starting a new Adventure from the menu while a run is going
-asks for a second press within 3 s, since it abandons the run.
+(`src/ui/hud/Screens.tsx`, ask A26), its own skin rather than graphite: the key
+art full bleed (Kaede before the torn rift, ink-brush anime), a dark violet
+scrim on the left, the name as live type in a brush face (Permanent Marker) on
+a magenta brush swipe with a gilt diamond seal, the line between gilt
+diamonds, and a column of text rows in Marcellus SC: Play (with the Adventure
+and its map under it), Loadout (with the free points) and Profile. The focused
+row lies on the same magenta brush stroke, which grows from the left in 160 ms;
+hover focuses a row. Up and Down walk the rows, Left and Right pick the
+Adventure (diamond pips under Play once a second one is open), Enter presses,
+and key hints sit bottom left. The wordmark scales with the window width so it
+never reaches Kaede's face (88 px at 1024x640, 120 px from 1080p). The stroke
+is a mask painted by `tools/art/brush.py`. Loadout and Profile open as framed
+sheets (a gilt line, a dark gap, a fainter gilt line) of numbered cards with
+segmented bars. Behind the title the map takes no input (`inert`), the
+building nameplates are hidden and Escape returns focus to Play. Play lifts
+the title over a run that is already built, so there is no second wait. The
+in-run menu and the result screen stay graphite windows over the dimmed game.
+Starting a new Adventure from the menu while a run is going asks for a second
+press within 3 s, since it abandons the run.
 
 ### 3.0.1 First-run tips (DEFAULT, 2026-12-12)
 
@@ -1441,10 +1450,11 @@ twice. Raw downloads go to `assets-src/` (git-ignored).
   have a dark mass beside the face. Brann, Orrin, Ilyra, Aurel and Hilde were
   redrawn to those rules at an eye-level camera, with no floating effects.
   Ilyra and Aurel stay the palest (white and gold costumes). The title key
-  art (`src/ui/hud/art/key.webp`, 2560 by 1440, and `key-small.webp`) is
-  Kaede mid draw-cut in graphite and teal with amber accents and a calm left
-  40% for the menu; nothing of the owner's card-game reference was fed to the
-  generator, and its palette, star motif and frame are not used. Every item
+  art (`src/ui/hud/art/key.webp`, 2560 by 1440, and `key-small.webp`) is v4
+  since ask A26: Kaede in ink-brush anime before the torn magenta rift, a
+  dark calm left for the menu; her sword arm was redrawn after the owner's
+  note that it was anatomically off. None of the owner's references were fed
+  to the generator. Every item
   has a 128 px painted icon without a frame (`src/ui/hud/items`); the HUD
   draws the rarity frame. Prompts, picks and costs: `docs/notes/portraits-v3.md`.
   To re-cut a portrait elsewhere, copy `tools/meshy/concepts/<id>-v2/portrait-v3.webp`

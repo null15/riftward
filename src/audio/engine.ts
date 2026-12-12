@@ -520,7 +520,9 @@ export function createAudio(store: KeyValueStore): Audio {
       });
       root.addEventListener('focusin', (e) => {
         const el = target(e);
-        if (el && el.matches(':focus-visible') && el !== hovered) play('ui.hover');
+        // A control that takes focus on hover (the title's rows) is focused before pointerover reaches this
+        // listener: the element under the pointer has its sound from the hover.
+        if (el && el.matches(':focus-visible') && el !== hovered && !el.matches(':hover')) play('ui.hover');
       });
       // Registered after React's own listener on the same root, so a game sound answering
       // this click (a purchase, a window opening) has already played and outranks it.

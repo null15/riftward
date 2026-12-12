@@ -331,3 +331,29 @@ matched what was charged:
 
 Usage went from 28,539 to 31,697 of 40,000. That leaves 8,303 credits
 (20.8% of the month), above the 8,000 reserve.
+
+## 4. Title key art v4 (A26)
+
+The owner asked for a new, more striking title in the energy of two
+references (an ink-brush title and a set of numbered relic cards). Neither
+reference was uploaded or described to the generator by its content; the
+prompt describes Riftward's own scene.
+
+- **Flow:** "Riftward art v3" (`X0wq1LZGyRLIlZjn6lSS`). Node
+  `C9bup8mZ1ZwpxfLScCQC`, GPT Image 2.6 with Kaede's turnaround sheet and v2
+  portrait as references, 16:9 2K: Kaede low angle, katana drawn, the torn
+  rift behind her, the spire of the Ward far right, ink-brush texture, an
+  empty dark left. Two takes, generations `rJYII6hYbYTLQ3Qi3FyO` (A) and
+  `Otp42onJNAYJfZLElnkI` (B), 424 credits each. B was picked.
+- **Arm fix:** the owner: "looks cool but arm looks off, anatomically not
+  correct" (her right upper arm came out of the sleeve at her waist). B was
+  uploaded (asset `mym6bMiFQTmIVEifpLlN`) and edited in node
+  `FndPRu47QlZGCDJLeQZv` (GPT Image 2.6, 16:9 2K, high) with a prompt that
+  fixes only that arm: from the shoulder through the wide sleeve, the elbow
+  below its hem, the forearm to the same hilt. Two takes, 350 credits each:
+  `lbtlcPuqCq1Qciu9OGdL` (C, shipped: the arm runs from the shoulder through
+  the sleeve without a break) and `vQDg2QZtUlwaPkg4kcJU`.
+- **Encode:** `python3 -I tools/art/keyart.py C.png` (no shift): 503 KB and
+  163 KB. A26 art spent 1,548 credits in all.
+- **Type:** Permanent Marker (Apache 2.0) and Marcellus SC (OFL), the Latin
+  woff2 files from Fontsource, licences beside them in `src/ui/hud/fonts`.
