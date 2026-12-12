@@ -31,13 +31,13 @@ HEAD_HEIGHTS = {'kaede': 0.34}
 # Where a mid-thigh portrait's face is, when a hat, crown, hammer or raised hand would pull the
 # automatic crop off it: (centre x, top, height) as fractions of the source image's width and height.
 HEAD_BOXES = {
-    'brann': (0.47, 0.0, 0.34),
-    'orrin': (0.53, 0.0, 0.34),
+    'brann': (0.46, 0.0, 0.34),
+    'orrin': (0.50, 0.0, 0.34),
     'juno': (0.57, 0.0, 0.38),
-    'hilde': (0.62, 0.0, 0.36),
+    'hilde': (0.52, 0.0, 0.34),
     'lysa': (0.50, 0.0, 0.40),
-    'ilyra': (0.48, 0.0, 0.34),
-    'aurel': (0.48, 0.0, 0.36),
+    'ilyra': (0.52, 0.04, 0.33),
+    'aurel': (0.47, 0.04, 0.31),
     'elowen': (0.45, 0.0, 0.36),
 }
 
