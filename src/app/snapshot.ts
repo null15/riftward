@@ -37,9 +37,10 @@ import type {
   MeterView,
   TalentPickView,
   TalentSlotView,
+  TipLine,
   TopView,
 } from '@/ui/store';
-import { effectText, itemIcon, itemLines, num, percent, rewardText, talentLines } from './describe';
+import { effectParts, effectText, itemIcon, itemLines, num, percent, rewardText, talentLines } from './describe';
 
 /** View state owned by the app: everything the HUD shows that is not sim state. */
 export interface ViewState {
@@ -251,23 +252,29 @@ function heroView(sim: Sim, view: ViewState): HeroView | null {
   const onField = s.heroes.includes(hero);
   const k = balance.attr;
   const pct = (x: number) => percent(Math.round(x * 1000) / 1000);
-  const mainLine = (key: Attribute) =>
+  const mainLine = (key: Attribute): TipLine[] =>
     key === def.primary ? [`Her main attribute: each point also adds ${num(k.damagePerPrimary)} damage to her attacks.`] : [];
+  const per = (x: string): string => `+${x} per point`;
   // What each attribute does, with her current totals (DESIGN.md section 3.2; formulas in src/sim/stats.ts).
-  const attributeTip: Record<Attribute, string[]> = {
+  // Rows, one fact each, so a tooltip reads at a glance (ask A15).
+  const attributeTip: Record<Attribute, TipLine[]> = {
     str: [
-      `Each point adds ${pct(k.stunPowerPerStr)} stun and knockback power.`,
+      { label: 'Stun and knockback power', value: per(pct(k.stunPowerPerStr)) },
       ...mainLine('str'),
-      `Her stun power now: ${pct(st.stunPower)}.`,
+      { label: 'Her stun power now', value: pct(st.stunPower), tone: 'str' },
     ],
     agi: [
-      `Each point adds ${pct(k.attackSpeedPerAgi)} attack speed and ${pct(k.critPerAgi)} critical chance.`,
+      { label: 'Attack speed', value: per(pct(k.attackSpeedPerAgi)) },
+      { label: 'Critical chance', value: per(pct(k.critPerAgi)) },
       ...mainLine('agi'),
     ],
     int: [
-      `Each point adds ${num(k.abilityPowerPerInt)} ability power, ${num(k.manaPerInt)} mana and ${num(k.manaRegenPerInt)} mana per second.`,
+      { label: 'Ability power', value: per(num(k.abilityPowerPerInt)) },
+      { label: 'Mana', value: per(num(k.manaPerInt)) },
+      { label: 'Mana per second', value: per(num(k.manaRegenPerInt)) },
       ...mainLine('int'),
-      `Her ability power now: ${num(Math.round(st.abilityPower))}. Mana per second: ${num(Math.round(st.manaRegen * 10) / 10)}.`,
+      { label: 'Her ability power now', value: num(Math.round(st.abilityPower)), tone: 'int' },
+      { label: 'Her mana per second now', value: num(Math.round(st.manaRegen * 10) / 10), tone: 'mana' },
     ],
   };
   const attribute = (key: Attribute) => ({ label: ATTRIBUTE_CARD[key], value: String(Math.round(st[key])), hi: key === def.primary, tip: attributeTip[key] });
@@ -301,10 +308,10 @@ function heroView(sim: Sim, view: ViewState): HeroView | null {
         label: 'Damage',
         value: num(Math.round(st.damage)),
         hi: false,
-        tip: ['Damage of each attack, before the target\'s armour.', `${ATTRIBUTE_LABEL[def.primary]}, her main attribute, adds ${num(k.damagePerPrimary)} per point.`],
+        tip: ['Damage of each attack, before the target\'s armour.', { label: `Per point of ${ATTRIBUTE_LABEL[def.primary]} (main)`, value: `+${num(k.damagePerPrimary)}` }],
       },
       attribute('str'),
-      { label: 'Speed', value: st.attackSpeed.toFixed(2), hi: false, tip: ['Attacks per second.', `Each point of Agility adds ${pct(k.attackSpeedPerAgi)}.`] },
+      { label: 'Speed', value: st.attackSpeed.toFixed(2), hi: false, tip: ['Attacks per second.', { label: 'Per point of Agility', value: `+${pct(k.attackSpeedPerAgi)}` }] },
       attribute('agi'),
       { label: 'Range', value: num(Math.round(st.range * 10) / 10), hi: false, tip: ['How far she reaches, in road tiles.'] },
       attribute('int'),
@@ -312,13 +319,18 @@ function heroView(sim: Sim, view: ViewState): HeroView | null {
         label: 'Critical',
         value: percent(Math.round(st.critChance * 100) / 100),
         hi: false,
-        tip: [`Chance that an attack deals ×${num(st.critMultiplier)} damage.`, `Each point of Agility adds ${pct(k.critPerAgi)}, up to ${pct(balance.critCap)}.`],
+        tip: [
+          'Chance that an attack is a critical hit.',
+          { label: 'Critical damage', value: `×${num(st.critMultiplier)}`, tone: 'gold' },
+          { label: 'Per point of Agility', value: `+${pct(k.critPerAgi)}` },
+          { label: 'Highest chance', value: pct(balance.critCap) },
+        ],
       },
       {
         label: 'Mana',
         value: String(Math.round(st.maxMana)),
         hi: false,
-        tip: ['Spent on her active talents.', `She regains ${num(Math.round(st.manaRegen * 10) / 10)} per second. Intelligence adds more.`],
+        tip: ['Spent on her active talents.', { label: 'Regained per second', value: num(Math.round(st.manaRegen * 10) / 10), tone: 'mana' }, 'Intelligence adds more.'],
       },
     ],
     innate: def.innate.map(effectText),
@@ -387,7 +399,21 @@ function talentPickView(sim: Sim, view: ViewState): TalentPickView | null {
     ultimate: slot === sim.content.balance.talentSlotLevels.length - 1,
     cards: hero.offers[slot]!.map((id) => {
       const def = sim.talentDefs.get(id)!;
-      return { id, name: def.name, kind: def.kind, lines: talentLines(def) };
+      // The main effect is the first that is not a plain stat, so a talent that adds a stat and acts on hit
+      // stamps "On hit".
+      const parts = def.effects.map(effectParts);
+      const main = parts.find((p) => p.when !== 'Always on') ?? parts[0]!;
+      return {
+        id,
+        name: def.name,
+        kind: def.kind,
+        lines: talentLines(def),
+        when: main.when,
+        mana: main.mana ?? null,
+        cooldown: main.cooldown ?? null,
+        chance: main.chance ?? null,
+        text: parts.map((p) => (p === main || p.when === main.when ? p.text : `${p.when}: ${p.text}`)),
+      };
     }),
     more: waiting.length - 1,
   };

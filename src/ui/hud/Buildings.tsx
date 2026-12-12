@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { BUILDINGS, type BuildingId } from '@/data/buildings';
 import { useActions, useSection } from '@/ui/context';
 import { baneOf, baneSentence, baneShort } from './bane';
-import { Coin, Icon, Portrait, Price, Window, clearTip, rarityClass, rarityName, tipProps } from './kit';
+import { Coin, Icon, Portrait, Price, Window, clearTip, rarityClass, rarityFrame, rarityName, tipProps } from './kit';
 
 const ATTRIBUTE_NAME = { str: 'Strength', agi: 'Agility', int: 'Intelligence' } as const;
 
@@ -206,7 +206,7 @@ function Forge() {
             <button
               key={item.uid}
               type="button"
-              className={`medal slot full ${pick.includes(item.uid) ? 'on' : ''}`}
+              className={`medal slot full ${rarityFrame(item.rarity)} ${pick.includes(item.uid) ? 'on' : ''}`}
               aria-label={item.name}
               aria-pressed={pick.includes(item.uid)}
               onClick={() => toggle(item.uid)}
@@ -264,7 +264,7 @@ export function Armoury() {
               onActivate={() => send({ type: 'buyItem', slot })}
               tip={{ title: offer.name, sub: rarityName(offer.rarity), titleClass: rarityClass(offer.rarity), lines: [...offer.lines, 'It goes to the stash.'] }}
             >
-              <div className="medal slot full">
+              <div className={`medal slot full ${rarityFrame(offer.rarity)}`}>
                 <Icon name={offer.icon} />
               </div>
               <div className="grow">

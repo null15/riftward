@@ -1,5 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type ReactNode } from 'react';
 import type { Rarity } from '@/sim';
+import type { TipLine, TipTone } from '../store';
 import sprite from './icons.svg?raw';
 
 /** Small parts shared by the HUD: icons, portraits, tooltips. */
@@ -47,6 +48,8 @@ export function Portrait({ heroId, className, children }: { heroId: string; clas
 
 export const rarityClass = (rarity: Rarity): string => `r-${rarity}`;
 export const rarityName = (rarity: Rarity): string => rarity.charAt(0).toUpperCase() + rarity.slice(1);
+/** An item's frame in its rarity's colour, as in WoW: white, green, blue, purple, orange (ask A13). */
+export const rarityFrame = (rarity: Rarity): string => `rf-${rarity}`;
 
 // ---------- tooltips ----------
 
@@ -55,8 +58,49 @@ export interface TipContent {
   /** Short line under the title, for example the rarity or the kind of talent. */
   sub?: string;
   titleClass?: string;
-  lines?: string[];
+  /** A number shown large at the right of the title (a stat's value). */
+  value?: string;
+  valueTone?: TipTone;
+  lines?: TipLine[];
 }
+
+/** Words drawn in their own colour wherever a tooltip sentence names them. */
+const WORD_TONE: Record<string, TipTone> = { Strength: 'str', Agility: 'agi', Intelligence: 'int', Intellect: 'int', mana: 'mana', Mana: 'mana' };
+/** Attribute names, numbers (with a sign, a decimal, a percent) and multipliers such as ×1.5. */
+const TOKEN = /(\b(?:Strength|Agility|Intelligence|Intellect|[Mm]ana)\b|×\s?\d+(?:\.\d+)?|(?<![\w.])[+\-−]?\d+(?:\.\d+)?%?(?![A-Za-z\d]))/g;
+/** A lead-in such as "On hit:" or "Every 3rd hit:", drawn bold. */
+const LEAD = /^([A-Z][^:.]{1,30}):\s/;
+/** A line that tells the player what to press: it goes to the footer. */
+const HINT = /^(Click|Right-click|Keys? |Press |Drag |Space )/;
+
+/** A sentence with its numbers and attribute names coloured, and its lead-in in bold. */
+export function Rich({ text }: { text: string }) {
+  const lead = LEAD.exec(text);
+  const rest = lead ? text.slice(lead[0].length) : text;
+  const parts: ReactNode[] = [];
+  let at = 0;
+  for (const match of rest.matchAll(TOKEN)) {
+    const index = match.index ?? 0;
+    if (index > at) parts.push(rest.slice(at, index));
+    const word = match[0];
+    const tone = WORD_TONE[word];
+    parts.push(
+      <span key={index} className={tone ? `tone-${tone}` : 't-num'}>
+        {word}
+      </span>,
+    );
+    at = index + word.length;
+  }
+  if (at < rest.length) parts.push(rest.slice(at));
+  return (
+    <>
+      {lead && <span className="t-lead">{lead[1]}: </span>}
+      {parts}
+    </>
+  );
+}
+
+const isHint = (line: TipLine): boolean => (typeof line === 'string' ? HINT.test(line) : 'hint' in line);
 
 interface TipState {
   content: TipContent;
@@ -138,14 +182,36 @@ export function Tooltip() {
   // Centred on the element and kept inside the window.
   const left = Math.max(8, Math.min(window.innerWidth - 288, state.x - 140));
   const place = flipped === state ? { top: state.yBelow + 8 } : { bottom: window.innerHeight - state.y + 8 };
+  const lines = content.lines ?? [];
+  const body = lines.filter((line) => !isHint(line));
+  const hints = lines.filter(isHint);
   return (
     <div ref={ref} className="tip" style={{ left, ...place }}>
-      <div className={`nm ${content.titleClass ?? ''}`}>{content.title}</div>
+      <div className="t-hd">
+        <div className={`nm ${content.titleClass ?? ''}`}>{content.title}</div>
+        {content.value && <div className={`t-val ${content.valueTone ? `tone-${content.valueTone}` : ''}`}>{content.value}</div>}
+      </div>
       {content.sub && <div className="sub">{content.sub}</div>}
-      {content.lines && content.lines.length > 0 && (
+      {body.length > 0 && (
         <div className="lines">
-          {content.lines.map((line) => (
-            <div key={line}>{line}</div>
+          {body.map((line, i) =>
+            typeof line === 'string' ? (
+              <p key={i}>
+                <Rich text={line} />
+              </p>
+            ) : 'label' in line ? (
+              <div key={i} className="t-row">
+                <span>{line.label}</span>
+                <b className={line.tone ? `tone-${line.tone}` : undefined}>{line.value}</b>
+              </div>
+            ) : null,
+          )}
+        </div>
+      )}
+      {hints.length > 0 && (
+        <div className="hints">
+          {hints.map((line, i) => (
+            <p key={i}>{typeof line === 'string' ? line : 'hint' in line ? line.hint : ''}</p>
           ))}
         </div>
       )}

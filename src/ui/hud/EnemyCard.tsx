@@ -25,7 +25,7 @@ export function EnemyCard() {
       </div>
       <div className="well e-stats">
         {enemy.stats.map((stat) => (
-          <div key={stat.label} {...tipProps({ title: `${stat.label} ${stat.value}`, lines: stat.tip })}>
+          <div key={stat.label} {...tipProps({ title: stat.label, value: stat.value, lines: stat.tip })}>
             <span className="sub">{stat.label}</span>
             <span className="nm num">{stat.value}</span>
           </div>

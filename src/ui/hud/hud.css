@@ -14,7 +14,8 @@
   --accent: #46d0bd; --accent-rgb: 70, 208, 189; --accent-deep: #2e7d72; --accent-darker: #1d564f; --gold: #ecc46a;
   --ink: #e9edf1; --ink-hi: #f3f5f7; --ink-lo: #9aa5b1; --edge: #66717d; --edge-lo: #4d5762; --shadow: #0a0c0e;
   --btn-hi: #3a424c; --btn-lo: #2a3038; --btn-edge: #5c6672; --bad: #f07a64;
-  --r-common: #e3e8ec; --r-uncommon: #6fdc9a; --r-rare: #6fb6ff; --r-epic: #d58cff; --r-legendary: #f3c560;
+  /* Rarity in WoW's colours (owner, 2026-12-12, ask A13): white, green, blue, purple, orange. */
+  --r-common: #e6e9ec; --r-uncommon: #4fe063; --r-rare: #4a98ff; --r-epic: #b866ff; --r-legendary: #ff8a1f;
 }
 .hud { position: absolute; inset: 0; overflow: hidden; pointer-events: none; user-select: none; font: 600 15px/1.3 var(--f); color: var(--ink); }
 .hud * { box-sizing: border-box; }
@@ -171,6 +172,16 @@
 .hud .medal.emblem .ico { fill: #eaf1f8; }
 .hud .medal.slot.full { border-color: #8d98a4; background: radial-gradient(circle at 50% 40%, #2f3842, #14181c); }
 .hud button.medal.slot.full:hover { border-color: var(--accent); }
+/* Item frames in the rarity's colour (ask A13): a 2 px border, a glow inside and a tint behind the icon. Common stays plain steel-white. */
+.hud .medal.rf-common { --rc: var(--r-common); }
+.hud .medal.rf-uncommon { --rc: var(--r-uncommon); } .hud .medal.rf-rare { --rc: var(--r-rare); }
+.hud .medal.rf-epic { --rc: var(--r-epic); } .hud .medal.rf-legendary { --rc: var(--r-legendary); }
+.hud .medal.slot.full[class*='rf-'] { border: 2px solid color-mix(in srgb, var(--rc) 85%, #000);
+  background: radial-gradient(circle at 50% 45%, color-mix(in srgb, var(--rc) 26%, #1b2026), #0d1013 78%);
+  box-shadow: 0 0 0 1px var(--shadow), inset 0 0 9px color-mix(in srgb, var(--rc) 45%, transparent); }
+.hud .medal.slot.full.rf-common { border-color: #9aa3ad; background: radial-gradient(circle at 50% 45%, #2f3842, #14181c); box-shadow: 0 0 0 1px var(--shadow), inset 0 0 8px rgba(0, 0, 0, 0.6); }
+.hud .medal.slot.full.rf-legendary { box-shadow: 0 0 0 1px var(--shadow), 0 0 8px color-mix(in srgb, var(--rc) 55%, transparent), inset 0 0 10px color-mix(in srgb, var(--rc) 55%, transparent); }
+.hud button.medal.slot.full[class*='rf-']:hover { border-color: var(--rc); filter: brightness(1.15); }
 .hud .medal.node.ready { border-color: var(--accent); box-shadow: 0 0 0 1px var(--shadow), 0 0 12px rgba(var(--accent-rgb), 0.55), inset 0 0 10px rgba(var(--accent-rgb), 0.25); }
 .hud .medal.node.ready .ico { fill: var(--gold); }
 .hud .medal.node.picked { border-color: #8d98a4; background: radial-gradient(circle at 50% 40%, #2f3842, #14181c); }
@@ -265,15 +276,33 @@
 .hud .pick .k-active .pattern { background: repeating-linear-gradient(100deg, rgba(255, 255, 255, 0.16) 0 2px, transparent 2px 12px);
   -webkit-mask-image: radial-gradient(ellipse at 85% 80%, #000, transparent 75%); mask-image: radial-gradient(ellipse at 85% 80%, #000, transparent 75%); }
 .hud .pick .k-ultimate .pattern { background: repeating-conic-gradient(from 0deg at 82% 115%, rgba(236, 196, 106, 0.34) 0 5deg, transparent 5deg 13deg); }
-.hud .pick .big { position: absolute; right: 26px; bottom: 6px; font: italic 800 46px/1 var(--f); letter-spacing: -0.01em; color: #fff;
-  -webkit-text-stroke: 8px #07090b; paint-order: stroke fill; text-shadow: 5px 5px 0 color-mix(in srgb, var(--hc) 85%, #000); rotate: -4deg; }
-.hud .pick .k-ultimate .big { color: #ffe6a6; }
+/* Ask A10: the field says when the talent acts, in ink, and chips give its mana, cooldown and chance. */
+.hud .pick .when { position: absolute; right: 26px; bottom: 8px; max-width: calc(100% - 60px); text-align: right;
+  font: italic 800 30px/1 var(--f); letter-spacing: 0.01em; text-transform: uppercase; color: #fff;
+  -webkit-text-stroke: 7px #07090b; paint-order: stroke fill; text-shadow: 4px 4px 0 color-mix(in srgb, var(--hc) 85%, #000); rotate: -3deg; }
+.hud .pick .k-ultimate .when { color: #ffe6a6; }
+.hud .pick .when.long { font-size: 22px; }
+.hud .pick .chips { position: absolute; left: 54px; top: 10px; right: 20px; display: flex; flex-wrap: wrap; gap: 5px; }
+.hud .pick .chip { width: auto; min-width: 0; display: inline-flex; flex: none; align-items: center; gap: 4px; height: 22px; padding: 0 8px; border-radius: 2px; white-space: nowrap;
+  font: 800 12px/1 var(--f); color: #fff; background: rgba(7, 9, 11, 0.8); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.16); }
+.hud .pick .chip .ico { width: 12px; height: 12px; }
+.hud .pick .chip.c-mana { color: #9cc8ff; box-shadow: inset 0 0 0 1px rgba(100, 170, 255, 0.55); }
+.hud .pick .chip.c-mana .ico { fill: #64aaff; }
+.hud .pick .chip.c-cd { color: #e6ebf0; }
+.hud .pick .chip.c-cd .ico { fill: #c4ccd4; }
+.hud .pick .chip.c-chance { color: var(--gold); box-shadow: inset 0 0 0 1px rgba(236, 196, 106, 0.5); }
 .hud .pick .key { position: absolute; left: 24px; top: 10px; min-width: 22px; height: 22px; padding: 0 6px; border-radius: 2px;
   font: 800 13px/22px var(--f); text-align: center; color: var(--ink-hi); background: rgba(7, 9, 11, 0.75); box-shadow: inset 0 0 0 1px var(--edge-lo); }
 .hud .pick .txt { display: flex; flex-direction: column; gap: 3px; padding: 10px 28px 14px; }
-.hud .pick .kind { display: flex; align-items: center; gap: 6px; font: 800 11px/1.3 var(--f); letter-spacing: 0.12em; text-transform: uppercase; color: var(--ink-lo); }
-.hud .pick .kind .ico { width: 12px; height: 12px; color: var(--hc); }
-.hud .pick .k-ultimate .kind { color: var(--gold); }
+/* The kind as a coloured pill: passive green, active blue, ultimate gold (ask A10, "more color"). */
+.hud .pick .kind { display: inline-flex; align-self: flex-start; align-items: center; gap: 5px; height: 20px; padding: 0 8px; border-radius: 2px;
+  font: 800 11px/1 var(--f); letter-spacing: 0.12em; text-transform: uppercase; color: #8be6a3; background: rgba(76, 200, 120, 0.14);
+  box-shadow: inset 0 0 0 1px rgba(110, 220, 150, 0.45); }
+.hud .pick .kind .ico { width: 12px; height: 12px; fill: currentColor; }
+.hud .pick .k-active .kind { color: #9cc8ff; background: rgba(80, 150, 255, 0.14); box-shadow: inset 0 0 0 1px rgba(110, 170, 255, 0.5); }
+.hud .pick .k-ultimate .kind { color: var(--gold); background: rgba(236, 196, 106, 0.14); box-shadow: inset 0 0 0 1px rgba(236, 196, 106, 0.55); }
+.hud .pick .lines .t-num { font-weight: 800; color: var(--gold); }
+.hud .pick .lines .t-lead { font-weight: 800; color: var(--ink-hi); }
 .hud .pick .nm { font: 800 19px/1.2 var(--f); color: var(--ink-hi); }
 .hud .pick .lines { font: 600 14px/1.35 var(--f); color: var(--ink); }
 .hud .pick .line { display: block; }
@@ -285,7 +314,9 @@
   .hud .pick .fig { height: 300px; max-width: 206px; }
   .hud .pick.with-art .stage { padding-left: 168px; }
   .hud .pick .field { height: 70px; }
-  .hud .pick .big { font-size: 38px; }
+  .hud .pick .when { font-size: 24px; }
+  .hud .pick .when.long { font-size: 18px; }
+  .hud .pick .chips { top: 6px; }
   .hud .pick .who { font-size: 26px; }
   .hud .pick .lines { font-size: 13px; }
 }
@@ -352,9 +383,26 @@
 /* Tooltip: a small plate that follows what it describes. */
 .hud .tip { position: fixed; z-index: 50; max-width: 280px; padding: 8px 10px; border-radius: 4px; pointer-events: none;
   background: rgba(14, 17, 21, 0.97); border: 1px solid var(--edge); box-shadow: 0 0 0 1px var(--shadow), 0 8px 18px rgba(0, 0, 0, 0.6); font-size: 14px; }
-.hud .tip .nm { font-size: 15px; }
-.hud .tip .sub { font-size: 13px; }
-.hud .tip .lines { margin-top: 4px; line-height: 1.3; }
+.hud .tip .t-hd { display: flex; align-items: baseline; gap: 12px; }
+.hud .tip .nm { flex: 1; font-size: 15px; }
+.hud .tip .t-val { font: 800 18px/1 var(--f); }
+.hud .tip .t-val:not([class*='tone-']) { color: var(--ink-hi); }
+.hud .tip .sub { font-size: 12px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--ink-lo); }
+/* Ask A15: one line per row, numbers and attribute names in colour, hints in a dim footer. */
+.hud .tip .lines { display: flex; flex-direction: column; gap: 5px; margin-top: 7px; padding-top: 7px; border-top: 1px solid rgba(255, 255, 255, 0.08); line-height: 1.35; color: #d3dae1; }
+.hud .tip .lines p { margin: 0; }
+.hud .tip .t-lead { font-weight: 800; color: var(--ink-hi); }
+.hud .tip .t-num { font-weight: 800; color: var(--gold); }
+.hud .tip .t-row { display: flex; justify-content: space-between; gap: 16px; }
+.hud .tip .t-row > span { color: var(--ink-lo); }
+.hud .tip .t-row > b { font-weight: 800; }
+.hud .tip .t-row > b:not([class]) { color: var(--ink-hi); }
+.hud .tip .hints { margin-top: 7px; padding-top: 6px; border-top: 1px solid rgba(255, 255, 255, 0.08); font-size: 12px; font-style: italic; color: var(--ink-lo); }
+.hud .tip .hints p { margin: 0; }
+.hud .tone-gold { color: var(--gold); } .hud .tone-good { color: #7fe39a; } .hud .tone-bad { color: var(--bad); }
+.hud .tone-str { color: #ff8f73; } .hud .tone-agi { color: #84e07c; } .hud .tone-int { color: #7db8ff; }
+.hud .tone-mana { color: #64aaff; } .hud .tone-accent { color: var(--accent); }
+.hud .tip .tone-str, .hud .tip .tone-agi, .hud .tip .tone-int, .hud .tip .tone-mana { font-weight: 800; }
 
 /* Building nameplates. Drawn by the battlefield over each building (CSS2DRenderer), styled here with the HUD. */
 .bld-tags { font: 600 15px/1.3 var(--f); }

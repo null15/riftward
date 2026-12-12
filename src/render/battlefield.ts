@@ -139,11 +139,11 @@ const COLORS = {
 
 /** Item drop floaters take the HUD's rarity colours (hud.css, --r-*). */
 const DROP_COLOR: Record<Rarity, string> = {
-  common: '#e3e8ec',
-  uncommon: '#6fdc9a',
-  rare: '#6fb6ff',
-  epic: '#d58cff',
-  legendary: '#f3c560',
+  common: '#e6e9ec',
+  uncommon: '#4fe063',
+  rare: '#4a98ff',
+  epic: '#b866ff',
+  legendary: '#ff8a1f',
 };
 
 export function createBattlefield(

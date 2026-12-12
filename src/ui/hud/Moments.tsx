@@ -1,6 +1,6 @@
 import { useEffect, useState, type CSSProperties } from 'react';
 import { useActions, useSection } from '@/ui/context';
-import { Icon, clearTip, figureUrl, figureUrls } from './kit';
+import { Icon, Rich, clearTip, figureUrl, figureUrls } from './kit';
 
 /** How long the MVP cut-in stays, entrance and exit included, in wall-clock milliseconds. */
 const CUT_IN_MS = 2100;
@@ -8,21 +8,14 @@ const CUT_IN_MS = 2100;
 /** The kind's mark, as on the talent nodes of her card. */
 const KIND_ICON = { passive: 'star', active: 'bolt', ultimate: 'crit' } as const;
 const KIND_NAME = { passive: 'Passive', active: 'Active', ultimate: 'Ultimate' } as const;
-/** The cost an active talent's text opens with (describe.ts): "Cast every 5 s for 20 mana: ". */
-const CAST = /^Cast every ([\d.]+) s for ([\d.]+) mana: /;
-
-/** The number a card stamps across its art: "×6" for an action repeated, else the first percentage it names. */
-function headline(text: string): string | null {
-  const times = /, (\d+) times\./.exec(text);
-  if (times) return `×${times[1]}`;
-  return /\+?\d+(?:\.\d+)?%/.exec(text)?.[0] ?? null;
-}
+/** A chance, cost or cooldown without trailing zeros: 0.25 to "25%", 5 to "5". */
+const short = (x: number): string => String(Math.round(x * 10) / 10);
 
 /**
  * Three talent cards from the hero's own pool, along the bottom so the hero and her range stay in view. Each card is
  * a slanted plate in ink and the hero's colour: an art field patterned by kind (halftone for a passive, speed lines
- * for an active, rays for an ultimate) with the talent's number stamped across it, then its name, kind, cost and
- * text. Her figure stands beside them. The cards deal in once (under 280 ms; still with reduced motion); 1, 2 and 3
+ * for an active, rays for an ultimate) stamped with when the talent acts ("Every 3rd hit", "Cast") and chips for its
+ * mana, cooldown and chance (ask A10), then its kind in its colour, its name and its text with the numbers coloured. Her figure stands beside them. The cards deal in once (under 280 ms; still with reduced motion); 1, 2 and 3
  * pick while they are open (game.ts).
  */
 export function TalentPick() {
@@ -53,10 +46,6 @@ export function TalentPick() {
         </div>
         <div className="cards">
           {pick.cards.map((card, i) => {
-            const [first = '', ...rest] = card.lines;
-            const cast = CAST.exec(first);
-            const lines = cast ? [first.slice(cast[0].length), ...rest] : card.lines;
-            const big = headline(card.lines.join(' '));
             return (
               <button
                 key={card.id}
@@ -71,27 +60,34 @@ export function TalentPick() {
                 <span className="in">
                   <span className="field">
                     <span className="pattern" />
-                    {big && <span className="big num">{big}</span>}
                     <span className="key">{i + 1}</span>
+                    <span className="chips">
+                      {card.mana !== null && (
+                        <span className="chip c-mana">
+                          <Icon name="mana" />
+                          {short(card.mana)} mana
+                        </span>
+                      )}
+                      {card.cooldown !== null && (
+                        <span className="chip c-cd">
+                          <Icon name="reroll" />
+                          {short(card.cooldown)} s cooldown
+                        </span>
+                      )}
+                      {card.chance !== null && <span className="chip c-chance">{short(card.chance * 100)}% chance</span>}
+                    </span>
+                    <span className={`when ${card.when.length > 11 ? 'long' : ''}`}>{card.when}</span>
                   </span>
                   <span className="txt">
                     <span className="kind">
                       <Icon name={KIND_ICON[card.kind]} />
                       {KIND_NAME[card.kind]}
-                      {cast && (
-                        <>
-                          <span className="dot" />
-                          <span className="num">{cast[1]} s</span>
-                          <span className="dot" />
-                          <span className="num">{cast[2]} mana</span>
-                        </>
-                      )}
                     </span>
                     <span className="nm">{card.name}</span>
                     <span className="lines">
-                      {lines.map((line) => (
+                      {card.text.map((line) => (
                         <span key={line} className="line">
-                          {line}
+                          <Rich text={line} />
                         </span>
                       ))}
                     </span>

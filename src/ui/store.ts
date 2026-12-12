@@ -142,7 +142,7 @@ export interface HeroView {
   attributes: { key: Attribute; label: string; value: number }[];
   stats: { label: string; value: string }[];
   /** The eight numbers on the hero card, in reading order (left column then right, row by row); `hi` marks the primary attribute. */
-  card: { label: string; value: string; hi: boolean; /** What the number means, shown on hover. */ tip: string[] }[];
+  card: { label: string; value: string; hi: boolean; /** What the number means, shown on hover. */ tip: TipLine[] }[];
   innate: string[];
   talents: TalentSlotView[];
   items: (ItemView | null)[];
@@ -183,7 +183,7 @@ export interface EnemyView {
   hp: number;
   maxHp: number;
   /** Numbers in the stat well; each explains itself on hover. */
-  stats: { label: string; value: string; tip: string[] }[];
+  stats: { label: string; value: string; tip: TipLine[] }[];
   /** Plain sentences about what makes it special. */
   traits: string[];
   /** Effects on it now, with seconds left. */
@@ -210,9 +210,26 @@ export interface TalentPickView {
   heroLevel: number;
   slot: number;
   ultimate: boolean;
-  cards: { id: string; name: string; kind: TalentKind; lines: string[] }[];
+  cards: TalentCardView[];
   /** Other offers waiting after this one. */
   more: number;
+}
+
+/** One talent card of a pick, in parts (ask A10): when it acts and what it costs, then what it does. */
+export interface TalentCardView {
+  id: string;
+  name: string;
+  kind: TalentKind;
+  /** The whole text, as a tooltip shows it. */
+  lines: string[];
+  /** When the card's main effect acts: "On hit", "Every 3rd hit", "Cast", "Always on", "Aura". */
+  when: string;
+  /** Mana cost and cooldown in seconds of an active; the chance of a trigger, 0 to 1. */
+  mana: number | null;
+  cooldown: number | null;
+  chance: number | null;
+  /** What each effect does; an effect that acts at another moment than the main one keeps its lead-in. */
+  text: string[];
 }
 
 export interface ContractView {
@@ -308,6 +325,14 @@ export interface MenuView {
   /** A run is in progress, so starting another one abandons it. */
   running: boolean;
 }
+
+/**
+ * One line of a tooltip (ask A15, "Improve tooltips so it looks cleaner ... like newlines, colors"). A string is
+ * a sentence; its numbers and attribute names are coloured as it is drawn. A row is a label with its value on the
+ * right, coloured by tone. A hint ("Click to ...") goes to a dim footer under a rule.
+ */
+export type TipTone = 'gold' | 'good' | 'bad' | 'str' | 'agi' | 'int' | 'mana' | 'accent';
+export type TipLine = string | { label: string; value: string; tone?: TipTone } | { hint: string };
 
 /** A first-run tip (src/app/tutorial.ts). */
 export interface TipView {

@@ -132,21 +132,54 @@ export function actionsText(actions: readonly Action[]): string {
   return out.join(' ');
 }
 
+/**
+ * An effect in parts, for a talent card (ask A10, "Active, Passive, how much mana cost, cd, etc. ... The numbers
+ * dont make a lot of sense"): when it acts, what it costs, and what it does.
+ */
+export interface EffectParts {
+  /** When it acts: "Always on", "Aura", "On hit", "Every 3rd hit", "Cast". */
+  when: string;
+  /** Chance per trigger, below 1, or undefined. */
+  chance?: number;
+  /** An active's mana cost and cooldown in seconds. */
+  mana?: number;
+  cooldown?: number;
+  /** What it does, as a sentence. */
+  text: string;
+}
+
+export function effectParts(effect: Effect): EffectParts {
+  switch (effect.kind) {
+    case 'stat':
+      return { when: 'Always on', text: capital(`${modsText(effect.mods)}.`) };
+    case 'aura':
+      return {
+        when: 'Aura',
+        text: `${effect.self === false ? 'Other heroes' : 'Heroes'} within ${plural(effect.radius, 'cell')} gain ${modsText(effect.mods)}.`,
+      };
+    case 'trigger': {
+      const event = TRIGGER[effect.on];
+      const when = effect.every && effect.every > 1 ? `Every ${ordinal(effect.every)} ${event}` : `On ${event}`;
+      return { when, chance: effect.chance !== undefined && effect.chance < 1 ? effect.chance : undefined, text: actionsText(effect.actions) };
+    }
+    case 'active':
+      return { when: 'Cast', mana: effect.mana, cooldown: effect.cooldown, text: `${actionsText(effect.actions)}${TARGET_RULE[effect.target]}` };
+  }
+}
+
+const capital = (text: string): string => text.charAt(0).toUpperCase() + text.slice(1);
+
 export function effectText(effect: Effect): string {
+  const parts = effectParts(effect);
   switch (effect.kind) {
     case 'stat':
       return `${modsText(effect.mods)}.`;
     case 'aura':
-      return `${effect.self === false ? 'Other heroes' : 'Heroes'} within ${plural(effect.radius, 'cell')} gain ${modsText(effect.mods)}.`;
-    case 'trigger': {
-      const event = TRIGGER[effect.on];
-      let when = `On ${event}`;
-      if (effect.every && effect.every > 1) when = `Every ${ordinal(effect.every)} ${event}`;
-      if (effect.chance !== undefined && effect.chance < 1) when += ` (${percent(effect.chance)} chance)`;
-      return `${when}: ${actionsText(effect.actions)}`;
-    }
+      return parts.text;
+    case 'trigger':
+      return `${parts.when}${parts.chance !== undefined ? ` (${percent(parts.chance)} chance)` : ''}: ${parts.text}`;
     case 'active':
-      return `Cast every ${num(effect.cooldown)} s for ${num(effect.mana)} mana: ${actionsText(effect.actions)}${TARGET_RULE[effect.target]}`;
+      return `Cast every ${num(effect.cooldown)} s for ${num(effect.mana)} mana: ${parts.text}`;
   }
 }
 

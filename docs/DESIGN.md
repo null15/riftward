@@ -465,6 +465,33 @@ Consequences:
   at 1024 by 640. The plates rise in 200 ms, 40 ms apart, all in by 280 ms;
   reduced motion shows them still. Rules text says a repeated action once,
   with its count ("..., 5 times."), in place of five copies of it.
+  Third playtest (owner, 2026-12-12, ask A10: "display information a bit
+  easier, like more color. Active, Passive, how much mana cost, cd, etc. ...
+  The numbers dont make a lot of sense in the talent cards"): the stamped
+  number is gone. The ink stamp now says when the talent acts ("On hit",
+  "Every 3rd hit", "On critical hit", "Cast", "Always on", "Aura"); chips
+  above it give an active's mana (blue) and cooldown and a trigger's chance
+  (gold); the kind is a coloured pill (Passive green, Active blue, Ultimate
+  gold); the rules text colours its numbers. The parts come from
+  `effectParts` in `src/app/describe.ts`, not from parsing the text.
+- **Tooltips (owner, 2026-12-12, ask A15: "Improve tooltips so it looks
+  cleaner ... like newlines, colors"):** one look for every tooltip
+  (`Tooltip` in `src/ui/hud/kit.tsx`): the title with a value at its right
+  when it describes a number, the sub line in small capitals, a rule, then
+  one row per line. A sentence colours its numbers gold, the attribute names
+  in their colours (Strength red, Agility green, Intelligence blue, mana
+  blue) and its lead-in ("On hit:") in bold; a row is a label with its value
+  at the right; a line that says what to press ("Click to ...") goes to an
+  italic footer under a second rule. The hero card's stat tips are rows, one
+  fact each, with her current totals.
+- **Item rarity (owner, 2026-12-12, ask A13: "look in azeroth survivors for
+  rarity borders"):** items take WoW's rarity colours: Common white, Uncommon
+  green, Rare blue, Epic purple, Legendary orange, on the name, the drop
+  floater and a 2 px frame round the icon with a glow inside (Legendary also
+  glows outside). This narrows the earlier "no rarity symbols" rule: items
+  carry rarity colour on purpose; heroes still carry no rarity symbol. The
+  owner's earlier addon is a look reference only; no code or art comes from
+  it.
 - **Hero cards (reference, 2026-12-11):** the owner sent a collection screen
   from an anime game: tall 2D character cards with a rarity frame (UR, SSR,
   SR, R), level and name. Taken as the model for hero cards in the shop and

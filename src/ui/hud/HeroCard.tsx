@@ -1,7 +1,10 @@
 import { useActions, useSection } from '@/ui/context';
-import type { HeroView, TalentSlotView } from '@/ui/store';
+import type { HeroView, TalentSlotView, TipTone } from '@/ui/store';
 import { baneOf, baneSentence, baneShort } from './bane';
-import { Icon, Portrait, Window, clearTip, rarityClass, rarityName, tipProps } from './kit';
+
+/** The colour of a stat's value in its tooltip: attributes in their own colours (ask A15). */
+const STAT_TONE: Record<string, TipTone | undefined> = { Strength: 'str', Agility: 'agi', Intellect: 'int', Intelligence: 'int', Mana: 'mana', Damage: 'gold', Critical: 'gold' };
+import { Icon, Portrait, Window, clearTip, rarityClass, rarityFrame, rarityName, tipProps } from './kit';
 
 const ATTRIBUTE_NAME = { str: 'Strength', agi: 'Agility', int: 'Intelligence' } as const;
 /** What the Builder does about an unfinished hero, in one short line under her class. */
@@ -111,7 +114,7 @@ export function HeroCard() {
       </div>
       <div className="c-stats well">
         {hero.card.map((stat) => (
-          <div key={stat.label} className={stat.hi ? 'hi' : undefined} {...tipProps({ title: `${stat.label} ${stat.value}`, lines: stat.tip })}>
+          <div key={stat.label} className={stat.hi ? 'hi' : undefined} {...tipProps({ title: stat.label, value: stat.value, valueTone: STAT_TONE[stat.label], lines: stat.tip })}>
             <span className="sub">{stat.label}</span>
             <span className="nm num">{stat.value}</span>
           </div>
@@ -123,7 +126,7 @@ export function HeroCard() {
             <button
               key={item.uid}
               type="button"
-              className="medal slot full"
+              className={`medal slot full ${rarityFrame(item.rarity)}`}
               aria-label={item.name}
               onClick={() => {
                 clearTip();
@@ -218,7 +221,7 @@ export function Stash() {
           <button
             key={item.uid}
             type="button"
-            className="medal slot full"
+            className={`medal slot full ${rarityFrame(item.rarity)}`}
             aria-label={item.name}
             disabled={!stash.equipTo?.free}
             onClick={() => {
