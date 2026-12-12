@@ -41,7 +41,7 @@ The shared rune circle under every caster is gone; each hero charges in her own 
 | Brann | Bulwark knight: heavy single blows that stun | A shield flare in his hands, dust drawn in along the ground; ultimates crack the ground under him | Sword wave; the hit is a heavy cut with iron sparks and a dust puff, the target jolts | Concussive splash: a ground shock ring and rubble | Shield Slam: a spinning shield flies, lands with a clang of sparks and a hop. Ground Pound: radial cracks, rubble thrown out, every enemy in reach hops. Earthsplitter: a fissure tears along the line, rock spikes erupt as it runs, enemies thrown up. Avalanche: boulders roll out from him, enemies slide back | iron sparks bounce; rubble and boulders fall and roll; hops, slides |
 | Orrin | Storm scribe: lightning that jumps between packs | Small arcs crackle round him, storm glyphs orbit; ultimates draw a bolt down onto him | Ball lightning; the hit crackles | Chain hits jump enemy to enemy one after another, forking | Thunderclap: a flash, arcs reach out to every enemy, scorch under him. Ball Lightning: a crackling ball rolls along the line throwing arcs. Tempest: forked bolts fall from the sky on every enemy, scorching the road. Stormcaller's Mark: a giant bolt on the target, glyphs ring it | sparks bounce off the road |
 | Juno | Gunslinger: longest reach, precise single shots | A reticle locks onto the target and tightens; a glint at her muzzle | Tracer with a muzzle flash and a brass casing ejected; the hit puffs dust | Every fourth shot pierces on through the line; ricochets fly as tracers | Piercing Round: a rail line through the line with a smoke trail. Suppressing Fire: a burst of tracers into the area, dust kicked up. Bullet Storm: casings fountain, a gold ring spins at her feet for the buff. Rift Rail: a long lock-on, then a thick rail beam with rings along it, the target thrown up | casings fly and bounce; dust puffs |
-| Hilde | Rift breaker: wide blows that shove packs back | Pebbles float up round her, a pink crack glows under her feet; they drop at the release | Ground shock running to the target; a crack and rubble where it lands | Splash: the splashed enemies hop | Breaker Swing: a hammer head falls on the cluster, crater, enemies slide back. War Cry: shock rings and crescents roll out, threads of light to allies. Rift Quake: cracks radiate from her, rock spikes erupt with the wave. Gravity Hammer: motes collapse into the target, then a blast that throws enemies back | pebbles levitate then fall; rubble; hops and slides |
+| Hilde | Rift breaker: wide blows that shove packs back | Pebbles float up round her and fade, a pink crack glows under her feet | Ground shock running to the target; a crack and rubble where it lands | Splash: the splashed enemies hop | Breaker Swing: a hammer head falls on the cluster, crater, enemies slide back. War Cry: shock rings and crescents roll out, threads of light to allies. Rift Quake: cracks radiate from her, rock spikes erupt with the wave. Gravity Hammer: motes collapse into the target, then a blast that throws enemies back | pebbles levitate; rubble; hops and slides |
 | Kaede | Blade dancer: fast cuts, crits, single target | Petals spiral into her, a blade glint grows at her hands | Wind crescent; the hit is a clean cut, a crit is a cross cut | Afterimage: a second cut a beat later; crit chains fly as small crescents | Wind Slash: a big crescent runs the line shedding petals. Gale Step: a whirlwind of ribbons and petals for the buff. Thousand Cuts: five fast cuts at angles on the target, then a cross. Storm of Blades: crescents spiral out from her | petals flutter down |
 | Lysa | Rift witch: slow bolts that burst on impact, area | Three motes orbit her, a dark vortex turns under her | Void orb, lobbed; the hit implodes then pops in a ring at the splash reach | Splash: motes pulled in to the burst | Void Bolt: a dark core implodes and bursts, rift shards. Gravity Well: a turning vortex on the ground for the slow, motes spiral in, enemies sag. Rift Collapse: a rift tear above the cluster collapses into a blast. Entropy: dark motes fall on every enemy. Event Horizon: a black sphere swallows light, then throws the enemies back | shards fall; sag and hops |
 | Ilyra | Star lancer: beams through every enemy in a line | A constellation of stars forms round her, linked by lines, and folds into her hands | Star lance; it runs on through the target and stars twinkle on every enemy it pierces | Pierce hits show as the lance passes each enemy | Starfall: comets fall into the area one after another. Prism: a crystal at the target splits the light enemy to enemy. Blinding Flash: a huge star flare, a twinkle on every enemy. Supernova: a star swells above her and bursts, star shards fall. Lance of Dawn: a thick beam held along the line, stars streaming down it | star shards fall with gravity; comets accelerate down |
@@ -53,6 +53,46 @@ ricochets, Elowen's splits, Ilyra's twin lances, Hilde's and Brann's splashes, K
 pyre). Auras (Rallying Banner, Runic Ward, Constellation, Oathkeeper and others) get nothing new in this
 pass: a standing ring under every aura hero would crowd the lawn.
 
-## As built
+## As built (2026-12-12)
 
-Filled in as the work lands.
+Every hero, basic attack and castable talent above was captured mid-flight in the preview (stills and
+contact sheets outside the repo) and changed where it did not read. The table above is what is built,
+with these changes:
+
+- **Hits on the near side of the body.** A blow, a landing and a homing shot meet an enemy 0.85 of its
+  radius out from its centre, towards the camera (`SKIN` in `combat.ts`). At the centre the body hid the
+  flash, which is why the first hits looked faint.
+- **Short physics steps.** A long frame (a slow machine, or the dev clock below) runs in steps of at most
+  1/30 s. The combat view advances the effects inside each of its steps (`Effects.advance`), so a sweep
+  lays every segment, a chain jumps in order, and sparks and chunks bounce right.
+- **Hops you can see.** Kits give kicks as launch speeds; `KICK_GAIN` (1.4, `fx/motion.ts`) lifts them,
+  so a jolt clears the road and a big blow throws most of a body up. Rigged elites and bosses do not hop
+  (`enemies.ts` ignores the lift for them).
+- **Broken ground is ink.** Cracks, fissures and craters are near black (`CRACK`), never her colour. The
+  fissure has thicker strokes and Earthsplitter lays it wider.
+- **No glare over enemies.** Reticles, vortices, Consecrate's sunburst and Aurel's charge sun and avatar
+  halo use `soft` brightness (additive light at `hot` brightness turned the enemy under it white). The
+  vortex decal lost most of its filled disc. Aurel's avatar sun sits above her head with a turning
+  sunburst under her feet.
+- **Bolder basics.** Sparks and chunks are larger; Brann's hit is a smash with an iron flare; Juno's,
+  Orrin's, Hilde's, Ilyra's and Elowen's flashes are larger.
+- **Real arrows.** Verdant Volley fans out projectile arrows with trails; each rain arrow glints where it
+  sticks.
+- Hilde's pebbles float up and fade; they do not drop at the release.
+
+Dev clock (dev builds only): `window.__fx.scale` slows or freezes every effect, projectile and cast;
+`__fx.step(s)` moves a frozen clock on; `__fx.stats` counts live records per pool and the peak since
+`__fx.reset()`.
+
+Measured in the preview (SwiftShader, so the low quality tier; frame rate there says nothing about real
+hardware): a worst case of all nine heroes at full level with two actives and an ultimate each, firing
+and casting with full mana into 22 to 27 held enemies, then all of them dying at once.
+
+- Draw calls: at most 90 a frame for the whole scene. Effects add at most 14 (9 instanced meshes in
+  `effects.ts`, 5 in `projectiles.ts`), each hidden when empty.
+- Peak live effect records: 842 (sparks 265, chunks 136, ribbons 128, sprites 117, decals 101, glows 77,
+  rings 9, shots 6, shards 3). On the low tier the spark and chunk pools are halved (350 and 180), so
+  the peak stays under every cap. The high tier draws twice the sparks and chunks.
+
+Not seen in the preview: the frame rate on real hardware, the high quality tier, hops on rigged elites
+and bosses, and the effects at 2x and 3x game speed.
