@@ -4,7 +4,7 @@ import { NO_PERKS } from '@/sim/perks';
 import { capacity, equip, equipBlocker, runePerks, sanitizeRunes, unequip, unequipBlocker, unlocked, usedCapacity, type RuneOwner } from './runes';
 
 const fresh: RuneOwner = { level: 1, prestige: 0, everCleared: 0 };
-const veteran: RuneOwner = { level: 25, prestige: 5, everCleared: 10 };
+const veteran: RuneOwner = { level: 30, prestige: 5, everCleared: 10 };
 const rune = (id: string) => RUNES.runes.find((r) => r.id === id)!;
 /** Owned runes that are not pacts, in data order, adding up to exactly `target` capacity. */
 function fill(owner: RuneOwner, target: number): string[] {

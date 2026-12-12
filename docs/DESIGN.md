@@ -1532,16 +1532,41 @@ rules in `src/sim/expeditions.ts`, numbers in `BALANCE.expedition`.
   `src/meta/runes.ts`.
   - Capacity: 3, plus 1 at account levels 3, 6, 9, 12, 15, 18, 21 and 24,
     plus 2 per prestige star (11 at level 24, 21 with five stars).
-  - 35 runes in four schools. Coffers (gold, prices, rerolls, items),
-    Command (hero XP, Command, the Builder, Train, damage, mana, speed),
-    Ward (lives, free leaks, range, contracts, stuns) and Pacts. A rune is
-    owned from the start, at an account level, on a first clear of an
+  - 75 runes in four schools (35 until ask A34). Coffers (gold, prices,
+    rerolls, items, drops), Command (hero XP, Command, the Builder, Train,
+    damage, speed, crits, mana), Ward (lives, free leaks, range, contracts,
+    stuns, enemy speed and armour, expeditions) and Pacts. A rune is owned
+    from the start, at an account level (2 to 28), on a first clear of an
     Adventure, or with a prestige star. The Progress track shows which.
+  - **Cards with a price** (owner, ask A34: "runes are great. They're like
+    cards, like in back 4 blood, good stuff. Need more, more more. Remember
+    to include negative stuff so you get a good effect but theres tradeoff
+    and stuff."). 45 of the 75 runes pair a bonus (`text`, the HUD's good
+    colour) with a drawback (`drawback`, its bad colour): every Pact and 36
+    of the 40 runes added for A34. A drawback is never cosmetic (no "-1
+    starting Command", which the start's clamp to 1 would erase) and no
+    rune is a pure loss. Both lines are short and number-first ("+12%
+    attack speed.", "-0.3 range."); the 35 older runes were reworded to
+    match, with the same numbers. No rune string uses a middle dot or a
+    bullet as a separator.
   - **Pacts** trade a price for power: Rift Bargain (free, +60 gold, enemies
-    8% more HP), Greed Pact, Glass Edge, Oath of Haste, Martyr's Oath, and
-    three that give capacity instead of costing it (Blood Pact +1, Hunger
-    Pact +2, Void Pact +3), each with a heavy drawback. A pact whose capacity
-    holds other runes cannot come off until they do.
+    8% more HP), Greed Pact, Glass Edge, Oath of Haste, Martyr's Oath, War
+    Council (free), Quicksilver Pact, Blood Money, Frenzy Pact, and pacts
+    that give capacity instead of costing it: Debt Pact (+1, -40 starting
+    gold, owned from the start), Gambler's Pact (+1), Iron Tide (+1), Lost
+    Maps (+1), Blood Pact (+1), Hunger Pact (+2), Exposed Flank (+2),
+    Doomsayer (+2) and Void Pact (+3), each with a heavy drawback. A pact
+    whose capacity holds other runes cannot come off until they do.
+  - Perk kinds added for A34, each enforced in the sim and tested in
+    `src/sim/perks-sim.test.ts`: the gold of a cleared wave (`waveGold`),
+    Command, reroll and move prices (`commandDiscount`, `rerollDiscount`,
+    `moveDiscount`), a regular enemy's drop chance (`dropChance`), enemy
+    speed and armour (`enemySpeed`, `enemyArmor`, added to the run's affix
+    modifiers, so the enemy card shows them), elite and boss HP (`bossHp`),
+    points on every expedition chance (`expeditionChance`), levels a Tavern
+    hero arrives with (`recruitLevels`) and the enemies in every contract
+    (`contractEnemies`). Each is a share or a count that adds up across
+    runes and changes nothing at 0.
   - Runes stack: two runes on one number add. Drawbacks are negative
     values on the same numbers; the sim clamps the run's start to at least
     one life, no gold below 0 and Command 1.
@@ -1555,15 +1580,43 @@ rules in `src/sim/expeditions.ts`, numbers in `BALANCE.expedition`.
   - The tier targets in section 3.7 assume no runes. Runes make a tier
     easier on purpose; the balance bot measures by how much
     (`--runes war-chest,haggler` or a school name), and the targets are not
-    retuned for it. Measured after the A27 retune (sensible bot, real pool,
-    100 seeds, so read each cell as plus or minus 8):
+    retuned for it. Measured after ask A34 (sensible bot, real pool, bot
+    seeds 1 to 100, so read each cell as plus or minus 8). "Net capacity"
+    counts a pact that gives capacity as negative:
 
-    | Runes | Capacity | Adventure 3 | Adventure 5 | Adventure 10 |
+    | Runes | Net capacity | Adventure 3 | Adventure 5 | Adventure 10 |
     | --- | --- | --- | --- | --- |
     | None | 0 | 64% | 35% | 15% |
     | War Chest, Haggler, Stone Ward (a new account's) | 3 | 76% | 41% | 13% |
     | War Chest, Interest, Vanguard, Stone Ward | 6 | 89% | 61% | 27% |
+    | Glass cannon: Quicksilver Pact, Frenzy Pact, Glass Edge, Martyr's Oath, Bloodlust, Killer Instinct | 6 | 72% | 38% | 16% |
+    | Greed: Tax Collector, Prospector, Scavenger, Windfall | 6 | 86% | 64% | 33% |
+    | Ward cards: Mire, Sunder, Last Stand, Insurance | 6 | 69% | 57% | 28% |
+    | Capacity pacts: Debt Pact, Gambler's Pact, Lost Maps, Exposed Flank (5 capacity), with Vanguard, Keen Edge, Interest, Tax Collector, Bloodlust, Veteran Recruits, War Council, Stone Ward, Last Stand | 6 | 81% | 44% | 14% |
+    | Strongest new cards: Quicksilver Pact, Tax Collector, Long Watch, Royal Charter | 6 | 78% | 72% | 38% |
+    | Quicksilver Pact, Tax Collector, Long Watch, War Chest, Interest | 6 | 75% | 71% | 31% |
 
+    The rule for ask A34: no set beats the six-capacity set above by more
+    than about 8 points, and no runes play exactly as before (the bot's
+    no-runes output, seeds 1 to 300 on Adventures 1, 2, 3, 5, 7 and 10,
+    was byte for byte the same before and after). The strongest sets were
+    confirmed on bot seeds 1 to 300: no runes 66, 40 and 13%; the six
+    capacity set 83, 66 and 31%; the strongest new cards 84, 68 and 38%;
+    the second mix 78, 65 and 34%. Cards that trade were tuned alone
+    first (100 seeds on Adventures 3 and 5; a pact that gives capacity
+    should cost about 4 points per capacity alone): Tax Collector began at
+    +50% wave gold and was worth 25 points for 1 capacity, Quicksilver
+    Pact at +25% attack speed for +25% Tavern prices, and starting gold
+    and lives proved the bot's most sensitive numbers (Debt Pact at -40
+    gold cost 14 points). A drawback-heavy set is weaker than the plain
+    six-capacity set: drawbacks stack (two Tavern drawbacks in the glass
+    cannon set add 60% to hero prices). The bot does not value starting
+    Command (Field Marshal alone: 50 and 36% on Adventures 3 and 5): with
+    room on the field it hires the dearest heroes it can at once.
+    Whole schools ignore capacity and only show the ceiling: Coffers 97,
+    94 and 85% (89, 83 and 59% with the 35 runes before A34), Command 99,
+    98 and 98% (90, 89 and 74%), Ward 98, 92 and 40% (91, 83 and 63%; the
+    new Ward cards' drawbacks stack), Pacts 4, 1 and 0% (9, 1 and 0%).
     A full starting set is worth about a tier on the easy end and nothing
     measurable on Adventure 10; six capacity (account level 9 without
     prestige) is worth about two tiers.
