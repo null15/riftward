@@ -1,5 +1,5 @@
 import { useActions, useSection } from '@/ui/context';
-import { Icon, Window, tipProps } from './kit';
+import { EnemyIcon, Icon, Window, tipProps } from './kit';
 import { armorLabel } from './matchup';
 
 /**
@@ -14,7 +14,7 @@ export function EnemyCard() {
   return (
     <Window className="win enemy-card" title={enemy.name} onClose={() => inspect(null)}>
       <div className="e-hd">
-        <span className="e-dot" style={{ background: enemy.color }} />
+        <EnemyIcon enemyId={enemy.defId} name={enemy.name} pact={enemy.pact} />
         <span className="sub">{enemy.kind}</span>
         <span className="grow" />
         <span className="nm num">

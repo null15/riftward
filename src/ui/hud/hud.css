@@ -1063,7 +1063,8 @@
 @media (prefers-reduced-motion: reduce) { .hud .tip-ring { animation: none; } }
 
 /* Enemy card: a click on an enemy shows what it is, in the building window's place. */
-.hud .enemy-card .e-hd { display: flex; align-items: center; gap: 8px; height: 24px; margin: 0 4px 6px; }
+.hud .enemy-card .e-hd { display: flex; align-items: center; gap: 8px; height: 34px; margin: 0 4px 6px; }
+.hud .enemy-card .e-hd .eicon { width: 34px; height: 34px; }
 .hud .enemy-card .e-dot { width: 12px; height: 12px; border-radius: 50%; box-shadow: 0 0 0 1px var(--shadow), 0 0 6px rgba(0, 0, 0, 0.6); }
 .hud .enemy-card .xp.hp { height: 10px; margin: 0 4px; }
 .hud .enemy-card .xp.hp > i { background: linear-gradient(90deg, #7a1e2a, #e0505a); }

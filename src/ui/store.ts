@@ -209,6 +209,10 @@ export interface BuilderView {
 /** The enemy the player clicked: what it is, how tough it is and what is on it right now. */
 export interface EnemyView {
   id: number;
+  /** Its kind, for its icon. */
+  defId: string;
+  /** A signed Portal contract brought it. */
+  pact: boolean;
   name: string;
   /** Regular, Elite or Boss. */
   kind: string;

@@ -805,6 +805,8 @@ export function enemyView(sim: Sim, view: ViewState): EnemyView | null {
 
   return {
     id: enemy.id,
+    defId: enemy.defId,
+    pact: enemy.contractId !== null && enemy.contractId !== undefined,
     name: def.name,
     kind: ENEMY_KIND[def.kind],
     color: def.visual.color,
