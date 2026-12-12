@@ -1,0 +1,155 @@
+/* Round 5 kit: one type system, one material family, one set of components for every frame.
+
+   Type (sizes are pixels on a 1920 x 1080 screen; the live HUD zooms by window height / 860, so divide by 1.256
+   for the CSS sizes the game would use):
+     xl  44  Barlow Condensed 600   the wave title, the camp's page title
+     l   30  Barlow Condensed 600   window titles, a hero's name, big numbers on cards
+     m   23  Barlow 700              values, names in lists, primary buttons
+     s   19  Barlow 500 (600 bold)   body text, labels, tooltip lines; the floor for any number
+     xs  16  Barlow 600              key caps and short captions only, never a number
+   Sentence case everywhere, no letter spacing, no small capitals, no dot separators. Digits are lining and
+   tabular. Colour carries the category: attribute, resource, good, bad, rarity, attack and armour type. */
+
+@font-face { font-family: Barlow; font-weight: 500; src: url(FONT:barlow-latin-500-normal.woff2) format('woff2'); }
+@font-face { font-family: Barlow; font-weight: 600; src: url(FONT:barlow-latin-600-normal.woff2) format('woff2'); }
+@font-face { font-family: Barlow; font-weight: 700; src: url(FONT:barlow-latin-700-normal.woff2) format('woff2'); }
+@font-face { font-family: 'Barlow Condensed'; font-weight: 600; src: url(FONT:barlow-condensed-latin-600-normal.woff2) format('woff2'); }
+
+.stage { position: relative; width: 1920px; height: 1080px; overflow: hidden; isolation: isolate;
+  --f-text: Barlow, sans-serif; --f-disp: 'Barlow Condensed', sans-serif;
+  --ink: #eef1f4; --ink-2: #aeb8c2; --ink-3: #7f8a96;
+  --accent: #46d0bd; --accent-rgb: 70, 208, 189; --accent-hi: #8ff0e0; --accent-lo: #1f7f72;
+  --gold: #f4c65c; --str: #ff806e; --agi: #7fe38c; --int: #72b4ff; --mana: #5eaaff; --xp: #c6a2ff;
+  --good: #8fe36f; --bad: #ff6f63; --warn: #ffb24a;
+  --r-common: #e6e9ec; --r-uncommon: #4fe063; --r-rare: #4a98ff; --r-epic: #b866ff; --r-legendary: #ff8a1f;
+  --edge: #5d6874; --edge-hi: rgba(170, 186, 202, 0.28); --shadow: #07090b;
+  --body: url(tex/gr-body.webp); --body-size: 512px; --well: url(tex/gr-well.webp); --face: url(tex/gr-face.webp); --strip: url(tex/gr-strip.webp);
+  font: 500 19px/1.3 var(--f-text); color: var(--ink); font-variant-numeric: tabular-nums lining-nums; }
+.stage[data-skin=gunmetal] { --accent: #b4e33d; --accent-rgb: 180, 227, 61; --accent-hi: #dcf79a; --accent-lo: #5f8a14;
+  --edge: #7a828a; --edge-hi: rgba(210, 218, 226, 0.32);
+  --body: url(tex/gm-body.webp); --body-size: 256px; --well: url(tex/gm-well.webp); --face: url(tex/gm-face.webp); --strip: url(tex/gm-face.webp); }
+.stage *, .stage *::before, .stage *::after { box-sizing: border-box; }
+.bg { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; z-index: -1; }
+.abs { position: absolute; }
+.row { display: flex; align-items: center; }
+.col { display: flex; flex-direction: column; }
+.grow { flex: 1; min-width: 0; }
+.ell { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* ---------- type ---------- */
+.t-xl { font: 600 44px/1.15 var(--f-disp); }
+.t-l { font: 600 30px/1.15 var(--f-disp); }
+.t-m { font: 700 23px/1.25 var(--f-text); }
+.t-s { font: 500 19px/1.3 var(--f-text); }
+.t-xs { font: 600 16px/1.25 var(--f-text); }
+.b { font-weight: 600; }
+.bb { font-weight: 700; }
+.dim { color: var(--ink-2); } .dim3 { color: var(--ink-3); }
+.sh { text-shadow: 0 1px 2px #000, 0 0 8px rgba(0, 0, 0, 0.65); }
+.c-str { color: var(--str); } .c-agi { color: var(--agi); } .c-int { color: var(--int); } .c-gold { color: var(--gold); }
+.c-mana { color: var(--mana); } .c-xp { color: var(--xp); } .c-good { color: var(--good); } .c-bad { color: var(--bad); }
+.c-acc { color: var(--accent); } .c-warn { color: var(--warn); } .c-ink { color: var(--ink); }
+.at-light { color: #9fe3ff; } .at-heavy { color: #ffa36b; } .at-piercing { color: #b4e67a; } .at-arcane { color: #c79bff; } .at-celestial { color: #ffe38a; }
+.ar-unarmored { color: #ddd5c6; } .ar-light { color: #d6b98c; } .ar-heavy { color: #a9bccf; } .ar-spirit { color: #8de8e0; } .ar-flying { color: #b3ceff; } .ar-fortified { color: #e0bd6e; }
+.r-common { --rc: var(--r-common); } .r-uncommon { --rc: var(--r-uncommon); } .r-rare { --rc: var(--r-rare); } .r-epic { --rc: var(--r-epic); } .r-legendary { --rc: var(--r-legendary); }
+.rc { color: var(--rc); }
+
+/* ---------- icons ---------- */
+.ic { width: 1em; height: 1em; fill: currentColor; flex: none; display: inline-block; vertical-align: -0.14em; }
+.ic.s20 { width: 20px; height: 20px; } .ic.s24 { width: 24px; height: 24px; } .ic.s28 { width: 28px; height: 28px; } .ic.s32 { width: 32px; height: 32px; }
+.ic.drop { filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.9)); }
+
+/* ---------- materials ---------- */
+/* Frame: the dullest thing on screen. A thin dark line, a steel hairline inside it, the slab texture. */
+.plate { background: var(--body) 0 0 / var(--body-size); border: 1px solid var(--shadow); border-radius: 6px;
+  box-shadow: inset 0 0 0 1px var(--edge-hi), inset 0 1px 0 rgba(255, 255, 255, 0.1), 0 8px 22px rgba(0, 0, 0, 0.55), 0 2px 4px rgba(0, 0, 0, 0.5); }
+/* Well: where every word and number sits. Recessed (dark inner shadow) with a lit lower lip: the divider. */
+.well { background: var(--well) 0 0 / 256px; border-radius: 4px;
+  box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.75), inset 0 0 0 1px rgba(0, 0, 0, 0.6), 0 1px 0 rgba(255, 255, 255, 0.08); }
+.strip { background: var(--strip) 0 0 / 512px 100%; }
+/* Groove divider between sections. */
+.groove { height: 0; border-top: 1px solid rgba(0, 0, 0, 0.7); border-bottom: 1px solid rgba(255, 255, 255, 0.07); }
+.vgroove { width: 0; border-left: 1px solid rgba(0, 0, 0, 0.7); border-right: 1px solid rgba(255, 255, 255, 0.07); }
+/* A coloured fill (bars, badges) is the colour with the grain over it, never a flat swatch. */
+.fill { background: url(tex/grain.webp) 0 0 / 256px, var(--c, var(--accent)); background-blend-mode: overlay; }
+
+/* ---------- pressable things: one rim, one key corner ---------- */
+.btn { position: relative; display: flex; align-items: center; justify-content: center; gap: 8px; height: 48px; padding: 0 16px;
+  background: var(--face) 0 0 / 256px; border: 1px solid var(--edge); border-radius: 4px; color: var(--ink);
+  box-shadow: 0 0 0 1px var(--shadow), inset 0 1px 0 rgba(255, 255, 255, 0.14), inset 0 -2px 0 rgba(0, 0, 0, 0.28); font: 600 19px/1.2 var(--f-text); white-space: nowrap; }
+.btn.sq { width: 48px; padding: 0; }
+.btn.sm { height: 40px; } .btn.sm.sq { width: 40px; }
+.btn .ic { width: 22px; height: 22px; }
+.btn.primary { color: #071512; border-color: var(--accent-hi);
+  background: url(tex/grain.webp) 0 0 / 256px, linear-gradient(var(--accent-hi), var(--accent) 45%, var(--accent-lo)); background-blend-mode: overlay;
+  box-shadow: 0 0 0 1px var(--shadow), inset 0 1px 0 rgba(255, 255, 255, 0.45), 0 0 18px rgba(var(--accent-rgb), 0.35); font: 600 30px/1.1 var(--f-disp); }
+.btn.on { border-color: var(--accent); box-shadow: 0 0 0 1px var(--shadow), inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 0 14px rgba(var(--accent-rgb), 0.45), inset 0 0 12px rgba(var(--accent-rgb), 0.25); }
+.btn.off { color: var(--ink-3); }
+.k { position: absolute; left: 3px; top: 3px; min-width: 20px; height: 20px; padding: 0 4px; border-radius: 3px; display: grid; place-items: center;
+  background: var(--well) 0 0 / 256px; box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.8); color: var(--ink-2); font: 600 16px/1.2 var(--f-text); }
+.btn .k { left: 3px; top: 3px; }
+.btn.primary .k { background: url(tex/grain.webp) 0 0 / 256px, rgba(4, 30, 26, 0.55); background-blend-mode: overlay; color: #dffcf6; box-shadow: none; }
+.kcap { display: inline-grid; place-items: center; min-width: 26px; height: 26px; padding: 0 6px; border-radius: 4px; background: var(--well) 0 0 / 256px;
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.8), 0 1px 0 rgba(255, 255, 255, 0.08); color: var(--ink-2); font: 600 16px/1.2 var(--f-text); }
+
+/* ---------- slots, portraits ---------- */
+.slot { position: relative; width: 56px; height: 56px; border-radius: 4px; flex: none; overflow: hidden;
+  background: var(--well) 0 0 / 256px; box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.8), inset 0 0 0 1px rgba(0, 0, 0, 0.6), 0 1px 0 rgba(255, 255, 255, 0.08); }
+.slot > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.slot[class*=r-] { box-shadow: 0 0 0 1px var(--shadow); }
+/* The rarity frame sits over the icon: 2 px in the rarity colour with a soft glow inside. */
+.slot[class*=r-]::after { content: ''; position: absolute; inset: 0; border-radius: 4px; pointer-events: none;
+  box-shadow: inset 0 0 0 2px var(--rc), inset 0 0 10px color-mix(in srgb, var(--rc) 55%, transparent); }
+.slot.r-legendary { box-shadow: 0 0 0 1px var(--shadow), 0 0 10px color-mix(in srgb, var(--rc) 45%, transparent); }
+/* Picked for a merge: the accent glows outside the rarity frame. */
+.slot.pick { box-shadow: 0 0 0 1px var(--shadow), 0 0 0 3px rgba(var(--accent-rgb), 0.9), 0 0 14px rgba(var(--accent-rgb), 0.7); }
+.slot .ic.ghost { position: absolute; inset: 0; margin: auto; width: 26px; height: 26px; color: rgba(160, 175, 190, 0.22); }
+.port { position: relative; flex: none; border-radius: 4px; overflow: hidden; background: var(--well) 0 0 / 256px;
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.7), 0 0 0 1px var(--edge), 0 0 0 2px var(--shadow); }
+.port > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 18%; }
+.port.sel { box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.7), 0 0 0 2px var(--accent), 0 0 14px rgba(var(--accent-rgb), 0.55); }
+.badge { position: absolute; min-width: 26px; height: 24px; padding: 0 5px; border-radius: 3px; display: grid; place-items: center;
+  background: var(--well) 0 0 / 256px; box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.8), inset 0 1px 0 rgba(255, 255, 255, 0.08); font: 700 19px/1.2 var(--f-text); color: var(--ink); }
+.port .badge { right: 2px; bottom: 2px; }
+.port .wait { position: absolute; right: 2px; top: 2px; width: 22px; height: 22px; color: var(--gold); filter: drop-shadow(0 0 4px rgba(244, 198, 92, 0.9)) drop-shadow(0 1px 1px #000); }
+
+/* ---------- chips and bars ---------- */
+.chip { display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 10px; border-radius: 4px; white-space: nowrap;
+  background: var(--well) 0 0 / 256px; box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.75), 0 1px 0 rgba(255, 255, 255, 0.07); font: 600 19px/1.2 var(--f-text); }
+.chip .ic { width: 20px; height: 20px; }
+.bar { position: relative; height: 10px; border-radius: 5px; overflow: hidden; background: var(--well) 0 0 / 256px; box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.9), 0 1px 0 rgba(255, 255, 255, 0.07); }
+.bar > .fill { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 5px; box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35); }
+
+/* ---------- skulls ---------- */
+.skulls { display: inline-flex; gap: 2px; }
+.skulls .ic { width: 20px; height: 20px; color: #e9e2d2; filter: drop-shadow(0 1px 1px #000); }
+.skulls .ic.off { color: rgba(140, 150, 160, 0.28); filter: none; }
+
+/* ---------- windows ---------- */
+.win { position: absolute; }
+.win > .hd { position: absolute; left: 0; right: 0; top: 0; height: 52px; display: flex; align-items: center; gap: 12px; padding: 0 12px 0 20px; border-radius: 5px 5px 0 0;
+  box-shadow: inset 0 -1px 0 rgba(0, 0, 0, 0.7), 0 1px 0 rgba(255, 255, 255, 0.06); }
+.win > .hd .t-l { flex: 1; }
+.win > .bd { position: absolute; left: 0; right: 0; top: 52px; bottom: 0; padding: 16px 20px 20px; }
+.x { width: 36px; height: 36px; display: grid; place-items: center; color: var(--ink-2); }
+.x .ic { width: 20px; height: 20px; }
+
+/* ---------- tooltips: sections, coloured keywords, icons, few words ---------- */
+.tip { position: absolute; width: 360px; padding: 14px 16px 14px; border-radius: 6px; z-index: 20;
+  background: var(--well) 0 0 / 256px; border: 1px solid var(--shadow);
+  box-shadow: inset 0 0 0 1px var(--edge-hi), 0 10px 28px rgba(0, 0, 0, 0.7), 0 2px 6px rgba(0, 0, 0, 0.6); }
+.tip .th { display: flex; align-items: center; gap: 12px; }
+.tip .sec { margin-top: 12px; padding-top: 12px; border-top: 1px solid rgba(0, 0, 0, 0.75); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06); }
+.tip .cap { color: var(--ink-3); font: 600 16px/1.25 var(--f-text); margin-bottom: 6px; }
+.tip .ln { display: flex; align-items: center; gap: 8px; min-height: 26px; }
+.tip .ln .ic { width: 20px; height: 20px; }
+.tip .ln .v { margin-left: auto; font-weight: 700; }
+.tip .pointer { position: absolute; width: 14px; height: 14px; transform: rotate(45deg); background: var(--well) 0 0 / 256px;
+  border-right: 1px solid var(--shadow); border-bottom: 1px solid var(--shadow); }
+
+/* Annotation chips in the margins of a mockup (never part of the HUD): a numbered tag. */
+.note { position: absolute; z-index: 40; display: flex; align-items: center; gap: 8px; padding: 0 10px 0 4px; height: 32px; border-radius: 16px;
+  background: url(tex/grain.webp) 0 0 / 256px, rgba(255, 214, 102, 0.95); background-blend-mode: overlay; color: #1c1606; font: 600 16px/1 var(--f-text);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.6); }
+.note b { display: grid; place-items: center; width: 24px; height: 24px; border-radius: 12px; background: url(tex/grain.webp) 0 0 / 256px, #1c1606; background-blend-mode: overlay; color: #ffd666; font: 700 16px/1 var(--f-text); }
+.cursor { position: absolute; width: 26px; height: 34px; z-index: 50; filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.7)); }

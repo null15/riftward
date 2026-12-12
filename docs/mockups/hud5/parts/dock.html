@@ -1,0 +1,109 @@
+<!-- Layout B: the compact centre dock in prep, nothing selected. -->
+<style>
+/* ---------- the dock ---------- */
+.dock { left: 400px; top: 848px; width: 1120px; height: 232px; background: url(tex/console-b.webp) 0 0 / 1120px 232px; }
+.dock .sec { position: absolute; }
+.d-builder { left: 20px; top: 18px; width: 224px; height: 196px; display: flex; flex-direction: column; gap: 12px; }
+.d-builder .who { display: flex; gap: 12px; align-items: center; }
+.d-builder .bport { width: 88px; height: 88px; display: grid; place-items: center; color: #f2f4f6; }
+.d-builder .bport .ic { width: 58px; height: 58px; filter: drop-shadow(0 0 6px rgba(255, 255, 255, 0.35)); }
+.d-builder .orders { display: flex; gap: 8px; }
+.d-builder .orders .btn { flex: 1; }
+.d-mid { left: 280px; top: 40px; width: 560px; height: 176px; display: flex; flex-direction: column; gap: 12px; }
+.heroes { display: flex; align-items: center; gap: 6px; height: 56px; }
+.heroes .port { width: 52px; height: 52px; }
+.heroes .bench { width: 52px; height: 52px; }
+.heroes .cmd { margin-left: auto; height: 52px; padding: 0 6px 0 10px; display: flex; align-items: center; gap: 8px; }
+.heroes .cmd .btn { height: 40px; padding: 0 10px; }
+.shop { display: flex; gap: 8px; height: 108px; }
+.offer { width: 162px; height: 108px; padding: 6px; display: flex; gap: 8px; position: relative; }
+.offer .port { width: 64px; height: 96px; }
+.offer .port > img { object-position: 50% 12%; }
+.offer .meta { display: flex; flex-direction: column; justify-content: space-between; min-width: 0; flex: 1; padding: 2px 0; }
+.offer .types { display: flex; gap: 6px; }
+.offer .types .ic { width: 22px; height: 22px; }
+.offer .price { display: flex; align-items: center; gap: 4px; }
+.offer .price .ic { width: 20px; height: 20px; color: var(--gold); }
+.shop .side { display: flex; flex-direction: column; gap: 8px; width: 48px; }
+.shop .side .btn { width: 48px; height: 50px; padding: 0; flex-direction: column; gap: 0; font: 700 19px/1.2 var(--f-text); }
+.shop .side .btn .ic { width: 20px; height: 20px; }
+.d-items { left: 876px; top: 18px; width: 224px; height: 196px; display: flex; flex-direction: column; gap: 10px; }
+.stash { display: grid; grid-template-columns: repeat(4, 50px); gap: 8px; }
+.stash .slot { width: 50px; height: 50px; }
+.d-items .acts { display: flex; gap: 8px; }
+.d-items .acts .merge { flex: 1; justify-content: flex-start; padding-left: 10px; gap: 6px; }
+.seck { position: absolute; }
+</style>
+  <!-- The dock -->
+  <div class="abs dock" data-box="dock">
+    <div class="sec d-builder">
+      <div class="who">
+        <div class="well bport"><svg class="ic"><use href="#builder"/></svg></div>
+        <div class="col" style="gap:4px">
+          <span class="t-m">Builder</span>
+          <span class="t-s c-good">Idle</span>
+        </div>
+      </div>
+      <div class="orders">
+        <div class="btn"><span class="k">F</span><svg class="ic c-bad"><use href="#focus"/></svg>Focus</div>
+        <div class="btn off"><svg class="ic"><use href="#clear"/></svg>Clear</div>
+      </div>
+    </div>
+
+    <div class="sec d-mid">
+      <div class="heroes">
+        <div class="port"><img src="hud:art/kaede-head.webp" alt=""><span class="badge num">6</span><svg class="wait"><use href="#i-star"/></svg></div>
+        <div class="port"><img src="hud:art/brann-head.webp" alt=""><span class="badge num">3</span></div>
+        <div class="port"><img src="hud:art/lysa-head.webp" alt=""><span class="badge num">2</span></div>
+        <div class="port"><img src="hud:art/elowen-head.webp" alt=""><span class="badge num">3</span></div>
+        <div class="port"><img src="hud:art/juno-head.webp" alt=""><span class="badge num">3</span></div>
+        <div class="port"><img src="hud:art/orrin-head.webp" alt=""><span class="badge num">3</span></div>
+        <div class="slot bench"><svg class="ic ghost"><use href="#i-bench"/></svg></div>
+        <div class="well cmd">
+          <svg class="ic s24 c-acc"><use href="#i-flag"/></svg><span class="t-m num">6/6</span>
+          <div class="btn"><svg class="ic s20 c-good"><use href="#up"/></svg><span class="num bb c-gold">80</span></div>
+        </div>
+      </div>
+      <div class="shop">
+        <div class="well offer">
+          <div class="port"><img src="hud:art/hilde-head.webp" alt=""></div>
+          <div class="meta"><span class="b ell">Hilde</span>
+            <span class="types"><svg class="ic c-str"><use href="#a-str"/></svg><svg class="ic at-heavy"><use href="#at-heavy"/></svg></span>
+            <span class="price"><svg class="ic"><use href="#i-coins"/></svg><span class="t-m num c-gold">70</span></span></div>
+        </div>
+        <div class="well offer">
+          <div class="port"><img src="hud:art/ilyra-head.webp" alt=""></div>
+          <div class="meta"><span class="b ell">Ilyra</span>
+            <span class="types"><svg class="ic c-int"><use href="#a-int"/></svg><svg class="ic at-celestial"><use href="#at-celestial"/></svg></span>
+            <span class="price"><svg class="ic"><use href="#i-coins"/></svg><span class="t-m num c-gold">130</span></span></div>
+        </div>
+        <div class="well offer">
+          <div class="port"><img src="hud:art/aurel-head.webp" alt=""></div>
+          <div class="meta"><span class="b ell">Aurel</span>
+            <span class="types"><svg class="ic c-str"><use href="#a-str"/></svg><svg class="ic at-celestial"><use href="#at-celestial"/></svg></span>
+            <span class="price"><svg class="ic"><use href="#i-coins"/></svg><span class="t-m num c-bad">180</span></span></div>
+        </div>
+        <div class="side">
+          <div class="btn"><svg class="ic"><use href="#i-reroll"/></svg><span class="num c-gold">5</span></div>
+          <div class="btn"><svg class="ic"><use href="#i-lock"/></svg></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="sec d-items">
+      <div class="stash">
+        <div class="slot r-common pick"><img src="hud:items/whetstone.webp" alt=""></div>
+        <div class="slot r-common pick"><img src="hud:items/sage-charm.webp" alt=""></div>
+        <div class="slot r-common pick"><img src="hud:items/spyglass.webp" alt=""></div>
+        <div class="slot r-common"><img src="hud:items/sage-charm.webp" alt=""></div>
+        <div class="slot r-common"><img src="hud:items/swift-anklet.webp" alt=""></div>
+        <div class="slot r-uncommon"><img src="hud:items/ogre-gauntlets.webp" alt=""></div>
+        <div class="slot r-rare"><img src="hud:items/stormcoil.webp" alt=""></div>
+        <div class="slot r-rare"><img src="hud:items/ember-heart.webp" alt=""></div>
+      </div>
+      <div class="acts">
+        <div class="btn merge"><svg class="ic"><use href="#merge"/></svg>Merge<span class="num bb" style="color:var(--r-common);margin-left:auto">3</span></div>
+        <div class="btn sq"><span class="k">I</span><svg class="ic"><use href="#i-sword"/></svg></div>
+      </div>
+    </div>
+  </div>

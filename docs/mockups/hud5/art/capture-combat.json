@@ -1,0 +1,76 @@
+{
+ "waveTime": 19.566666666666798,
+ "enemies": [
+  {
+   "defId": "rift-knight",
+   "hp": 2513,
+   "maxHp": 2824
+  },
+  {
+   "defId": "wisp",
+   "hp": 44,
+   "maxHp": 147
+  },
+  {
+   "defId": "wisp",
+   "hp": 113,
+   "maxHp": 147
+  },
+  {
+   "defId": "wisp",
+   "hp": 137,
+   "maxHp": 147
+  }
+ ],
+ "spawnsLeft": 0,
+ "heroes": [
+  {
+   "defId": "kaede",
+   "level": 6,
+   "waveDamage": 355,
+   "totalDamage": 2033,
+   "waveKills": 3,
+   "totalKills": 14
+  },
+  {
+   "defId": "brann",
+   "level": 4,
+   "waveDamage": 0,
+   "totalDamage": 0,
+   "waveKills": 0,
+   "totalKills": 0
+  },
+  {
+   "defId": "lysa",
+   "level": 3,
+   "waveDamage": 0,
+   "totalDamage": 0,
+   "waveKills": 0,
+   "totalKills": 0
+  },
+  {
+   "defId": "elowen",
+   "level": 3,
+   "waveDamage": 96,
+   "totalDamage": 752,
+   "waveKills": 2,
+   "totalKills": 12
+  },
+  {
+   "defId": "juno",
+   "level": 3,
+   "waveDamage": 1325,
+   "totalDamage": 6008,
+   "waveKills": 21,
+   "totalKills": 103
+  },
+  {
+   "defId": "orrin",
+   "level": 3,
+   "waveDamage": 1460,
+   "totalDamage": 7422,
+   "waveKills": 4,
+   "totalKills": 29
+  }
+ ]
+}
