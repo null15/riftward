@@ -8,7 +8,7 @@ import { type Camera, Vector3 } from 'three';
  * Ordinary hits show no number: the hit flash and the health bar carry them,
  * and a number for every hit buries the ones that matter.
  */
-export type FloaterKind = 'crit' | 'ability' | 'gold' | 'level' | 'cast' | 'leak';
+export type FloaterKind = 'crit' | 'ability' | 'gold' | 'level' | 'cast' | 'leak' | 'drop';
 
 export interface Floaters {
   /** Shows text rising from a world position. `color` overrides the kind's colour (cast names use the hero's). */
@@ -38,6 +38,8 @@ const STYLES: Record<FloaterKind, Style> = {
   level: { size: 17, color: '#ffe9a8', weight: 800, life: 1.3, rise: 40 },
   cast: { size: 15, color: '#ffffff', weight: 700, life: 1.1, rise: 30 },
   leak: { size: 24, color: '#ff5468', weight: 800, life: 1.1, rise: 44 },
+  // An item a killed enemy dropped: its name in its rarity's colour, held a little longer than gold.
+  drop: { size: 16, color: '#e3e8ec', weight: 800, life: 1.6, rise: 38 },
 };
 
 interface Floater {

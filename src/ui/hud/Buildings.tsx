@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { BUILDINGS, type BuildingId } from '@/data/buildings';
 import { useActions, useSection } from '@/ui/context';
+import { baneOf, baneSentence, baneShort } from './bane';
 import { Coin, Icon, Portrait, Price, Window, clearTip, rarityClass, rarityName, tipProps } from './kit';
 
 const ATTRIBUTE_NAME = { str: 'Strength', agi: 'Agility', int: 'Intelligence' } as const;
@@ -82,27 +83,72 @@ function Reroll({ kind }: { kind: 'hero' | 'item' }) {
   );
 }
 
+/** Command: how many heroes may stand on the field. More is bought at the Tavern, beside the heroes it is for. */
+function BuyCommand() {
+  const { command } = useSection('economy');
+  const { send } = useActions();
+  return (
+    <button
+      type="button"
+      className="btn"
+      disabled={!command.canBuy}
+      onClick={() => send({ type: 'buyCommand' })}
+      {...tipProps({
+        title: `Command ${command.used}/${command.cap}`,
+        sub: 'Between waves',
+        lines: [
+          `You may field ${command.cap} heroes at once. Heroes past that wait on the bench.`,
+          command.nextPrice === null ? `Command is at its maximum of ${command.max}.` : `One more costs ${command.nextPrice} gold, up to ${command.max}.`,
+        ],
+      })}
+    >
+      <span className="k">C</span>
+      <span>Command</span>
+      <span className="sub num">
+        {command.used}/{command.cap}
+      </span>
+      <span className="grow" />
+      {command.nextPrice === null ? (
+        <span className="sub">Max</span>
+      ) : (
+        <>
+          <Coin />
+          <span className="gold num">{command.nextPrice}</span>
+        </>
+      )}
+    </button>
+  );
+}
+
 /** The Tavern sells heroes, and nothing else (the owner: one system per window). */
 export function Tavern() {
   const shop = useSection('shop');
+  const economy = useSection('economy');
   const { send } = useActions();
   const { def, close } = useBuilding('tavern');
   return (
     <Window className="win tavern" title={def.name} hotkey={def.key} onClose={close}>
       <div className="rows">
-        {shop.heroes.map((offer, slot) =>
-          offer ? (
+        {shop.heroes.map((offer, slot) => {
+          const bane = baneOf(economy, offer?.heroId ?? '');
+          return offer ? (
             <Offer
               key={`${slot}-${offer.name}`}
               className={offer.affordable ? '' : 'dear'}
               disabled={!shop.open || !offer.affordable}
               onActivate={() => send({ type: 'buyHero', slot })}
-              tip={{ title: offer.name, sub: `${offer.title} · ${ATTRIBUTE_NAME[offer.primary]}`, titleClass: rarityClass(offer.rarity), lines: [offer.blurb] }}
+              tip={{
+                title: offer.name,
+                sub: `${offer.title} · ${ATTRIBUTE_NAME[offer.primary]}`,
+                titleClass: rarityClass(offer.rarity),
+                lines: [offer.blurb, ...(bane ? [baneSentence(bane)] : [])],
+              }}
             >
               <Portrait heroId={offer.heroId} className="port" />
               <div className="grow">
                 <div className={`nm ell ${rarityClass(offer.rarity)}`}>{offer.name}</div>
                 <div className="sub ell">{offer.title}</div>
+                {bane && <div className="sub ell bane">{baneShort(bane)}</div>}
               </div>
               <Price amount={offer.price} dear={!offer.affordable} />
               <Lock locked={offer.locked} onToggle={() => send({ type: 'lockOffer', kind: 'hero', slot, locked: !offer.locked })} />
@@ -111,12 +157,13 @@ export function Tavern() {
             <div key={`empty-${slot}`} className="row empty">
               Hired
             </div>
-          ),
-        )}
+          );
+        })}
       </div>
       {shop.open ? (
         <div className="ft">
           <Reroll kind="hero" />
+          <BuyCommand />
         </div>
       ) : (
         <p className="closed">The Tavern opens again after the wave.</p>

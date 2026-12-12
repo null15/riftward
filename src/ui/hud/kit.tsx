@@ -75,15 +75,32 @@ const setTip = (next: TipState | null): void => {
   for (const listener of tipListeners) listener();
 };
 
-/** Pointer handlers that show a tooltip beside the element while the pointer is over it. */
+/**
+ * Shows a tooltip beside the element while the pointer is over it. Spread the
+ * result on a DOM element. The pointer listeners are native, set by a ref:
+ * React drops pointer events on disabled buttons, and a disabled button is
+ * exactly where a player asks why (too little gold, between waves only).
+ */
 export function tipProps(content: TipContent | null) {
   if (!content) return {};
   return {
-    onPointerEnter: (e: React.PointerEvent<HTMLElement>) => {
-      const rect = e.currentTarget.getBoundingClientRect();
-      setTip({ content, x: rect.left + rect.width / 2, y: rect.top, yBelow: rect.bottom, target: e.currentTarget });
+    // A new ref each render, so the listeners always show this render's content, and a tip already shown
+    // for this element follows it (a bought Command, a trained level) instead of keeping its hover-time text.
+    ref: (el: HTMLElement | null) => {
+      if (!el) return;
+      if (tip && tip.target === el && JSON.stringify(tip.content) !== JSON.stringify(content)) setTip({ ...tip, content });
+      const enter = () => {
+        const rect = el.getBoundingClientRect();
+        setTip({ content, x: rect.left + rect.width / 2, y: rect.top, yBelow: rect.bottom, target: el });
+      };
+      const leave = () => setTip(null);
+      el.addEventListener('pointerenter', enter);
+      el.addEventListener('pointerleave', leave);
+      return () => {
+        el.removeEventListener('pointerenter', enter);
+        el.removeEventListener('pointerleave', leave);
+      };
     },
-    onPointerLeave: () => setTip(null),
   };
 }
 

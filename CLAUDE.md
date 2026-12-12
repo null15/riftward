@@ -98,8 +98,11 @@ items with merging, talents, portal contracts, focus fire, ten Adventure tiers,
 account save, and a balance bot. Economy systems (DESIGN.md 3.2, 3.4):
 Command (heroes allowed on the field, bought at the Tavern), Train (a level
 for gold), item drops from regular enemies, and banes (each hero deals extra
-damage to one enemy group); the sim, the bot and the snapshot's `economy`
-section have them, the HUD has no controls for them yet. Early regular
+damage to one enemy group). The HUD shows them: a Command badge on the top
+bar and a Command button at the Tavern (C), Train on the hero card (L), each
+hero's bane on her card and Tavern offer, the enemy group and its bane heroes
+on the enemy card, the next wave above Start wave, and a floater naming each
+dropped item. Early regular
 mobs have 2.8 times their HP on wave 1, fading out by wave 10, so no
 level-1 hero one-shots a wave-1 mob (DESIGN.md 3.6); the bot's `passive` policy (a
 hero or two, nothing else) loses Adventure 1. The tier curve is

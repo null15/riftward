@@ -1,5 +1,6 @@
 import { useActions, useSection } from '@/ui/context';
 import type { HeroView, TalentSlotView } from '@/ui/store';
+import { baneOf, baneSentence, baneShort } from './bane';
 import { Icon, Portrait, Window, clearTip, rarityClass, rarityName, tipProps } from './kit';
 
 const ATTRIBUTE_NAME = { str: 'Strength', agi: 'Agility', int: 'Intelligence' } as const;
@@ -48,8 +49,11 @@ function TalentNode({ hero, slot }: { hero: HeroView; slot: TalentSlotView }) {
  */
 export function HeroCard() {
   const hero = useSection('hero');
+  const economy = useSection('economy');
   const { send, select, place } = useActions();
   if (!hero) return null;
+  const bane = baneOf(economy, hero.heroId);
+  const train = economy.train.find((t) => t.heroUid === hero.uid);
   const ready = hero.talents.some((t) => t.state === 'offer');
   const xpShare = hero.xpNeeded > 0 ? Math.min(1, hero.xp / hero.xpNeeded) : 1;
   return (
@@ -57,9 +61,18 @@ export function HeroCard() {
       <div className="c-port">
         <Portrait heroId={hero.heroId} className="port big" />
       </div>
-      <div className="c-cls" {...tipProps({ title: hero.title, sub: rarityName(hero.rarity), titleClass: rarityClass(hero.rarity), lines: hero.innate })}>
+      <div
+        className="c-cls"
+        {...tipProps({
+          title: hero.title,
+          sub: `${rarityName(hero.rarity)} · ${ATTRIBUTE_NAME[hero.primary]}`,
+          titleClass: rarityClass(hero.rarity),
+          lines: [...hero.innate, ...(bane ? [baneSentence(bane)] : [])],
+        })}
+      >
         <div className="nm cls ell">{hero.title}</div>
-        <div className="sub">{ATTRIBUTE_NAME[hero.primary]}</div>
+        {/* Her bane is what a player chooses heroes by; the stats well already marks her main attribute. */}
+        <div className={`sub ell ${bane ? 'bane' : ''}`}>{bane ? baneShort(bane) : ATTRIBUTE_NAME[hero.primary]}</div>
       </div>
       <div className="c-lvl">
         <span className="sub">Level</span>
@@ -114,7 +127,26 @@ export function HeroCard() {
           <span>Bench</span>
         </button>
         {/* Focus fire is the Builder's order now, for every hero (owner, 2026-12-12). */}
-        <button type="button" className="btn wide" disabled={!hero.prep} onClick={() => send({ type: 'sellHero', heroUid: hero.uid })} {...tipProps({ title: 'Sell', lines: ['Her items go back to the stash.'] })}>
+        <button
+          type="button"
+          className="btn"
+          disabled={!train?.canTrain}
+          onClick={() => send({ type: 'trainHero', heroUid: hero.uid })}
+          {...tipProps({
+            title: train?.price == null ? 'Train' : `Train to level ${hero.level + 1}`,
+            sub: 'Between waves',
+            lines:
+              train?.price == null
+                ? ['She is at the level cap.']
+                : [`Buy a level for ${train.price} gold.`, 'Trained levels do not slow her experience: fights still level her as fast.'],
+          })}
+        >
+          <span className="k">L</span>
+          <span>Train</span>
+          <span className="grow" />
+          {train?.price != null && <span className="gold num">{train.price}</span>}
+        </button>
+        <button type="button" className="btn" disabled={!hero.prep} onClick={() => send({ type: 'sellHero', heroUid: hero.uid })} {...tipProps({ title: 'Sell', lines: ['Her items go back to the stash.'] })}>
           <span className="k">X</span>
           <span>Sell</span>
           <span className="grow" />

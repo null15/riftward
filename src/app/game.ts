@@ -424,11 +424,16 @@ export function startGame(root: HTMLElement): void {
       actions.send({ type: 'rerollShop', kind: view.building === 'tavern' ? 'hero' : 'item' });
       return;
     }
+    if (e.code === 'KeyC' && view.building === 'tavern') {
+      actions.send({ type: 'buyCommand' });
+      return;
+    }
     const hero = view.selectedUid === null ? undefined : findHero(sim, view.selectedUid);
     if (hero && sim.state.phase === 'prep') {
       if (e.code === 'KeyM') return actions.place(hero.uid);
       if (e.code === 'KeyB' && sim.state.heroes.includes(hero)) return actions.send({ type: 'benchHero', heroUid: hero.uid });
       if (e.code === 'KeyX') return actions.send({ type: 'sellHero', heroUid: hero.uid });
+      if (e.code === 'KeyL') return actions.send({ type: 'trainHero', heroUid: hero.uid });
     }
     if (view.builder && e.code === 'KeyF') return actions.aimFocus(!view.targeting);
     if (e.code === 'Space') {

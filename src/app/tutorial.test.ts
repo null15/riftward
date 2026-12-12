@@ -40,6 +40,31 @@ describe('first-run tips', () => {
     expect(currentTip(state, sim)?.id).toBe('focus');
   });
 
+  it('teaches Train once gold buys a level, and Command later at the Tavern', () => {
+    const sim = newSim();
+    const uid = buyCheapest(sim);
+    const lawn = sim.map.def.buildAreas![0]!;
+    expect(dispatch(sim, { type: 'placeHero', heroUid: uid, col: lawn[0], row: lawn[1] }).ok).toBe(true);
+    // Test set-up only: the run stands between waves 2 and 3 with gold to spend.
+    sim.state.wave = 2;
+    sim.state.gold = 500;
+    const state = { next: 7, off: false };
+    advanceTutorial(state, sim);
+    expect(currentTip(state, sim)).toMatchObject({ id: 'train', anchor: 'roster' });
+    expect(dispatch(sim, { type: 'trainHero', heroUid: uid }).ok).toBe(true);
+    advanceTutorial(state, sim);
+    expect(currentTip(state, sim)?.id).toBe('portal');
+
+    dismissTip(state);
+    expect(currentTip(state, sim)).toBeNull();
+    sim.state.wave = 3;
+    expect(currentTip(state, sim)).toMatchObject({ id: 'command', anchor: 'tavern' });
+    expect(dispatch(sim, { type: 'buyCommand' }).ok).toBe(true);
+    advanceTutorial(state, sim);
+    expect(currentTip(state, sim)).toBeNull();
+    expect(state.next).toBe(10);
+  });
+
   it('"Got it" ends one tip, "Skip tips" ends them all, and the place survives a reload', () => {
     const sim = newSim();
     const store = memoryStore();

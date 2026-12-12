@@ -1,5 +1,5 @@
 import type { BuildingId } from '@/data/buildings';
-import type { Attribute, Command, GameSpeed, Phase, Rarity, RunStats, TalentKind, WaveKind } from '@/sim';
+import type { Attribute, Command, EnemyGroup, GameSpeed, Phase, Rarity, RunStats, TalentKind, WaveKind } from '@/sim';
 
 /**
  * What the HUD shows. The app layer builds a snapshot from sim state; the UI
@@ -270,6 +270,64 @@ export interface TipView {
   total: number;
 }
 
+// ---------- economy (DESIGN.md sections 3.2 and 3.4) ----------
+
+export interface CommandView {
+  /** Heroes allowed on the field now. */
+  cap: number;
+  /** Heroes on the field. */
+  used: number;
+  /** Highest cap that can be bought. */
+  max: number;
+  /** Price of the next Command, null at the maximum. */
+  nextPrice: number | null;
+  /** Between waves, with the gold, below the maximum and with a hero hired. */
+  canBuy: boolean;
+}
+
+export interface TrainView {
+  heroUid: number;
+  /** Gold for her next level, null at the level cap. */
+  price: number | null;
+  canTrain: boolean;
+}
+
+export interface BaneView {
+  heroId: string;
+  /** Her first name, as the HUD names heroes in sentences. */
+  heroName: string;
+  group: EnemyGroup;
+  groupName: string;
+  /** Damage bonus against the group, 0.3 = 30% more. */
+  bonus: number;
+}
+
+export interface WaveEnemyView {
+  enemyId: string;
+  name: string;
+  group: EnemyGroup;
+  groupName: string;
+  count: number;
+  /** How many of `count` signed portal contracts add. */
+  fromContracts: number;
+}
+
+export interface NextWaveView {
+  wave: number;
+  kind: WaveKind;
+  enemies: WaveEnemyView[];
+}
+
+export interface EconomyView {
+  command: CommandView;
+  /** One entry per owned hero, field first, then bench. */
+  train: TrainView[];
+  /** The bane of every hero in the content, for hero cards and Tavern offers. */
+  banes: BaneView[];
+  /** Between waves the next wave with the contracts signed so far; during a wave the running one. Null after the last wave. */
+  nextWave: NextWaveView | null;
+}
+
 export interface HudSnapshot {
   top: TopView;
   tip: TipView | null;
@@ -288,6 +346,8 @@ export interface HudSnapshot {
   result: ResultView | null;
   account: AccountView;
   menu: MenuView;
+  /** Command, Train, banes and the coming wave. */
+  economy: EconomyView;
 }
 
 /** Everything the HUD may ask for. Sim commands go through `send`; the rest is view state owned by the app. */
@@ -344,6 +404,7 @@ const SECTIONS: (keyof HudSnapshot)[] = [
   'result',
   'account',
   'menu',
+  'economy',
 ];
 
 /**

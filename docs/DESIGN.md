@@ -464,8 +464,9 @@ Owner: "There should be a tutorial for first time playthrough to tell them
 about Tavern, Items etc. It does not need to be extensive, just simple."
 `src/app/tutorial.ts` holds a short ordered list of tips: hire a hero (points
 at the Tavern), place her, start the wave (points at Start wave), focus fire,
-buy items (points at the Armoury), give her the item, pick a talent, portal
-contracts. One tip shows at a time, when the game reaches its moment, as a
+buy items (points at the Armoury), give her the item, pick a talent, train a
+hero (once gold buys a level, from wave 2), portal contracts, and Command
+(from wave 3, points at the Tavern). One tip shows at a time, when the game reaches its moment, as a
 small graphite plate with an arrow and a soft ring around its target
 (`src/ui/hud/Tutorial.tsx`). A tip ends by itself when the player does what it
 says, or with "Got it"; "Skip tips" ends them all. The place in the list is
@@ -617,8 +618,7 @@ saved per browser under `riftward.tutorial`, so the tips show once.
   stand on the field at once. Benched heroes do not count. A run starts with
   4 (3 in the first version, before the early mobs got tougher; section
   3.6); each purchase at the Tavern adds one, between waves, up to 8 (the
-  roster). Prices: 40, 80, 120 and 160 gold for the 5th to the 8th. Until
-  the HUD has a Command control, a player stays at 4. Placing a hero from the bench over the
+  roster). Prices: 40, 80, 120 and 160 gold for the 5th to the 8th. Placing a hero from the bench over the
   cap is refused (in combat too); moving a hero on the field is not. Named
   Command: short, and it says what it limits.
 - **Drops from regular enemies** (DEFAULT, 2026-12-12; owner: "Mobs and
@@ -629,6 +629,18 @@ saved per browser under `riftward.tutorial`, so the tips show once.
   wave 1 to 20/35/30/12/3% on wave 25. Elites and bosses keep their own
   tables. The sim reports every kill drop with the enemy's position
   (`itemDropped`), for the renderer.
+- **Economy in the HUD** (DEFAULT, 2026-12-12). A flag badge on the top bar
+  shows Command as heroes on the field over the cap and opens the Tavern; the
+  Tavern's footer has Command (key C) beside Reroll, with its price. The hero
+  card's orders are Move, Bench, Train (key L, with its price) and Sell. A
+  hero's bane ("+30% vs Constructs") is the line under her class on her card
+  and under her name on a Tavern offer. The enemy card names its group and the
+  heroes who deal it extra damage. Between waves a small plate above Start
+  wave lists the next wave (count and name of each enemy, contract enemies'
+  counts in the Portal's pink; a hover names the group and its bane heroes).
+  A dropped item rises from the kill as its name in its rarity's colour.
+  Tooltips also show on disabled buttons, so a greyed Command or Train says
+  why.
 
 ### 3.5 Portal contracts
 
@@ -954,7 +966,8 @@ owner closed the HUD mockups. The sim loop, account save and tiers exist;
 what a player sees does not.
 
 State on 2026-12-12: the economy systems (Command, Train, drops from
-regular enemies, banes) are in the sim and the bot, without HUD controls.
+regular enemies, banes) are in the sim, the bot and the HUD (section 3.2:
+"Economy in the HUD").
 Early mobs take several hits (section 3.6, after the owner's "I pretty
 much oneshot all mobs"), and a passive player loses Adventure 1. The tier
 curve is tuned for the heroes a player has on each tier (section 3.7): the
