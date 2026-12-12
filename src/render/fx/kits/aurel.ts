@@ -148,7 +148,7 @@ export function aurelKit(_fx: Effects, _tools: KitTools): HeroKit {
           if (c.since > c.seconds) return;
           const fade = Math.min(1, (c.seconds - c.since) * 2) * Math.min(1, c.since * 5);
           p.copy(c.feet).setY(HERO_HEIGHT + 1.4);
-          fx.spriteNow(p, SHAPE.sun, soft(c.color, 0.6 * fade), 1.3, c.since * 0.8, fade);
+          fx.spriteNow(p, SHAPE.sun, soft(c.color, 0.45 * fade), 0.9, c.since * 0.8, fade);
           fx.markNow(c.feet, DECAL.sunburst, soft(c.color, 0.3 * fade), 1.7, -c.since * 0.5, 1, true);
           if (emit(6, dt) > 0) fx.sparks(c.feet, tint.copy(flame).multiplyScalar(1.6), 1, 3, EMBERS);
         },
