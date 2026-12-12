@@ -106,7 +106,7 @@ export function dispatch(sim: Sim, cmd: Command): CommandResult {
     case 'buyItem':
       return buyItem(sim, cmd.slot);
     case 'rerollShop':
-      return rerollShop(sim);
+      return rerollShop(sim, cmd.kind);
     case 'lockOffer':
       return lockOffer(sim, cmd.kind, cmd.slot, cmd.locked);
     case 'placeHero':

@@ -83,6 +83,13 @@ describe('map', () => {
     expect(() => buildMap({ id: 'bad', cols: 5, rows: 3, path: [[0, 1], [1, 1]], buildAreas: [[3, 0, 5, 2]] })).toThrow(/outside the grid/);
   });
 
+  it('keeps buildings off the road, the lawn and the edge of the map', () => {
+    const town = { id: 'town', cols: 6, rows: 4, path: [[0, 1], [1, 1]] as [number, number][], buildAreas: [[0, 2, 1, 2]] as [number, number, number, number][] };
+    expect(() => buildMap({ ...town, buildings: [{ id: 'inn', col: 3, row: 2, cols: 2, rows: 2 }] })).not.toThrow();
+    expect(() => buildMap({ ...town, buildings: [{ id: 'inn', col: 1, row: 1, cols: 2, rows: 2 }] })).toThrow(/building inn covers cell 1,1/);
+    expect(() => buildMap({ ...town, buildings: [{ id: 'inn', col: 5, row: 2, cols: 2, rows: 2 }] })).toThrow(/outside the grid/);
+  });
+
   it('widens the road to the south-east of the path cells', () => {
     const wide = buildMap({ id: 'wide', cols: 6, rows: 4, pathWidth: 2, path: [[0, 1], [1, 1], [2, 1]] });
     expect(wide.points[0]).toEqual({ x: 1, y: 2 });

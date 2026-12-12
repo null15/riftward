@@ -29,6 +29,7 @@ import {
   WebGLRenderer,
 } from 'three';
 import { pointAt, type Sim, type SimEvent } from '@/sim';
+import { createBuildings, type BuildingId, type BuildingSpec } from './buildings';
 import { createRtsCamera } from './camera';
 import { createHeroVisuals, type HeroVisual } from './heroes';
 import { CELL, HERO_HEIGHT, TILE_HEIGHT } from './layout';
@@ -56,6 +57,8 @@ export interface Battlefield {
   setPlacing(active: boolean): void;
   /** Moves the camera to look at a map cell, for example after a minimap click. */
   lookAt(col: number, row: number): void;
+  /** Marks the building whose window is open, or none. */
+  setOpenBuilding(id: string | null): void;
   dispose(): void;
 }
 
@@ -70,6 +73,15 @@ export interface BattlefieldInput {
   onTileClick?(col: number, row: number): void;
   /** Right click on an enemy (focus fire). */
   onEnemyClick?(enemyId: number): void;
+  /** Left click on a building or its nameplate. */
+  onBuildingClick?(id: string): void;
+}
+
+/** What a building's nameplate says. Where it stands comes from the map. */
+export interface BuildingLabel {
+  id: string;
+  name: string;
+  key: string;
 }
 
 /** Radius of a scale-1 enemy. */
@@ -93,7 +105,12 @@ const COLORS = {
   tracerCrit: '#ff8a4d',
 };
 
-export function createBattlefield(container: HTMLElement, sim: Sim, input: BattlefieldInput = {}): Battlefield {
+export function createBattlefield(
+  container: HTMLElement,
+  sim: Sim,
+  labels: readonly BuildingLabel[],
+  input: BattlefieldInput = {},
+): Battlefield {
   const { cols, rows } = sim.map.def;
   /** Sim cell coordinates to world X/Z. The map is centred on the origin. */
   const wx = (x: number): number => (x - cols / 2) * CELL;
@@ -169,6 +186,73 @@ export function createBattlefield(container: HTMLElement, sim: Sim, input: Battl
   );
   core.position.set(wx(exit.x), 1.5, wz(exit.y));
   scene.add(core);
+
+  // ---------- buildings ----------
+  // Each building opens a window of the HUD. Its nameplate is a DOM element over the canvas, so it shares the HUD's
+  // type and stays crisp. It follows the building as the camera moves, and when the building is off screen it waits
+  // at the nearest edge with an arrow, so every building can be found and clicked from any view.
+  const specs: BuildingSpec[] = (sim.map.def.buildings ?? []).filter((b): b is BuildingSpec => labels.some((l) => l.id === b.id));
+  const buildings = createBuildings(specs, (c, r) => new Vector3(wx(c), 0, wz(r)), lowQuality ? 'low' : 'high');
+  scene.add(buildings.group);
+  const tagLayer = document.createElement('div');
+  tagLayer.className = 'bld-tags';
+  tagLayer.style.cssText = 'position:absolute;inset:0;pointer-events:none;overflow:hidden';
+  container.appendChild(tagLayer);
+  const tags = new Map<BuildingId, HTMLElement>();
+  const tagAnchors = new Map<BuildingId, Vector3>();
+  for (const spec of specs) {
+    const label = labels.find((l) => l.id === spec.id)!;
+    const tag = document.createElement('button');
+    tag.type = 'button';
+    tag.className = 'bld-tag';
+    tag.title = label.name;
+    const key = document.createElement('span');
+    key.className = 'k';
+    key.textContent = label.key;
+    const text = document.createElement('span');
+    text.className = 't';
+    text.textContent = label.name;
+    tag.append(key, text);
+    tag.addEventListener('click', () => input.onBuildingClick?.(spec.id));
+    tag.addEventListener('pointerenter', () => buildings.setHover(spec.id));
+    tag.addEventListener('pointerleave', () => buildings.setHover(null));
+    const arrow = document.createElement('span');
+    arrow.className = 'arrow';
+    tag.append(arrow);
+    tagLayer.append(tag);
+    tags.set(spec.id, tag);
+    tagAnchors.set(spec.id, buildings.anchor(spec.id).clone());
+  }
+  const tagPoint = new Vector3();
+  /** Screen margins the nameplates keep when they wait at an edge: clear of the top bar and of Start wave. */
+  const TAG_EDGE = { top: 72, bottom: 80, side: 16 };
+  function placeTags(): void {
+    const width = container.clientWidth;
+    const height = container.clientHeight;
+    for (const [id, tag] of tags) {
+      tagPoint.copy(tagAnchors.get(id)!).project(camera);
+      // Above the anchor, centred on it, in CSS pixels.
+      let x = ((tagPoint.x + 1) / 2) * width;
+      let y = ((1 - tagPoint.y) / 2) * height;
+      const w = tag.offsetWidth;
+      const h = tag.offsetHeight;
+      const minX = TAG_EDGE.side + w / 2;
+      const maxX = width - TAG_EDGE.side - w / 2;
+      const minY = TAG_EDGE.top + h;
+      const maxY = height - TAG_EDGE.bottom;
+      let side = '';
+      if (x < minX) side = 'w';
+      else if (x > maxX) side = 'e';
+      if (y < minY) side = 'n' + side;
+      else if (y > maxY) side = 's' + side;
+      x = Math.min(maxX, Math.max(minX, x));
+      y = Math.min(maxY, Math.max(minY, y));
+      tag.style.transform = `translate(${Math.round(x - w / 2)}px, ${Math.round(y - h)}px)`;
+      if (tag.dataset.side !== side) tag.dataset.side = side;
+    }
+  }
+  let openBuilding: BuildingId | null = null;
+  let hoverBuilding: BuildingId | null = null;
 
   // ---------- heroes ----------
   const heroVisuals = createHeroVisuals();
@@ -259,6 +343,16 @@ export function createBattlefield(container: HTMLElement, sim: Sim, input: Battl
   }
   const tilePlane = new Plane(new Vector3(0, 1, 0), -TILE_HEIGHT);
   const planeHit = new Vector3();
+  /** The building under the pointer: its drawn meshes, or the ground it stands on. */
+  function buildingUnder(clientX: number, clientY: number): BuildingId | null {
+    aim(clientX, clientY);
+    const hit = buildings.pick(raycaster);
+    if (hit) return hit;
+    const cell = cellUnder();
+    if (!cell) return null;
+    const spec = specs.find((b) => cell.col >= b.col && cell.col < b.col + b.cols && cell.row >= b.row && cell.row < b.row + b.rows);
+    return spec?.id ?? null;
+  }
   /** The map cell under the pointer, or null. Call after aim. */
   function cellUnder(): { col: number; row: number } | null {
     if (!raycaster.ray.intersectPlane(tilePlane, planeHit)) return null;
@@ -270,6 +364,13 @@ export function createBattlefield(container: HTMLElement, sim: Sim, input: Battl
   let pointer: { x: number; y: number } | null = null;
   const onPointerMove = (e: PointerEvent): void => {
     pointer = { x: e.clientX, y: e.clientY };
+    const building = press || placing ? null : buildingUnder(e.clientX, e.clientY);
+    if (building !== hoverBuilding) {
+      hoverBuilding = building;
+      buildings.setHover(building);
+      for (const [id, tag] of tags) tag.classList.toggle('hover', id === building);
+      canvas.style.cursor = building ? 'pointer' : '';
+    }
   };
   const onPointerLeave = (): void => {
     pointer = null;
@@ -317,8 +418,13 @@ export function createBattlefield(container: HTMLElement, sim: Sim, input: Battl
       if (cell) input.onTileClick?.(cell.col, cell.row);
       return;
     }
-    // Otherwise a hero is selected and empty ground clears the selection.
+    // Otherwise a hero is selected, a building opens its window, and empty ground clears the selection.
     const hero = heroUnder(e.clientX, e.clientY);
+    const building = hero === null ? buildingUnder(e.clientX, e.clientY) : null;
+    if (building !== null) {
+      input.onBuildingClick?.(building);
+      return;
+    }
     selectedUid = hero;
     input.onSelect?.(hero);
   }
@@ -477,7 +583,9 @@ export function createBattlefield(container: HTMLElement, sim: Sim, input: Battl
       world.update(clock, { x: rts.view.x, z: rts.view.z, distance: rts.view.distance, aspect }, placing, occupied, hover);
       syncEnemies(alpha);
       syncTracers(dt);
+      buildings.update(dt);
       renderer.render(scene, camera);
+      placeTags();
     },
 
     onEvents(events) {
@@ -504,6 +612,14 @@ export function createBattlefield(container: HTMLElement, sim: Sim, input: Battl
       placing = active;
     },
 
+    setOpenBuilding(id) {
+      const open = specs.find((b) => b.id === id)?.id ?? null;
+      if (open === openBuilding) return;
+      openBuilding = open;
+      buildings.setOpen(open);
+      for (const [key, tag] of tags) tag.classList.toggle('open', key === open);
+    },
+
     lookAt(col, row) {
       rts.lookAt(wx(col + 0.5), wz(row + 0.5));
     },
@@ -517,6 +633,8 @@ export function createBattlefield(container: HTMLElement, sim: Sim, input: Battl
       canvas.removeEventListener('pointerleave', onPointerLeave);
       rts.dispose();
       world.dispose();
+      buildings.dispose();
+      tagLayer.remove();
       for (const view of heroViews.values()) view.dispose();
       heroVisuals.dispose();
       for (const d of disposables) d.dispose();

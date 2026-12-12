@@ -1,3 +1,4 @@
+import type { BuildingId } from '@/data/buildings';
 import { PROGRESSION } from '@/data/progression';
 import { highestTier, levelXp, ruleText, type Account } from '@/meta/account';
 import { RARITIES, nextRarity, xpToNext, type Attribute, type HeroState, type ItemInstance, type Rarity, type Sim } from '@/sim';
@@ -16,11 +17,13 @@ import type {
   TalentSlotView,
   TopView,
 } from '@/ui/store';
-import { effectText, itemLines, num, percent, rewardText, talentLines } from './describe';
+import { effectText, itemIcon, itemLines, num, percent, rewardText, talentLines } from './describe';
 
 /** View state owned by the app: everything the HUD shows that is not sim state. */
 export interface ViewState {
   selectedUid: number | null;
+  /** The building whose window is open. */
+  building: BuildingId | null;
   /** Hero waiting for a tile click. */
   placingUid: number | null;
   paused: boolean;
@@ -37,6 +40,7 @@ export interface ViewState {
 export function newViewState(): ViewState {
   return {
     selectedUid: null,
+    building: null,
     placingUid: null,
     paused: false,
     talentFor: null,
@@ -49,6 +53,8 @@ export function newViewState(): ViewState {
 }
 
 const ATTRIBUTE_LABEL: Record<Attribute, string> = { str: 'Strength', agi: 'Agility', int: 'Intelligence' };
+/** Shorter names for the hero card, where two stats share a row. */
+const ATTRIBUTE_CARD: Record<Attribute, string> = { str: 'Strength', agi: 'Agility', int: 'Intellect' };
 const ATTRIBUTES: Attribute[] = ['str', 'agi', 'int'];
 
 const ownedHeroes = (sim: Sim): HeroState[] => [...sim.state.heroes, ...sim.state.bench];
@@ -56,7 +62,14 @@ const ownedHeroes = (sim: Sim): HeroState[] => [...sim.state.heroes, ...sim.stat
 function itemView(sim: Sim, item: ItemInstance): ItemView {
   const def = sim.itemDefs.get(item.defId)!;
   const shop = sim.content.balance.shop;
-  return { uid: item.uid, name: def.name, rarity: def.rarity, lines: itemLines(def), sell: Math.floor(shop.itemPrice[def.rarity] * shop.sellRefund) };
+  return {
+    uid: item.uid,
+    name: def.name,
+    icon: itemIcon(def),
+    rarity: def.rarity,
+    lines: itemLines(def),
+    sell: Math.floor(shop.itemPrice[def.rarity] * shop.sellRefund),
+  };
 }
 
 function topView(sim: Sim, view: ViewState): TopView {
@@ -67,6 +80,7 @@ function topView(sim: Sim, view: ViewState): TopView {
   const signed = s.contracts.reduce((sum, c) => sum + (c.accepted ? c.count : 0), 0);
   return {
     phase: s.phase,
+    mapName: sim.map.def.name ?? sim.map.def.id,
     wave,
     totalWaves: total,
     waveKind: upcoming?.kind ?? 'normal',
@@ -81,6 +95,9 @@ function topView(sim: Sim, view: ViewState): TopView {
     focus: s.focusId !== null || s.heroes.some((h) => h.focusId !== null),
     benched: s.bench.length,
     fielded: s.heroes.length,
+    talentsWaiting: ownedHeroes(sim).reduce((sum, h) => sum + h.offers.filter((o) => o !== null).length, 0),
+    contractsSigned: s.contracts.filter((c) => c.accepted).length,
+    contractsMax: sim.content.balance.maxContracts,
     notice: view.notice,
   };
 }
@@ -95,6 +112,7 @@ function shopView(sim: Sim): ShopView {
       const def = sim.heroDefs.get(offer.heroId)!;
       return {
         slot,
+        heroId: def.id,
         name: def.name,
         title: def.title,
         blurb: def.blurb,
@@ -109,7 +127,16 @@ function shopView(sim: Sim): ShopView {
     items: s.shop.items.map((offer, slot) => {
       if (!offer) return null;
       const def = sim.itemDefs.get(offer.itemId)!;
-      return { slot, name: def.name, rarity: def.rarity, lines: itemLines(def), price: offer.price, locked: offer.locked, affordable: offer.price <= s.gold };
+      return {
+        slot,
+        name: def.name,
+        icon: itemIcon(def),
+        rarity: def.rarity,
+        lines: itemLines(def),
+        price: offer.price,
+        locked: offer.locked,
+        affordable: offer.price <= s.gold,
+      };
     }),
     rerollCost: s.shop.rerollCost,
     canReroll: open && s.gold >= s.shop.rerollCost,
@@ -122,6 +149,7 @@ function rosterView(sim: Sim, view: ViewState): RosterView {
     const def = sim.heroDefs.get(h.defId)!;
     return {
       uid: h.uid,
+      heroId: def.id,
       name: def.name,
       rarity: def.rarity,
       primary: def.primary,
@@ -172,8 +200,10 @@ function heroView(sim: Sim, view: ViewState): HeroView | null {
   const balance = sim.content.balance;
   const st = hero.stats;
   const maxed = hero.level >= balance.levelCap;
+  const attribute = (key: Attribute) => ({ label: ATTRIBUTE_CARD[key], value: String(Math.round(st[key])), hi: key === def.primary });
   return {
     uid: hero.uid,
+    heroId: def.id,
     name: def.name,
     title: def.title,
     rarity: def.rarity,
@@ -195,6 +225,16 @@ function heroView(sim: Sim, view: ViewState): HeroView | null {
       { label: 'Ability power', value: num(Math.round(st.abilityPower)) },
       { label: 'Stun power', value: percent(Math.round(st.stunPower * 100) / 100) },
       { label: 'Mana / s', value: num(Math.round(st.manaRegen * 10) / 10) },
+    ],
+    card: [
+      { label: 'Damage', value: num(Math.round(st.damage)), hi: false },
+      attribute('str'),
+      { label: 'Speed', value: st.attackSpeed.toFixed(2), hi: false },
+      attribute('agi'),
+      { label: 'Range', value: num(Math.round(st.range * 10) / 10), hi: false },
+      attribute('int'),
+      { label: 'Critical', value: percent(Math.round(st.critChance * 100) / 100), hi: false },
+      { label: 'Mana', value: String(Math.round(st.maxMana)), hi: false },
     ],
     innate: def.innate.map(effectText),
     talents: talentSlots(sim, hero),
@@ -301,6 +341,7 @@ export function buildSnapshot(sim: Sim, view: ViewState, account: Account): HudS
   const phase = sim.state.phase;
   return {
     top: topView(sim, view),
+    building: view.building,
     shop: shopView(sim),
     roster: rosterView(sim, view),
     hero: heroView(sim, view),

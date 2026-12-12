@@ -1,4 +1,5 @@
 import { CONTENT } from '@/data';
+import { BUILDINGS, isBuildingId } from '@/data/buildings';
 import { PROGRESSION } from '@/data/progression';
 import { applyRunResult, highestTier, type Account } from '@/meta/account';
 import { browserStore, loadAccount, saveAccount } from '@/meta/storage';
@@ -62,12 +63,16 @@ export function startGame(root: HTMLElement): void {
 
   function createRun(tier: number, menuOpen: boolean): Run {
     const sim = createSim(CONTENT, pickSeed(), { tier, heroPool: account.unlockedHeroes });
-    const battlefield = createBattlefield(canvasHost, sim, {
+    const battlefield = createBattlefield(canvasHost, sim, BUILDINGS, {
       onSelect: (heroUid) => actions.select(heroUid),
       onTileClick: (col, row) => {
         const uid = run.view.placingUid;
         if (uid === null) return;
         actions.send({ type: 'placeHero', heroUid: uid, col, row });
+      },
+      onBuildingClick: (id) => {
+        if (!isBuildingId(id)) return;
+        actions.openBuilding(run.view.building === id ? null : id);
       },
       onEnemyClick: (enemyId) => {
         // With a hero selected the order is for that hero, otherwise for everyone.
@@ -83,6 +88,7 @@ export function startGame(root: HTMLElement): void {
   function syncView(): void {
     run.battlefield.select(run.view.selectedUid);
     run.battlefield.setPlacing(run.view.placingUid !== null);
+    run.battlefield.setOpenBuilding(run.view.building);
   }
 
   function refresh(): void {
@@ -97,7 +103,9 @@ export function startGame(root: HTMLElement): void {
       wave: end.wave,
       gold: end.gold,
       mvp: end.mvp && {
+        heroId: end.mvp.heroId,
         name: hero(end.mvp.heroId).name,
+        title: hero(end.mvp.heroId).title,
         color: hero(end.mvp.heroId).visual.color,
         damage: Math.round(end.mvp.damage),
         kills: end.mvp.kills,
@@ -159,9 +167,10 @@ export function startGame(root: HTMLElement): void {
       if (!QUIET_EVENTS.has(e.type)) urgent = true;
       switch (e.type) {
         case 'heroBought':
-          // A new hero is ready to be placed right away.
+          // A new hero is ready to be placed right away: the Tavern gives way to her card.
           view.selectedUid = e.heroUid;
           view.placingUid = e.heroUid;
+          view.building = null;
           break;
         case 'heroPlaced':
           if (view.placingUid === e.heroUid) view.placingUid = null;
@@ -218,8 +227,19 @@ export function startGame(root: HTMLElement): void {
     select(heroUid) {
       const { sim, view } = run;
       view.selectedUid = heroUid;
+      // A hero's card and a building's window never show together.
+      if (heroUid !== null) view.building = null;
       // A benched hero is selected to be placed. Anything else ends placement.
       view.placingUid = heroUid !== null && sim.state.bench.some((h) => h.uid === heroUid) ? heroUid : null;
+      refresh();
+    },
+    openBuilding(id) {
+      const { view } = run;
+      view.building = id;
+      if (id !== null) {
+        view.selectedUid = null;
+        view.placingUid = null;
+      }
       refresh();
     },
     place(heroUid) {
@@ -227,6 +247,14 @@ export function startGame(root: HTMLElement): void {
       if (heroUid !== null && !findHero(sim, heroUid)) return;
       view.placingUid = heroUid;
       if (heroUid !== null) view.selectedUid = heroUid;
+      refresh();
+    },
+    focus(heroUid) {
+      const { sim } = run;
+      const hero = sim.state.heroes.find((h) => h.uid === heroUid);
+      // The order is given by right-clicking an enemy; the button clears a standing order.
+      if (hero && hero.focusId !== null) return actions.send({ type: 'setFocus', enemyId: null, heroUids: [heroUid] });
+      notify(hero ? 'Right-click an enemy: this hero attacks it first while it is in range.' : 'Only a hero on the field can focus fire.');
       refresh();
     },
     openTalent(heroUid, slot) {
@@ -275,10 +303,27 @@ export function startGame(root: HTMLElement): void {
     if (e.code === 'Escape') {
       if (view.placingUid !== null) actions.place(null);
       else if (view.menuOpen) actions.setMenu(false);
+      else if (view.building !== null) actions.openBuilding(null);
       else if (view.selectedUid !== null) actions.select(null);
       return;
     }
     if (view.menuOpen || view.result) return;
+    const building = BUILDINGS.find((b) => b.code === e.code);
+    if (building) {
+      actions.openBuilding(view.building === building.id ? null : building.id);
+      return;
+    }
+    if (e.code === 'KeyR' && (view.building === 'tavern' || view.building === 'armoury')) {
+      actions.send({ type: 'rerollShop', kind: view.building === 'tavern' ? 'hero' : 'item' });
+      return;
+    }
+    const hero = view.selectedUid === null ? undefined : findHero(sim, view.selectedUid);
+    if (hero && sim.state.phase === 'prep') {
+      if (e.code === 'KeyM') return actions.place(hero.uid);
+      if (e.code === 'KeyB' && sim.state.heroes.includes(hero)) return actions.send({ type: 'benchHero', heroUid: hero.uid });
+      if (e.code === 'KeyX') return actions.send({ type: 'sellHero', heroUid: hero.uid });
+    }
+    if (hero && e.code === 'KeyF') return actions.focus(hero.uid);
     if (e.code === 'Space') {
       e.preventDefault();
       if (sim.state.phase === 'prep') actions.send({ type: 'startWave' });

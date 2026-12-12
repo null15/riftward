@@ -74,6 +74,26 @@ describe('HUD snapshot', () => {
     expect(after.hero!.talents[0]).toMatchObject({ state: 'picked', name: card.name });
   });
 
+  it('gives the new HUD its map name, open building, waiting talents and an eight-entry hero card', () => {
+    const sim = newSim();
+    const closed = buildSnapshot(sim, newViewState(), account);
+    expect(closed.building).toBeNull();
+    expect(closed.top).toMatchObject({ mapName: CONTENT.map.name, talentsWaiting: 0, contractsSigned: 0, contractsMax: CONTENT.balance.maxContracts });
+    expect(buildSnapshot(sim, { ...newViewState(), building: 'tavern' }, account).building).toBe('tavern');
+    for (const offer of closed.shop.heroes) if (offer) expect(offer.heroId).toBeTruthy();
+    for (const item of closed.shop.items) if (item) expect(item.icon).toBeTruthy();
+
+    dispatch(sim, { type: 'buyHero', slot: cheapestHeroSlot(sim) });
+    const hero = sim.state.bench[0]!;
+    const snap = buildSnapshot(sim, { ...newViewState(), selectedUid: hero.uid }, account);
+    expect(snap.top.talentsWaiting).toBe(1);
+    expect(snap.roster.heroes[0]!.heroId).toBe(hero.defId);
+    const card = snap.hero!.card;
+    expect(card.map((c) => c.label)).toEqual(['Damage', 'Strength', 'Speed', 'Agility', 'Range', 'Intellect', 'Critical', 'Mana']);
+    // Exactly one attribute, the hero's primary, is marked.
+    expect(card.filter((c) => c.hi)).toHaveLength(1);
+  });
+
   it('lists stash items, merges and the equip target', () => {
     const sim = newSim();
     sim.state.gold = 10_000;

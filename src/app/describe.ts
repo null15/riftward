@@ -143,3 +143,25 @@ export function rewardText(reward: ContractReward): string {
   if (reward.kind === 'xp') return `${num(reward.amount)} XP for every hero on the field`;
   return `${reward.rarity === 'uncommon' || reward.rarity === 'epic' ? 'an' : 'a'} ${reward.rarity} item`;
 }
+
+/** HUD icon (a symbol of src/ui/hud/icons.svg) for an item, from the stat it raises most plainly: its first modifier. */
+const ITEM_ICON: Record<StatKey, string> = {
+  str: 'shield',
+  agi: 'anklet',
+  int: 'scroll',
+  damage: 'blade',
+  attackSpeed: 'gloves',
+  range: 'spyglass',
+  critChance: 'crit',
+  critMultiplier: 'crit',
+  abilityPower: 'bolt',
+  stunPower: 'shield',
+  maxMana: 'mana',
+  manaRegen: 'mana',
+};
+
+export function itemIcon(def: ItemDef): string {
+  const first = def.mods[0];
+  return first ? ITEM_ICON[first.stat] : 'chest';
+}
+

@@ -35,6 +35,7 @@ function line(from: readonly [number, number], to: readonly [number, number]): [
  */
 export const CROSSROADS: MapDef = {
   id: 'crossroads',
+  name: 'The Crossroads',
   cols: 17,
   rows: 12,
   pathWidth: 2,
@@ -54,5 +55,10 @@ export const CROSSROADS: MapDef = {
     [6, 4, 7, 9], // between the western U and the southward stretch
     [10, 6, 14, 7], // between the middle stretch and the last one
     [1, 8, 5, 9], // south of the western U
+  ],
+  buildings: [
+    { id: 'tavern', col: 15, row: 2, cols: 2, rows: 2 }, // east edge, beside the top stretch
+    { id: 'armoury', col: 2, row: 10, cols: 2, rows: 2 }, // south-west, below the lawn south of the U
+    { id: 'portal', col: 10, row: 10, cols: 2, rows: 2 }, // south, beside the last stretch and the core
   ],
 };

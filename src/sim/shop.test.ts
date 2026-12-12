@@ -141,6 +141,27 @@ describe('reroll and lock', () => {
     expect(sim.state.shop).toMatchObject({ rerolls: 0, rerollCost: base });
   });
 
+  it('the Tavern rerolls only heroes and the Armoury only items, at one shared price', () => {
+    const sim = createSim(CONTENT, 21);
+    grantHero(sim, 'brann');
+    grantGold(sim, 1000);
+    const { base, step: stepCost } = shopDef.reroll;
+    let items = JSON.stringify(sim.state.shop.items);
+    let heroes = JSON.stringify(sim.state.shop.heroes);
+    for (let n = 0; n < 6; n++) {
+      const kind = n % 2 === 0 ? 'hero' : 'item';
+      const gold = sim.state.gold;
+      expect(dispatch(sim, { type: 'rerollShop', kind })).toEqual({ ok: true });
+      expect(sim.state.gold).toBe(gold - (base + stepCost * n));
+      expect(drainEvents(sim)).toEqual([{ type: 'shopRolled', reroll: true, kind }]);
+      // The other half of the shop keeps its offers.
+      if (kind === 'hero') expect(JSON.stringify(sim.state.shop.items)).toBe(items);
+      else expect(JSON.stringify(sim.state.shop.heroes)).toBe(heroes);
+      items = JSON.stringify(sim.state.shop.items);
+      heroes = JSON.stringify(sim.state.shop.heroes);
+    }
+  });
+
   it('a locked offer survives rerolls and the next prep phase until it is unlocked', () => {
     const sim = createSim(CONTENT, 33);
     grantHero(sim, 'brann');

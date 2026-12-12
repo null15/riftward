@@ -1,0 +1,67 @@
+import type { GameSpeed } from '@/sim';
+import { useActions, useSection } from '@/ui/context';
+import { Icon, Portrait, tipProps } from './kit';
+
+/** The column of hero portraits on the left edge: every owned hero. A click selects her; a benched hero is then placed. */
+export function Roster() {
+  const roster = useSection('roster');
+  const { select } = useActions();
+  if (roster.heroes.length === 0) return null;
+  return (
+    <div className="roster pe">
+      {roster.heroes.map((hero) => (
+        <button
+          key={hero.uid}
+          type="button"
+          className="chip-btn"
+          onClick={() => select(hero.uid)}
+          aria-label={hero.name}
+          {...tipProps({
+            title: hero.name,
+            sub: `Level ${hero.level}${hero.onField ? '' : ' · on the bench'}`,
+            lines: [hero.talentReady ? 'A talent is waiting.' : '', hero.onField ? '' : 'Click, then click the lawn to place her.'].filter(Boolean),
+          })}
+        >
+          <Portrait heroId={hero.heroId} className={`chip ${hero.onField ? '' : 'bench'} ${roster.placingUid === hero.uid ? 'placing' : ''}`}>
+            <span className="lv num">{hero.level}</span>
+            {hero.talentReady && <Icon name="star" className="tstar" />}
+          </Portrait>
+        </button>
+      ))}
+    </div>
+  );
+}
+
+const NEXT_SPEED: Record<GameSpeed, GameSpeed> = { 1: 2, 2: 3, 3: 1 };
+
+/** Start wave and speed between waves; pause and speed during a wave. */
+export function Go() {
+  const top = useSection('top');
+  const { send, togglePause } = useActions();
+  if (top.phase !== 'prep' && top.phase !== 'combat') return null;
+  const prep = top.phase === 'prep';
+  const warn = prep && top.fielded === 0 ? 'Place a hero first' : null;
+  return (
+    <div className="go pe">
+      {prep ? (
+        <button type="button" className="btn start" disabled={warn !== null} onClick={() => send({ type: 'startWave' })} {...tipProps(warn ? { title: warn } : null)}>
+          <span className="k wide">Space</span>
+          <span>Start wave</span>
+        </button>
+      ) : (
+        <button type="button" className={`btn start ${top.paused ? 'on' : ''}`} onClick={togglePause}>
+          <span className="k wide">Space</span>
+          <span>{top.paused ? 'Resume' : 'Pause'}</span>
+        </button>
+      )}
+      <button
+        type="button"
+        className="sq speed"
+        onClick={() => send({ type: 'setSpeed', speed: NEXT_SPEED[top.speed] })}
+        {...tipProps({ title: 'Game speed', lines: ['Keys 1, 2 and 3.'] })}
+      >
+        <span className="n num">{top.speed}×</span>
+      </button>
+    </div>
+  );
+}

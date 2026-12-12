@@ -172,6 +172,8 @@ export interface EnemyDef {
 
 export interface MapDef {
   id: string;
+  /** Name shown to the player; the id when left out. */
+  name?: string;
   cols: number;
   rows: number;
   /** Ordered path cells as [col, row]. Consecutive cells must be orthogonal neighbours. */
@@ -189,6 +191,20 @@ export interface MapDef {
    * this list every cell that touches the road is buildable.
    */
   buildAreas?: ReadonlyArray<readonly [number, number, number, number]>;
+  /**
+   * Clickable buildings, each on its own ground outside the road and the build
+   * areas: the building's id, its north-west cell and its size in cells. The
+   * sim ignores them; each opens a window of the HUD (DESIGN.md, "Buildings").
+   */
+  buildings?: ReadonlyArray<MapBuilding>;
+}
+
+export interface MapBuilding {
+  id: string;
+  col: number;
+  row: number;
+  cols: number;
+  rows: number;
 }
 
 export interface ShopDef {
@@ -605,13 +621,16 @@ export interface SimState {
 
 // ---------- commands (input) ----------
 
+/** The two halves of the shop: heroes (sold at the Tavern) and items (sold at the Armoury). */
+export type ShopKind = 'hero' | 'item';
+
 export type Command =
   /** Buys the hero in a shop slot. The hero goes to the bench. Prep phase only. */
   | { type: 'buyHero'; slot: number }
   /** Buys the item in a shop slot. The item goes to the stash. Prep phase only. */
   | { type: 'buyItem'; slot: number }
-  /** Replaces every unlocked shop offer. Costs more each time inside one prep phase. */
-  | { type: 'rerollShop' }
+  /** Replaces every unlocked shop offer, or only the hero or item offers. Costs more each time inside one prep phase. */
+  | { type: 'rerollShop'; kind?: ShopKind }
   /** A locked offer survives rerolls and carries over to the next prep phase. */
   | { type: 'lockOffer'; kind: 'hero' | 'item'; slot: number; locked: boolean }
   /** Puts an owned hero on a free build tile. From the bench: any time. From another tile: prep phase only. */
@@ -668,7 +687,7 @@ export type SimEvent =
   | { type: 'heroPlaced'; heroUid: number; col: number; row: number; fromBench: boolean }
   | { type: 'heroBenched'; heroUid: number }
   | { type: 'heroSold'; heroUid: number; heroId: string; gold: number }
-  | { type: 'shopRolled'; reroll: boolean }
+  | { type: 'shopRolled'; reroll: boolean; kind?: ShopKind }
   | { type: 'itemGained'; itemUid: number; itemId: string; source: ItemSource }
   | { type: 'itemsMerged'; consumed: number[]; itemUid: number; itemId: string }
   | { type: 'itemSold'; itemUid: number; itemId: string; gold: number }

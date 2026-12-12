@@ -3,7 +3,7 @@ import { createHero } from './heroes';
 import { giveItem } from './items';
 import { oddsAtWave, rollRarity } from './rarity';
 import { pick } from './rng';
-import type { CommandResult, HeroDef, ShopState } from './types';
+import type { CommandResult, HeroDef, ShopKind, ShopState } from './types';
 
 export function emptyShop(sim: Sim): ShopState {
   const shop = sim.content.balance.shop;
@@ -64,15 +64,17 @@ function wouldStrand(sim: Sim, cost: number): boolean {
 /**
  * Fills every shop slot that is not locked. Locked offers stay where they are.
  * While the player owns no hero, at least one hero offer is affordable.
+ * `kind` limits the roll to the hero offers (the Tavern) or the item offers
+ * (the Armoury); without it both are rolled.
  */
-export function rollShop(sim: Sim, reroll: boolean): void {
+export function rollShop(sim: Sim, reroll: boolean, kind?: ShopKind): void {
   const s = sim.state;
   const def = sim.content.balance.shop;
   const wave = shopWave(sim);
   const total = sim.waves.length;
 
   const heroOdds = oddsAtWave(def.heroOdds, wave, total);
-  for (let slot = 0; slot < def.heroSlots; slot++) {
+  for (let slot = 0; slot < def.heroSlots && kind !== 'item'; slot++) {
     if (s.shop.heroes[slot]?.locked) continue;
     s.shop.heroes[slot] = null;
     const available = availableHeroes(sim);
@@ -82,7 +84,7 @@ export function rollShop(sim: Sim, reroll: boolean): void {
     s.shop.heroes[slot] = { heroId: hero.id, price: def.heroPrice[hero.rarity], locked: false };
   }
 
-  if (ownedHeroCount(sim) === 0 && !s.shop.heroes.some((o) => o && o.price <= s.gold)) {
+  if (kind !== 'item' && ownedHeroCount(sim) === 0 && !s.shop.heroes.some((o) => o && o.price <= s.gold)) {
     const slot = s.shop.heroes.findIndex((o) => !o?.locked);
     if (slot >= 0) {
       s.shop.heroes[slot] = null;
@@ -95,7 +97,7 @@ export function rollShop(sim: Sim, reroll: boolean): void {
   }
 
   const itemOdds = oddsAtWave(def.itemOdds, wave, total);
-  for (let slot = 0; slot < def.itemSlots; slot++) {
+  for (let slot = 0; slot < def.itemSlots && kind !== 'hero'; slot++) {
     if (s.shop.items[slot]?.locked) continue;
     const rarity = rollRarity(s, itemOdds, (r) => sim.itemsByRarity[r].length > 0);
     if (!rarity) {
@@ -106,7 +108,7 @@ export function rollShop(sim: Sim, reroll: boolean): void {
     s.shop.items[slot] = { itemId: item.id, price: def.itemPrice[item.rarity], locked: false };
   }
 
-  sim.events.push({ type: 'shopRolled', reroll });
+  sim.events.push(kind ? { type: 'shopRolled', reroll, kind } : { type: 'shopRolled', reroll });
 }
 
 /** The free roll at the start of every prep phase. */
@@ -143,7 +145,11 @@ export function buyItem(sim: Sim, slot: number): CommandResult {
   return OK;
 }
 
-export function rerollShop(sim: Sim): CommandResult {
+/**
+ * Pays for a new roll. The Tavern rerolls its heroes and the Armoury its items
+ * (`kind`); both share one price, which rises with every reroll of the phase.
+ */
+export function rerollShop(sim: Sim, kind?: ShopKind): CommandResult {
   const s = sim.state;
   if (s.phase !== 'prep') return fail('the shop is closed during a wave');
   const cost = s.shop.rerollCost;
@@ -153,7 +159,7 @@ export function rerollShop(sim: Sim): CommandResult {
   s.shop.rerolls += 1;
   const def = sim.content.balance.shop.reroll;
   s.shop.rerollCost = def.base + def.step * s.shop.rerolls;
-  rollShop(sim, true);
+  rollShop(sim, true, kind);
   return OK;
 }
 

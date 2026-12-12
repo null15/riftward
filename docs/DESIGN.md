@@ -125,8 +125,8 @@ Consequences:
     open). The top bar stays in both modes, because gold, lives and the wave
     matter in both (our choice; the owner may want it hidden too).
   - One system per window. A building on the map opens its own window: the
-    Tavern sells heroes only. Items and contracts get their own buildings
-    (Armoury and Portal, with keys T, A and P, are proposals).
+    Tavern sells heroes only. Items and contracts get their own buildings,
+    the Armoury and the Portal (built 2026-12-12; keys T, I and P).
   - No emblem that is not a control or a number. No rarity symbol, gem or
     winged badge.
   - A skin takes a reference's construction but not its exact colours.
@@ -361,15 +361,32 @@ Consequences:
   not in the HUD: "We have a tavern building which brings up the tavern UI".
   Clicking a building opens its own window. Columns 15 and 16 and rows 10
   and 11 of the map are kept free for them; in the references these are
-  buildings beside the lawn with a hotkey label. Which buildings besides the
-  Tavern, their names and keys are OPEN (round 3 proposes Armoury for items
-  and Portal for contracts, keys T, A, P). Nothing is modelled yet.
-- **HUD (state, 2026-12-11):** a working plain HUD exists (shop, portal
-  contracts, hero panel, stash, roster, talent cards). It is a stub in the
-  flat style the owner rejected, and its side panels, 288 px each, cover both
-  ends of the road. The owner rejected it again on 2026-12-11 (see the HUD
-  brief above). Its replacement is mockup 01 of round 4 (see "HUD pick,
-  round 4").
+  buildings beside the lawn with a hotkey label.
+  DEFAULT (built 2026-12-12): three buildings, each 2 by 2 cells, listed in
+  `MapDef.buildings` (`src/data/maps.ts`) and named in
+  `src/data/buildings.ts`. The Tavern (T) sells heroes, the Armoury (I)
+  sells items and forges three into one, the Portal (P) holds the contracts.
+  The Armoury opens with I, for items, because A pans the camera. `buildMap`
+  refuses a building on the road, the lawn, another building or off the
+  grid. One window is open at a time; opening one deselects the hero,
+  selecting a hero closes it, and hiring a hero closes the Tavern so her
+  card can open. Each window has its own Reroll, which rerolls only that
+  building's offers; both share one price that rises within a prep phase.
+  Every building carries a DOM nameplate with its key, placed each frame by
+  the battlefield; a building off screen keeps its nameplate on the nearest
+  screen edge with an arrow, so all three can be found from the opening
+  view. The models are placeholders (a box and a roof) until the building
+  models land.
+- **HUD (state, 2026-12-12):** the real HUD is a port of mockup 01 of round
+  4 (`src/ui/hud`, plain CSS scoped under `.hud` in `hud.css`). It has the
+  top bar, the roster column and Start wave with speed in general mode; the
+  hero card and stash in hero mode; one window per building; the talent pick
+  strip and the wave summary. The layer is scaled with CSS `zoom` by the
+  window height divided by 860, between 1 and 1.5, so it reads the same from
+  1024 by 640 to 3440 by 1440. Item icons come from the first stat an item
+  changes (`itemIcon` in `src/app/describe.ts`). Hero portraits are
+  placeholders until the Meshy batch. The old stub panels are deleted; the
+  menu and result screens still use the stub style.
   When the real HUD exists the opening view must be fitted to the part of the
   screen it leaves free (`aimAt` and `fit` in `src/render/camera.ts` take the
   screen edges as their limits).
@@ -452,7 +469,8 @@ Everything in this section is **DEFAULT** unless marked otherwise.
 
 - Each prep phase the shop shows 3 hero offers and 4 item offers.
 - Reroll costs gold and gets more expensive within one prep phase. Offers can be
-  locked to carry over.
+  locked to carry over. The Tavern rerolls only heroes and the Armoury only
+  items; the two share one price.
 - Rarity odds improve with wave number.
 - Gold comes from kills, wave clear bonus, and portal contracts.
 - Build tiles are limited, so the number of heroes on the field is limited.
@@ -597,7 +615,6 @@ line. No buildings, no audio, no title screen, and the stub HUD crowds the
 ## 7. Open questions
 
 - Final game title (3 to 40 characters).
-- Which buildings besides the Tavern exist, their names and hotkeys.
 - Item merge rule (section 3.3).
 - Whether to enter the sponsor tracks. Meshy's track needs a post on X about the
   game. Each sponsor track needs the email of the owner's account there.

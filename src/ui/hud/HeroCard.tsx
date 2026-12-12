@@ -1,0 +1,174 @@
+import { useActions, useSection } from '@/ui/context';
+import type { HeroView, TalentSlotView } from '@/ui/store';
+import { Icon, Portrait, Window, clearTip, rarityClass, rarityName, tipProps } from './kit';
+
+const ATTRIBUTE_NAME = { str: 'Strength', agi: 'Agility', int: 'Intelligence' } as const;
+const TALENT_ICON = { passive: 'star', active: 'bolt', ultimate: 'crit' } as const;
+
+function TalentNode({ hero, slot }: { hero: HeroView; slot: TalentSlotView }) {
+  const { openTalent } = useActions();
+  if (slot.state === 'offer') {
+    return (
+      <button
+        type="button"
+        className="medal node ready"
+        aria-label="Pick a talent"
+        onClick={() => {
+          clearTip();
+          openTalent(hero.uid, slot.slot);
+        }}
+        {...tipProps({ title: slot.ultimate ? 'Ultimate ready' : 'Talent ready', lines: ['Click to choose one of three.'] })}
+      >
+        <Icon name="star" />
+      </button>
+    );
+  }
+  if (slot.state === 'picked') {
+    return (
+      <div className="medal node picked" {...tipProps({ title: slot.name ?? 'Talent', sub: slot.kind ?? undefined, lines: slot.lines })}>
+        <Icon name={TALENT_ICON[slot.kind ?? 'passive']} />
+        {slot.cooldown > 0 && <span className="cd num">{slot.cooldown}</span>}
+      </div>
+    );
+  }
+  return (
+    <div
+      className={`medal node ${slot.state}`}
+      {...tipProps({ title: slot.ultimate ? 'Ultimate' : `Talent ${slot.slot + 1}`, lines: [slot.state === 'locked' ? `Unlocks at level ${slot.unlockLevel}.` : 'Pick the talent before it first.'] })}
+    >
+      <span className="num">{slot.unlockLevel}</span>
+    </div>
+  );
+}
+
+/**
+ * The selected hero's card, which replaces the general HUD (DESIGN.md, "HUD
+ * brief, round 3"): portrait beside her class, level and experience, eight
+ * numbers, the 2 by 3 inventory beside her talents and orders.
+ */
+export function HeroCard() {
+  const hero = useSection('hero');
+  const { send, select, place, focus } = useActions();
+  if (!hero) return null;
+  const ready = hero.talents.some((t) => t.state === 'offer');
+  const xpShare = hero.xpNeeded > 0 ? Math.min(1, hero.xp / hero.xpNeeded) : 1;
+  return (
+    <Window className="card" title={hero.name} onClose={() => select(null)}>
+      <div className="c-port">
+        <Portrait heroId={hero.heroId} className="port big" />
+      </div>
+      <div className="c-cls" {...tipProps({ title: hero.title, sub: rarityName(hero.rarity), titleClass: rarityClass(hero.rarity), lines: hero.innate })}>
+        <div className="nm cls ell">{hero.title}</div>
+        <div className="sub">{ATTRIBUTE_NAME[hero.primary]}</div>
+      </div>
+      <div className="c-lvl">
+        <span className="sub">Level</span>
+        <span className="nm num">{hero.level}</span>
+        <div className="xp" {...tipProps({ title: 'Experience', lines: ['From damage dealt and kills.'] })}>
+          <i style={{ width: `${Math.max(3, xpShare * 100)}%` }} />
+        </div>
+        <span className="sub num">{hero.xpNeeded > 0 ? `${hero.xp} / ${hero.xpNeeded}` : 'Max'}</span>
+      </div>
+      <div className="c-stats well" {...tipProps({ title: 'More', lines: hero.stats.map((s) => `${s.label}: ${s.value}`) })}>
+        {hero.card.map((stat) => (
+          <div key={stat.label} className={stat.hi ? 'hi' : undefined}>
+            <span className="sub">{stat.label}</span>
+            <span className="nm num">{stat.value}</span>
+          </div>
+        ))}
+      </div>
+      <div className="c-inv">
+        {hero.items.map((item, slot) =>
+          item ? (
+            <button
+              key={item.uid}
+              type="button"
+              className="medal slot full"
+              aria-label={item.name}
+              onClick={() => {
+                clearTip();
+                send({ type: 'unequipItem', heroUid: hero.uid, slot });
+              }}
+              {...tipProps({ title: item.name, sub: rarityName(item.rarity), titleClass: rarityClass(item.rarity), lines: [...item.lines, 'Click to put it in the stash.'] })}
+            >
+              <Icon name={item.icon} />
+            </button>
+          ) : (
+            <div key={`empty-${slot}`} className="medal slot" />
+          ),
+        )}
+      </div>
+      <div className="c-tal">
+        <span className={`sub lab ${ready ? 'hot' : ''}`}>{ready ? 'Talent ready' : 'Talents'}</span>
+        {hero.talents.map((slot) => (
+          <TalentNode key={slot.slot} hero={hero} slot={slot} />
+        ))}
+      </div>
+      <div className="c-ord">
+        <button type="button" className="btn" disabled={!hero.prep} onClick={() => place(hero.uid)} {...tipProps({ title: hero.onField ? 'Move to another cell' : 'Place on the lawn', sub: 'Between waves' })}>
+          <span className="k">M</span>
+          <span>{hero.onField ? 'Move' : 'Place'}</span>
+        </button>
+        <button type="button" className="btn" disabled={!hero.prep || !hero.onField} onClick={() => send({ type: 'benchHero', heroUid: hero.uid })} {...tipProps({ title: 'Take her off the field', sub: 'Between waves' })}>
+          <span className="k">B</span>
+          <span>Bench</span>
+        </button>
+        <button
+          type="button"
+          className={`btn ${hero.focus ? 'on' : ''}`}
+          disabled={!hero.onField}
+          onClick={() => focus(hero.uid)}
+          {...tipProps({ title: hero.focus ? 'Clear focus fire' : 'Focus fire', lines: ['Right-click an enemy: she attacks it first while it is in range.'] })}
+        >
+          <span className="k">F</span>
+          <span>Focus</span>
+        </button>
+        <button type="button" className="btn" disabled={!hero.prep} onClick={() => send({ type: 'sellHero', heroUid: hero.uid })} {...tipProps({ title: 'Sell', lines: ['Her items go back to the stash.'] })}>
+          <span className="k">X</span>
+          <span>Sell</span>
+          <span className="grow" />
+          <span className="gold num">{hero.sellValue}</span>
+        </button>
+      </div>
+    </Window>
+  );
+}
+
+/** Items no hero carries, beside the card. A click gives one to the selected hero. */
+export function Stash() {
+  const stash = useSection('stash');
+  const hero = useSection('hero');
+  const { send } = useActions();
+  if (!hero) return null;
+  return (
+    <section className="plate pe stash" aria-label="Stash">
+      <div className="hd">
+        <span className="cap">Stash</span>
+      </div>
+      <div className="body">
+        {stash.items.length === 0 && <span className="sub none">Empty. Buy items at the Armoury.</span>}
+        {stash.items.map((item) => (
+          <button
+            key={item.uid}
+            type="button"
+            className="medal slot full"
+            aria-label={item.name}
+            disabled={!stash.equipTo?.free}
+            onClick={() => {
+              clearTip();
+              send({ type: 'equipItem', itemUid: item.uid, heroUid: hero.uid });
+            }}
+            {...tipProps({
+              title: item.name,
+              sub: rarityName(item.rarity),
+              titleClass: rarityClass(item.rarity),
+              lines: [...item.lines, stash.equipTo?.free ? `Click to give it to ${hero.name}.` : `${hero.name} has no free slot.`],
+            })}
+          >
+            <Icon name={item.icon} />
+          </button>
+        ))}
+      </div>
+    </section>
+  );
+}

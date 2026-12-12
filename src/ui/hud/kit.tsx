@@ -1,0 +1,154 @@
+import { useEffect, useSyncExternalStore, type ReactNode } from 'react';
+import type { Rarity } from '@/sim';
+import sprite from './icons.svg?raw';
+
+/** Small parts shared by the HUD: icons, portraits, tooltips. */
+
+/** The icon sheet, inlined once at the root of the HUD so every <Icon> can point into it. */
+export function IconSheet() {
+  return <span aria-hidden="true" dangerouslySetInnerHTML={{ __html: sprite }} />;
+}
+
+export function Icon({ name, className }: { name: string; className?: string }) {
+  return (
+    <svg className={className ? `ico ${className}` : 'ico'} aria-hidden="true">
+      <use href={`#i-${name}`} />
+    </svg>
+  );
+}
+
+const PORTRAITS = import.meta.glob<string>('./art/*.jpg', { eager: true, query: '?url', import: 'default' });
+
+/** Portrait picture of a hero by id, or undefined when there is none yet. */
+export function portraitUrl(heroId: string): string | undefined {
+  return PORTRAITS[`./art/${heroId}.jpg`];
+}
+
+export function Portrait({ heroId, className, children }: { heroId: string; className?: string; children?: ReactNode }) {
+  const url = portraitUrl(heroId);
+  return (
+    <div className={`medal ${className ?? ''}`}>
+      {url && <img src={url} alt="" draggable={false} />}
+      {children}
+    </div>
+  );
+}
+
+export const rarityClass = (rarity: Rarity): string => `r-${rarity}`;
+export const rarityName = (rarity: Rarity): string => rarity.charAt(0).toUpperCase() + rarity.slice(1);
+
+// ---------- tooltips ----------
+
+export interface TipContent {
+  title: string;
+  /** Short line under the title, for example the rarity or the kind of talent. */
+  sub?: string;
+  titleClass?: string;
+  lines?: string[];
+}
+
+interface TipState {
+  content: TipContent;
+  x: number;
+  y: number;
+  /** The element described. The tip goes when it does, or when the pointer is no longer over it. */
+  target: HTMLElement;
+}
+
+let tip: TipState | null = null;
+const tipListeners = new Set<() => void>();
+const setTip = (next: TipState | null): void => {
+  tip = next;
+  for (const listener of tipListeners) listener();
+};
+
+/** Pointer handlers that show a tooltip beside the element while the pointer is over it. */
+export function tipProps(content: TipContent | null) {
+  if (!content) return {};
+  return {
+    onPointerEnter: (e: React.PointerEvent<HTMLElement>) => {
+      const rect = e.currentTarget.getBoundingClientRect();
+      setTip({ content, x: rect.left + rect.width / 2, y: rect.top, target: e.currentTarget });
+    },
+    onPointerLeave: () => setTip(null),
+  };
+}
+
+/** Clears a tooltip whose element went away under the pointer (a bought offer, a closed window). */
+export const clearTip = (): void => setTip(null);
+
+export function Tooltip() {
+  const state = useSyncExternalStore(
+    (listener) => {
+      tipListeners.add(listener);
+      return () => tipListeners.delete(listener);
+    },
+    () => tip,
+  );
+  // An element can vanish under a still pointer (a bought offer, a closed card) and never report that the
+  // pointer left, so a shown tip checks its element a few times a second.
+  useEffect(() => {
+    if (!state) return;
+    const timer = window.setInterval(() => {
+      if (!state.target.isConnected || !state.target.matches(':hover')) setTip(null);
+    }, 200);
+    return () => window.clearInterval(timer);
+  }, [state]);
+  if (!state) return null;
+  const { content } = state;
+  // Above the element, centred on it, kept inside the window.
+  const left = Math.max(8, Math.min(window.innerWidth - 288, state.x - 140));
+  const bottom = window.innerHeight - state.y + 8;
+  return (
+    <div className="tip" style={{ left, bottom }}>
+      <div className={`nm ${content.titleClass ?? ''}`}>{content.title}</div>
+      {content.sub && <div className="sub">{content.sub}</div>}
+      {content.lines && content.lines.length > 0 && (
+        <div className="lines">
+          {content.lines.map((line) => (
+            <div key={line}>{line}</div>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
+export function Coin() {
+  return <Icon name="coins" className="coin" />;
+}
+
+export function Price({ amount, dear }: { amount: number; dear?: boolean }) {
+  return (
+    <span className="price">
+      <Coin />
+      <span className={`gold num ${dear ? 'bad' : ''}`}>{amount}</span>
+    </span>
+  );
+}
+
+/** A window: title strip with the key that opens it and a close cross, then the body. */
+export function Window({
+  className,
+  title,
+  hotkey,
+  onClose,
+  children,
+}: {
+  className: string;
+  title: string;
+  hotkey?: string;
+  onClose?: () => void;
+  children: ReactNode;
+}) {
+  return (
+    <section className={`plate pe ${className}`} aria-label={title}>
+      <div className="hd">
+        <span className="cap">{title}</span>
+        {hotkey && <span className="k small">{hotkey}</span>}
+        {onClose && <button type="button" className="x" aria-label="Close" onClick={onClose} />}
+      </div>
+      <div className="body">{children}</div>
+    </section>
+  );
+}

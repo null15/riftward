@@ -1,0 +1,237 @@
+import { BUILDINGS, type BuildingId } from '@/data/buildings';
+import { useActions, useSection } from '@/ui/context';
+import { Coin, Icon, Portrait, Price, Window, clearTip, rarityClass, rarityName, tipProps } from './kit';
+
+const ATTRIBUTE_NAME = { str: 'Strength', agi: 'Agility', int: 'Intelligence' } as const;
+
+function useBuilding(id: BuildingId) {
+  const { openBuilding } = useActions();
+  const def = BUILDINGS.find((b) => b.id === id)!;
+  return { def, close: () => openBuilding(null) };
+}
+
+/** An offer row that acts as a button but may hold another control (the lock), so it is not a <button>. */
+function Offer({
+  className,
+  disabled,
+  onActivate,
+  children,
+  tip,
+}: {
+  className: string;
+  disabled: boolean;
+  onActivate: () => void;
+  children: React.ReactNode;
+  tip: Parameters<typeof tipProps>[0];
+}) {
+  const act = () => {
+    if (disabled) return;
+    clearTip();
+    onActivate();
+  };
+  return (
+    <div
+      role="button"
+      tabIndex={disabled ? -1 : 0}
+      aria-disabled={disabled}
+      className={`row buy ${className}`}
+      onClick={act}
+      onKeyDown={(e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          act();
+        }
+      }}
+      {...tipProps(tip)}
+    >
+      {children}
+    </div>
+  );
+}
+
+function Lock({ locked, onToggle }: { locked: boolean; onToggle: () => void }) {
+  return (
+    <button
+      type="button"
+      className={`lock ${locked ? 'on' : ''}`}
+      aria-label={locked ? 'Unlock offer' : 'Lock offer'}
+      aria-pressed={locked}
+      onClick={(e) => {
+        e.stopPropagation();
+        onToggle();
+      }}
+      {...tipProps({ title: locked ? 'Locked' : 'Lock', lines: ['A locked offer stays through rerolls and into the next wave.'] })}
+    >
+      <Icon name="lock" />
+    </button>
+  );
+}
+
+function Reroll({ kind }: { kind: 'hero' | 'item' }) {
+  const shop = useSection('shop');
+  const { send } = useActions();
+  return (
+    <button type="button" className="btn" disabled={!shop.canReroll} onClick={() => send({ type: 'rerollShop', kind })}>
+      <span className="k">R</span>
+      <span>Reroll</span>
+      <span className="grow" />
+      <Coin />
+      <span className="gold num">{shop.rerollCost}</span>
+    </button>
+  );
+}
+
+/** The Tavern sells heroes, and nothing else (the owner: one system per window). */
+export function Tavern() {
+  const shop = useSection('shop');
+  const { send } = useActions();
+  const { def, close } = useBuilding('tavern');
+  return (
+    <Window className="win tavern" title={def.name} hotkey={def.key} onClose={close}>
+      <div className="rows">
+        {shop.heroes.map((offer, slot) =>
+          offer ? (
+            <Offer
+              key={`${slot}-${offer.name}`}
+              className={offer.affordable ? '' : 'dear'}
+              disabled={!shop.open || !offer.affordable}
+              onActivate={() => send({ type: 'buyHero', slot })}
+              tip={{ title: offer.name, sub: `${offer.title} · ${ATTRIBUTE_NAME[offer.primary]}`, titleClass: rarityClass(offer.rarity), lines: [offer.blurb] }}
+            >
+              <Portrait heroId={offer.heroId} className="port" />
+              <div className="grow">
+                <div className={`nm ell ${rarityClass(offer.rarity)}`}>{offer.name}</div>
+                <div className="sub ell">{offer.title}</div>
+              </div>
+              <Price amount={offer.price} dear={!offer.affordable} />
+              <Lock locked={offer.locked} onToggle={() => send({ type: 'lockOffer', kind: 'hero', slot, locked: !offer.locked })} />
+            </Offer>
+          ) : (
+            <div key={`empty-${slot}`} className="row empty">
+              Hired
+            </div>
+          ),
+        )}
+      </div>
+      {shop.open ? (
+        <div className="ft">
+          <Reroll kind="hero" />
+        </div>
+      ) : (
+        <p className="closed">The Tavern opens again after the wave.</p>
+      )}
+    </Window>
+  );
+}
+
+/** The Armoury sells items and forges three of one rarity into one of the next. */
+export function Armoury() {
+  const shop = useSection('shop');
+  const stash = useSection('stash');
+  const { send } = useActions();
+  const { def, close } = useBuilding('armoury');
+  return (
+    <Window className="win armoury" title={def.name} hotkey={def.key} onClose={close}>
+      <div className="rows">
+        {shop.items.map((offer, slot) =>
+          offer ? (
+            <Offer
+              key={`${slot}-${offer.name}`}
+              className={`short ${offer.affordable ? '' : 'dear'}`}
+              disabled={!shop.open || !offer.affordable}
+              onActivate={() => send({ type: 'buyItem', slot })}
+              tip={{ title: offer.name, sub: rarityName(offer.rarity), titleClass: rarityClass(offer.rarity), lines: [...offer.lines, 'It goes to the stash.'] }}
+            >
+              <div className="medal slot full">
+                <Icon name={offer.icon} />
+              </div>
+              <div className="grow">
+                <div className={`nm ell ${rarityClass(offer.rarity)}`}>{offer.name}</div>
+                <div className="sub small ell">{offer.lines.join(' ')}</div>
+              </div>
+              <Price amount={offer.price} dear={!offer.affordable} />
+              <Lock locked={offer.locked} onToggle={() => send({ type: 'lockOffer', kind: 'item', slot, locked: !offer.locked })} />
+            </Offer>
+          ) : (
+            <div key={`empty-${slot}`} className="row short empty">
+              Sold
+            </div>
+          ),
+        )}
+      </div>
+      {shop.open ? (
+        <div className="ft">
+          <Reroll kind="item" />
+        </div>
+      ) : (
+        <p className="closed">The Armoury opens again after the wave.</p>
+      )}
+      <div className="forge">
+        <div className="sub small">
+          Stash: <span className="num">{stash.items.length}</span> {stash.items.length === 1 ? 'item' : 'items'}. Forge {stash.mergeCount} of one rarity into one of the next.
+        </div>
+        {stash.merges.map((merge) => (
+          <button key={merge.rarity} type="button" className="btn" onClick={() => send({ type: 'mergeItems', itemUids: merge.uids })}>
+            <Icon name="star" className="forge-ic" />
+            <span>
+              Forge {stash.mergeCount} <span className={rarityClass(merge.rarity)}>{merge.rarity}</span> into <span className={rarityClass(merge.into)}>{merge.into}</span>
+            </span>
+          </button>
+        ))}
+      </div>
+    </Window>
+  );
+}
+
+/** The Portal: contracts that add enemies to the next wave for a reward. */
+export function Portal() {
+  const contracts = useSection('contracts');
+  const { send } = useActions();
+  const { def, close } = useBuilding('portal');
+  const full = contracts.accepted >= contracts.max;
+  return (
+    <Window className="win portal" title={def.name} hotkey={def.key} onClose={close}>
+      <p className="sub blurb">
+        Extra enemies join the next wave. The reward is paid only if none of them reaches the core. Signed{' '}
+        <span className="num">
+          {contracts.accepted} of {contracts.max}
+        </span>
+        .
+      </p>
+      <div className="rows">
+        {contracts.list.length === 0 && <div className="row short empty">No contracts until the next wave.</div>}
+        {contracts.list.map((c) => {
+          const canSign = contracts.open && (c.accepted || !full);
+          return (
+            <button
+              key={c.id}
+              type="button"
+              className={`row short ${c.accepted ? 'on' : ''}`}
+              disabled={!canSign}
+              onClick={() => send({ type: 'setContract', contractId: c.id, accepted: !c.accepted })}
+            >
+              <div className="grow">
+                <div className="nm ell">{c.name}</div>
+                <div className="sub small">
+                  <span className="num">{c.count}</span> × {c.enemyName}
+                  {c.enemyKind !== 'regular' && ` (${c.enemyKind})`}
+                </div>
+                <div className="sub small hot">{c.reward}</div>
+              </div>
+              <span className={`seal ${c.leaked ? 'lost' : c.accepted ? 'on' : ''}`}>{c.leaked ? 'Broken' : c.accepted ? 'Signed' : 'Sign'}</span>
+            </button>
+          );
+        })}
+      </div>
+      {!contracts.open && <p className="closed">Contracts are signed between waves.</p>}
+    </Window>
+  );
+}
+
+export function BuildingWindow() {
+  const building = useSection('building');
+  if (building === 'tavern') return <Tavern />;
+  if (building === 'armoury') return <Armoury />;
+  if (building === 'portal') return <Portal />;
+  return null;
+}

@@ -66,6 +66,20 @@ export function buildMap(def: MapDef): MapRuntime {
       }
     }
   }
+  // Buildings stand on their own ground: never on the road, a build area or each other.
+  const taken = new Set<number>();
+  for (const b of def.buildings ?? []) {
+    for (let c = b.col; c < b.col + b.cols; c++) {
+      for (let r = b.row; r < b.row + b.rows; r++) {
+        const key = tileKey(def, c, r);
+        if (!inside(c, r)) throw new Error(`map ${def.id}: building ${b.id} is outside the grid`);
+        if (pathTiles.has(key) || buildTiles.has(key) || taken.has(key)) {
+          throw new Error(`map ${def.id}: building ${b.id} covers cell ${c},${r}, which is road, lawn or another building`);
+        }
+        taken.add(key);
+      }
+    }
+  }
   return { def, points, length: points.length - 1, pathTiles, buildTiles };
 }
 

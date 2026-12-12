@@ -1,3 +1,4 @@
+import type { BuildingId } from '@/data/buildings';
 import type { Attribute, Command, GameSpeed, Phase, Rarity, RunStats, TalentKind, WaveKind } from '@/sim';
 
 /**
@@ -8,6 +9,8 @@ import type { Attribute, Command, GameSpeed, Phase, Rarity, RunStats, TalentKind
 
 export interface TopView {
   phase: Phase;
+  /** Name of the map, for the place on the top bar. */
+  mapName: string;
   /** Wave shown to the player: the running wave, or the next one during prep. */
   wave: number;
   totalWaves: number;
@@ -26,12 +29,18 @@ export interface TopView {
   /** Owned heroes that are not on the field. A wave started with heroes on the bench is a common mistake. */
   benched: number;
   fielded: number;
+  /** Talent offers waiting for a pick, over all owned heroes. */
+  talentsWaiting: number;
+  /** Portal contracts signed for the next wave, and the most allowed. */
+  contractsSigned: number;
+  contractsMax: number;
   /** Short message about the last command that failed, or a hint. */
   notice: string | null;
 }
 
 export interface ShopHeroView {
   slot: number;
+  heroId: string;
   name: string;
   title: string;
   blurb: string;
@@ -46,6 +55,8 @@ export interface ShopHeroView {
 export interface ItemView {
   uid: number;
   name: string;
+  /** Symbol name in the HUD icon sheet. */
+  icon: string;
   rarity: Rarity;
   lines: string[];
   /** Gold paid when sold from the stash. */
@@ -55,6 +66,7 @@ export interface ItemView {
 export interface ShopItemView {
   slot: number;
   name: string;
+  icon: string;
   rarity: Rarity;
   lines: string[];
   price: number;
@@ -73,6 +85,7 @@ export interface ShopView {
 
 export interface RosterHeroView {
   uid: number;
+  heroId: string;
   name: string;
   rarity: Rarity;
   primary: Attribute;
@@ -109,6 +122,7 @@ export interface TalentSlotView {
 
 export interface HeroView {
   uid: number;
+  heroId: string;
   name: string;
   title: string;
   rarity: Rarity;
@@ -123,6 +137,8 @@ export interface HeroView {
   maxMana: number;
   attributes: { key: Attribute; label: string; value: number }[];
   stats: { label: string; value: string }[];
+  /** The eight numbers on the hero card, in reading order (left column then right, row by row); `hi` marks the primary attribute. */
+  card: { label: string; value: string; hi: boolean }[];
   innate: string[];
   talents: TalentSlotView[];
   items: (ItemView | null)[];
@@ -175,7 +191,7 @@ export interface ContractsView {
 export interface SummaryView {
   wave: number;
   gold: number;
-  mvp: { name: string; color: string; damage: number; kills: number; topHit: number } | null;
+  mvp: { heroId: string; name: string; title: string; color: string; damage: number; kills: number; topHit: number } | null;
   heroes: { name: string; color: string; damage: number; kills: number }[];
   contracts: { name: string; success: boolean; reward: string }[];
   leaks: number;
@@ -215,6 +231,8 @@ export interface MenuView {
 
 export interface HudSnapshot {
   top: TopView;
+  /** The building whose window is open, or null. One window at a time. */
+  building: BuildingId | null;
   shop: ShopView;
   roster: RosterView;
   hero: HeroView | null;
@@ -231,8 +249,12 @@ export interface HudSnapshot {
 export interface HudActions {
   send(command: Command): void;
   select(heroUid: number | null): void;
+  /** Opens a building's window (and deselects the hero), or closes it with null. */
+  openBuilding(id: BuildingId | null): void;
   /** Starts tile placement for a hero, or cancels it with null. */
   place(heroUid: number | null): void;
+  /** Focus fire for one hero: clears a standing order, or explains how to give one. */
+  focus(heroUid: number): void;
   /** Opens the talent cards of one hero slot. */
   openTalent(heroUid: number, slot: number): void;
   /** Hides the talent cards until the next prep phase. */
@@ -253,6 +275,7 @@ export interface HudStore {
 
 const SECTIONS: (keyof HudSnapshot)[] = [
   'top',
+  'building',
   'shop',
   'roster',
   'hero',

@@ -109,10 +109,14 @@ its own cell: a tinted wash, a crisp rim line, and a spill of light only on
 open sides (DESIGN.md section 2, "Hero pads"). The camera opens on four fifths of the map
 (`src/render/camera.ts`). Kaede has a Meshy model with cel shading
 (`src/render/heroes.ts`); the other heroes are capsules and enemies are
-spheres. No props, landmarks, buildings or attack effects yet.
+spheres. Three buildings (Tavern T, Armoury I, Portal P) stand on the
+reserved map edges as placeholder boxes (`src/render/buildings.ts`); each
+opens its own HUD window, and its nameplate clamps to the screen edge when
+the building is off screen. No props, landmarks or attack effects yet.
 
-The HUD works but is a plain stub (`src/ui`), and its side panels cover both
-ends of the road. The owner rejected flat UI, then the first three mockups
+The HUD is a port of round 4 mockup 01 (`src/ui/hud`, CSS in `hud.css`,
+scaled by window height). Only the menu and result screens keep the old stub
+style. History: the owner rejected flat UI, then the first three mockups
 (`docs/mockups/hud`), then gave notes on ten more (`docs/mockups/hud2`). The
 owner's rules now: a small general HUD with nothing selected; selecting a hero
 swaps it for her card; each building on the map (Tavern and so on) opens its
@@ -122,8 +126,8 @@ ten variations of it in `docs/mockups/hud4`, each in three states
 (`python3 docs/mockups/hud4/textures.py` bakes the textures,
 `python3 docs/mockups/hud4/build.py` writes every variant into `out/`; each
 page logs a layout check and its screen footprint to the console). The owner
-liked 01 (graphite) and 07 (gunmetal) and closed the mockup rounds: build the
-real HUD from 01's layout and CSS, without new mockup rounds.
+liked 01 (graphite) and 07 (gunmetal) and closed the mockup rounds: no new
+mockup rounds; 07's gunmetal skin is an extra if time allows.
 
 Selection and placing state live in `src/app/game.ts` and are pushed to the
 view with `select` and `setPlacing`; that bends rule 7 and is accepted for now.
