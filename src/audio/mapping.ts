@@ -122,13 +122,16 @@ export function cuesForEvents(events: readonly SimEvent[], lookup: AudioLookup):
       case 'heroPlaced':
         add('battle.place');
         break;
-      // The Builder finished a hero: she joins the fight. The placement sound again, for now.
+      // The Builder finished a hero: she joins the fight.
       case 'heroFinished':
-        add('battle.place');
+        add('battle.ready');
+        break;
+      // A hero stepping through the Portal on an expedition.
+      case 'expeditionSent':
+        add('portal.depart');
         break;
       case 'heroBenched':
-      // A hero leaving through the Portal, or called back to the bench, leaves her cell like a benched one.
-      case 'expeditionSent':
+      // A hero called back from an expedition returns to her cell's bench like a benched one.
       case 'expeditionRecalled':
         add('battle.bench');
         break;
@@ -160,12 +163,17 @@ export function cuesForEvents(events: readonly SimEvent[], lookup: AudioLookup):
       case 'expeditionReturned':
         if (!ended) add(e.success ? 'eco.contractWin' : 'eco.contractFail', REWARD_DELAY);
         break;
-      // Silent by choice: a drop already sounded as itemGained (source 'drop'), and a
-      // talent offer shows a marker the player opens when ready. A Portal unlock comes
-      // with the wave start, whose horn already plays.
+      // A drop already sounds as itemGained (source 'drop'); a rare one or better adds a sparkle.
       case 'itemDropped':
+        if (e.rarity === 'rare' || e.rarity === 'epic' || e.rarity === 'legendary') add('eco.dropRare');
+        break;
+      // A talent ready to pick: a soft glint as its marker appears.
       case 'talentOffered':
+        add('eco.talentReady');
+        break;
+      // A Portal unlock comes with the wave start: it rings after the horn.
       case 'portalUnlocked':
+        add('eco.unlock', REWARD_DELAY);
         break;
       default: {
         // A new sim event fails typecheck here until someone decides what it sounds like.
@@ -214,6 +222,8 @@ export function cueForCommand(command: Command, ok: boolean): CueId | null {
   if (command.type === 'setFocus' && command.enemyId !== null) return 'battle.focus';
   // Sending the Builder to finish a hero or to walk somewhere is an order too.
   if (command.type === 'builderFinish' || command.type === 'builderMove') return 'battle.focus';
+  // Signing a contract seals it; unsigning is the click alone.
+  if (command.type === 'setContract' && command.accepted) return 'portal.sign';
   return null;
 }
 
@@ -281,9 +291,12 @@ export interface AudioView {
   result: boolean;
 }
 
+/** Each building's own window sound (ask A47); any other window opens with `ui.open`. */
+const BUILDING_OPEN: Record<string, CueId> = { tavern: 'ui.openTavern', armoury: 'ui.openArmoury', portal: 'ui.openPortal' };
+
 export function viewCues(prev: AudioView, next: AudioView): CueId[] {
   const cues = new Set<CueId>();
-  if (next.building !== prev.building) cues.add(next.building === null ? 'ui.close' : 'ui.open');
+  if (next.building !== prev.building) cues.add(next.building === null ? 'ui.close' : (BUILDING_OPEN[next.building] ?? 'ui.open'));
   if (next.selection !== prev.selection) cues.add(next.selection === null ? 'ui.close' : 'ui.select');
   // Disarming is silent: either the order's own sound follows, or the player stepped back.
   if (next.targeting && !prev.targeting) cues.add('ui.select');
@@ -291,7 +304,8 @@ export function viewCues(prev: AudioView, next: AudioView): CueId[] {
     if (next[key] !== prev[key]) cues.add(next[key] ? 'ui.open' : 'ui.close');
   }
   // One sound per change of view: opening wins over the close of what it replaced.
-  if (cues.has('ui.open') || cues.has('ui.select')) cues.delete('ui.close');
-  if (cues.has('ui.select')) cues.delete('ui.open');
+  const opens = ['ui.open', ...Object.values(BUILDING_OPEN)] as CueId[];
+  if (opens.some((cue) => cues.has(cue)) || cues.has('ui.select')) cues.delete('ui.close');
+  if (cues.has('ui.select')) for (const cue of opens) cues.delete(cue);
   return [...cues];
 }

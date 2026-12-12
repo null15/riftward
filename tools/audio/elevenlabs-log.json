@@ -10383,6 +10383,780 @@
    },
    "creditsBefore": 35709,
    "cost": 28
+  },
+  {
+   "id": "battle/ready",
+   "kind": "sfx",
+   "hash": "418ebb7337c569f6",
+   "request": {
+    "endpoint": "/v1/sound-generation",
+    "query": {
+     "output_format": "wav_44100"
+    },
+    "body": {
+     "text": "A hero is ready for battle in an anime fantasy strategy game: a bright two-note magical chime with a quick sparkle and a light armour clink, triumphant and short, crisp and full range, no drone, no music, no voice.",
+     "model_id": "eleven_text_to_sound_v3",
+     "duration_seconds": 1,
+     "prompt_influence": 0.6
+    }
+   },
+   "date": "2026-12-12T23:02:40.717Z",
+   "ok": true,
+   "file": "sfx/battle__ready.wav",
+   "bytes": 176478,
+   "seconds": 1.2,
+   "headers": {
+    "character-cost": "10",
+    "content-type": "audio/wav"
+   },
+   "creditsBefore": 35847,
+   "cost": 10
+  },
+  {
+   "id": "eco/talent-ready",
+   "kind": "sfx",
+   "hash": "250640224d90d00f",
+   "request": {
+    "endpoint": "/v1/sound-generation",
+    "query": {
+     "output_format": "wav_44100"
+    },
+    "body": {
+     "text": "A new skill is ready to learn in an anime fantasy game: a soft rising crystal glint, two gentle bell notes with a faint shimmer, inviting and short, crisp and full range, no drone, no music, no voice.",
+     "model_id": "eleven_text_to_sound_v3",
+     "duration_seconds": 0.8,
+     "prompt_influence": 0.6
+    }
+   },
+   "date": "2026-12-12T23:02:41.631Z",
+   "ok": true,
+   "file": "sfx/eco__talent-ready.wav",
+   "bytes": 141198,
+   "seconds": 0.9,
+   "headers": {
+    "character-cost": "8",
+    "content-type": "audio/wav"
+   },
+   "creditsBefore": 35847,
+   "cost": 8
+  },
+  {
+   "id": "eco/unlock",
+   "kind": "sfx",
+   "hash": "07067c23d0690918",
+   "request": {
+    "endpoint": "/v1/sound-generation",
+    "query": {
+     "output_format": "wav_44100"
+    },
+    "body": {
+     "text": "An ancient rift seal unlocks in an anime fantasy game: a deep stone click and a heavy latch, then a rising violet magic shimmer, mysterious and rewarding, crisp and full range, no drone, no music, no voice.",
+     "model_id": "eleven_text_to_sound_v3",
+     "duration_seconds": 1.5,
+     "prompt_influence": 0.6
+    }
+   },
+   "date": "2026-12-12T23:02:42.677Z",
+   "ok": true,
+   "file": "sfx/eco__unlock.wav",
+   "bytes": 261150,
+   "seconds": 1,
+   "headers": {
+    "character-cost": "15",
+    "content-type": "audio/wav"
+   },
+   "creditsBefore": 35847,
+   "cost": 15
+  },
+  {
+   "id": "portal/sign",
+   "kind": "sfx",
+   "hash": "7d975f29e9645699",
+   "request": {
+    "endpoint": "/v1/sound-generation",
+    "query": {
+     "output_format": "wav_44100"
+    },
+    "body": {
+     "text": "Signing a magic contract in a fantasy game: a wax seal stamped onto parchment with a soft thump and a quick violet magic pulse, short, crisp and full range, no drone, no music, no voice.",
+     "model_id": "eleven_text_to_sound_v3",
+     "duration_seconds": 0.8,
+     "prompt_influence": 0.6
+    }
+   },
+   "date": "2026-12-12T23:02:43.838Z",
+   "ok": true,
+   "file": "sfx/portal__sign.wav",
+   "bytes": 141198,
+   "seconds": 1.2,
+   "headers": {
+    "character-cost": "8",
+    "content-type": "audio/wav"
+   },
+   "creditsBefore": 35847,
+   "cost": 8
+  },
+  {
+   "id": "portal/sign@2",
+   "kind": "sfx",
+   "hash": "194fa6ff13d0ef2c",
+   "request": {
+    "take": 2,
+    "endpoint": "/v1/sound-generation",
+    "query": {
+     "output_format": "wav_44100"
+    },
+    "body": {
+     "text": "Signing a magic contract in a fantasy game: a wax seal stamped onto parchment with a soft thump and a quick violet magic pulse, short, crisp and full range, no drone, no music, no voice.",
+     "model_id": "eleven_text_to_sound_v3",
+     "duration_seconds": 0.8,
+     "prompt_influence": 0.6
+    }
+   },
+   "date": "2026-12-12T23:02:44.779Z",
+   "ok": true,
+   "file": "sfx/portal__sign@2.wav",
+   "bytes": 141198,
+   "seconds": 0.9,
+   "headers": {
+    "character-cost": "8",
+    "content-type": "audio/wav"
+   },
+   "creditsBefore": 35847,
+   "cost": 8
+  },
+  {
+   "id": "portal/sign@3",
+   "kind": "sfx",
+   "hash": "5dd595a964d52cfe",
+   "request": {
+    "take": 3,
+    "endpoint": "/v1/sound-generation",
+    "query": {
+     "output_format": "wav_44100"
+    },
+    "body": {
+     "text": "Signing a magic contract in a fantasy game: a wax seal stamped onto parchment with a soft thump and a quick violet magic pulse, short, crisp and full range, no drone, no music, no voice.",
+     "model_id": "eleven_text_to_sound_v3",
+     "duration_seconds": 0.8,
+     "prompt_influence": 0.6
+    }
+   },
+   "date": "2026-12-12T23:02:45.669Z",
+   "ok": true,
+   "file": "sfx/portal__sign@3.wav",
+   "bytes": 141198,
+   "seconds": 0.9,
+   "headers": {
+    "character-cost": "8",
+    "content-type": "audio/wav"
+   },
+   "creditsBefore": 35847,
+   "cost": 8
+  },
+  {
+   "id": "ui/open-tavern",
+   "kind": "sfx",
+   "hash": "880976c9b25fa9d7",
+   "request": {
+    "endpoint": "/v1/sound-generation",
+    "query": {
+     "output_format": "wav_44100"
+    },
+    "body": {
+     "text": "Opening a tavern menu in a fantasy game: a short wooden door creak and two clinking mugs, warm and cosy, very short, crisp and full range, no drone, no music, no voice.",
+     "model_id": "eleven_text_to_sound_v3",
+     "duration_seconds": 0.8,
+     "prompt_influence": 0.6
+    }
+   },
+   "date": "2026-12-12T23:02:46.603Z",
+   "ok": true,
+   "file": "sfx/ui__open-tavern.wav",
+   "bytes": 141198,
+   "seconds": 0.9,
+   "headers": {
+    "character-cost": "8",
+    "content-type": "audio/wav"
+   },
+   "creditsBefore": 35847,
+   "cost": 8
+  },
+  {
+   "id": "ui/open-tavern@2",
+   "kind": "sfx",
+   "hash": "e499579799fa8ccc",
+   "request": {
+    "take": 2,
+    "endpoint": "/v1/sound-generation",
+    "query": {
+     "output_format": "wav_44100"
+    },
+    "body": {
+     "text": "Opening a tavern menu in a fantasy game: a short wooden door creak and two clinking mugs, warm and cosy, very short, crisp and full range, no drone, no music, no voice.",
+     "model_id": "eleven_text_to_sound_v3",
+     "duration_seconds": 0.8,
+     "prompt_influence": 0.6
+    }
+   },
+   "date": "2026-12-12T23:02:47.350Z",
+   "ok": true,
+   "file": "sfx/ui__open-tavern@2.wav",
+   "bytes": 141198,
+   "seconds": 0.7,
+   "headers": {
+    "character-cost": "8",
+    "content-type": "audio/wav"
+   },
+   "creditsBefore": 35847,
+   "cost": 8
+  },
+  {
+   "id": "ui/open-tavern@3",
+   "kind": "sfx",
+   "hash": "cb68a1872e1fe7f3",
+   "request": {
+    "take": 3,
+    "endpoint": "/v1/sound-generation",
+    "query": {
+     "output_format": "wav_44100"
+    },
+    "body": {
+     "text": "Opening a tavern menu in a fantasy game: a short wooden door creak and two clinking mugs, warm and cosy, very short, crisp and full range, no drone, no music, no voice.",
+     "model_id": "eleven_text_to_sound_v3",
+     "duration_seconds": 0.8,
+     "prompt_influence": 0.6
+    }
+   },
+   "date": "2026-12-12T23:02:48.057Z",
+   "ok": true,
+   "file": "sfx/ui__open-tavern@3.wav",
+   "bytes": 141198,
+   "seconds": 0.7,
+   "headers": {
+    "character-cost": "8",
+    "content-type": "audio/wav"
+   },
+   "creditsBefore": 35847,
+   "cost": 8
+  },
+  {
+   "id": "ui/open-armoury",
+   "kind": "sfx",
+   "hash": "4aae29607971d38f",
+   "request": {
+    "endpoint": "/v1/sound-generation",
+    "query": {
+     "output_format": "wav_44100"
+    },
+    "body": {
+     "text": "Opening an armoury menu in a fantasy game: one short anvil ring and a clank of steel blades on a rack, very short, crisp and full range, no drone, no music, no voice.",
+     "model_id": "eleven_text_to_sound_v3",
+     "duration_seconds": 0.8,
+     "prompt_influence": 0.6
+    }
+   },
+   "date": "2026-12-12T23:02:49.035Z",
+   "ok": true,
+   "file": "sfx/ui__open-armoury.wav",
+   "bytes": 141198,
+   "seconds": 1,
+   "headers": {
+    "character-cost": "8",
+    "content-type": "audio/wav"
+   },
+   "creditsBefore": 35847,
+   "cost": 8
+  },
+  {
+   "id": "ui/open-armoury@2",
+   "kind": "sfx",
+   "hash": "4b264968f664e08b",
+   "request": {
+    "take": 2,
+    "endpoint": "/v1/sound-generation",
+    "query": {
+     "output_format": "wav_44100"
+    },
+    "body": {
+     "text": "Opening an armoury menu in a fantasy game: one short anvil ring and a clank of steel blades on a rack, very short, crisp and full range, no drone, no music, no voice.",
+     "model_id": "eleven_text_to_sound_v3",
+     "duration_seconds": 0.8,
+     "prompt_influence": 0.6
+    }
+   },
+   "date": "2026-12-12T23:02:49.943Z",
+   "ok": true,
+   "file": "sfx/ui__open-armoury@2.wav",
+   "bytes": 141198,
+   "seconds": 0.9,
+   "headers": {
+    "character-cost": "8",
+    "content-type": "audio/wav"
+   },
+   "creditsBefore": 35847,
+   "cost": 8
+  },
+  {
+   "id": "ui/open-armoury@3",
+   "kind": "sfx",
+   "hash": "ce406efa0c837d83",
+   "request": {
+    "take": 3,
+    "endpoint": "/v1/sound-generation",
+    "query": {
+     "output_format": "wav_44100"
+    },
+    "body": {
+     "text": "Opening an armoury menu in a fantasy game: one short anvil ring and a clank of steel blades on a rack, very short, crisp and full range, no drone, no music, no voice.",
+     "model_id": "eleven_text_to_sound_v3",
+     "duration_seconds": 0.8,
+     "prompt_influence": 0.6
+    }
+   },
+   "date": "2026-12-12T23:02:50.831Z",
+   "ok": true,
+   "file": "sfx/ui__open-armoury@3.wav",
+   "bytes": 141198,
+   "seconds": 0.9,
+   "headers": {
+    "character-cost": "8",
+    "content-type": "audio/wav"
+   },
+   "creditsBefore": 35847,
+   "cost": 8
+  },
+  {
+   "id": "ui/open-portal",
+   "kind": "sfx",
+   "hash": "aeb4d54353378e0c",
+   "request": {
+    "endpoint": "/v1/sound-generation",
+    "query": {
+     "output_format": "wav_44100"
+    },
+    "body": {
+     "text": "Opening a magic portal menu in a fantasy game: a soft deep magic hum swelling up with a short violet whoosh and a crystal shimmer, very short, crisp and full range, no drone, no music, no voice.",
+     "model_id": "eleven_text_to_sound_v3",
+     "duration_seconds": 0.8,
+     "prompt_influence": 0.6
+    }
+   },
+   "date": "2026-12-12T23:02:51.660Z",
+   "ok": true,
+   "file": "sfx/ui__open-portal.wav",
+   "bytes": 141198,
+   "seconds": 0.8,
+   "headers": {
+    "character-cost": "8",
+    "content-type": "audio/wav"
+   },
+   "creditsBefore": 35847,
+   "cost": 8
+  },
+  {
+   "id": "ui/open-portal@2",
+   "kind": "sfx",
+   "hash": "4f70b656dee6387e",
+   "request": {
+    "take": 2,
+    "endpoint": "/v1/sound-generation",
+    "query": {
+     "output_format": "wav_44100"
+    },
+    "body": {
+     "text": "Opening a magic portal menu in a fantasy game: a soft deep magic hum swelling up with a short violet whoosh and a crystal shimmer, very short, crisp and full range, no drone, no music, no voice.",
+     "model_id": "eleven_text_to_sound_v3",
+     "duration_seconds": 0.8,
+     "prompt_influence": 0.6
+    }
+   },
+   "date": "2026-12-12T23:02:52.415Z",
+   "ok": true,
+   "file": "sfx/ui__open-portal@2.wav",
+   "bytes": 141198,
+   "seconds": 0.7,
+   "headers": {
+    "character-cost": "8",
+    "content-type": "audio/wav"
+   },
+   "creditsBefore": 35847,
+   "cost": 8
+  },
+  {
+   "id": "ui/open-portal@3",
+   "kind": "sfx",
+   "hash": "d2620577b437935c",
+   "request": {
+    "take": 3,
+    "endpoint": "/v1/sound-generation",
+    "query": {
+     "output_format": "wav_44100"
+    },
+    "body": {
+     "text": "Opening a magic portal menu in a fantasy game: a soft deep magic hum swelling up with a short violet whoosh and a crystal shimmer, very short, crisp and full range, no drone, no music, no voice.",
+     "model_id": "eleven_text_to_sound_v3",
+     "duration_seconds": 0.8,
+     "prompt_influence": 0.6
+    }
+   },
+   "date": "2026-12-12T23:02:53.129Z",
+   "ok": true,
+   "file": "sfx/ui__open-portal@3.wav",
+   "bytes": 141198,
+   "seconds": 0.7,
+   "headers": {
+    "character-cost": "8",
+    "content-type": "audio/wav"
+   },
+   "creditsBefore": 35847,
+   "cost": 8
+  },
+  {
+   "id": "eco/drop-rare",
+   "kind": "sfx",
+   "hash": "6cb42e1b4ddb430c",
+   "request": {
+    "endpoint": "/v1/sound-generation",
+    "query": {
+     "output_format": "wav_44100"
+    },
+    "body": {
+     "text": "A rare treasure drops from a defeated monster in an anime fantasy game: a bright magical loot sparkle with a ringing crystal bell and a golden shimmer, rewarding, crisp and full range, no drone, no music, no voice.",
+     "model_id": "eleven_text_to_sound_v3",
+     "duration_seconds": 1,
+     "prompt_influence": 0.6
+    }
+   },
+   "date": "2026-12-12T23:02:54.100Z",
+   "ok": true,
+   "file": "sfx/eco__drop-rare.wav",
+   "bytes": 176478,
+   "seconds": 1,
+   "headers": {
+    "character-cost": "10",
+    "content-type": "audio/wav"
+   },
+   "creditsBefore": 35847,
+   "cost": 10
+  },
+  {
+   "id": "portal/depart",
+   "kind": "sfx",
+   "hash": "c73a79a5862efa76",
+   "request": {
+    "endpoint": "/v1/sound-generation",
+    "query": {
+     "output_format": "wav_44100"
+    },
+    "body": {
+     "text": "A hero steps into a swirling magic portal and vanishes: a quick airy whoosh, a violet energy swirl and a soft closing pop, short, crisp and full range, no drone, no music, no voice.",
+     "model_id": "eleven_text_to_sound_v3",
+     "duration_seconds": 1,
+     "prompt_influence": 0.6
+    }
+   },
+   "date": "2026-12-12T23:02:55.136Z",
+   "ok": true,
+   "file": "sfx/portal__depart.wav",
+   "bytes": 176478,
+   "seconds": 1,
+   "headers": {
+    "character-cost": "10",
+    "content-type": "audio/wav"
+   },
+   "creditsBefore": 35847,
+   "cost": 10
+  },
+  {
+   "id": "portal/depart@2",
+   "kind": "sfx",
+   "hash": "b9b3c28eb1a2e580",
+   "request": {
+    "take": 2,
+    "endpoint": "/v1/sound-generation",
+    "query": {
+     "output_format": "wav_44100"
+    },
+    "body": {
+     "text": "A hero steps into a swirling magic portal and vanishes: a quick airy whoosh, a violet energy swirl and a soft closing pop, short, crisp and full range, no drone, no music, no voice.",
+     "model_id": "eleven_text_to_sound_v3",
+     "duration_seconds": 1,
+     "prompt_influence": 0.6
+    }
+   },
+   "date": "2026-12-12T23:02:56.119Z",
+   "ok": true,
+   "file": "sfx/portal__depart@2.wav",
+   "bytes": 176478,
+   "seconds": 1,
+   "headers": {
+    "character-cost": "10",
+    "content-type": "audio/wav"
+   },
+   "creditsBefore": 35847,
+   "cost": 10
+  },
+  {
+   "id": "portal/depart@3",
+   "kind": "sfx",
+   "hash": "b9e4a2db2719d4ab",
+   "request": {
+    "take": 3,
+    "endpoint": "/v1/sound-generation",
+    "query": {
+     "output_format": "wav_44100"
+    },
+    "body": {
+     "text": "A hero steps into a swirling magic portal and vanishes: a quick airy whoosh, a violet energy swirl and a soft closing pop, short, crisp and full range, no drone, no music, no voice.",
+     "model_id": "eleven_text_to_sound_v3",
+     "duration_seconds": 1,
+     "prompt_influence": 0.6
+    }
+   },
+   "date": "2026-12-12T23:02:56.739Z",
+   "ok": true,
+   "file": "sfx/portal__depart@3.wav",
+   "bytes": 176478,
+   "seconds": 0.6,
+   "headers": {
+    "character-cost": "10",
+    "content-type": "audio/wav"
+   },
+   "creditsBefore": 35847,
+   "cost": 10
+  },
+  {
+   "id": "battle/ready@2",
+   "kind": "sfx",
+   "hash": "8418a193361386e3",
+   "request": {
+    "take": 2,
+    "endpoint": "/v1/sound-generation",
+    "query": {
+     "output_format": "wav_44100"
+    },
+    "body": {
+     "text": "A hero is ready for battle in an anime fantasy strategy game: a bright two-note magical chime with a quick sparkle and a light armour clink, triumphant and short, crisp and full range, no drone, no music, no voice.",
+     "model_id": "eleven_text_to_sound_v3",
+     "duration_seconds": 1,
+     "prompt_influence": 0.6
+    }
+   },
+   "date": "2026-12-12T23:03:12.458Z",
+   "ok": true,
+   "file": "sfx/battle__ready@2.wav",
+   "bytes": 176478,
+   "seconds": 0.9,
+   "headers": {
+    "character-cost": "10",
+    "content-type": "audio/wav"
+   },
+   "creditsBefore": 35847,
+   "cost": 10
+  },
+  {
+   "id": "battle/ready@3",
+   "kind": "sfx",
+   "hash": "515a80226011e983",
+   "request": {
+    "take": 3,
+    "endpoint": "/v1/sound-generation",
+    "query": {
+     "output_format": "wav_44100"
+    },
+    "body": {
+     "text": "A hero is ready for battle in an anime fantasy strategy game: a bright two-note magical chime with a quick sparkle and a light armour clink, triumphant and short, crisp and full range, no drone, no music, no voice.",
+     "model_id": "eleven_text_to_sound_v3",
+     "duration_seconds": 1,
+     "prompt_influence": 0.6
+    }
+   },
+   "date": "2026-12-12T23:03:13.556Z",
+   "ok": true,
+   "file": "sfx/battle__ready@3.wav",
+   "bytes": 176478,
+   "seconds": 1,
+   "headers": {
+    "character-cost": "10",
+    "content-type": "audio/wav"
+   },
+   "creditsBefore": 35847,
+   "cost": 10
+  },
+  {
+   "id": "eco/talent-ready@2",
+   "kind": "sfx",
+   "hash": "bd39a00dd778e907",
+   "request": {
+    "take": 2,
+    "endpoint": "/v1/sound-generation",
+    "query": {
+     "output_format": "wav_44100"
+    },
+    "body": {
+     "text": "A new skill is ready to learn in an anime fantasy game: a soft rising crystal glint, two gentle bell notes with a faint shimmer, inviting and short, crisp and full range, no drone, no music, no voice.",
+     "model_id": "eleven_text_to_sound_v3",
+     "duration_seconds": 0.8,
+     "prompt_influence": 0.6
+    }
+   },
+   "date": "2026-12-12T23:03:14.766Z",
+   "ok": true,
+   "file": "sfx/eco__talent-ready@2.wav",
+   "bytes": 141198,
+   "seconds": 1.2,
+   "headers": {
+    "character-cost": "8",
+    "content-type": "audio/wav"
+   },
+   "creditsBefore": 35847,
+   "cost": 8
+  },
+  {
+   "id": "eco/talent-ready@3",
+   "kind": "sfx",
+   "hash": "10dd5760837b5c33",
+   "request": {
+    "take": 3,
+    "endpoint": "/v1/sound-generation",
+    "query": {
+     "output_format": "wav_44100"
+    },
+    "body": {
+     "text": "A new skill is ready to learn in an anime fantasy game: a soft rising crystal glint, two gentle bell notes with a faint shimmer, inviting and short, crisp and full range, no drone, no music, no voice.",
+     "model_id": "eleven_text_to_sound_v3",
+     "duration_seconds": 0.8,
+     "prompt_influence": 0.6
+    }
+   },
+   "date": "2026-12-12T23:03:15.695Z",
+   "ok": true,
+   "file": "sfx/eco__talent-ready@3.wav",
+   "bytes": 141198,
+   "seconds": 0.9,
+   "headers": {
+    "character-cost": "8",
+    "content-type": "audio/wav"
+   },
+   "creditsBefore": 35847,
+   "cost": 8
+  },
+  {
+   "id": "eco/unlock@2",
+   "kind": "sfx",
+   "hash": "c9cb0369fea6e78a",
+   "request": {
+    "take": 2,
+    "endpoint": "/v1/sound-generation",
+    "query": {
+     "output_format": "wav_44100"
+    },
+    "body": {
+     "text": "An ancient rift seal unlocks in an anime fantasy game: a deep stone click and a heavy latch, then a rising violet magic shimmer, mysterious and rewarding, crisp and full range, no drone, no music, no voice.",
+     "model_id": "eleven_text_to_sound_v3",
+     "duration_seconds": 1.5,
+     "prompt_influence": 0.6
+    }
+   },
+   "date": "2026-12-12T23:03:16.913Z",
+   "ok": true,
+   "file": "sfx/eco__unlock@2.wav",
+   "bytes": 261150,
+   "seconds": 1.1,
+   "headers": {
+    "character-cost": "15",
+    "content-type": "audio/wav"
+   },
+   "creditsBefore": 35847,
+   "cost": 15
+  },
+  {
+   "id": "eco/unlock@3",
+   "kind": "sfx",
+   "hash": "8fa5d56ad2e380e2",
+   "request": {
+    "take": 3,
+    "endpoint": "/v1/sound-generation",
+    "query": {
+     "output_format": "wav_44100"
+    },
+    "body": {
+     "text": "An ancient rift seal unlocks in an anime fantasy game: a deep stone click and a heavy latch, then a rising violet magic shimmer, mysterious and rewarding, crisp and full range, no drone, no music, no voice.",
+     "model_id": "eleven_text_to_sound_v3",
+     "duration_seconds": 1.5,
+     "prompt_influence": 0.6
+    }
+   },
+   "date": "2026-12-12T23:03:18.081Z",
+   "ok": true,
+   "file": "sfx/eco__unlock@3.wav",
+   "bytes": 261150,
+   "seconds": 1.1,
+   "headers": {
+    "character-cost": "15",
+    "content-type": "audio/wav"
+   },
+   "creditsBefore": 35847,
+   "cost": 15
+  },
+  {
+   "id": "eco/drop-rare@2",
+   "kind": "sfx",
+   "hash": "e00228b146dafc4a",
+   "request": {
+    "take": 2,
+    "endpoint": "/v1/sound-generation",
+    "query": {
+     "output_format": "wav_44100"
+    },
+    "body": {
+     "text": "A rare treasure drops from a defeated monster in an anime fantasy game: a bright magical loot sparkle with a ringing crystal bell and a golden shimmer, rewarding, crisp and full range, no drone, no music, no voice.",
+     "model_id": "eleven_text_to_sound_v3",
+     "duration_seconds": 1,
+     "prompt_influence": 0.6
+    }
+   },
+   "date": "2026-12-12T23:03:19.211Z",
+   "ok": true,
+   "file": "sfx/eco__drop-rare@2.wav",
+   "bytes": 176478,
+   "seconds": 1,
+   "headers": {
+    "character-cost": "10",
+    "content-type": "audio/wav"
+   },
+   "creditsBefore": 35847,
+   "cost": 10
+  },
+  {
+   "id": "eco/drop-rare@3",
+   "kind": "sfx",
+   "hash": "c073197628e4bc5a",
+   "request": {
+    "take": 3,
+    "endpoint": "/v1/sound-generation",
+    "query": {
+     "output_format": "wav_44100"
+    },
+    "body": {
+     "text": "A rare treasure drops from a defeated monster in an anime fantasy game: a bright magical loot sparkle with a ringing crystal bell and a golden shimmer, rewarding, crisp and full range, no drone, no music, no voice.",
+     "model_id": "eleven_text_to_sound_v3",
+     "duration_seconds": 1,
+     "prompt_influence": 0.6
+    }
+   },
+   "date": "2026-12-12T23:03:20.216Z",
+   "ok": true,
+   "file": "sfx/eco__drop-rare@3.wav",
+   "bytes": 176478,
+   "seconds": 1,
+   "headers": {
+    "character-cost": "10",
+    "content-type": "audio/wav"
+   },
+   "creditsBefore": 35847,
+   "cost": 10
   }
  ],
  "stt": [

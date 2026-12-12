@@ -130,6 +130,10 @@ export const CUES = {
   // The front screens' two big presses (ask A41): Play on the title, Begin in the camp. They play over the click.
   'ui.play': ui(['ui/play.mp3'], 2, { minInterval: 0.5, maxVoices: 1, duckMusic: { db: 6, seconds: 1.2 } }),
   'ui.begin': ui(['ui/begin.mp3'], 2, { minInterval: 1, maxVoices: 1, duckMusic: { db: 9, seconds: 2 } }),
+  // Each building's window opens with a sound of its own (ask A47): mugs, an anvil, a portal's hum.
+  'ui.openTavern': ui(['ui/open-tavern.mp3'], 1, { pitch: 0.2, minInterval: 0.15 }),
+  'ui.openArmoury': ui(['ui/open-armoury.mp3'], 1, { pitch: 0.2, minInterval: 0.15 }),
+  'ui.openPortal': ui(['ui/open-portal.mp3'], 1, { pitch: 0.2, minInterval: 0.15 }),
 
   // Economy.
   'eco.buyHero': { files: ['eco/buy-hero.mp3'], bus: 'sfx', rank: 2, protect: true, priority: 3, minInterval: 0.1 },
@@ -143,10 +147,21 @@ export const CUES = {
   'eco.talent': { files: ['eco/talent.mp3'], bus: 'sfx', rank: 2, protect: true, priority: 3, minInterval: 0.2 },
   'eco.loot': { files: ['eco/loot.mp3'], bus: 'sfx', priority: 2, pitch: 0.5, minInterval: 0.2 },
   'eco.contractWin': { files: ['eco/contract-win.mp3'], bus: 'sfx', priority: 2, minInterval: 0.4 },
+  // A talent is ready to pick: a soft glint, as the marker appears over her.
+  'eco.talentReady': { files: ['eco/talent-ready.mp3'], bus: 'sfx', priority: 2, pitch: 0.3, maxVoices: 1, minInterval: 0.5 },
+  // A Portal perk or destination opened for the run.
+  'eco.unlock': { files: ['eco/unlock.mp3'], bus: 'sfx', rank: 2, protect: true, priority: 3, minInterval: 1 },
+  // A rare, epic or legendary item dropped: a sparkle over the loot sound.
+  'eco.dropRare': { files: ['eco/drop-rare.mp3'], bus: 'sfx', priority: 2, pitch: 0.3, maxVoices: 1, minInterval: 0.3 },
+  // Portal: a contract signed (its seal), a hero stepping through on an expedition.
+  'portal.sign': { files: ['portal/sign.mp3'], bus: 'sfx', rank: 2, protect: true, priority: 3, pitch: 0.4, minInterval: 0.08 },
+  'portal.depart': { files: ['portal/depart.mp3'], bus: 'sfx', rank: 2, protect: true, priority: 3, minInterval: 0.3 },
   'eco.contractFail': { files: ['eco/contract-fail.mp3'], bus: 'sfx', priority: 2, minInterval: 0.4 },
 
   // Battle.
   'battle.place': { files: ['battle/place.mp3'], bus: 'sfx', rank: 2, protect: true, priority: 3, pitch: 0.4, minInterval: 0.08 },
+  // The Builder finished a hero: she is ready to fight.
+  'battle.ready': { files: ['battle/ready.mp3'], bus: 'sfx', rank: 2, protect: true, priority: 3, pitch: 0.3, maxVoices: 2, minInterval: 0.15 },
   'battle.bench': { files: ['battle/bench.mp3'], bus: 'sfx', rank: 2, protect: true, priority: 3, pitch: 0.4, minInterval: 0.08 },
   'battle.waveStart': { files: ['battle/wave-start.mp3'], bus: 'sfx', rank: 2, protect: true, priority: 3, minInterval: 1, duckMusic: { db: 4, seconds: 0.8 } },
   'battle.bossWave': { files: ['battle/boss-horn.mp3'], bus: 'sfx', rank: 2, protect: true, priority: 3, minInterval: 2, duckMusic: { db: 7, seconds: 3 } },

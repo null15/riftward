@@ -1787,6 +1787,16 @@ twice. Raw downloads go to `assets-src/` (git-ignored).
     takes), music 5,064 (4 tracks, about 12.5 a second), voice design 1,269
     (9 calls), lines 581, transcription 66.
     Voice slots: 8 of 10 used.
+  - Fourth playtest (asks A41 and A47, "go ham on SFX"): Play and Begin
+    (`ui.play`, `ui.begin`); a window sound per building (`ui.openTavern`
+    mugs, `ui.openArmoury` anvil, `ui.openPortal` hum); a finished hero's
+    chime (`battle.ready`, no longer the placement sound); a talent ready
+    to pick (`eco.talentReady`, the offer was silent); a Portal unlock
+    after the wave horn (`eco.unlock`); a rare or better drop's sparkle
+    over the loot sound (`eco.dropRare`); a contract's seal when signed
+    (`portal.sign`, from the command); a hero stepping into the Portal on
+    an expedition (`portal.depart`, no longer the bench sound). Three
+    takes each, the best by `screen.py`; about 300 credits in all.
   Nobody has listened to the ElevenLabs pass yet: every pick and level was
   set by measurement, and the owner's ears decide. If the owner prefers the
   CC0 score, `python3 -I tools/audio/restore-cc0-music.py` puts it

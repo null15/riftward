@@ -954,6 +954,96 @@
    "format": "wav_44100",
    "takes": 3,
    "version": 2
+  },
+  {
+   "id": "battle/ready",
+   "text": "A hero is ready for battle in an anime fantasy strategy game: a bright two-note magical chime with a quick sparkle and a light armour clink, triumphant and short, crisp and full range, no drone, no music, no voice.",
+   "duration": 1.0,
+   "influence": 0.6,
+   "model": "eleven_text_to_sound_v3",
+   "format": "wav_44100",
+   "takes": 3,
+   "version": 2
+  },
+  {
+   "id": "eco/talent-ready",
+   "text": "A new skill is ready to learn in an anime fantasy game: a soft rising crystal glint, two gentle bell notes with a faint shimmer, inviting and short, crisp and full range, no drone, no music, no voice.",
+   "duration": 0.8,
+   "influence": 0.6,
+   "model": "eleven_text_to_sound_v3",
+   "format": "wav_44100",
+   "takes": 3,
+   "version": 2
+  },
+  {
+   "id": "eco/unlock",
+   "text": "An ancient rift seal unlocks in an anime fantasy game: a deep stone click and a heavy latch, then a rising violet magic shimmer, mysterious and rewarding, crisp and full range, no drone, no music, no voice.",
+   "duration": 1.5,
+   "influence": 0.6,
+   "model": "eleven_text_to_sound_v3",
+   "format": "wav_44100",
+   "takes": 3,
+   "version": 2
+  },
+  {
+   "id": "portal/sign",
+   "text": "Signing a magic contract in a fantasy game: a wax seal stamped onto parchment with a soft thump and a quick violet magic pulse, short, crisp and full range, no drone, no music, no voice.",
+   "duration": 0.8,
+   "influence": 0.6,
+   "model": "eleven_text_to_sound_v3",
+   "format": "wav_44100",
+   "takes": 3,
+   "version": 2
+  },
+  {
+   "id": "ui/open-tavern",
+   "text": "Opening a tavern menu in a fantasy game: a short wooden door creak and two clinking mugs, warm and cosy, very short, crisp and full range, no drone, no music, no voice.",
+   "duration": 0.8,
+   "influence": 0.6,
+   "model": "eleven_text_to_sound_v3",
+   "format": "wav_44100",
+   "takes": 3,
+   "version": 2
+  },
+  {
+   "id": "ui/open-armoury",
+   "text": "Opening an armoury menu in a fantasy game: one short anvil ring and a clank of steel blades on a rack, very short, crisp and full range, no drone, no music, no voice.",
+   "duration": 0.8,
+   "influence": 0.6,
+   "model": "eleven_text_to_sound_v3",
+   "format": "wav_44100",
+   "takes": 3,
+   "version": 2
+  },
+  {
+   "id": "ui/open-portal",
+   "text": "Opening a magic portal menu in a fantasy game: a soft deep magic hum swelling up with a short violet whoosh and a crystal shimmer, very short, crisp and full range, no drone, no music, no voice.",
+   "duration": 0.8,
+   "influence": 0.6,
+   "model": "eleven_text_to_sound_v3",
+   "format": "wav_44100",
+   "takes": 3,
+   "version": 2
+  },
+  {
+   "id": "eco/drop-rare",
+   "text": "A rare treasure drops from a defeated monster in an anime fantasy game: a bright magical loot sparkle with a ringing crystal bell and a golden shimmer, rewarding, crisp and full range, no drone, no music, no voice.",
+   "duration": 1.0,
+   "influence": 0.6,
+   "model": "eleven_text_to_sound_v3",
+   "format": "wav_44100",
+   "takes": 3,
+   "version": 2
+  },
+  {
+   "id": "portal/depart",
+   "text": "A hero steps into a swirling magic portal and vanishes: a quick airy whoosh, a violet energy swirl and a soft closing pop, short, crisp and full range, no drone, no music, no voice.",
+   "duration": 1.0,
+   "influence": 0.6,
+   "model": "eleven_text_to_sound_v3",
+   "format": "wav_44100",
+   "takes": 3,
+   "version": 2
   }
  ],
  "music": [

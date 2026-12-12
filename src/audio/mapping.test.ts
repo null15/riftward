@@ -121,7 +121,7 @@ describe('event to sound', () => {
     expect(cues({ type: 'shopRolled', reroll: true, kind: 'hero' })).toEqual(['eco.reroll']);
     expect(cues({ type: 'levelUp', heroUid: 1, level: 2 })).toEqual(['eco.levelUp']);
     expect(cues({ type: 'talentPicked', heroUid: 1, slot: 0, talentId: 'kaede.wind-slash' })).toEqual(['eco.talent']);
-    expect(cues({ type: 'talentOffered', heroUid: 1, slot: 0 })).toEqual([]);
+    expect(cues({ type: 'talentOffered', heroUid: 1, slot: 0 })).toEqual(['eco.talentReady']);
     expect(cues({ type: 'commandBought', command: 5, price: 40 })).toEqual(['eco.buyHero']);
     expect(cues({ type: 'levelUp', heroUid: 1, level: 3 }, { type: 'heroTrained', heroUid: 1, level: 3, price: 30 })).toEqual(['eco.levelUp', 'eco.buyItem']);
     // A kill drop sounds once, through its itemGained event.
@@ -131,6 +131,13 @@ describe('event to sound', () => {
         { type: 'itemDropped', itemUid: 7, itemId: 'x', rarity: 'common', enemyId: 3, enemyDefId: 'wisp', contract: false, x: 0, y: 0 },
       ),
     ).toEqual(['eco.loot']);
+    // A rare drop or better adds a sparkle.
+    expect(
+      cues(
+        { type: 'itemGained', itemUid: 7, itemId: 'x', source: 'drop' },
+        { type: 'itemDropped', itemUid: 7, itemId: 'x', rarity: 'epic', enemyId: 3, enemyDefId: 'wisp', contract: false, x: 0, y: 0 },
+      ),
+    ).toEqual(['eco.loot', 'eco.dropRare']);
   });
 
   it('answers a refused command, and the Builder’s focus order', () => {
@@ -141,12 +148,16 @@ describe('event to sound', () => {
     expect(cueForCommand({ type: 'setFocus', enemyId: 4 }, false)).toBe('ui.error');
     expect(cueForCommand({ type: 'builderFinish', heroUid: 3 }, true)).toBe('battle.focus');
     expect(cueForCommand({ type: 'builderMove', col: 2, row: 2 }, true)).toBe('battle.focus');
+    expect(cueForCommand({ type: 'setContract', contractId: 1, accepted: true }, true)).toBe('portal.sign');
+    expect(cueForCommand({ type: 'setContract', contractId: 1, accepted: false }, true)).toBeNull();
   });
 
   it('maps the battle', () => {
     expect(cues({ type: 'heroPlaced', heroUid: 1, col: 1, row: 1, fromBench: true, price: 0 })).toEqual(['battle.place']);
-    expect(cues({ type: 'heroFinished', heroUid: 1, col: 1, row: 1 })).toEqual(['battle.place']);
+    expect(cues({ type: 'heroFinished', heroUid: 1, col: 1, row: 1 })).toEqual(['battle.ready']);
     expect(cues({ type: 'heroBenched', heroUid: 1 })).toEqual(['battle.bench']);
+    expect(cues({ type: 'expeditionSent', heroUid: 1, heroId: 'kaede', expeditionId: 'outskirts', returnWave: 3, chance: 0.6 })).toEqual(['portal.depart']);
+    expect(cues({ type: 'portalUnlocked', attunement: 5, kind: 'perk', id: 'p', name: 'P' })).toEqual(['eco.unlock']);
     expect(cues({ type: 'waveStart', wave: 1, kind: 'normal', contracts: 0 })).toEqual(['battle.waveStart']);
     expect(cues({ type: 'waveStart', wave: 1, kind: 'elite', contracts: 0 })).toEqual(['battle.waveStart']);
     expect(cues({ type: 'waveStart', wave: 10, kind: 'boss', contracts: 0 })).toEqual(['battle.bossWave']);
@@ -217,9 +228,11 @@ describe('music and windows', () => {
 
   it('plays one open or close per change of view', () => {
     const none: AudioView = { building: null, selection: null, targeting: false, menu: false, talent: false, summary: false, result: false };
-    expect(viewCues(none, { ...none, building: 'tavern' })).toEqual(['ui.open']);
+    // Each building opens with its own sound (ask A47).
+    expect(viewCues(none, { ...none, building: 'tavern' })).toEqual(['ui.openTavern']);
+    expect(viewCues(none, { ...none, building: 'portal' })).toEqual(['ui.openPortal']);
     expect(viewCues({ ...none, building: 'tavern' }, none)).toEqual(['ui.close']);
-    expect(viewCues({ ...none, building: 'tavern' }, { ...none, building: 'armoury' })).toEqual(['ui.open']);
+    expect(viewCues({ ...none, building: 'tavern' }, { ...none, building: 'armoury' })).toEqual(['ui.openArmoury']);
     // Buying a hero closes the Tavern and selects her: one select, no close.
     expect(viewCues({ ...none, building: 'tavern' }, { ...none, selection: 'hero 4' })).toEqual(['ui.select']);
     expect(viewCues({ ...none, selection: 'hero 4' }, none)).toEqual(['ui.close']);
