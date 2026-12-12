@@ -566,18 +566,54 @@ saved per browser under `riftward.tutorial`, so the tips show once.
   drop or drop chance, the Adventure's regeneration, tenacity and enrage). A Focus fire button gives the Builder's
   order. The card closes with Esc, its cross, a hero or building click, or when
   the enemy dies or leaks.
-- Combat feedback (DEFAULT, 2026-12-12; `src/render/effects.ts` and
-  `floaters.ts`). Each hero's basic attack has a look, set by `visual.fx` in
-  `src/data/heroes.ts`: slash (Kaede, Brann), smash with a shock ring
-  (Hilde), shot (Juno), orb, a bolt that flies to the target (Lysa, Aurel),
-  beam (Ilyra) and lightning that also arcs between chain hits (Orrin). A
-  bolt carries the hit's feedback to the moment it lands. Every hit flashes
-  the enemy white; a splash that hits something shows a ring at its radius;
-  a kill bursts into shards of the enemy's colour. Numbers float up only for
-  critical hits, ability damage, gold from kills, level ups and cast names;
-  an ordinary hit has no number, so the ones that matter stay readable. A
-  leak flashes the screen edges red once and makes the core swell and burn
-  red.
+- Combat feedback (DEFAULT, 2026-12-12, redone the same day after the owner's
+  playtest: "there is no projectiles from the hero like Kaede its just
+  instantenous"; `src/render/combat.ts`, `projectiles.ts`, `effects.ts`,
+  `floaters.ts`). Every hero who hits from cells away launches a projectile
+  from hand or weapon height that flies 0.1 to 0.3 s, in her `visual.color`:
+  Kaede a wind crescent, Brann a short sword wave (he stands 1.5 cells or more
+  from the road), Hilde a ground shock that runs low across the ground to
+  her target, Juno a tracer, Orrin ball lightning, Lysa a void orb on a
+  high arc, Ilyra a star lance, Aurel a spinning gold sun-hammer. The sim
+  has already dealt the damage; the hit's flash, sparks, numbers, procs and
+  kill wait until the projectile lands, the HP bar holds until then, and a
+  body killed by a shot in flight stays drawn until it lands. If the
+  target is gone the shot flies to where it was and bursts. Every hit flashes the enemy white; a splash
+  that hits something shows a ring at its radius; a kill bursts into shards
+  of the enemy's colour. Numbers float up only for critical hits, ability
+  damage, gold from kills, level ups and cast names; an ordinary hit has no
+  number, so the ones that matter stay readable. Projectile and spell
+  flights run on a clock paced by the square root of game speed, so they
+  stay readable at 3x.
+- Casting (DEFAULT, 2026-12-12; owner: "it popped out of nowhere, it should
+  look like the caster is casting it"; `combat.ts`, `spells.ts`). When an
+  ability fires the hero plays her third GLB clip (the cast), timed so its
+  release pose lands when the charge ends (`release` per model in
+  `heroes.ts`, guessed, not yet measured frame by frame). A rune sigil opens
+  under her and light gathers to her hand for 0.34 s (0.52 s for an
+  ultimate), with the ability's name. Then the shape of the ability's area
+  decides the release: a single target, circle or chain sends a large bolt
+  that lands with a blast, a sigil and a column of light (chains arc on);
+  a line sweeps a blade of light along it; a nova rings out from her; an
+  all-enemies ultimate calls a storm and strikes each enemy from the sky; a
+  buff flares on her and threads to the allies it reaches. Hits wait for the
+  visual to reach them. Sound belongs to the audio stream.
+- Spawn rift and Ward (DEFAULT, 2026-12-12; owner: "spawn is not proper, too
+  much like an oval", "the end of line lacks texture"). Enemies come out of
+  a rift torn upright across the road's first cell (`src/render/rift.ts`):
+  a jagged crimson-rimmed tear cut from straight segments, black inside with
+  a hot slit, on scorched and cracked road, with broken stone hanging round
+  it and embers blowing out; crimson, black and ember only, so it is never
+  confused with the violet Portal. Each enemy grows out of it over its first
+  cell, lit by the tear, and the tear flares as it comes through. The road
+  ends at the Ward (`src/render/ward.ts`): a carved seal set in the last
+  stretch of road with faintly glowing grooves, two rune pylons at the
+  kerbs with a thin veil of rising light between them, and a rune-cut
+  obelisk off the road holding a floating cyan crystal. The crystal and
+  runes dim and redden as lives fall and stir as enemies draw near. A leak
+  flashes the screen edges red once and hits the Ward: the seal and runes
+  flare red, the veil ripples, the crystal jolts and throws shards, and a
+  red shock runs out from the seal.
 - MVP cut-in (DEFAULT, 2026-12-12, redone the same day; `MvpCutIn` in
   `src/ui/hud/Moments.tsx`). The owner rejected the first version ("ugly",
   "not graphite", "not 2D texture"; "it should be a transparent 2D avatar of
@@ -915,6 +951,9 @@ twice. Raw downloads go to `assets-src/` (git-ignored).
   shows a raw result (`cam=front|face|game`, `clip=<name>`, `shots=4`).
 - **World art:** the terrain is procedural (`src/render/world.ts`, textures
   baked at startup by `src/render/procedural.ts`). It ships no image files.
+  The spawn rift, the Ward and every projectile and spell are procedural too
+  (shaders, canvas textures baked at startup, the buildings' kit); they
+  cost no Meshy credits.
 - **2D art (2026-12-12):** each hero has a waist-up portrait made from her
   concept sheet with Meshy Image to Image (`pipeline.mjs portrait <id>`,
   `nano-banana-2`, 6 credits, transparent background). `tools/portraits.py`

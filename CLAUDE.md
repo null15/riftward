@@ -134,9 +134,14 @@ open sides (DESIGN.md section 2, "Hero pads"). The camera opens on four fifths o
 spheres only while a file loads). Three buildings (Tavern T, Armoury I, Portal P) stand on the
 reserved map edges as procedural models (`src/render/buildings.ts`); each
 opens its own HUD window, and its nameplate clamps to the screen edge when
-the building is off screen. Combat effects (attack strokes and bolts per hero,
-hit flash, death bursts, floating numbers, leak alarm) are in
-`src/render/effects.ts` and `floaters.ts`. No props or landmarks yet.
+the building is off screen. Combat is drawn by `src/render/combat.ts`: each
+ranged hero launches a pooled projectile (`projectiles.ts`) and the hit's
+feedback waits for it to land; a cast plays the hero's third clip, charges on
+her and releases by the ability's area shape (`spells.ts`). Low-level effects
+(sparks, rings, sigils, ribbons, debris) and floating numbers are in
+`effects.ts` and `floaters.ts`. Enemies come out of a torn rift
+(`rift.ts`) and march on the Ward (`ward.ts`), which shows lives and reacts
+to leaks. No props or landmarks yet.
 
 Audio (`src/audio`, DESIGN.md section 5) is a first pass from free CC0
 sounds, measured but not yet heard by a person. The loop feeds it the sim's

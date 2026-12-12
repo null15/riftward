@@ -133,7 +133,7 @@ const GLOW = {
   riftPink: lit('#ff6fd8', 2.4),
 };
 
-type Layer = 'solid' | 'glow' | 'pool';
+export type Layer = 'solid' | 'glow' | 'pool';
 /** What a build function hands back: the roof height for the nameplate, and where smoke leaves a chimney. */
 interface Built {
   top: number;
@@ -166,7 +166,7 @@ const anchorPoint = new Vector3();
  * units (so the grain has one scale everywhere) and one vertex colour with a
  * small random spread, which keeps neighbouring planks and stones apart.
  */
-class Kit {
+export class Kit {
   private readonly parts: Record<Layer, BufferGeometry[]> = { solid: [], glow: [], pool: [] };
   private readonly frames: Matrix4[] = [new Matrix4()];
   private count = 0;
@@ -681,7 +681,7 @@ function buildPortal(kit: Kit): Built & { disc: DiscPlacement } {
 // ---------- textures ----------
 
 /** Painted grain for every solid part: soft blotches and fine speckle, near white so the vertex colour leads. */
-function grainSurface(size: number): SurfaceMaps {
+export function grainSurface(size: number): SurfaceMaps {
   return bakeSurface(size, 2.5, true, false, (u, v, out) => {
     const broad = fbm(u, v, 3, 701, 3);
     const fine = fbm(u, v, 24, 702, 3);
@@ -770,7 +770,7 @@ function footprintGlowTexture(size: number, inset: number): CanvasTexture {
  * light is lifted and warmed a little: a multiplier, so dark roofs keep their
  * colour instead of washing out, and hover and open need no extra pass.
  */
-function solidMaterial(grain: SurfaceMaps, relief: boolean, highlight: { value: number }): MeshStandardMaterial {
+export function solidMaterial(grain: SurfaceMaps, relief: boolean, highlight: { value: number }): MeshStandardMaterial {
   const material = new MeshStandardMaterial({
     map: grain.map,
     normalMap: relief ? grain.normalMap : null,

@@ -30,16 +30,28 @@ import { HERO_HEIGHT } from './layout';
  * tools/meshy/pipeline.mjs) with named animation clips. The model is drawn
  * cel-shaded with an ink outline. A hero without an entry here, or whose file
  * is still loading, is drawn as a capsule, so the game never waits on a model.
+ *
+ * `cast` is the clip played when she casts an active talent, and `release` the
+ * second of that clip where the spell leaves her (the slash lands, the hands
+ * thrust out). The clip is started and sped up so that moment meets the end of
+ * the charge in combat.ts.
  */
-const MODELS: Record<string, { file: string; idle: string; attack: string }> = {
-  kaede: { file: 'models/kaede.glb', idle: 'Idle', attack: 'Right_Hand_Sword_Slash' },
-  brann: { file: 'models/brann.glb', idle: 'Idle', attack: 'Left_Slash' },
-  orrin: { file: 'models/orrin.glb', idle: 'Idle', attack: 'mage_soell_cast' },
-  juno: { file: 'models/juno.glb', idle: 'Idle', attack: 'Cowboy_Quick_Draw_Shooting' },
-  hilde: { file: 'models/hilde.glb', idle: 'Idle', attack: 'Heavy_Hammer_Swing' },
-  lysa: { file: 'models/lysa.glb', idle: 'Idle', attack: 'mage_soell_cast_1' },
-  ilyra: { file: 'models/ilyra.glb', idle: 'Idle', attack: 'Thrust_Slash' },
-  aurel: { file: 'models/aurel.glb', idle: 'Idle', attack: 'mage_soell_cast_2' },
+interface ModelEntry {
+  file: string;
+  idle: string;
+  attack: string;
+  cast: string;
+  release: number;
+}
+const MODELS: Record<string, ModelEntry> = {
+  kaede: { file: 'models/kaede.glb', idle: 'Idle', attack: 'Right_Hand_Sword_Slash', cast: 'Charged_Slash', release: 1.1 },
+  brann: { file: 'models/brann.glb', idle: 'Idle', attack: 'Left_Slash', cast: 'Charged_Slash', release: 1.1 },
+  orrin: { file: 'models/orrin.glb', idle: 'Idle', attack: 'mage_soell_cast', cast: 'Charged_Spell_Cast', release: 1.4 },
+  juno: { file: 'models/juno.glb', idle: 'Idle', attack: 'Cowboy_Quick_Draw_Shooting', cast: 'Draw_and_Shoot_Left', release: 1.6 },
+  hilde: { file: 'models/hilde.glb', idle: 'Idle', attack: 'Heavy_Hammer_Swing', cast: 'Axe_Spin_Attack', release: 1.2 },
+  lysa: { file: 'models/lysa.glb', idle: 'Idle', attack: 'mage_soell_cast_1', cast: 'Charged_Spell_Cast', release: 1.4 },
+  ilyra: { file: 'models/ilyra.glb', idle: 'Idle', attack: 'Thrust_Slash', cast: 'Charged_Spell_Cast_1', release: 2.2 },
+  aurel: { file: 'models/aurel.glb', idle: 'Idle', attack: 'mage_soell_cast_2', cast: 'Charged_Upward_Slash', release: 1.6 },
 };
 
 /** Outline thickness in model units (the models are about 1.7 units tall before scaling). */
@@ -49,13 +61,22 @@ const ATTACK_START = 0.28;
 const ATTACK_SPEED = 1.7;
 /** Turn speed towards a target, in radians per second. */
 const TURN_SPEED = 10;
+/** A cast clip's wind-up plays at most this much faster than drawn, to meet the charge. */
+const CAST_HURRY = 1.6;
+/** Seconds of the cast clip shown after the release before she blends back to idle. */
+const CAST_TAIL = 0.7;
 
 export interface HeroVisual {
   /** Root object with its origin at the hero's feet. `userData.heroUid` is set for picking. */
   readonly root: Group;
   update(dt: number): void;
-  /** Plays the attack swing towards a world position. */
+  /** Plays the attack swing towards a world position. A cast in progress is not interrupted. */
   attack(targetX: number, targetZ: number): void;
+  /**
+   * Plays her cast clip towards a world position, timed so the clip's release comes `lead` seconds
+   * from now. Without a cast clip she swings instead.
+   */
+  cast(targetX: number, targetZ: number, lead: number): void;
   dispose(): void;
 }
 
@@ -156,6 +177,11 @@ export function createHeroVisuals(): HeroVisuals {
     let mixer: AnimationMixer | null = null;
     let idle: AnimationAction | null = null;
     let swing: AnimationAction | null = null;
+    let spell: AnimationAction | null = null;
+    /** The action in front: idle, swing or spell. */
+    let current: AnimationAction | null = null;
+    /** Clip time at which the spell clip hands back to idle. */
+    let spellUntil = 0;
     let model: Object3D | null = null;
     let gone = false;
     /** Facing as a rotation around Y. Zero faces the camera (+Z). */
@@ -197,25 +223,44 @@ export function createHeroVisuals(): HeroVisuals {
         const clip = (name: string): AnimationClip | undefined => loaded.gltf.animations.find((a) => a.name === name);
         const idleClip = clip(entry.idle);
         const attackClip = clip(entry.attack);
+        const castClip = clip(entry.cast);
         if (idleClip) {
           idle = mixer.clipAction(idleClip);
           idle.play();
           // Heroes of the same kind do not breathe in step.
           idle.time = (uid * 0.37) % idleClip.duration;
+          current = idle;
         }
-        if (attackClip) {
-          swing = mixer.clipAction(attackClip);
-          swing.setLoop(LoopOnce, 1);
-          swing.clampWhenFinished = true; // hold the last pose while it blends back to idle
-          swing.timeScale = ATTACK_SPEED;
+        for (const [name, source] of [
+          ['swing', attackClip],
+          ['spell', castClip],
+        ] as const) {
+          if (!source) continue;
+          const action = mixer.clipAction(source);
+          action.setLoop(LoopOnce, 1);
+          action.clampWhenFinished = true; // hold the last pose while it blends back to idle
+          if (name === 'swing') swing = action;
+          else spell = action;
         }
-        mixer.addEventListener('finished', () => {
-          if (idle && swing) {
-            idle.reset().play();
-            idle.crossFadeFrom(swing, 0.18, false);
-          }
+        mixer.addEventListener('finished', (e) => {
+          if (e.action === current) toIdle(0.18);
         });
       });
+    }
+
+    /** Brings `next` to the front from `start` seconds at `speed`, cross-fading from what was playing. */
+    function fadeTo(next: AnimationAction, fade: number, start: number, speed: number): void {
+      const previous = current;
+      next.reset();
+      next.time = start;
+      next.timeScale = speed;
+      next.setEffectiveWeight(1).play();
+      if (previous && previous !== next) next.crossFadeFrom(previous, fade, false);
+      current = next;
+    }
+    function toIdle(fade: number): void {
+      if (!idle) return;
+      fadeTo(idle, fade, idle.time, 1);
     }
 
     return {
@@ -223,6 +268,7 @@ export function createHeroVisuals(): HeroVisuals {
 
       update(dt) {
         mixer?.update(dt);
+        if (spell && current === spell && spell.time >= spellUntil) toIdle(0.25);
         let turn = goalYaw - yaw;
         turn = Math.atan2(Math.sin(turn), Math.cos(turn));
         yaw += turn * Math.min(1, TURN_SPEED * dt);
@@ -230,14 +276,29 @@ export function createHeroVisuals(): HeroVisuals {
       },
 
       attack(targetX, targetZ) {
+        // A cast holds her pose and facing until it hands back to idle; her shots still leave her hands.
+        if (spell && current === spell) return;
         goalYaw = Math.atan2(targetX - root.position.x, targetZ - root.position.z);
         if (!swing || !idle) return;
         // A swing that is still in its first half is left alone, so fast attackers do not stutter.
-        if (swing.isRunning() && swing.time < swing.getClip().duration * 0.6) return;
-        swing.reset();
-        swing.time = swing.getClip().duration * ATTACK_START;
-        swing.setEffectiveWeight(1).play();
-        idle.crossFadeTo(swing, 0.08, false);
+        if (current === swing && swing.isRunning() && swing.time < swing.getClip().duration * 0.6) return;
+        fadeTo(swing, 0.08, swing.getClip().duration * ATTACK_START, ATTACK_SPEED);
+      },
+
+      cast(targetX, targetZ, lead) {
+        const dx = targetX - root.position.x;
+        const dz = targetZ - root.position.z;
+        if (dx * dx + dz * dz > 0.01) goalYaw = Math.atan2(dx, dz);
+        if (!spell || !entry) {
+          if (swing && idle) fadeTo(swing, 0.08, swing.getClip().duration * ATTACK_START, ATTACK_SPEED);
+          return;
+        }
+        // Start late enough in the wind-up that it plays at most CAST_HURRY times fast and still releases on time.
+        const release = Math.min(entry.release, spell.getClip().duration);
+        const start = Math.max(0, release - lead * CAST_HURRY);
+        const speed = Math.max(0.6, (release - start) / Math.max(0.05, lead));
+        spellUntil = Math.min(spell.getClip().duration, release + CAST_TAIL);
+        fadeTo(spell, 0.1, start, speed);
       },
 
       dispose() {
