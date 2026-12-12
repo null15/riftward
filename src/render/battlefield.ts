@@ -215,6 +215,7 @@ export function createBattlefield(
     const tag = document.createElement('button');
     tag.type = 'button';
     tag.className = 'bld-tag';
+    tag.dataset.building = spec.id;
     tag.title = label.name;
     const key = document.createElement('span');
     key.className = 'k';

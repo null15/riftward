@@ -1,3 +1,4 @@
+import type { TipView } from './tutorial';
 import type { BuildingId } from '@/data/buildings';
 import { PROGRESSION } from '@/data/progression';
 import { highestTier, levelXp, ruleText, type Account } from '@/meta/account';
@@ -39,6 +40,8 @@ export interface ViewState {
   /** The title screen, shown at boot until the player presses Play. */
   titleOpen: boolean;
   notice: string | null;
+  /** The first-run tip to show, worked out by the app (src/app/tutorial.ts). */
+  tip: TipView | null;
 }
 
 export function newViewState(): ViewState {
@@ -55,6 +58,7 @@ export function newViewState(): ViewState {
     menuOpen: false,
     titleOpen: false,
     notice: null,
+    tip: null,
   };
 }
 
@@ -385,6 +389,7 @@ export function buildSnapshot(sim: Sim, view: ViewState, account: Account): HudS
   return {
     top: topView(sim, view),
     building: view.building,
+    tip: view.titleOpen || view.menuOpen || view.result ? null : view.tip,
     shop: shopView(sim),
     roster: rosterView(sim, view),
     hero: heroView(sim, view),

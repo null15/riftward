@@ -458,6 +458,19 @@ wait. The in-run menu and the result screen are windows of the same plate over
 the dimmed game. Starting a new Adventure from the menu while a run is going
 asks for a second press within 3 s, since it abandons the run.
 
+### 3.0.1 First-run tips (DEFAULT, 2026-12-12)
+
+Owner: "There should be a tutorial for first time playthrough to tell them
+about Tavern, Items etc. It does not need to be extensive, just simple."
+`src/app/tutorial.ts` holds a short ordered list of tips: hire a hero (points
+at the Tavern), place her, start the wave (points at Start wave), focus fire,
+buy items (points at the Armoury), give her the item, pick a talent, portal
+contracts. One tip shows at a time, when the game reaches its moment, as a
+small graphite plate with an arrow and a soft ring around its target
+(`src/ui/hud/Tutorial.tsx`). A tip ends by itself when the player does what it
+says, or with "Got it"; "Skip tips" ends them all. The place in the list is
+saved per browser under `riftward.tutorial`, so the tips show once.
+
 ### 3.1 Run loop
 
 1. **Prep phase**, untimed. Shop, place or move heroes, equip and merge items,

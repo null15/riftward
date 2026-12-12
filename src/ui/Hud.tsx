@@ -7,6 +7,7 @@ import { IconSheet, Tooltip } from '@/ui/hud/kit';
 import { MvpCutIn, Summary, TalentPick } from '@/ui/hud/Moments';
 import { MenuScreen, ResultScreen, Title } from '@/ui/hud/Screens';
 import { TopBar } from '@/ui/hud/TopBar';
+import { TipCallout } from '@/ui/hud/Tutorial';
 import '@/ui/hud/hud.css';
 import type { HudActions, HudStore } from '@/ui/store';
 
@@ -76,6 +77,7 @@ function Modes() {
         </>
       )}
       <Summary />
+      <TipCallout />
       <TalentPick />
       <MvpCutIn />
       <ResultScreen />

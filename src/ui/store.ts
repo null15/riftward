@@ -233,8 +233,20 @@ export interface MenuView {
   running: boolean;
 }
 
+/** A first-run tip (src/app/tutorial.ts). */
+export interface TipView {
+  id: string;
+  title: string;
+  text: string;
+  /** What it points at: a building nameplate, Start wave, the roster, the stash, or nothing. */
+  anchor: 'tavern' | 'armoury' | 'portal' | 'start' | 'roster' | 'stash' | null;
+  step: number;
+  total: number;
+}
+
 export interface HudSnapshot {
   top: TopView;
+  tip: TipView | null;
   /** The building whose window is open, or null. One window at a time. */
   building: BuildingId | null;
   shop: ShopView;
@@ -264,6 +276,10 @@ export interface HudActions {
   /** Hides the talent cards until the next prep phase. */
   closeTalent(): void;
   closeSummary(): void;
+  /** "Got it" on the shown tip. */
+  dismissTip(): void;
+  /** "Skip tips": no more first-run tips. */
+  skipTips(): void;
   togglePause(): void;
   setMenu(open: boolean): void;
   /** Starts a new Adventure. The run in progress, if any, is abandoned. */
@@ -281,6 +297,7 @@ export interface HudStore {
 
 const SECTIONS: (keyof HudSnapshot)[] = [
   'top',
+  'tip',
   'building',
   'shop',
   'roster',

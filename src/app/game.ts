@@ -3,6 +3,7 @@ import { BUILDINGS, isBuildingId } from '@/data/buildings';
 import { PROGRESSION } from '@/data/progression';
 import { applyRunResult, highestTier, type Account } from '@/meta/account';
 import { browserStore, loadAccount, saveAccount } from '@/meta/storage';
+import { advanceTutorial, currentTip, dismissTip, loadTutorial, saveTutorial } from './tutorial';
 import { createBattlefield, type Battlefield } from '@/render/battlefield';
 import { DT, createSim, dispatch, drainEvents, findHero, step, type Command, type GameSpeed, type Sim, type SimEvent } from '@/sim';
 import { GAME_NAME } from '@/ui/brand';
@@ -101,8 +102,16 @@ export function startGame(root: HTMLElement): void {
     root.classList.toggle('rw-title', view.titleOpen);
   }
 
+  // First-run tips: one place in the list per browser, shared by every run.
+  const tutorial = loadTutorial(saves);
+  function syncTip(): void {
+    if (advanceTutorial(tutorial, run.sim)) saveTutorial(saves, tutorial);
+    run.view.tip = currentTip(tutorial, run.sim);
+  }
+
   function refresh(): void {
     syncView();
+    syncTip();
     store.set(buildSnapshot(run.sim, run.view, account));
   }
 
@@ -291,6 +300,16 @@ export function startGame(root: HTMLElement): void {
     closeTalent() {
       run.view.talentFor = null;
       run.view.talentSnoozed = true;
+      refresh();
+    },
+    dismissTip() {
+      dismissTip(tutorial);
+      saveTutorial(saves, tutorial);
+      refresh();
+    },
+    skipTips() {
+      tutorial.off = true;
+      saveTutorial(saves, tutorial);
       refresh();
     },
     closeSummary() {
