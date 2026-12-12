@@ -602,19 +602,19 @@ the Builder tip once.
   harder"): level 2 takes 34 XP and each level 40% more than the one before
   (`xpBase`, `xpGrowth`; it was 30 XP and 30%, and 25% before that). The
   balance bot's Kaede on Adventure 1 (median of the runs that reached the
-  wave; "A27" is after the A27 retune of section 3.7, "now" the A17 to A23
-  retune before it, 200 seeds each, `--hits`;
+  wave; "A27" and "A17 to A23" are after those retunes of section 3.7,
+  200 seeds each, `--hits`;
   "A06 alone" is the steeper curve before the retune, 60 seeds; "before"
   is the old curve):
 
   | Before wave | 5 | 10 | 15 | 25 |
   | --- | --- | --- | --- | --- |
   | XP only, A27 | 3 | 5 | 9 | 12 |
-  | XP only, now | 3 | 5 | 8 | 12 |
+  | XP only, A17 to A23 | 3 | 5 | 8 | 12 |
   | XP only, A06 alone | 3 | 5 | 8 | 11 |
   | XP only, before | 3 | 5 | 9 | 12 |
   | Trained, A27 | 3 | 7 | 11 | 15 |
-  | Trained, now | 3 | 5 | 10 | 14 |
+  | Trained, A17 to A23 | 3 | 5 | 10 | 14 |
   | Trained, A06 alone | 3 | 5 | 9 | 13 |
   | Trained, before | 3 | 6 | 12 | 15 |
 
@@ -689,7 +689,7 @@ the Builder tip once.
   and the Fortified elites and bosses take at most 30% more from any type, so
   no hero is a boss killer by type. Over the enemy HP of a run, traits and
   contract enemies included (bot, Adventures 1 and 5, 40 seeds, `--types`,
-  after the retune of section 3.7: about 30% Unarmoured, 21% Light, 22%
+  after the A17 to A23 retune of section 3.7: about 30% Unarmoured, 21% Light, 22%
   Heavy, 20% Spirit, 2% Flying, 5% Fortified), each attack type averages
   0.99 (Heavy) to 1.08 (Piercing); before the portal and the retune it was
   0.99 (Heavy) to 1.08 (Arcane). Heavy and Arcane were 0.96 and 1.10 before
@@ -1027,10 +1027,12 @@ LOCKED by the owner (ask A18, 2026-12-12); numbers DEFAULT.
 - Sim: `portalSlots(sim)` gives each slot's difficulty, its contract (or
   null) and `readyIn`, the prep phases until it refills (0 while it holds a
   contract). `state.portal` keeps each slot's difficulty and refill wave.
-- Income (balance bot, Adventure 1, real pool, 200 seeds, after the retune
-  of section 3.7): a sensible player earns about 4,820 gold a run from kills
-  (contract enemies included), 1,230 from wave clears and 1,240 from
-  contract rewards, and has 27.8 contracts paid and 0.3 failed a run. The
+- Income (balance bot, Adventure 1, real pool, 200 seeds, after the A27
+  retune of section 3.7): a sensible player earns about 6,150 gold a run
+  from kills (contract enemies included), 1,230 from wave clears and 1,880
+  from contract rewards, and has 29.2 contracts paid and 0.1 failed a run
+  (4,820, 1,230, 1,240, 27.8 and 0.3 after the A17 to A23 retune; slot
+  levels add contract enemies and reward, Rift Tithe adds bounty). The
   bot signs any number, hardest slot first, up to a share of the next
   wave's threat that grows with the clean waves behind it (0.35 of a wave
   after one, up to 1.5 after five) and by at most 0.35 of a wave over what
@@ -1242,7 +1244,7 @@ rules in `src/sim/expeditions.ts`, numbers in `BALANCE.expedition`.
   and then on Adventure 1, mostly on wave 5. That is
   where a sensible player loses a few lives without losing the run. Regular
   enemies leak a few at a time too. On Adventure 1 (200 seeds, after the
-  retune) the bot leaks on wave 2 in 7% of runs (a lone hero that cannot
+  A17 to A23 retune) the bot leaks on wave 2 in 7% of runs (a lone hero that cannot
   yet afford a second), on wave 5 (the Rift Knight) in 13%, and on waves 21
   to 24, where contract enemies pile onto the biggest waves, in 3 to 10%.
 
@@ -1259,10 +1261,10 @@ rules in `src/sim/expeditions.ts`, numbers in `BALANCE.expedition`.
   | Enemy HP | 1.00 | 1.20 | 1.47 | 1.55 | 1.52 | 1.49 | 1.57 | 1.62 | 1.65 | 1.68 |
   | Affixes | 0 | 1 | 2 | 3 | 4 | 5 | 5 | 5 | 5 | 5 |
 
-  The big steps at Adventures 3 and 4 make up for the heroes a player
-  unlocks there (Aurel on 3, Elowen on 4), and since the attack and armour types (section 3.2) for
-  the types they cover. Adventures 4 to 6 each add an affix
-  and trim HP a little, because with the tough early mobs (section 3.6) the
+  The steps at Adventures 2 to 4 make up for the heroes a player unlocks
+  there (Hilde and Ilyra on 2, Aurel on 3, Elowen on 4), and since the
+  attack and armour types (section 3.2) for the types they cover.
+  Adventures 5 and 6 each add an affix and trim HP a little, because with the tough early mobs (section 3.6) the
   last affixes are the steepest steps: at one shared HP value the bot fell
   from 42% on Adventure 5 to 20% on 6. A tier never trims more than 0.05 (a
   test checks it). From Adventure 7, with no affix left, HP rises.
@@ -1274,7 +1276,8 @@ rules in `src/sim/expeditions.ts`, numbers in `BALANCE.expedition`.
   1.42 and 1.45). Adventure 1's own HP moves its win rate little: the
   sensible bot takes on more contracts when the waves are easier.
   Retuned again for ask A27 (sections 3.3 and 3.5): `hpGrowth.cubic`
-  0.007 to 0.0085 (late waves about 10% more HP, wave 1 unchanged) and the
+  0.007 to 0.0085 (11% more HP on wave 10, 17% on wave 25, wave 1
+  unchanged) and the
   table was 1.38, 1.57, 1.55, 1.52, 1.48, 1.53, 1.57, 1.62 and 1.70 for
   Adventures 2 to 10.
   The first version was one linear step (1 + 0.065 (N - 1)); it could not
@@ -1329,8 +1332,9 @@ rules in `src/sim/expeditions.ts`, numbers in `BALANCE.expedition`.
     gear stats; empty loadout): the real row is 600 seeds per cell on
     Adventures 1, 2, 3, 5, 7 and 10 (bot seeds 1 to 600) and 300 on 4, 6,
     8 and 9; the untuned row is bot seeds 100001 to 100600. Every target
-    holds within the noise; untuned Adventure 10 is 3 points over the
-    range. The curve falls on every step. On seeds 1 to 200, ask A27 at
+    holds within the noise except untuned Adventure 10: 105 wins of 600
+    against 75 on the tuned seeds, more than the noise apart, so read
+    Adventure 10 as about 15% (the two pooled), the top of its range. The curve falls on every step. On seeds 1 to 200, ask A27 at
     first took Adventures 1, 3, 5 and 10 from 91, 56, 35 and 9% to 100, 85,
     81 and 55%. Smaller affixes, a later and rarer rarity step, later perks
     and rarer Legendaries (the numbers now in sections 3.3 and 3.5) gave 99,
