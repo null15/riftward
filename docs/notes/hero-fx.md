@@ -64,16 +64,21 @@ with these changes:
   flash, which is why the first hits looked faint.
 - **Short physics steps.** A long frame (a slow machine, or the dev clock below) runs in steps of at most
   1/30 s. The combat view advances the effects inside each of its steps (`Effects.advance`), so a sweep
-  lays every segment, a chain jumps in order, and sparks and chunks bounce right.
+  lays every segment, a chain jumps in order, and sparks and chunks bounce right. A charge or a lasting
+  look drawn for one frame (`spriteNow`, `markNow`) is kept from the last step only (`Effects.clearNow`
+  at the start of each step). Before that fix a long frame drew one copy per step, stacked additively.
 - **Hops you can see.** Kits give kicks as launch speeds; `KICK_GAIN` (1.4, `fx/motion.ts`) lifts them,
   so a jolt clears the road and a big blow throws most of a body up. Rigged elites and bosses do not hop
   (`enemies.ts` ignores the lift for them).
 - **Broken ground is ink.** Cracks, fissures and craters are near black (`CRACK`), never her colour. The
   fissure has thicker strokes and Earthsplitter lays it wider.
-- **No glare over enemies.** Reticles, vortices, Consecrate's sunburst and Aurel's charge sun and avatar
-  halo use `soft` brightness (additive light at `hot` brightness turned the enemy under it white). The
-  vortex decal lost most of its filled disc. Aurel's avatar sun sits above her head with a turning
-  sunburst under her feet.
+- **No glare over enemies.** Most of the glare first seen over enemies (reticles, vortices, Consecrate's
+  sunburst, Aurel's suns) was those stacked copies: the stills were taken with long dev-clock steps, so
+  each showed 6 to 14 copies. With one copy, reticles, vortices, Consecrate's sunburst and Aurel's
+  charge sun and avatar sun keep `soft` brightness and read clearly without whitening the enemy under
+  them; all of them were captured again after the fix. The vortex decal lost most of its filled disc.
+  Aurel's avatar sun sits just above her head (higher, the RTS camera puts it over the enemies), with
+  a turning sunburst under her feet.
 - **Bolder basics.** Sparks and chunks are larger; Brann's hit is a smash with an iron flare; Juno's,
   Orrin's, Hilde's, Ilyra's and Elowen's flashes are larger.
 - **Real arrows.** Verdant Volley fans out projectile arrows with trails; each rain arrow glints where it
@@ -88,6 +93,8 @@ Measured in the preview (SwiftShader, so the low quality tier; frame rate there 
 hardware): a worst case of all nine heroes at full level with two actives and an ultimate each, firing
 and casting with full mana into 22 to 27 held enemies, then all of them dying at once.
 
+- About 8 s of game time on the low tier. Live counts do not include the one-frame draws, so the stacking
+  fix does not change them; the busy-wave still itself was taken before the fix.
 - Draw calls: at most 90 a frame for the whole scene. Effects add at most 14 (9 instanced meshes in
   `effects.ts`, 5 in `projectiles.ts`), each hidden when empty.
 - Peak live effect records: 842 (sparks 265, chunks 136, ribbons 128, sprites 117, decals 101, glows 77,
@@ -95,4 +102,9 @@ and casting with full mana into 22 to 27 held enemies, then all of them dying at
   the peak stays under every cap. The high tier draws twice the sparks and chunks.
 
 Not seen in the preview: the frame rate on real hardware, the high quality tier, hops on rigged elites
-and bosses, and the effects at 2x and 3x game speed.
+and bosses, and the effects at 2x and 3x game speed. Every still is against scale-1 slimes, so the skin
+offset and ground marks on elites and bosses were not seen either. Crits, procs (pierce, split, the
+fourth-blow burst, afterimages) and status markers were not captured on purpose.
+
+Checked in the dev audio log (`__riftwardAudio.recent`): all 39 castable talents log their cast and
+their landing (`land cast`), lines, novas, chains and casts on every enemy included.

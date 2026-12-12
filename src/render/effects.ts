@@ -135,6 +135,11 @@ export interface Effects {
    * only by what is left of the frame.
    */
   advance(dt: number): void;
+  /**
+   * Drops what markNow and spriteNow queued. The combat view calls it at the start of each sub-step,
+   * so a long frame draws each charge once, from its last step, and never stacks one copy per step.
+   */
+  clearNow(): void;
   /** Advances what is left of the frame and draws every effect. */
   update(dt: number, camera: Camera): void;
   dispose(): void;
@@ -901,6 +906,11 @@ export function createEffects(scene: Scene, quality: 'high' | 'low'): Effects {
     advance(dt) {
       advanced += dt;
       step(dt);
+    },
+
+    clearNow() {
+      nSpritesNow = 0;
+      nMarksNow = 0;
     },
 
     update(rawDt, camera) {

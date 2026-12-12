@@ -833,6 +833,8 @@ export function createCombatView(ctx: CombatContext): CombatView {
       const paced = h * Math.sqrt(sim.state.speed);
       for (let j = 0; j < steps; j++) {
         clock += h;
+        // A charge draws itself each step; only the last step's copy is kept (no stacked glare).
+        effects.clearNow();
         for (const d of deliveries) {
           if (!d.live) continue;
           if (d.kind === 'cast') updateCast(d, paced);
