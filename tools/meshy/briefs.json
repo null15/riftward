@@ -351,6 +351,20 @@
         221
       ],
       "texture": 2048
+    },
+    "elowen": {
+      "source": "assets-src/elf-ranger/model.glb",
+      "height": 1.7,
+      "actions": [
+        0,
+        227,
+        224
+      ],
+      "texture": 2048
+    },
+    "kaede-v3": {
+      "note": "Made and rigged by the owner on the Meshy website (2026-12-12): assets-src/kaede-v3/upload/ holds the character with its one clip, the drawn blade and the scabbard. Not made by this pipeline; only pack runs on it.",
+      "texture": 2048
     }
   }
 }

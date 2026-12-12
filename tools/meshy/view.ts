@@ -1,16 +1,18 @@
 // Dev-only viewer for generated assets. Served by the Vite dev server, never built:
 //   /tools/meshy/view.html?id=kaede&file=clips&clip=Idle&cam=front&yaw=0&t=0.5
-// cam: front (whole body), face (head close-up), game (the in-game camera tilt and size).
-// yaw turns the model in degrees. t freezes the clip at that second (omit to play).
+// cam: front (whole body), face (head close-up), torso (chest and waist close-up), game (the in-game camera tilt and size).
+// uv=1 draws texture coordinates as colour (see below). yaw turns the model in degrees. t freezes the clip at that second (omit to play).
 // shots=4 draws four yaws side by side, `step` degrees apart (default: a full turn divided by shots).
 // Line-up: ids=kaede-v2,brann-v2,... draws several models in a row (cam=front only). clipAt=<index> picks
 // each model's clip by position instead of name (0 idle, 1 attack, 2 cast); tf=0.5 freezes every clip at
-// that fraction of its own length.
+// that fraction of its own length; tfs=0,0.25,0.5 freezes the models in the row at those fractions, one each
+// (ids=a,a,a shows one clip as a strip).
 import {
   ACESFilmicToneMapping,
   AnimationMixer,
   Box3,
   Color,
+  DoubleSide,
   DirectionalLight,
   HemisphereLight,
   Mesh,
@@ -18,6 +20,7 @@ import {
   PerspectiveCamera,
   PlaneGeometry,
   Scene,
+  ShaderMaterial,
   Vector3,
   WebGLRenderer,
 } from 'three';
@@ -72,14 +75,30 @@ loaded.forEach((g, i) => {
   const mx = new AnimationMixer(m);
   const c = clipAt !== null ? g.animations[Number(clipAt)] : (g.animations.find((a) => a.name === clipName) ?? g.animations[0]);
   if (c) mx.clipAction(c).play();
-  if (tf !== null && c) mx.setTime(Number(tf) * c.duration);
+  const tfList = q.get('tfs')?.split(',');
+  if (tfList && c) mx.setTime(Number(tfList[i % tfList.length]) * c.duration);
+  else if (tf !== null && c) mx.setTime(Number(tf) * c.duration);
   else if (freeze !== null) mx.setTime(Number(freeze));
   mixers.push(mx);
 });
 const gltf = loaded[0];
 const model = gltf.scene;
 const clip = clipAt !== null ? gltf.animations[Number(clipAt)] : (gltf.animations.find((a) => a.name === clipName) ?? gltf.animations[0]);
-const frozen = freeze !== null || tf !== null;
+const frozen = freeze !== null || tf !== null || q.has('tfs');
+
+// uv=1 draws every mesh with its texture coordinates as colour (red u, green v, blue the fine digits of u
+// and v), to find which texels a spot on screen comes from. Bind pose only: the shader does no skinning.
+if (q.get('uv') === '1') {
+  const uvMaterial = new ShaderMaterial({
+    vertexShader: 'varying vec2 vUv; void main() { vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+    fragmentShader: 'varying vec2 vUv; void main() { vec2 f = fract(vUv * 16.0); gl_FragColor = vec4(vUv, floor(f.x * 16.0) / 16.0 + floor(f.y * 16.0) / 256.0, 1.0); }',
+    side: DoubleSide,
+  });
+  uvMaterial.toneMapped = false;
+  model.traverse((o) => {
+    if ((o as Mesh).isMesh) (o as Mesh).material = uvMaterial;
+  });
+}
 
 let tris = 0;
 model.traverse((o) => {
@@ -96,6 +115,9 @@ function aim(aspect: number): void {
   if (cam === 'face') {
     camera.position.set(0, 1.56, 0.95);
     camera.lookAt(0, 1.52, 0);
+  } else if (cam === 'torso') {
+    camera.position.set(0, 1.28, 1.1);
+    camera.lookAt(0, 1.24, 0);
   } else if (cam === 'game') {
     // Same tilt and framing as src/render/camera.ts at default zoom: a hero is 1/8 of the screen height.
     const e = (56 * Math.PI) / 180;

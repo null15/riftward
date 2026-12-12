@@ -9,6 +9,8 @@
 //        A brief with `"views": [front, side, back...]` (image files under the repo, front first) skips the concept
 //        task: the views are concept sheets drawn elsewhere (DESIGN.md section 5), and the model step sends them to
 //        Multi-Image to 3D, with the brief's `"model"` options (ai_model, geometry_resolution, texture_resolution...).
+//        A brief with `"source": "<path to a .glb under the repo>"` skips concept and model: the file is copied to
+//        assets-src/<briefId>/model.glb and sent to rigging as a data URI (at most 100 MB, 380,000 triangles).
 //   node tools/meshy/pipeline.mjs portrait <briefId> [--redo]  2D upper-body portrait from the concept, transparent (6 credits)
 //   node tools/meshy/pipeline.mjs balance                 print the credit balance (free)
 //   node tools/meshy/pipeline.mjs retex <briefId>         repaint the model with meshy-7, guided by the concept image (10 credits)
@@ -142,7 +144,10 @@ async function runTask(path, body, label, slot, save, base = API) {
     // Heroes are drawn in A-pose for rigging; enemies and props take any pose (`"pose": null` in the brief).
     const pose = brief.pose === undefined ? 'a-pose' : brief.pose;
 
-    if (brief.views) {
+    if (brief.source) {
+      const file = join(raw, 'model.glb');
+      if (!existsSync(file)) { mkdirSync(raw, { recursive: true }); copyFileSync(join(ROOT, brief.source), file); }
+    } else if (brief.views) {
       await modelFromViews(id, brief, state, save, raw, pose, last);
     } else {
     if (!done(state.concept)) {
@@ -176,8 +181,12 @@ async function runTask(path, body, label, slot, save, base = API) {
 
   if (!done(state.rig)) {
     state.rig ??= {};
+    // A model made outside this pipeline goes to rigging as a GLB data URI instead of a task id.
+    const input = brief.source
+      ? { model_url: `data:model/gltf-binary;base64,${readFileSync(join(raw, 'model.glb')).toString('base64')}` }
+      : { input_task_id: state.model.task };
     await runTask('/rigging', {
-      input_task_id: state.model.task,
+      ...input,
       animation_type: brief.rig ?? 'biped',
       height_meters: brief.height ?? 1.7,
     }, `${id} rig`, state.rig, save);
@@ -279,9 +288,10 @@ function pack(id, texture) {
     // The repainted texture was made for model.glb. It fits the rigged model only if rigging kept the texture, and so the UVs.
     const original = readGlb(readFileSync(join(raw, 'model.glb')));
     const rigged = readGlb(readFileSync(source));
-    if (!imageBytes(original, 0).equals(imageBytes(rigged, 0))) throw new Error('rigging changed the texture, so the repainted one may not fit');
+    // Each file has its own image order, so the base colour is found through its material.
+    if (!imageBytes(original, baseColourImage(original)).equals(imageBytes(rigged, baseColourImage(rigged)))) throw new Error('rigging changed the texture, so the repainted one may not fit');
     source = join(raw, `clips-${texture}.glb`);
-    writeFileSync(source, withImage(rigged, 0, readFileSync(join(raw, `${texture}.png`))));
+    writeFileSync(source, withImage(rigged, baseColourImage(rigged), readFileSync(join(raw, `${texture}.png`))));
   }
   // Heroes are the main attraction (owner, 2026-12-12): a brief may keep a larger texture with `"texture": 2048`.
   const size = String(JSON.parse(readFileSync(join(HERE, 'briefs.json'), 'utf8')).units[id]?.texture ?? 1024);
@@ -300,6 +310,10 @@ function readGlb(file) {
   const json = JSON.parse(file.subarray(20, 20 + jsonLength).toString('utf8'));
   const binStart = 20 + jsonLength + 8;
   return { json, bin: file.subarray(binStart, binStart + file.readUInt32LE(binStart - 8)) };
+}
+/** The index of the image the first material uses as its base colour. */
+function baseColourImage({ json }) {
+  return json.textures[json.materials[0].pbrMetallicRoughness.baseColorTexture.index].source;
 }
 function imageBytes({ json, bin }, index) {
   const view = json.bufferViews[json.images[index].bufferView];
