@@ -110,7 +110,7 @@ open sides (DESIGN.md section 2, "Hero pads"). The camera opens on four fifths o
 (`src/render/camera.ts`). Kaede has a Meshy model with cel shading
 (`src/render/heroes.ts`); the other heroes are capsules and enemies are
 spheres. Three buildings (Tavern T, Armoury I, Portal P) stand on the
-reserved map edges as placeholder boxes (`src/render/buildings.ts`); each
+reserved map edges as procedural models (`src/render/buildings.ts`); each
 opens its own HUD window, and its nameplate clamps to the screen edge when
 the building is off screen. Combat effects (attack strokes and bolts per hero,
 hit flash, death bursts, floating numbers, leak alarm) are in

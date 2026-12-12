@@ -375,8 +375,12 @@ Consequences:
   Every building carries a DOM nameplate with its key, placed each frame by
   the battlefield; a building off screen keeps its nameplate on the nearest
   screen edge with an arrow, so all three can be found from the opening
-  view. The models are placeholders (a box and a roof) until the building
-  models land.
+  view. The models are procedural (`src/render/buildings.ts`, no image or
+  model files): a timber-framed Tavern with lit windows and a sign, an
+  Armoury forge yard with a glowing forge mouth and a weapon rack, and a
+  Portal ring on an octagonal dais with a turning disc. Each faces the
+  camera, casts shadows, and brightens with a soft ring under its footprint
+  when hovered or open. Their frame cost on a real GPU is not measured yet.
 - **HUD (state, 2026-12-12):** the real HUD is a port of mockup 01 of round
   4 (`src/ui/hud`, plain CSS scoped under `.hud` in `hud.css`). It has the
   top bar, the roster column and Start wave with speed in general mode; the
@@ -612,12 +616,16 @@ Rewritten on 2026-12-12 after a seeded run and a balance bot pass, when the
 owner closed the HUD mockups. The sim loop, account save and tiers exist;
 what a player sees does not.
 
-State on 2026-12-12: the bot wins Adventure 1 every time with 19.6 of 20
-lives left, wins Adventure 3 in 10 to 50% of runs and never wins Adventure 5
-(it falls near wave 13) or 10 (wave 4). Only Kaede has a model; seven heroes
-are capsules and enemies are spheres. The only attack effect is a tracer
-line. No buildings, no audio, no title screen, and the stub HUD crowds the
-1024 by 640 view into a close-up of the road.
+State on the morning of 2026-12-12: the bot wins Adventure 1 every time with
+19.6 of 20 lives left, wins Adventure 3 in 10 to 50% of runs and never wins
+Adventure 5 (it falls near wave 13) or 10 (wave 4). Only Kaede has a model;
+seven heroes are capsules and enemies are spheres.
+
+Done on 2026-12-12: the three buildings with models, windows and
+nameplates; the real HUD (mockup 01); combat effects and floating numbers;
+the MVP cut-in. Still missing: audio, the title screen, first-run hints,
+settings, the balance pass, and fitting the opening view to the screen the
+HUD leaves free (the camera still frames as if the HUD were absent).
 
 | Date | Goal |
 | --- | --- |
