@@ -40,7 +40,8 @@ src/data/    Content and every balance number (heroes, enemies, maps, waves).
 src/render/  Three.js battlefield and RTS camera. Reads sim state and events.
 src/ui/      React + Tailwind + shadcn/ui HUD. Reads snapshots, sends commands.
 src/app/     Bootstrap, fixed-step game loop, sim-to-HUD snapshot.
-src/meta/    Account save: level, tier unlocks, hero unlocks, lifetime stats.
+src/meta/    Account save (version 2): level, tier unlocks, hero unlocks, lifetime
+             stats, the loadout tree's ranks and prestige stars.
 src/audio/   Web Audio. Named cues (`assets.ts`), sim events to cues
              (`mapping.ts`), buses and limiter (`chain.ts`), the engine.
 tools/       Dev-time scripts. `tools/meshy/pipeline.mjs` is the asset pipeline
@@ -195,8 +196,14 @@ limited or dropped, and each `abilityCast` event and cast landing, all
 stamped in seconds, so impact timing can be checked).
 
 The HUD is a port of round 4 mockup 01 (`src/ui/hud`, CSS in `hud.css`,
-scaled by window height). The title, menu and result screens use the same
-graphite plate (`src/ui/hud/Screens.tsx`); every session opens on the title.
+scaled by window height). The menu and result screens use the graphite
+plate (`src/ui/hud/Screens.tsx`). Every session opens on the title: full-bleed
+key art (`src/ui/hud/art/key.webp`) with live type, Play focused (Enter
+starts), and two sheets on the plate: Loadout, the account talent tree
+(`src/data/loadout.ts`, rules in `src/meta/loadout.ts`; DESIGN.md 3.7), and
+Profile, with stats, hero medals and prestige. The loadout's perks
+(`RunPerks`, `src/sim/perks.ts`) are chosen and saved but do not reach the
+sim yet.
 The talent pick breaks from the plate on purpose: slanted ink plates over a
 scrim with the hero's figure, keys 1 to 3 to pick (DESIGN.md, "Talent pick").
 Since the third playtest: Start wave, speed and the next wave sit in a dock

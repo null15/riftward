@@ -1066,9 +1066,59 @@ the Builder tip once.
   4 points) is inside the noise, because it fields every hero it owns by
   mid-run, so its only choice is which Tavern offer to hire.
 - Account save, version-tagged: account level and XP, highest Adventure cleared,
-  heroes unlocked for the shop pool, cosmetics (hero palettes, tile themes,
-  titles), lifetime stats.
+  heroes unlocked for the shop pool, the loadout, prestige, lifetime stats.
+  Version 2 (2026-12-12) added the loadout and prestige; a version 1 save
+  keeps everything and gets its loadout points from its level at once.
+  `migrate` gives a new account for a save newer than the build, so a build
+  that writes version 2 must never be rolled back to one that reads only 1.
 - New accounts start with a small hero pool. Clears and account levels add heroes.
+- **Loadout** (DEFAULT, 2026-12-12; owner, third playtest, ask A16: "Need
+  more account progression ... new system and UI for like loadout ... every
+  run must not get boring of repeating same thing over and over" and "The
+  account progression could be like that talent system in WoW (see AS3), so
+  its kind of a loadout"). An account talent tree in three branches, chosen
+  on the title screen before a run and changed freely between runs (a
+  respec costs nothing: it is a loadout, not a commitment). The nodes
+  favour the start of a run and the economy over flat stat percentages,
+  because the complaint was the same start every run. Data:
+  `src/data/loadout.ts`; rules: `src/meta/loadout.ts`.
+  - Points: one per account level above 1, plus two per prestige. Account
+    level 6 has 5. The whole tree costs 25, so a player always chooses.
+  - Each branch has four rows. A node needs a point in the node above it
+    (its edge), and row n needs 2 (n - 1) points spent in that branch. The
+    last row of each branch is a choice node: one of two, as in WoW.
+  - Left click adds a rank, right click takes one back (refused while a
+    lower node depends on it or a row gate would break). Reset refunds all.
+  - **Coffers:** War Chest (3 ranks, +10 starting gold each), Haggler (the
+    first reroll of each prep phase is free), Interest (2 ranks, 4% of
+    unspent gold at each wave's end, at most 10 gold per rank), Quartermaster
+    (start with a random Common item), then Recruiter (Tavern heroes 10%
+    cheaper) or Arms Dealer (Armoury items 10% cheaper).
+  - **Command:** Drillmaster (3 ranks, heroes earn 5% more XP each), Field
+    Marshal (start with Command 2), Swift Builder (2 ranks, the Builder walks
+    and builds 15% faster each), Drill Yard (2 ranks, Train 10% cheaper
+    each), then Vanguard (heroes deal 6% more attack damage) or Arcanum
+    (heroes regain mana 20% faster).
+  - **Ward:** Stone Ward (3 ranks, 2 more lives each), Pact Broker (2 ranks,
+    contract rewards 10% higher each), Watchtower (heroes +0.3 range),
+    Bulwark (the first enemy through each wave costs no life), then Bounty
+    Board (elites and bosses give 50% more gold) or Mending (regain a life
+    after every fifth wave).
+  - Perks reach the sim as plain numbers on `SimOptions` (`RunPerks` in
+    `src/sim/perks.ts`); hero perks enter as `StatModifier` values in
+    `deriveHeroStats`. The same seed and loadout give the same run.
+- **Prestige** (DEFAULT, 2026-12-12, ask A16). Once the account has cleared
+  Adventure 5, it may prestige: the cleared Adventures go back to none (so
+  only Adventure 1 is open again) and the account gains a prestige star,
+  worth two loadout points, up to five stars. Level, XP, heroes, loadout and
+  lifetime stats stay. The climb starts again with more points, so a run on
+  Adventure 1 after a prestige plays differently from the first one. Each
+  star needs a fresh clear of Adventure 5. The button asks for a second
+  press.
+- **Account level curve** (2026-12-12, with the loadout): XP for the next
+  level is 100 x 1.2^(level - 1) (was 1.35), so a level, and a loadout point,
+  comes every run or two for the first ten levels and every three or four
+  by level 20. At 1.35 level 15 needed 6,700 XP, about eight winning runs.
 
 ## 4. Architecture
 

@@ -1,3 +1,4 @@
+import type { LoadoutDef } from '@/data/loadout';
 import type { ProgressionDef } from '@/data/progression';
 import { migrate, newAccount, type Account } from './account';
 
@@ -10,11 +11,11 @@ export interface KeyValueStore {
 export const SAVE_KEY = 'riftward.account';
 
 /** Reads the account. A missing, unreadable or damaged save gives a new account and never throws. */
-export function loadAccount(store: KeyValueStore, progression: ProgressionDef): Account {
+export function loadAccount(store: KeyValueStore, progression: ProgressionDef, loadout: LoadoutDef): Account {
   try {
     const text = store.getItem(SAVE_KEY);
     if (text === null) return newAccount(progression);
-    return migrate(JSON.parse(text), progression);
+    return migrate(JSON.parse(text), progression, loadout);
   } catch {
     return newAccount(progression);
   }

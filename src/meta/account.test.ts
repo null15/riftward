@@ -1,8 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { CONTENT } from '@/data';
+import { LOADOUT } from '@/data/loadout';
 import { PROGRESSION, type ProgressionDef } from '@/data/progression';
-import { SAVE_VERSION, applyRunResult, highestTier, levelXp, migrate, newAccount, ruleText, runXp, type RunSummary } from './account';
-import { SAVE_KEY, loadAccount, memoryStore, saveAccount, type KeyValueStore } from './storage';
+import { SAVE_VERSION, accountPoints, applyRunResult, highestTier, levelXp, migrate as migrateWith, newAccount, prestige, prestigeBlocker, ruleText, runXp, type RunSummary } from './account';
+import { SAVE_KEY, loadAccount as loadWith, memoryStore, saveAccount, type KeyValueStore } from './storage';
 
 const P: ProgressionDef = {
   starterHeroes: ['a', 'b'],
@@ -15,6 +16,9 @@ const P: ProgressionDef = {
   runXp: { perWave: 10, winBonus: 150, tierBonus: 0.5 },
 };
 const MAX_TIER = 10;
+const migrate = (raw: unknown, p: ProgressionDef) => migrateWith(raw, p, LOADOUT);
+const loadAccount = (store: KeyValueStore, p: ProgressionDef) => loadWith(store, p, LOADOUT);
+const FRESH = { loadout: {}, prestige: 0 };
 const run = (over: Partial<RunSummary> = {}): RunSummary => ({ tier: 1, won: false, wavesCleared: 0, kills: 0, ...over });
 
 describe('account', () => {
@@ -27,6 +31,7 @@ describe('account', () => {
       highestCleared: 0,
       unlockedHeroes: ['a', 'b'],
       stats: { runs: 0, wins: 0, kills: 0, bestWave: 0 },
+      ...FRESH,
     });
     expect(highestTier(account, MAX_TIER)).toBe(1);
   });
@@ -104,6 +109,7 @@ describe('migrate', () => {
       // Level 3 gives c, tier 2 gives e.
       unlockedHeroes: ['a', 'b', 'd', 'c', 'e'],
       stats: { runs: 0, wins: 0, kills: 0, bestWave: 0 },
+      ...FRESH,
     });
   });
 
@@ -122,9 +128,70 @@ describe('migrate', () => {
       highestCleared: 1,
       unlockedHeroes: ['a', 'b', 'zz', 'd'],
       stats: { runs: 3, wins: 0, kills: 0, bestWave: 0 },
+      ...FRESH,
     });
     // XP can never hold a whole level.
     expect(migrate({ version: SAVE_VERSION, level: 1, xp: 5000 }, P).xp).toBe(99);
+  });
+});
+
+describe('version 1 saves', () => {
+  // The owner's account on 2026-12-12: level 6, Adventure 3 cleared, written by a version 1 build.
+  const v1 = {
+    version: 1,
+    level: 6,
+    xp: 120,
+    highestCleared: 3,
+    unlockedHeroes: ['brann', 'orrin', 'juno', 'kaede', 'lysa', 'hilde', 'ilyra', 'aurel', 'elowen'],
+    stats: { runs: 14, wins: 6, kills: 5200, bestWave: 25 },
+  };
+
+  it('keeps everything and grants loadout points from the level at once', () => {
+    const account = migrateWith(v1, PROGRESSION, LOADOUT);
+    expect(account).toMatchObject({ version: SAVE_VERSION, level: 6, xp: 120, highestCleared: 3, stats: v1.stats, loadout: {}, prestige: 0 });
+    expect(account.unlockedHeroes).toEqual(v1.unlockedHeroes);
+    expect(accountPoints(account, LOADOUT)).toBe(5);
+  });
+
+  it('turns XP the flatter curve now counts as levels into levels', () => {
+    // Level 6 needs 249 XP on the version 2 curve; 400 is one level and 151 over.
+    const account = migrateWith({ ...v1, xp: 400 }, PROGRESSION, LOADOUT);
+    expect(account.level).toBe(7);
+    expect(account.xp).toBe(400 - levelXp(PROGRESSION, 6));
+  });
+
+  it('drops unknown nodes and ranks the points cannot pay for', () => {
+    const raw = { ...v1, version: 2, prestige: 0, loadout: { 'war-chest': 3, haggler: 1, interest: 2, quartermaster: 1, 'no-such': 4, 'stone-ward': 'x' } };
+    const account = migrateWith(raw, PROGRESSION, LOADOUT);
+    // Five points: War Chest 3, Haggler 1, then one rank of Interest (its row needs 2 above, met).
+    expect(account.loadout).toEqual({ 'war-chest': 3, haggler: 1, interest: 1 });
+  });
+
+  it('drops a node whose edge or row gate is not met', () => {
+    const raw = { ...v1, version: 2, prestige: 0, loadout: { quartermaster: 1, 'stone-ward': 1 } };
+    expect(migrateWith(raw, PROGRESSION, LOADOUT).loadout).toEqual({ 'stone-ward': 1 });
+  });
+});
+
+describe('prestige', () => {
+  const ready = { ...newAccount(PROGRESSION), level: 8, highestCleared: 5, loadout: { 'war-chest': 2 } };
+
+  it('needs Adventure 5 cleared', () => {
+    expect(prestigeBlocker({ ...ready, highestCleared: 4 }, LOADOUT)).toBe('Clear Adventure 5 first.');
+    expect(prestige({ ...ready, highestCleared: 4 }, LOADOUT).prestige).toBe(0);
+  });
+
+  it('resets the cleared Adventures for a star worth two points and keeps the rest', () => {
+    const after = prestige(ready, LOADOUT);
+    expect(after).toMatchObject({ level: 8, highestCleared: 0, prestige: 1, loadout: { 'war-chest': 2 } });
+    expect(accountPoints(after, LOADOUT)).toBe(accountPoints(ready, LOADOUT) + 2);
+    expect(highestTier(after, MAX_TIER)).toBe(1);
+  });
+
+  it('stops at the last star', () => {
+    const full = { ...ready, prestige: LOADOUT.prestige.maxStars };
+    expect(prestigeBlocker(full, LOADOUT)).not.toBeNull();
+    expect(prestige(full, LOADOUT)).toBe(full);
   });
 });
 

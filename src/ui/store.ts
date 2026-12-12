@@ -302,8 +302,65 @@ export interface AccountView {
   xpNeeded: number;
   /** Adventure tiers the account may start. */
   tiers: number[];
+  /** Highest Adventure cleared; 0 = none. */
+  highestCleared: number;
   heroes: { heroId: string; name: string; title: string; color: string; unlocked: boolean; rule: string | null }[];
   stats: { runs: number; wins: number; kills: number; bestWave: number };
+  prestige: PrestigeView;
+  loadout: LoadoutView;
+}
+
+export interface PrestigeView {
+  stars: number;
+  maxStars: number;
+  /** The Adventure an account must have cleared to prestige. */
+  needCleared: number;
+  /** Why the account may not prestige now, or null when it may. */
+  blocker: string | null;
+}
+
+/** The account talent tree (DESIGN.md section 3.7, "Loadout"). */
+export interface LoadoutView {
+  /** Points from level and prestige. */
+  total: number;
+  spent: number;
+  free: number;
+  branches: LoadoutBranchView[];
+}
+
+export interface LoadoutBranchView {
+  id: string;
+  name: string;
+  text: string;
+  color: string;
+  spent: number;
+  /** Points each row needs spent above it, by row (index 0 = row 1). */
+  gates: number[];
+  nodes: LoadoutNodeView[];
+}
+
+export interface LoadoutNodeView {
+  id: string;
+  name: string;
+  icon: string;
+  /** What it does at its rank (at rank 1 while it has none). */
+  text: string;
+  /** What the next rank would make it, or null at its highest rank. */
+  next: string | null;
+  rank: number;
+  maxRank: number;
+  /** 1 to 4, top to bottom. */
+  row: number;
+  /** 0 to 2, left to right. */
+  col: number;
+  /** Nodes above it (its edges). */
+  requires: string[];
+  /** Options of one choice node share this id. */
+  choice: string | null;
+  /** Why it cannot take a rank now, or null when it can. */
+  addBlock: string | null;
+  /** Why it cannot give a rank back now, or null when it can. */
+  removeBlock: string | null;
 }
 
 export interface ResultView {
@@ -463,6 +520,12 @@ export interface HudActions {
   newRun(tier: number): void;
   /** Leaves the title screen into the given Adventure. */
   play(tier: number): void;
+  /** Adds (1) or takes back (-1) a rank of a loadout node. Saved at once; applies from the next run. */
+  loadout(nodeId: string, delta: 1 | -1): void;
+  /** Takes back every loadout point. */
+  resetLoadout(): void;
+  /** Resets the cleared Adventures for a prestige star (DESIGN.md section 3.7). */
+  prestige(): void;
 }
 
 export interface HudStore {

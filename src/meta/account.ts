@@ -1,4 +1,6 @@
+import type { LoadoutDef } from '@/data/loadout';
 import type { ProgressionDef, UnlockRule } from '@/data/progression';
+import { loadoutPoints, sanitizeRanks, type Ranks } from './loadout';
 
 /**
  * The account: what survives between runs (DESIGN.md section 3.7). Pure logic,
@@ -6,8 +8,12 @@ import type { ProgressionDef, UnlockRule } from '@/data/progression';
  * and writes it.
  */
 
-/** Bump when the shape of `Account` changes, and add a step to `migrate`. */
-export const SAVE_VERSION = 1;
+/**
+ * Bump when the shape of `Account` changes, and add a step to `migrate`. Version 2 (2026-12-12) added the
+ * loadout and prestige. A build must never be rolled back past a version it has written: `migrate` gives a
+ * new account for a save newer than the build.
+ */
+export const SAVE_VERSION = 2;
 
 export interface AccountStats {
   runs: number;
@@ -27,6 +33,10 @@ export interface Account {
   /** Hero ids the shop may offer. */
   unlockedHeroes: string[];
   stats: AccountStats;
+  /** Loadout ranks by node id (`src/data/loadout.ts`); always legal for the account's points. */
+  loadout: Ranks;
+  /** Prestige stars: each one reset the cleared Adventures for loadout points. */
+  prestige: number;
 }
 
 /** What the app reports when a run ends. */
@@ -56,7 +66,30 @@ export function newAccount(progression: ProgressionDef): Account {
     highestCleared: 0,
     unlockedHeroes: [...progression.starterHeroes],
     stats: { runs: 0, wins: 0, kills: 0, bestWave: 0 },
+    loadout: {},
+    prestige: 0,
   };
+}
+
+/** Loadout points the account has, spent or not. */
+export function accountPoints(account: Account, loadout: LoadoutDef): number {
+  return loadoutPoints(loadout, account.level, account.prestige);
+}
+
+/** Why the account may not prestige now, or null when it may. */
+export function prestigeBlocker(account: Account, loadout: LoadoutDef): string | null {
+  if (account.prestige >= loadout.prestige.maxStars) return `Every star is taken (${loadout.prestige.maxStars}).`;
+  if (account.highestCleared < loadout.prestige.needCleared) return `Clear Adventure ${loadout.prestige.needCleared} first.`;
+  return null;
+}
+
+/**
+ * Prestige: the cleared Adventures go back to none and the account gains a star (two loadout points). Level,
+ * XP, heroes, loadout and stats stay. Returns a new account, or the same one when it may not prestige.
+ */
+export function prestige(account: Account, loadout: LoadoutDef): Account {
+  if (prestigeBlocker(account, loadout) !== null) return account;
+  return { ...account, unlockedHeroes: [...account.unlockedHeroes], stats: { ...account.stats }, highestCleared: 0, prestige: account.prestige + 1 };
 }
 
 /** XP needed to go from `level` to `level + 1`. */
@@ -105,7 +138,7 @@ export function applyRunResult(
   progression: ProgressionDef,
   maxTier: number,
 ): { account: Account; reward: RunReward } {
-  const account: Account = { ...before, unlockedHeroes: [...before.unlockedHeroes], stats: { ...before.stats } };
+  const account: Account = { ...before, unlockedHeroes: [...before.unlockedHeroes], stats: { ...before.stats }, loadout: { ...before.loadout } };
   const xp = runXp(progression, run);
   account.xp += xp;
   while (account.xp >= levelXp(progression, account.level)) {
@@ -139,12 +172,23 @@ const count = (v: unknown, min: number): number => (typeof v === 'number' && Num
  * When SAVE_VERSION goes up, convert the older shape here, one version at a
  * time, before the fields are read.
  */
-export function migrate(raw: unknown, progression: ProgressionDef): Account {
+export function migrate(raw: unknown, progression: ProgressionDef, loadout: LoadoutDef): Account {
   const account = newAccount(progression);
   if (!isObject(raw) || typeof raw.version !== 'number' || raw.version < 1 || raw.version > SAVE_VERSION) return account;
-  const data: Record<string, unknown> = raw;
+  // Version 1 had no loadout and no prestige: both start empty, and the points come from the level below.
+  const data: Record<string, unknown> = raw.version === 1 ? { ...raw, loadout: {}, prestige: 0 } : raw;
   account.level = count(data.level, 1);
-  account.xp = Math.min(count(data.xp, 0), levelXp(progression, account.level) - 1);
+  if (raw.version === 1) {
+    // Version 2 also flattened the level curve, so a version 1 save's XP may now be worth more levels: keep
+    // them (a level never goes down) rather than clip the XP.
+    account.xp = count(data.xp, 0);
+    while (account.xp >= levelXp(progression, account.level)) {
+      account.xp -= levelXp(progression, account.level);
+      account.level += 1;
+    }
+  } else {
+    account.xp = Math.min(count(data.xp, 0), levelXp(progression, account.level) - 1);
+  }
   account.highestCleared = count(data.highestCleared, 0);
   if (Array.isArray(data.unlockedHeroes)) {
     for (const id of data.unlockedHeroes) {
@@ -159,6 +203,8 @@ export function migrate(raw: unknown, progression: ProgressionDef): Account {
       bestWave: count(data.stats.bestWave, 0),
     };
   }
+  account.prestige = Math.min(loadout.prestige.maxStars, count(data.prestige, 0));
+  account.loadout = sanitizeRanks(loadout, data.loadout, accountPoints(account, loadout));
   grantUnlocks(account, progression);
   return account;
 }

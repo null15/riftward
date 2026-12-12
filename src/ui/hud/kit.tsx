@@ -40,6 +40,9 @@ export const figureUrls = (): string[] =>
     .filter(([path]) => path.endsWith('.webp') && !path.endsWith('-head.webp') && !path.startsWith('./art/key'))
     .map(([, url]) => url);
 
+/** The title's key art (ask A25): 2560 by 1440, and a 1280 by 720 copy for small windows. */
+export const KEY_ART = { large: ART['./art/key.webp']!, small: ART['./art/key-small.webp']! };
+
 /** An item's painted icon (`src/ui/hud/items`), or its glyph from the icon sheet while it has none. */
 export function ItemPic({ id, icon }: { id: string; icon: string }) {
   const url = ITEM_ICONS[id];

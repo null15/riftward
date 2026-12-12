@@ -1,8 +1,8 @@
-import { useEffect, useState, type CSSProperties } from 'react';
+import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { GAME_NAME, TAGLINE } from '@/ui/brand';
 import { useActions, useSection } from '@/ui/context';
-import type { AccountView } from '@/ui/store';
-import { Portrait, figureUrl, tipProps } from './kit';
+import type { AccountView, LoadoutBranchView, LoadoutNodeView, TipLine } from '@/ui/store';
+import { Icon, KEY_ART, Portrait, tipProps } from './kit';
 
 /** Full-screen screens in the graphite skin: the title at boot, the menu from the top bar, the result of a run. */
 
@@ -38,6 +38,7 @@ function AccountLine({ account }: { account: AccountView }) {
       <span className="sub">
         Account level <span className="nm num">{account.level}</span>
       </span>
+      {account.prestige.stars > 0 && <Stars count={account.prestige.stars} />}
       <div className="xp grow">
         <i style={{ width: `${Math.min(100, (account.xp / Math.max(1, account.xpNeeded)) * 100)}%` }} />
       </div>
@@ -48,48 +49,59 @@ function AccountLine({ account }: { account: AccountView }) {
   );
 }
 
-/**
- * The title: the map of the Adventure behind, the name and line on the left over a scrim, the heroes the account
- * has unlocked standing on the right, and one panel with the Adventure choice and Play, which has focus on load.
- */
-/**
- * Title line-up order, left to right; the middle stands in front. Hilde holds her hammer up on her right, so she
- * stands at the right end, behind her neighbour, where the hammer cannot cover another face.
- */
-const LINEUP_ORDER = ['brann', 'orrin', 'juno', 'elowen', 'kaede', 'lysa', 'ilyra', 'aurel', 'hilde'];
-const lineupRank = (id: string) => {
-  const i = LINEUP_ORDER.indexOf(id);
-  return i < 0 ? LINEUP_ORDER.length : i;
-};
+/** Prestige stars, filled for each one the account holds. */
+function Stars({ count, max }: { count: number; max?: number }) {
+  return (
+    <span className="pstars" aria-label={`${count} prestige ${count === 1 ? 'star' : 'stars'}`}>
+      {Array.from({ length: max ?? count }, (_, i) => (
+        <Icon key={i} name="star" className={i < count ? 'on' : ''} />
+      ))}
+    </span>
+  );
+}
 
+type FrontPanel = 'play' | 'loadout' | 'profile';
+
+/**
+ * The title (ask A25): the key art full bleed, the name and line on its calm left side, and one panel: the
+ * Adventure choice and Play (focused on load), with Loadout and Profile beside it. Loadout and Profile open as
+ * sheets over the art; Escape or Done brings Play back.
+ */
 export function Title() {
   const menu = useSection('menu');
   const account = useSection('account');
   const top = useSection('top');
   const { play } = useActions();
   const [tier, setTier] = useState(() => account.tiers[account.tiers.length - 1] ?? 1);
+  const [panel, setPanel] = useState<FrontPanel>('play');
+  // Closing a sheet hands focus back to the button that opened it, so Enter and Tab keep working.
+  const openers = useRef<Partial<Record<FrontPanel, HTMLButtonElement | null>>>({});
+  const lastPanel = useRef<FrontPanel>('play');
+  useEffect(() => {
+    if (panel === 'play' && lastPanel.current !== 'play') openers.current[lastPanel.current]?.focus();
+    lastPanel.current = panel;
+  }, [panel]);
+  // A prestige closes Adventures: keep the chosen one open.
+  useEffect(() => {
+    if (!account.tiers.includes(tier)) setTier(account.tiers[account.tiers.length - 1] ?? 1);
+  }, [account.tiers, tier]);
+  useEffect(() => {
+    if (panel === 'play') return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape') return;
+      e.preventDefault();
+      e.stopPropagation();
+      setPanel('play');
+    };
+    window.addEventListener('keydown', onKey, true);
+    return () => window.removeEventListener('keydown', onKey, true);
+  }, [panel]);
   if (!menu.title) return null;
-  const lineup = account.heroes
-    .filter((h) => h.unlocked && figureUrl(h.heroId))
-    .sort((a, b) => lineupRank(a.heroId) - lineupRank(b.heroId));
-  const middle = (lineup.length - 1) / 2;
+  const free = account.loadout.free;
   return (
-    <div className="front pe">
+    <div className={`front key-front pe ${panel === 'play' ? '' : 'sheet-open'}`}>
+      <img className="key" src={KEY_ART.large} srcSet={`${KEY_ART.small} 1280w, ${KEY_ART.large} 2560w`} sizes="100vw" alt="" draggable={false} />
       <div className="scrim" />
-      <div className="lineup" aria-hidden="true" style={{ gridTemplateColumns: `repeat(${lineup.length}, minmax(0, 1fr))` }}>
-        {lineup.map((h, i) => {
-          const away = Math.abs(i - middle);
-          return (
-            <img
-              key={h.heroId}
-              src={figureUrl(h.heroId)}
-              alt=""
-              draggable={false}
-              style={{ '--away': away, zIndex: Math.round(10 - away * 2), animationDelay: `${120 + away * 60}ms` } as CSSProperties}
-            />
-          );
-        })}
-      </div>
       <div className="col">
         <h1 className="word">{GAME_NAME}</h1>
         <div className="rule" />
@@ -100,15 +112,227 @@ export function Title() {
             <span className="nm">{top.mapName}</span>
           </div>
           <TierPicker tiers={account.tiers} value={tier} onChange={setTier} />
-          <button type="button" className="btn start play" autoFocus onClick={() => play(tier)}>
+          <button type="button" className="btn start play" autoFocus={panel === 'play'} onClick={() => play(tier)}>
             <span className="k wide">Enter</span>
             <span>Play</span>
           </button>
+          <div className="front-nav">
+            <button type="button" ref={(el) => void (openers.current.loadout = el)} className={`btn ${free > 0 ? 'has-free' : ''}`} onClick={() => setPanel('loadout')}>
+              <Icon name="crest" />
+              <span>Loadout</span>
+              {free > 0 && <span className="badge num">{free}</span>}
+            </button>
+            <button type="button" ref={(el) => void (openers.current.profile = el)} className="btn" onClick={() => setPanel('profile')}>
+              <Icon name="xp" />
+              <span>Profile</span>
+            </button>
+          </div>
           <AccountLine account={account} />
         </div>
         <p className="keys">{CONTROLS}</p>
       </div>
+      {panel === 'loadout' && <LoadoutSheet account={account} onClose={() => setPanel('play')} />}
+      {panel === 'profile' && <ProfileSheet account={account} onClose={() => setPanel('play')} />}
     </div>
+  );
+}
+
+/** Node size and gaps of the loadout tree, in HUD pixels; the edges are drawn from the same numbers. */
+const NODE = 52;
+const COL_GAP = 30;
+const ROW_GAP = 34;
+const nodeX = (col: number) => col * (NODE + COL_GAP);
+const nodeY = (row: number) => (row - 1) * (NODE + ROW_GAP);
+
+/**
+ * The account talent tree (ask A16): three branches side by side, four rows each, the last a choice of two.
+ * Click adds a rank, right-click takes one back. Changes are saved at once and apply from the next run.
+ */
+function LoadoutSheet({ account, onClose }: { account: AccountView; onClose: () => void }) {
+  const { loadout, resetLoadout } = useActions();
+  const view = account.loadout;
+  return (
+    <section className="plate sheet loadout" aria-label="Loadout">
+      <div className="hd">
+        <span className="cap">Loadout</span>
+        <span className="sub pts">
+          <b className={`num ${view.free > 0 ? 'hot' : ''}`}>{view.free}</b> of {view.total} points free
+        </span>
+        <button type="button" className="x" aria-label="Close" onClick={onClose} />
+      </div>
+      <div className="body">
+        <div className="trees">
+          {view.branches.map((branch) => (
+            <Branch key={branch.id} branch={branch} onRank={loadout} />
+          ))}
+        </div>
+        <div className="foot">
+          <span className="sub small">
+            One point per account level above 1, two per prestige star. Click a talent to add a rank, right-click to take one back. Changes apply from the
+            next run.
+          </span>
+          <button type="button" className="btn" aria-disabled={view.spent === 0} onClick={resetLoadout}>
+            Reset
+          </button>
+          <button type="button" className="btn start" autoFocus onClick={onClose}>
+            Done
+          </button>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function Branch({ branch, onRank }: { branch: LoadoutBranchView; onRank: (id: string, delta: 1 | -1) => void }) {
+  const byId = new Map(branch.nodes.map((n) => [n.id, n]));
+  // A choice row shows its two options side by side, left and right of the middle.
+  const place = (n: LoadoutNodeView): { x: number; y: number } => {
+    const pair = n.choice ? branch.nodes.filter((o) => o.choice === n.choice) : [];
+    const offset = pair.length === 2 ? (pair[0] === n ? -0.5 : 0.5) * (NODE + COL_GAP * 0.6) : 0;
+    return { x: nodeX(n.col) + offset, y: nodeY(n.row) };
+  };
+  const width = nodeX(2) + NODE;
+  const height = nodeY(4) + NODE;
+  const spentAbove = (row: number) => branch.nodes.filter((n) => n.row < row).reduce((sum, n) => sum + n.rank, 0);
+  return (
+    <div className="branch" style={{ '--bc': branch.color } as CSSProperties}>
+      <div className="bh">
+        <span className="nm">{branch.name}</span>
+        <span className="sub small num">{branch.spent}</span>
+      </div>
+      <p className="sub small bt">{branch.text}</p>
+      <div className="tree" style={{ width, height }}>
+        <svg className="edges" width={width} height={height} aria-hidden="true">
+          {branch.nodes.flatMap((n) =>
+            n.requires.map((r) => {
+              const parent = byId.get(r);
+              if (!parent) return null;
+              const a = place(parent);
+              const b = place(n);
+              const lit = parent.rank > 0 && (n.rank > 0 || n.addBlock === null);
+              return <line key={`${r}-${n.id}`} className={lit ? 'lit' : ''} x1={a.x + NODE / 2} y1={a.y + NODE} x2={b.x + NODE / 2} y2={b.y} />;
+            }),
+          )}
+        </svg>
+        {[2, 3, 4].map((row) => {
+          const need = branch.gates[row - 1] ?? 0;
+          const met = spentAbove(row) >= need;
+          return (
+            <span key={row} className={`gate num ${met ? 'met' : ''}`} style={{ top: nodeY(row) - ROW_GAP / 2 - 8 }} {...tipProps({ title: `Row ${row}`, lines: [`Needs ${need} points spent in the rows above, in ${branch.name}.`] })}>
+              {need}
+            </span>
+          );
+        })}
+        {branch.nodes.map((n) => {
+          const { x, y } = place(n);
+          const state = n.rank > 0 ? 'taken' : n.addBlock === null ? 'open' : 'locked';
+          const lines: TipLine[] = [n.text];
+          if (n.next) lines.push({ label: 'Next rank', value: n.next });
+          if (n.choice) lines.push('One of a pair: points go into one of the two.');
+          if (n.addBlock && n.rank < n.maxRank) lines.push({ label: 'Locked', value: n.addBlock, tone: 'bad' });
+          const canAdd = n.addBlock === null;
+          const canTake = n.rank > 0 && n.removeBlock === null;
+          const hint = canAdd && canTake ? 'Click to add a rank, right-click to take one back.' : canAdd ? 'Click to add a rank.' : canTake ? 'Right-click to take a rank back.' : null;
+          if (hint) lines.push({ hint });
+          return (
+            <button
+              key={n.id}
+              type="button"
+              className={`lnode ${state} ${n.rank >= n.maxRank ? 'max' : ''} ${n.choice ? 'choice' : ''}`}
+              style={{ left: x, top: y, width: NODE, height: NODE }}
+              aria-label={`${n.name}, rank ${n.rank} of ${n.maxRank}`}
+              aria-disabled={n.addBlock !== null}
+              onClick={() => onRank(n.id, 1)}
+              onContextMenu={(e) => {
+                e.preventDefault();
+                onRank(n.id, -1);
+              }}
+              {...tipProps({ title: n.name, sub: `Rank ${n.rank} of ${n.maxRank}`, lines })}
+            >
+              <Icon name={n.icon} />
+              <span className="rk num">
+                {n.rank}/{n.maxRank}
+              </span>
+            </button>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
+/** The account: level, prestige, lifetime numbers and heroes. Prestige asks for a second press. */
+function ProfileSheet({ account, onClose }: { account: AccountView; onClose: () => void }) {
+  const { prestige } = useActions();
+  const [armed, setArmed] = useState(false);
+  useEffect(() => {
+    if (!armed) return;
+    const timer = window.setTimeout(() => setArmed(false), ARM_MS);
+    return () => window.clearTimeout(timer);
+  }, [armed]);
+  const p = account.prestige;
+  const stats: [string, string][] = [
+    ['Adventures won', `${whole.format(account.stats.wins)} of ${whole.format(account.stats.runs)}`],
+    ['Highest cleared', account.highestCleared > 0 ? `Adventure ${account.highestCleared}` : 'None yet'],
+    ['Best wave', whole.format(account.stats.bestWave)],
+    ['Kills', whole.format(account.stats.kills)],
+    ['Loadout points', `${account.loadout.total} (${account.loadout.free} free)`],
+  ];
+  return (
+    <section className="plate sheet profile" aria-label="Profile">
+      <div className="hd">
+        <span className="cap">Profile</span>
+        <button type="button" className="x" aria-label="Close" onClick={onClose} />
+      </div>
+      <div className="body">
+        <div className="lvl">
+          <span className="big num">{account.level}</span>
+          <div className="grow">
+            <span className="sub">Each level above 1 gives a loadout point.</span>
+            <AccountLine account={account} />
+          </div>
+        </div>
+        <div className="well stats">
+          {stats.map(([label, value]) => (
+            <span key={label} style={{ display: 'contents' }}>
+              <span className="sub">{label}</span>
+              <span className="nm num">{value}</span>
+            </span>
+          ))}
+        </div>
+        <div className="sec prestige">
+          <div className="row-line">
+            <span className="nm">Prestige</span>
+            <Stars count={p.stars} max={p.maxStars} />
+          </div>
+          <p className="sub small">
+            Clear Adventure {p.needCleared}, then prestige: the cleared Adventures start again from 1 and you gain a star worth two loadout points. Level,
+            heroes, loadout and stats stay.
+          </p>
+          <button
+            type="button"
+            className={`btn ${armed ? 'warn' : ''}`}
+            aria-disabled={p.blocker !== null}
+            {...tipProps(p.blocker ? { title: 'Prestige', lines: [{ label: 'Locked', value: p.blocker, tone: 'bad' }] } : null)}
+            onClick={() => {
+              if (p.blocker) return;
+              if (!armed) return setArmed(true);
+              setArmed(false);
+              prestige();
+            }}
+          >
+            {armed ? 'Reset the cleared Adventures? Press again' : p.blocker ? 'Prestige (locked)' : 'Prestige'}
+          </button>
+        </div>
+        <div className="sec">
+          <span className="sub">Heroes</span>
+          <HeroMedals account={account} />
+        </div>
+        <button type="button" className="btn start" autoFocus onClick={onClose}>
+          Done
+        </button>
+      </div>
+    </section>
   );
 }
 

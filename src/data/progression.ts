@@ -28,6 +28,6 @@ export const PROGRESSION: ProgressionDef = {
     { heroId: 'aurel', rule: { kind: 'clear', tier: 2 } },
     { heroId: 'elowen', rule: { kind: 'clear', tier: 3 } },
   ],
-  levelXp: { base: 100, growth: 1.35 },
+  levelXp: { base: 100, growth: 1.2 },
   runXp: { perWave: 10, winBonus: 150, tierBonus: 0.5 },
 };

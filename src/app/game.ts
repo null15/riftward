@@ -3,7 +3,10 @@ import { createAudio, type AudioLookup, type AudioScene } from '@/audio';
 import { CONTENT } from '@/data';
 import { BUILDINGS, isBuildingId } from '@/data/buildings';
 import { PROGRESSION } from '@/data/progression';
-import { applyRunResult, highestTier, type Account } from '@/meta/account';
+import { LOADOUT } from '@/data/loadout';
+import { applyRunResult, highestTier, prestige, type Account } from '@/meta/account';
+import { accountPoints } from '@/meta/account';
+import { addRank, removeRank, type Ranks } from '@/meta/loadout';
 import { browserStore, loadAccount, saveAccount } from '@/meta/storage';
 import { advanceTutorial, currentTip, dismissTip, loadTutorial, saveTutorial, tipLinger, type TipView } from './tutorial';
 import { createBattlefield, type Battlefield } from '@/render/battlefield';
@@ -33,6 +36,8 @@ interface Run {
   signed: Map<number, string>;
   /** The account reward was applied. */
   finished: boolean;
+  /** The loadout the run was made with; its perks are fixed when the sim is created. */
+  loadout: Ranks;
 }
 
 const capitalize = (text: string): string => text.charAt(0).toUpperCase() + text.slice(1);
@@ -74,7 +79,7 @@ export function startGame(root: HTMLElement): void {
       // storage blocked: the choice lasts for this visit
     }
   };
-  let account: Account = loadAccount(saves, PROGRESSION);
+  let account: Account = loadAccount(saves, PROGRESSION, LOADOUT);
   let noticeUntil = 0;
   // Sound loads after the first frame and starts on the first key or pointer press.
   const audio = createAudio(saves);
@@ -141,7 +146,7 @@ export function startGame(root: HTMLElement): void {
         return actions.send({ type: 'builderMove', col, row });
       },
     });
-    return { sim, battlefield, view: { ...newViewState(), titleOpen, meter: { ...meterPrefs } }, signed: new Map(), finished: false };
+    return { sim, battlefield, view: { ...newViewState(), titleOpen, meter: { ...meterPrefs } }, signed: new Map(), finished: false, loadout: account.loadout };
   }
 
   /** Tells the renderer what the view state says. */
@@ -509,9 +514,36 @@ export function startGame(root: HTMLElement): void {
       refresh();
       run.battlefield.render(1, 0);
     },
+    loadout(nodeId, delta) {
+      const before = account.loadout;
+      const ranks = delta > 0 ? addRank(LOADOUT, before, nodeId, accountPoints(account, LOADOUT)) : removeRank(LOADOUT, before, nodeId);
+      if (ranks === before) return; // the node is aria-disabled, so the HUD already played the error sound
+      account = { ...account, loadout: ranks };
+      saveAccount(saves, account);
+      refresh();
+    },
+    resetLoadout() {
+      if (Object.keys(account.loadout).length === 0) return;
+      account = { ...account, loadout: {} };
+      saveAccount(saves, account);
+      refresh();
+    },
+    prestige() {
+      const next = prestige(account, LOADOUT);
+      if (next === account) return;
+      account = next;
+      saveAccount(saves, account);
+      // The open Adventures changed: the world behind the title becomes Adventure 1.
+      if (run.view.titleOpen) {
+        run.battlefield.dispose();
+        run = createRun(1, true);
+      }
+      refresh();
+    },
     play(tier) {
-      // The world behind the title is already the chosen Adventure's first prep phase: Play only lifts the title.
-      if (run.view.titleOpen && run.sim.tier === tier && run.sim.state.wave === 0) {
+      // The world behind the title is already the chosen Adventure's first prep phase: Play only lifts the title,
+      // unless the loadout changed since that run was made (its perks are fixed when the sim is created).
+      if (run.view.titleOpen && run.sim.tier === tier && run.sim.state.wave === 0 && run.loadout === account.loadout) {
         run.view.titleOpen = false;
         refresh();
       } else actions.newRun(tier);
@@ -632,7 +664,8 @@ export function startGame(root: HTMLElement): void {
     }
 
     // Interpolate between the last two steps (a paused frame keeps its place); the Builder walks in prep too.
-    run.battlefield.render(sim.state.phase === 'combat' || sim.state.phase === 'prep' ? accumulator / DT : 1, dt);
+    // The title's key art covers the whole window, so the world is not drawn under it.
+    if (!view.titleOpen) run.battlefield.render(sim.state.phase === 'combat' || sim.state.phase === 'prep' ? accumulator / DT : 1, dt);
     requestAnimationFrame(frame);
   }
 

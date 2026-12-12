@@ -2,7 +2,9 @@ import type { TipView } from './tutorial';
 import type { BuildingId } from '@/data/buildings';
 import { ENEMY_GROUP_NAMES } from '@/data/enemies';
 import { PROGRESSION } from '@/data/progression';
-import { highestTier, levelXp, ruleText, type Account } from '@/meta/account';
+import { LOADOUT } from '@/data/loadout';
+import { accountPoints, highestTier, levelXp, prestigeBlocker, ruleText, type Account } from '@/meta/account';
+import { addBlocker, nodeText, removeBlocker, rowNeeds, spentPoints } from '@/meta/loadout';
 import {
   RARITIES,
   commandPrice,
@@ -28,6 +30,7 @@ import type {
   HeroView,
   HudSnapshot,
   ItemView,
+  LoadoutView,
   ResultView,
   RosterView,
   ShopView,
@@ -458,6 +461,54 @@ export function accountView(account: Account, sim: Sim): AccountView {
       return { heroId: h.id, name: h.name, title: h.title, color: h.visual.color, unlocked, rule: unlocked || !rule ? null : ruleText(rule) };
     }),
     stats: { ...account.stats },
+    highestCleared: account.highestCleared,
+    prestige: {
+      stars: account.prestige,
+      maxStars: LOADOUT.prestige.maxStars,
+      needCleared: LOADOUT.prestige.needCleared,
+      blocker: prestigeBlocker(account, LOADOUT),
+    },
+    loadout: loadoutView(account),
+  };
+}
+
+function loadoutView(account: Account): LoadoutView {
+  const ranks = account.loadout;
+  const total = accountPoints(account, LOADOUT);
+  const spent = spentPoints(ranks);
+  return {
+    total,
+    spent,
+    free: Math.max(0, total - spent),
+    branches: LOADOUT.branches.map((branch) => {
+      const nodes = LOADOUT.nodes.filter((n) => n.branch === branch.id);
+      return {
+        id: branch.id,
+        name: branch.name,
+        text: branch.text,
+        color: branch.color,
+        spent: nodes.reduce((sum, n) => sum + (ranks[n.id] ?? 0), 0),
+        gates: [1, 2, 3, 4].map((row) => rowNeeds(LOADOUT, row)),
+        nodes: nodes.map((n) => {
+          const rank = ranks[n.id] ?? 0;
+          return {
+            id: n.id,
+            name: n.name,
+            icon: n.icon,
+            text: nodeText(n, rank),
+            next: rank > 0 && rank < n.maxRank ? nodeText(n, rank + 1) : null,
+            rank,
+            maxRank: n.maxRank,
+            row: n.row,
+            col: n.col,
+            requires: [...n.requires],
+            choice: n.choice ?? null,
+            addBlock: addBlocker(LOADOUT, ranks, n.id, total),
+            removeBlock: removeBlocker(LOADOUT, ranks, n.id),
+          };
+        }),
+      };
+    }),
   };
 }
 
