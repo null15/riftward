@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { CONTENT } from '../data';
+import { portalSlots, refreshPortal } from './contracts';
 import { createSim, dispatch, drainEvents, step, type Sim } from './sim';
 import { fieldHero, spawnEnemy, tinyContent } from './testkit';
 import type { Content, ContractDef, ItemDef, SimEvent } from './types';
@@ -16,31 +17,34 @@ function finishWave(sim: Sim): SimEvent[] {
 const contract = (over: Partial<ContractDef>): ContractDef => ({
   id: 'c',
   name: 'Contract',
+  difficulty: 1,
   minWave: 1,
   weight: 1,
   enemyId: 'weak',
-  size: { base: 3, perWave: 0 },
-  reward: { kind: 'gold', base: 40, perWave: 10 },
+  size: 3,
+  reward: { kind: 'gold', perBudget: 50 },
   ...over,
 });
 
-/** Fixture content where the hero one-shots `weak` enemies and the wave itself is a single weak enemy. */
+/** Fixture content where the hero one-shots `weak` enemies and the wave itself is a single weak enemy (budget 1). */
 function fixture(contracts: ContractDef[], over: Partial<Content> = {}): Content {
   const content = tinyContent({}, { contracts, ...over });
   content.enemies = content.enemies.map((e) => (e.id === 'weak' ? { ...e, speed: 1 } : { ...e, threat: 1000, minWave: 99 }));
   return content;
 }
 
-describe('offers', () => {
-  it('every prep phase offers three different contracts with a stated enemy count and reward', () => {
+describe('the Portal', () => {
+  it('has five slots, easiest left, each holding a contract of its difficulty from wave 1', () => {
     for (let seed = 1; seed <= 50; seed++) {
       const sim = createSim(CONTENT, seed);
       const offers = sim.state.contracts;
-      expect(offers).toHaveLength(3);
-      expect(new Set(offers.map((c) => c.defId)).size).toBe(3);
+      expect(offers.map((c) => c.slot)).toEqual([0, 1, 2, 3, 4]);
+      expect(offers.map((c) => c.difficulty)).toEqual([1, 2, 3, 4, 5]);
+      expect(portalSlots(sim).map((p) => [p.difficulty, p.contract?.id, p.readyIn])).toEqual(offers.map((c) => [c.difficulty, c.id, 0]));
       for (const c of offers) {
         const def = CONTENT.contracts.find((d) => d.id === c.defId)!;
         expect(def.minWave).toBe(1);
+        expect(def.difficulty).toBe(c.difficulty);
         expect(c.count).toBeGreaterThanOrEqual(1);
         expect(c.accepted).toBe(false);
         expect(sim.enemyDefs.get(c.enemyId)!.kind).toBe('regular');
@@ -49,18 +53,40 @@ describe('offers', () => {
     }
   });
 
-  it('later waves unlock elite contracts and bigger rewards', () => {
+  it('harder slots bring more enemies and pay more gold for each', () => {
+    const threat: number[][] = [[], [], [], [], []];
+    const goldPerThreat: number[][] = [[], [], [], [], []];
+    for (let seed = 1; seed <= 80; seed++) {
+      const sim = createSim(CONTENT, seed);
+      sim.state.wave = 11; // preparing wave 12
+      sim.state.contracts = [];
+      refreshPortal(sim);
+      for (const c of sim.state.contracts) {
+        const def = sim.enemyDefs.get(c.enemyId)!;
+        if (def.kind !== 'regular') continue;
+        threat[c.slot]!.push(c.count * def.threat);
+        if (c.reward.kind === 'gold') goldPerThreat[c.slot]!.push(c.reward.amount / (c.count * def.threat));
+      }
+    }
+    const mean = (xs: number[]) => xs.reduce((a, b) => a + b, 0) / xs.length;
+    for (let d = 1; d < 5; d++) {
+      expect(mean(threat[d]!), `difficulty ${d + 1}`).toBeGreaterThan(mean(threat[d - 1]!));
+      expect(mean(goldPerThreat[d]!), `difficulty ${d + 1}`).toBeGreaterThan(mean(goldPerThreat[d - 1]!) * 0.95);
+    }
+  });
+
+  it('later waves unlock Rift Knight contracts in the hard slots only', () => {
     const kinds = new Set<string>();
     for (let seed = 1; seed <= 60; seed++) {
       const sim = createSim(CONTENT, seed);
-      fieldHero(sim, 'brann');
-      sim.state.wave = 19; // roll as if preparing wave 20
-      dispatch(sim, { type: 'startWave' });
-      sim.state.enemies = [];
-      sim.state.spawns = [];
-      spawnEnemy(sim, 'rift-slime', 2, 1);
-      finishWave(sim);
-      for (const c of sim.state.contracts) kinds.add(`${sim.enemyDefs.get(c.enemyId)!.kind}:${c.reward.kind}`);
+      sim.state.wave = 19; // preparing wave 20
+      sim.state.contracts = [];
+      refreshPortal(sim);
+      for (const c of sim.state.contracts) {
+        const kind = sim.enemyDefs.get(c.enemyId)!.kind;
+        kinds.add(`${kind}:${c.reward.kind}`);
+        if (kind !== 'regular') expect(c.difficulty).toBeGreaterThanOrEqual(4);
+      }
     }
     expect(kinds.has('elite:item')).toBe(true);
     expect(kinds.has('regular:gold')).toBe(true);
@@ -68,26 +94,63 @@ describe('offers', () => {
   });
 });
 
-describe('accepting', () => {
-  it('the player may accept up to two, and only between waves', () => {
+describe('signing', () => {
+  it('the player may sign any number, and only between waves', () => {
     const sim = createSim(CONTENT, 3);
     fieldHero(sim, 'brann');
-    const [a, b, c] = sim.state.contracts;
-    expect(dispatch(sim, { type: 'setContract', contractId: a!.id, accepted: true })).toEqual({ ok: true });
-    expect(dispatch(sim, { type: 'setContract', contractId: b!.id, accepted: true })).toEqual({ ok: true });
-    expect(dispatch(sim, { type: 'setContract', contractId: c!.id, accepted: true })).toEqual({ ok: false, reason: 'only 2 contracts per wave' });
-    expect(dispatch(sim, { type: 'setContract', contractId: a!.id, accepted: false })).toEqual({ ok: true });
-    expect(dispatch(sim, { type: 'setContract', contractId: c!.id, accepted: true })).toEqual({ ok: true });
+    const offers = [...sim.state.contracts];
+    for (const c of offers) expect(dispatch(sim, { type: 'setContract', contractId: c.id, accepted: true })).toEqual({ ok: true });
+    expect(dispatch(sim, { type: 'setContract', contractId: offers[0]!.id, accepted: false })).toEqual({ ok: true });
     expect(dispatch(sim, { type: 'setContract', contractId: 123456, accepted: true }).ok).toBe(false);
-    expect(sim.state.contracts.map((x) => x.accepted)).toEqual([false, true, true]);
+    expect(sim.state.contracts.map((x) => x.accepted)).toEqual([false, true, true, true, true]);
 
     dispatch(sim, { type: 'startWave' });
-    expect(drainEvents(sim)).toContainEqual({ type: 'waveStart', wave: 1, kind: 'normal', contracts: 2 });
-    expect(sim.state.contracts.map((x) => x.id)).toEqual([b!.id, c!.id]); // declined offers are gone
-    expect(dispatch(sim, { type: 'setContract', contractId: b!.id, accepted: false })).toEqual({ ok: false, reason: 'contracts are signed between waves' });
+    expect(drainEvents(sim)).toContainEqual({ type: 'waveStart', wave: 1, kind: 'normal', contracts: 4 });
+    // The unsigned offer waits in its slot through the wave.
+    expect(sim.state.contracts.map((x) => x.id)).toEqual(offers.map((c) => c.id));
+    expect(dispatch(sim, { type: 'setContract', contractId: offers[1]!.id, accepted: false })).toEqual({ ok: false, reason: 'contracts are signed between waves' });
+    expect(dispatch(sim, { type: 'setContract', contractId: offers[0]!.id, accepted: true })).toEqual({ ok: false, reason: 'contracts are signed between waves' });
   });
 
-  it('accepted enemies join the next wave, tagged with their contract', () => {
+  it('an unsigned offer stays from wave to wave and keeps pace with the wave it would join', () => {
+    const sim = createSim(CONTENT, 5);
+    const before = sim.state.contracts.map((c) => ({ ...c, reward: { ...c.reward } }));
+    sim.state.wave = 11; // as if eleven waves went by without signing
+    refreshPortal(sim);
+    expect(sim.state.contracts.map((c) => [c.id, c.defId, c.enemyId])).toEqual(before.map((c) => [c.id, c.defId, c.enemyId]));
+    for (let i = 0; i < before.length; i++) {
+      const now = sim.state.contracts[i]!;
+      if (sim.enemyDefs.get(now.enemyId)!.kind === 'regular') expect(now.count).toBeGreaterThan(before[i]!.count);
+      const was = before[i]!.reward;
+      if (now.reward.kind !== 'item' && was.kind !== 'item') expect(now.reward.amount).toBeGreaterThan(was.amount);
+    }
+  });
+
+  it('a signed slot cools down from its wave\'s start and refills with the same difficulty', () => {
+    const sim = createSim(fixture([contract({})]), 1);
+    fieldHero(sim, 'tester', 10, 0);
+    const offer = sim.state.contracts[0]!;
+    expect(offer.slot).toBe(0);
+    // Only difficulty 1 has a contract in the fixture: the other slots stay empty.
+    expect(sim.state.contracts).toHaveLength(1);
+    dispatch(sim, { type: 'setContract', contractId: offer.id, accepted: true });
+    dispatch(sim, { type: 'startWave' });
+    const cooldown = sim.content.balance.portal.cooldowns[0]!;
+    expect(cooldown).toBe(2);
+    expect(portalSlots(sim)[0]).toMatchObject({ contract: { id: offer.id, accepted: true }, readyIn: 0 });
+    finishWave(sim);
+    // Between waves 1 and 2 the slot is empty; it refills before wave 3.
+    expect(sim.state.contracts).toEqual([]);
+    expect(portalSlots(sim)[0]).toMatchObject({ difficulty: 1, contract: null, readyIn: 1 });
+    dispatch(sim, { type: 'startWave' });
+    expect(portalSlots(sim)[0]!.readyIn).toBe(0); // it refills in the coming prep phase
+    finishWave(sim);
+    const refill = sim.state.contracts[0]!;
+    expect(refill).toMatchObject({ slot: 0, difficulty: 1, accepted: false });
+    expect(refill.id).not.toBe(offer.id);
+  });
+
+  it('signed enemies join the next wave, tagged with their contract', () => {
     const sim = createSim(fixture([contract({})]), 1);
     fieldHero(sim, 'tester', 10, 0);
     const offer = sim.state.contracts[0]!;
@@ -126,10 +189,9 @@ describe('rewards', () => {
     // bounty 1 per kill + wave clear 10 + contract 50
     expect(sim.state.gold).toBe(goldBefore + kills + 10 + 50);
     expect(sim.state.stats).toMatchObject({ contractsWon: 1, contractsFailed: 0 });
-    // The result comes after the wave end, and new offers are rolled for the next prep phase.
+    // The result comes after the wave end, and the signed slot is empty until its cooldown is over.
     expect(events.findIndex((e) => e.type === 'contractResult')).toBeGreaterThan(events.findIndex((e) => e.type === 'waveEnd'));
-    expect(sim.state.contracts).toHaveLength(1);
-    expect(sim.state.contracts[0]!.id).not.toBe(offer.id);
+    expect(sim.state.contracts).toEqual([]);
   });
 
   it('pays nothing when one of its enemies reaches the citadel', () => {
@@ -147,7 +209,7 @@ describe('rewards', () => {
   });
 
   it('a leak of a normal wave enemy does not void the contract', () => {
-    const content = fixture([contract({ enemyId: 'weak', size: { base: 1, perWave: 0 } })]);
+    const content = fixture([contract({ enemyId: 'weak', size: 1 })]);
     const sim = createSim(content, 1);
     const hero = fieldHero(sim, 'tester', 10, 0);
     const offer = sim.state.contracts[0]!;
@@ -179,7 +241,7 @@ describe('rewards', () => {
   });
 
   it('pays XP to every hero on the field', () => {
-    const content = fixture([contract({ reward: { kind: 'xp', base: 150, perWave: 0 } })]);
+    const content = fixture([contract({ reward: { kind: 'xp', perBudget: 150 } })]);
     content.heroes.push({ ...content.heroes[0]!, id: 'second' });
     const sim = createSim(content, 1);
     const a = fieldHero(sim, 'tester', 10, 0);
@@ -193,11 +255,11 @@ describe('rewards', () => {
     expect([a.level, a.xp, b.level, b.xp]).toEqual([2, 50, 2, 50]);
   });
 
-  it('a declined contract adds nothing and pays nothing', () => {
+  it('an unsigned contract adds nothing and pays nothing', () => {
     const sim = createSim(fixture([contract({})]), 1);
     fieldHero(sim, 'tester', 10, 0);
     dispatch(sim, { type: 'startWave' });
-    expect(sim.state.contracts).toEqual([]);
+    expect(sim.state.contracts.every((c) => !c.accepted)).toBe(true);
     expect(sim.state.spawns.every((s) => s.contractId === undefined)).toBe(true);
     expect(finishWave(sim).some((e) => e.type === 'contractResult')).toBe(false);
   });
@@ -207,8 +269,8 @@ describe('tiers', () => {
   it('higher Adventures offer bigger contracts with better loot', () => {
     const defs = [
       contract({ id: 'gold' }),
-      contract({ id: 'item', reward: { kind: 'item', rarity: 'rare' } }),
-      contract({ id: 'best', reward: { kind: 'item', rarity: 'legendary' } }),
+      contract({ id: 'item', difficulty: 2, reward: { kind: 'item', rarity: 'rare' } }),
+      contract({ id: 'best', difficulty: 3, reward: { kind: 'item', rarity: 'legendary' } }),
     ];
     const at = (tier: number) => {
       const sim = createSim(fixture(defs), 1, { tier });

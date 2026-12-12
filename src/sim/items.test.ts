@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { CONTENT } from '../data';
+import { RARITIES } from './rarity';
 import { createSim, dispatch, drainEvents, step } from './sim';
 import { fieldHero, grantHero, grantItem, spawnEnemy, startEmptyWave, tinyContent } from './testkit';
 import type { ItemDef, Rarity } from './types';
@@ -65,9 +66,10 @@ describe('inventory', () => {
 });
 
 describe('merge', () => {
-  it('three items of one rarity become one random item of the next rarity', () => {
+  it('three items of one rarity become one random item, its rarity rolled from the merge odds', () => {
     const results = new Set<string>();
-    for (let seed = 1; seed <= 30; seed++) {
+    const rolled: Record<string, number> = {};
+    for (let seed = 1; seed <= 400; seed++) {
       const sim = createSim(CONTENT, seed);
       const items = [grantItem(sim, 'iron-band'), grantItem(sim, 'spyglass'), grantItem(sim, 'iron-band')];
       const extra = grantItem(sim, 'whetstone');
@@ -75,19 +77,49 @@ describe('merge', () => {
       expect(sim.state.stash).toHaveLength(2);
       expect(sim.state.stash[0]).toEqual(extra);
       const made = sim.state.stash[1]!;
-      expect(rarityOf(made.defId)).toBe('uncommon');
+      const rarity = rarityOf(made.defId);
+      rolled[rarity] = (rolled[rarity] ?? 0) + 1;
       results.add(made.defId);
       expect(drainEvents(sim)).toEqual([
         { type: 'itemGained', itemUid: made.uid, itemId: made.defId, source: 'merge' },
-        { type: 'itemsMerged', consumed: items.map((i) => i.uid), itemUid: made.uid, itemId: made.defId },
+        { type: 'itemsMerged', consumed: items.map((i) => i.uid), itemUid: made.uid, itemId: made.defId, from: 'common', rarity },
       ]);
       expect(sim.state.stats.itemsMerged).toBe(1);
     }
     expect(results.size).toBeGreaterThan(2); // the result is random
+    // 65% common, 30% uncommon, 5% rare (owner, A21), within the noise of 400 merges.
+    expect(Object.keys(rolled).sort()).toEqual(['common', 'rare', 'uncommon']);
+    expect(rolled.common! / 400).toBeGreaterThan(0.58);
+    expect(rolled.common! / 400).toBeLessThan(0.72);
+    expect(rolled.uncommon! / 400).toBeGreaterThan(0.23);
+    expect(rolled.uncommon! / 400).toBeLessThan(0.37);
+    expect(rolled.rare! / 400).toBeLessThan(0.1);
   });
 
-  it('climbs every rarity step up to legendary and stops there', () => {
-    const sim = createSim(CONTENT, 8);
+  it('never rolls down, and Legendary odds shrink with every step', () => {
+    const odds = CONTENT.balance.mergeOdds;
+    let lastLegendary = -1;
+    for (const r of RARITIES) {
+      const table = odds[r];
+      if (r === 'legendary') {
+        expect(table).toBeUndefined();
+        continue;
+      }
+      expect(table, r).toBeDefined();
+      for (const [rarity, weight] of Object.entries(table!)) {
+        if (weight > 0) expect(RARITIES.indexOf(rarity as Rarity), `${r} to ${rarity}`).toBeGreaterThanOrEqual(RARITIES.indexOf(r));
+      }
+      // The same rarity is the likeliest result.
+      expect(Math.max(...Object.values(table!))).toBe(table![r]);
+      if (table!.legendary) lastLegendary = table!.legendary;
+    }
+    expect(lastLegendary).toBeGreaterThan(0);
+  });
+
+  it('climbs every rarity step up to legendary and stops there, with odds that always roll one up', () => {
+    const content = structuredClone(CONTENT);
+    content.balance.mergeOdds = { common: { uncommon: 1 }, uncommon: { rare: 1 }, rare: { epic: 1 }, epic: { legendary: 1 } };
+    const sim = createSim(content, 8);
     const ladder: Array<[string, Rarity | null]> = [
       ['iron-band', 'uncommon'],
       ['star-codex', 'rare'],

@@ -1,10 +1,15 @@
 import {
+  ARMOR_TYPES,
   RARITIES,
   commandPrice,
   dispatch,
   spawnHp,
   trainPrice,
-  type EnemyGroup,
+  upcomingWaves,
+  waveBudget,
+  type ArmorType,
+  type AttackType,
+  type EnemyDef,
   type HeroDef,
   type HeroState,
   type ItemDef,
@@ -35,7 +40,7 @@ export interface SensibleOptions {
   talents: boolean;
   /** Accept portal contracts when the last wave went well. */
   contracts: boolean;
-  /** Most contracts signed per wave (the rules allow two). */
+  /** Most contracts signed per wave (the rules allow any number). */
   contractLimit: number;
   /** Reroll the shop with spare gold. */
   rerolls: boolean;
@@ -45,7 +50,7 @@ export interface SensibleOptions {
   train: boolean;
   /** Use items that regular enemies drop. Off: such items stay in the stash, unused. */
   drops: boolean;
-  /** Prefer heroes whose bane matches the coming waves, when hiring and when choosing who fights. */
+  /** Prefer heroes whose attack type beats the armour of the coming waves, when hiring and when choosing who fights. */
   matchups: boolean;
   /** Most heroes hired in a run. */
   maxHeroes: number;
@@ -57,7 +62,7 @@ const ALL_ON: SensibleOptions = {
   items: true,
   talents: true,
   contracts: true,
-  contractLimit: 2,
+  contractLimit: Infinity,
   rerolls: true,
   command: true,
   train: true,
@@ -91,13 +96,15 @@ export const passive = (): Policy =>
 
 /**
  * A sensible but not expert player: buys every hero it can afford and field
- * (buying Command for her when needed), preferring heroes whose bane matches
- * the coming waves; puts each on the free tile that covers the most path where
+ * (buying Command for her when needed), preferring heroes whose attack type
+ * beats the armour of the coming waves; puts each on the free tile that covers the most path where
  * enemies have been seen, moves a hero that had nothing to shoot at, spends the
  * rest on items, gives each item (bought or dropped) to the hero it suits best,
  * merges spares, trains the cheapest hero with spare gold, picks a talent as
  * soon as one is offered (an arbitrary card of the three), and signs portal
- * contracts while the citadel is not taking damage.
+ * contracts while the citadel is not taking damage, more of them the longer
+ * the waves stay clean. With matchups, Train and items also go first to the
+ * heroes whose attack type beats the coming armour.
  */
 export function sensible(options: Partial<SensibleOptions> = {}, name = 'sensible'): Policy {
   const opt = { ...ALL_ON, ...options };
@@ -107,6 +114,11 @@ export function sensible(options: Partial<SensibleOptions> = {}, name = 'sensibl
   /** How far along the path enemies got in the running wave, and the stretch the team should cover. */
   let reached = 0;
   let front = FIRST_FRONT;
+  /** How far down the road (0 to 1) enemies got in the last wave that was not a boss wave. */
+  let lastReach = 0;
+  /** Contract threat signed for the coming wave, and for the last wave that was not a boss wave and did not leak (shares of a wave's budget). */
+  let signedShare = 0;
+  let handled = 0;
   let wasBossWave = false;
   /** Items regular enemies dropped, when the policy must not use them. */
   const ignored = new Set<number>();
@@ -116,7 +128,15 @@ export function sensible(options: Partial<SensibleOptions> = {}, name = 'sensibl
     const leaks = s.stats.leaks - leaksBefore;
     leaksBefore = s.stats.leaks;
     cleanWaves = s.wave === 0 ? 0 : leaks === 0 ? cleanWaves + 1 : 0;
-    if (s.wave > 0) front = Math.max(FIRST_FRONT, Math.min(sim.map.length, reached + 3));
+    // A boss walks far down the road whatever the team does: the front and the
+    // contract appetite follow the last wave that was not a boss wave.
+    const last = sim.waves[s.wave - 1];
+    if (last && last.kind !== 'boss' && last.kind !== 'final') {
+      front = Math.max(FIRST_FRONT, Math.min(sim.map.length, reached + 3));
+      lastReach = reached / sim.map.length;
+      handled = leaks === 0 ? signedShare : 0;
+    }
+    signedShare = 0;
     reached = 0;
     // A boss walks the whole path and must not leak: cover as much path as possible instead of the entrance.
     const next = sim.waves[s.wave];
@@ -136,10 +156,10 @@ export function sensible(options: Partial<SensibleOptions> = {}, name = 'sensibl
     }
     if (opt.matchups) fieldForMatchups(sim);
     placeBench(sim, stretch, opt.matchups);
-    if (opt.items) manageItems(sim, ignored);
-    if (opt.train) train(sim, 0, false);
+    if (opt.items) manageItems(sim, ignored, opt.matchups);
+    if (opt.train) train(sim, 0, false, opt.matchups);
     if (opt.talents) pickTalents(sim);
-    if (opt.contracts) signContracts(sim, cleanWaves, opt.contractLimit);
+    if (opt.contracts) signedShare = signContracts(sim, cleanWaves, lastReach, handled, opt.contractLimit);
   }
 
   function onEvents(sim: Sim, events: readonly SimEvent[]): void {
@@ -149,7 +169,7 @@ export function sensible(options: Partial<SensibleOptions> = {}, name = 'sensibl
     }
     for (const e of events) {
       if (e.type === 'talentOffered' && opt.talents) pickTalents(sim);
-      else if (e.type === 'itemGained' && opt.items) manageItems(sim, ignored);
+      else if (e.type === 'itemGained' && opt.items) manageItems(sim, ignored, opt.matchups);
     }
   }
 
@@ -178,8 +198,8 @@ function shop(sim: Sim, opt: SensibleOptions): void {
   const s = sim.state;
   for (let round = 0; round < 3; round++) {
     // Heroes first: the best one the gold allows, as long as she can take the field
-    // (with one more Command if needed). With matchups, a hero whose bane fills the
-    // coming waves counts for more than her price.
+    // (with one more Command if needed). With matchups, a hero whose attack type beats
+    // the armour of the coming waves counts for more than her price.
     for (;;) {
       const owned = s.heroes.length + s.bench.length;
       const extra = owned < s.command ? 0 : opt.command ? commandPrice(sim) : null;
@@ -190,7 +210,7 @@ function shop(sim: Sim, opt: SensibleOptions): void {
         const offer = s.shop.heroes[slot];
         if (!offer || offer.price + extra > s.gold) continue;
         const def = sim.heroDefs.get(offer.heroId)!;
-        const score = offer.price * (opt.matchups ? baneValue(sim, def.bane, comingShares(sim, 3)) : 1);
+        const score = offer.price * (opt.matchups ? typeValue(sim, def.attack.type, comingShares(sim, 3)) : 1);
         if (score > bestScore) {
           best = slot;
           bestScore = score;
@@ -212,7 +232,7 @@ function shop(sim: Sim, opt: SensibleOptions): void {
     const reserve = (owned < 3 ? 70 : owned < wanted ? 40 : 0) + command;
 
     // A level that opens a talent slot is worth more than another item.
-    if (opt.train && round === 0) train(sim, reserve, true);
+    if (opt.train && round === 0) train(sim, reserve, true, opt.matchups);
 
     if (opt.items) {
       const slots = s.shop.items
@@ -231,27 +251,38 @@ function shop(sim: Sim, opt: SensibleOptions): void {
 
 // ---------- matchups ----------
 
-type Shares = Record<EnemyGroup, number>;
+type Shares = Record<ArmorType, number>;
 
-/** Share of the enemy HP in each group over the next `waves` waves (contracts left out). */
+/**
+ * Share of the enemy HP of each armour type over the next `waves` waves, as the HUD's wave preview
+ * shows them (`upcomingWaves`: pack traits included, contracts signed so far on the next wave).
+ */
 function comingShares(sim: Sim, waves: number): Shares {
-  const shares: Shares = { horde: 0, spirit: 0, construct: 0, elite: 0, boss: 0 };
+  const shares = Object.fromEntries(ARMOR_TYPES.map((a) => [a, 0])) as Shares;
   let total = 0;
-  for (const wave of sim.waves.slice(sim.state.wave, sim.state.wave + waves)) {
-    for (const spawn of wave.spawns) {
-      const def = sim.enemyDefs.get(spawn.enemyId)!;
-      const hp = spawnHp(def, wave);
-      shares[def.group] += hp;
+  for (const makeup of upcomingWaves(sim, waves)) {
+    const wave = sim.waves[makeup.wave - 1]!;
+    for (const entry of makeup.enemies) {
+      const trait = entry.trait === null ? undefined : sim.traitDefs.get(entry.trait);
+      const hp = spawnHp(sim.enemyDefs.get(entry.enemyId)!, wave, trait) * entry.count;
+      shares[entry.armorType] += hp;
       total += hp;
     }
   }
-  if (total > 0) for (const g of Object.keys(shares) as EnemyGroup[]) shares[g] /= total;
+  if (total > 0) for (const a of ARMOR_TYPES) shares[a] /= total;
   return shares;
 }
 
-/** 1 plus the bane bonus times the share of the enemies it applies to. */
-function baneValue(sim: Sim, bane: EnemyGroup, shares: Shares): number {
-  return 1 + sim.content.balance.bane[bane] * shares[bane];
+/** The damage multiplier an attack type averages over the coming enemy HP (1 when nothing is coming). */
+function typeValue(sim: Sim, attack: AttackType, shares: Shares): number {
+  const row = sim.content.balance.damageTable[attack];
+  let value = 0;
+  let total = 0;
+  for (const a of ARMOR_TYPES) {
+    value += shares[a] * row[a];
+    total += shares[a];
+  }
+  return total > 0 ? value / total : 1;
 }
 
 /** A rough measure of a hero's strength: her price, her level, her items. */
@@ -263,7 +294,7 @@ function power(sim: Sim, hero: HeroState): number {
 
 /** How much the hero is worth in the next wave. */
 function matchupValue(sim: Sim, hero: HeroState, shares: Shares): number {
-  return power(sim, hero) * baneValue(sim, sim.heroDefs.get(hero.defId)!.bane, shares);
+  return power(sim, hero) * typeValue(sim, sim.heroDefs.get(hero.defId)!.attack.type, shares);
 }
 
 /**
@@ -287,11 +318,14 @@ function fieldForMatchups(sim: Sim): void {
  * Buys levels for heroes on the field and keeps `reserve` gold. With
  * `slotsOnly`, only levels that open a talent slot (before the items);
  * otherwise any level with gold to spare, the cheapest first (the lowest hero).
+ * With `matchups`, a hero whose attack type suits the coming waves counts as
+ * cheaper: her price is divided by her type's average multiplier.
  */
-function train(sim: Sim, reserve: number, slotsOnly: boolean): void {
+function train(sim: Sim, reserve: number, slotsOnly: boolean, matchups: boolean): void {
   const s = sim.state;
   const slotLevels = sim.content.balance.talentSlotLevels;
   const keep = reserve + (slotsOnly ? 20 + 4 * s.wave : 40 + 6 * s.wave);
+  const shares = matchups ? comingShares(sim, 3) : null;
   for (;;) {
     let best: HeroState | null = null;
     let bestPrice = Infinity;
@@ -299,9 +333,10 @@ function train(sim: Sim, reserve: number, slotsOnly: boolean): void {
       const price = trainPrice(sim, hero);
       if (price === null || s.gold - price < keep) continue;
       if (slotsOnly && !slotLevels.includes(hero.level + 1)) continue;
-      if (price < bestPrice) {
+      const cost = shares ? price / typeValue(sim, sim.heroDefs.get(hero.defId)!.attack.type, shares) : price;
+      if (cost < bestPrice) {
         best = hero;
-        bestPrice = price;
+        bestPrice = cost;
       }
     }
     if (!best || !dispatch(sim, { type: 'trainHero', heroUid: best.uid }).ok) return;
@@ -411,10 +446,13 @@ function fit(hero: HeroDef, item: ItemDef): number {
 
 const rank = (sim: Sim, defId: string): number => RARITIES.indexOf(sim.itemDefs.get(defId)!.rarity);
 
-function manageItems(sim: Sim, ignored: ReadonlySet<number>): void {
+function manageItems(sim: Sim, ignored: ReadonlySet<number>, matchups: boolean): void {
   const s = sim.state;
   const heroes = (): HeroState[] => [...s.heroes, ...s.bench];
   const stash = () => s.stash.filter((i) => !ignored.has(i.uid));
+  // With matchups, a hero whose attack type beats the coming armour gets more out of an item.
+  const shares = matchups ? comingShares(sim, 3) : null;
+  const typeFit = (hero: HeroState): number => (shares ? typeValue(sim, sim.heroDefs.get(hero.defId)!.attack.type, shares) : 1);
   for (let pass = 0; pass < 12; pass++) {
     let changed = false;
 
@@ -426,7 +464,7 @@ function manageItems(sim: Sim, ignored: ReadonlySet<number>): void {
       for (const hero of heroes()) {
         if (!hero.items.some((i) => i === null)) continue;
         // Carries first: a hero that deals more of the damage gets more out of an item.
-        const score = fit(sim.heroDefs.get(hero.defId)!, def) * (1 + hero.totalDamage / (1 + s.stats.damage));
+        const score = fit(sim.heroDefs.get(hero.defId)!, def) * (1 + hero.totalDamage / (1 + s.stats.damage)) * typeFit(hero);
         if (score > bestScore) {
           best = hero;
           bestScore = score;
@@ -463,20 +501,62 @@ function manageItems(sim: Sim, ignored: ReadonlySet<number>): void {
 
 // ---------- contracts ----------
 
-function signContracts(sim: Sim, cleanWaves: number, most: number): void {
+/**
+ * Extra enemies a sensible player takes on, as a share of the next wave's
+ * threat budget, after 1, 2, 3, 4 and 5 or more clean waves in a row.
+ */
+const CONTRACT_APPETITE = [0, 0.35, 0.6, 1, 1.2, 1.5];
+/** The most the appetite grows from one wave to the next, as a share of a wave. */
+const CONTRACT_STEP = 0.35;
+/**
+ * How far down the road (share of its length) enemies of the last wave that
+ * was not a boss wave got: below the first value the appetite holds, below
+ * the second it is halved, past it nothing is signed. A boss wave has a small
+ * threat budget, so it says little about the next one.
+ */
+const SAFE_REACH = [0.35, 0.55];
+
+/**
+ * Signs portal contracts while the Ward is safe: nothing while a lone hero
+ * holds the field, before a boss, after a leak or below 60% of the Ward's
+ * HP; otherwise contracts up to a share of the next wave's threat that grows
+ * with the clean waves behind (`CONTRACT_APPETITE`) and shrinks when the last
+ * wave got far down the road (`SAFE_REACH`). It grows step by step: at most
+ * `CONTRACT_STEP` of a wave more than the last wave that was held without a
+ * leak. Hardest slot first, since a harder slot pays more for each enemy.
+ * Elites only after three clean waves, one Rift Knight at a time. At most
+ * `most` contracts a wave. Returns the share of the wave's budget signed.
+ */
+function signContracts(sim: Sim, cleanWaves: number, lastReach: number, handled: number, most: number): number {
   const s = sim.state;
-  // A lone hero has no room for extra enemies: early mobs take several hits each.
-  if (s.heroes.length < 2) return;
+  if (s.heroes.length < 2) return 0;
   const nextWave = sim.waves[s.wave];
-  // Never on top of a boss, never while the citadel is bleeding.
-  if (!nextWave || nextWave.kind === 'boss' || nextWave.kind === 'final') return;
-  if (cleanWaves < 1 || s.baseHp < sim.content.balance.baseHp * 0.6) return;
+  if (!nextWave || nextWave.kind === 'boss' || nextWave.kind === 'final') return 0;
+  if (cleanWaves < 1 || s.baseHp < sim.content.balance.baseHp * 0.6) return 0;
+  const budget = waveBudget(sim.content.waves, s.wave + 1);
+  const safety = lastReach < SAFE_REACH[0]! ? 1 : lastReach < SAFE_REACH[1]! ? 0.5 : 0;
+  const appetite = Math.min(CONTRACT_APPETITE[Math.min(cleanWaves, CONTRACT_APPETITE.length - 1)]!, handled + CONTRACT_STEP);
+  let room = appetite * budget * safety;
+  let taken = 0;
   let signed = 0;
-  const limit = Math.min(most, cleanWaves >= 3 ? 2 : 1);
-  for (const contract of s.contracts) {
-    if (signed >= limit) break;
-    const elite = sim.enemyDefs.get(contract.enemyId)!.kind !== 'regular';
-    if (elite && (cleanWaves < 3 || contract.count > 1)) continue;
-    if (dispatch(sim, { type: 'setContract', contractId: contract.id, accepted: true }).ok) signed += 1;
+  for (const contract of [...s.contracts].sort((a, b) => b.difficulty - a.difficulty)) {
+    if (signed >= most) break;
+    const def = sim.enemyDefs.get(contract.enemyId)!;
+    if (def.kind !== 'regular' && (cleanWaves < 3 || contract.count > 1)) continue;
+    const threat = contract.count * threatOf(sim, def);
+    if (threat > room) continue;
+    if (dispatch(sim, { type: 'setContract', contractId: contract.id, accepted: true }).ok) {
+      signed += 1;
+      room -= threat;
+      taken += threat;
+    }
   }
+  return taken / budget;
+}
+
+/** Elites and bosses cost no wave budget: count them by HP, in Rift Slimes (the first regular). */
+function threatOf(sim: Sim, def: EnemyDef): number {
+  if (def.threat > 0) return def.threat;
+  const unit = sim.content.enemies.find((e) => e.kind === 'regular')!;
+  return (def.hp / unit.hp) * unit.threat;
 }

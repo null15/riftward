@@ -5,9 +5,10 @@ export const BALANCE: BalanceDef = {
   baseHp: 20,
   startGold: 100,
   levelCap: 15,
-  xpBase: 30,
-  // 1.3 (was 1.25): heroes end a run near level 14 from XP alone, so Train has room.
-  xpGrowth: 1.3,
+  // Harder levelling (owner, 2026-12-12, ask A06: "Make lvling harder"): 34 XP for level 2, then
+  // 40% more per level (was 30 and 30%). XP alone ends a run near level 10 (was 12).
+  xpBase: 34,
+  xpGrowth: 1.4,
   xpShared: 0.5,
   baseCrit: 0.05,
   critCap: 0.6,
@@ -23,10 +24,21 @@ export const BALANCE: BalanceDef = {
     manaRegenPerInt: 0.1,
   },
   mana: { base: 50, regenBase: 1.5 },
-  talentSlotLevels: [1, 4, 8, 12],
+  // Slots open at levels 1, 4, 7 and 10 (were 8 and 12 for the last two): with the harder levelling
+  // of ask A06 a level-12 ultimate came on wave 20 for a trained hero and never from XP alone.
+  talentSlotLevels: [1, 4, 7, 10],
   talentOfferSize: 3,
   inventorySlots: 6,
   mergeCount: 3,
+  // Merging three items rolls the result's rarity (owner, 2026-12-12, ask A21: "if you want to fuse
+  // 3 common to 1 uncommon you have like 30% chance for uncommon, 65% for common and 5% for rare").
+  // Each step up is a little harder; Legendary cannot be merged further.
+  mergeOdds: {
+    common: { common: 65, uncommon: 30, rare: 5 },
+    uncommon: { uncommon: 68, rare: 28, epic: 4 },
+    rare: { rare: 72, epic: 25, legendary: 3 },
+    epic: { epic: 85, legendary: 15 },
+  },
   burnInterval: 0.5,
   crowdControl: { slowCap: 0.7, bossSlow: 0.5, eliteFactor: 0.5, stunCap: 3, stunGrace: 1, knockbackGap: 1.5 },
   waveClearGold: { base: 30, perWave: 1.5 },
@@ -35,8 +47,8 @@ export const BALANCE: BalanceDef = {
   // the 5th hero, so a team grows on waves 2 to 5 about as it did when Command
   // began at 4 for free. Tuned with the bot (3.7).
   command: { start: 1, max: 8, prices: [5, 5, 10, 20, 50, 80, 110] },
-  // Train: 10 gold for level 2, then 8 more per level (114 for level 15).
-  train: { base: 10, perLevel: 8 },
+  // Train: 15 gold for level 2, then 14 more per level (197 for level 15; was 10 and 8, 114 for 15).
+  train: { base: 15, perLevel: 14 },
   // The Builder walks 3.5 cells a second and finishes a new hero in 2.5 seconds of work (DESIGN.md 3.2).
   builder: { speed: 3.5, finishSeconds: 2.5 },
   // Moving a hero on the field: 10 gold, then 15 more for each earlier move of hers.
@@ -48,11 +60,22 @@ export const BALANCE: BalanceDef = {
     contractMult: 2.5,
     odds: {
       first: { common: 70, uncommon: 25, rare: 5, epic: 0, legendary: 0 },
-      last: { common: 20, uncommon: 35, rare: 30, epic: 12, legendary: 3 },
+      // Tightened with the merge odds (A21): Legendary drops are rare.
+      last: { common: 35, uncommon: 35, rare: 22, epic: 7, legendary: 1 },
     },
   },
-  // Bane bonus per enemy group. Rare groups (elites, bosses) get a larger share.
-  bane: { horde: 0.2, spirit: 0.3, construct: 0.3, elite: 0.4, boss: 0.4 },
+  // Attack type (rows) against armour type (columns), after flat armor (DESIGN.md 3.2). Light
+  // blades find the gaps in Heavy plate (owner, 2026-12-12); Piercing brings down Flying packs.
+  // Every armour type has an attack type it is weak to and one it resists, no row beats another
+  // everywhere, and the Fortified elites and bosses take at most 30% more from anything.
+  damageTable: {
+    light: { unarmored: 1.1, light: 0.9, heavy: 1.5, spirit: 0.6, flying: 0.75, fortified: 1 },
+    heavy: { unarmored: 1.05, light: 1.3, heavy: 0.75, spirit: 0.8, flying: 0.6, fortified: 1.3 },
+    piercing: { unarmored: 1.2, light: 1.5, heavy: 0.6, spirit: 1, flying: 1.5, fortified: 0.8 },
+    arcane: { unarmored: 1, light: 0.75, heavy: 1.2, spirit: 1.4, flying: 1.25, fortified: 0.9 },
+    celestial: { unarmored: 0.8, light: 1, heavy: 1, spirit: 1.5, flying: 1, fortified: 1.15 },
+  },
+
   shop: {
     heroSlots: 3,
     itemSlots: 4,
@@ -66,11 +89,13 @@ export const BALANCE: BalanceDef = {
     },
     itemOdds: {
       first: { common: 70, uncommon: 25, rare: 5, epic: 0, legendary: 0 },
-      last: { common: 15, uncommon: 30, rare: 30, epic: 18, legendary: 7 },
+      // Tightened with the merge odds (A21): a Legendary is one offer in 50 on the last wave (was 7).
+      last: { common: 20, uncommon: 35, rare: 30, epic: 13, legendary: 2 },
     },
   },
-  maxContracts: 2,
-  contractOffers: 3,
+  // The Portal (DESIGN.md 3.5, ask A18): five slots, difficulty 1 to 5 left to right. A signed slot
+  // refills this many waves after its wave starts (2: empty for one prep phase).
+  portal: { cooldowns: [2, 2, 3, 3, 4] },
 };
 
 /** Wave schedule and difficulty curve for one Adventure (DESIGN.md section 2). */
@@ -79,7 +104,9 @@ export const WAVES: WaveCurveDef = {
   // Base 2 (was 9): early waves have fewer mobs now that each takes several
   // hits, so one new hero still holds wave 1.
   budget: { base: 2, linear: 3.4, quadratic: 0.12 },
-  hpGrowth: { linear: 0.2, quadratic: 0.03, cubic: 0.0102 },
+  // Cubic 0.007 (was 0.0102) after asks A17 to A23: no banes, harder levelling and
+  // rarer merges made late heroes weaker, so late waves have about 20% less HP.
+  hpGrowth: { linear: 0.2, quadratic: 0.03, cubic: 0.007 },
   // Regular mobs have 2.8x HP on wave 1, fading to 1x on wave 10: a level-1
   // hero needs three hits or more on a wave-1 mob (112 HP against Aurel's 54),
   // and a player who only buys a hero or two leaks from wave 5 and loses
@@ -98,4 +125,60 @@ export const WAVES: WaveCurveDef = {
   spawnInterval: { min: 0.45, max: 0.8 },
   groupGap: 2.5,
   earlySpacing: { waves: 4, factor: 2.2 },
+  // Pack traits (DESIGN.md 3.6, ask A23): from wave 4 each pack of regulars has a 40% chance of one.
+  // `threat` charges the trait to the budget: a Hulking pack has half as many enemies, each twice the HP.
+  traitFromWave: 4,
+  traitChance: 0.4,
+  traits: [
+    {
+      id: 'swift',
+      name: 'Swift',
+      description: 'Moves 30% faster, with 20% less health.',
+      kinds: ['rift-slime', 'swarmling', 'wisp', 'construct'],
+      speed: 0.3,
+      hp: 0.8,
+      threat: 1,
+    },
+    {
+      id: 'hulking',
+      name: 'Hulking',
+      description: 'Twice the health, half as many.',
+      kinds: ['rift-slime', 'swarmling', 'wisp', 'construct'],
+      hp: 2,
+      threat: 2,
+    },
+    {
+      id: 'teeming',
+      name: 'Teeming',
+      description: 'Half the health, twice as many.',
+      kinds: ['rift-slime', 'swarmling', 'wisp', 'construct'],
+      hp: 0.5,
+      threat: 0.5,
+    },
+    {
+      id: 'winged',
+      name: 'Winged',
+      description: 'Takes to the air: Flying armour.',
+      kinds: ['swarmling', 'wisp'],
+      armorType: 'flying',
+      threat: 1,
+    },
+    {
+      id: 'ironclad',
+      name: 'Ironclad',
+      description: 'Grown a shell: Heavy armour and 2 more armor.',
+      kinds: ['rift-slime', 'swarmling'],
+      armorType: 'heavy',
+      armor: 2,
+      threat: 1.1,
+    },
+    {
+      id: 'spectral',
+      name: 'Spectral',
+      description: 'Half in the void: Spirit armour.',
+      kinds: ['rift-slime', 'swarmling', 'construct'],
+      armorType: 'spirit',
+      threat: 1,
+    },
+  ],
 };

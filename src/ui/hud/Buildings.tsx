@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { BUILDINGS, type BuildingId } from '@/data/buildings';
 import { useActions, useSection } from '@/ui/context';
-import { baneOf, baneSentence, baneShort } from './bane';
+import { matchupOf, matchupSentence, matchupShort } from './matchup';
 import { Coin, Icon, ItemPic, Portrait, Price, Window, clearTip, rarityClass, rarityFrame, rarityName, tipProps } from './kit';
 
 const ATTRIBUTE_NAME = { str: 'Strength', agi: 'Agility', int: 'Intelligence' } as const;
@@ -130,7 +130,7 @@ export function Tavern() {
     <Window className="win tavern" title={def.name} hotkey={def.key} onClose={close}>
       <div className="rows">
         {shop.heroes.map((offer, slot) => {
-          const bane = baneOf(economy, offer?.heroId ?? '');
+          const bane = matchupOf(economy, offer?.heroId ?? '');
           return offer ? (
             <Offer
               key={`${slot}-${offer.name}`}
@@ -141,14 +141,14 @@ export function Tavern() {
                 title: offer.name,
                 sub: `${offer.title} · ${ATTRIBUTE_NAME[offer.primary]}`,
                 titleClass: rarityClass(offer.rarity),
-                lines: [offer.blurb, ...(bane ? [baneSentence(bane)] : [])],
+                lines: [offer.blurb, ...(bane ? [matchupSentence(bane)] : [])],
               }}
             >
               <Portrait heroId={offer.heroId} className="port" />
               <div className="grow">
                 <div className={`nm ell ${rarityClass(offer.rarity)}`}>{offer.name}</div>
                 <div className="sub ell">{offer.title}</div>
-                {bane && <div className="sub ell bane">{baneShort(bane)}</div>}
+                {bane && <div className="sub ell bane">{matchupShort(bane)}</div>}
               </div>
               <Price amount={offer.price} dear={!offer.affordable} />
               <Lock locked={offer.locked} onToggle={() => send({ type: 'lockOffer', kind: 'hero', slot, locked: !offer.locked })} />

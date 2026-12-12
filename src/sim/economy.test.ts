@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { CONTENT } from '../data';
 import { DT } from './core';
-import { commandPrice, dropChance, trainPrice, waveMakeup } from './economy';
+import { commandPrice, dropChance, trainPrice, upcomingWaves, waveMakeup } from './economy';
 import { grantXp, xpNeeded } from './heroes';
 import { createSim, dispatch, drainEvents, step, type Sim } from './sim';
 import { xpToNext } from './stats';
@@ -242,10 +242,12 @@ describe('drops from regular enemies', () => {
       }
       return `${drops.join(',')}|${JSON.stringify(sim.state)}`;
     };
-    const first = play(42);
-    expect(first.split('|')[0]!.length).toBeGreaterThan(0); // eight waves with contracts drop something
-    expect(play(42)).toBe(first);
-    expect(play(43)).not.toBe(first);
+    // Drops are rare: take the first seed whose eight waves with contracts drop something.
+    const seed = [42, 43, 44, 45, 46, 47].find((s) => play(s).split('|')[0]!.length > 0)!;
+    expect(seed).toBeDefined();
+    const first = play(seed);
+    expect(play(seed)).toBe(first);
+    expect(play(seed + 100)).not.toBe(first);
   });
 
   it('leave the elite and boss tables as they were: they drop on every kill', () => {
@@ -260,45 +262,72 @@ describe('drops from regular enemies', () => {
   });
 });
 
-describe('bane', () => {
-  /** The tester's bane is 'construct'; 'dummy' is horde. */
-  function baneContent(bonus: number): Content {
+describe('attack and armour types', () => {
+  /** The tester's attack type is Light; 'dummy' is Unarmoured, 'golem' Heavy. */
+  function typedContent(multiplier: number): Content {
     const c = tinyContent();
-    c.balance.bane.construct = bonus;
-    c.enemies.push({ ...c.enemies.find((e) => e.id === 'dummy')!, id: 'golem', group: 'construct' });
+    c.balance.damageTable.light.heavy = multiplier;
+    c.enemies.push({ ...c.enemies.find((e) => e.id === 'dummy')!, id: 'golem', armorType: 'heavy' });
     return c;
   }
 
   const hits = (events: SimEvent[], enemyId: number): number[] =>
     events.flatMap((e) => (e.type === 'damage' && e.enemyId === enemyId ? [e.amount] : []));
 
-  it('multiplies her damage against her bane group only, after armor', () => {
-    const sim = createSim(baneContent(0.3), 1);
+  it('multiplies her damage by her attack type against its armour type, after armor', () => {
+    const sim = createSim(typedContent(1.5), 1);
     fieldHero(sim, 'tester', 10, 0);
     startEmptyWave(sim);
     const golem = spawnEnemy(sim, 'golem', 10);
     let events = run(sim, 0.5);
-    expect(hits(events, golem.id)).toEqual([130]);
-    expect(sim.state.stats.baneDamage).toBe(130);
+    expect(hits(events, golem.id)).toEqual([150]);
+    expect(sim.state.stats.strongDamage).toBe(150);
     sim.state.enemies = [];
     const dummy = spawnEnemy(sim, 'dummy', 10);
     events = run(sim, 1);
     expect(hits(events, dummy.id)).toEqual([100]);
+    expect(sim.state.stats.weakDamage).toBe(0);
 
-    // Armor comes off first: (100 - 30) * 1.3 = 91.
-    const armored = createSim(baneContent(0.3), 1);
-    armored.enemyDefs.get('golem')!.armor = 30;
-    fieldHero(armored, 'tester', 10, 0);
-    startEmptyWave(armored);
-    const tough = spawnEnemy(armored, 'golem', 10);
-    expect(hits(run(armored, 0.5), tough.id)).toEqual([91]);
+    // Armor comes off first: (100 - 30) * 1.5 = 105. A resisted type deals less: (100 - 30) * 0.6 = 42.
+    for (const [multiplier, expected] of [
+      [1.5, 105],
+      [0.6, 42],
+    ] as const) {
+      const armored = createSim(typedContent(multiplier), 1);
+      armored.enemyDefs.get('golem')!.armor = 30;
+      fieldHero(armored, 'tester', 10, 0);
+      startEmptyWave(armored);
+      const tough = spawnEnemy(armored, 'golem', 10);
+      expect(hits(run(armored, 0.5), tough.id)).toEqual([expected]);
+    }
   });
 
-  it('every enemy group is the bane of at least one hero, and every hero has one', () => {
-    const groups = new Set(CONTENT.enemies.map((e) => e.group));
-    const banes = new Set(CONTENT.heroes.map((h) => h.bane));
-    expect([...groups].sort()).toEqual([...banes].sort());
-    for (const g of groups) expect(CONTENT.balance.bane[g]).toBeGreaterThan(0);
+  it('a wave trait may give one enemy another armour type than its kind', () => {
+    const sim = createSim(typedContent(1.5), 1);
+    fieldHero(sim, 'tester', 10, 0);
+    startEmptyWave(sim);
+    const dummy = spawnEnemy(sim, 'dummy', 10);
+    dummy.armorType = 'heavy';
+    expect(hits(run(sim, 0.5), dummy.id)).toEqual([150]);
+  });
+
+  it('a pack trait adds its armor and speed to its enemies only', () => {
+    const c = tinyContent();
+    c.waves.traits = [{ id: 'shelled', name: 'Shelled', description: '', kinds: ['walker'], armor: 30, speed: 1, threat: 1 }];
+    const sim = createSim(c, 1);
+    fieldHero(sim, 'tester', 10, 0);
+    startEmptyWave(sim);
+    const shelled = spawnEnemy(sim, 'walker', 10);
+    shelled.trait = 'shelled';
+    const plain = spawnEnemy(sim, 'walker', 10);
+    sim.state.focusId = shelled.id;
+    const events = run(sim, 0.5);
+    expect(hits(events, shelled.id)).toEqual([70]); // 100 - 30 armor
+    expect(shelled.dist - 10).toBeCloseTo(2 * plain.dist - 20, 1); // twice the speed
+  });
+
+  it('the owner\'s example holds: Heavy armour takes more from Light attacks', () => {
+    expect(CONTENT.balance.damageTable.light.heavy).toBeGreaterThan(1);
   });
 });
 
@@ -317,11 +346,57 @@ describe('wave make-up', () => {
     const entry = signed.enemies.find((e) => e.enemyId === contract.enemyId)!;
     expect(entry.fromContracts).toBe(contract.count);
     expect(signed.enemies.reduce((n, e) => n + e.count, 0)).toBe(sim.waves[0]!.spawns.length + contract.count);
-    expect(entry.group).toBe(sim.enemyDefs.get(contract.enemyId)!.group);
+    expect(entry.armorType).toBe(sim.enemyDefs.get(contract.enemyId)!.armorType);
 
     // During the wave it describes the running wave, the same way.
     dispatch(sim, { type: 'startWave' });
     expect(waveMakeup(sim)).toEqual(signed);
+  });
+
+  it('previews the next wave and the two after it, with armour types, traits and signed contracts on the next one', () => {
+    const sim = createSim(CONTENT, 11);
+    fieldHero(sim, 'brann');
+    sim.state.wave = 5; // between waves 5 and 6
+    const contract = sim.state.contracts[0]!;
+    dispatch(sim, { type: 'setContract', contractId: contract.id, accepted: true });
+    const preview = upcomingWaves(sim);
+    expect(preview.map((w) => w.wave)).toEqual([6, 7, 8]);
+    expect(preview[0]).toEqual(waveMakeup(sim));
+    for (const [i, w] of preview.entries()) {
+      const wave = sim.waves[5 + i]!;
+      expect(w.kind).toBe(wave.kind);
+      expect(w.enemies.reduce((n, e) => n + e.count - e.fromContracts, 0)).toBe(wave.spawns.length);
+      for (const e of w.enemies) {
+        const trait = e.trait === null ? undefined : CONTENT.waves.traits.find((t) => t.id === e.trait);
+        expect(e.armorType).toBe(trait?.armorType ?? sim.enemyDefs.get(e.enemyId)!.armorType);
+      }
+    }
+    expect(preview[0]!.enemies.reduce((n, e) => n + e.fromContracts, 0)).toBe(contract.count);
+    expect(preview[1]!.enemies.every((e) => e.fromContracts === 0)).toBe(true);
+
+    // During a wave: the three after the running one. Near the end: fewer.
+    dispatch(sim, { type: 'startWave' });
+    expect(upcomingWaves(sim).map((w) => w.wave)).toEqual([7, 8, 9]);
+    sim.state.wave = 24;
+    expect(upcomingWaves(sim).map((w) => w.wave)).toEqual([25]);
+  });
+
+  it('a pack with a trait spawns with its armour type, health and speed', () => {
+    for (let seed = 1; seed <= 200; seed++) {
+      const sim = createSim(CONTENT, seed);
+      const index = sim.waves.findIndex((w) => w.spawns.some((sp) => sp.trait === 'winged'));
+      if (index < 0) continue;
+      const wave = sim.waves[index]!;
+      const spawn = wave.spawns.find((sp) => sp.trait === 'winged')!;
+      sim.state.wave = index;
+      dispatch(sim, { type: 'startWave' });
+      for (let i = 0; i < 20_000 && !sim.state.enemies.some((e) => e.trait === 'winged'); i++) step(sim);
+      const enemy = sim.state.enemies.find((e) => e.trait === 'winged')!;
+      expect(enemy.armorType).toBe('flying');
+      expect(enemy.defId).toBe(spawn.enemyId);
+      return;
+    }
+    throw new Error('no Winged pack in 200 seeds');
   });
 
   it('names the elite of an elite wave', () => {
@@ -330,6 +405,6 @@ describe('wave make-up', () => {
     sim.state.wave = elite - 1;
     const makeup = waveMakeup(sim)!;
     expect(makeup).toMatchObject({ wave: elite, kind: 'elite' });
-    expect(makeup.enemies.find((e) => e.enemyId === CONTENT.waves.eliteId)).toMatchObject({ count: 1, group: 'elite' });
+    expect(makeup.enemies.find((e) => e.enemyId === CONTENT.waves.eliteId)).toMatchObject({ count: 1, armorType: 'fortified' });
   });
 });

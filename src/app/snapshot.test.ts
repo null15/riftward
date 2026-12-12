@@ -20,7 +20,7 @@ function cheapestHeroSlot(sim: Sim): number {
 }
 
 describe('HUD snapshot', () => {
-  it('opens a run in the shop with three hero offers, four item offers and three contracts', () => {
+  it('opens a run in the shop with three hero offers, four item offers and five contracts', () => {
     const sim = newSim();
     const snap = buildSnapshot(sim, newViewState(), account);
     expect(snap.top).toMatchObject({ phase: 'prep', wave: 1, totalWaves: 25, tier: 1, gold: CONTENT.balance.startGold, fielded: 0, benched: 0 });
@@ -29,8 +29,9 @@ describe('HUD snapshot', () => {
     expect(snap.shop.items).toHaveLength(4);
     expect(snap.shop.heroes.some((h) => h?.affordable)).toBe(true);
     for (const item of snap.shop.items) expect(item!.lines.length).toBeGreaterThan(0);
-    expect(snap.contracts).toMatchObject({ open: true, accepted: 0, max: CONTENT.balance.maxContracts });
-    expect(snap.contracts.list).toHaveLength(3);
+    expect(snap.contracts).toMatchObject({ open: true, accepted: 0, max: 5 });
+    expect(snap.contracts.list).toHaveLength(5);
+    expect(snap.contracts.slots.map((p) => [p.difficulty, p.readyIn, p.contract?.slot])).toEqual([1, 2, 3, 4, 5].map((d) => [d, 0, d - 1]));
     expect(snap.hero).toBeNull();
     expect(snap.talentPick).toBeNull();
     expect(snap.result).toBeNull();
@@ -80,7 +81,7 @@ describe('HUD snapshot', () => {
     const sim = newSim();
     const closed = buildSnapshot(sim, newViewState(), account);
     expect(closed.building).toBeNull();
-    expect(closed.top).toMatchObject({ mapName: CONTENT.map.name, talentsWaiting: 0, contractsSigned: 0, contractsMax: CONTENT.balance.maxContracts });
+    expect(closed.top).toMatchObject({ mapName: CONTENT.map.name, talentsWaiting: 0, contractsSigned: 0, contractsMax: 5 });
     expect(buildSnapshot(sim, { ...newViewState(), building: 'tavern' }, account).building).toBe('tavern');
     for (const offer of closed.shop.heroes) if (offer) expect(offer.heroId).toBeTruthy();
     for (const item of closed.shop.items) if (item) expect(item.icon).toBeTruthy();
@@ -146,10 +147,10 @@ describe('HUD snapshot', () => {
     const armor = def.armor + sim.enemyMods.armor;
     expect(card.stats.find((s) => s.label === 'Armour')!.value).toBe(String(armor));
     for (const stat of card.stats) expect(stat.tip.length).toBeGreaterThan(0);
-    // Its group's bane heroes are named, and the bounty is the one the kill pays on this wave.
-    const banes = sim.content.heroes.filter((h) => h.bane === def.group);
-    expect(banes.length).toBeGreaterThan(0);
-    expect(card.traits.find((t) => t.includes('more damage to it'))).toContain(banes[0]!.name.split(' ')[0]);
+    // The heroes whose attack type beats its armour type are named, and the bounty is the one the kill pays on this wave.
+    const strong = sim.content.heroes.filter((h) => sim.content.balance.damageTable[h.attack.type][enemy.armorType] > 1);
+    expect(strong.length).toBeGreaterThan(0);
+    expect(card.traits.find((t) => t.includes('more damage'))).toContain(strong[0]!.name.split(' ')[0]);
     const bounty = def.bounty * sim.waves[sim.state.wave - 1]!.bountyMult;
     expect(card.stats.find((s) => s.label === 'Bounty')!.value).toBe(String(Math.round(bounty * 10) / 10));
 
@@ -186,14 +187,18 @@ describe('HUD snapshot', () => {
     expect(snap.talentPick).toBeNull();
   });
 
-  it('reports Command, Train prices, every bane and the coming wave', () => {
+  it('reports Command, Train prices, every hero\'s matchups and the coming wave', () => {
     const sim = newSim();
     const start = buildSnapshot(sim, newViewState(), account).economy;
     const def = CONTENT.balance.command;
     expect(start.command).toEqual({ cap: def.start, used: 0, max: def.max, nextPrice: def.prices[0], canBuy: false });
     expect(start.train).toEqual([]);
-    expect(start.banes.map((b) => b.heroId)).toEqual(CONTENT.heroes.map((h) => h.id));
-    for (const b of start.banes) expect(b.groupName.length).toBeGreaterThan(0);
+    expect(start.matchups.map((m) => m.heroId)).toEqual(CONTENT.heroes.map((h) => h.id));
+    for (const m of start.matchups) {
+      expect(m.attackName.length).toBeGreaterThan(0);
+      expect(m.strong.length).toBeGreaterThan(0);
+      expect(m.weak.length).toBeGreaterThan(0);
+    }
     expect(start.nextWave).toMatchObject({ wave: 1, kind: 'normal' });
     expect(start.nextWave!.enemies.reduce((n, e) => n + e.count, 0)).toBe(sim.waves[0]!.spawns.length);
 

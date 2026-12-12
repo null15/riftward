@@ -1,6 +1,6 @@
 import type { GameSpeed } from '@/sim';
 import { useActions, useSection } from '@/ui/context';
-import { groupSentence } from './bane';
+import { armorSentence } from './matchup';
 import { Icon, Portrait, tipProps } from './kit';
 
 /**
@@ -135,7 +135,7 @@ export function WaveDock() {
             title: `Wave ${next.wave}${tag ? ` · ${tag}` : ''}`,
             lines: next.enemies.map(
               (e) =>
-                `${e.count} ${e.name} (${e.groupName})${e.fromContracts > 0 ? `, ${e.fromContracts} from contracts` : ''}. ${groupSentence(economy, e.group)}`,
+                `${e.count} ${e.name}${e.trait ? ` (${e.trait.name})` : ''}, ${e.armorName} armour${e.fromContracts > 0 ? `, ${e.fromContracts} from contracts` : ''}. ${armorSentence(economy, e.armorType)}`,
             ),
           })}
         >

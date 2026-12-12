@@ -114,7 +114,7 @@ describe('event to sound', () => {
     expect(cues({ type: 'itemGained', itemUid: 1, itemId: 'x', source: 'shop' })).toEqual(['eco.buyItem']);
     expect(cues({ type: 'itemGained', itemUid: 1, itemId: 'x', source: 'drop' })).toEqual(['eco.loot']);
     expect(cues({ type: 'itemGained', itemUid: 1, itemId: 'x', source: 'merge' })).toEqual([]);
-    expect(cues({ type: 'itemsMerged', consumed: [1, 2, 3], itemUid: 4, itemId: 'x' })).toEqual(['eco.merge']);
+    expect(cues({ type: 'itemsMerged', consumed: [1, 2, 3], itemUid: 4, itemId: 'x', from: 'common', rarity: 'common' })).toEqual(['eco.merge']);
     expect(cues({ type: 'heroSold', heroUid: 1, heroId: 'kaede', gold: 2 })).toEqual(['eco.sell']);
     expect(cues({ type: 'itemSold', itemUid: 1, itemId: 'x', gold: 2 })).toEqual(['eco.sell']);
     expect(cues({ type: 'shopRolled', reroll: false })).toEqual([]);

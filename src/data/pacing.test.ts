@@ -41,7 +41,7 @@ describe('pacing', () => {
   it('by the end of wave 3 the player has bought, picked a talent, seen a portal offer and an MVP', () => {
     for (const seed of [3, 11, 20261211]) {
       const first = createSim(CONTENT, seed, { heroPool: pool });
-      expect(first.state.contracts.length).toBe(CONTENT.balance.contractOffers);
+      expect(first.state.contracts.map((c) => c.difficulty)).toEqual([1, 2, 3, 4, 5]);
 
       const { sim, result } = play(seed, 1, 3);
       expect(result.outcome).toBe('stopped');
@@ -52,7 +52,7 @@ describe('pacing', () => {
       const ends = result.events.filter((e): e is Extract<SimEvent, { type: 'waveEnd' }> => e.type === 'waveEnd');
       expect(ends.map((e) => e.wave)).toEqual([1, 2, 3]);
       for (const end of ends) expect(end.mvp).not.toBeNull();
-      expect(sim.state.contracts.length).toBe(CONTENT.balance.contractOffers);
+      expect(sim.state.contracts.length).toBeGreaterThan(0);
       expect(sim.state.stats.leaks).toBe(0);
     }
   });

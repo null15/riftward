@@ -12,10 +12,12 @@ export type Attributes = Record<Attribute, number>;
 export type Rarity = 'common' | 'uncommon' | 'rare' | 'epic' | 'legendary';
 export type RarityWeights = Record<Rarity, number>;
 /**
- * Enemy groups for hero matchups. Every enemy belongs to one group, and every
- * hero deals extra damage to one group (her bane, `HeroDef.bane`).
+ * Matchups (DESIGN.md 3.2): every hero has one attack type and every enemy one
+ * armour type. `BalanceDef.damageTable` multiplies a hero's damage, after flat
+ * armor, by the pair's entry, from every source the hero owns.
  */
-export type EnemyGroup = 'horde' | 'spirit' | 'construct' | 'elite' | 'boss';
+export type AttackType = 'light' | 'heavy' | 'piercing' | 'arcane' | 'celestial';
+export type ArmorType = 'unarmored' | 'light' | 'heavy' | 'spirit' | 'flying' | 'fortified';
 
 // ---------- effect vocabulary ----------
 //
@@ -125,6 +127,8 @@ export interface HeroDef {
   /** Attribute gain per hero level. */
   growth: Attributes;
   attack: {
+    /** Her attack type: with the enemy's armour type it picks a damage multiplier (`BalanceDef.damageTable`). */
+    type: AttackType;
     baseDamage: number;
     /** Attacks per second before Agility is applied. */
     baseSpeed: number;
@@ -134,8 +138,6 @@ export interface HeroDef {
   innate: PassiveEffect[];
   /** Talent pool. Needs at least 6 non-ultimates and 4 ultimates so offers vary between runs. */
   talents: TalentDef[];
-  /** The enemy group she deals extra damage to (`BalanceDef.bane` sets how much). */
-  bane: EnemyGroup;
   /** Render hints. The sim ignores them. */
   visual: { color: string; fx: AttackFx };
 }
@@ -165,8 +167,8 @@ export interface EnemyDef {
   id: string;
   name: string;
   kind: EnemyKind;
-  /** Matchup group: heroes whose bane is this group deal it extra damage. */
-  group: EnemyGroup;
+  /** Armour type: with a hero's attack type it picks a damage multiplier (`BalanceDef.damageTable`). */
+  armorType: ArmorType;
   hp: number;
   speed: number;
   /** Flat damage reduction per hit. */
@@ -278,6 +280,11 @@ export interface BalanceDef {
   inventorySlots: number;
   /** Items of one rarity consumed by a merge. */
   mergeCount: number;
+  /**
+   * Rarity odds of a merge's result, by the rarity of the items merged (DESIGN.md 3.3). A rarity
+   * left out cannot be merged further.
+   */
+  mergeOdds: Partial<Record<Rarity, Partial<RarityWeights>>>;
   /** Seconds between two damage ticks of a burn. */
   burnInterval: number;
   crowdControl: {
@@ -317,13 +324,17 @@ export interface BalanceDef {
    * brought. The rarity odds run from `first` (wave 1) to `last` (the final wave).
    */
   drops: { perThreat: number; contractMult: number; odds: { first: RarityWeights; last: RarityWeights } };
-  /** Damage bonus of a hero against her bane group (0.25 = 25% more damage). */
-  bane: Record<EnemyGroup, number>;
+  /**
+   * Damage multiplier of each attack type against each armour type, applied
+   * after flat armor to every hit and burn of a hero (1.5 = 50% more damage).
+   */
+  damageTable: Record<AttackType, Record<ArmorType, number>>;
   shop: ShopDef;
-  /** Most contracts the player may accept per prep phase. */
-  maxContracts: number;
-  /** Contracts offered per prep phase. */
-  contractOffers: number;
+  /**
+   * The Portal's slots (DESIGN.md 3.5): slot i holds contracts of difficulty i + 1, and after a
+   * signed contract's wave starts it refills `cooldowns[i]` waves later.
+   */
+  portal: { cooldowns: number[] };
 }
 
 export interface WaveCurveDef {
@@ -359,6 +370,33 @@ export interface WaveCurveDef {
   groupGap: number;
   /** Spawns are spaced `factor` times wider in wave 1, easing to normal after `waves` waves. */
   earlySpacing: { waves: number; factor: number };
+  /** Pack traits (DESIGN.md 3.6): from wave `traitFromWave` each pack of regulars gets one with chance `traitChance`. */
+  traits: WaveTraitDef[];
+  traitChance: number;
+  traitFromWave: number;
+}
+
+/**
+ * A wave trait: one pack of regular enemies in a wave is changed, drawn with the run seed. Its
+ * budget cost (`threat`) keeps the wave on the threat curve: a pack of enemies that cost twice the
+ * threat has half as many.
+ */
+export interface WaveTraitDef {
+  id: string;
+  name: string;
+  description: string;
+  /** Regular enemy ids it may apply to. */
+  kinds: string[];
+  /** HP multiplier. */
+  hp?: number;
+  /** Speed share added (0.3 = 30% faster). */
+  speed?: number;
+  /** Flat armor added. */
+  armor?: number;
+  /** The pack's armour type, in place of its kind's. */
+  armorType?: ArmorType;
+  /** Budget cost of each enemy of the pack, as a multiple of its kind's threat. */
+  threat: number;
 }
 
 /** One optional enemy modifier per field. Affixes of a run are added together. */
@@ -400,14 +438,17 @@ export interface AdventureDef {
   contractRarityUpTier: number;
 }
 
+/** Gold and XP rewards are `perBudget` times the wave's threat budget (`waveBudget`), so they keep pace with the waves. */
 export type ContractRewardDef =
-  | { kind: 'gold'; base: number; perWave: number }
+  | { kind: 'gold'; perBudget: number }
   | { kind: 'item'; rarity: Rarity }
-  | { kind: 'xp'; base: number; perWave: number };
+  | { kind: 'xp'; perBudget: number };
 
 export interface ContractDef {
   id: string;
   name: string;
+  /** Portal difficulty, 1 (easiest) to 5 (hardest): a slot draws only contracts of its own difficulty. */
+  difficulty: number;
   /** First wave (1-based) whose prep phase may offer this contract. */
   minWave: number;
   /** Relative chance to be offered. */
@@ -415,10 +456,10 @@ export interface ContractDef {
   /** A named enemy, or 'regular' for one regular enemy type unlocked at that wave. */
   enemyId: string;
   /**
-   * Size for wave n = base + perWave * n. For 'regular' this is a threat budget
-   * (count = size / enemy threat), for a named enemy it is the count.
+   * For 'regular': a share of the wave's threat budget (count = size * budget / enemy threat).
+   * For a named enemy: the count.
    */
-  size: { base: number; perWave: number };
+  size: number;
   reward: ContractRewardDef;
 }
 
@@ -451,6 +492,8 @@ export interface WaveSpawn {
   enemyId: string;
   /** Set for enemies that belong to an accepted portal contract. */
   contractId?: number;
+  /** Wave trait of the enemy's pack (`WaveTraitDef.id`). */
+  trait?: string;
 }
 
 export interface WaveDef {
@@ -593,6 +636,10 @@ export interface EnemyState {
   statuses: EnemyStatus[];
   /** Portal contract this enemy belongs to, or null. */
   contractId: number | null;
+  /** Its armour type: its kind's, unless a wave trait changed it. */
+  armorType: ArmorType;
+  /** The wave trait of its pack (`WaveTraitDef.id`), or null. */
+  trait: string | null;
   /** Damage dealt per hero uid, used to split XP. */
   damageBy: Record<number, number>;
 }
@@ -626,12 +673,23 @@ export type ContractReward =
 export interface ContractState {
   id: number;
   defId: string;
+  /** The Portal slot it sits in, 0 (left) to 4 (right). */
+  slot: number;
+  /** 1 (easiest) to 5 (hardest). */
+  difficulty: number;
   enemyId: string;
   count: number;
   reward: ContractReward;
   accepted: boolean;
   /** Set during the wave when one of the contract's enemies reaches the citadel. */
   leaked: boolean;
+}
+
+export interface PortalSlotState {
+  /** 1 (easiest) to 5 (hardest). */
+  difficulty: number;
+  /** After a signed contract: the wave whose prep phase refills the slot. 0 before any. */
+  readyWave: number;
 }
 
 /** Totals of the run, for the end screen and the account's lifetime stats. */
@@ -650,8 +708,10 @@ export interface RunStats {
   levelsTrained: number;
   /** Items dropped by killed enemies (regular, elite and boss). */
   itemsDropped: number;
-  /** Damage dealt with a bane bonus. */
-  baneDamage: number;
+  /** Damage dealt where the attack type is strong against the armour type (multiplier above 1). */
+  strongDamage: number;
+  /** Damage dealt where the armour type resists the attack type (multiplier below 1). */
+  weakDamage: number;
 }
 
 /**
@@ -710,8 +770,13 @@ export interface SimState {
   /** Items owned but not equipped. */
   stash: ItemInstance[];
   shop: ShopState;
-  /** Prep phase: this phase's offers. Combat: the accepted contracts of the running wave. */
+  /**
+   * The contracts in the Portal's slots, by slot: offers (accepted = signed for the next wave), and
+   * during a wave the signed contracts of the running wave and the offers that wait unsigned.
+   */
   contracts: ContractState[];
+  /** The Portal's slots, left (easiest) to right (hardest). */
+  portal: PortalSlotState[];
   stats: RunStats;
 }
 
@@ -741,12 +806,12 @@ export type Command =
   /** Moves an item from the stash into a hero's inventory. Without `slot` the first free slot is used; an occupied slot swaps. */
   | { type: 'equipItem'; itemUid: number; heroUid: number; slot?: number }
   | { type: 'unequipItem'; heroUid: number; slot: number }
-  /** Merges stash items of one rarity into one random item of the next rarity. */
+  /** Merges stash items of one rarity into one random item; its rarity is rolled (BalanceDef.mergeOdds). */
   | { type: 'mergeItems'; itemUids: number[] }
   | { type: 'sellItem'; itemUid: number }
   /** Picks one card of the open offer in a hero's ability slot (0-based). */
   | { type: 'pickTalent'; heroUid: number; slot: number; talentId: string }
-  /** Accepts or declines a portal contract of this prep phase. */
+  /** Signs or unsigns a portal contract on offer. Between waves; any number may be signed. */
   | { type: 'setContract'; contractId: number; accepted: boolean }
   /** Buys one more Command (room for one more hero on the field). Prep phase only. */
   | { type: 'buyCommand' }
@@ -799,7 +864,8 @@ export type SimEvent =
   | { type: 'heroSold'; heroUid: number; heroId: string; gold: number }
   | { type: 'shopRolled'; reroll: boolean; kind?: ShopKind }
   | { type: 'itemGained'; itemUid: number; itemId: string; source: ItemSource }
-  | { type: 'itemsMerged'; consumed: number[]; itemUid: number; itemId: string }
+  /** `from` is the rarity of the items merged, `rarity` the rarity the roll gave the result. */
+  | { type: 'itemsMerged'; consumed: number[]; itemUid: number; itemId: string; from: Rarity; rarity: Rarity }
   | { type: 'itemSold'; itemUid: number; itemId: string; gold: number }
   /** A talent offer was rolled for an ability slot (0-based). */
   | { type: 'talentOffered'; heroUid: number; slot: number }

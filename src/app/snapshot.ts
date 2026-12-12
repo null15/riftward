@@ -1,28 +1,42 @@
 import type { TipView } from './tutorial';
 import type { BuildingId } from '@/data/buildings';
-import { ENEMY_GROUP_NAMES } from '@/data/enemies';
+import { ARMOR_TYPE_NAMES } from '@/data/enemies';
+import { ATTACK_TYPE_NAMES } from '@/data/heroes';
 import { PROGRESSION } from '@/data/progression';
 import { LOADOUT } from '@/data/loadout';
 import { accountPoints, highestTier, levelXp, prestigeBlocker, ruleText, type Account } from '@/meta/account';
 import { addBlocker, nodeText, removeBlocker, rowNeeds, spentPoints } from '@/meta/loadout';
 import {
   RARITIES,
+  attacksResistedBy,
+  enemyModsFor,
+  attacksStrongAgainst,
   commandPrice,
   dropChance,
   movePrice,
   nextRarity,
+  portalSlots,
+  strongAgainst,
   trainPrice,
+  upcomingWaves,
+  weakAgainst,
   waveMakeup,
   xpNeeded,
+  type ArmorType,
+  type AttackType,
   type Attribute,
+  type ContractState,
   type HeroState,
   type ItemInstance,
   type Rarity,
   type Sim,
+  type WaveMakeup,
 } from '@/sim';
 import type {
   AccountView,
+  ArmorMatchView,
   BuilderView,
+  ContractView,
   ContractsView,
   EconomyView,
   EnemyView,
@@ -31,6 +45,8 @@ import type {
   HudSnapshot,
   ItemView,
   LoadoutView,
+  MatchupView,
+  NextWaveView,
   ResultView,
   RosterView,
   ShopView,
@@ -147,7 +163,7 @@ function topView(sim: Sim, view: ViewState): TopView {
     fielded: s.heroes.length,
     talentsWaiting: ownedHeroes(sim).reduce((sum, h) => sum + h.offers.filter((o) => o !== null).length, 0),
     contractsSigned: s.contracts.filter((c) => c.accepted).length,
-    contractsMax: sim.content.balance.maxContracts,
+    contractsMax: s.portal.length,
     notice: view.notice,
   };
 }
@@ -427,23 +443,27 @@ function talentPickView(sim: Sim, view: ViewState): TalentPickView | null {
 function contractsView(sim: Sim): ContractsView {
   const s = sim.state;
   const names = new Map(sim.content.contracts.map((c) => [c.id, c.name]));
+  const view = (c: ContractState): ContractView => {
+    const enemy = sim.enemyDefs.get(c.enemyId);
+    return {
+      id: c.id,
+      slot: c.slot,
+      difficulty: c.difficulty,
+      name: names.get(c.defId) ?? c.defId,
+      enemyName: enemy?.name ?? c.enemyId,
+      enemyKind: enemy?.kind ?? 'regular',
+      count: c.count,
+      reward: rewardText(c.reward),
+      accepted: c.accepted,
+      leaked: c.leaked,
+    };
+  };
   return {
     open: s.phase === 'prep',
-    max: sim.content.balance.maxContracts,
+    max: s.portal.length,
     accepted: s.contracts.filter((c) => c.accepted).length,
-    list: s.contracts.map((c) => {
-      const enemy = sim.enemyDefs.get(c.enemyId);
-      return {
-        id: c.id,
-        name: names.get(c.defId) ?? c.defId,
-        enemyName: enemy?.name ?? c.enemyId,
-        enemyKind: enemy?.kind ?? 'regular',
-        count: c.count,
-        reward: rewardText(c.reward),
-        accepted: c.accepted,
-        leaked: c.leaked,
-      };
-    }),
+    list: s.contracts.map(view),
+    slots: portalSlots(sim).map((p) => ({ slot: p.slot, difficulty: p.difficulty, contract: p.contract && view(p.contract), readyIn: p.readyIn })),
   };
 }
 
@@ -523,7 +543,8 @@ export function enemyView(sim: Sim, view: ViewState): EnemyView | null {
   const enemy = sim.state.enemies.find((e) => e.id === view.enemyId && e.hp > 0);
   const def = enemy && sim.enemyDefs.get(enemy.defId);
   if (!enemy || !def) return null;
-  const mods = sim.enemyMods;
+  const mods = enemyModsFor(sim, enemy);
+  const trait = enemy.trait === null ? undefined : sim.traitDefs.get(enemy.trait);
   const balance = sim.content.balance;
   const strongest = (kind: string): { value: number; time: number } => {
     let value = 0;
@@ -546,7 +567,7 @@ export function enemyView(sim: Sim, view: ViewState): EnemyView | null {
     armor > 0 ? `Every hit on it loses ${num(armor)} damage.` : armor < 0 ? `Every hit on it deals ${num(-armor)} extra damage.` : 'Hits on it lose nothing.',
     `A hit still deals at least ${balance.minDamage}. Burns ignore armour.`,
   ];
-  if (mods.armor !== 0) armorTip.push(`This Adventure's affixes add ${num(mods.armor)}.`);
+  if (mods.armor !== 0) armorTip.push(`This Adventure's affixes${trait?.armor ? ` and its ${trait.name} pack` : ''} add ${num(mods.armor)}.`);
   if (shred.value > 0) armorTip.push(`Shredded by ${num(shred.value)} right now (base ${num(baseArmor)}).`);
 
   const enraged = mods.enrageSpeed > 0 && enemy.hp < enemy.maxHp * mods.enrageBelow;
@@ -584,11 +605,9 @@ export function enemyView(sim: Sim, view: ViewState): EnemyView | null {
   const traits: string[] = [];
   if (def.kind === 'boss') traits.push('Boss: if it reaches the citadel, the run is lost.');
   else if (def.kind === 'elite') traits.push('Elite: tough, and it pays well.');
-  const banes = sim.content.heroes.filter((h) => h.bane === def.group).map((h) => h.name.split(' ')[0]);
-  traits.push(
-    `${ENEMY_GROUP_NAMES[def.group]}: ${banes.length > 0 ? banes.join(' and ') : 'no hero'} deal${banes.length === 1 ? 's' : ''} ` +
-      `${percent(balance.bane[def.group])} more damage to it.`,
-  );
+  // TODO(lead): its armour type and its pack's wave trait deserve chips of their own on the card.
+  if (trait) traits.push(`${trait.name}: ${trait.description}`);
+  traits.push(armorTrait(sim, enemy.armorType));
   if (enemy.contractId !== null) traits.push('Sent through the Portal: if it gets through, the contract fails.');
   if (def.drop) traits.push('Drops an item when it dies.');
   else {
@@ -637,7 +656,33 @@ function builderView(sim: Sim, view: ViewState): BuilderView {
 
 // ---------- economy ----------
 //
-// Command, Train, banes and the coming wave (DESIGN.md sections 3.2 and 3.4).
+// Command, Train, matchups and the coming wave (DESIGN.md sections 3.2 and 3.4).
+
+function armorMatch(sim: Sim, attack: AttackType, armorType: ArmorType): ArmorMatchView {
+  return { armorType, name: ARMOR_TYPE_NAMES[armorType], multiplier: sim.content.balance.damageTable[attack][armorType] };
+}
+
+function matchupView(sim: Sim, heroId: string, fullName: string, attack: AttackType): MatchupView {
+  return {
+    heroId,
+    heroName: fullName.split(' ')[0]!,
+    attackType: attack,
+    attackName: ATTACK_TYPE_NAMES[attack],
+    strong: strongAgainst(sim.content, attack).map((a) => armorMatch(sim, attack, a)),
+    weak: weakAgainst(sim.content, attack).map((a) => armorMatch(sim, attack, a)),
+  };
+}
+
+/** "Heavy armour: Kaede and Orrin deal it more damage; Brann and Juno less." */
+function armorTrait(sim: Sim, armorType: ArmorType): string {
+  const heroes = (types: AttackType[]): string[] =>
+    sim.content.heroes.filter((h) => types.includes(h.attack.type)).map((h) => h.name.split(' ')[0]!);
+  const strong = heroes(attacksStrongAgainst(sim.content, armorType));
+  const weak = heroes(attacksResistedBy(sim.content, armorType));
+  const parts = [`${strong.length > 0 ? strong.join(', ') : 'no hero'} deal${strong.length === 1 ? 's' : ''} it more damage`];
+  if (weak.length > 0) parts.push(`${weak.join(', ')} less`);
+  return `${ARMOR_TYPE_NAMES[armorType]} armour: ${parts.join('; ')}.`;
+}
 
 export function economyView(sim: Sim): EconomyView {
   const s = sim.state;
@@ -657,25 +702,29 @@ export function economyView(sim: Sim): EconomyView {
       const cost = trainPrice(sim, h);
       return { heroUid: h.uid, price: cost, canTrain: prep && cost !== null && s.gold >= cost };
     }),
-    banes: sim.content.heroes.map((h) => ({
-      heroId: h.id,
-      heroName: h.name.split(' ')[0]!,
-      group: h.bane,
-      groupName: ENEMY_GROUP_NAMES[h.bane],
-      bonus: sim.content.balance.bane[h.bane],
-    })),
-    nextWave: makeup && {
-      wave: makeup.wave,
-      kind: makeup.kind,
-      enemies: makeup.enemies.map((e) => ({
+    matchups: sim.content.heroes.map((h) => matchupView(sim, h.id, h.name, h.attack.type)),
+    nextWave: makeup && waveView(sim, makeup),
+    // TODO(lead): ask A23 wants the next wave and the two after it on the HUD (top bar, details on hover).
+    upcoming: upcomingWaves(sim, 3).map((w) => waveView(sim, w)),
+  };
+}
+
+function waveView(sim: Sim, makeup: WaveMakeup): NextWaveView {
+  return {
+    wave: makeup.wave,
+    kind: makeup.kind,
+    enemies: makeup.enemies.map((e) => {
+      const trait = e.trait === null ? undefined : sim.traitDefs.get(e.trait);
+      return {
         enemyId: e.enemyId,
         name: sim.enemyDefs.get(e.enemyId)!.name,
-        group: e.group,
-        groupName: ENEMY_GROUP_NAMES[e.group],
+        armorType: e.armorType,
+        armorName: ARMOR_TYPE_NAMES[e.armorType],
+        trait: trait ? { id: trait.id, name: trait.name, description: trait.description } : null,
         count: e.count,
         fromContracts: e.fromContracts,
-      })),
-    },
+      };
+    }),
   };
 }
 

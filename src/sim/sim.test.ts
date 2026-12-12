@@ -163,7 +163,7 @@ describe('commands', () => {
     const sim = createSim(CONTENT, 77);
     expect(sim.state).toMatchObject({ phase: 'prep', wave: 0, gold: CONTENT.balance.startGold, heroes: [], bench: [], tier: 1 });
     expect(sim.state.shop.heroes.filter(Boolean).length).toBeGreaterThan(0);
-    expect(sim.state.contracts).toHaveLength(CONTENT.balance.contractOffers);
+    expect(sim.state.contracts).toHaveLength(CONTENT.balance.portal.cooldowns.length);
     expect(drainEvents(sim)).toEqual([]);
   });
 });

@@ -21,8 +21,8 @@ function pickFirst(sim: Sim, hero: HeroState, slot: number): string {
 }
 
 describe('talent slots', () => {
-  it('unlock at hero level 1, 4, 8 and 12', () => {
-    expect(SLOT_LEVELS).toEqual([1, 4, 8, 12]);
+  it('unlock at hero level 1, 4, 7 and 10', () => {
+    expect(SLOT_LEVELS).toEqual([1, 4, 7, 10]);
     const sim = createSim(CONTENT, 1);
     const hero = grantHero(sim, 'kaede');
     const open = (): boolean[] => hero.offers.map((o, i) => o !== null || hero.talents[i] !== null);

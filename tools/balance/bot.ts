@@ -1,6 +1,6 @@
 import { CONTENT } from '../../src/data';
 import { PROGRESSION } from '../../src/data/progression';
-import { DT, buildWaves, createSim, deriveHeroStats, runHeadless, spawnHp, type Content } from '../../src/sim';
+import { ARMOR_TYPES, ATTACK_TYPES, DT, buildWaves, createSim, deriveHeroStats, runHeadless, spawnHp, type ArmorType, type Content } from '../../src/sim';
 import { doNothing, passive, sensible, type Policy } from './policy';
 
 /**
@@ -18,6 +18,7 @@ import { doNothing, passive, sensible, type Policy } from './policy';
  *                    or sensible with one part switched off:
  *                    no-contracts, no-talents, no-items, no-command, no-train, no-drops,
  *                    no-matchups; few-contracts signs at most one contract a wave
+ *                    (sensible signs any number, up to a share of the wave it can take)
  *                    (default: sensible and nothing)
  *   --usage          also print gold by source and how often each economy system is used
  *   --share          also print each hero's share of the team's damage
@@ -51,13 +52,18 @@ export interface RunResult {
   goldContracts: number;
   commandBought: number;
   levelsTrained: number;
+  /** Items merged (three into one). */
+  merges: number;
   /** Items regular enemies dropped, and how many of them a hero wore at some point. */
   regularDrops: number;
   dropsWorn: number;
-  /** Share of all damage dealt with a bane bonus. */
-  baneShare: number;
+  /** Share of all damage dealt where the attack type beats the armour type, and where the armour resists it. */
+  strongShare: number;
+  weakShare: number;
   /** Damage each hero dealt (the sim's `totalDamage`, overkill excluded), by hero id. */
   damageByHero: Record<string, number>;
+  /** Spawned enemy HP of each armour type (contract enemies included). */
+  hpByArmor: Record<ArmorType, number>;
 }
 
 const POLICIES: Record<string, () => Policy> = {
@@ -82,10 +88,12 @@ export function playRun(content: Content, seed: number, tier: number, heroPool: 
   const waveSeconds: number[] = [];
   const waveLeaks: number[] = [];
   const gold = { kills: 0, waves: 0, contracts: 0 };
+  let merges = 0;
   const regularDrops = new Set<number>();
   const worn = new Set<number>();
   /** Each fielded hero's latest `totalDamage`, by uid, so a hero sold mid-run still counts. */
   const fielded = new Map<number, { defId: string; total: number }>();
+  const hpByArmor = Object.fromEntries(ARMOR_TYPES.map((a) => [a, 0])) as Record<ArmorType, number>;
   const result = runHeadless(sim, {
     maxSteps: 2_000_000,
     onPrep: (s) => {
@@ -97,6 +105,15 @@ export function playRun(content: Content, seed: number, tier: number, heroPool: 
       if (s.state.enemies.length > peakEnemies) peakEnemies = s.state.enemies.length;
       for (const h of s.state.heroes) fielded.set(h.uid, { defId: h.defId, total: h.totalDamage });
       for (const e of events) {
+        if (e.type === 'waveStart') {
+          const wave = s.waves[e.wave - 1]!;
+          for (const spawn of s.state.spawns) {
+            const def = s.enemyDefs.get(spawn.enemyId)!;
+            const trait = spawn.trait === undefined ? undefined : s.traitDefs.get(spawn.trait);
+            hpByArmor[trait?.armorType ?? def.armorType] += spawnHp(def, wave, trait);
+          }
+        }
+        if (e.type === 'itemsMerged') merges += 1;
         if (e.type === 'kill') gold.kills += e.gold;
         else if (e.type === 'contractResult' && e.success && e.reward.kind === 'gold') gold.contracts += e.reward.amount;
         else if (e.type === 'itemDropped' && s.enemyDefs.get(e.enemyDefId)!.kind === 'regular') regularDrops.add(e.itemUid);
@@ -135,10 +152,13 @@ export function playRun(content: Content, seed: number, tier: number, heroPool: 
     goldContracts: gold.contracts,
     commandBought: s.stats.commandBought,
     levelsTrained: s.stats.levelsTrained,
+    merges,
     regularDrops: regularDrops.size,
     dropsWorn: worn.size,
-    baneShare: s.stats.damage > 0 ? s.stats.baneDamage / s.stats.damage : 0,
+    strongShare: s.stats.damage > 0 ? s.stats.strongDamage / s.stats.damage : 0,
+    weakShare: s.stats.damage > 0 ? s.stats.weakDamage / s.stats.damage : 0,
     damageByHero,
+    hpByArmor,
   };
 }
 
@@ -199,8 +219,10 @@ export function summarizeUsage(label: string, runs: RunResult[]): string {
     pad(avg((r) => r.goldContracts, 0), 7),
     pad(avg((r) => r.commandBought), 8),
     pad(avg((r) => r.levelsTrained), 8),
+    pad(avg((r) => r.merges), 7),
     pad(`${avg((r) => r.dropsWorn)}/${avg((r) => r.regularDrops)}`, 10),
-    pad(`${(100 * mean(runs.map((r) => r.baneShare))).toFixed(1)}%`, 7),
+    pad(`${(100 * mean(runs.map((r) => r.strongShare))).toFixed(1)}%`, 7),
+    pad(`${(100 * mean(runs.map((r) => r.weakShare))).toFixed(1)}%`, 7),
   ].join(' ');
 }
 
@@ -211,8 +233,10 @@ export const USAGE_HEADER = [
   pad('g contr', 7),
   pad('command', 8),
   pad('trained', 8),
+  pad('merges', 7),
   pad('drops', 10),
-  pad('bane', 7),
+  pad('strong', 7),
+  pad('weak', 7),
 ].join(' ');
 
 export const HEADER = [
@@ -256,9 +280,12 @@ function hitsReport(content: Content, firstSeed: number, seeds: number): void {
   }
   const waves = buildWaves(content, 1, 1);
   const minDamage = content.balance.minDamage;
-  const hits = (hp: number, armor: number, damage: number): string => String(Math.ceil(hp / Math.max(minDamage, damage - armor)));
+  // Her attack type against the enemy kind's armour type multiplies what is left after armor.
+  let multiplier = 1;
+  const hits = (hp: number, armor: number, damage: number): string =>
+    String(Math.ceil(hp / Math.max(minDamage, Math.round((damage - armor) * multiplier))));
   const level1 = deriveHeroStats(def, 1, content.balance).damage;
-  console.log(`\nHits to kill, A1, ${def.name}: basic attack, no crit, no talent proc. ${seeds} sensible runs, starter pool; level and damage are medians.`);
+  console.log(`\nHits to kill, A1, ${def.name}: basic attack, no crit, no talent proc, her attack type against the kind's armour type. ${seeds} sensible runs, starter pool; level and damage are medians.`);
   console.log(`${'wave'.padEnd(6)}${'enemy'.padEnd(18)}${pad('hp', 6)}${pad('armor', 6)} ${pad('level 1', 10)} ${pad('XP only', 12)} ${pad('trained', 12)} ${pad('equipped', 12)}`);
   for (const w of marks) {
     const list = samples.get(w)!;
@@ -271,6 +298,7 @@ function hitsReport(content: Content, firstSeed: number, seeds: number): void {
     for (const enemy of content.enemies) {
       if (enemy.kind !== 'regular' || enemy.minWave > w) continue;
       const hp = spawnHp(enemy, wave);
+      multiplier = content.balance.damageTable[def.attack.type][enemy.armorType];
       console.log(
         `${String(w).padEnd(6)}${enemy.name.padEnd(18)}${pad(hp, 6)}${pad(enemy.armor, 6)} ` +
           `${pad(`${hits(hp, enemy.armor, level1)} (${Math.round(level1)})`, 10)} ` +
@@ -346,7 +374,7 @@ export async function main(args: string[]): Promise<void> {
     }
   }
   if (usage) {
-    console.log('\nPer run: gold from kills, wave clears and contract rewards; Command bought; levels trained; regular drops worn/dropped; damage share with a bane bonus.');
+    console.log('\nPer run: gold from kills, wave clears and contract rewards; Command bought; levels trained; items merged; regular drops worn/dropped; damage share dealt strong (type beats armour) and weak (armour resists).');
     console.log(USAGE_HEADER);
     for (const line of usageLines) console.log(line);
   }
@@ -370,6 +398,24 @@ export async function main(args: string[]): Promise<void> {
     }
   }
   if (args.includes('--hits')) hitsReport(content, firstSeed, seeds);
+  if (args.includes('--types')) {
+    console.log('\nEnemy HP by armour type (all runs of a row summed), and the damage multiplier each attack type averages over it.');
+    for (const [label, runs] of perWave) {
+      const hp = Object.fromEntries(ARMOR_TYPES.map((a) => [a, runs.reduce((sum, r) => sum + r.hpByArmor[a], 0)])) as Record<ArmorType, number>;
+      const total = Object.values(hp).reduce((a, b) => a + b, 0);
+      const shares = ARMOR_TYPES.map((a) => `${a} ${((100 * hp[a]) / total).toFixed(1)}%`).join(', ');
+      const means = ATTACK_TYPES.map((t) => `${t} ${(ARMOR_TYPES.reduce((sum, a) => sum + hp[a] * content.balance.damageTable[t][a], 0) / total).toFixed(3)}`).join(', ');
+      console.log(`${label}: ${shares}\n  ${means}`);
+    }
+  }
+  // One line per row for tools that split a table over several processes: label, wins, runs, waves cleared summed.
+  if (args.includes('--raw')) {
+    for (const [label, runs] of perWave) {
+      const cleared = runs.reduce((sum, r) => sum + r.cleared, 0);
+      const hpLeft = runs.filter((r) => r.won).reduce((sum, r) => sum + r.baseHp, 0);
+      console.log(`RAW\t${label}\t${runs.filter((r) => r.won).length}\t${runs.length}\t${cleared}\t${hpLeft}`);
+    }
+  }
   if (args.includes('--share')) {
     console.log('\nShare of the team\'s damage by hero (overkill excluded), all runs of a row summed, and the share of runs that fielded her.');
     for (const [label, runs] of perWave) {

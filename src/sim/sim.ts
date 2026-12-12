@@ -1,7 +1,7 @@
-import { clampTier, enemyModsOf, pickAffixes } from './adventure';
+import { clampTier, enemyModsOf, pickAffixes, traitModsOf } from './adventure';
 import { builderFinish, builderMove, isFinished, newBuilder, updateBuilder } from './builder';
 import { heroAct, updateEnemies } from './combat';
-import { openContracts, rollContracts, setContract, settleContracts } from './contracts';
+import { openContracts, refreshPortal, setContract, settleContracts } from './contracts';
 import { DT, OK, TICK_RATE, fail, type Sim } from './core';
 import { buyCommand, trainHero } from './economy';
 import { benchHero, pickTalent, placeHero, recomputeStats, sellHero } from './heroes';
@@ -42,6 +42,9 @@ export function createSim(content: Content, seed: number, options: SimOptions = 
   for (const r of RARITIES) itemsByRarity[r] = content.items.filter((i) => i.rarity === r);
   const heroPool = (options.heroPool ?? content.heroes.map((h) => h.id)).filter((id) => heroDefs.has(id));
 
+  const traitDefs = new Map(content.waves.traits.map((t) => [t.id, t]));
+  const traitMods = new Map(content.waves.traits.map((t) => [t.id, traitModsOf(affixes, t)]));
+
   const map = buildMap(content.map);
   const sim: Sim = {
     content,
@@ -49,6 +52,8 @@ export function createSim(content: Content, seed: number, options: SimOptions = 
     tier,
     affixes,
     enemyMods: enemyModsOf(affixes),
+    traitDefs,
+    traitMods,
     waves,
     heroDefs,
     talentDefs,
@@ -80,6 +85,7 @@ export function createSim(content: Content, seed: number, options: SimOptions = 
       stash: [],
       shop: { heroes: [], items: [], rerolls: 0, rerollCost: 0 },
       contracts: [],
+      portal: content.balance.portal.cooldowns.map((_, i) => ({ difficulty: i + 1, readyWave: 0 })),
       stats: {
         kills: 0,
         leaks: 0,
@@ -92,14 +98,15 @@ export function createSim(content: Content, seed: number, options: SimOptions = 
         commandBought: 0,
         levelsTrained: 0,
         itemsDropped: 0,
-        baneDamage: 0,
+        strongDamage: 0,
+        weakDamage: 0,
       },
     },
     events: [],
   };
   sim.state.shop = emptyShop(sim);
   openShop(sim);
-  rollContracts(sim);
+  refreshPortal(sim);
   sim.events = []; // the opening rolls are not news
   return sim;
 }
@@ -196,7 +203,7 @@ function startWave(sim: Sim): CommandResult {
     h.waveKills = 0;
     h.waveTopHit = 0;
   }
-  sim.events.push({ type: 'waveStart', wave: wave.number, kind: wave.kind, contracts: s.contracts.length });
+  sim.events.push({ type: 'waveStart', wave: wave.number, kind: wave.kind, contracts: s.contracts.filter((c) => c.accepted).length });
   return OK;
 }
 
@@ -238,7 +245,8 @@ function spawnDue(sim: Sim, wave: WaveDef): void {
   while (s.spawnCursor < s.spawns.length && s.spawns[s.spawnCursor]!.t <= s.waveTime) {
     const spawn = s.spawns[s.spawnCursor]!;
     const def = sim.enemyDefs.get(spawn.enemyId)!;
-    const hp = spawnHp(def, wave);
+    const trait = spawn.trait === undefined ? undefined : sim.traitDefs.get(spawn.trait);
+    const hp = spawnHp(def, wave, trait);
     const start = sim.map.points[0]!;
     s.enemies.push({
       id: s.nextId++,
@@ -255,6 +263,8 @@ function spawnDue(sim: Sim, wave: WaveDef): void {
       pushGate: 0,
       statuses: [],
       contractId: spawn.contractId ?? null,
+      armorType: trait?.armorType ?? def.armorType,
+      trait: trait ? trait.id : null,
       damageBy: {},
     });
     s.spawnCursor += 1;
@@ -293,5 +303,5 @@ function endWave(sim: Sim, wave: WaveDef): void {
   }
   s.phase = 'prep';
   openShop(sim);
-  rollContracts(sim);
+  refreshPortal(sim);
 }

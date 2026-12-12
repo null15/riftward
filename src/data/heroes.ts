@@ -1,4 +1,4 @@
-import type { HeroDef } from '../sim/types';
+import type { AttackType, HeroDef } from '../sim/types';
 import {
   ALL,
   TARGET,
@@ -29,6 +29,15 @@ import {
   ultimate,
 } from './fx';
 
+/** Names of the attack types, for the HUD (DESIGN.md 3.2). */
+export const ATTACK_TYPE_NAMES: Record<AttackType, string> = {
+  light: 'Light',
+  heavy: 'Heavy',
+  piercing: 'Piercing',
+  arcane: 'Arcane',
+  celestial: 'Celestial',
+};
+
 /**
  * Hero roster. To add a hero: add an entry here and its assets. Attack styles,
  * talents and their numbers are data in the effect vocabulary of sim/types.ts
@@ -47,7 +56,7 @@ export const HEROES: HeroDef[] = [
     rarity: 'common',
     baseAttributes: { str: 24, agi: 12, int: 8 },
     growth: { str: 3.2, agi: 1.2, int: 0.8 },
-    attack: { baseDamage: 28, baseSpeed: 0.85, range: 2.7 },
+    attack: { type: 'heavy', baseDamage: 28, baseSpeed: 0.85, range: 2.7 },
     innate: [on('hit', [stun(TARGET, 0.6)], { chance: 0.2 })],
     talents: [
       active('brann.shield-slam', 'Shield Slam', cast(7, 25, 'first', [damage(TARGET, { ad: 1.6 }), stun(TARGET, 1)])),
@@ -84,7 +93,6 @@ export const HEROES: HeroDef[] = [
         on('hit', [stun(TARGET, 0.8)], { every: 3 }),
       ),
     ],
-    bane: 'construct',
     visual: { color: '#ff7a59', fx: 'slash' },
   },
   {
@@ -96,7 +104,7 @@ export const HEROES: HeroDef[] = [
     rarity: 'common',
     baseAttributes: { str: 10, agi: 12, int: 22 },
     growth: { str: 0.9, agi: 1.1, int: 3 },
-    attack: { baseDamage: 9, baseSpeed: 0.85, range: 4.3 },
+    attack: { type: 'arcane', baseDamage: 9, baseSpeed: 0.85, range: 4.3 },
     innate: [on('hit', [damage(chain(2, 1.8, 0.8, true), { ap: 0.45 })])],
     talents: [
       active('orrin.thunderclap', 'Thunderclap', cast(8, 35, 'self', [damage(nova(2), { ap: 1.6 }), stun(nova(2), 0.6)])),
@@ -124,7 +132,6 @@ export const HEROES: HeroDef[] = [
         on('cast', [mana(15), buffAllies(3, 5, [pct('attackSpeed', 0.2)])]),
       ),
     ],
-    bane: 'horde',
     visual: { color: '#b48cff', fx: 'lightning' },
   },
   {
@@ -136,7 +143,7 @@ export const HEROES: HeroDef[] = [
     rarity: 'uncommon',
     baseAttributes: { str: 11, agi: 22, int: 12 },
     growth: { str: 1, agi: 2.8, int: 1.2 },
-    attack: { baseDamage: 14, baseSpeed: 1, range: 5.4 },
+    attack: { type: 'piercing', baseDamage: 14, baseSpeed: 1, range: 5.4 },
     innate: [on('hit', [damage(line(4, 0.6, true), { ad: 0.6 })], { every: 4 })],
     talents: [
       active('juno.piercing-round', 'Piercing Round', cast(6, 25, 'first', [damage(line(6, 0.8), { ad: 2 })])),
@@ -160,7 +167,6 @@ export const HEROES: HeroDef[] = [
         on('hit', [mark(TARGET, 0.12, 3)]),
       ),
     ],
-    bane: 'spirit',
     visual: { color: '#f2c14e', fx: 'shot' },
   },
   {
@@ -172,7 +178,7 @@ export const HEROES: HeroDef[] = [
     rarity: 'uncommon',
     baseAttributes: { str: 22, agi: 13, int: 9 },
     growth: { str: 3, agi: 1.3, int: 0.9 },
-    attack: { baseDamage: 18, baseSpeed: 0.9, range: 3.1 },
+    attack: { type: 'heavy', baseDamage: 18, baseSpeed: 0.9, range: 3.1 },
     innate: [on('hit', [damage(circle(1.2, true), { ad: 0.45 })])],
     talents: [
       active(
@@ -204,7 +210,6 @@ export const HEROES: HeroDef[] = [
         on('kill', [buffAllies(3, 4, [pct('attackSpeed', 0.1)])]),
       ),
     ],
-    bane: 'elite',
     visual: { color: '#e05d8c', fx: 'smash' },
   },
   {
@@ -216,7 +221,7 @@ export const HEROES: HeroDef[] = [
     rarity: 'rare',
     baseAttributes: { str: 13, agi: 25, int: 9 },
     growth: { str: 1.3, agi: 3, int: 0.9 },
-    attack: { baseDamage: 10, baseSpeed: 1.25, range: 3.5 },
+    attack: { type: 'light', baseDamage: 10, baseSpeed: 1.25, range: 3.5 },
     innate: [stats(add('critChance', 0.1))],
     talents: [
       active('kaede.wind-slash', 'Wind Slash', cast(5, 20, 'first', [damage(line(3.5, 1), { ad: 1.4 })])),
@@ -258,7 +263,6 @@ export const HEROES: HeroDef[] = [
         on('crit', [damage(chain(2, 2, 1, true), { ad: 0.7 })]),
       ),
     ],
-    bane: 'boss',
     visual: { color: '#58e39a', fx: 'slash' },
   },
   {
@@ -270,7 +274,7 @@ export const HEROES: HeroDef[] = [
     rarity: 'rare',
     baseAttributes: { str: 9, agi: 11, int: 26 },
     growth: { str: 0.8, agi: 1.1, int: 3.3 },
-    attack: { baseDamage: 14, baseSpeed: 0.7, range: 4.8 },
+    attack: { type: 'arcane', baseDamage: 14, baseSpeed: 0.7, range: 4.8 },
     innate: [on('hit', [damage(circle(1.3, true), { ap: 0.6 })])],
     talents: [
       active('lysa.void-bolt', 'Void Bolt', cast(6, 35, 'first', [damage(circle(1.3), { ap: 2.2 })])),
@@ -301,7 +305,6 @@ export const HEROES: HeroDef[] = [
         cast(28, 85, 'cluster', [knockback(circle(2.2), 3), damage(circle(2.2), { ap: 2.5 }), slow(circle(2.2), 0.6, 4)]),
       ),
     ],
-    bane: 'spirit',
     visual: { color: '#7aa2ff', fx: 'orb' },
   },
   {
@@ -313,7 +316,7 @@ export const HEROES: HeroDef[] = [
     rarity: 'epic',
     baseAttributes: { str: 10, agi: 14, int: 28 },
     growth: { str: 0.9, agi: 1.3, int: 3.6 },
-    attack: { baseDamage: 12, baseSpeed: 0.8, range: 5.1 },
+    attack: { type: 'celestial', baseDamage: 12, baseSpeed: 0.8, range: 5.1 },
     innate: [on('hit', [damage(line(4.5, 0.7, true), { ap: 0.5 })])],
     talents: [
       active('ilyra.starfall', 'Starfall', cast(8, 40, 'cluster', [damage(circle(1.6), { ap: 2.4 })])),
@@ -341,7 +344,6 @@ export const HEROES: HeroDef[] = [
         on('hit', [damage(line(4.5, 0.7, true), { ap: 0.4 })]),
       ),
     ],
-    bane: 'horde',
     visual: { color: '#6fe9ff', fx: 'beam' },
   },
   {
@@ -353,7 +355,7 @@ export const HEROES: HeroDef[] = [
     rarity: 'legendary',
     baseAttributes: { str: 28, agi: 14, int: 14 },
     growth: { str: 3.6, agi: 1.3, int: 1.4 },
-    attack: { baseDamage: 26, baseSpeed: 0.75, range: 3.7 },
+    attack: { type: 'celestial', baseDamage: 26, baseSpeed: 0.75, range: 3.7 },
     innate: [
       on('hit', [burn(TARGET, { ad: 0.25 }, 3)]),
       on('hit', [damage(circle(1.3), { ad: 0.8 }), stun(circle(1.3), 0.5)], { every: 4 }),
@@ -378,7 +380,6 @@ export const HEROES: HeroDef[] = [
         aura(3.5, pct('damage', 0.15), pct('attackSpeed', 0.15), add('critChance', 0.1)),
       ),
     ],
-    bane: 'construct',
     visual: { color: '#ffd66b', fx: 'orb' },
   },
   {
@@ -390,7 +391,7 @@ export const HEROES: HeroDef[] = [
     rarity: 'rare',
     baseAttributes: { str: 11, agi: 24, int: 12 },
     growth: { str: 1.1, agi: 2.9, int: 1.2 },
-    attack: { baseDamage: 15, baseSpeed: 0.95, range: 4.9 },
+    attack: { type: 'piercing', baseDamage: 15, baseSpeed: 0.95, range: 4.9 },
     innate: [on('hit', [damage(chain(2, 2.2, 0.8, true), { ad: 0.7 })], { every: 3 })],
     talents: [
       active(
@@ -412,7 +413,6 @@ export const HEROES: HeroDef[] = [
       ultimate('elowen.splitting-arrows', 'Splitting Arrows', on('hit', [damage(chain(3, 2.2, 0.8, true), { ad: 0.45 })])),
       ultimate('elowen.heartseeker', 'Heartseeker', cast(20, 60, 'strongest', [mark(TARGET, 0.3, 6), damage(TARGET, { ad: 4.5 })])),
     ],
-    bane: 'elite',
     visual: { color: '#8fd66a', fx: 'shot' },
   },
 ];

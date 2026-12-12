@@ -1,5 +1,5 @@
 import type { BuildingId } from '@/data/buildings';
-import type { Attribute, Command, EnemyGroup, GameSpeed, Phase, Rarity, RunStats, TalentKind, WaveKind } from '@/sim';
+import type { ArmorType, AttackType, Attribute, Command, GameSpeed, Phase, Rarity, RunStats, TalentKind, WaveKind } from '@/sim';
 
 /**
  * What the HUD shows. The app layer builds a snapshot from sim state; the UI
@@ -31,7 +31,7 @@ export interface TopView {
   fielded: number;
   /** Talent offers waiting for a pick, over all owned heroes. */
   talentsWaiting: number;
-  /** Portal contracts signed for the next wave, and the most allowed. */
+  /** Portal contracts signed for the next wave, and the number of Portal slots (no other limit). */
   contractsSigned: number;
   contractsMax: number;
   /** Short message about the last command that failed, or a hint. */
@@ -238,6 +238,9 @@ export interface TalentCardView {
 
 export interface ContractView {
   id: number;
+  /** Its Portal slot, 0 (left) to 4 (right), and its difficulty, 1 (easiest) to 5 (hardest). */
+  slot: number;
+  difficulty: number;
   name: string;
   enemyName: string;
   enemyKind: 'regular' | 'elite' | 'boss';
@@ -247,12 +250,28 @@ export interface ContractView {
   leaked: boolean;
 }
 
+/** One Portal slot (DESIGN.md 3.5, ask A18), left (easiest) to right (hardest). */
+export interface PortalSlotView {
+  slot: number;
+  /** 1 (easiest) to 5 (hardest): the HUD's difficulty mark. */
+  difficulty: number;
+  /** The contract in the slot, or null while it cools down. */
+  contract: ContractView | null;
+  /** Prep phases until an empty slot refills (1 = before the wave after next); 0 while it holds a contract. */
+  readyIn: number;
+}
+
 export interface ContractsView {
-  /** Offers can be signed between waves. During a wave the list shows the signed ones. */
+  /** Offers can be signed between waves, any number of them. */
   open: boolean;
+  /** The number of Portal slots: there is no other limit on signing. */
   max: number;
   accepted: number;
+  /** The contracts in the slots, left to right: offers, signed ones, and during a wave those that wait. */
   list: ContractView[];
+  // TODO(lead): ask A18 wants five slots left (easy) to right (hard) with a difficulty mark and the
+  // cooldown of an empty slot; `slots` has them.
+  slots: PortalSlotView[];
 }
 
 export interface SummaryView {
@@ -430,21 +449,35 @@ export interface TrainView {
   canTrain: boolean;
 }
 
-export interface BaneView {
+/** One armour type and the multiplier an attack type deals to it. */
+export interface ArmorMatchView {
+  armorType: ArmorType;
+  /** "Heavy", "Unarmoured" ... */
+  name: string;
+  /** 1.5 = 50% more damage, 0.6 = 40% less. */
+  multiplier: number;
+}
+
+/** A hero's attack type and how it fares against each armour type (DESIGN.md 3.2). */
+export interface MatchupView {
   heroId: string;
   /** Her first name, as the HUD names heroes in sentences. */
   heroName: string;
-  group: EnemyGroup;
-  groupName: string;
-  /** Damage bonus against the group, 0.3 = 30% more. */
-  bonus: number;
+  attackType: AttackType;
+  attackName: string;
+  /** Armour types she deals more damage to, best first. */
+  strong: ArmorMatchView[];
+  /** Armour types that resist her, most resistant first. */
+  weak: ArmorMatchView[];
 }
 
 export interface WaveEnemyView {
   enemyId: string;
   name: string;
-  group: EnemyGroup;
-  groupName: string;
+  armorType: ArmorType;
+  armorName: string;
+  /** The pack's wave trait (Swift, Winged ...), or null. */
+  trait: { id: string; name: string; description: string } | null;
   count: number;
   /** How many of `count` signed portal contracts add. */
   fromContracts: number;
@@ -460,10 +493,15 @@ export interface EconomyView {
   command: CommandView;
   /** One entry per owned hero, field first, then bench. */
   train: TrainView[];
-  /** The bane of every hero in the content, for hero cards and Tavern offers. */
-  banes: BaneView[];
+  /** The attack type and matchups of every hero in the content, for hero cards and Tavern offers. */
+  matchups: MatchupView[];
   /** Between waves the next wave with the contracts signed so far; during a wave the running one. Null after the last wave. */
   nextWave: NextWaveView | null;
+  /**
+   * The next three waves (fewer at the end of the run): between waves the coming one, with the
+   * contracts signed so far, and the two after it; during a wave the three after the running one.
+   */
+  upcoming: NextWaveView[];
 }
 
 export interface HudSnapshot {
@@ -485,7 +523,7 @@ export interface HudSnapshot {
   result: ResultView | null;
   account: AccountView;
   menu: MenuView;
-  /** Command, Train, banes and the coming wave. */
+  /** Command, Train, matchups and the coming wave. */
   economy: EconomyView;
 }
 
