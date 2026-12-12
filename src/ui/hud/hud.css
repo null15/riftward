@@ -391,6 +391,20 @@
 /* Builder: the player's unit that owns focus fire. */
 .hud .builder-card .b-order { display: flex; align-items: center; justify-content: space-between; margin-top: 4px; }
 .hud .builder-card .b-order .nm.none { color: var(--ink-lo); font-weight: 600; }
+.hud .builder-card .b-order + .b-order { margin-top: 8px; }
+.hud .builder-card .b-wait { margin: 6px 4px 0; color: #f0c779; }
+
+/* Unfinished heroes (DESIGN.md 3.2): a pale portrait with the Builder's progress in a small well. */
+.hud .medal.unfinished > img { filter: saturate(0.2) brightness(1.08) contrast(0.82); }
+.hud .c-port .fin { position: absolute; left: 6px; right: 6px; bottom: 6px; display: flex; align-items: center; gap: 6px; padding: 4px 6px;
+  border-radius: 3px; background: rgba(6, 8, 10, 0.78); box-shadow: inset 0 0 0 1px #2b323a, inset 0 2px 6px rgba(0, 0, 0, 0.5); z-index: 1; }
+.hud .c-port .fin .xp { flex: 1; height: 6px; }
+.hud .c-port .fin .num { font: 800 14px/1 var(--f); color: var(--ink-hi); min-width: 34px; text-align: right; }
+.hud .fin-line.waiting { color: #f0c779; }
+.hud .fin-line.walking, .hud .fin-line.working { color: var(--accent); }
+.hud .chip .fin-chip { position: absolute; left: 4px; right: 4px; bottom: 4px; height: 5px; border-radius: 2px; background: #0c0f12;
+  box-shadow: inset 0 0 0 1px #3d4650; overflow: hidden; z-index: 1; }
+.hud .chip .fin-chip > i { display: block; height: 100%; background: linear-gradient(90deg, var(--accent-deep), var(--accent)); }
 .hud .target-tip { position: absolute; left: 50%; bottom: 76px; transform: translateX(-50%); padding: 8px 16px; white-space: nowrap; text-align: center; }
 .hud .target-tip .cap { font-size: 16px; }
 .hud .builder-chip .chip { display: grid; place-items: center; background: linear-gradient(#2a3139, #161b20); }

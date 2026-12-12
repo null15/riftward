@@ -290,16 +290,18 @@ Consequences:
   has a portrait. No HUD code is written until the owner picks a direction.
 - **Setting:** dimensional rift fantasy. A citadel at the crossroads of worlds.
   Heroes are pulled in from different dimensions, enemies pour out of rifts.
-- **Map and placement (owner, 2026-12-11):** fixed enemy road. There are no
-  hero spots: a hero can be built on any free cell of buildable ground, the
-  way Warcraft III maps allow building on one terrain texture only. Buildable
-  ground is the lawn (bright grass, `MapDef.buildAreas`); the road is stone;
-  the rest of the island is worn, dark ground. A hero stands on a square pad
-  in its own colour, as in the owner's reference. Free cells are marked with
-  light only, and only while a hero is being placed: every free lawn cell,
-  and the cell under the pointer (green if a hero fits, red if not). Rejected
-  earlier the same day: a carpet of stone build tiles along the road, and
-  fixed hero spots.
+- **Map and placement (owner, 2026-12-11; widened 2026-12-12):** fixed enemy
+  road. There are no hero spots. Since the second playtest (owner,
+  2026-12-12: "you can place the hero on ANY tile, dont make pre-determined
+  slots to build") a hero can stand on any cell of the map that is not road
+  and not under a building (`MapDef.buildAreas` is gone). All of that ground
+  is the same bright grass; the road is stone; the island outside the map is
+  worn, dark ground. A hero stands on a square pad in its own colour, as in
+  the owner's reference. Free cells are marked with light only, and only
+  while a hero is being placed: every free cell a hero may stand on, and the
+  cell under the pointer (green if a hero fits, red if not). Rejected on
+  2026-12-11: a carpet of stone build tiles along the road, fixed hero
+  spots; and on 2026-12-12, lawn areas that limited where heroes go.
 - **Scale references (owner, 2026-12-11):** two Warcraft III anime tower
   defense maps. The version with a road one cell wide and the whole map on
   screen was called "too miniature". Measured on the references and on the
@@ -331,8 +333,8 @@ Consequences:
     what walks on it.
   - A low dark kerb outlines the road. Rounded road corners, as in the
     reference, are not built yet.
-  - Grass is bright and even, without a grid. Lawn is brighter than the
-    ground no hero can stand on.
+  - Grass is bright and even, without a grid. The map's grass is brighter
+    than the island's ground outside the map, where no hero can stand.
   - Each hero stands inside its own cell on a pad in its colour. The front
     row of a lawn block does not hide the cells of the row behind it.
   - Not matched on purpose: the view shows 13.6 cells across where the
@@ -367,8 +369,8 @@ Consequences:
   `src/data/buildings.ts`. The Tavern (T) sells heroes, the Armoury (I)
   sells items and forges three into one, the Portal (P) holds the contracts.
   The Armoury opens with I, for items, because A pans the camera. `buildMap`
-  refuses a building on the road, the lawn, another building or off the
-  grid. One window is open at a time; opening one deselects the hero,
+  refuses a building on the road, on another building or off the grid; the
+  cells under a building are the only grass a hero cannot stand on. One window is open at a time; opening one deselects the hero,
   selecting a hero closes it, and hiring a hero closes the Tavern so her
   card can open. Each window has its own Reroll, which rerolls only that
   building's offers; both share one price that rises within a prep phase.
@@ -470,14 +472,24 @@ asks for a second press within 3 s, since it abandons the run.
 Owner: "There should be a tutorial for first time playthrough to tell them
 about Tavern, Items etc. It does not need to be extensive, just simple."
 `src/app/tutorial.ts` holds a short ordered list of tips: hire a hero (points
-at the Tavern), place her, start the wave (points at Start wave), focus fire,
-buy items (points at the Armoury), give her the item, pick a talent, train a
-hero (once gold buys a level, from wave 2), portal contracts, and Command
-(from wave 3, points at the Tavern). One tip shows at a time, when the game reaches its moment, as a
-small graphite plate with an arrow and a soft ring around its target
-(`src/ui/hud/Tutorial.tsx`). A tip ends by itself when the player does what it
-says, or with "Got it"; "Skip tips" ends them all. The place in the list is
-saved per browser under `riftward.tutorial`, so the tips show once.
+at the Tavern), place her (any lit grass cell), the Builder finishes her
+(points at the Builder; it also says that a right-click on an unfinished
+hero sends the Builder there), start the wave (points at Start wave), focus
+fire, Command (points at the flag on the top bar), buy items (points at the
+Armoury), give her the item, pick a talent, train a hero (once gold buys a
+level, from wave 2) and portal contracts. One tip shows at a time, when the
+game reaches its moment, as a small graphite plate with an arrow and a soft
+ring around its target (`src/ui/hud/Tutorial.tsx`). A tip ends by itself
+when the player does what it says, or with "Got it"; "Skip tips" ends them
+all. The place in the list is saved per browser under `riftward.tutorial`,
+so the tips show once. Command is an early tip (2026-12-12, after Command
+began at 1): it shows right after wave 1, or sooner, ahead of its place in
+the list, the moment a hero waits on the bench while the field is full.
+The Builder tip ends by itself when the Builder finishes her, which can
+take four seconds, so the game keeps it up at least 9 seconds unless the
+player presses "Got it" or starts the wave. A save from the first list
+(before the Builder tip) keeps the tips it had done; each such player sees
+the Builder tip once.
 
 ### 3.1 Run loop
 
@@ -549,12 +561,12 @@ saved per browser under `riftward.tutorial`, so the tips show once.
 - Inventory: 6 slots (2 by 3), like Warcraft III.
 - Focus fire belongs to the Builder (DEFAULT, 2026-12-12; owner: "Builder should
   have the focus fire ability. All towers focus the unit the builder focus fire
-  on"). The Builder is a plain chalk stickman with an ink outline on its own
-  cell off the road (`MapDef.builder`, `src/render/builder.ts`); it does not
-  move or build, and cosmetics wait for later. It stands outside the opening
-  view (every cell in that view is road or lawn), so a stickman chip heads the
-  roster: a click selects the Builder and turns the camera to it, and the
-  focus-fire tip points at the chip. Click it for its window: Focus
+  on"). The Builder is a plain chalk stickman with an ink outline
+  (`src/render/builder.ts`); cosmetics wait for later. It starts on its own
+  cell off the road (`MapDef.builder`) and walks (next bullet). It starts
+  outside the opening view, so a stickman chip heads the roster: a click
+  selects the Builder and turns the camera to it, and the focus-fire tip
+  points at the chip. Click it for its window: Focus
   fire (F) arms the order and the next click on an enemy gives it; Clear drops
   it. A right-click on an enemy gives the same order from anywhere, whatever is
   selected. The order is for every hero: the Builder turns, points, a line runs
@@ -562,6 +574,37 @@ saved per browser under `riftward.tutorial`, so the tips show once.
   stands. The hero card has no Focus button, and a drag-selected group has no
   order of its own. The sim still accepts per-hero orders (`setFocus` with
   `heroUids`); nothing in the HUD sends one.
+- **The Builder walks and finishes heroes** (LOCKED by the owner, 2026-12-12,
+  second playtest: "Builder should be able to move ... When you decide on a
+  spot, it will be 0% progress, you can right click builder to "train/finish"
+  the hero (not really building since its not a tower). Placing will also
+  automatically make the builder move there to "train" her. If you place two
+  in a row, it prioritize the last one, and the other one you must right
+  click"). The Builder is sim state (`state.builder`, `src/sim/builder.ts`):
+  a position in cells, a route and at most one job. It walks 3.5 cells a
+  second (`BALANCE.builder`) in eight directions around buildings, and may
+  cross the road and hero cells. A hero placed from the bench (after buying
+  her, or back from the bench) starts unfinished at 0%. Unfinished, she does
+  not attack, cast, give auras or earn experience, and takes no share of kill
+  or contract experience; she counts against Command, and she may still be
+  given items and talents, benched or sold. Placing a hero sends the Builder
+  to her at once, replacing its job: the last placed wins. It walks to the
+  nearest free cell beside her (grass before road), stands there and fills
+  her progress over 2.5 seconds at 1x; then she fights, with a small burst.
+  An earlier unfinished hero waits until the player right-clicks her (with
+  or without the Builder selected; `builderFinish`). With the Builder
+  selected, a right-click on open ground walks it there (`builderMove`) and
+  drops its job. Progress is kept when the Builder leaves; benching resets
+  it. The finish action is called Finish, never Train (that buys a level) or
+  Build. The Builder works in the prep phase, which stays untimed: there
+  `step` moves only the Builder. It keeps working during combat. The balance
+  bot and `runHeadless` let the Builder finish every hero before each wave
+  (`finishHeroes`), sending it to each waiting hero in turn. Focus fire is an
+  order, not a walk: a busy Builder can still give it. On the field an
+  unfinished hero is drawn pale, like a chalk sketch, on a dimmed pad, with a
+  ring under her that fills clockwise (it glints while the Builder works);
+  the Builder walks with a stride, faces where it goes, leans in and sketches
+  with one hand while it works, and her finish rises in a burst with "Ready".
 - Enemy card (DEFAULT, 2026-12-12; `src/ui/hud/EnemyCard.tsx`, `enemyView` in
   `src/app/snapshot.ts`). A left click on an enemy shows its card in the
   building window's place, with a red ring under the enemy: name, kind, health,
@@ -659,11 +702,23 @@ saved per browser under `riftward.tutorial`, so the tips show once.
 - **Command** (DEFAULT, 2026-12-12; the owner's "buying extra food (it's not
   called food) to be able to deploy another hero"): the most heroes that may
   stand on the field at once. Benched heroes do not count. A run starts with
-  4 (3 in the first version, before the early mobs got tougher; section
-  3.6); each purchase at the Tavern adds one, between waves, up to 8 (the
-  roster). Prices: 40, 80, 120 and 160 gold for the 5th to the 8th. Placing a hero from the bench over the
-  cap is refused (in combat too); moving a hero on the field is not. Named
-  Command: short, and it says what it limits.
+  1 (owner, 2026-12-12, second playtest: "start should be 1/1"; it was 4,
+  and 3 in the first version); each purchase at the Tavern adds one, between
+  waves, up to 8 (the roster). Prices (`BALANCE.command.prices`): 5, 5, 10
+  and 20 gold for the 2nd to the 5th hero, then 50, 80 and 110 for the 6th
+  to the 8th. The cheap first steps keep the bot's team growing on waves 2
+  to 5 about as it did with 4 for free; a steady 5-gold step or a +10 start
+  gold left Adventure 1 at 85 to 89% (section 3.7). Placing a hero from the
+  bench over the cap is refused (in combat too); moving a hero on the field
+  is not. Named Command: short, and it says what it limits.
+- **Moving a hero costs gold** (LOCKED by the owner, 2026-12-12: "Move should
+  also cost gold and the more you move a specific hero, the more it will
+  start to cost"). Moving a hero already on the field, between waves only,
+  costs 10 gold, then 15 more for each earlier move of hers (10, 25, 40 ...;
+  `BALANCE.move`). A move is instant and keeps her finish progress. Benching
+  her and placing her again is free, but she starts over at 0% and waits for
+  the Builder, so between waves (untimed) a player who waits can always
+  avoid the fee; the fee buys the Builder's time, not the cell.
 - **Drops from regular enemies** (DEFAULT, 2026-12-12; owner: "Mobs and
   extra mobs can also have chance to drop stuff"): a kill drops an item into
   the stash with chance 0.4% times the enemy's threat (0.4% for a Rift
@@ -675,7 +730,12 @@ saved per browser under `riftward.tutorial`, so the tips show once.
 - **Economy in the HUD** (DEFAULT, 2026-12-12). A flag badge on the top bar
   shows Command as heroes on the field over the cap and opens the Tavern; the
   Tavern's footer has Command (key C) beside Reroll, with its price. The hero
-  card's orders are Move, Bench, Train (key L, with its price) and Sell. A
+  card's orders are Move (M, with its gold price; greyed with the reason when
+  gold is short), Bench, Train (key L, with its price) and Sell. An
+  unfinished hero's portrait is pale with a progress well and her card says
+  whether the Builder is finishing her, on the way, or not coming ("Waiting
+  for the Builder"); her roster chip has a thin progress bar. The Builder's
+  card shows its job with progress and lists the heroes waiting for it. A
   hero's bane ("+30% vs Constructs") is the line under her class on her card
   and under her name on a Tavern offer. The enemy card names its group and the
   heroes who deal it extra damage. Between waves a small plate above Start
@@ -834,36 +894,43 @@ saved per browser under `riftward.tutorial`, so the tips show once.
   | Adventure | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 |
   | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
   | Target, real | 90% | 75% | 60% | | 40% | | 25% | | | 10 to 15% |
-  | Bot, real | 91% | 76% | 63% | 51% | 39% | 29% | 22% | 16% | 14% | 12% |
-  | Bot, starter | 91% | 55% | 26% | 22% | 16% | 12% | 8% | 4% | 2% | 5% |
-  | Bot, all | 98% | 90% | 63% | 51% | 39% | 29% | 22% | 16% | 14% | 12% |
+  | Bot, real | 90% | 75% | 64% | 52% | 38% | 27% | 22% | 14% | 16% | 13% |
+  | Bot, starter | 90% | 58% | 22% | 19% | 12% | 8% | 6% | 5% | 5% | 5% |
+  | Bot, all | 98% | 88% | 64% | 52% | 38% | 27% | 22% | 14% | 16% | 13% |
 
-  - Met, within the noise: every real target. Adventure 3 is 3 points easy
-    and Adventure 7 3.5 points hard. The win rate falls from tier to tier
-    in the real row; the starter row's last three cells (4, 2, 5%) are
-    within the noise of each other.
+  - Retuned on 2026-12-12 when Command began at 1 (section 3.4), by
+    Command's prices only. The real row's 600-seed cells are Adventures 1,
+    2, 3, 5, 7 and 10; 4, 6, 8 and 9 are 300 seeds. Before (Command 4,
+    the same seeds for every cell): real 91, 76, 63, 48, 39, 28, 22, 15,
+    12 and 11%; starter 91, 55, 26, 22, 16, 12, 8, 4, 2 and 5%; all 98%
+    and 90% on 1 and 2.
+  - Met, within the noise: every real target. Adventure 3 is 4 points easy.
+    Adventures 8 and 9 (14 and 16%, 300 seeds) are within the noise of each
+    other; the starter row's last four cells are too.
   - The previous pass (before the tough early mobs of section 3.6) had 93,
     76, 56, 49, 42, 29, 25, 19, 17 and 14%, with HP 1.10, 1.26, 1.39 (3 to
     6), 1.44, 1.51, 1.54 and 1.58.
-  - Adventure 1 lives: the bot's winning runs keep 15.6 of 20 lives on
-    average. The waves that cost lives are wave 2 (a lone hero), the
+  - Adventure 1 lives: the bot's winning runs keep 14.8 of 20 lives on
+    average (15.7 before Command began at 1). The waves that cost lives are wave 2 (a lone hero), the
     elite waves 5 and 15 (lives lost in about one run in four on each) and
     the late waves.
-  - Runs on Adventure 10 clear 17 waves on average.
+  - Runs on Adventure 10 clear 16.7 waves on average (17.1 before).
   - Run length: about 54 game seconds per wave, 22 minutes a run on
     Adventure 1 and 3.
   - Policies on Adventure 1 (30 seeds, a new account's heroes): doing
     nothing loses on wave 3. **Passive** (DEFAULT, 2026-12-12, from the
-    owner's playtest: buys one or two heroes, picks talents, never trains,
-    never buys items, Command or rerolls, never signs a contract) loses
-    every run: its first leak is on wave 5 (wave 2 in one run), it loses
-    lives on most waves after that and dies on waves 7 to 11 (8.3 cleared on
-    average). Heroes only (heroes and Command; no items, talents,
-    contracts, rerolls or Train) loses every run by wave 12 (9.8 cleared).
+    owner's playtest: buys one or two heroes and the Command the second
+    needs, picks talents, never trains, never buys items or rerolls, never
+    signs a contract) loses every run: its first leak is on wave 5 (wave 2
+    in one run), it loses lives on most waves after that and dies on waves
+    7 to 11 (8.3 cleared on average). Heroes only (heroes and Command; no
+    items, talents, contracts, rerolls or Train) loses every run by wave 12
+    (9.8 cleared). Re-measured with Command at 1: the same.
 - **Economy systems in the bot** (2026-12-12, final tuning, 300 seeds per
   cell, bot seeds 1 to 300, real pool). Use per run of the sensible policy,
-  Adventure 1 / 3 / 5: Command bought 1.0 / 3.8 / 3.5 (on top of the four a
-  run starts with); levels trained 12.9 / 16.3 / 14.1; regular-enemy drops
+  Adventure 1 / 3 / 5: Command bought 4.0 / 6.8 / 6.6 on top of the one a
+  run starts with (1.0 / 3.8 / 3.5 on top of four before, so the same
+  team sizes); levels trained 12.9 / 16.3 / 14.1; regular-enemy drops
   12.4 / 9.9 / 7.8, of which a hero wore 4.8 / 7.6 / 6.4 at some point (the
   bot does not track whether the rest were merged, sold or left in the
   stash); damage dealt with a bane bonus 20% / 22% / 21%. Win rate with one
@@ -873,6 +940,7 @@ saved per browser under `riftward.tutorial`, so the tips show once.
   | --- | --- | --- | --- |
   | Sensible | 92% | 64% | 39% |
   | No Command bought (4 heroes) | 81% | 28% | 16% |
+  | No Command bought (1 hero; Command starting at 1) | 0% | 0% | 0% |
   | No Train | 91% | 50% | 22% |
   | Dropped items left unused | 84% | 52% | 31% |
   | Bane bonuses zero (content) | 82% | 42% | 22% |
@@ -880,7 +948,9 @@ saved per browser under `riftward.tutorial`, so the tips show once.
   | At most one contract a wave | 82% | 60% | 31% |
   | No contracts | 42% | 13% | 6% |
 
-  A cell is plus or minus 5. Every system but the bot's matchup preference
+  Every row but the last Command row was measured with Command starting at
+  4; with Command at 1 the sensible row is 90%, 64% and 38%, and the other
+  rows were not measured again. A cell is plus or minus 5. Every system but the bot's matchup preference
   matters from Adventure 3. On Adventure 1, Train (1 point) is inside the
   noise: a new account's five heroes hold it without trained levels. The
   bane bonuses cost 10 to 22 points when zeroed, more than before the tough
@@ -1164,8 +1234,10 @@ regular enemies, banes) are in the sim, the bot and the HUD (section 3.2:
 Early mobs take several hits (section 3.6, after the owner's "I pretty
 much oneshot all mobs"), and a passive player loses Adventure 1. The tier
 curve is tuned for the heroes a player has on each tier (section 3.7): the
-bot wins Adventure 1 in 91% of runs with 15.6 of 20 lives left, Adventure 2
-in 76%, 3 in 63%, 5 in 39%, 7 in 22% and 10 in 12%. Per-hero
+bot wins Adventure 1 in 90% of runs with 14.8 of 20 lives left, Adventure 2
+in 75%, 3 in 64%, 5 in 38%, 7 in 22% and 10 in 13% (retuned when Command
+began at 1). The Builder walks and finishes heroes, who may stand on any
+grass cell, and moving a placed hero costs gold (section 3.2). Per-hero
 balance is not tuned. Only Kaede has a model; seven heroes are capsules and
 enemies are spheres.
 
@@ -1194,6 +1266,11 @@ free (the camera still frames as if the HUD were absent).
 - Tough early mobs (section 3.6): whether waves 1 to 4 now feel right in
   play. The bot cannot judge feel; the knobs are `regularHp` (2.8, fading
   by wave 10) and the threat budget's base (2) in `WAVES`.
+- Moving a hero costs gold, but between waves (untimed) benching her and
+  placing her again is free and only costs the Builder's time (about 2.5 s
+  plus its walk). So the fee only buys time between waves. A fee on placing
+  from the bench, or a short prep timer, would close that; the owner has not
+  asked for either.
 - Command's maximum equals the roster (8), so by mid-run the bench is empty
   and choosing heroes by bane per wave never comes up. A maximum below the
   roster would make the bench a choice, but a benched hero earns no XP.

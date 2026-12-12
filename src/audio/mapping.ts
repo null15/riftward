@@ -122,6 +122,10 @@ export function cuesForEvents(events: readonly SimEvent[], lookup: AudioLookup):
       case 'heroPlaced':
         add('battle.place');
         break;
+      // The Builder finished a hero: she joins the fight. The placement sound again, for now.
+      case 'heroFinished':
+        add('battle.place');
+        break;
       case 'heroBenched':
         add('battle.bench');
         break;
@@ -201,6 +205,8 @@ export function cuesForLanding(landing: AudioLanding, lookup: AudioLookup): CueR
 export function cueForCommand(command: Command, ok: boolean): CueId | null {
   if (!ok) return 'ui.error';
   if (command.type === 'setFocus' && command.enemyId !== null) return 'battle.focus';
+  // Sending the Builder to finish a hero or to walk somewhere is an order too.
+  if (command.type === 'builderFinish' || command.type === 'builderMove') return 'battle.focus';
   return null;
 }
 

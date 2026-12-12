@@ -4,9 +4,9 @@ import { BUILDINGS, isBuildingId } from '@/data/buildings';
 import { PROGRESSION } from '@/data/progression';
 import { applyRunResult, highestTier, type Account } from '@/meta/account';
 import { browserStore, loadAccount, saveAccount } from '@/meta/storage';
-import { advanceTutorial, currentTip, dismissTip, loadTutorial, saveTutorial } from './tutorial';
+import { advanceTutorial, currentTip, dismissTip, loadTutorial, saveTutorial, tipLinger, type TipView } from './tutorial';
 import { createBattlefield, type Battlefield } from '@/render/battlefield';
-import { DT, createSim, dispatch, drainEvents, findHero, step, type Command, type GameSpeed, type Sim, type SimEvent } from '@/sim';
+import { DT, createSim, dispatch, drainEvents, findHero, movePrice, step, type Command, type GameSpeed, type Sim, type SimEvent } from '@/sim';
 import { GAME_NAME } from '@/ui/brand';
 import { mountHud } from '@/ui/mount';
 import { createHudStore, type HudActions, type SummaryView } from '@/ui/store';
@@ -109,6 +109,15 @@ export function startGame(root: HTMLElement): void {
       },
       // Hits, spell impacts and deaths sound when the battlefield shows them land, not at their sim event.
       onLand: (landing) => audio.onLand(landing, lookup),
+      // Right-click is the Builder's channel (owner, 2026-12-12): on an unfinished hero it sends the Builder
+      // to finish her, whatever is selected; on open ground it walks the Builder there while it is selected.
+      onHeroRightClick: (heroUid) => {
+        const hero = run.sim.state.heroes.find((h) => h.uid === heroUid);
+        if (hero && hero.progress < 1) actions.send({ type: 'builderFinish', heroUid });
+      },
+      onGroundRightClick: (col, row) => {
+        if (run.view.builder) actions.send({ type: 'builderMove', col, row });
+      },
     });
     return { sim, battlefield, view: { ...newViewState(), titleOpen }, signed: new Map(), finished: false };
   }
@@ -143,9 +152,25 @@ export function startGame(root: HTMLElement): void {
 
   // First-run tips: one place in the list per browser, shared by every run.
   const tutorial = loadTutorial(saves);
+  // A tip that ends by itself, without the player acting (the Builder finishing her), stays up for its linger
+  // time so it can be read. "Got it", Skip tips and the wave starting end it at once.
+  let shownTip: { tip: TipView; at: number } | null = null;
   function syncTip(): void {
     if (advanceTutorial(tutorial, run.sim)) saveTutorial(saves, tutorial);
-    run.view.tip = currentTip(tutorial, run.sim);
+    const tip = currentTip(tutorial, run.sim);
+    const now = performance.now();
+    if (
+      shownTip !== null &&
+      tip?.id !== shownTip.tip.id &&
+      !tutorial.off &&
+      run.sim.state.phase === 'prep' &&
+      now - shownTip.at < tipLinger(shownTip.tip.id) * 1000
+    ) {
+      run.view.tip = shownTip.tip;
+      return;
+    }
+    if (tip?.id !== shownTip?.tip.id) shownTip = tip ? { tip, at: now } : null;
+    run.view.tip = tip;
   }
 
   function refresh(): void {
@@ -368,8 +393,7 @@ export function startGame(root: HTMLElement): void {
     },
     selectBuilder(pan) {
       const { view, sim } = run;
-      const spot = sim.map.def.builder;
-      if (pan && spot) run.battlefield.lookAt(spot[0], spot[1]);
+      if (pan) run.battlefield.lookAt(Math.floor(sim.state.builder.x), Math.floor(sim.state.builder.y));
       view.selectedUid = null;
       view.placingUid = null;
       view.groupUids = [];
@@ -387,7 +411,15 @@ export function startGame(root: HTMLElement): void {
     },
     place(heroUid) {
       const { sim, view } = run;
-      if (heroUid !== null && !findHero(sim, heroUid)) return;
+      const hero = heroUid === null ? undefined : findHero(sim, heroUid);
+      if (heroUid !== null && !hero) return;
+      // A move costs gold: say so at once, the way the sim would refuse it, instead of arming a move that fails.
+      if (hero && sim.state.heroes.includes(hero) && sim.state.phase === 'prep' && sim.state.gold < movePrice(sim, hero)) {
+        audio.onCommand({ type: 'placeHero', heroUid: hero.uid, col: hero.col, row: hero.row }, false);
+        notify(`Not enough gold: moving her costs ${movePrice(sim, hero)}.`);
+        refresh();
+        return;
+      }
       view.placingUid = heroUid;
       if (heroUid !== null) view.selectedUid = heroUid;
       refresh();
@@ -403,7 +435,9 @@ export function startGame(root: HTMLElement): void {
       refresh();
     },
     dismissTip() {
-      dismissTip(tutorial);
+      // A held tip has already ended in the list: "Got it" only lets the next one show.
+      if (shownTip === null || currentTip(tutorial, run.sim)?.id === shownTip.tip.id) dismissTip(tutorial, run.sim);
+      shownTip = null;
       saveTutorial(saves, tutorial);
       refresh();
     },
@@ -536,8 +570,8 @@ export function startGame(root: HTMLElement): void {
       refresh();
     }
 
-    // Interpolate between the last two steps during combat (a paused frame keeps its place); otherwise show the latest state.
-    run.battlefield.render(sim.state.phase === 'combat' ? accumulator / DT : 1, dt);
+    // Interpolate between the last two steps (a paused frame keeps its place); the Builder walks in prep too.
+    run.battlefield.render(sim.state.phase === 'combat' || sim.state.phase === 'prep' ? accumulator / DT : 1, dt);
     requestAnimationFrame(frame);
   }
 
@@ -555,9 +589,10 @@ export function startGame(root: HTMLElement): void {
       },
       /** Sends a command the way the HUD does. */
       send: actions.send,
-      /** Plays up to `seconds` of the running wave at once. */
+      /** Plays up to `seconds` of the running wave, or of the Builder's work between waves, at once. */
       advance(seconds: number) {
-        for (let i = 0; i < Math.round(seconds / DT) && run.sim.state.phase === 'combat'; i++) {
+        const phase = run.sim.state.phase;
+        for (let i = 0; i < Math.round(seconds / DT) && run.sim.state.phase === phase && (phase === 'combat' || phase === 'prep'); i++) {
           step(run.sim);
           flush();
         }

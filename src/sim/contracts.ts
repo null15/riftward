@@ -1,3 +1,4 @@
+import { isFinished } from './builder';
 import { OK, fail, type Sim } from './core';
 import { grantXp } from './heroes';
 import { giveRandomItem } from './items';
@@ -92,7 +93,7 @@ export function settleContracts(sim: Sim): void {
         s.gold += reward.amount;
         s.stats.goldEarned += reward.amount;
       } else if (reward.kind === 'xp') {
-        for (const hero of s.heroes) grantXp(sim, hero, reward.amount);
+        for (const hero of s.heroes) if (isFinished(hero)) grantXp(sim, hero, reward.amount);
       } else {
         giveRandomItem(sim, reward.rarity, 'contract');
       }

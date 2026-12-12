@@ -7,8 +7,9 @@ import type { CommandResult, EnemyDef, EnemyGroup, EnemyState, HeroState, WaveKi
 
 /**
  * The economy systems beside the shop (DESIGN.md section 3.4): Command (how
- * many heroes may stand on the field), Train (a level for gold), item drops
- * from regular enemies, bane matchups, and the make-up of the coming wave.
+ * many heroes may stand on the field), Train (a level for gold), the price of
+ * moving a hero, item drops from regular enemies, bane matchups, and the
+ * make-up of the coming wave.
  */
 
 // ---------- Command ----------
@@ -18,7 +19,7 @@ export function commandPrice(sim: Sim): number | null {
   const def = sim.content.balance.command;
   const bought = sim.state.command - def.start;
   if (sim.state.command >= def.max) return null;
-  return def.price.base + def.price.step * bought;
+  return def.prices[bought] ?? null;
 }
 
 /** True when one more hero may come off the bench onto the field. */
@@ -68,6 +69,14 @@ export function trainHero(sim: Sim, heroUid: number): CommandResult {
   levelUp(sim, hero);
   sim.events.push({ type: 'heroTrained', heroUid: hero.uid, level: hero.level, price });
   return OK;
+}
+
+// ---------- moves ----------
+
+/** Gold to move a hero already on the field: dearer with each of her earlier moves. */
+export function movePrice(sim: Sim, hero: HeroState): number {
+  const move = sim.content.balance.move;
+  return move.base + move.step * hero.moves;
 }
 
 // ---------- drops ----------

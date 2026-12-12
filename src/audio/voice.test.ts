@@ -28,8 +28,8 @@ describe('hero voice lines', () => {
     const kaede = uidOf('kaede');
     const events: SimEvent[] = [
       { type: 'heroBought', heroUid: kaede, heroId: 'kaede', price: 3 },
-      { type: 'heroPlaced', heroUid: kaede, col: 1, row: 1, fromBench: true },
-      { type: 'heroPlaced', heroUid: kaede, col: 2, row: 1, fromBench: false },
+      { type: 'heroPlaced', heroUid: kaede, col: 1, row: 1, fromBench: true, price: 0 },
+      { type: 'heroPlaced', heroUid: kaede, col: 2, row: 1, fromBench: false, price: 0 },
       { type: 'levelUp', heroUid: kaede, level: 2 },
       { type: 'abilityCast', heroUid: kaede, talentId: 'kaede.thousand-cuts', slot: 3, targetId: 1, x: 0, y: 0 },
       { type: 'abilityCast', heroUid: kaede, talentId: 'kaede.wind-slash', slot: 0, targetId: 1, x: 0, y: 0 },

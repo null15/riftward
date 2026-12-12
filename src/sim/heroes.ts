@@ -1,4 +1,6 @@
+import { assignJob, heroLeftOrMoved, isFinished } from './builder';
 import { OK, fail, findHero, type Sim } from './core';
+import { movePrice } from './economy';
 import { tileKey } from './map';
 import { sample } from './rng';
 import { deriveHeroStats, xpToNext } from './stats';
@@ -44,13 +46,14 @@ export function collectModifiers(sim: Sim, hero: HeroState): StatModifier[] {
   for (const item of hero.items) {
     if (item) for (const m of sim.itemDefs.get(item.defId)!.mods) mods.push(m);
   }
+  // Auras come only from finished heroes: an unfinished one is not at work yet.
   forEachEffect(sim, hero, (effect) => {
     if (effect.kind === 'stat') for (const m of effect.mods) mods.push(m);
-    else if (effect.kind === 'aura' && onField && effect.self !== false) for (const m of effect.mods) mods.push(m);
+    else if (effect.kind === 'aura' && isFinished(hero) && effect.self !== false) for (const m of effect.mods) mods.push(m);
   });
   if (onField) {
     for (const other of sim.state.heroes) {
-      if (other === hero) continue;
+      if (other === hero || !isFinished(other)) continue;
       const dx = other.col - hero.col;
       const dy = other.row - hero.row;
       const d2 = dx * dx + dy * dy;
@@ -92,6 +95,8 @@ export function createHero(sim: Sim, heroId: string): HeroState {
     defId: def.id,
     col: -1,
     row: -1,
+    progress: 0,
+    moves: 0,
     level: 1,
     trained: 0,
     xp: 0,
@@ -196,7 +201,9 @@ export function placeHero(sim: Sim, heroUid: number, col: number, row: number): 
   if (!Number.isInteger(col) || !Number.isInteger(row) || col < 0 || row < 0 || col >= mapDef.cols || row >= mapDef.rows) {
     return fail('outside the map');
   }
-  if (!sim.map.buildTiles.has(tileKey(mapDef, col, row))) return fail('heroes can only stand on the lawn');
+  const key = tileKey(mapDef, col, row);
+  if (sim.map.pathTiles.has(key)) return fail('heroes cannot stand on the road');
+  if (!sim.map.buildTiles.has(key)) return fail('a building stands there');
   const benchIndex = s.bench.findIndex((h) => h.uid === heroUid);
   const hero = benchIndex >= 0 ? s.bench[benchIndex]! : s.heroes.find((h) => h.uid === heroUid);
   if (!hero) return fail('no such hero');
@@ -204,16 +211,27 @@ export function placeHero(sim: Sim, heroUid: number, col: number, row: number): 
   if (benchIndex < 0 && s.phase !== 'prep') return fail('heroes can only move between waves');
   // Command limits the heroes on the field; moving a hero that already stands there is always allowed.
   if (benchIndex >= 0 && s.heroes.length >= s.command) return fail('no Command left: buy more at the Tavern or bench a hero');
+  // A move on the field costs gold, more for each of her earlier moves; she keeps her progress.
+  const price = benchIndex >= 0 ? 0 : movePrice(sim, hero);
+  if (s.gold < price) return fail(`not enough gold: moving her costs ${price}`);
 
+  if (price > 0) {
+    s.gold -= price;
+    hero.moves += 1;
+  }
   if (benchIndex >= 0) {
     s.bench.splice(benchIndex, 1);
     s.heroes.push(hero);
     hero.cooldown = 0;
+    hero.progress = 0;
   }
   hero.col = col;
   hero.row = row;
   recomputeAllStats(sim);
-  sim.events.push({ type: 'heroPlaced', heroUid: hero.uid, col, row, fromBench: benchIndex >= 0 });
+  sim.events.push({ type: 'heroPlaced', heroUid: hero.uid, col, row, fromBench: benchIndex >= 0, price });
+  // A new hero takes the Builder at once, ahead of any earlier one (the last placed wins).
+  if (benchIndex >= 0) assignJob(sim, hero);
+  else heroLeftOrMoved(sim, hero);
   return OK;
 }
 
@@ -225,9 +243,11 @@ export function benchHero(sim: Sim, heroUid: number): CommandResult {
   const hero = s.heroes.splice(index, 1)[0]!;
   hero.col = -1;
   hero.row = -1;
+  hero.progress = 0; // placed again, she starts over
   hero.focusId = null;
   hero.buffs = [];
   s.bench.push(hero);
+  heroLeftOrMoved(sim, hero);
   recomputeAllStats(sim);
   sim.events.push({ type: 'heroBenched', heroUid: hero.uid });
   return OK;
@@ -244,6 +264,9 @@ export function sellHero(sim: Sim, heroUid: number): CommandResult {
   for (const item of hero.items) if (item) s.stash.push(item);
   s.heroes = s.heroes.filter((h) => h !== hero);
   s.bench = s.bench.filter((h) => h !== hero);
+  hero.col = -1;
+  hero.row = -1;
+  heroLeftOrMoved(sim, hero);
   s.gold += gold;
   recomputeAllStats(sim);
   sim.events.push({ type: 'heroSold', heroUid: hero.uid, heroId: hero.defId, gold });

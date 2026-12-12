@@ -70,6 +70,11 @@ export interface HeroVisual {
   /** Root object with its origin at the hero's feet. `userData.heroUid` is set for picking. */
   readonly root: Group;
   update(dt: number): void;
+  /**
+   * How far the Builder has finished her, 0 to 1. Below 1 she is drawn as a pale chalk sketch of herself,
+   * so an unfinished hero reads at a glance; at 1 she is in full colour.
+   */
+  setProgress(progress: number): void;
   /** Plays the attack swing towards a world position. A cast in progress is not interrupted. */
   attack(targetX: number, targetZ: number): void;
   /**
@@ -91,6 +96,26 @@ interface LoadedModel {
   scale: number;
   lift: number;
   materials: Map<Material, { toon: MeshToonMaterial; outline: MeshBasicMaterial }>;
+}
+
+/**
+ * Teaches a material to fade into a pale chalk sketch: grey, lifted towards a cool white, by `sketch.value`
+ * (0 leaves it as it is). Used for heroes the Builder has not finished yet, after the chalk stickman's look.
+ */
+function sketchable<T extends Material>(material: T, sketch: { value: number }): T {
+  material.onBeforeCompile = (shader) => {
+    shader.uniforms.uSketch = sketch;
+    shader.fragmentShader = shader.fragmentShader
+      .replace('void main() {', 'uniform float uSketch;\nvoid main() {')
+      .replace(
+        '#include <dithering_fragment>',
+        `#include <dithering_fragment>
+        float sketchLum = dot( gl_FragColor.rgb, vec3( 0.299, 0.587, 0.114 ) );
+        vec3 chalk = vec3( 0.84, 0.88, 0.95 ) * ( 0.62 + 0.38 * sketchLum );
+        gl_FragColor.rgb = mix( gl_FragColor.rgb, chalk, uSketch );`,
+      );
+  };
+  return material;
 }
 
 export function createHeroVisuals(): HeroVisuals {
@@ -161,9 +186,13 @@ export function createHeroVisuals(): HeroVisuals {
   function create(defId: string, color: string, uid: number): HeroVisual {
     const root = new Group();
     root.userData.heroUid = uid;
+    /** 0 in full colour, 1 a pale chalk sketch: how unfinished she looks. Shared by her own materials. */
+    const sketch = { value: 0 };
+    /** Her own copies of the shared materials, so only she turns pale. */
+    const ownMaterials: Material[] = [];
 
     // Placeholder first; the model replaces it when it is ready.
-    const placeholderMaterial = new MeshStandardMaterial({ color, roughness: 0.6 });
+    const placeholderMaterial = sketchable(new MeshStandardMaterial({ color, roughness: 0.6 }), sketch);
     const body = new Mesh(bodyGeometry, placeholderMaterial);
     body.position.y = capsule.length / 2 + capsule.radius;
     const head = new Mesh(headGeometry, skinMaterial);
@@ -196,12 +225,19 @@ export function createHeroVisuals(): HeroVisuals {
         instance.scale.setScalar(loaded.scale);
         instance.position.y = loaded.lift;
         const outlines: SkinnedMesh[] = [];
+        const copies = new Map<Material, Material>();
         instance.traverse((node) => {
           const mesh = node as SkinnedMesh;
           if (!mesh.isMesh) return;
           const pair = loaded.materials.get(mesh.material as Material);
           if (!pair) return;
-          mesh.material = pair.toon;
+          let own = copies.get(pair.toon);
+          if (!own) {
+            own = sketchable(pair.toon.clone(), sketch);
+            copies.set(pair.toon, own);
+            ownMaterials.push(own);
+          }
+          mesh.material = own;
           mesh.castShadow = true;
           mesh.frustumCulled = false; // the bounding box is the bind pose; an animated limb can leave it
           if (mesh.isSkinnedMesh) {
@@ -266,6 +302,10 @@ export function createHeroVisuals(): HeroVisuals {
     return {
       root,
 
+      setProgress(progress) {
+        sketch.value = progress >= 1 ? 0 : 0.85 - 0.35 * Math.min(1, Math.max(0, progress));
+      },
+
       update(dt) {
         mixer?.update(dt);
         if (spell && current === spell && spell.time >= spellUntil) toIdle(0.25);
@@ -305,6 +345,7 @@ export function createHeroVisuals(): HeroVisuals {
         gone = true;
         mixer?.stopAllAction();
         placeholderMaterial.dispose();
+        for (const material of ownMaterials) material.dispose();
         root.removeFromParent();
       },
     };

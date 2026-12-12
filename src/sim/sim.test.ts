@@ -3,6 +3,7 @@ import { CONTENT } from '../data';
 import { runHeadless } from './headless';
 import { collectModifiers } from './heroes';
 import { createSim, dispatch, drainEvents, step, type Sim } from './sim';
+import { movePrice } from './economy';
 import { deriveHeroStats, xpToNext } from './stats';
 import { fieldHero, grantHero, heroTiles, plainCell, type Cell } from './testkit';
 import type { Content, SimEvent } from './types';
@@ -51,6 +52,7 @@ describe('determinism', () => {
 describe('commands', () => {
   it('rejects bad placements and accepts a move only between waves', () => {
     const sim = createSim(CONTENT, 1);
+    sim.state.command = 2;
     const kaede = grantHero(sim, 'kaede');
     const juno = grantHero(sim, 'juno');
     const [a, b] = heroTiles(sim) as [Cell, Cell];
@@ -63,13 +65,15 @@ describe('commands', () => {
     expect(dispatch(sim, { type: 'placeHero', heroUid: kaede.uid, col: sim.map.def.cols, row: 0 }).ok).toBe(false); // outside the map
     expect(dispatch(sim, { type: 'placeHero', heroUid: kaede.uid, ...a }).ok).toBe(true);
     expect(dispatch(sim, { type: 'placeHero', heroUid: juno.uid, ...a }).ok).toBe(false); // occupied
-    expect(drainEvents(sim)).toEqual([{ type: 'heroPlaced', heroUid: kaede.uid, ...a, fromBench: true }]);
+    expect(drainEvents(sim)).toEqual([{ type: 'heroPlaced', heroUid: kaede.uid, ...a, fromBench: true, price: 0 }]);
 
-    // Placing a fielded hero again moves it.
+    // Placing a fielded hero again moves it, for gold.
+    const gold = sim.state.gold;
     expect(dispatch(sim, { type: 'placeHero', heroUid: kaede.uid, ...b }).ok).toBe(true);
     expect(sim.state.heroes).toHaveLength(1);
     expect(sim.state.heroes[0]).toMatchObject(b);
-    expect(drainEvents(sim)).toEqual([{ type: 'heroPlaced', heroUid: kaede.uid, ...b, fromBench: false }]);
+    expect(sim.state.gold).toBe(gold - CONTENT.balance.move.base);
+    expect(drainEvents(sim)).toEqual([{ type: 'heroPlaced', heroUid: kaede.uid, ...b, fromBench: false, price: CONTENT.balance.move.base }]);
 
     expect(dispatch(sim, { type: 'startWave' }).ok).toBe(true);
     expect(dispatch(sim, { type: 'startWave' }).ok).toBe(false);
@@ -81,6 +85,60 @@ describe('commands', () => {
     expect(sim.state.bench).toHaveLength(0);
     expect(dispatch(sim, { type: 'setSpeed', speed: 3 }).ok).toBe(true);
     expect(sim.state.speed).toBe(3);
+  });
+
+  it('places a hero on any cell but the road and the buildings, and says why not', () => {
+    const sim = createSim(CONTENT, 1);
+    const { cols, rows } = sim.map.def;
+    sim.state.command = 8;
+    const kaede = grantHero(sim, 'kaede');
+    let placed = 0;
+    for (let key = 0; key < cols * rows; key++) {
+      const cell = { col: key % cols, row: Math.floor(key / cols) };
+      const result = dispatch(sim, { type: 'placeHero', heroUid: kaede.uid, ...cell });
+      if (sim.map.pathTiles.has(key)) expect(result).toEqual({ ok: false, reason: 'heroes cannot stand on the road' });
+      else if (sim.map.buildingTiles.has(key)) expect(result).toEqual({ ok: false, reason: 'a building stands there' });
+      else {
+        expect(result).toEqual({ ok: true });
+        placed += 1;
+        dispatch(sim, { type: 'benchHero', heroUid: kaede.uid });
+      }
+    }
+    expect(placed).toBe(sim.map.buildTiles.size);
+  });
+
+  it('prices each move of a hero on the field higher than her last, and keeps her progress', () => {
+    const sim = createSim(CONTENT, 1);
+    const { base, step: rise } = CONTENT.balance.move;
+    const kaede = grantHero(sim, 'kaede');
+    const juno = grantHero(sim, 'juno');
+    sim.state.command = 2;
+    const [a, b, c] = heroTiles(sim) as [Cell, Cell, Cell];
+    sim.state.gold = 1000;
+    // From the bench placing is free.
+    expect(dispatch(sim, { type: 'placeHero', heroUid: kaede.uid, ...a }).ok).toBe(true);
+    expect(dispatch(sim, { type: 'placeHero', heroUid: juno.uid, ...c }).ok).toBe(true);
+    expect(sim.state.gold).toBe(1000);
+    expect(movePrice(sim, kaede)).toBe(base);
+    for (let i = 0; i < 30; i++) step(sim);
+    kaede.progress = 0.5; // half finished when she moves
+    expect(dispatch(sim, { type: 'placeHero', heroUid: kaede.uid, ...b }).ok).toBe(true);
+    expect(dispatch(sim, { type: 'placeHero', heroUid: kaede.uid, ...a }).ok).toBe(true);
+    expect(sim.state.gold).toBe(1000 - base - (base + rise));
+    expect(kaede.moves).toBe(2);
+    expect(kaede.progress).toBe(0.5);
+    // Each hero counts her own moves.
+    expect(movePrice(sim, kaede)).toBe(base + 2 * rise);
+    expect(movePrice(sim, juno)).toBe(base);
+    // Short of gold: refused, nothing changes.
+    sim.state.gold = base + 2 * rise - 1;
+    expect(dispatch(sim, { type: 'placeHero', heroUid: kaede.uid, ...b })).toEqual({ ok: false, reason: `not enough gold: moving her costs ${base + 2 * rise}` });
+    expect(kaede).toMatchObject({ ...a, moves: 2 });
+    // Benching and placing again is free, but she starts over.
+    expect(dispatch(sim, { type: 'benchHero', heroUid: kaede.uid }).ok).toBe(true);
+    expect(dispatch(sim, { type: 'placeHero', heroUid: kaede.uid, ...b }).ok).toBe(true);
+    expect(sim.state.gold).toBe(base + 2 * rise - 1);
+    expect(kaede.progress).toBe(0);
   });
 
   it('benches a hero between waves and keeps its progress', () => {

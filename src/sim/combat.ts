@@ -1,3 +1,4 @@
+import { isFinished } from './builder';
 import { DT, TICK_RATE, type Sim } from './core';
 import { forEachEffect, grantXp, recomputeStats } from './heroes';
 import { baneMultiplier, rollKillDrop } from './economy';
@@ -309,6 +310,7 @@ function runActions(
         }
         const r2 = action.radius === undefined ? Infinity : action.radius * action.radius;
         for (const ally of s.heroes) {
+          if (!isFinished(ally)) continue; // an unfinished hero is not at work yet
           const dx = ally.col - hero.col;
           const dy = ally.row - hero.row;
           if (dx * dx + dy * dy <= r2) addBuff(sim, ally, buffKey * 4096 + hero.uid, action);
@@ -469,9 +471,11 @@ export function dealDamage(
   });
   // Part of the XP is shared by the whole field, so supports and late arrivals keep up.
   // The rest is split by damage share.
-  const shared = (xp * sim.content.balance.xpShared) / Math.max(1, s.heroes.length);
+  // Unfinished heroes earn nothing and take no share.
+  const fighting = s.heroes.filter(isFinished);
+  const shared = (xp * sim.content.balance.xpShared) / Math.max(1, fighting.length);
   const earned = xp * (1 - sim.content.balance.xpShared);
-  for (const h of s.heroes) {
+  for (const h of fighting) {
     const dealt = Math.min(enemy.damageBy[h.uid] ?? 0, enemy.maxHp);
     const amount = shared + (earned * dealt) / enemy.maxHp;
     if (amount > 0) grantXp(sim, h, amount);

@@ -139,10 +139,13 @@ describe('event to sound', () => {
     expect(cueForCommand({ type: 'setFocus', enemyId: 4 }, true)).toBe('battle.focus');
     expect(cueForCommand({ type: 'setFocus', enemyId: null }, true)).toBeNull();
     expect(cueForCommand({ type: 'setFocus', enemyId: 4 }, false)).toBe('ui.error');
+    expect(cueForCommand({ type: 'builderFinish', heroUid: 3 }, true)).toBe('battle.focus');
+    expect(cueForCommand({ type: 'builderMove', col: 2, row: 2 }, true)).toBe('battle.focus');
   });
 
   it('maps the battle', () => {
-    expect(cues({ type: 'heroPlaced', heroUid: 1, col: 1, row: 1, fromBench: true })).toEqual(['battle.place']);
+    expect(cues({ type: 'heroPlaced', heroUid: 1, col: 1, row: 1, fromBench: true, price: 0 })).toEqual(['battle.place']);
+    expect(cues({ type: 'heroFinished', heroUid: 1, col: 1, row: 1 })).toEqual(['battle.place']);
     expect(cues({ type: 'heroBenched', heroUid: 1 })).toEqual(['battle.bench']);
     expect(cues({ type: 'waveStart', wave: 1, kind: 'normal', contracts: 0 })).toEqual(['battle.waveStart']);
     expect(cues({ type: 'waveStart', wave: 1, kind: 'elite', contracts: 0 })).toEqual(['battle.waveStart']);

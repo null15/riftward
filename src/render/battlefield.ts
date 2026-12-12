@@ -35,6 +35,7 @@ import { CELL, HERO_HEIGHT, TILE_HEIGHT } from './layout';
 import { ringGlowTexture } from './procedural';
 import { createRift } from './rift';
 import { createWard } from './ward';
+import { createProgressRings, type ProgressRing } from './progress';
 import { createWorld } from './world';
 
 /**
@@ -80,6 +81,10 @@ export interface BattlefieldInput {
   onTileClick?(col: number, row: number): void;
   /** Right click on an enemy (focus fire). */
   onEnemyClick?(enemyId: number): void;
+  /** Right click on an unfinished hero on the field: send the Builder to finish her. */
+  onHeroRightClick?(heroUid: number): void;
+  /** Right click on open ground, no enemy or hero under the pointer (with the Builder selected: walk it there). */
+  onGroundRightClick?(col: number, row: number): void;
   /** Left drag on the field, as in Warcraft III: the heroes on the field inside the box, maybe none. */
   onBoxSelect?(heroUids: number[]): void;
   /** Left click on an enemy: show its stats. */
@@ -177,9 +182,15 @@ export function createBattlefield(
     }
   };
   for (const key of sim.map.pathTiles) frameCell(key % cols, Math.floor(key / cols), 0.4);
+  // Heroes may stand anywhere off the road; the view frames the cells beside it, where they fight from.
+  const besideRoad = (c: number, r: number): boolean => {
+    for (let dc = -1; dc <= 1; dc++) for (let dr = -1; dr <= 1; dr++) if (sim.map.pathTiles.has((r + dr) * cols + c + dc) && c + dc >= 0 && c + dc < cols) return true;
+    return false;
+  };
   for (const key of sim.map.buildTiles) {
     const c = key % cols;
     const r = Math.floor(key / cols);
+    if (!besideRoad(c, r)) continue;
     frameCell(c, r, 0);
     frame.push({ x: wx(c + 0.5), y: TILE_HEIGHT + HERO_HEIGHT * 1.05, z: wz(r + 0.5) });
   }
@@ -227,9 +238,15 @@ export function createBattlefield(
   const specs: BuildingSpec[] = (sim.map.def.buildings ?? []).filter((b): b is BuildingSpec => labels.some((l) => l.id === b.id));
   const buildings = createBuildings(specs, (c, r) => new Vector3(wx(c), 0, wz(r)), lowQuality ? 'low' : 'high');
   scene.add(buildings.group);
-  // The Builder stands on its own cell off the road (src/render/builder.ts); maps without a spot have none.
-  const builderSpot = sim.map.def.builder;
-  const builder = builderSpot ? createBuilder(scene, wx(builderSpot[0] + 0.5), TILE_HEIGHT, wz(builderSpot[1] + 0.5)) : null;
+  // The Builder walks where the sim puts it (src/render/builder.ts).
+  const builder = createBuilder(scene, TILE_HEIGHT);
+  const builderPose = { x: 0, z: 0, speed: 0, work: null as Vector3 | null };
+  const builderWork = new Vector3();
+  const builderHand = new Vector3();
+  let lastBuilderX: number | null = null;
+  let lastBuilderZ = 0;
+  /** Seconds until the next puff of chalk from the working hand. */
+  let chalkPuff = 0;
   let lastFocusId: number | null = null;
   const focusAt = new Vector3();
   const tagLayer = document.createElement('div');
@@ -301,8 +318,11 @@ export function createBattlefield(
   const heroViews = new Map<number, HeroVisual>();
   const seen = new Set<number>();
 
+  const progressRings = createProgressRings(scene);
+  const rings: ProgressRing[] = [];
   function syncHeroes(dt: number): void {
     seen.clear();
+    rings.length = 0;
     for (const hero of sim.state.heroes) {
       seen.add(hero.uid);
       let view = heroViews.get(hero.uid);
@@ -312,8 +332,20 @@ export function createBattlefield(
         scene.add(view.root);
       }
       view.root.position.set(wx(hero.col + 0.5), TILE_HEIGHT, wz(hero.row + 0.5));
+      view.setProgress(hero.progress);
       view.update(dt);
+      if (hero.progress < 1) {
+        rings.push({
+          x: wx(hero.col + 0.5),
+          y: TILE_HEIGHT + 0.045,
+          z: wz(hero.row + 0.5),
+          progress: hero.progress,
+          color: padColor(hero.defId),
+          active: sim.state.builder.working && sim.state.builder.job === hero.uid,
+        });
+      }
     }
+    progressRings.update(clock, rings);
     // A hero that left the field (sold, or a new run) takes its model with it.
     for (const [uid, view] of heroViews) {
       if (seen.has(uid)) continue;
@@ -391,9 +423,19 @@ export function createBattlefield(
     enemyRing.scale.setScalar(0.85 * (1 + Math.sin(clock * 6) * 0.05));
   }
 
-  /** The Builder turns to the focus-fire target, points when the order is new, and marks the target. */
+  /**
+   * The Builder walks where the sim puts it, works beside the hero it finishes, turns to the focus-fire target,
+   * points when the order is new, and marks the target.
+   */
   function syncBuilder(alpha: number, dt: number): void {
-    if (!builder) return;
+    const b = sim.state.builder;
+    builderPose.x = wx(b.prevX + (b.x - b.prevX) * alpha);
+    builderPose.z = wz(b.prevY + (b.y - b.prevY) * alpha);
+    builderPose.speed = lastBuilderX === null || dt <= 0 ? 0 : Math.hypot(builderPose.x - lastBuilderX, builderPose.z - lastBuilderZ) / dt;
+    lastBuilderX = builderPose.x;
+    lastBuilderZ = builderPose.z;
+    const job = b.working ? heroByUid(b.job ?? -1) : undefined;
+    builderPose.work = job ? feet(job, builderWork) : null;
     const focusId = sim.state.focusId;
     const enemy = focusId === null ? undefined : sim.state.enemies.find((e) => e.id === focusId && e.hp > 0);
     let top = 0;
@@ -403,8 +445,14 @@ export function createBattlefield(
       focusAt.set(wx(inspectPoint.x), ENEMY_RADIUS * k, wz(inspectPoint.y));
       top = ENEMY_RADIUS * 2 * k + 0.5;
     }
-    builder.update(dt, clock, enemy ? focusAt : null, top, enemy !== undefined && focusId !== lastFocusId);
+    builder.update(dt, clock, builderPose, enemy ? focusAt : null, top, enemy !== undefined && focusId !== lastFocusId);
     lastFocusId = enemy ? focusId : null;
+    // Chalk dust from the sketching hand, in her colour.
+    chalkPuff -= dt;
+    if (job && chalkPuff <= 0) {
+      chalkPuff = lowQuality ? 0.3 : 0.16;
+      effects.spark(builder.hand(builderHand), padColor(job.defId), 0.35);
+    }
   }
 
   function syncSelection(): void {
@@ -524,7 +572,6 @@ export function createBattlefield(
   const pickPoint = { x: 0, y: 0 };
   /** The enemy whose body is nearest to the pointer on screen, within a small radius. */
   function builderUnder(clientX: number, clientY: number): boolean {
-    if (!builder) return false;
     aim(clientX, clientY);
     return builder.pick(raycaster);
   }
@@ -569,8 +616,22 @@ export function createBattlefield(
     }
     if (moved > CLICK_SLOP) return;
     if (e.button === 2) {
+      // An unfinished hero is an exact pick, so she goes first (the Builder goes to her); then the enemy
+      // circle; then the ground. A finished hero lets the click through, so focus fire still reaches an
+      // enemy behind her.
+      const hero = heroUnder(e.clientX, e.clientY);
+      if (hero !== null && (sim.state.heroes.find((h) => h.uid === hero)?.progress ?? 1) < 1) {
+        input.onHeroRightClick?.(hero);
+        return;
+      }
       const enemy = enemyUnder(e.clientX, e.clientY);
-      if (enemy !== null) input.onEnemyClick?.(enemy);
+      if (enemy !== null) {
+        input.onEnemyClick?.(enemy);
+        return;
+      }
+      aim(e.clientX, e.clientY);
+      const cell = cellUnder();
+      if (cell) input.onGroundRightClick?.(cell.col, cell.row);
       return;
     }
     // Left click while placing means the ground cell under the pointer, whatever stands in front of
@@ -740,6 +801,12 @@ export function createBattlefield(
     if (!color) padColors.set(defId, (color = new Color(sim.heroDefs.get(defId)?.visual.color ?? '#ffffff')));
     return color;
   };
+  const dimColors = new Map<number, Color>();
+  const dimmed = (uid: number, color: Color, k: number): Color => {
+    let out = dimColors.get(uid);
+    if (!out) dimColors.set(uid, (out = new Color()));
+    return out.copy(color).multiplyScalar(k);
+  };
   let aspect = 1;
 
   // ---------- sizing ----------
@@ -765,7 +832,11 @@ export function createBattlefield(
       syncInspect(alpha);
       syncBuilder(alpha, dt);
       occupied.clear();
-      for (const hero of sim.state.heroes) occupied.set(hero.row * cols + hero.col, padColor(hero.defId));
+      for (const hero of sim.state.heroes) {
+        // An unfinished hero's pad is dim and brightens as the Builder finishes her.
+        const color = padColor(hero.defId);
+        occupied.set(hero.row * cols + hero.col, hero.progress >= 1 ? color : dimmed(hero.uid, color, 0.35 + 0.45 * hero.progress));
+      }
       let hover: { col: number; row: number } | null = null;
       if (placing && pointer) {
         aim(pointer.x, pointer.y);
@@ -811,6 +882,19 @@ export function createBattlefield(
             effects.debris(ward.crystal, leakColor, 10, 4, 0.08);
             break;
           }
+          case 'heroFinished': {
+            // Finished: a burst of her colour from the pad, a ring, and a word over her head.
+            const hero = heroByUid(e.heroUid);
+            if (!hero) break;
+            const color = padColor(hero.defId);
+            const at = feet(hero, new Vector3());
+            effects.rise(at, color);
+            effects.ring(at, color, 1.7, 0.55);
+            effects.burst(above(at, HERO_HEIGHT * 0.5), color, 0.9);
+            effects.debris(above(at, 0.3), color, lowQuality ? 6 : 12, 3.2, 0.07);
+            floaters.pop(head(hero, new Vector3()), 'Ready', 'level');
+            break;
+          }
           case 'levelUp': {
             const hero = heroByUid(e.heroUid);
             if (!hero) break;
@@ -838,7 +922,7 @@ export function createBattlefield(
     },
 
     selectBuilder(on) {
-      builder?.setSelected(on);
+      builder.setSelected(on);
     },
 
     setPlacing(active) {
@@ -870,7 +954,8 @@ export function createBattlefield(
       combat.dispose();
       rift.dispose();
       ward.dispose();
-      builder?.dispose();
+      builder.dispose();
+      progressRings.dispose();
       effects.dispose();
       floaters.dispose();
       tagLayer.remove();
@@ -883,7 +968,15 @@ export function createBattlefield(
       canvas.remove();
     },
   };
-  // Dev builds expose the view so a capture script can aim the camera. Not present in production.
-  if (import.meta.env.DEV) (window as unknown as { __battlefield?: Battlefield }).__battlefield = api;
+  // Dev builds expose the view so a capture script can aim the camera, and click a cell where the player would
+  // (`screenOf`: page pixels of a cell's centre on the ground). Not present in production.
+  if (import.meta.env.DEV) {
+    const screenOf = (col: number, row: number): { x: number; y: number } => {
+      const p = new Vector3(wx(col + 0.5), 0, wz(row + 0.5)).project(camera);
+      const rect = canvas.getBoundingClientRect();
+      return { x: Math.round(rect.left + ((p.x + 1) / 2) * rect.width), y: Math.round(rect.top + ((1 - p.y) / 2) * rect.height) };
+    };
+    (window as unknown as { __battlefield?: Battlefield & { screenOf: typeof screenOf } }).__battlefield = { ...api, screenOf };
+  }
   return api;
 }

@@ -1,5 +1,5 @@
 import type { Sim } from './core';
-import { createHero, placeHero } from './heroes';
+import { createHero, placeHero, recomputeAllStats } from './heroes';
 import { giveItem } from './items';
 import { pointAt } from './map';
 import { dispatch } from './sim';
@@ -58,7 +58,7 @@ export function heroTiles(sim: Sim, reach = 2): Cell[] {
   return scored.map((s) => s.cell);
 }
 
-/** A cell that is neither road nor hero tile, for tests of refused placements. */
+/** A cell that is neither road nor hero tile (under a building), for tests of refused placements. */
 export function plainCell(sim: Sim): Cell {
   const { cols, rows } = sim.map.def;
   for (let key = 0; key < cols * rows; key++) {
@@ -68,9 +68,9 @@ export function plainCell(sim: Sim): Cell {
 }
 
 /**
- * Buys nothing: grants a hero and puts it on a build tile. Without a tile the
- * hero takes the best free one (see heroTiles). Raises Command for free when
- * the field is full.
+ * Buys nothing: grants a hero and puts it on a build tile, finished (the
+ * Builder's work skipped). Without a tile the hero takes the best free one
+ * (see heroTiles). Raises Command for free when the field is full.
  */
 export function fieldHero(sim: Sim, heroId: string, col?: number, row?: number): HeroState {
   const hero = grantHero(sim, heroId);
@@ -80,6 +80,14 @@ export function fieldHero(sim: Sim, heroId: string, col?: number, row?: number):
   if (!cell) throw new Error('fieldHero: no free hero tile');
   const result = placeHero(sim, hero.uid, cell.col, cell.row);
   if (!result.ok) throw new Error(`fieldHero: ${result.reason}`);
+  hero.progress = 1;
+  const builder = sim.state.builder;
+  if (builder.job === hero.uid) {
+    builder.job = null;
+    builder.route = [];
+    builder.working = false;
+  }
+  recomputeAllStats(sim);
   sim.events = [];
   return hero;
 }
@@ -209,8 +217,10 @@ export function tinyContent(hero: Partial<HeroDef> = {}, over: Partial<Content> 
       burnInterval: 0.5,
       crowdControl: { slowCap: 0.7, bossSlow: 0.5, eliteFactor: 0.5, stunCap: 100, stunGrace: 0, knockbackGap: 0 },
       waveClearGold: { base: 10, perWave: 0 },
-      command: { start: 10, max: 12, price: { base: 10, step: 10 } },
+      command: { start: 10, max: 12, prices: [10, 20] },
       train: { base: 10, perLevel: 10 },
+      builder: { speed: 4, finishSeconds: 2 },
+      move: { base: 10, step: 15 },
       drops: { perThreat: 0, contractMult: 1, odds: { first: rarities, last: rarities } },
       bane: { horde: 0, spirit: 0, construct: 0, elite: 0, boss: 0 },
       shop: {

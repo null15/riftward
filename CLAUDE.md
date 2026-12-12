@@ -63,7 +63,10 @@ Rules. The first one is enforced by `tsconfig.sim.json` and
 3. All gameplay randomness uses the seeded RNG in `src/sim/rng.ts`. The same
    seed and the same commands must give the same state.
 4. `step(sim)` advances exactly `DT` (1/30 s). Game speed means calling it more
-   often. The prep phase is untimed, so `step` does nothing outside combat.
+   often. The prep phase is untimed (no countdown): there `step` moves only the
+   Builder (walking, finishing heroes) and leaves `tick` and `waveTime` alone.
+   `finishHeroes` (`src/sim/headless.ts`) steps the prep phase until every
+   hero on the field is finished; `runHeadless` calls it before each wave.
 5. Hero stats are computed only by `deriveHeroStats` in `src/sim/stats.ts`.
    Items and talents must enter as `StatModifier` values, never by editing
    `hero.stats` elsewhere.
@@ -84,9 +87,10 @@ Rules. The first one is enforced by `tsconfig.sim.json` and
   `src/data/balance.ts` (`WAVES`).
 - **Map:** a `MapDef` in `src/data/maps.ts`, then point `CONTENT.map` at it in
   `src/data/index.ts`. Path cells must be orthogonal neighbours. `pathWidth`
-  widens the road to the south-east of each path cell; `buildAreas` are the
-  rectangles of lawn heroes can be built on. Keep the road about 42 cells
-  long, or retune the waves.
+  widens the road to the south-east of each path cell. A hero may stand on
+  any cell that is not road and not under one of `buildings`; `builder` is
+  the Builder's start cell. Keep the road about 42 cells long, or retune the
+  waves.
 - **Balance number:** `src/data/balance.ts`. Formulas live in `src/sim/stats.ts`
   and `src/sim/sim.ts`.
 - **Item, talent, contract, tier:** `src/data/items.ts`, the talent lists in
@@ -112,8 +116,15 @@ Rules. The first one is enforced by `tsconfig.sim.json` and
 
 The gameplay loop is built and tested headless: shop, bench and placement,
 items with merging, talents, portal contracts, focus fire, ten Adventure tiers,
-account save, and a balance bot. Economy systems (DESIGN.md 3.2, 3.4):
-Command (heroes allowed on the field, bought at the Tavern), Train (a level
+account save, and a balance bot. The Builder is a sim unit (DESIGN.md 3.2,
+`src/sim/builder.ts`): a hero may stand on any cell off the road and the
+buildings, starts unfinished at 0% (no attacks, no XP) and fights once the
+Builder has walked to her and finished her. Placing sends it; the last hero
+placed wins; a right-click on an unfinished hero sends it there, and with the
+Builder selected a right-click on ground walks it. Moving a placed hero costs
+gold (10, then 15 more per earlier move of hers). Economy systems (DESIGN.md
+3.2, 3.4): Command (heroes allowed on the field: 1 at the start, then 5, 5,
+10, 20, 50, 80 and 110 gold at the Tavern), Train (a level
 for gold), item drops from regular enemies, and banes (each hero deals extra
 damage to one enemy group). The HUD shows them: a Command badge on the top
 bar and a Command button at the Tavern (C), Train on the hero card (L), each
@@ -124,15 +135,16 @@ mobs have 2.8 times their HP on wave 1, fading out by wave 10, so no
 level-1 hero one-shots a wave-1 mob (DESIGN.md 3.6); the bot's `passive` policy (a
 hero or two, nothing else) loses Adventure 1. The tier curve is
 tuned with the bot for the heroes a player has on each tier (`--pool real`,
-DESIGN.md section 3.7): 91% on Adventure 1 (a few lives lost on wave 2, the
-elites and late waves), 76% on 2, 63% on 3, 39% on 5, 22% on 7, 12% on 10.
+DESIGN.md section 3.7), retuned for Command starting at 1: 90% on Adventure 1
+(a few lives lost on wave 2, the elites and late waves), 75% on 2, 64% on 3,
+38% on 5, 22% on 7, 13% on 10.
 `--hits` prints hits to kill per wave. Per-hero balance was never tuned. Keep the crowd-control limits in
 `src/data/balance.ts` (`stunCap`, `stunGrace`, `knockbackGap`): they prevent a
 soft-lock.
 
 The world is procedural (`src/render/world.ts`: flat grass island, even grey
-sett road two cells wide with a low dark kerb, bright lawn where heroes can be
-built, sun shadows, void backdrop). Each hero stands on a pad that stays in
+sett road two cells wide with a low dark kerb, the same grass everywhere a
+hero may stand, sun shadows, void backdrop). Each hero stands on a pad that stays in
 its own cell: a tinted wash, a crisp rim line, and a spill of light only on
 open sides (DESIGN.md section 2, "Hero pads"). The camera opens on four fifths of the map
 (`src/render/camera.ts`). All eight heroes have Meshy models (v2, from GPT Image turnaround sheets, DESIGN.md section 5) with cel shading
@@ -140,7 +152,10 @@ open sides (DESIGN.md section 2, "Hero pads"). The camera opens on four fifths o
 `tools/portraits.py`); every enemy has a Meshy model too (`src/render/enemies.ts`;
 spheres only while a file loads), and an enemy a portal contract brought wears
 its kind's pact variant: ivory and gold with a hot-magenta pact seal
-(`bodyKind`, DESIGN.md section 5). Three buildings (Tavern T, Armoury I, Portal P) stand on the
+(`bodyKind`, DESIGN.md section 5). The Builder is a procedural stickman
+(`src/render/builder.ts`) that walks with a stride and sketches with one hand
+while it works; an unfinished hero is drawn pale like chalk, with a progress
+ring (`src/render/progress.ts`), and her finish bursts with "Ready". Three buildings (Tavern T, Armoury I, Portal P) stand on the
 reserved map edges as procedural models (`src/render/buildings.ts`); each
 opens its own HUD window, and its nameplate clamps to the screen edge when
 the building is off screen. Combat is drawn by `src/render/combat.ts`: each
