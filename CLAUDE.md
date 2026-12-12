@@ -147,7 +147,7 @@ her and releases by the ability's area shape (`spells.ts`). Low-level effects
 to leaks. No props or landmarks yet.
 
 Audio (`src/audio`, DESIGN.md section 5) is a first pass from free CC0
-sounds, measured but not yet heard by a person. The loop feeds it the sim's
+sounds, measured, then heard and liked by the owner on 2026-12-12. The loop feeds it the sim's
 events (`flush` in `src/app/game.ts`), each command's result (a refusal
 beeps, the Builder's focus order has its own sound) and the scene (title,
 prep, combat, boss wave, result); one delegated listener on the HUD root

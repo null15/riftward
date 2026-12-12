@@ -984,8 +984,11 @@ twice. Raw downloads go to `assets-src/` (git-ignored).
   the owner bought Starter (USD 1, 30k credits) on 2026-12-12. The ElevenLabs
   plugin is installed for Claude Code (user scope) and signed in to the hosted
   MCP server with the owner's account (OAuth, no key on disk). Its creative
-  tools cover speech, music, images and video; sound effects need the API
-  (an API key the owner has not given yet).
+  tools cover speech, music, images and video; sound effects need the API,
+  whose key the owner gave on 2026-12-12 (stored outside the repo, never in
+  the build). On 2026-12-12 the owner heard the free CC0 pass on the
+  Nightveil preview and liked it ("finally moving to right direction"), and
+  asked for less caution with ElevenLabs credits.
   As read on elevenlabs.io on 2026-12-12: no free trial of a paid plan; the
   free tier (10k credits) is non-commercial with attribution, so it cannot
   ship; Starter is USD 1 the first month (offer ends 2026-12-15), then 6, with
@@ -1074,8 +1077,8 @@ enemies are spheres.
 
 Done on 2026-12-12: the tier curve; the three buildings with models, windows
 and nameplates; the real HUD (mockup 01); combat effects and floating
-numbers; the MVP cut-in; a first audio pass from free sounds (measured, not
-yet heard by a person). Still missing: first-run hints, settings (a volume
+numbers; the MVP cut-in; a first audio pass from free sounds (measured,
+then heard and liked by the owner). Still missing: first-run hints, settings (a volume
 slider), and fitting the opening view to the screen the HUD leaves
 free (the camera still frames as if the HUD were absent).
 
