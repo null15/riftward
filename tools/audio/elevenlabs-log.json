@@ -78,6 +78,18 @@
    "cost": 0
   }
  },
+ "reconciled": {
+  "date": "2026-12-12",
+  "accountUsed": 10768,
+  "accountLeft": 29232,
+  "headerCosted": {
+   "sfx": 3236,
+   "stt": 66,
+   "lines": 581
+  },
+  "musicAndDesigns": 6885,
+  "note": "Account used minus every call with a character-cost header. Music (4 tracks, 405 s requested) and voice design (9 calls, one failed) report no cost, and the account total lags, so their per-call costs in entries are account deltas, not exact; together they cost 6,885. Job total 10,768 of its 30,000 cap."
+ },
  "entries": [
   {
    "id": "spell/kaede-cast",
