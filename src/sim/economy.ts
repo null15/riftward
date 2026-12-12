@@ -29,7 +29,6 @@ export function hasCommandRoom(sim: Sim): boolean {
 
 export function buyCommand(sim: Sim): CommandResult {
   const s = sim.state;
-  if (s.phase !== 'prep') return fail('Command is bought between waves');
   const price = commandPrice(sim);
   if (price === null) return fail('Command is at its maximum');
   if (s.gold < price) return fail('not enough gold');

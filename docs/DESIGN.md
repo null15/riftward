@@ -541,10 +541,9 @@ the Builder tip once.
   needed without the trained levels, so a bought level stays a level ahead.
   The first version made later levels dearer in XP instead; XP then caught
   up, a bought level was worth little by the end of the run, and the bot did
-  worse when it trained. Between waves only, like every other purchase:
-  gold is spent while the game waits, so a wave is decided by the plan made
-  before it, and the talent pick a level may open is made in the calm of
-  prep.
+  worse when it trained. Between waves only: the talent pick a level may open
+  is made in the calm of prep. (Until 2026-12-12 every purchase was between
+  waves; the shop now trades during waves too, section 3.4.)
 - **Banes** (DEFAULT, 2026-12-12; owner: "Some heroes stronger on certain
   mobs"): every enemy belongs to one group (Horde, Spirits, Constructs,
   Elites, Bosses) and every hero deals extra damage to one group, her bane.
@@ -719,6 +718,11 @@ the Builder tip once.
 ### 3.4 Shop and economy
 
 - Each prep phase the shop shows 3 hero offers and 4 item offers.
+- **The shop trades during waves** (owner, 2026-12-12, third playtest: "Able
+  to buy hero and buy items and lock heroes and stuff during a run"; ask
+  A14). Buying heroes and items, rerolls, locks and Command work in combat
+  as well as between waves. Train, moves, benching, selling and contracts
+  stay between waves. The offers still roll at the start of each prep phase.
 - Reroll costs gold and gets more expensive within one prep phase. Offers can be
   locked to carry over. The Tavern rerolls only heroes and the Armoury only
   items; the two share one price.

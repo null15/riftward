@@ -142,7 +142,8 @@ function topView(sim: Sim, view: ViewState): TopView {
 
 function shopView(sim: Sim): ShopView {
   const s = sim.state;
-  const open = s.phase === 'prep';
+  // The shop trades during waves too (owner, 2026-12-12); it is shut only once the run is over.
+  const open = s.phase === 'prep' || s.phase === 'combat';
   return {
     open,
     heroes: s.shop.heroes.map((offer, slot) => {

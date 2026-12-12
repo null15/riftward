@@ -72,7 +72,7 @@ describe('Command', () => {
     uids.forEach((heroUid, i) => expect(dispatch(sim, { type: 'placeHero', heroUid, ...tiles[i]! }).ok).toBe(true));
   });
 
-  it('is refused during a wave, without the gold, and before the first hero', () => {
+  it('is refused without the gold and before the first hero, and sold during a wave too', () => {
     const empty = createSim(CONTENT, 3);
     grantGold(empty, 1000);
     expect(dispatch(empty, { type: 'buyCommand' }).ok).toBe(false);
@@ -82,7 +82,7 @@ describe('Command', () => {
     expect(dispatch(sim, { type: 'buyCommand' }).ok).toBe(false);
     grantGold(sim, 1000);
     dispatch(sim, { type: 'startWave' });
-    expect(dispatch(sim, { type: 'buyCommand' }).ok).toBe(false);
+    expect(dispatch(sim, { type: 'buyCommand' }).ok).toBe(true);
   });
 
   it('also limits heroes placed from the bench during a wave', () => {

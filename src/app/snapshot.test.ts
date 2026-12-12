@@ -120,7 +120,7 @@ describe('HUD snapshot', () => {
     expect(buildSnapshot(sim, { ...newViewState(), selectedUid: hero.uid }, account).hero!.items[0]).toMatchObject({ uid: item.uid });
   });
 
-  it('closes the shop during a wave and counts the enemies still to come', () => {
+  it('keeps the shop open during a wave and counts the enemies still to come', () => {
     const sim = newSim();
     dispatch(sim, { type: 'buyHero', slot: cheapestHeroSlot(sim) });
     const before = buildSnapshot(sim, newViewState(), account);
@@ -129,7 +129,7 @@ describe('HUD snapshot', () => {
     const snap = buildSnapshot(sim, newViewState(), account);
     expect(snap.top).toMatchObject({ phase: 'combat', wave: 1 });
     expect(snap.top.enemiesLeft).toBe(sim.waves[0]!.spawns.length);
-    expect(snap.shop.open).toBe(false);
+    expect(snap.shop.open).toBe(true);
     expect(snap.contracts.open).toBe(false);
     expect(snap.menu).toEqual({ open: false, title: false, running: true });
   });

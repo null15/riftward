@@ -75,7 +75,7 @@ export interface ShopItemView {
 }
 
 export interface ShopView {
-  /** The shop only trades between waves. */
+  /** The shop trades between waves and during them, until the run ends. */
   open: boolean;
   heroes: (ShopHeroView | null)[];
   items: (ShopItemView | null)[];

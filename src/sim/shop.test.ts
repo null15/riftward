@@ -105,17 +105,19 @@ describe('buying', () => {
     expect(dispatch(sim, { type: 'buyItem', slot: 0 }).ok).toBe(false);
   });
 
-  it('closes the shop during a wave', () => {
+  it('stays open during a wave (owner, 2026-12-12: buy and lock during a run)', () => {
     const sim = createSim(CONTENT, 9);
     grantHero(sim, 'brann');
+    sim.state.gold = 1000;
     dispatch(sim, { type: 'startWave' });
     for (const cmd of [
-      { type: 'buyHero', slot: 0 },
-      { type: 'buyItem', slot: 0 },
-      { type: 'rerollShop' },
       { type: 'lockOffer', kind: 'item', slot: 0, locked: true },
+      { type: 'buyHero', slot: 0 },
+      { type: 'buyItem', slot: 1 },
+      { type: 'rerollShop' },
+      { type: 'buyCommand' },
     ] as const) {
-      expect(dispatch(sim, cmd)).toEqual({ ok: false, reason: 'the shop is closed during a wave' });
+      expect(dispatch(sim, cmd)).toEqual({ ok: true });
     }
   });
 });

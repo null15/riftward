@@ -121,7 +121,6 @@ export function openShop(sim: Sim): void {
 
 export function buyHero(sim: Sim, slot: number): CommandResult {
   const s = sim.state;
-  if (s.phase !== 'prep') return fail('the shop is closed during a wave');
   const offer = s.shop.heroes[slot];
   if (!offer) return fail('nothing to buy in that slot');
   if (s.gold < offer.price) return fail('not enough gold');
@@ -134,7 +133,6 @@ export function buyHero(sim: Sim, slot: number): CommandResult {
 
 export function buyItem(sim: Sim, slot: number): CommandResult {
   const s = sim.state;
-  if (s.phase !== 'prep') return fail('the shop is closed during a wave');
   const offer = s.shop.items[slot];
   if (!offer) return fail('nothing to buy in that slot');
   if (s.gold < offer.price) return fail('not enough gold');
@@ -151,7 +149,6 @@ export function buyItem(sim: Sim, slot: number): CommandResult {
  */
 export function rerollShop(sim: Sim, kind?: ShopKind): CommandResult {
   const s = sim.state;
-  if (s.phase !== 'prep') return fail('the shop is closed during a wave');
   const cost = s.shop.rerollCost;
   if (s.gold < cost) return fail('not enough gold');
   if (wouldStrand(sim, cost)) return fail('keep enough gold for your first hero');
@@ -165,7 +162,6 @@ export function rerollShop(sim: Sim, kind?: ShopKind): CommandResult {
 
 export function lockOffer(sim: Sim, kind: 'hero' | 'item', slot: number, locked: boolean): CommandResult {
   const s = sim.state;
-  if (s.phase !== 'prep') return fail('the shop is closed during a wave');
   const offer = kind === 'hero' ? s.shop.heroes[slot] : s.shop.items[slot];
   if (!offer) return fail('nothing to lock in that slot');
   offer.locked = locked;
