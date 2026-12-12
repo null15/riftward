@@ -241,8 +241,7 @@ export function tinyContent(hero: Partial<HeroDef> = {}, over: Partial<Content> 
         heroOdds: { first: rarities, last: rarities },
         itemOdds: { first: rarities, last: rarities },
       },
-      maxContracts: 2,
-      contractOffers: 3,
+      portal: { cooldowns: [2, 2, 3, 3, 4] },
     },
     waves: {
       totalWaves: 5,

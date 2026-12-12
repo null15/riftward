@@ -852,25 +852,44 @@ the Builder tip once.
 
 ### 3.5 Portal contracts
 
-- Each prep phase offers 3 contracts, for example "5 extra Rift Hounds: +40 gold"
-  or "1 extra elite: Rare item".
-- The player may accept up to 2. Accepted enemies join the next wave.
+LOCKED by the owner (ask A18, 2026-12-12); numbers DEFAULT.
+
+- The Portal has **5 slots** ordered by difficulty, 1 on the left (easiest)
+  to 5 on the right (hardest). Each slot holds one contract of its
+  difficulty, for example "a third of the wave again in Rift Hounds: +40
+  gold" or "1 extra Rift Knight: Rare item".
+- Between waves the player may sign **any number** of them; there is no
+  maximum. A signed contract's enemies join the next wave and can be
+  unsigned until it starts. Contracts cannot be signed during a wave.
+- A signed slot goes on **cooldown counted from the start of the wave it
+  joined**: cooldowns are 2, 2, 3, 3 and 4 waves, left to right
+  (`balance.portal.cooldowns`). It refills with a new contract of the same
+  difficulty, drawn with the run's RNG, in the prep phase that many waves
+  later: a difficulty-1 contract signed for wave 5 is offered again before
+  wave 7.
+- An offer that is not signed stays in its slot from wave to wave (offers do
+  not reroll); its enemy count and reward follow the wave it would join.
+- Size: a regular contract is a share of the wave's threat budget (0.2,
+  0.35, 0.55, 0.8 and 1.2 by difficulty) in one regular kind drawn when the
+  offer appears; Rift Knights (difficulty 4 from wave 8, difficulty 5 from
+  wave 14) come as a count (1 to 3). Elites and bosses never appear in
+  slots 1 to 3, and every slot has a regular contract from wave 1.
+- Reward: gold or XP is a multiple of the wave's budget, or an item of a
+  stated rarity (Uncommon on 2, Rare on 3 and 4, Epic and Legendary on 5).
+  Harder slots pay more per enemy: about 1.6 gold per point of threat on
+  difficulty 1, rising to 2.4 on difficulty 5. Contract enemies also pay
+  their bounty. The reward is paid at wave end only if none of the
+  contract's enemies reached the Ward.
 - Higher Adventures offer harsher contracts with better loot: per tier, 5%
   more contract enemies and 5% more gold and XP. Item rewards keep their
   rarity on every tier (2026-12-12). The old upgrade, one rarity better
   from Adventure 3, was worth more than two tiers of difficulty and made
   Adventure 3 easier than Adventure 2 in the balance bot.
-- Income (DEFAULT, 2026-12-12, balance bot on Adventure 1 with a new
-  account's heroes, 300 seeds, final tuning): a sensible player earns about
-  4,440 gold a run from kills (contract enemies included), 1,220 from wave
-  clears and 520 from contract rewards, and signs about 32 contracts. Before
-  the shift it was 2,920, 1,230 and 960, and the bot won about 1 run in 5
-  without contracts. Now: 92% signing up to two a wave, 82% signing at most
-  one, 42% signing none. Contracts stay clearly worth signing; a player who
-  signs fewer is not doomed. The bot signs no contract while it has a
-  single hero on the field: early mobs take several hits, and a lone hero
-  with a contract lost 1.6 to 6.4 lives on wave 2 on average, depending on
-  the contract.
+- Sim: `portalSlots(sim)` gives each slot's difficulty, its contract (or
+  null) and `readyIn`, the prep phases until it refills (0 while it holds a
+  contract). `state.portal` keeps each slot's difficulty and refill wave.
+- Income: see the balance bot in section 3.7 (measured after the A17 to A23
+  retune).
 
 ### 3.6 Enemies and waves
 

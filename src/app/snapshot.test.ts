@@ -20,7 +20,7 @@ function cheapestHeroSlot(sim: Sim): number {
 }
 
 describe('HUD snapshot', () => {
-  it('opens a run in the shop with three hero offers, four item offers and three contracts', () => {
+  it('opens a run in the shop with three hero offers, four item offers and five contracts', () => {
     const sim = newSim();
     const snap = buildSnapshot(sim, newViewState(), account);
     expect(snap.top).toMatchObject({ phase: 'prep', wave: 1, totalWaves: 25, tier: 1, gold: CONTENT.balance.startGold, fielded: 0, benched: 0 });
@@ -29,8 +29,9 @@ describe('HUD snapshot', () => {
     expect(snap.shop.items).toHaveLength(4);
     expect(snap.shop.heroes.some((h) => h?.affordable)).toBe(true);
     for (const item of snap.shop.items) expect(item!.lines.length).toBeGreaterThan(0);
-    expect(snap.contracts).toMatchObject({ open: true, accepted: 0, max: CONTENT.balance.maxContracts });
-    expect(snap.contracts.list).toHaveLength(3);
+    expect(snap.contracts).toMatchObject({ open: true, accepted: 0, max: 5 });
+    expect(snap.contracts.list).toHaveLength(5);
+    expect(snap.contracts.slots.map((p) => [p.difficulty, p.readyIn, p.contract?.slot])).toEqual([1, 2, 3, 4, 5].map((d) => [d, 0, d - 1]));
     expect(snap.hero).toBeNull();
     expect(snap.talentPick).toBeNull();
     expect(snap.result).toBeNull();
@@ -80,7 +81,7 @@ describe('HUD snapshot', () => {
     const sim = newSim();
     const closed = buildSnapshot(sim, newViewState(), account);
     expect(closed.building).toBeNull();
-    expect(closed.top).toMatchObject({ mapName: CONTENT.map.name, talentsWaiting: 0, contractsSigned: 0, contractsMax: CONTENT.balance.maxContracts });
+    expect(closed.top).toMatchObject({ mapName: CONTENT.map.name, talentsWaiting: 0, contractsSigned: 0, contractsMax: 5 });
     expect(buildSnapshot(sim, { ...newViewState(), building: 'tavern' }, account).building).toBe('tavern');
     for (const offer of closed.shop.heroes) if (offer) expect(offer.heroId).toBeTruthy();
     for (const item of closed.shop.items) if (item) expect(item.icon).toBeTruthy();

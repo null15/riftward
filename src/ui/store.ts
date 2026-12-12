@@ -31,7 +31,7 @@ export interface TopView {
   fielded: number;
   /** Talent offers waiting for a pick, over all owned heroes. */
   talentsWaiting: number;
-  /** Portal contracts signed for the next wave, and the most allowed. */
+  /** Portal contracts signed for the next wave, and the number of Portal slots (no other limit). */
   contractsSigned: number;
   contractsMax: number;
   /** Short message about the last command that failed, or a hint. */
@@ -217,6 +217,9 @@ export interface TalentPickView {
 
 export interface ContractView {
   id: number;
+  /** Its Portal slot, 0 (left) to 4 (right), and its difficulty, 1 (easiest) to 5 (hardest). */
+  slot: number;
+  difficulty: number;
   name: string;
   enemyName: string;
   enemyKind: 'regular' | 'elite' | 'boss';
@@ -226,12 +229,28 @@ export interface ContractView {
   leaked: boolean;
 }
 
+/** One Portal slot (DESIGN.md 3.5, ask A18), left (easiest) to right (hardest). */
+export interface PortalSlotView {
+  slot: number;
+  /** 1 (easiest) to 5 (hardest): the HUD's difficulty mark. */
+  difficulty: number;
+  /** The contract in the slot, or null while it cools down. */
+  contract: ContractView | null;
+  /** Prep phases until an empty slot refills (1 = before the wave after next); 0 while it holds a contract. */
+  readyIn: number;
+}
+
 export interface ContractsView {
-  /** Offers can be signed between waves. During a wave the list shows the signed ones. */
+  /** Offers can be signed between waves, any number of them. */
   open: boolean;
+  /** The number of Portal slots: there is no other limit on signing. */
   max: number;
   accepted: number;
+  /** The contracts in the slots, left to right: offers, signed ones, and during a wave those that wait. */
   list: ContractView[];
+  // TODO(lead): ask A18 wants five slots left (easy) to right (hard) with a difficulty mark and the
+  // cooldown of an empty slot; `slots` has them.
+  slots: PortalSlotView[];
 }
 
 export interface SummaryView {

@@ -213,21 +213,32 @@ describe('enemies, waves and contracts', () => {
     }
   });
 
-  it('contracts resolve, and wave 1 can already offer three without an elite', () => {
+  it('contracts resolve, and every Portal slot holds a regular contract from wave 1', () => {
     expect(unique(contracts.map((c) => c.id))).toBe(true);
     for (const c of contracts) {
       if (c.enemyId !== 'regular') expect(enemies.some((e) => e.id === c.enemyId), c.id).toBe(true);
       expect(c.weight, c.id).toBeGreaterThan(0);
-      expect(c.size.base + c.size.perWave * c.minWave, c.id).toBeGreaterThan(0);
+      expect(c.size, c.id).toBeGreaterThan(0);
+      expect(Number.isInteger(c.difficulty) && c.difficulty >= 1 && c.difficulty <= 5, c.id).toBe(true);
       if (c.reward.kind === 'item') expect(items.some((i) => i.rarity === (c.reward as { rarity: Rarity }).rarity), c.id).toBe(true);
+      else expect(c.reward.perBudget, c.id).toBeGreaterThan(0);
+      // Elites and bosses only in the two hard slots.
+      if (c.enemyId !== 'regular') expect(c.difficulty, c.id).toBeGreaterThanOrEqual(4);
     }
-    const first = contracts.filter((c) => c.minWave <= 1);
-    expect(first.length).toBeGreaterThanOrEqual(balance.contractOffers);
-    for (const c of first) expect(c.enemyId, c.id).toBe('regular');
+    expect(balance.portal.cooldowns).toHaveLength(5);
+    for (const cd of balance.portal.cooldowns) expect(cd).toBeGreaterThanOrEqual(2);
+    for (let d = 1; d <= 5; d++) {
+      const first = contracts.filter((c) => c.difficulty === d && c.minWave <= 1);
+      expect(first.length, `difficulty ${d}`).toBeGreaterThan(0);
+      for (const c of first) expect(c.enemyId, c.id).toBe('regular');
+      // Harder slots ask for more enemies.
+      if (d > 1) {
+        const size = (n: number) => Math.max(...contracts.filter((c) => c.difficulty === n && c.enemyId === 'regular').map((c) => c.size));
+        expect(size(d), `difficulty ${d}`).toBeGreaterThan(size(d - 1));
+      }
+    }
     // All three reward kinds exist.
     expect(new Set(contracts.map((c) => c.reward.kind))).toEqual(new Set(['gold', 'item', 'xp']));
-    expect(balance.maxContracts).toBe(2);
-    expect(balance.contractOffers).toBe(3);
   });
 
   it('affixes are unique and each changes something', () => {

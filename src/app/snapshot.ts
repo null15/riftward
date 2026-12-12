@@ -13,6 +13,7 @@ import {
   dropChance,
   movePrice,
   nextRarity,
+  portalSlots,
   strongAgainst,
   trainPrice,
   upcomingWaves,
@@ -22,6 +23,7 @@ import {
   type ArmorType,
   type AttackType,
   type Attribute,
+  type ContractState,
   type HeroState,
   type ItemInstance,
   type Rarity,
@@ -32,6 +34,7 @@ import type {
   AccountView,
   ArmorMatchView,
   BuilderView,
+  ContractView,
   ContractsView,
   EconomyView,
   EnemyView,
@@ -148,7 +151,7 @@ function topView(sim: Sim, view: ViewState): TopView {
     fielded: s.heroes.length,
     talentsWaiting: ownedHeroes(sim).reduce((sum, h) => sum + h.offers.filter((o) => o !== null).length, 0),
     contractsSigned: s.contracts.filter((c) => c.accepted).length,
-    contractsMax: sim.content.balance.maxContracts,
+    contractsMax: s.portal.length,
     notice: view.notice,
   };
 }
@@ -402,23 +405,27 @@ function talentPickView(sim: Sim, view: ViewState): TalentPickView | null {
 function contractsView(sim: Sim): ContractsView {
   const s = sim.state;
   const names = new Map(sim.content.contracts.map((c) => [c.id, c.name]));
+  const view = (c: ContractState): ContractView => {
+    const enemy = sim.enemyDefs.get(c.enemyId);
+    return {
+      id: c.id,
+      slot: c.slot,
+      difficulty: c.difficulty,
+      name: names.get(c.defId) ?? c.defId,
+      enemyName: enemy?.name ?? c.enemyId,
+      enemyKind: enemy?.kind ?? 'regular',
+      count: c.count,
+      reward: rewardText(c.reward),
+      accepted: c.accepted,
+      leaked: c.leaked,
+    };
+  };
   return {
     open: s.phase === 'prep',
-    max: sim.content.balance.maxContracts,
+    max: s.portal.length,
     accepted: s.contracts.filter((c) => c.accepted).length,
-    list: s.contracts.map((c) => {
-      const enemy = sim.enemyDefs.get(c.enemyId);
-      return {
-        id: c.id,
-        name: names.get(c.defId) ?? c.defId,
-        enemyName: enemy?.name ?? c.enemyId,
-        enemyKind: enemy?.kind ?? 'regular',
-        count: c.count,
-        reward: rewardText(c.reward),
-        accepted: c.accepted,
-        leaked: c.leaked,
-      };
-    }),
+    list: s.contracts.map(view),
+    slots: portalSlots(sim).map((p) => ({ slot: p.slot, difficulty: p.difficulty, contract: p.contract && view(p.contract), readyIn: p.readyIn })),
   };
 }
 

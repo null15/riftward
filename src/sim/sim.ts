@@ -1,7 +1,7 @@
 import { clampTier, enemyModsOf, pickAffixes, traitModsOf } from './adventure';
 import { builderFinish, builderMove, isFinished, newBuilder, updateBuilder } from './builder';
 import { heroAct, updateEnemies } from './combat';
-import { openContracts, rollContracts, setContract, settleContracts } from './contracts';
+import { openContracts, refreshPortal, setContract, settleContracts } from './contracts';
 import { DT, OK, TICK_RATE, fail, type Sim } from './core';
 import { buyCommand, trainHero } from './economy';
 import { benchHero, pickTalent, placeHero, recomputeStats, sellHero } from './heroes';
@@ -85,6 +85,7 @@ export function createSim(content: Content, seed: number, options: SimOptions = 
       stash: [],
       shop: { heroes: [], items: [], rerolls: 0, rerollCost: 0 },
       contracts: [],
+      portal: content.balance.portal.cooldowns.map((_, i) => ({ difficulty: i + 1, readyWave: 0 })),
       stats: {
         kills: 0,
         leaks: 0,
@@ -105,7 +106,7 @@ export function createSim(content: Content, seed: number, options: SimOptions = 
   };
   sim.state.shop = emptyShop(sim);
   openShop(sim);
-  rollContracts(sim);
+  refreshPortal(sim);
   sim.events = []; // the opening rolls are not news
   return sim;
 }
@@ -202,7 +203,7 @@ function startWave(sim: Sim): CommandResult {
     h.waveKills = 0;
     h.waveTopHit = 0;
   }
-  sim.events.push({ type: 'waveStart', wave: wave.number, kind: wave.kind, contracts: s.contracts.length });
+  sim.events.push({ type: 'waveStart', wave: wave.number, kind: wave.kind, contracts: s.contracts.filter((c) => c.accepted).length });
   return OK;
 }
 
@@ -302,5 +303,5 @@ function endWave(sim: Sim, wave: WaveDef): void {
   }
   s.phase = 'prep';
   openShop(sim);
-  rollContracts(sim);
+  refreshPortal(sim);
 }

@@ -93,8 +93,9 @@ export const BALANCE: BalanceDef = {
       last: { common: 20, uncommon: 35, rare: 30, epic: 13, legendary: 2 },
     },
   },
-  maxContracts: 2,
-  contractOffers: 3,
+  // The Portal (DESIGN.md 3.5, ask A18): five slots, difficulty 1 to 5 left to right. A signed slot
+  // refills this many waves after its wave starts (2: empty for one prep phase).
+  portal: { cooldowns: [2, 2, 3, 3, 4] },
 };
 
 /** Wave schedule and difficulty curve for one Adventure (DESIGN.md section 2). */

@@ -330,10 +330,11 @@ export interface BalanceDef {
    */
   damageTable: Record<AttackType, Record<ArmorType, number>>;
   shop: ShopDef;
-  /** Most contracts the player may accept per prep phase. */
-  maxContracts: number;
-  /** Contracts offered per prep phase. */
-  contractOffers: number;
+  /**
+   * The Portal's slots (DESIGN.md 3.5): slot i holds contracts of difficulty i + 1, and after a
+   * signed contract's wave starts it refills `cooldowns[i]` waves later.
+   */
+  portal: { cooldowns: number[] };
 }
 
 export interface WaveCurveDef {
@@ -437,14 +438,17 @@ export interface AdventureDef {
   contractRarityUpTier: number;
 }
 
+/** Gold and XP rewards are `perBudget` times the wave's threat budget (`waveBudget`), so they keep pace with the waves. */
 export type ContractRewardDef =
-  | { kind: 'gold'; base: number; perWave: number }
+  | { kind: 'gold'; perBudget: number }
   | { kind: 'item'; rarity: Rarity }
-  | { kind: 'xp'; base: number; perWave: number };
+  | { kind: 'xp'; perBudget: number };
 
 export interface ContractDef {
   id: string;
   name: string;
+  /** Portal difficulty, 1 (easiest) to 5 (hardest): a slot draws only contracts of its own difficulty. */
+  difficulty: number;
   /** First wave (1-based) whose prep phase may offer this contract. */
   minWave: number;
   /** Relative chance to be offered. */
@@ -452,10 +456,10 @@ export interface ContractDef {
   /** A named enemy, or 'regular' for one regular enemy type unlocked at that wave. */
   enemyId: string;
   /**
-   * Size for wave n = base + perWave * n. For 'regular' this is a threat budget
-   * (count = size / enemy threat), for a named enemy it is the count.
+   * For 'regular': a share of the wave's threat budget (count = size * budget / enemy threat).
+   * For a named enemy: the count.
    */
-  size: { base: number; perWave: number };
+  size: number;
   reward: ContractRewardDef;
 }
 
@@ -669,12 +673,23 @@ export type ContractReward =
 export interface ContractState {
   id: number;
   defId: string;
+  /** The Portal slot it sits in, 0 (left) to 4 (right). */
+  slot: number;
+  /** 1 (easiest) to 5 (hardest). */
+  difficulty: number;
   enemyId: string;
   count: number;
   reward: ContractReward;
   accepted: boolean;
   /** Set during the wave when one of the contract's enemies reaches the citadel. */
   leaked: boolean;
+}
+
+export interface PortalSlotState {
+  /** 1 (easiest) to 5 (hardest). */
+  difficulty: number;
+  /** After a signed contract: the wave whose prep phase refills the slot. 0 before any. */
+  readyWave: number;
 }
 
 /** Totals of the run, for the end screen and the account's lifetime stats. */
@@ -755,8 +770,13 @@ export interface SimState {
   /** Items owned but not equipped. */
   stash: ItemInstance[];
   shop: ShopState;
-  /** Prep phase: this phase's offers. Combat: the accepted contracts of the running wave. */
+  /**
+   * The contracts in the Portal's slots, by slot: offers (accepted = signed for the next wave), and
+   * during a wave the signed contracts of the running wave and the offers that wait unsigned.
+   */
   contracts: ContractState[];
+  /** The Portal's slots, left (easiest) to right (hardest). */
+  portal: PortalSlotState[];
   stats: RunStats;
 }
 
@@ -791,7 +811,7 @@ export type Command =
   | { type: 'sellItem'; itemUid: number }
   /** Picks one card of the open offer in a hero's ability slot (0-based). */
   | { type: 'pickTalent'; heroUid: number; slot: number; talentId: string }
-  /** Accepts or declines a portal contract of this prep phase. */
+  /** Signs or unsigns a portal contract on offer. Between waves; any number may be signed. */
   | { type: 'setContract'; contractId: number; accepted: boolean }
   /** Buys one more Command (room for one more hero on the field). Prep phase only. */
   | { type: 'buyCommand' }

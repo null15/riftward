@@ -109,26 +109,29 @@ describe('random waves (ask A23)', () => {
   it('gives packs traits only from traitFromWave, only on kinds they fit, about traitChance of the time', () => {
     let packs = 0;
     let traited = 0;
+    // Collected, then checked once: an expect per spawn makes this test slow.
+    const wrong: string[] = [];
+    const regular = new Set(CONTENT.enemies.filter((e) => e.kind === 'regular').map((e) => e.id));
     for (let seed = 1; seed <= 60; seed++) {
       for (const w of buildWaves(CONTENT, seed)) {
         const kinds = new Map<string, string | undefined>();
         for (const s of w.spawns) {
-          const def = CONTENT.enemies.find((e) => e.id === s.enemyId)!;
-          if (def.kind !== 'regular') continue;
+          if (!regular.has(s.enemyId)) continue;
+          // One trait per pack: all enemies of a kind in a wave share it.
+          if (kinds.has(s.enemyId) && kinds.get(s.enemyId) !== s.trait) wrong.push(`two traits on ${s.enemyId}, wave ${w.number}`);
           kinds.set(s.enemyId, s.trait);
           if (!s.trait) continue;
-          expect(w.number, `${s.trait} on wave ${w.number}`).toBeGreaterThanOrEqual(curve.traitFromWave);
-          expect(curve.traits.find((t) => t.id === s.trait)!.kinds).toContain(s.enemyId);
+          if (w.number < curve.traitFromWave) wrong.push(`${s.trait} on wave ${w.number}`);
+          if (!curve.traits.find((t) => t.id === s.trait)!.kinds.includes(s.enemyId)) wrong.push(`${s.trait} on ${s.enemyId}`);
         }
         if (w.number < curve.traitFromWave) continue;
-        // One trait per pack: all enemies of a kind in a wave share it.
-        for (const [id, trait] of kinds) {
-          expect(w.spawns.filter((s) => s.enemyId === id).every((s) => s.trait === trait)).toBe(true);
+        for (const trait of kinds.values()) {
           packs += 1;
           if (trait) traited += 1;
         }
       }
     }
+    expect(wrong).toEqual([]);
     expect(traited / packs).toBeGreaterThan(curve.traitChance - 0.1);
     expect(traited / packs).toBeLessThan(curve.traitChance + 0.1);
   });
