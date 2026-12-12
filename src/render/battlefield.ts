@@ -26,7 +26,7 @@ import { createBuildings, type BuildingId, type BuildingSpec } from './buildings
 import { createRtsCamera } from './camera';
 import { createCombatView } from './combat';
 import { createEffects } from './effects';
-import { createEnemyBodies } from './enemies';
+import { bodyKind, createEnemyBodies } from './enemies';
 import { createFloaters } from './floaters';
 import { createHeroVisuals, type HeroVisual } from './heroes';
 import { CELL, HERO_HEIGHT, TILE_HEIGHT } from './layout';
@@ -633,6 +633,12 @@ export function createBattlefield(
     return enemy ? (enemyScales.get(enemy.defId) ?? 1) : 1;
   };
   const white = new Color('#ffffff');
+  /**
+   * Ids of the portal contract enemies drawn last frame. The sim's kill event does not say whether an enemy came
+   * through the Portal, so a body still falling under a blow in flight looks its kind up here.
+   */
+  let portalIds = new Set<number>();
+  let nextPortalIds = new Set<number>();
   /** Enemy id to hit flash strength, 1 on the hit frame and fading to 0. */
   const flashes = new Map<number, number>();
   const flash = (enemyId: number, strength: number): void => {
@@ -651,6 +657,7 @@ export function createBattlefield(
     let bars = 0;
     right.set(1, 0, 0).applyQuaternion(camera.quaternion);
     let lead = 0;
+    nextPortalIds.clear();
     bodies.begin();
     for (let i = 0; i < count; i++) {
       const e = enemies[i]!;
@@ -668,7 +675,8 @@ export function createBattlefield(
       const yaw = Math.atan2(wx(ahead.x) - x, wz(ahead.y) - z);
       // A hit turns the body white for a moment and puffs it up a little.
       const hit = Math.max(flashes.get(e.id) ?? 0, emerging.glow);
-      bodies.add(e.defId, e.id, x, z, yaw, k, hit, enemyColors.get(e.defId) ?? white, hop);
+      if (e.contractId !== null) nextPortalIds.add(e.id);
+      bodies.add(bodyKind(e.defId, e.contractId !== null), e.id, x, z, yaw, k, hit, enemyColors.get(e.defId) ?? white, hop);
 
       if (e.hp < e.maxHp) {
         // The bar drops when the blow lands on screen, not when the sim dealt it.
@@ -682,6 +690,9 @@ export function createBattlefield(
         bars++;
       }
     }
+    const drawn = nextPortalIds;
+    nextPortalIds = portalIds;
+    portalIds = drawn;
     combat.drawGhosts(bodies);
     bodies.end(dt);
     danger = Math.min(1, Math.max(0, (lead - (sim.map.length - 4)) / 4));
@@ -711,6 +722,7 @@ export function createBattlefield(
     enemyRadius: ENEMY_RADIUS,
     enemyColor: (defId) => enemyColors.get(defId) ?? white,
     enemyScale: (defId) => enemyScales.get(defId) ?? 1,
+    enemyBody: (enemyId, defId) => bodyKind(defId, portalIds.has(enemyId)),
     flash,
   });
 

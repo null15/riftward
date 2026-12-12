@@ -43,6 +43,8 @@ export interface CombatContext {
   enemyRadius: number;
   enemyColor(defId: string): Color;
   enemyScale(defId: string): number;
+  /** The body a live (or just killed) enemy is drawn with: its def id, or its portal contract variant. */
+  enemyBody(enemyId: number, defId: string): string;
   /** Starts an enemy's white hit flash at `strength` (0..1). */
   flash(enemyId: number, strength: number): void;
 }
@@ -130,6 +132,8 @@ interface Delivery {
 interface Ghost {
   enemyId: number;
   defId: string;
+  /** Body kind for `EnemyBodies.add`: a portal contract enemy keeps its variant after death. */
+  body: string;
   x: number;
   z: number;
   yaw: number;
@@ -197,7 +201,7 @@ export function createCombatView(ctx: CombatContext): CombatView {
   }
 
   const ghosts: Ghost[] = [];
-  for (let i = 0; i < MAX_GHOSTS; i++) ghosts.push({ enemyId: -1, defId: '', x: 0, z: 0, yaw: 0, k: 1, color: new Color() });
+  for (let i = 0; i < MAX_GHOSTS; i++) ghosts.push({ enemyId: -1, defId: '', body: '', x: 0, z: 0, yaw: 0, k: 1, color: new Color() });
   let ghostCount = 0;
 
   /** Damage in flight per enemy, so its health bar drops when the blow lands. */
@@ -280,6 +284,7 @@ export function createCombatView(ctx: CombatContext): CombatView {
     const g = ghosts[ghostCount++]!;
     g.enemyId = kill.enemyId;
     g.defId = kill.enemyDefId;
+    g.body = ctx.enemyBody(kill.enemyId, kill.enemyDefId);
     g.x = wx(kill.x);
     g.z = wz(kill.y);
     g.yaw = headingAt(kill.x, kill.y);
@@ -665,7 +670,7 @@ export function createCombatView(ctx: CombatContext): CombatView {
     drawGhosts(bodies) {
       for (let i = 0; i < ghostCount; i++) {
         const g = ghosts[i]!;
-        bodies.add(g.defId, g.enemyId, g.x, g.z, g.yaw, g.k, 0.35, g.color, 0);
+        bodies.add(g.body, g.enemyId, g.x, g.z, g.yaw, g.k, 0.35, g.color, 0);
       }
     },
 

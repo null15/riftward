@@ -28,6 +28,10 @@ import { clone as cloneSkinned } from 'three/examples/jsm/utils/SkeletonUtils.js
  * Enemy bodies. Regular enemies are Meshy models without a rig, drawn as one instanced mesh per kind and moved by
  * code (a hop, a hover). The elite and the boss that walk are rigged models, one animated copy per live enemy. A
  * kind whose model has not loaded yet, or has none, is a sphere in its colour, so the game never waits on a file.
+ *
+ * An enemy a portal contract brought wears its kind's pact variant (`bodyKind`): the same shape and size in ivory
+ * and gold with a hot-magenta pact seal, so it never looks like a regular mob. A variant is a kind of its own here,
+ * with its own instanced mesh or rig; the sim knows nothing of it.
  */
 
 interface ModelEntry {
@@ -48,7 +52,25 @@ const MODELS: Record<string, ModelEntry> = {
   'world-eater': { file: 'models/world-eater.glb', hover: 0.12, size: 1.1 },
   'rift-knight': { file: 'models/rift-knight.glb', rigged: true, size: 1.35 },
   'rift-tyrant': { file: 'models/rift-tyrant.glb', rigged: true, size: 1.35 },
+  // Portal contract variants. The pact wisp's seal stands above its orb, so it is narrower for its height.
+  'rift-slime-pact': { file: 'models/rift-slime-pact.glb', size: 1.2 },
+  'swarmling-pact': { file: 'models/swarmling-pact.glb', size: 1.25 },
+  'wisp-pact': { file: 'models/wisp-pact.glb', hover: 0.35, size: 1.0 },
+  'construct-pact': { file: 'models/construct-pact.glb', size: 1.15 },
+  'rift-knight-pact': { file: 'models/rift-knight-pact.glb', rigged: true, size: 1.35 },
 };
+
+/** Enemy def id to the body of its portal contract variant, for the kinds that have one. */
+const PACT = new Map(
+  Object.keys(MODELS)
+    .filter((kind) => MODELS[`${kind}-pact`])
+    .map((kind) => [kind, `${kind}-pact`]),
+);
+
+/** The body an enemy is drawn with: its def id, or its pact variant when a portal contract brought it. */
+export function bodyKind(defId: string, contract: boolean): string {
+  return (contract && PACT.get(defId)) || defId;
+}
 
 /** Instances per regular kind; more of one kind than this are drawn as spheres. */
 const MAX_PER_KIND = 400;
@@ -60,10 +82,11 @@ export interface EnemyBodies {
   /** Starts a frame. */
   begin(): void;
   /**
-   * One live enemy this frame: its ground position, its heading (rotation around Y, 0 faces +Z), its size scale,
-   * its hit flash (1 on the hit frame, fading to 0), its colour and its hop height, in world units.
+   * One live enemy this frame: its body (`bodyKind`), its id, its ground position, its heading (rotation around Y,
+   * 0 faces +Z), its size scale, its hit flash (1 on the hit frame, fading to 0), its colour and its hop height, in
+   * world units.
    */
-  add(defId: string, id: number, x: number, z: number, yaw: number, k: number, hit: number, color: Color, hop: number): void;
+  add(kind: string, id: number, x: number, z: number, yaw: number, k: number, hit: number, color: Color, hop: number): void;
   /** Ends the frame: uploads instances, plays the walks and drops the copies of enemies that are gone. */
   end(dt: number): void;
   dispose(): void;
@@ -124,7 +147,7 @@ export function createEnemyBodies(scene: Scene, radius: number): EnemyBodies {
     return material;
   };
 
-  for (const [defId, entry] of Object.entries(MODELS)) {
+  for (const [kind, entry] of Object.entries(MODELS)) {
     loader
       .loadAsync(new URL(entry.file, document.baseURI).href)
       .then((gltf) => {
@@ -142,7 +165,7 @@ export function createEnemyBodies(scene: Scene, radius: number): EnemyBodies {
             owned.push(mesh.geometry, source);
             if (source.map) owned.push(source.map);
           });
-          rigs.set(defId, { scene: gltf.scene, unit: 1 / height, lift: -box.min.y / height, walk: gltf.animations[0], material });
+          rigs.set(kind, { scene: gltf.scene, unit: 1 / height, lift: -box.min.y / height, walk: gltf.animations[0], material });
           return;
         }
         // One mesh per unrigged model: bake its node transform, stand it on y = 0 and centre it.
@@ -167,7 +190,7 @@ export function createEnemyBodies(scene: Scene, radius: number): EnemyBodies {
         mesh.castShadow = true;
         mesh.count = 0;
         scene.add(mesh);
-        flat.set(defId, { mesh, unit: 1 / width, count: 0 });
+        flat.set(kind, { mesh, unit: 1 / width, count: 0 });
       })
       .catch((error: unknown) => {
         console.warn(`enemy model ${entry.file} failed to load; spheres stay`, error);
@@ -190,22 +213,22 @@ export function createEnemyBodies(scene: Scene, radius: number): EnemyBodies {
       for (const walker of walkers.values()) walker.seen = false;
     },
 
-    add(defId, id, x, z, yaw, k, hit, color, hop) {
-      const entry = MODELS[defId];
+    add(kind, id, x, z, yaw, k, hit, color, hop) {
+      const entry = MODELS[kind];
       const diameter = 2 * radius * k;
       const puff = 1 + 0.12 * hit;
-      const kind = flat.get(defId);
-      if (entry && kind && kind.count < MAX_PER_KIND) {
-        const s = kind.unit * diameter * (entry.size ?? 1) * puff;
+      const instanced = flat.get(kind);
+      if (entry && instanced && instanced.count < MAX_PER_KIND) {
+        const s = instanced.unit * diameter * (entry.size ?? 1) * puff;
         const y = hop + (entry.hover ?? 0) * diameter;
         rotation.setFromAxisAngle(up, yaw);
-        kind.mesh.setMatrixAt(kind.count, matrix.compose(position.set(x, y, z), rotation, scale.setScalar(s)));
+        instanced.mesh.setMatrixAt(instanced.count, matrix.compose(position.set(x, y, z), rotation, scale.setScalar(s)));
         // A hit brightens the texture towards white for a moment (colours above 1 lighten a multiplied map).
-        kind.mesh.setColorAt(kind.count, flashColor.copy(white).multiplyScalar(1 + 1.6 * hit));
-        kind.count++;
+        instanced.mesh.setColorAt(instanced.count, flashColor.copy(white).multiplyScalar(1 + 1.6 * hit));
+        instanced.count++;
         return;
       }
-      const rig = flat.has(defId) ? undefined : rigs.get(defId);
+      const rig = flat.has(kind) ? undefined : rigs.get(kind);
       if (entry && rig) {
         let walker = walkers.get(id);
         if (!walker) {
