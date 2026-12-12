@@ -1,7 +1,7 @@
 {
  "note": "Every paid ElevenLabs call for Riftward, written by tools/audio/elevenlabs.mjs. Do not edit entries by hand.",
  "raw": "/root/.local/share/riftward/audio-src/elevenlabs",
- "cap": 30000,
+ "cap": 40000,
  "baseline": {
   "date": "2026-12-12",
   "used": 0,
@@ -10211,6 +10211,178 @@
    "date": "2026-12-12T16:28:41.957Z",
    "ok": true,
    "cost": 0
+  },
+  {
+   "id": "ui/play-b",
+   "kind": "sfx",
+   "hash": "9a0ad6141f04a135",
+   "request": {
+    "endpoint": "/v1/sound-generation",
+    "query": {
+     "output_format": "wav_44100"
+    },
+    "body": {
+     "text": "A game menu confirm sound for pressing Play: a bright sword ring and a deep cinematic drum hit, then a rising magical shimmer and a short wind whoosh. Anime fantasy strategy game, crisp and full range, punchy, no drone, no music, no voice.",
+     "model_id": "eleven_text_to_sound_v3",
+     "duration_seconds": 1.8,
+     "prompt_influence": 0.6
+    }
+   },
+   "date": "2026-12-12T22:41:13.181Z",
+   "ok": true,
+   "file": "sfx/ui__play-b.wav",
+   "bytes": 310542,
+   "seconds": 1.6,
+   "headers": {
+    "character-cost": "18",
+    "content-type": "audio/wav"
+   },
+   "creditsBefore": 35709,
+   "cost": 18
+  },
+  {
+   "id": "ui/play-b@2",
+   "kind": "sfx",
+   "hash": "daf051eab704526b",
+   "request": {
+    "take": 2,
+    "endpoint": "/v1/sound-generation",
+    "query": {
+     "output_format": "wav_44100"
+    },
+    "body": {
+     "text": "A game menu confirm sound for pressing Play: a bright sword ring and a deep cinematic drum hit, then a rising magical shimmer and a short wind whoosh. Anime fantasy strategy game, crisp and full range, punchy, no drone, no music, no voice.",
+     "model_id": "eleven_text_to_sound_v3",
+     "duration_seconds": 1.8,
+     "prompt_influence": 0.6
+    }
+   },
+   "date": "2026-12-12T22:41:14.083Z",
+   "ok": true,
+   "file": "sfx/ui__play-b@2.wav",
+   "bytes": 310542,
+   "seconds": 0.8,
+   "headers": {
+    "character-cost": "18",
+    "content-type": "audio/wav"
+   },
+   "creditsBefore": 35709,
+   "cost": 18
+  },
+  {
+   "id": "ui/play-b@3",
+   "kind": "sfx",
+   "hash": "cdbb6ede46600833",
+   "request": {
+    "take": 3,
+    "endpoint": "/v1/sound-generation",
+    "query": {
+     "output_format": "wav_44100"
+    },
+    "body": {
+     "text": "A game menu confirm sound for pressing Play: a bright sword ring and a deep cinematic drum hit, then a rising magical shimmer and a short wind whoosh. Anime fantasy strategy game, crisp and full range, punchy, no drone, no music, no voice.",
+     "model_id": "eleven_text_to_sound_v3",
+     "duration_seconds": 1.8,
+     "prompt_influence": 0.6
+    }
+   },
+   "date": "2026-12-12T22:41:15.164Z",
+   "ok": true,
+   "file": "sfx/ui__play-b@3.wav",
+   "bytes": 310542,
+   "seconds": 1,
+   "headers": {
+    "character-cost": "18",
+    "content-type": "audio/wav"
+   },
+   "creditsBefore": 35709,
+   "cost": 18
+  },
+  {
+   "id": "ui/begin-b",
+   "kind": "sfx",
+   "hash": "02c8e40e6d2bb72b",
+   "request": {
+    "endpoint": "/v1/sound-generation",
+    "query": {
+     "output_format": "wav_44100"
+    },
+    "body": {
+     "text": "Entering battle in an anime fantasy game: a magic portal tears open with a deep impact boom, crackling violet energy and a rush of wind, a sword drawn with a ringing metal shine, ending on one war drum hit. Cinematic, crisp and full range, no drone, no music, no voice.",
+     "model_id": "eleven_text_to_sound_v3",
+     "duration_seconds": 2.8,
+     "prompt_influence": 0.6
+    }
+   },
+   "date": "2026-12-12T22:41:16.257Z",
+   "ok": true,
+   "file": "sfx/ui__begin-b.wav",
+   "bytes": 486942,
+   "seconds": 1.1,
+   "headers": {
+    "character-cost": "28",
+    "content-type": "audio/wav"
+   },
+   "creditsBefore": 35709,
+   "cost": 28
+  },
+  {
+   "id": "ui/begin-b@2",
+   "kind": "sfx",
+   "hash": "395e0d770eb3da3b",
+   "request": {
+    "take": 2,
+    "endpoint": "/v1/sound-generation",
+    "query": {
+     "output_format": "wav_44100"
+    },
+    "body": {
+     "text": "Entering battle in an anime fantasy game: a magic portal tears open with a deep impact boom, crackling violet energy and a rush of wind, a sword drawn with a ringing metal shine, ending on one war drum hit. Cinematic, crisp and full range, no drone, no music, no voice.",
+     "model_id": "eleven_text_to_sound_v3",
+     "duration_seconds": 2.8,
+     "prompt_influence": 0.6
+    }
+   },
+   "date": "2026-12-12T22:41:17.379Z",
+   "ok": true,
+   "file": "sfx/ui__begin-b@2.wav",
+   "bytes": 486942,
+   "seconds": 1.1,
+   "headers": {
+    "character-cost": "28",
+    "content-type": "audio/wav"
+   },
+   "creditsBefore": 35709,
+   "cost": 28
+  },
+  {
+   "id": "ui/begin-b@3",
+   "kind": "sfx",
+   "hash": "3c6824dd4ef7337b",
+   "request": {
+    "take": 3,
+    "endpoint": "/v1/sound-generation",
+    "query": {
+     "output_format": "wav_44100"
+    },
+    "body": {
+     "text": "Entering battle in an anime fantasy game: a magic portal tears open with a deep impact boom, crackling violet energy and a rush of wind, a sword drawn with a ringing metal shine, ending on one war drum hit. Cinematic, crisp and full range, no drone, no music, no voice.",
+     "model_id": "eleven_text_to_sound_v3",
+     "duration_seconds": 2.8,
+     "prompt_influence": 0.6
+    }
+   },
+   "date": "2026-12-12T22:41:18.637Z",
+   "ok": true,
+   "file": "sfx/ui__begin-b@3.wav",
+   "bytes": 486942,
+   "seconds": 1.2,
+   "headers": {
+    "character-cost": "28",
+    "content-type": "audio/wav"
+   },
+   "creditsBefore": 35709,
+   "cost": 28
   }
  ],
  "stt": [

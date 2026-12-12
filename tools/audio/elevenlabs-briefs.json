@@ -934,6 +934,26 @@
    "format": "wav_44100",
    "takes": 3,
    "version": 2
+  },
+  {
+   "id": "ui/play-b",
+   "text": "A game menu confirm sound for pressing Play: a bright sword ring and a deep cinematic drum hit, then a rising magical shimmer and a short wind whoosh. Anime fantasy strategy game, crisp and full range, punchy, no drone, no music, no voice.",
+   "duration": 1.8,
+   "influence": 0.6,
+   "model": "eleven_text_to_sound_v3",
+   "format": "wav_44100",
+   "takes": 3,
+   "version": 2
+  },
+  {
+   "id": "ui/begin-b",
+   "text": "Entering battle in an anime fantasy game: a magic portal tears open with a deep impact boom, crackling violet energy and a rush of wind, a sword drawn with a ringing metal shine, ending on one war drum hit. Cinematic, crisp and full range, no drone, no music, no voice.",
+   "duration": 2.8,
+   "influence": 0.6,
+   "model": "eleven_text_to_sound_v3",
+   "format": "wav_44100",
+   "takes": 3,
+   "version": 2
   }
  ],
  "music": [

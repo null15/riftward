@@ -127,6 +127,9 @@ export const CUES = {
   'ui.open': ui(['ui/open.mp3'], 1, { pitch: 0.3 }),
   'ui.close': ui(['ui/close.mp3'], 1, { pitch: 0.3 }),
   'ui.error': ui(['ui/error.mp3'], 2, { minInterval: 0.15 }),
+  // The front screens' two big presses (ask A41): Play on the title, Begin in the camp. They play over the click.
+  'ui.play': ui(['ui/play.mp3'], 2, { minInterval: 0.5, maxVoices: 1, duckMusic: { db: 6, seconds: 1.2 } }),
+  'ui.begin': ui(['ui/begin.mp3'], 2, { minInterval: 1, maxVoices: 1, duckMusic: { db: 9, seconds: 2 } }),
 
   // Economy.
   'eco.buyHero': { files: ['eco/buy-hero.mp3'], bus: 'sfx', rank: 2, protect: true, priority: 3, minInterval: 0.1 },

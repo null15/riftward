@@ -125,12 +125,14 @@ from the list in `tools/audio/sources.json`. Generated: do not edit by hand.
 | `spell/orrin-tempest.mp3` | `spell__orrin-tempest.wav` | [Sound effects generated with ElevenLabs (eleven_text_to_sound_v3)](https://elevenlabs.io/sound-effects) | ElevenLabs, generated for Riftward | ElevenLabs paid plan (Starter), commercial use allowed | 2026-12-12 |
 | `spell/orrin-thunderclap.mp3` | `spell__orrin-thunderclap~b.wav` | [Sound effects generated with ElevenLabs (eleven_text_to_sound_v3)](https://elevenlabs.io/sound-effects) | ElevenLabs, generated for Riftward | ElevenLabs paid plan (Starter), commercial use allowed | 2026-12-12 |
 | `spell/ultimate.mp3` | `spell__ultimate~b.wav` | [Sound effects generated with ElevenLabs (eleven_text_to_sound_v3)](https://elevenlabs.io/sound-effects) | ElevenLabs, generated for Riftward | ElevenLabs paid plan (Starter), commercial use allowed | 2026-12-12 |
+| `ui/begin.mp3` | `ui__begin-b.wav` | [Sound effects generated with ElevenLabs (eleven_text_to_sound_v3)](https://elevenlabs.io/sound-effects) | ElevenLabs, generated for Riftward | ElevenLabs paid plan (Starter), commercial use allowed | 2026-12-12 |
 | `ui/click.mp3` | `select_002.ogg` | [Interface Sounds](https://kenney.nl/assets/interface-sounds) | Kenney | CC0 1.0 | 2026-12-12 |
 | `ui/close.mp3` | `bookClose.ogg` | [RPG Audio](https://kenney.nl/assets/rpg-audio) | Kenney | CC0 1.0 | 2026-12-12 |
 | `ui/error.mp3` | `error_008.ogg` | [Interface Sounds](https://kenney.nl/assets/interface-sounds) | Kenney | CC0 1.0 | 2026-12-12 |
 | `ui/hover-1.mp3` | `rollover4.ogg` | [UI Audio](https://kenney.nl/assets/ui-audio) | Kenney | CC0 1.0 | 2026-12-12 |
 | `ui/hover-2.mp3` | `rollover5.ogg` | [UI Audio](https://kenney.nl/assets/ui-audio) | Kenney | CC0 1.0 | 2026-12-12 |
 | `ui/open.mp3` | `bookOpen.ogg` | [RPG Audio](https://kenney.nl/assets/rpg-audio) | Kenney | CC0 1.0 | 2026-12-12 |
+| `ui/play.mp3` | `ui__play-b@3.wav` | [Sound effects generated with ElevenLabs (eleven_text_to_sound_v3)](https://elevenlabs.io/sound-effects) | ElevenLabs, generated for Riftward | ElevenLabs paid plan (Starter), commercial use allowed | 2026-12-12 |
 | `ui/select.mp3` | `select_005.ogg` | [Interface Sounds](https://kenney.nl/assets/interface-sounds) | Kenney | CC0 1.0 | 2026-12-12 |
 | `voice/aurel/cast-1.mp3` | `voice__aurel__cast-1.mp3` | [Hero voices designed and spoken with ElevenLabs (eleven_ttv_v3, eleven_v3)](https://elevenlabs.io/voice-design) | ElevenLabs, generated for Riftward (original designed voices, no clone) | ElevenLabs paid plan (Starter), commercial use allowed | 2026-12-12 |
 | `voice/aurel/cast-2.mp3` | `voice__aurel__cast-2.mp3` | [Hero voices designed and spoken with ElevenLabs (eleven_ttv_v3, eleven_v3)](https://elevenlabs.io/voice-design) | ElevenLabs, generated for Riftward (original designed voices, no clone) | ElevenLabs paid plan (Starter), commercial use allowed | 2026-12-12 |
