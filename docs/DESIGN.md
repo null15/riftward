@@ -1057,7 +1057,11 @@ twice. Raw downloads go to `assets-src/` (git-ignored).
     (9 calls), lines 581, transcription 66.
     Voice slots: 8 of 10 used.
   Nobody has listened to the ElevenLabs pass yet: every pick and level was
-  set by measurement, and the owner's ears decide.
+  set by measurement, and the owner's ears decide. If the owner prefers the
+  CC0 score, `python3 -I tools/audio/restore-cc0-music.py` puts it
+  back (tracks, loop lengths, source rows, credits) and leaves every other
+  sound as it is; it was run in a scratch worktree on 2026-12-12 and the
+  gates passed.
 - **Credit plan (1,000 Meshy credits):** concept 6, model 15, rig 5, clips 3
   each, so about 38 per hero with four clips. 8 heroes ~305, 3 bosses + 2
   elites ~190, portraits and UI art ~150, retries ~355.
