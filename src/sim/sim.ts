@@ -1,4 +1,5 @@
 import { clampTier, enemyModsOf, pickAffixes } from './adventure';
+import { builderFinish, builderMove, isFinished, newBuilder, updateBuilder } from './builder';
 import { heroAct, updateEnemies } from './combat';
 import { openContracts, rollContracts, setContract, settleContracts } from './contracts';
 import { DT, OK, TICK_RATE, fail, type Sim } from './core';
@@ -41,9 +42,10 @@ export function createSim(content: Content, seed: number, options: SimOptions = 
   for (const r of RARITIES) itemsByRarity[r] = content.items.filter((i) => i.rarity === r);
   const heroPool = (options.heroPool ?? content.heroes.map((h) => h.id)).filter((id) => heroDefs.has(id));
 
+  const map = buildMap(content.map);
   const sim: Sim = {
     content,
-    map: buildMap(content.map),
+    map,
     tier,
     affixes,
     enemyMods: enemyModsOf(affixes),
@@ -71,6 +73,7 @@ export function createSim(content: Content, seed: number, options: SimOptions = 
       focusId: null,
       nextId: 1,
       heroPool,
+      builder: newBuilder(map),
       heroes: [],
       bench: [],
       enemies: [],
@@ -148,6 +151,10 @@ export function dispatch(sim: Sim, cmd: Command): CommandResult {
       return trainHero(sim, cmd.heroUid);
     case 'startWave':
       return startWave(sim);
+    case 'builderFinish':
+      return builderFinish(sim, cmd.heroUid);
+    case 'builderMove':
+      return builderMove(sim, cmd.col, cmd.row);
 
     case 'setFocus': {
       if (cmd.enemyId !== null && !s.enemies.some((e) => e.id === cmd.enemyId && e.hp > 0)) return fail('no such enemy');
@@ -196,12 +203,18 @@ function startWave(sim: Sim): CommandResult {
 // ---------- step ----------
 
 /**
- * Advances the simulation by one fixed step of DT seconds. Does nothing outside
- * the combat phase: the prep phase is untimed. Game speed is the caller's job
- * (call step more often); `state.speed` only records the player's choice.
+ * Advances the simulation by one fixed step of DT seconds. In the prep phase
+ * only the Builder moves (walking and finishing heroes): the prep phase stays
+ * untimed, with no countdown, and `tick` and `waveTime` stand still. After the
+ * run nothing moves. Game speed is the caller's job (call step more often);
+ * `state.speed` only records the player's choice.
  */
 export function step(sim: Sim): void {
   const s = sim.state;
+  if (s.phase === 'prep') {
+    updateBuilder(sim);
+    return;
+  }
   if (s.phase !== 'combat') return;
   const wave = sim.waves[s.wave - 1]!;
 
@@ -211,8 +224,10 @@ export function step(sim: Sim): void {
   spawnDue(sim, wave);
   updateEnemies(sim);
   if (s.phase !== 'combat') return; // a leak ended the run
+  updateBuilder(sim);
 
-  for (const hero of s.heroes) heroAct(sim, hero);
+  // An unfinished hero waits for the Builder: no attacks, no casts.
+  for (const hero of s.heroes) if (isFinished(hero)) heroAct(sim, hero);
 
   if (s.enemies.some((e) => e.hp <= 0)) s.enemies = s.enemies.filter((e) => e.hp > 0);
   if (s.spawnCursor >= s.spawns.length && s.enemies.length === 0) endWave(sim, wave);

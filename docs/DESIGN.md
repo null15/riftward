@@ -549,12 +549,12 @@ saved per browser under `riftward.tutorial`, so the tips show once.
 - Inventory: 6 slots (2 by 3), like Warcraft III.
 - Focus fire belongs to the Builder (DEFAULT, 2026-12-12; owner: "Builder should
   have the focus fire ability. All towers focus the unit the builder focus fire
-  on"). The Builder is a plain chalk stickman with an ink outline on its own
-  cell off the road (`MapDef.builder`, `src/render/builder.ts`); it does not
-  move or build, and cosmetics wait for later. It stands outside the opening
-  view (every cell in that view is road or lawn), so a stickman chip heads the
-  roster: a click selects the Builder and turns the camera to it, and the
-  focus-fire tip points at the chip. Click it for its window: Focus
+  on"). The Builder is a plain chalk stickman with an ink outline
+  (`src/render/builder.ts`); cosmetics wait for later. It starts on its own
+  cell off the road (`MapDef.builder`) and walks (next bullet). It starts
+  outside the opening view, so a stickman chip heads the roster: a click
+  selects the Builder and turns the camera to it, and the focus-fire tip
+  points at the chip. Click it for its window: Focus
   fire (F) arms the order and the next click on an enemy gives it; Clear drops
   it. A right-click on an enemy gives the same order from anywhere, whatever is
   selected. The order is for every hero: the Builder turns, points, a line runs
@@ -562,6 +562,33 @@ saved per browser under `riftward.tutorial`, so the tips show once.
   stands. The hero card has no Focus button, and a drag-selected group has no
   order of its own. The sim still accepts per-hero orders (`setFocus` with
   `heroUids`); nothing in the HUD sends one.
+- **The Builder walks and finishes heroes** (LOCKED by the owner, 2026-12-12,
+  second playtest: "Builder should be able to move ... When you decide on a
+  spot, it will be 0% progress, you can right click builder to "train/finish"
+  the hero (not really building since its not a tower). Placing will also
+  automatically make the builder move there to "train" her. If you place two
+  in a row, it prioritize the last one, and the other one you must right
+  click"). The Builder is sim state (`state.builder`, `src/sim/builder.ts`):
+  a position in cells, a route and at most one job. It walks 3.5 cells a
+  second (`BALANCE.builder`) in eight directions around buildings, and may
+  cross the road and hero cells. A hero placed from the bench (after buying
+  her, or back from the bench) starts unfinished at 0%. Unfinished, she does
+  not attack, cast, give auras or earn experience, and takes no share of kill
+  or contract experience; she counts against Command, and she may still be
+  given items and talents, benched or sold. Placing a hero sends the Builder
+  to her at once, replacing its job: the last placed wins. It walks to the
+  nearest free cell beside her (grass before road), stands there and fills
+  her progress over 2.5 seconds at 1x; then she fights, with a small burst.
+  An earlier unfinished hero waits until the player right-clicks her (with
+  or without the Builder selected; `builderFinish`). With the Builder
+  selected, a right-click on open ground walks it there (`builderMove`) and
+  drops its job. Progress is kept when the Builder leaves; benching resets
+  it. The finish action is called Finish, never Train (that buys a level) or
+  Build. The Builder works in the prep phase, which stays untimed: there
+  `step` moves only the Builder. It keeps working during combat. The balance
+  bot and `runHeadless` let the Builder finish every hero before each wave
+  (`finishHeroes`), sending it to each waiting hero in turn. Focus fire is an
+  order, not a walk: a busy Builder can still give it.
 - Enemy card (DEFAULT, 2026-12-12; `src/ui/hud/EnemyCard.tsx`, `enemyView` in
   `src/app/snapshot.ts`). A left click on an enemy shows its card in the
   building window's place, with a red ring under the enemy: name, kind, health,

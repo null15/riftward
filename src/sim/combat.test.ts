@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { DT } from './core';
+import { finishHeroes } from './headless';
 import { createSim, dispatch, drainEvents, step, type Sim } from './sim';
 import { fieldHero, grantHero, grantItem, spawnEnemy, startEmptyWave, tinyContent } from './testkit';
 import type { Action, Area, Content, EnemyState, HeroState, ItemDef, PassiveEffect, SimEvent, TalentDef } from './types';
@@ -502,7 +503,10 @@ describe('auras', () => {
     dispatch(sim, { type: 'benchHero', heroUid: owner.uid });
     expect(owner.stats.damage).toBe(100);
     expect(friend.stats.damage).toBe(100);
+    // Placed again she starts unfinished, and gives nothing until the Builder finishes her.
     dispatch(sim, { type: 'placeHero', heroUid: owner.uid, col: 10, row: 0 });
+    expect(friend.stats.damage).toBe(100);
+    finishHeroes(sim);
     expect(friend.stats.damage).toBe(150);
     dispatch(sim, { type: 'sellHero', heroUid: owner.uid });
     expect(friend.stats.damage).toBe(100);

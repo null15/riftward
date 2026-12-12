@@ -35,6 +35,10 @@ export const BALANCE: BalanceDef = {
   command: { start: 4, max: 8, price: { base: 40, step: 40 } },
   // Train: 10 gold for level 2, then 8 more per level (114 for level 15).
   train: { base: 10, perLevel: 8 },
+  // The Builder walks 3.5 cells a second and finishes a new hero in 2.5 seconds of work (DESIGN.md 3.2).
+  builder: { speed: 3.5, finishSeconds: 2.5 },
+  // Moving a hero on the field: 10 gold, then 15 more for each earlier move of hers.
+  move: { base: 10, step: 15 },
   // Regular enemies drop an item with chance perThreat * threat: 0.4% for a
   // Rift Slime, 1.4% for a Shard Construct, 2.5 times that for contract enemies.
   drops: {

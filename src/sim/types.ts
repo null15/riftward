@@ -220,7 +220,10 @@ export interface MapDef {
    * sim ignores them; each opens a window of the HUD (DESIGN.md, "Buildings").
    */
   buildings?: ReadonlyArray<MapBuilding>;
-  /** The cell the Builder stands on, off the road, the lawn and the buildings, as [col, row]. Render only. */
+  /**
+   * The cell the Builder starts on, as [col, row]: off the road and the buildings. Without it the Builder
+   * starts on the first cell that is neither.
+   */
   builder?: readonly [number, number];
 }
 
@@ -305,6 +308,13 @@ export interface BalanceDef {
   command: { start: number; max: number; price: { base: number; step: number } };
   /** Train: gold for one hero level between waves, base + perLevel * (level - 1), up to the level cap. */
   train: { base: number; perLevel: number };
+  /**
+   * The Builder (DESIGN.md 3.2): it walks at `speed` cells per second and finishes a newly placed hero in
+   * `finishSeconds` of work while it stands beside her.
+   */
+  builder: { speed: number; finishSeconds: number };
+  /** Moving a hero already on the field, between waves: base + step * (her earlier moves) gold. */
+  move: { base: number; step: number };
   /**
    * Item drops from regular enemies. A kill drops an item with chance
    * perThreat * threat, times `contractMult` for an enemy a portal contract
@@ -516,6 +526,13 @@ export interface HeroState {
   /** Build tile. -1 while the hero sits on the bench. */
   col: number;
   row: number;
+  /**
+   * How far the Builder has finished her, 0 to 1. A hero placed from the bench starts at 0; below 1 she does
+   * not attack, cast, give auras or earn experience. Benching resets it, a paid move keeps it.
+   */
+  progress: number;
+  /** Paid moves on the field this run. Each makes the next one dearer. */
+  moves: number;
   level: number;
   /** Levels bought with Train. XP keeps its own pace: the next level from XP needs xpToNext(level - trained). */
   trained: number;
@@ -641,6 +658,25 @@ export interface RunStats {
   baneDamage: number;
 }
 
+/**
+ * The Builder: the player's own unit. It walks the map (never through a building) and finishes heroes newly
+ * placed on the field, one at a time. It also gives the focus-fire order, which is not a walk.
+ */
+export interface BuilderState {
+  /** Position in cells: the middle of cell (c, r) is (c + 0.5, r + 0.5). */
+  x: number;
+  y: number;
+  /** Position one step earlier, for render interpolation. */
+  prevX: number;
+  prevY: number;
+  /** The hero it is sent to finish, or null. */
+  job: number | null;
+  /** Cells still to walk to, as tile keys (row * cols + col), the next first. Empty while it stands. */
+  route: number[];
+  /** True while it stands beside its job and works on her. */
+  working: boolean;
+}
+
 /** Plain data only: JSON.stringify(state) is a complete, comparable snapshot. */
 export interface SimState {
   tick: number;
@@ -669,6 +705,7 @@ export interface SimState {
   nextId: number;
   /** Hero ids the shop may offer in this run. */
   heroPool: string[];
+  builder: BuilderState;
   /** Heroes on the field. */
   heroes: HeroState[];
   /** Owned heroes that are not on the field. */
@@ -696,7 +733,10 @@ export type Command =
   | { type: 'rerollShop'; kind?: ShopKind }
   /** A locked offer survives rerolls and carries over to the next prep phase. */
   | { type: 'lockOffer'; kind: 'hero' | 'item'; slot: number; locked: boolean }
-  /** Puts an owned hero on a free build tile. From the bench: any time. From another tile: prep phase only. */
+  /**
+   * Puts an owned hero on a free build tile. From the bench: any time; she starts unfinished and the Builder
+   * is sent to her. From another tile: prep phase only, costs gold (see BalanceDef.move) and keeps her progress.
+   */
   | { type: 'placeHero'; heroUid: number; col: number; row: number }
   /** Takes a hero off the field. Prep phase only. */
   | { type: 'benchHero'; heroUid: number }
@@ -717,6 +757,10 @@ export type Command =
   /** Buys one level for an owned hero. Prep phase only. */
   | { type: 'trainHero'; heroUid: number }
   | { type: 'startWave' }
+  /** Sends the Builder to finish an unfinished hero on the field. Its current job, if any, waits. Any phase. */
+  | { type: 'builderFinish'; heroUid: number }
+  /** Walks the Builder to a cell. It drops its job; the hero keeps her progress. Any phase. */
+  | { type: 'builderMove'; col: number; row: number }
   /** Focus fire. With heroUids the order is for those heroes, without it for all heroes. null clears it. */
   | { type: 'setFocus'; enemyId: number | null; heroUids?: number[] }
   | { type: 'setSpeed'; speed: GameSpeed };
@@ -751,7 +795,10 @@ export type SimEvent =
   | { type: 'runWon' }
   | { type: 'runLost'; wave: number; reason: 'baseDestroyed' | 'bossLeaked' }
   | { type: 'heroBought'; heroUid: number; heroId: string; price: number }
-  | { type: 'heroPlaced'; heroUid: number; col: number; row: number; fromBench: boolean }
+  /** `price` is the gold a move on the field cost, 0 from the bench. */
+  | { type: 'heroPlaced'; heroUid: number; col: number; row: number; fromBench: boolean; price: number }
+  /** The Builder finished a hero: from now on she fights. */
+  | { type: 'heroFinished'; heroUid: number; col: number; row: number }
   | { type: 'heroBenched'; heroUid: number }
   | { type: 'heroSold'; heroUid: number; heroId: string; gold: number }
   | { type: 'shopRolled'; reroll: boolean; kind?: ShopKind }

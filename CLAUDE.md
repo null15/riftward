@@ -61,7 +61,10 @@ Rules. The first one is enforced by `tsconfig.sim.json` and
 3. All gameplay randomness uses the seeded RNG in `src/sim/rng.ts`. The same
    seed and the same commands must give the same state.
 4. `step(sim)` advances exactly `DT` (1/30 s). Game speed means calling it more
-   often. The prep phase is untimed, so `step` does nothing outside combat.
+   often. The prep phase is untimed (no countdown): there `step` moves only the
+   Builder (walking, finishing heroes) and leaves `tick` and `waveTime` alone.
+   `finishHeroes` (`src/sim/headless.ts`) steps the prep phase until every
+   hero on the field is finished; `runHeadless` calls it before each wave.
 5. Hero stats are computed only by `deriveHeroStats` in `src/sim/stats.ts`.
    Items and talents must enter as `StatModifier` values, never by editing
    `hero.stats` elsewhere.

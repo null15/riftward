@@ -15,5 +15,6 @@ export {
   type WaveMakeup,
   type WaveMakeupEntry,
 } from './economy';
-export { runHeadless, type HeadlessOptions, type HeadlessResult } from './headless';
+export { finishHeroes, runHeadless, type HeadlessOptions, type HeadlessResult } from './headless';
+export { WORK_REACH, isFinished } from './builder';
 export type * from './types';

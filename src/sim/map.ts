@@ -11,6 +11,10 @@ export interface MapRuntime {
   pathTiles: ReadonlySet<number>;
   /** Cells heroes may stand on: the map's build areas without the road, or every cell touching the road if it lists none. */
   buildTiles: ReadonlySet<number>;
+  /** Cells under a building. Nothing stands or walks there. */
+  buildingTiles: ReadonlySet<number>;
+  /** The Builder's start cell, as a tile key. */
+  builderStart: number;
 }
 
 export function tileKey(def: MapDef, col: number, row: number): number {
@@ -80,7 +84,16 @@ export function buildMap(def: MapDef): MapRuntime {
       }
     }
   }
-  return { def, points, length: points.length - 1, pathTiles, buildTiles };
+  let builderStart = -1;
+  if (def.builder) {
+    const [col, row] = def.builder;
+    if (!inside(col, row)) throw new Error(`map ${def.id}: the Builder starts outside the grid`);
+    builderStart = tileKey(def, col, row);
+    if (pathTiles.has(builderStart) || taken.has(builderStart)) throw new Error(`map ${def.id}: the Builder starts on the road or a building`);
+  } else {
+    for (let key = 0; key < def.cols * def.rows && builderStart < 0; key++) if (!pathTiles.has(key) && !taken.has(key)) builderStart = key;
+  }
+  return { def, points, length: points.length - 1, pathTiles, buildTiles, buildingTiles: taken, builderStart };
 }
 
 /** World position at a distance along the path. Writes into `out` and returns it. */

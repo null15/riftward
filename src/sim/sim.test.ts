@@ -63,13 +63,13 @@ describe('commands', () => {
     expect(dispatch(sim, { type: 'placeHero', heroUid: kaede.uid, col: sim.map.def.cols, row: 0 }).ok).toBe(false); // outside the map
     expect(dispatch(sim, { type: 'placeHero', heroUid: kaede.uid, ...a }).ok).toBe(true);
     expect(dispatch(sim, { type: 'placeHero', heroUid: juno.uid, ...a }).ok).toBe(false); // occupied
-    expect(drainEvents(sim)).toEqual([{ type: 'heroPlaced', heroUid: kaede.uid, ...a, fromBench: true }]);
+    expect(drainEvents(sim)).toEqual([{ type: 'heroPlaced', heroUid: kaede.uid, ...a, fromBench: true, price: 0 }]);
 
     // Placing a fielded hero again moves it.
     expect(dispatch(sim, { type: 'placeHero', heroUid: kaede.uid, ...b }).ok).toBe(true);
     expect(sim.state.heroes).toHaveLength(1);
     expect(sim.state.heroes[0]).toMatchObject(b);
-    expect(drainEvents(sim)).toEqual([{ type: 'heroPlaced', heroUid: kaede.uid, ...b, fromBench: false }]);
+    expect(drainEvents(sim)).toEqual([{ type: 'heroPlaced', heroUid: kaede.uid, ...b, fromBench: false, price: 0 }]);
 
     expect(dispatch(sim, { type: 'startWave' }).ok).toBe(true);
     expect(dispatch(sim, { type: 'startWave' }).ok).toBe(false);
