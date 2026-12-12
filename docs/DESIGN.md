@@ -171,21 +171,27 @@ Consequences:
   | 09 | Moss | lichen slate, round corners, pill buttons, sage | Nunito | Everything general in one rail down the left edge; cards and the Tavern slide out of it as drawers |
   | 10 | Ink | blue-black rag paper, hairlines, no title strips, rose | M PLUS Rounded | No bar: a large wave readout top left, large resource numbers top right, round chips; the card is a full-height strip on the right |
 
-  - Footprint (panels only): nothing selected 6.2 to 10.9% with 11 words;
-    Kaede selected 22.3 to 30.4% with 25 to 28 words; Tavern open 20.1 to
-    28.5%. Not comparable with round 3: the top bar now counts as three
+  - Footprint (panels only): nothing selected 6.2 to 10.9% with 11 words
+    (13 in 04, which names the coming wave); Kaede selected 22.3 to 30.4%
+    with 25 to 28 words; Tavern open 20.1 to 28.5% with 25 to 27 words. Not
+    comparable with round 3: the top bar now counts as three
     boxes round its content instead of one full-width box, and 06's hanging
     plate frame and corner menu are not counted. No panel covers Kaede when
     she is selected, or the rift ring and the core tile otherwise
     (`build.py` checks the rectangles). On this camera every variant but 05
-    and 10 cuts into her range ring (01 only with the stash corner).
+    and 10 cuts into her range ring (01 only with the stash corner). With
+    her selected, the card hides the rift ring in 02 (09 leaves a sliver)
+    and the core tile in 01, 04, 05 and 10 (06 and 08 clip it); the owner
+    allowed that mode to cover more, so this is a trait, not a fault.
   - At 1024 by 640, worked out from the CSS sizes (panels keep their pixel
     size and their edge): 01, 02, 04 and 06 fit as drawn. 03's console
     columns need 1248 px, so it needs a narrower set. 05's card ends at
     644. 07's card must clamp to the screen. 08's panel and stash (976 px
     together) fit only if centred as a pair. 09's stash ends at 668 and must
     move beside the card, and its rail runs to 704, so four heroes and Start
-    wave need about 64 px less. 10's strip needs about 35 px less.
+    wave need about 64 px less. 10's strip needs about 35 px less. The
+    clear checks ran at 1280 by 720 only, and panels that keep their pixel
+    size take about 1.4 times the share of a 1024 by 640 screen.
   - Materials at 1x: `docs/mockups/hud4/renders/materials.jpg` shows an
     empty window of each variant.
   - Tools: `layout.html` holds the content with no positions, `base.css` is
