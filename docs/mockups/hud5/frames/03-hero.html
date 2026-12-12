@@ -1,0 +1,122 @@
+<!-- Frame 3: Kaede selected, in layout B. Her card takes the dock's place: main attribute first, then her class;
+     stats with item bonuses in green; damage against each armour type; six item places; talents under her portrait;
+     Train, Move, Bench and Sell with their keys and prices. Her numbers are her captured state (level 6, two Iron
+     Bands and a Focus Crystal). -->
+<style>
+.hc { left: 320px; top: 768px; width: 1280px; height: 312px; background: url(tex/console-h.webp) 0 0 / 1280px 312px; }
+.hc .sec { position: absolute; }
+.hc-port { left: 14px; top: 16px; width: 286px; height: 196px; }
+.hc-port > img { object-position: 50% 6%; }
+.hc-port .strip5 { position: absolute; left: 6px; right: 6px; bottom: 6px; height: 44px; padding: 0 10px 0 6px; display: flex; align-items: center; gap: 10px; border-radius: 4px;
+  background: var(--well) 0 0 / 256px; box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.8), inset 0 1px 0 rgba(255, 255, 255, 0.07); }
+.hc-port .lvl { width: 34px; height: 32px; display: grid; place-items: center; }
+.hc-port .bars2 { flex: 1; display: flex; flex-direction: column; gap: 6px; }
+.hc-port .bars2 .bar { height: 8px; }
+.hc-tal { left: 14px; top: 222px; display: flex; gap: 10px; }
+.hc-tal .slot { width: 64px; height: 64px; }
+.hc-tal .slot > svg.em { position: absolute; inset: 4px; width: 56px; height: 56px; }
+.hc-tal .badge { right: 2px; bottom: 2px; }
+.hc-tal .wait { position: absolute; right: 2px; top: 2px; width: 22px; height: 22px; color: var(--gold); filter: drop-shadow(0 0 4px rgba(244, 198, 92, 0.9)) drop-shadow(0 1px 1px #000); }
+.hc-tal .slot.ult::after { content: ''; position: absolute; inset: 0; border-radius: 4px; box-shadow: inset 0 0 0 2px rgba(244, 198, 92, 0.35); }
+.hc-hd { left: 334px; top: 56px; width: 932px; height: 44px; display: flex; align-items: center; gap: 14px; }
+.hc-hd .attr { display: flex; align-items: center; gap: 6px; }
+.hc-hd .acts { margin-left: auto; display: flex; gap: 8px; }
+.hc-hd .acts .btn { height: 44px; padding: 0 12px 0 30px; }
+.hc-stats { left: 334px; top: 110px; width: 412px; height: 190px; padding: 10px 14px; display: grid; grid-template-columns: 1fr 1fr; column-gap: 18px; }
+.hc-stats .colx { display: flex; flex-direction: column; }
+.hc-stats .ln { display: flex; align-items: center; gap: 8px; height: 28px; white-space: nowrap; }
+.hc-stats .ln .ic { width: 20px; height: 20px; color: var(--ink-3); }
+.hc-stats .ln .v { margin-left: auto; font-weight: 700; display: flex; gap: 5px; }
+.hc-stats .ln .plus { color: var(--good); font-weight: 700; }
+.hc-stats .ln.main { color: var(--agi); font-weight: 700; }
+.hc-stats .ln.main .ic { color: var(--agi); }
+.hc-arm { left: 758px; top: 110px; width: 300px; height: 190px; padding: 4px 14px; display: flex; flex-direction: column; justify-content: center; }
+.hc-arm .ln { display: flex; align-items: center; gap: 8px; height: 26px; white-space: nowrap; font-weight: 600; }
+.hc-arm .ln .ic { width: 20px; height: 20px; }
+.hc-arm .ln .v { margin-left: auto; font-weight: 700; }
+.hc-arm .ln:first-child { border-bottom: 1px solid rgba(0, 0, 0, 0.7); box-shadow: 0 1px 0 rgba(255, 255, 255, 0.06); height: 28px; margin-bottom: 2px; }
+.hc-items .cap5 { display: flex; align-items: center; gap: 6px; height: 24px; margin-bottom: 6px; }
+.hc-items { left: 1070px; top: 110px; width: 196px; }
+.igrid6 { display: grid; grid-template-columns: repeat(3, 56px); gap: 8px; padding: 2px 6px; }
+.igrid6 .slot { width: 56px; height: 56px; }
+</style>
+<div class="stage" data-skin="graphite" data-clear='[["rift",380,0,480,150],["Tavern",1500,96,1730,330],["Ward",1420,620,1620,800],["Kaede",780,300,900,470]]'>
+  <img class="bg" src="art/hero.jpg" alt="">
+<!--#include top-->
+
+  <div class="abs hc">
+    <div class="sec" style="left:0;top:0;width:322px;height:312px" data-box="hero portrait"></div>
+    <div class="sec" style="left:322px;top:40px;width:958px;height:272px" data-box="hero card"></div>
+    <!-- Portrait tower -->
+    <div class="sec port hc-port"><img src="hud:art/kaede.webp" alt="">
+      <div class="strip5">
+        <span class="well lvl t-m num">6</span>
+        <div class="bars2">
+          <div class="bar"><div class="fill" style="--c:var(--mana);width:64%"></div></div>
+          <div class="bar"><div class="fill" style="--c:var(--xp);width:7%"></div></div>
+        </div>
+      </div>
+    </div>
+    <div class="sec hc-tal">
+      <div class="slot"><svg class="em"><use href="#t-bleeding-edge"/></svg><span class="badge num">1</span></div>
+      <div class="slot pick"><svg class="ic ghost" style="color:rgba(244,198,92,.5)"><use href="#question"/></svg><svg class="wait"><use href="#i-star"/></svg><span class="badge num">4</span></div>
+      <div class="slot"><svg class="ic ghost"><use href="#i-lock"/></svg><span class="badge num dim">7</span></div>
+      <div class="slot ult"><svg class="ic ghost"><use href="#i-lock"/></svg><span class="badge num dim">10</span></div>
+    </div>
+
+    <!-- Name, main attribute then class, and the orders -->
+    <div class="sec hc-hd">
+      <span class="t-l">Kaede</span>
+      <span class="attr b c-agi"><svg class="ic s24"><use href="#a-agi"/></svg>Agility</span>
+      <span class="dim">Blade Dancer</span>
+      <div class="acts">
+        <div class="btn"><span class="k">L</span><svg class="ic c-good"><use href="#train"/></svg>Train<span class="num bb c-gold">85</span></div>
+        <div class="btn"><span class="k">M</span><svg class="ic"><use href="#i-move"/></svg>Move<span class="num bb c-gold">10</span></div>
+        <div class="btn"><span class="k">B</span><svg class="ic"><use href="#i-bench"/></svg>Bench</div>
+        <div class="btn"><span class="k">X</span><svg class="ic"><use href="#sell"/></svg>Sell<span class="num bb c-gold">47</span></div>
+      </div>
+    </div>
+
+    <!-- Stats: base, then what items and talents add, in green -->
+    <div class="sec well hc-stats">
+      <div class="colx">
+        <div class="ln main"><svg class="ic"><use href="#a-agi"/></svg>Agility<span class="v num">40</span></div>
+        <div class="ln"><svg class="ic"><use href="#a-str"/></svg>Strength<span class="v"><span class="num">20</span><span class="plus num">+14</span></span></div>
+        <div class="ln"><svg class="ic"><use href="#a-int"/></svg>Intelligence<span class="v num">14</span></div>
+        <div class="ln"><svg class="ic"><use href="#i-mana"/></svg>Mana<span class="v"><span class="num">77</span><span class="plus num">+40</span></span></div>
+        <div class="ln"><svg class="ic"><use href="#i-mana"/></svg>Regen<span class="v"><span class="num">2.9</span><span class="plus num">+1.5</span></span></div>
+      </div>
+      <div class="colx">
+        <div class="ln"><svg class="ic"><use href="#i-sword"/></svg>Damage<span class="v num">50</span></div>
+        <div class="ln"><svg class="ic"><use href="#i-bolt"/></svg>Speed<span class="v num">1.75</span></div>
+        <div class="ln"><svg class="ic"><use href="#i-range"/></svg>Range<span class="v num">3.5</span></div>
+        <div class="ln"><svg class="ic"><use href="#i-crit"/></svg>Crit<span class="v"><span class="num">31%</span><span class="num dim">×2</span></span></div>
+        <div class="ln"><svg class="ic"><use href="#at-arcane"/></svg>Power<span class="v"><span class="num">14</span><span class="plus num">+8</span></span></div>
+      </div>
+    </div>
+
+    <!-- Damage against each armour type, one line each -->
+    <div class="sec well hc-arm">
+      <div class="ln at-light"><svg class="ic"><use href="#at-light"/></svg><span class="b">Light attack</span></div>
+      <div class="ln"><svg class="ic ar-unarmored"><use href="#ar-unarmored"/></svg><span class="ar-unarmored">Unarmoured</span><span class="v num c-good">110%</span></div>
+      <div class="ln"><svg class="ic ar-light"><use href="#ar-light"/></svg><span class="ar-light">Light</span><span class="v num c-bad">90%</span></div>
+      <div class="ln"><svg class="ic ar-heavy"><use href="#ar-heavy"/></svg><span class="ar-heavy">Heavy</span><span class="v num c-good">150%</span></div>
+      <div class="ln"><svg class="ic ar-spirit"><use href="#ar-spirit"/></svg><span class="ar-spirit">Spirit</span><span class="v num c-bad">60%</span></div>
+      <div class="ln"><svg class="ic ar-flying"><use href="#ar-flying"/></svg><span class="ar-flying">Flying</span><span class="v num c-bad">75%</span></div>
+      <div class="ln"><svg class="ic ar-fortified"><use href="#ar-fortified"/></svg><span class="ar-fortified">Fortified</span><span class="v num">100%</span></div>
+    </div>
+
+    <!-- Six item places -->
+    <div class="sec hc-items">
+      <div class="cap5"><span class="t-xs dim">Items</span><span class="b num">3/6</span></div>
+      <div class="igrid6">
+        <div class="slot r-common"><img src="hud:items/iron-band.webp" alt=""></div>
+        <div class="slot r-uncommon"><img src="hud:items/focus-crystal.webp" alt=""></div>
+        <div class="slot r-common"><img src="hud:items/iron-band.webp" alt=""></div>
+        <div class="slot"><svg class="ic ghost"><use href="#i-bag"/></svg></div>
+        <div class="slot"><svg class="ic ghost"><use href="#i-bag"/></svg></div>
+        <div class="slot"><svg class="ic ghost"><use href="#i-bag"/></svg></div>
+      </div>
+    </div>
+  </div>
+</div>

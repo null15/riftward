@@ -1,0 +1,675 @@
+{
+ "wave": 4,
+ "phase": "prep",
+ "gold": 8450,
+ "baseHp": 20,
+ "command": 8,
+ "attunement": 7,
+ "waves": [
+  {
+   "wave": 5,
+   "kind": "elite",
+   "groups": {
+    "undefined": 34
+   }
+  },
+  {
+   "wave": 6,
+   "kind": "normal",
+   "groups": {
+    "undefined/spectral": 13,
+    "undefined/hulking": 6
+   }
+  },
+  {
+   "wave": 7,
+   "kind": "normal",
+   "groups": {
+    "undefined/hulking": 7,
+    "undefined": 9
+   }
+  },
+  {
+   "wave": 8,
+   "kind": "normal",
+   "groups": {
+    "undefined/hulking": 3,
+    "undefined": 13
+   }
+  }
+ ],
+ "heroes": [
+  {
+   "uid": 6,
+   "defId": "kaede",
+   "col": 7,
+   "row": 5,
+   "progress": 1,
+   "moves": 0,
+   "level": 6,
+   "trained": 4,
+   "xp": 11.671337368853687,
+   "cooldown": 0.5506082725060827,
+   "mana": 75.2,
+   "focusId": null,
+   "stats": {
+    "str": 33.5,
+    "agi": 40,
+    "int": 13.5,
+    "damage": 50,
+    "attackSpeed": 1.75,
+    "range": 3.5,
+    "critChance": 0.31000000000000005,
+    "critMultiplier": 2,
+    "abilityPower": 21.5,
+    "stunPower": 1.335,
+    "maxMana": 117,
+    "manaRegen": 4.35
+   },
+   "talents": [
+    "kaede.bleeding-edge",
+    null,
+    null,
+    null
+   ],
+   "offers": [
+    null,
+    [
+     "kaede.afterimage",
+     "kaede.keen-edge",
+     "kaede.gale-step"
+    ],
+    null,
+    null
+   ],
+   "slotCooldowns": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "items": [
+    {
+     "uid": 146,
+     "defId": "iron-band",
+     "level": 5,
+     "affixes": []
+    },
+    {
+     "uid": 147,
+     "defId": "focus-crystal",
+     "level": 5,
+     "affixes": [
+      {
+       "stat": "str",
+       "add": 2
+      }
+     ]
+    },
+    {
+     "uid": 148,
+     "defId": "iron-band",
+     "level": 5,
+     "affixes": []
+    },
+    null,
+    null,
+    null
+   ],
+   "buffs": [],
+   "grown": {},
+   "counters": {},
+   "waveDamage": 1361,
+   "waveKills": 10,
+   "waveTopHit": 103,
+   "totalDamage": 1678,
+   "totalKills": 11
+  },
+  {
+   "uid": 7,
+   "defId": "brann",
+   "col": 12,
+   "row": 3,
+   "progress": 1,
+   "moves": 0,
+   "level": 3,
+   "trained": 2,
+   "xp": 28.52600000000007,
+   "cooldown": 0,
+   "mana": 69.2,
+   "focusId": null,
+   "stats": {
+    "str": 30.4,
+    "agi": 14.4,
+    "int": 9.6,
+    "damage": 58.4,
+    "attackSpeed": 0.9724,
+    "range": 2.7,
+    "critChance": 0.1076,
+    "critMultiplier": 2,
+    "abilityPower": 9.6,
+    "stunPower": 1.304,
+    "maxMana": 69.2,
+    "manaRegen": 2.46
+   },
+   "talents": [
+    "brann.concussive-blows",
+    null,
+    null,
+    null
+   ],
+   "offers": [
+    null,
+    null,
+    null,
+    null
+   ],
+   "slotCooldowns": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "items": [
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+   ],
+   "buffs": [],
+   "grown": {},
+   "counters": {},
+   "waveDamage": 0,
+   "waveKills": 0,
+   "waveTopHit": 0,
+   "totalDamage": 0,
+   "totalKills": 0
+  },
+  {
+   "uid": 8,
+   "defId": "lysa",
+   "col": 10,
+   "row": 2,
+   "progress": 1,
+   "moves": 0,
+   "level": 2,
+   "trained": 1,
+   "xp": 28.52600000000007,
+   "cooldown": 0,
+   "mana": 108.6,
+   "focusId": null,
+   "stats": {
+    "str": 9.8,
+    "agi": 12.1,
+    "int": 29.3,
+    "damage": 43.3,
+    "attackSpeed": 0.7847,
+    "range": 4.8,
+    "critChance": 0.0984,
+    "critMultiplier": 2,
+    "abilityPower": 29.3,
+    "stunPower": 1.098,
+    "maxMana": 108.6,
+    "manaRegen": 4.43
+   },
+   "talents": [
+    "lysa.gravity-well",
+    null,
+    null,
+    null
+   ],
+   "offers": [
+    null,
+    null,
+    null,
+    null
+   ],
+   "slotCooldowns": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "items": [
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+   ],
+   "buffs": [],
+   "grown": {},
+   "counters": {},
+   "waveDamage": 0,
+   "waveKills": 0,
+   "waveTopHit": 0,
+   "totalDamage": 0,
+   "totalKills": 0
+  },
+  {
+   "uid": 9,
+   "defId": "elowen",
+   "col": 10,
+   "row": 6,
+   "progress": 1,
+   "moves": 0,
+   "level": 3,
+   "trained": 1,
+   "xp": 1.287651520572485,
+   "cooldown": 0,
+   "mana": 78.8,
+   "focusId": null,
+   "stats": {
+    "str": 13.2,
+    "agi": 29.8,
+    "int": 14.4,
+    "damage": 44.8,
+    "attackSpeed": 1.2331,
+    "range": 5.7,
+    "critChance": 0.2692,
+    "critMultiplier": 2,
+    "abilityPower": 14.4,
+    "stunPower": 1.1320000000000001,
+    "maxMana": 78.8,
+    "manaRegen": 2.9400000000000004
+   },
+   "talents": [
+    "elowen.eagle-eye",
+    null,
+    null,
+    null
+   ],
+   "offers": [
+    null,
+    null,
+    null,
+    null
+   ],
+   "slotCooldowns": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "items": [
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+   ],
+   "buffs": [],
+   "grown": {},
+   "counters": {
+    "0": 2
+   },
+   "waveDamage": 488,
+   "waveKills": 7,
+   "waveTopHit": 101,
+   "totalDamage": 656,
+   "totalKills": 10
+  },
+  {
+   "uid": 10,
+   "defId": "juno",
+   "col": 6,
+   "row": 7,
+   "progress": 1,
+   "moves": 0,
+   "level": 3,
+   "trained": 0,
+   "xp": 2.069041285347947,
+   "cooldown": 0.48572341081093073,
+   "mana": 78.8,
+   "focusId": null,
+   "stats": {
+    "str": 13,
+    "agi": 27.6,
+    "int": 14.4,
+    "damage": 41.6,
+    "attackSpeed": 1.276,
+    "range": 5.4,
+    "critChance": 0.16040000000000001,
+    "critMultiplier": 2,
+    "abilityPower": 14.4,
+    "stunPower": 1.13,
+    "maxMana": 78.8,
+    "manaRegen": 2.9400000000000004
+   },
+   "talents": [
+    "juno.quickdraw",
+    null,
+    null,
+    null
+   ],
+   "offers": [
+    null,
+    null,
+    null,
+    null
+   ],
+   "slotCooldowns": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "items": [
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+   ],
+   "buffs": [],
+   "grown": {},
+   "counters": {
+    "0": 1
+   },
+   "waveDamage": 2289,
+   "waveKills": 20,
+   "waveTopHit": 116,
+   "totalDamage": 4683,
+   "totalKills": 82
+  },
+  {
+   "uid": 11,
+   "defId": "orrin",
+   "col": 3,
+   "row": 3,
+   "progress": 1,
+   "moves": 0,
+   "level": 3,
+   "trained": 0,
+   "xp": 20.23196982522594,
+   "cooldown": 0.49917705481483354,
+   "mana": 106,
+   "focusId": null,
+   "stats": {
+    "str": 11.8,
+    "agi": 14.2,
+    "int": 28,
+    "damage": 37,
+    "attackSpeed": 0.9706999999999999,
+    "range": 4.3,
+    "critChance": 0.1068,
+    "critMultiplier": 2,
+    "abilityPower": 28,
+    "stunPower": 1.118,
+    "maxMana": 106,
+    "manaRegen": 4.300000000000001
+   },
+   "talents": [
+    "orrin.forked-lightning",
+    null,
+    null,
+    null
+   ],
+   "offers": [
+    null,
+    null,
+    null,
+    null
+   ],
+   "slotCooldowns": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "items": [
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+   ],
+   "buffs": [],
+   "grown": {},
+   "counters": {},
+   "waveDamage": 2527,
+   "waveKills": 12,
+   "waveTopHit": 85,
+   "totalDamage": 5962,
+   "totalKills": 25
+  }
+ ],
+ "bench": [],
+ "stash": [
+  {
+   "uid": 149,
+   "defId": "whetstone",
+   "level": 5,
+   "affixes": []
+  },
+  {
+   "uid": 150,
+   "defId": "ogre-gauntlets",
+   "level": 5,
+   "affixes": [
+    {
+     "stat": "int",
+     "add": 2
+    }
+   ]
+  },
+  {
+   "uid": 151,
+   "defId": "sage-charm",
+   "level": 5,
+   "affixes": []
+  },
+  {
+   "uid": 152,
+   "defId": "spyglass",
+   "level": 5,
+   "affixes": []
+  },
+  {
+   "uid": 153,
+   "defId": "stormcoil",
+   "level": 5,
+   "affixes": [
+    {
+     "stat": "str",
+     "add": 2
+    },
+    {
+     "stat": "agi",
+     "add": 2
+    }
+   ]
+  },
+  {
+   "uid": 154,
+   "defId": "sage-charm",
+   "level": 5,
+   "affixes": []
+  },
+  {
+   "uid": 155,
+   "defId": "ember-heart",
+   "level": 5,
+   "affixes": [
+    {
+     "stat": "abilityPower",
+     "add": 3
+    },
+    {
+     "stat": "maxMana",
+     "add": 8
+    }
+   ]
+  },
+  {
+   "uid": 156,
+   "defId": "swift-anklet",
+   "level": 5,
+   "affixes": []
+  },
+  {
+   "uid": 157,
+   "defId": "serrated-blade",
+   "level": 5,
+   "affixes": [
+    {
+     "stat": "str",
+     "add": 1
+    }
+   ]
+  }
+ ],
+ "shop": {
+  "heroes": [
+   null,
+   null,
+   null
+  ],
+  "items": [
+   {
+    "itemId": "mana-vial",
+    "price": 15,
+    "locked": false,
+    "level": 5,
+    "affixes": []
+   },
+   {
+    "itemId": "mana-vial",
+    "price": 15,
+    "locked": false,
+    "level": 5,
+    "affixes": []
+   },
+   {
+    "itemId": "swift-anklet",
+    "price": 15,
+    "locked": false,
+    "level": 5,
+    "affixes": []
+   },
+   {
+    "itemId": "spyglass",
+    "price": 15,
+    "locked": false,
+    "level": 5,
+    "affixes": []
+   }
+  ],
+  "rerolls": 3,
+  "rerollCost": 20
+ },
+ "contracts": [
+  {
+   "id": 142,
+   "defId": "scouting-party",
+   "slot": 0,
+   "difficulty": 1,
+   "enemyId": "wisp",
+   "level": 3,
+   "count": 5,
+   "reward": {
+    "kind": "gold",
+    "amount": 8
+   },
+   "accepted": false,
+   "leaked": false
+  },
+  {
+   "id": 143,
+   "defId": "trial-of-arms",
+   "slot": 1,
+   "difficulty": 2,
+   "enemyId": "wisp",
+   "level": 3,
+   "count": 8,
+   "reward": {
+    "kind": "xp",
+    "amount": 24
+   },
+   "accepted": false,
+   "leaked": false
+  },
+  {
+   "id": 144,
+   "defId": "rift-torrent",
+   "slot": 2,
+   "difficulty": 3,
+   "enemyId": "rift-slime",
+   "level": 2,
+   "count": 14,
+   "reward": {
+    "kind": "gold",
+    "amount": 27
+   },
+   "accepted": false,
+   "leaked": false
+  },
+  {
+   "id": 145,
+   "defId": "rift-flood",
+   "slot": 3,
+   "difficulty": 4,
+   "enemyId": "wisp",
+   "level": 2,
+   "count": 16,
+   "reward": {
+    "kind": "gold",
+    "amount": 43
+   },
+   "accepted": false,
+   "leaked": false
+  }
+ ],
+ "portal": [
+  {
+   "difficulty": 1,
+   "readyWave": 5,
+   "level": 3
+  },
+  {
+   "difficulty": 2,
+   "readyWave": 5,
+   "level": 3
+  },
+  {
+   "difficulty": 3,
+   "readyWave": 5,
+   "level": 2
+  },
+  {
+   "difficulty": 4,
+   "readyWave": 5,
+   "level": 2
+  },
+  {
+   "difficulty": 5,
+   "readyWave": 8,
+   "level": 2
+  }
+ ],
+ "expeditions": [],
+ "affixes": [],
+ "stats": {
+  "kills": 128,
+  "leaks": 0,
+  "damage": 12979,
+  "goldEarned": 327,
+  "itemsMerged": 0,
+  "contractsWon": 7,
+  "contractsFailed": 0,
+  "wavesCleared": 4,
+  "commandBought": 0,
+  "levelsTrained": 8,
+  "itemsDropped": 0,
+  "strongDamage": 7796,
+  "weakDamage": 1611,
+  "expeditions": 0,
+  "expeditionsFailed": 0
+ }
+}

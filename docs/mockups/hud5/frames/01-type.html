@@ -1,0 +1,228 @@
+<!-- Frame 1: the type sheet and the kit. Barlow (text) and Barlow Condensed (display) replace Mulish and Marcellus SC.
+     Five sizes, three weights, sentence case, no tracking, no dots; colour names the category. -->
+<style>
+@font-face { font-family: 'Was Serif'; font-weight: 400; src: url(FONT:hud:fonts/marcellus-sc-latin-400-normal.woff2) format('woff2'); }
+@font-face { font-family: 'Was Sans'; font-weight: 800; src: url(FONT:hud:fonts/mulish-latin-800-normal.woff2) format('woff2'); }
+.sheetbg { position: absolute; inset: 0; z-index: -1; border-radius: 0; border: 0; }
+.ttl { left: 48px; top: 28px; display: flex; align-items: baseline; gap: 24px; }
+.lic { right: 48px; top: 40px; display: flex; align-items: center; gap: 12px; }
+.pnl { padding: 16px 20px 20px; }
+.pnl > .t-l { margin-bottom: 12px; }
+/* the scale */
+.scale { left: 48px; top: 104px; width: 900px; height: 612px; }
+.srow { display: grid; grid-template-columns: 116px 1fr 220px; align-items: center; gap: 16px; height: 100px; padding: 0 16px; margin-bottom: 8px; }
+.srow .tag { display: flex; flex-direction: column; }
+.srow .spec { display: flex; flex-direction: column; align-items: flex-end; text-align: right; }
+.srow .xs-sample { display: flex; align-items: center; gap: 10px; }
+/* numerals */
+.nums { left: 48px; top: 732px; width: 900px; height: 160px; }
+.nums .row { gap: 28px; }
+.nl { font: 700 30px/1.15 var(--f-text); }
+.tab { display: grid; grid-template-columns: auto 72px; column-gap: 12px; row-gap: 0; padding: 6px 14px; }
+.tab .num { text-align: right; }
+/* was and now */
+.was { left: 48px; top: 908px; width: 900px; height: 148px; display: grid; grid-template-columns: 1fr 1fr; gap: 12px; padding: 12px; }
+.was .well { padding: 10px 16px; display: flex; flex-direction: column; gap: 6px; justify-content: center; }
+.old1 { font: 400 35px/1.1 'Was Serif'; letter-spacing: 0.04em; color: #e8d9b0; }
+.old2 { font: 800 14px/1.2 'Was Sans'; letter-spacing: 0.08em; text-transform: uppercase; color: #8d97a2; }
+/* colour */
+.colour { left: 972px; top: 104px; width: 900px; height: 500px; }
+.crow { display: grid; grid-template-columns: 116px 1fr; align-items: center; gap: 16px; min-height: 64px; padding: 6px 16px; margin-bottom: 8px; }
+.crow .items { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 22px; }
+.crow .it { display: inline-flex; align-items: center; gap: 6px; font-weight: 600; }
+.crow .it .ic { width: 24px; height: 24px; }
+.crow .slot { width: 48px; height: 48px; }
+.crow .rar { display: inline-flex; align-items: center; gap: 8px; }
+/* components */
+.comp { left: 972px; top: 620px; width: 900px; height: 436px; }
+.cgrid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 12px; }
+.cbox { padding: 10px 14px 12px; display: flex; flex-direction: column; gap: 8px; }
+.cbox .row { gap: 10px; }
+.mat { display: flex; align-items: stretch; gap: 10px; height: 64px; }
+.mat .plate { width: 128px; display: grid; place-items: center; }
+.mat .gv { width: 128px; display: flex; flex-direction: column; justify-content: center; gap: 8px; padding: 0 10px; }
+.mat .well { width: 128px; display: grid; place-items: center; }
+.bars { display: flex; flex-direction: column; gap: 6px; width: 180px; }
+.cbox .port { width: 52px; height: 52px; }
+.cbox .slot { width: 52px; height: 52px; }
+</style>
+<div class="stage" data-skin="graphite">
+  <div class="plate sheetbg"></div>
+
+  <div class="abs ttl"><span class="t-xl">Type and kit</span><span class="t-m dim">Round <span class="num">5</span>, graphite</span></div>
+  <div class="abs lic"><span class="t-s dim">Barlow and Barlow Condensed</span><span class="chip">SIL Open Font Licence</span></div>
+
+  <!-- The scale: five sizes, nothing between them -->
+  <div class="plate abs pnl scale">
+    <div class="t-l">Five sizes</div>
+    <div class="well srow">
+      <div class="tag"><span class="t-l c-acc">Title</span><span class="t-s dim"><span class="num">44</span> px</span></div>
+      <div class="t-xl">Wave <span class="num">5</span> of <span class="num">25</span></div>
+      <div class="spec"><span class="b">Condensed semibold</span><span class="t-s dim">Wave, camp pages</span></div>
+    </div>
+    <div class="well srow">
+      <div class="tag"><span class="t-l c-acc">Heading</span><span class="t-s dim"><span class="num">30</span> px</span></div>
+      <div class="t-l">Kaede Ashwind <span class="dim">Armoury</span></div>
+      <div class="spec"><span class="b">Condensed semibold</span><span class="t-s dim">Windows, names</span></div>
+    </div>
+    <div class="well srow">
+      <div class="tag"><span class="t-l c-acc">Value</span><span class="t-s dim"><span class="num">23</span> px</span></div>
+      <div class="t-m">Rift Knight <span class="num c-bad">2,513</span><span class="dim"> / </span><span class="num">2,824</span></div>
+      <div class="spec"><span class="b">Bold</span><span class="t-s dim">Numbers, list names</span></div>
+    </div>
+    <div class="well srow">
+      <div class="tag"><span class="t-l c-acc">Body</span><span class="t-s dim"><span class="num">19</span> px</span></div>
+      <div><span class="b c-agi">Bleeding Edge</span> a crit makes the target <span class="b c-str">bleed</span></div>
+      <div class="spec"><span class="b">Medium, semibold</span><span class="t-s dim">Lines, labels, floor</span></div>
+    </div>
+    <div class="well srow">
+      <div class="tag"><span class="t-l c-acc">Caption</span><span class="t-s dim"><span class="num">16</span> px</span></div>
+      <div class="xs-sample"><span class="kcap">Space</span><span class="kcap">F</span><span class="kcap">I</span><span class="t-xs dim">Next</span><span class="t-xs dim">Light</span></div>
+      <div class="spec"><span class="b">Semibold</span><span class="t-s dim">Keys, captions</span></div>
+    </div>
+  </div>
+
+  <!-- Numerals -->
+  <div class="plate abs pnl nums">
+    <div class="t-l">Numerals in the text face, bold</div>
+    <div class="row">
+      <div class="well row" style="height:84px;padding:0 18px;gap:22px">
+        <span class="nl num">0123456789</span><span class="nl num">1,115</span><span class="nl num c-good">75%</span><span class="nl num c-gold">×1.55</span><span class="nl num c-bad">−0.3</span>
+      </div>
+      <div class="well tab">
+        <span class="dim">Kaede</span><span class="num bb">2,033</span>
+        <span class="dim">Elowen</span><span class="num bb">752</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Was and now. The two "was" lines use the old fonts, caps and tracking on purpose: they alone skip the checks. -->
+  <div class="plate abs was">
+    <div class="well">
+      <span class="t-xs dim">Was</span>
+      <div class="old1" data-skip-check>WAVE 5 OF 25</div>
+      <div class="old2" data-skip-check>Portal difficulty 1 of 5</div>
+    </div>
+    <div class="well">
+      <span class="t-xs dim">Now</span>
+      <div class="row" style="gap:14px"><span class="t-l">Wave <span class="num">5</span> of <span class="num">25</span></span>
+        <span class="row b" style="gap:8px">Portal<span class="skulls"><svg class="ic"><use href="#i-skull"/></svg><svg class="ic off"><use href="#i-skull"/></svg><svg class="ic off"><use href="#i-skull"/></svg><svg class="ic off"><use href="#i-skull"/></svg><svg class="ic off"><use href="#i-skull"/></svg></span></span></div>
+    </div>
+  </div>
+
+  <!-- Colour names the category -->
+  <div class="plate abs pnl colour">
+    <div class="t-l">Colour names the category</div>
+    <div class="well crow">
+      <span class="b dim">Attribute</span>
+      <div class="items">
+        <span class="it c-str"><svg class="ic"><use href="#a-str"/></svg>Strength</span>
+        <span class="it c-agi"><svg class="ic"><use href="#a-agi"/></svg>Agility</span>
+        <span class="it c-int"><svg class="ic"><use href="#a-int"/></svg>Intelligence</span>
+        <span class="it c-mana"><svg class="ic"><use href="#i-mana"/></svg>Mana</span>
+        <span class="it c-xp"><svg class="ic"><use href="#i-xp"/></svg>XP</span>
+      </div>
+    </div>
+    <div class="well crow">
+      <span class="b dim">Attack</span>
+      <div class="items">
+        <span class="it at-light"><svg class="ic"><use href="#at-light"/></svg>Light</span>
+        <span class="it at-heavy"><svg class="ic"><use href="#at-heavy"/></svg>Heavy</span>
+        <span class="it at-piercing"><svg class="ic"><use href="#at-piercing"/></svg>Piercing</span>
+        <span class="it at-arcane"><svg class="ic"><use href="#at-arcane"/></svg>Arcane</span>
+        <span class="it at-celestial"><svg class="ic"><use href="#at-celestial"/></svg>Celestial</span>
+      </div>
+    </div>
+    <div class="well crow">
+      <span class="b dim">Armour</span>
+      <div class="items">
+        <span class="it ar-unarmored"><svg class="ic"><use href="#ar-unarmored"/></svg>Unarmoured</span>
+        <span class="it ar-light"><svg class="ic"><use href="#ar-light"/></svg>Light</span>
+        <span class="it ar-heavy"><svg class="ic"><use href="#ar-heavy"/></svg>Heavy</span>
+        <span class="it ar-spirit"><svg class="ic"><use href="#ar-spirit"/></svg>Spirit</span>
+        <span class="it ar-flying"><svg class="ic"><use href="#ar-flying"/></svg>Flying</span>
+        <span class="it ar-fortified"><svg class="ic"><use href="#ar-fortified"/></svg>Fortified</span>
+      </div>
+    </div>
+    <div class="well crow">
+      <span class="b dim">Rarity</span>
+      <div class="items" style="gap:8px 16px">
+        <span class="rar r-common"><span class="slot r-common"><img src="hud:items/whetstone.webp" alt=""></span><span class="b rc">Common</span></span>
+        <span class="rar r-uncommon"><span class="slot r-uncommon"><img src="hud:items/ogre-gauntlets.webp" alt=""></span><span class="b rc">Uncommon</span></span>
+        <span class="rar r-rare"><span class="slot r-rare"><img src="hud:items/stormcoil.webp" alt=""></span><span class="b rc">Rare</span></span>
+        <span class="rar r-epic"><span class="slot r-epic"><img src="hud:items/riftblade.webp" alt=""></span><span class="b rc">Epic</span></span>
+        <span class="rar r-legendary"><span class="slot r-legendary"><img src="hud:items/worldsplitter.webp" alt=""></span><span class="b rc">Legendary</span></span>
+      </div>
+    </div>
+    <div class="well crow">
+      <span class="b dim">Value</span>
+      <div class="items">
+        <span class="it c-gold"><svg class="ic"><use href="#i-coins"/></svg><span class="num">145</span></span>
+        <span class="it c-bad"><svg class="ic"><use href="#i-heart"/></svg><span class="num">20</span></span>
+        <span class="it c-acc"><svg class="ic"><use href="#i-flag"/></svg><span class="num">6/6</span></span>
+        <span class="it c-good"><span class="num">+12%</span> attack speed</span>
+        <span class="it c-bad"><span class="num">−0.3</span> range</span>
+        <span class="it c-warn"><svg class="ic"><use href="#elite"/></svg>Elite</span>
+      </div>
+    </div>
+    <div class="well crow">
+      <span class="b dim">Ink</span>
+      <div class="items">
+        <span class="it">Kaede</span><span class="it dim">Blade Dancer</span><span class="it dim3">Next</span>
+        <span class="it dim">Light for words and numbers, dim for what they belong to</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Components -->
+  <div class="plate abs pnl comp">
+    <div class="t-l">One kit</div>
+    <div class="cgrid">
+      <div class="well cbox">
+        <span class="t-xs dim">Frame, divider, well</span>
+        <div class="mat">
+          <div class="plate"><span class="b dim">Frame</span></div>
+          <div class="plate gv"><div class="groove"></div><span class="b dim" style="text-align:center">Divider</span><div class="groove"></div></div>
+          <div class="well"><span class="t-m num">1,346</span></div>
+        </div>
+      </div>
+      <div class="well cbox">
+        <span class="t-xs dim">Press</span>
+        <div class="row">
+          <div class="btn" style="padding-left:30px"><span class="k">L</span><svg class="ic c-good"><use href="#train"/></svg><span class="num c-gold bb">85</span></div>
+          <div class="btn on num">2×</div>
+          <div class="btn off"><svg class="ic"><use href="#clear"/></svg>Clear</div>
+          <div class="btn sq"><svg class="ic"><use href="#i-reroll"/></svg></div>
+        </div>
+      </div>
+      <div class="well cbox">
+        <span class="t-xs dim">Hero</span>
+        <div class="row">
+          <div class="port"><img src="hud:art/kaede-head.webp" alt=""><span class="badge num">6</span><svg class="wait"><use href="#i-star"/></svg></div>
+          <div class="port sel"><img src="hud:art/elowen-head.webp" alt=""><span class="badge num">3</span></div>
+          <div class="slot"><svg class="ic ghost"><use href="#i-bench"/></svg></div>
+          <div class="bars">
+            <div class="bar"><div class="fill" style="--c:#e0473c;width:89%"></div></div>
+            <div class="bar"><div class="fill" style="--c:var(--mana);width:62%"></div></div>
+            <div class="bar"><div class="fill" style="--c:var(--xp);width:35%"></div></div>
+          </div>
+        </div>
+      </div>
+      <div class="well cbox">
+        <span class="t-xs dim">Item, contract</span>
+        <div class="row">
+          <div class="slot r-rare pick"><img src="hud:items/ember-heart.webp" alt=""></div>
+          <div class="slot"><svg class="ic ghost"><use href="#i-bag"/></svg></div>
+          <span class="skulls"><svg class="ic"><use href="#i-skull"/></svg><svg class="ic"><use href="#i-skull"/></svg><svg class="ic"><use href="#i-skull"/></svg><svg class="ic off"><use href="#i-skull"/></svg><svg class="ic off"><use href="#i-skull"/></svg></span>
+          <span class="chip"><svg class="ic c-gold"><use href="#i-coins"/></svg><span class="num c-gold">+27</span></span>
+        </div>
+      </div>
+    </div>
+    <div class="well row" style="margin-top:12px;height:56px;padding:0 16px;gap:28px">
+      <span class="row b" style="gap:8px"><svg class="ic s20 c-good"><use href="#i-check"/></svg>Sentence case</span>
+      <span class="row b" style="gap:8px"><svg class="ic s20 c-good"><use href="#i-check"/></svg>No tracking</span>
+      <span class="row b" style="gap:8px"><svg class="ic s20 c-good"><use href="#i-check"/></svg>No dots</span>
+      <span class="row b" style="gap:8px"><svg class="ic s20 c-good"><use href="#i-check"/></svg>Tabular digits</span>
+    </div>
+  </div>
+</div>

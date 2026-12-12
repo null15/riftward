@@ -1,0 +1,52 @@
+<!-- Frame 8: combat, wave 5 at 20 s (captured: the Rift Knight at 2,513 of 2,824, three wisps left). The band
+     counts what is left and swaps Start wave for pause and the three speeds. The damage meter opens where it folds
+     in prep: this wave or the run, and a column for damage to elites and bosses. The FPS readout (F2) sits in one
+     place with a grip to drag it by. -->
+<style>
+.meter { right: 16px; top: 92px; width: 380px; padding: 10px 12px 12px; }
+.meter .mh { display: flex; align-items: center; gap: 10px; height: 40px; margin-bottom: 8px; }
+.seg { display: flex; padding: 3px; gap: 3px; border-radius: 5px; }
+.seg .btn { height: 34px; padding: 0 12px; }
+.meter .cols { display: grid; grid-template-columns: 1fr 64px 64px; align-items: center; height: 24px; padding: 0 8px; }
+.meter .cols span { text-align: right; display: flex; justify-content: flex-end; }
+.meter .rows { display: flex; flex-direction: column; gap: 4px; padding: 6px 8px; }
+.mrow { display: grid; grid-template-columns: 32px 1fr 64px 64px; column-gap: 10px; align-items: center; height: 34px; }
+.mrow .port { width: 32px; height: 32px; }
+.mrow .bar { height: 12px; }
+.mrow .num { text-align: right; }
+.mrow.zero { opacity: 0.55; }
+.fps { left: 16px; top: 96px; height: 44px; padding: 0 14px 0 4px; display: flex; align-items: center; gap: 10px; }
+.fps .grip { width: 28px; height: 36px; display: grid; place-items: center; color: var(--ink-3); border-radius: 3px; }
+.fps .grip .ic { width: 20px; height: 20px; }
+</style>
+<div class="stage" data-skin="graphite" data-clear='[["rift",380,0,480,150],["fight",300,260,660,640],["Ward",1420,620,1620,800]]'>
+  <img class="bg" src="art/combat.jpg" alt="">
+<!--#include top-combat-->
+<!--#include dock-->
+
+  <!-- FPS: one spot, a grip to drag it by -->
+  <div class="plate abs fps" data-box="fps">
+    <div class="well grip"><svg class="ic"><use href="#grip"/></svg></div>
+    <span class="t-m num c-good">58</span><span class="dim">fps</span>
+    <span class="t-m num">17</span><span class="dim">ms</span>
+  </div>
+
+  <!-- The damage meter, open -->
+  <div class="plate abs meter" data-box="damage meter">
+    <div class="mh">
+      <svg class="ic s24 c-bad"><use href="#i-sword"/></svg><span class="t-m">Damage</span>
+      <div class="well seg" style="margin-left:auto"><div class="btn on">Wave</div><div class="btn off">Run</div></div>
+    </div>
+    <div class="well">
+      <div class="cols"><span></span><span class="t-xs dim">All</span><span class="c-gold"><svg class="ic s20"><use href="#elite"/></svg></span></div>
+      <div class="rows">
+        <div class="mrow"><div class="port"><img src="hud:art/orrin-head.webp" alt=""></div><div class="bar"><div class="fill" style="--c:var(--int);width:100%"></div></div><span class="num bb">1,460</span><span class="num bb c-gold">96</span></div>
+        <div class="mrow"><div class="port"><img src="hud:art/juno-head.webp" alt=""></div><div class="bar"><div class="fill" style="--c:var(--agi);width:91%"></div></div><span class="num bb">1,325</span><span class="num bb c-gold">43</span></div>
+        <div class="mrow"><div class="port"><img src="hud:art/kaede-head.webp" alt=""></div><div class="bar"><div class="fill" style="--c:var(--agi);width:24%"></div></div><span class="num bb">355</span><span class="num bb c-gold">172</span></div>
+        <div class="mrow"><div class="port"><img src="hud:art/elowen-head.webp" alt=""></div><div class="bar"><div class="fill" style="--c:var(--agi);width:7%"></div></div><span class="num bb">96</span><span class="num bb dim">0</span></div>
+        <div class="mrow zero"><div class="port"><img src="hud:art/brann-head.webp" alt=""></div><div class="bar"></div><span class="num bb">0</span><span class="num bb">0</span></div>
+        <div class="mrow zero"><div class="port"><img src="hud:art/lysa-head.webp" alt=""></div><div class="bar"></div><span class="num bb">0</span><span class="num bb">0</span></div>
+      </div>
+    </div>
+  </div>
+</div>

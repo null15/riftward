@@ -235,6 +235,82 @@ Consequences:
   frame, name in its rarity's colour, price, what it does in blue, its
   rolled stats in green; a lock on hover). The damage meter stays up while
   it is open; only the Portal's window and the enemy card take its place.
+- **HUD mockups, round 5 (2026-12-12, asks A34 to A53; the owner gave
+  full control, so B is being built into the game, see "The console"):** the owner reopened the mockups (A39: "the UI is ugly and
+  feels all over the place"). Twelve frames in `docs/mockups/hud5`, each
+  1920 by 1080 over a capture of the game (`capture.mjs`: seed 11, the prep
+  phase of wave 5, Kaede selected, wave 5 at 20 s, the camp); renders in
+  `docs/mockups/hud5/renders`, `all.jpg` shows them together.
+  - Type (A35): Barlow for text and numbers (500 body, 600 labels and
+    buttons, 700 values) and Barlow Condensed 600 for titles, both OFL
+    (`fonts/LICENSE-barlow.txt`); they replace Mulish and Marcellus SC. Five
+    sizes at 1080p: 44 (wave title, camp page), 30 (window titles, names), 23
+    (values), 19 (body; the floor for any number), 16 (key caps and captions,
+    never a number). At the live zoom (height / 860, 1.256 at 1080p) that is
+    35, 24, 18.3, 15.1 and 12.7 CSS px. Sentence case, no letter spacing, no
+    small capitals, no dot separators (A40), lining tabular digits. Colour
+    names the category: attribute, resource, good and bad, rarity, attack
+    type, armour type.
+  - Layout, recommended: B, a compact dock in the bottom centre (1120 by
+    232) that holds the Builder and its orders, the heroes on the field and
+    the bench, Command, the Tavern's three offers with reroll and lock, the
+    stash and Merge (A42, A43; the Builder window and the building bar go).
+    Over A, a Warcraft-style console across the whole bottom edge with the
+    Tavern in a raised crown: B's dock fits 1024 by 640 (892 CSS px wide; A
+    needs 1529), leaves the Armoury and the Portal's nameplate in view,
+    covers 22.5% of the screen with the top band against 32.9%, and keeps
+    the eye in the bottom centre. Worth taking from A: the field as eight
+    places, the Command cap, with the next one for sale.
+  - Small windows: the dock and the hero card (1019 CSS px) fit 1024 by
+    640; the rest does not as drawn. The top band's three parts need about
+    1273 CSS px, so below about 1300 its wings drop to icons and counts and
+    the place to its crest (about 950 in all). The Portal window (513 CSS px
+    tall) has about 340 between the band and the dock at 640: there it
+    covers the dock or scrolls. The camp tabs drop card columns.
+  - Frames and the notes they answer: 01 type sheet and kit (A35, A40). 02a
+    and 02b prep with nothing selected (A42, A43, A45: Start wave under "Wave
+    5 of 25", the current wave left with icons and words, the next wave right
+    with icons). 03 Kaede selected: main attribute, then class, item bonuses
+    in green, one line per armour type, six item places, talents under the
+    portrait, Train, Move, Bench and Sell (A52). 04 the Armoury with item
+    level and no instruction text, the merge tray with the result's odds as
+    one bar, an item dragged onto a hero (A51). 05 the Portal: the track of
+    what it opens as contracts are done (replaces "Attunement", A49),
+    contracts with skulls only (A50), the destinations drawn for the run and
+    the popup of heroes best first with their success chance, beside the
+    window and pointing at the chosen destination (A48). 06
+    tooltips for an enemy, a hero, a contract and an item, in sections with
+    coloured keywords (A50, A52). 07 the talent pick on straight cards with
+    before and after numbers (A53). 08 combat: what is left of the wave,
+    pause and speeds, the damage meter with an elite and boss column for the
+    wave or the run (A46), the FPS readout with a grip (A36). 09 the Runes
+    tab as an equipped hand and a collection of cards with the bonus in
+    green and the drawback in red, each sentence on its own line (A34); the
+    collection is four school groups with owned / total, owned first, each
+    scrolling on its own, and holds the longest card (Lost Maps). 10 the Adventure tab with no enemy
+    list and three of five affix sockets lit for Adventure 4 (A37, A38). 11
+    frame 02b in round 4's gunmetal: only material and accent change. The
+    dock's stash shows eight; a +1 badge on the last slot counts the rest.
+    A39 is the round itself. A41 (a sound and a transition on Play and
+    Begin), A44 (the Builder walks to the clicked point) and A47 (the
+    owner's 144 fps) are not HUD layout and have no frame.
+  - Data: numbers come from `src/data` and the capture. Not yet in the game:
+    the destination affinities (each destination favours one attribute or
+    attack type at +15% and shuns another at -15%) and the 75 runes are the
+    uncommitted work on `t3/runes-expedition-affinity`. Drawn by hand: the
+    Armoury's four offers (the capture rolled four Commons), the split of
+    damage to the Rift Knight, the camp's account (level 14, Adventure 7
+    cleared) and its records.
+  - Tools: `textures.py` bakes the materials and the shaped consoles,
+    `build.py` inlines each frame (`parts/` for what frames share) and
+    renders it with headless Chrome. Each page checks itself and the build
+    fails on clipped or wrapped labels, a number under 19 px, a size or
+    family outside the system, dots, tracked capitals, flat fills,
+    overlapping or off-screen panels, a panel over what the frame keeps
+    clear (rift, Tavern, Ward, Kaede), and a control or a line of text that
+    spills out of its panel. All twelve pass. Only the two "was" lines on 01
+    skip the checks, on purpose: they show the old type. Built pages go to
+    `out/`, ignored by the folder's `.gitignore`.
 - **HUD mockups, round 4 (2026-12-12, owner picked 01 and 07):** ten
   variations of skin B in `docs/mockups/hud4`, each in three states (nothing
   selected, Kaede selected, Tavern clicked); renders in

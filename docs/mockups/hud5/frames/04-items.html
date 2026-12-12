@@ -1,0 +1,116 @@
+<!-- Frame 4: items. The Armoury (I) opens over its corner of the map: four offers with their stats, the item
+     level, reroll. Three Commons picked in the dock raise the merge tray: three sockets, the result's odds as one
+     bar in the rarity colours, Merge. An Ember Heart is being dragged onto Kaede's portrait. No instruction text. -->
+<style>
+.win.plate > .hd { background: var(--strip) 0 0 / 512px 100%; }
+.arm { left: 16px; top: 356px; width: 612px; height: 324px; }
+.arm .hd .chip { height: 32px; }
+.arm .bd { display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr; gap: 10px; padding: 14px; }
+.ioff { position: relative; padding: 10px 12px 10px 10px; display: grid; grid-template-columns: 64px 1fr; column-gap: 12px; align-items: center; }
+.ioff .slot { width: 64px; height: 64px; grid-row: span 2; }
+.ioff .nm { font-weight: 700; align-self: end; }
+.ioff .st { display: flex; gap: 10px; align-self: start; white-space: nowrap; }
+.ioff .pr { position: absolute; right: 10px; top: 8px; display: flex; align-items: center; gap: 4px; }
+.ioff .pr .ic { width: 20px; height: 20px; color: var(--gold); }
+.tray { left: 1060px; top: 548px; width: 460px; height: 284px; }
+.tray .bd { display: flex; flex-direction: column; gap: 14px; padding: 16px 20px; }
+.tray .socks { display: flex; align-items: center; gap: 10px; }
+.tray .socks .slot { width: 64px; height: 64px; }
+.tray .socks .arr { width: 28px; height: 28px; color: var(--ink-3); margin: 0 4px; }
+.tray .result { width: 72px; height: 72px; display: grid; place-items: center; position: relative; }
+.tray .result::after { content: ''; position: absolute; inset: 0; border-radius: 4px;
+  box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.18), inset 0 0 18px rgba(79, 224, 99, 0.35); }
+.tray .result .ic { width: 30px; height: 30px; color: rgba(220, 230, 240, 0.55); }
+.odds { display: flex; flex-direction: column; gap: 8px; }
+.odds .bar { height: 14px; border-radius: 7px; display: flex; }
+.odds .bar .fill { position: relative; border-radius: 0; }
+.odds .lbls { display: flex; justify-content: space-between; }
+.odds .lbls span { display: flex; align-items: center; gap: 6px; font-weight: 700; }
+.tray .go2 { display: flex; gap: 10px; }
+.tray .go2 .primary { flex: 1; height: 52px; }
+.drag { position: absolute; left: 690px; top: 868px; width: 56px; height: 56px; z-index: 30; opacity: 0.92; transform: rotate(-6deg);
+  box-shadow: 0 0 0 1px var(--shadow), 0 10px 18px rgba(0, 0, 0, 0.6), 0 0 14px rgba(74, 152, 255, 0.6); }
+.slot.gone > img { opacity: 0.22; filter: grayscale(1); }
+.port.drop { box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.7), 0 0 0 2px var(--accent), 0 0 16px rgba(var(--accent-rgb), 0.75); }
+.port.drop::after { content: ''; position: absolute; inset: 0; background: rgba(var(--accent-rgb), 0.18); }
+</style>
+<div class="stage" data-skin="graphite" data-clear='[["rift",380,0,480,150],["Tavern",1500,96,1730,330],["Kaede",780,300,860,440]]'>
+  <img class="bg" src="art/prep.jpg" alt="">
+<!--#include top-->
+<!--#include dock-->
+
+  <!-- The Armoury -->
+  <div class="win plate arm" data-box="armoury">
+    <div class="hd">
+      <span class="kcap">I</span><span class="t-l">Armoury</span>
+      <span class="chip"><span class="dim">Item level</span><span class="num bb">5</span></span>
+      <div class="btn sm"><svg class="ic"><use href="#i-reroll"/></svg><span class="num bb c-gold">5</span></div>
+      <div class="x"><svg class="ic"><use href="#clear"/></svg></div>
+    </div>
+    <div class="bd">
+      <div class="well ioff r-common">
+        <div class="slot r-common"><img src="hud:items/mana-vial.webp" alt=""></div>
+        <span class="nm rc">Mana Vial</span>
+        <span class="st"><span class="c-mana"><span class="num">+25</span> mana</span><span class="c-mana"><span class="num">+0.8</span> regen</span></span>
+        <span class="pr"><svg class="ic"><use href="#i-coins"/></svg><span class="num bb c-gold">15</span></span>
+      </div>
+      <div class="well ioff r-common">
+        <div class="slot r-common"><img src="hud:items/swift-anklet.webp" alt=""></div>
+        <span class="nm rc">Swift Anklet</span>
+        <span class="st"><span class="c-agi"><span class="num">+6</span> agility</span></span>
+        <span class="pr"><svg class="ic"><use href="#i-coins"/></svg><span class="num bb c-gold">15</span></span>
+      </div>
+      <div class="well ioff r-uncommon">
+        <div class="slot r-uncommon"><img src="hud:items/farsight-lens.webp" alt=""></div>
+        <span class="nm rc">Farsight Lens</span>
+        <span class="st"><span class="c-good"><span class="num">+0.7</span> range</span><span class="c-good"><span class="num">+6%</span> damage</span></span>
+        <span class="pr"><svg class="ic"><use href="#i-coins"/></svg><span class="num bb c-gold">30</span></span>
+      </div>
+      <div class="well ioff r-rare">
+        <div class="slot r-rare"><img src="hud:items/hunters-sigil.webp" alt=""></div>
+        <span class="nm rc">Hunter's Sigil</span>
+        <span class="st"><span class="c-good"><span class="num">+10%</span> crit</span><span class="c-warn">Marks</span></span>
+        <span class="pr"><svg class="ic"><use href="#i-coins"/></svg><span class="num bb c-gold">60</span></span>
+      </div>
+    </div>
+  </div>
+
+  <!-- The merge tray, raised by the three Commons picked in the dock -->
+  <div class="win plate tray" data-box="merge tray">
+    <div class="hd">
+      <svg class="ic s24 c-acc"><use href="#merge"/></svg><span class="t-l">Merge</span>
+      <div class="x"><svg class="ic"><use href="#clear"/></svg></div>
+    </div>
+    <div class="bd">
+      <div class="socks">
+        <div class="slot r-common"><img src="hud:items/whetstone.webp" alt=""></div>
+        <div class="slot r-common"><img src="hud:items/sage-charm.webp" alt=""></div>
+        <div class="slot r-common"><img src="hud:items/spyglass.webp" alt=""></div>
+        <svg class="arr"><use href="#arrow"/></svg>
+        <div class="well result"><svg class="ic"><use href="#dice"/></svg></div>
+      </div>
+      <div class="odds">
+        <div class="bar">
+          <div class="fill" style="--c:var(--r-common);width:65%;position:relative"></div>
+          <div class="fill" style="--c:var(--r-uncommon);width:30%;position:relative"></div>
+          <div class="fill" style="--c:var(--r-rare);width:5%;position:relative"></div>
+        </div>
+        <div class="lbls">
+          <span class="r-common rc"><span class="num">65%</span> Common</span>
+          <span class="r-uncommon rc"><span class="num">30%</span> Uncommon</span>
+          <span class="r-rare rc"><span class="num">5%</span> Rare</span>
+        </div>
+      </div>
+      <div class="go2"><div class="btn primary"><span class="k">Enter</span>Merge</div></div>
+    </div>
+  </div>
+
+  <!-- Dragging the Ember Heart onto Kaede -->
+  <div class="slot r-rare drag"><img src="hud:items/ember-heart.webp" alt=""></div>
+  <svg class="cursor" style="left:730px;top:900px" viewBox="0 0 18 24"><use href="#i-cursor"/></svg>
+</div>
+<style>
+/* in this frame the dock shows the drag: the Ember Heart's place is empty, Kaede's portrait takes it */
+.stash .slot:nth-child(8) > img { opacity: 0.22; filter: grayscale(1); }
+.heroes .port:first-child { box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.7), 0 0 0 2px var(--accent), 0 0 16px rgba(var(--accent-rgb), 0.75); }
+</style>

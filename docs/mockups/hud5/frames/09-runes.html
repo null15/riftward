@@ -1,0 +1,129 @@
+<!-- Frame 9: the camp's Runes tab as cards. The equipped hand on top with the capacity it uses (each pip in the
+     colour of the rune using it); below, the collection in four school groups, owned first, each scrolling on its own
+     (the thumbs show where: 75 runes, 48 owned). Every card: cost in its corner (a pact that gives capacity shows +),
+     icon, name, the bonus in green, the drawback in red, each sentence on its own line; a locked card says how it
+     unlocks. Runes and texts are the 75 of the rune work in progress (t3/runes-expedition-affinity); the account is
+     level 14 with Adventure 7 cleared. -->
+<style>
+.camp-scrim { position: absolute; inset: 0; z-index: 0; background: url(tex/grain.webp) 0 0 / 256px, #07090c; background-blend-mode: overlay; opacity: 0.55; }
+.stage > .plate, .stage > .abs { z-index: 1; }
+.hand { left: 40px; top: 96px; width: 1840px; height: 270px; padding: 20px; display: flex; gap: 20px; }
+.capcol { width: 268px; display: flex; flex-direction: column; gap: 10px; padding: 4px 4px 0; }
+.pips { display: flex; gap: 5px; }
+.pips .pip { flex: 1; height: 14px; border-radius: 3px; }
+.pips .pip.free { background: var(--well) 0 0 / 256px; box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.85), 0 1px 0 rgba(255, 255, 255, 0.07); }
+.hcards { flex: 1; display: grid; grid-template-columns: repeat(7, 1fr); gap: 14px; }
+.coll { left: 40px; top: 382px; width: 1840px; height: 594px; padding: 16px 20px 20px; }
+.coll .ch { display: flex; align-items: center; gap: 12px; height: 44px; margin-bottom: 12px; }
+.groups { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 20px; }
+.grp .gh { display: flex; align-items: center; gap: 8px; height: 36px; margin-bottom: 8px; }
+.grp .gh .ic { width: 22px; height: 22px; }
+.grp .gb { display: grid; grid-template-columns: 1fr 1fr 8px; gap: 10px; }
+.grp .gb .track { grid-column: 3; grid-row: 1 / span 2; position: relative; width: 8px; border-radius: 4px; }
+.grp .gb .thumb { position: absolute; left: 1px; right: 1px; border-radius: 3px; }
+.grp .rcard { height: 222px; }
+.grp .rcard .ricon { width: 46px; height: 46px; border-radius: 23px; }
+.grp .rcard .ricon .ic { width: 26px; height: 26px; }
+.rcard { position: relative; height: 222px; padding: 12px 12px 10px; display: flex; flex-direction: column; align-items: center; gap: 4px; text-align: center; }
+.rcard .sbar { position: absolute; left: 0; right: 0; top: 0; height: 4px; }
+.rcard .cost { position: absolute; left: 8px; top: 10px; min-width: 34px; height: 34px; padding: 0 6px; display: grid; place-items: center; color: var(--sc); }
+.rcard .ricon { width: 56px; height: 56px; border-radius: 28px; margin-bottom: 2px; display: grid; place-items: center; color: var(--sc); flex: none; }
+.rcard .ricon .ic { width: 30px; height: 30px; filter: drop-shadow(0 0 6px color-mix(in srgb, var(--sc) 60%, transparent)); }
+.rcard .nm { font-weight: 700; white-space: nowrap; }
+.rcard .para { line-height: 1.2; text-wrap: balance; }
+.rcard.big { height: 230px; }
+.rcard.big .ricon { width: 72px; height: 72px; border-radius: 36px; }
+.rcard.big .ricon .ic { width: 36px; height: 36px; }
+.rcard.big .nm { font-size: 23px; }
+.rcard.lock { opacity: 0.6; }
+.rcard.lock .ricon { color: var(--ink-3); }
+.rcard .lk { margin-top: auto; display: flex; align-items: center; gap: 6px; color: var(--ink-2); font-weight: 600; }
+.rcard.empty { justify-content: center; }
+.rcard.empty .ic { width: 30px; height: 30px; color: rgba(160, 175, 190, 0.25); }
+.more { position: absolute; right: 20px; bottom: 20px; }
+</style>
+<div class="stage" data-skin="graphite" data-tab="runes">
+  <img class="bg" src="art/camp.jpg" alt="">
+  <div class="camp-scrim"></div>
+<!--#include camp-->
+
+  <div class="plate abs hand" data-box="equipped">
+    <div class="capcol">
+      <span class="t-l">Equipped</span>
+      <div class="row" style="gap:10px;align-items:baseline"><span class="t-xl num">6</span><span class="t-l dim">/ <span class="num">7</span></span><span class="dim" style="margin-left:6px">capacity</span></div>
+      <div class="pips" id="pips"></div>
+      <div class="row dim" style="gap:8px;margin-top:6px"><svg class="ic s20 c-xp"><use href="#up"/></svg>Level <span class="num c-ink bb">15</span><span class="c-good b">+1</span></div>
+      <div class="btn off" style="margin-top:auto;width:120px"><svg class="ic"><use href="#clear"/></svg>Clear</div>
+    </div>
+    <div class="hcards" id="hand"></div>
+  </div>
+
+  <div class="plate abs coll" data-box="collection">
+    <div class="ch">
+      <span class="t-l">Collection</span>
+      <span class="chip"><span class="dim">Owned first</span></span>
+      <span class="row" style="margin-left:auto;gap:8px"><span class="dim">Owned</span><span class="t-m num">48</span><span class="dim">/</span><span class="t-m num">75</span></span>
+    </div>
+    <div class="groups" id="groups"></div>
+  </div>
+</div>
+<script>
+(() => {
+  const S = { coffers: '#e8b54a', command: '#4fc3a1', ward: '#7fa2ff', rift: '#e23fc6' };
+  // [name, school, icon, cost, bonus, drawback, lock]
+  const hand = [
+    ['War Chest', 'coffers', 'coins', 1, '+15 starting gold'],
+    ['Quickdraw', 'command', 'bolt', 2, '+6% attack speed'],
+    ['Stone Ward', 'ward', 'heart', 1, '+3 starting lives'],
+    ['Pathfinder', 'ward', 'spyglass', 1, '+15% expedition success chance'],
+    ['Greed Pact', 'rift', 'coins', 1, '+25% gold from every kill', '+12% enemy HP'],
+  ];
+  // Each group: school, icon, name, owned, total, first index shown, cards (owned first, the hand left out).
+  const groups = [
+    ['coffers', 'coins', 'Coffers', 15, 20, 6, [
+      ['Scavenger', 'coffers', 'bag', 1, '+60% item drop chance', '+10% Armoury prices'],
+      ['Bargain Bin', 'coffers', 'reroll', 1, '−50% reroll prices', '+5% Armoury prices'],
+      ['Tax Collector', 'coffers', 'coins', 1, '+12% gold for a cleared wave', '+20% Train prices'],
+      ["Smuggler's Cache", 'coffers', 'chest', 1, '+2 random Common items in the stash at the start', '−40 starting gold']]],
+    ['command', 'crest', 'Command', 14, 19, 6, [
+      ['Forced March', 'command', 'move', 1, '+50% Builder speed (walking and building)', '+50% prices to move a hero'],
+      ['Veteran Recruits', 'command', 'xp', 1, '+1 level for every hero hired at the Tavern', '+15% Tavern prices'],
+      ['Bloodlust', 'command', 'bolt', 1, '+12% attack speed', '−0.3 range'],
+      ['Killer Instinct', 'command', 'crit', 1, '+12% critical chance', '−4% attack damage']]],
+    ['ward', 'shield', 'Ward', 12, 18, 2, [
+      ['Bulwark', 'ward', 'shield', 2, '3 leaks cost no lives (the first, never a boss)'],
+      ['Mending', 'ward', 'check', 2, '+1 life after every fifth wave'],
+      ['Last Stand', 'ward', 'heart', 1, '+8 starting lives', '−5% gold from every kill'],
+      ['Insurance', 'ward', 'shield', 1, '2 leaks cost no lives (the first, never a boss)', '−20 starting gold']]],
+    ['rift', 'portal', 'Pacts', 7, 18, 3, [
+      ["Gambler's Pact", 'rift', 'reroll', -1, '+1 capacity', '+15% Armoury prices|+15% reroll prices'],
+      ['Lost Maps', 'rift', 'portal', -1, '+1 capacity', '−20% expedition success chance|−5% contract rewards'],
+      ['Exposed Flank', 'rift', 'skull', -2, '+2 capacity', '+20% HP for elites and bosses'],
+      ['Blood Money', 'rift', 'heart', 1, '+40% gold from every kill', '−6 starting lives', 'Clear Adventure 8']]],
+  ];
+  const card = ([name, school, icon, cost, good, bad, lock], big) => {
+    const c = cost < 0 ? `<span class="t-m num c-good">+${-cost}</span>` : `<span class="t-m num">${cost}</span>`;
+    return `<div class="well rcard${big ? ' big' : ''}${lock ? ' lock' : ''}" style="--sc:${S[school]}">
+      <div class="sbar fill" style="--c:${S[school]}"></div>
+      <div class="well cost">${c}</div>
+      <div class="plate ricon"><svg class="ic"><use href="#i-${lock ? 'lock' : icon}"/></svg></div>
+      <span class="nm">${name}</span>
+      ${good.split('|').map((g) => `<span class="para c-good">${g}</span>`).join('')}
+      ${bad ? bad.split('|').map((b) => `<span class="para c-bad">${b}</span>`).join('') : ''}
+      ${lock ? `<span class="lk t-s">${lock}</span>` : ''}
+    </div>`;
+  };
+  document.getElementById('hand').innerHTML = hand.map((r) => card(r, true)).join('') +
+    '<div class="well rcard big empty"></div><div class="well rcard big empty"></div>';
+  document.getElementById('groups').innerHTML = groups.map(([school, icon, name, own, total, first, cards]) => {
+    const n = total - (school === 'coffers' || school === 'command' || school === 'rift' ? 1 : 2);
+    return `<div class="grp"><div class="gh" style="color:${S[school]}"><svg class="ic"><use href="#i-${icon}"/></svg><span class="t-m">${name}</span>
+      <span class="row" style="margin-left:auto;gap:6px"><span class="num bb c-ink">${own}</span><span class="dim">/</span><span class="num bb dim">${total}</span></span></div>
+      <div class="gb">${cards.map((r) => card(r)).join('')}<div class="well track"><div class="thumb fill" style="--c:${S[school]};top:${(100 * first) / n}%;height:${(100 * 4) / n}%"></div></div></div></div>`;
+  }).join('');
+  const pips = [];
+  for (const [, school, , cost] of hand) for (let i = 0; i < cost; i++) pips.push(`<span class="pip fill" style="--c:${S[school]}"></span>`);
+  while (pips.length < 7) pips.push('<span class="pip free"></span>');
+  document.getElementById('pips').innerHTML = pips.join('');
+})();
+</script>
