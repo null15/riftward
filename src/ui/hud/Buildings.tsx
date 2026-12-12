@@ -2,10 +2,9 @@ import { useEffect, useState, type CSSProperties } from 'react';
 import { BUILDINGS, type BuildingId } from '@/data/buildings';
 import { useActions, useSection } from '@/ui/context';
 import type { ExpeditionView, PortalSlotView, TipLine } from '@/ui/store';
-import { matchupOf, matchupSentence, matchupShort } from './matchup';
+import { heroTipLines, matchupOf, matchupShort } from './matchup';
 import { Coin, Icon, ItemPic, Portrait, Price, Window, clearTip, itemTip, rarityClass, rarityFrame, rarityName, tipProps } from './kit';
 
-const ATTRIBUTE_NAME = { str: 'Strength', agi: 'Agility', int: 'Intelligence' } as const;
 
 function useBuilding(id: BuildingId) {
   const { openBuilding } = useActions();
@@ -140,9 +139,9 @@ export function Tavern() {
               onActivate={() => send({ type: 'buyHero', slot })}
               tip={{
                 title: offer.name,
-                sub: `${ATTRIBUTE_NAME[offer.primary]} hero, ${offer.title}`,
+                sub: rarityName(offer.rarity),
                 titleClass: rarityClass(offer.rarity),
-                lines: [offer.blurb, ...(bane ? [matchupSentence(bane)] : [])],
+                lines: heroTipLines({ primary: offer.primary, cls: offer.title, bane, about: [offer.blurb], aboutHeading: null }),
               }}
             >
               <Portrait heroId={offer.heroId} className="port" />

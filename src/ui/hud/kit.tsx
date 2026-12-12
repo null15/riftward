@@ -240,7 +240,19 @@ export function Tooltip() {
             ) : 'label' in line ? (
               <div key={i} className="t-row">
                 <span>{line.label}</span>
-                <b className={line.tone ? `tone-${line.tone}` : undefined}>{line.value}</b>
+                <b className={[line.tone ? `tone-${line.tone}` : '', line.cls ?? ''].join(' ').trim() || undefined}>{line.value}</b>
+              </div>
+            ) : 'section' in line ? (
+              <div key={i} className="t-sec">
+                {line.section}
+              </div>
+            ) : 'chips' in line ? (
+              <div key={i} className="t-chips">
+                {line.chips.map((chip) => (
+                  <span key={chip.text} className={chip.tone ? `tone-${chip.tone}` : undefined}>
+                    {chip.text}
+                  </span>
+                ))}
               </div>
             ) : null,
           )}

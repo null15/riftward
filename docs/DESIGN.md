@@ -760,8 +760,13 @@ the Builder tip once.
   The final table keeps Fortified's resistances mild (0.8, 0.9) and leaves
   the rest to the retune (section 3.7). The HUD names a hero's attack type
   on her card and Tavern offer in one colour per type (Light pale cyan,
-  Heavy orange, Piercing green, Arcane violet, Celestial gold; her row of
-  the table on hover). The enemy card has chips for its armour type (its
+  Heavy orange, Piercing green, Arcane violet, Celestial gold). Her
+  tooltip is in sections (ask A52, `heroTipLines` in
+  `src/ui/hud/matchup.ts`): main attribute in its colour, class (on a
+  Tavern offer), attack type in its colour, what she does (innate effects
+  under "Innate" on her card, the blurb on an offer), then "Damage vs
+  armour" as chips, green bonuses before red penalties, never one long
+  sentence. The enemy card has chips for its armour type (its
   column of the table on hover, best attack first, with the heroes of each
   attack type) and its pack's wave trait, and a line naming the heroes
   strong and weak against it. The wave plates name each enemy's armour

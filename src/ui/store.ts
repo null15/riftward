@@ -634,7 +634,14 @@ export interface MenuView {
  * right, coloured by tone. A hint ("Click to ...") goes to a dim footer under a rule.
  */
 export type TipTone = 'gold' | 'good' | 'bad' | 'str' | 'agi' | 'int' | 'mana' | 'accent';
-export type TipLine = string | { label: string; value: string; tone?: TipTone } | { hint: string };
+export type TipLine =
+  | string
+  | { label: string; value: string; tone?: TipTone; /** An extra class on the value, such as an attack type's colour. */ cls?: string }
+  | { hint: string }
+  /** A small capital heading that starts a group of lines. */
+  | { section: string }
+  /** Short coloured tags in a wrapping row, such as a hero's damage against each armour type. */
+  | { chips: { text: string; tone?: TipTone }[] };
 
 /** A first-run tip (src/app/tutorial.ts). */
 export interface TipView {

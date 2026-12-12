@@ -1,12 +1,11 @@
 import { useActions, useSection } from '@/ui/context';
 import type { HeroView, TalentSlotView, TipTone } from '@/ui/store';
-import { matchupOf, matchupSentence, matchupShort } from './matchup';
+import { ATTRIBUTE_NAME, heroTipLines, matchupOf, matchupShort } from './matchup';
 import { Icon, ItemPic, Portrait, Window, clearTip, itemTip, rarityClass, rarityFrame, rarityName, tipProps } from './kit';
 
 /** The colour of a stat's value in its tooltip: attributes in their own colours (ask A15). */
 const STAT_TONE: Record<string, TipTone | undefined> = { Strength: 'str', Agility: 'agi', Intellect: 'int', Intelligence: 'int', Mana: 'mana', Damage: 'gold', Critical: 'gold' };
 
-const ATTRIBUTE_NAME = { str: 'Strength', agi: 'Agility', int: 'Intelligence' } as const;
 /** What the Builder does about an unfinished hero, in one short line under her class. */
 const FINISH_LINE = { working: 'The Builder is finishing her', walking: 'The Builder is on the way', waiting: 'Waiting for the Builder' } as const;
 const TALENT_ICON = { passive: 'star', active: 'bolt', ultimate: 'crit' } as const;
@@ -88,9 +87,9 @@ export function HeroCard() {
         className="c-cls"
         {...tipProps({
           title: hero.title,
-          sub: `${ATTRIBUTE_NAME[hero.primary]} hero, ${rarityName(hero.rarity)}`,
+          sub: rarityName(hero.rarity),
           titleClass: rarityClass(hero.rarity),
-          lines: [...hero.innate, ...(bane ? [matchupSentence(bane)] : [])],
+          lines: heroTipLines({ primary: hero.primary, bane, about: hero.innate }),
         })}
       >
         <div className="nm cls ell">{hero.title}</div>
