@@ -240,6 +240,9 @@ Consequences:
     list and three of five affix sockets lit for Adventure 4 (A37, A38). 11
     frame 02b in round 4's gunmetal: only material and accent change. The
     dock's stash shows eight; a +1 badge on the last slot counts the rest.
+    A39 is the round itself. A41 (a sound and a transition on Play and
+    Begin), A44 (the Builder walks to the clicked point) and A47 (the
+    owner's 144 fps) are not HUD layout and have no frame.
   - Data: numbers come from `src/data` and the capture. Not yet in the game:
     the destination affinities (each destination favours one attribute or
     attack type at +15% and shuns another at -15%) and the 75 runes are the
