@@ -5,10 +5,15 @@
     "command": "node --run build",
     "output": "dist"
   },
-  "controls": ["keyboard", "mouse"],
+  "controls": [
+    "keyboard",
+    "mouse"
+  ],
   "players": "single",
   "requires": {
     "renderer": "webgl2",
     "desktopOnly": true
-  }
+  },
+  "title": "Riftward",
+  "description": "auto"
 }
