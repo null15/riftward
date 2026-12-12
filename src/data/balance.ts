@@ -29,6 +29,23 @@ export const BALANCE: BalanceDef = {
   burnInterval: 0.5,
   crowdControl: { slowCap: 0.7, bossSlow: 0.5, eliteFactor: 0.5, stunCap: 3, stunGrace: 1, knockbackGap: 1.5 },
   waveClearGold: { base: 30, perWave: 1.5 },
+  // Command (DESIGN.md 3.4): three heroes on the field for free, so the first
+  // three waves play as before; the 4th to 8th cost 40, 80, 120, 160 and 200.
+  command: { start: 3, max: 8, price: { base: 40, step: 40 } },
+  // Train: 25 gold for level 2, then 15 more per level (220 for level 15).
+  train: { base: 25, perLevel: 15 },
+  // Regular enemies drop an item with chance perThreat * threat: 0.4% for a
+  // Rift Slime, 1.4% for a Shard Construct, 2.5 times that for contract enemies.
+  drops: {
+    perThreat: 0.004,
+    contractMult: 2.5,
+    odds: {
+      first: { common: 70, uncommon: 25, rare: 5, epic: 0, legendary: 0 },
+      last: { common: 20, uncommon: 35, rare: 30, epic: 12, legendary: 3 },
+    },
+  },
+  // Bane bonus per enemy group. Rare groups (elites, bosses) get a larger share.
+  bane: { horde: 0.2, spirit: 0.3, construct: 0.3, elite: 0.4, boss: 0.4 },
   shop: {
     heroSlots: 3,
     itemSlots: 4,

@@ -141,4 +141,34 @@ describe('HUD snapshot', () => {
     expect(snap.menu.running).toBe(false);
     expect(snap.talentPick).toBeNull();
   });
+
+  it('reports Command, Train prices, every bane and the coming wave', () => {
+    const sim = newSim();
+    const start = buildSnapshot(sim, newViewState(), account).economy;
+    const def = CONTENT.balance.command;
+    expect(start.command).toEqual({ cap: def.start, used: 0, max: def.max, nextPrice: def.price.base, canBuy: false });
+    expect(start.train).toEqual([]);
+    expect(start.banes.map((b) => b.heroId)).toEqual(CONTENT.heroes.map((h) => h.id));
+    for (const b of start.banes) expect(b.groupName.length).toBeGreaterThan(0);
+    expect(start.nextWave).toMatchObject({ wave: 1, kind: 'normal' });
+    expect(start.nextWave!.enemies.reduce((n, e) => n + e.count, 0)).toBe(sim.waves[0]!.spawns.length);
+
+    dispatch(sim, { type: 'buyHero', slot: cheapestHeroSlot(sim) });
+    const hero = sim.state.bench[0]!;
+    sim.state.gold = 1000;
+    const hired = buildSnapshot(sim, newViewState(), account).economy;
+    expect(hired.command.canBuy).toBe(true);
+    expect(hired.train).toEqual([{ heroUid: hero.uid, price: CONTENT.balance.train.base, canTrain: true }]);
+
+    const contract = sim.state.contracts[0]!;
+    dispatch(sim, { type: 'setContract', contractId: contract.id, accepted: true });
+    const signed = buildSnapshot(sim, newViewState(), account).economy.nextWave!;
+    expect(signed.enemies.find((e) => e.enemyId === contract.enemyId)!.fromContracts).toBe(contract.count);
+
+    dispatch(sim, { type: 'startWave' });
+    const combat = buildSnapshot(sim, newViewState(), account).economy;
+    expect(combat.command.canBuy).toBe(false);
+    expect(combat.train[0]!.canTrain).toBe(false);
+    expect(JSON.parse(JSON.stringify(combat))).toEqual(combat);
+  });
 });

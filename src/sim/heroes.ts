@@ -124,18 +124,22 @@ export function grantXp(sim: Sim, hero: HeroState, amount: number): void {
   const balance = sim.content.balance;
   if (hero.level >= balance.levelCap) return;
   hero.xp += amount;
-  let leveled = false;
   while (hero.level < balance.levelCap && hero.xp >= xpToNext(hero.level, balance)) {
     hero.xp -= xpToNext(hero.level, balance);
-    hero.level += 1;
-    leveled = true;
-    sim.events.push({ type: 'levelUp', heroUid: hero.uid, level: hero.level });
+    levelUp(sim, hero);
   }
-  if (hero.level >= balance.levelCap) hero.xp = 0;
-  if (leveled) {
-    recomputeStats(sim, hero);
-    ensureOffers(sim, hero);
-  }
+}
+
+/**
+ * One level, from XP or bought with Train: the event, the new stats and any
+ * talent slot the level opens. The caller checks the level cap.
+ */
+export function levelUp(sim: Sim, hero: HeroState): void {
+  hero.level += 1;
+  if (hero.level >= sim.content.balance.levelCap) hero.xp = 0;
+  sim.events.push({ type: 'levelUp', heroUid: hero.uid, level: hero.level });
+  recomputeStats(sim, hero);
+  ensureOffers(sim, hero);
 }
 
 /**
@@ -189,6 +193,8 @@ export function placeHero(sim: Sim, heroUid: number, col: number, row: number): 
   if (!hero) return fail('no such hero');
   if (s.heroes.some((h) => h.col === col && h.row === row)) return fail('another hero stands there');
   if (benchIndex < 0 && s.phase !== 'prep') return fail('heroes can only move between waves');
+  // Command limits the heroes on the field; moving a hero that already stands there is always allowed.
+  if (benchIndex >= 0 && s.heroes.length >= s.command) return fail('no Command left: buy more at the Tavern or bench a hero');
 
   if (benchIndex >= 0) {
     s.bench.splice(benchIndex, 1);

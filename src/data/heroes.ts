@@ -84,6 +84,7 @@ export const HEROES: HeroDef[] = [
         on('hit', [stun(TARGET, 0.8)], { every: 3 }),
       ),
     ],
+    bane: 'elite',
     visual: { color: '#ff7a59', fx: 'slash' },
   },
   {
@@ -123,6 +124,7 @@ export const HEROES: HeroDef[] = [
         on('cast', [mana(15), buffAllies(3, 5, [pct('attackSpeed', 0.2)])]),
       ),
     ],
+    bane: 'construct',
     visual: { color: '#b48cff', fx: 'lightning' },
   },
   {
@@ -158,6 +160,7 @@ export const HEROES: HeroDef[] = [
         on('hit', [mark(TARGET, 0.12, 3)]),
       ),
     ],
+    bane: 'spirit',
     visual: { color: '#f2c14e', fx: 'shot' },
   },
   {
@@ -201,6 +204,7 @@ export const HEROES: HeroDef[] = [
         on('kill', [buffAllies(3, 4, [pct('attackSpeed', 0.1)])]),
       ),
     ],
+    bane: 'horde',
     visual: { color: '#e05d8c', fx: 'smash' },
   },
   {
@@ -254,6 +258,7 @@ export const HEROES: HeroDef[] = [
         on('crit', [damage(chain(2, 2, 1, true), { ad: 0.7 })]),
       ),
     ],
+    bane: 'boss',
     visual: { color: '#58e39a', fx: 'slash' },
   },
   {
@@ -296,6 +301,7 @@ export const HEROES: HeroDef[] = [
         cast(28, 85, 'cluster', [knockback(circle(2.2), 3), damage(circle(2.2), { ap: 2.5 }), slow(circle(2.2), 0.6, 4)]),
       ),
     ],
+    bane: 'horde',
     visual: { color: '#7aa2ff', fx: 'orb' },
   },
   {
@@ -335,6 +341,7 @@ export const HEROES: HeroDef[] = [
         on('hit', [damage(line(4.5, 0.7, true), { ap: 0.4 })]),
       ),
     ],
+    bane: 'spirit',
     visual: { color: '#6fe9ff', fx: 'beam' },
   },
   {
@@ -371,6 +378,7 @@ export const HEROES: HeroDef[] = [
         aura(3.5, pct('damage', 0.15), pct('attackSpeed', 0.15), add('critChance', 0.1)),
       ),
     ],
+    bane: 'construct',
     visual: { color: '#ffd66b', fx: 'orb' },
   },
 ];

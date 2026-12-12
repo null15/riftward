@@ -5,5 +5,14 @@ export { buildMap, pointAt, tileKey, type MapRuntime } from './map';
 export { deriveHeroStats, xpToNext } from './stats';
 export { RARITIES, nextRarity, oddsAtWave } from './rarity';
 export { buildWaves } from './waves';
+export {
+  baneMultiplier,
+  commandPrice,
+  dropChance,
+  trainPrice,
+  waveMakeup,
+  type WaveMakeup,
+  type WaveMakeupEntry,
+} from './economy';
 export { runHeadless, type HeadlessOptions, type HeadlessResult } from './headless';
 export type * from './types';

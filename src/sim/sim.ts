@@ -2,6 +2,7 @@ import { clampTier, enemyModsOf, pickAffixes } from './adventure';
 import { heroAct, updateEnemies } from './combat';
 import { openContracts, rollContracts, setContract, settleContracts } from './contracts';
 import { DT, OK, TICK_RATE, fail, type Sim } from './core';
+import { buyCommand, trainHero } from './economy';
 import { benchHero, pickTalent, placeHero, recomputeStats, sellHero } from './heroes';
 import { equipItem, mergeItems, sellItem, unequipItem } from './items';
 import { buildMap } from './map';
@@ -64,6 +65,7 @@ export function createSim(content: Content, seed: number, options: SimOptions = 
       spawnCursor: 0,
       gold: content.balance.startGold,
       goldCarry: 0,
+      command: content.balance.command.start,
       baseHp: content.balance.baseHp,
       speed: 1,
       focusId: null,
@@ -75,7 +77,20 @@ export function createSim(content: Content, seed: number, options: SimOptions = 
       stash: [],
       shop: { heroes: [], items: [], rerolls: 0, rerollCost: 0 },
       contracts: [],
-      stats: { kills: 0, leaks: 0, damage: 0, goldEarned: 0, itemsMerged: 0, contractsWon: 0, contractsFailed: 0, wavesCleared: 0 },
+      stats: {
+        kills: 0,
+        leaks: 0,
+        damage: 0,
+        goldEarned: 0,
+        itemsMerged: 0,
+        contractsWon: 0,
+        contractsFailed: 0,
+        wavesCleared: 0,
+        commandBought: 0,
+        levelsTrained: 0,
+        itemsDropped: 0,
+        baneDamage: 0,
+      },
     },
     events: [],
   };
@@ -127,6 +142,10 @@ export function dispatch(sim: Sim, cmd: Command): CommandResult {
       return pickTalent(sim, cmd.heroUid, cmd.slot, cmd.talentId);
     case 'setContract':
       return setContract(sim, cmd.contractId, cmd.accepted);
+    case 'buyCommand':
+      return buyCommand(sim);
+    case 'trainHero':
+      return trainHero(sim, cmd.heroUid);
     case 'startWave':
       return startWave(sim);
 

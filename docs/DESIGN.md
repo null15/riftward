@@ -453,6 +453,35 @@ Everything in this section is **DEFAULT** unless marked otherwise.
     mana regeneration. Mana pays for auto-cast abilities.
 - Heroes cannot be attacked. Enemies only walk the path.
 - XP comes from damage dealt and kills. Level cap 15 per run.
+- **Train** (DEFAULT, 2026-12-12; owner: "lvl up Manually"): between waves
+  the player buys one level for an owned hero with gold, on the field or on
+  the bench. The price rises with her level: 25 gold for level 2, then 15
+  more per level (220 for level 15). A trained level is a level like any
+  other: same stats, talent slots open at the same levels, XP towards the
+  next level is kept. Between waves only, like every other purchase: gold is
+  spent while the game waits, so a wave is decided by the plan made before
+  it, and the talent pick a level may open is made in the calm of prep.
+- **Banes** (DEFAULT, 2026-12-12; owner: "Some heroes stronger on certain
+  mobs"): every enemy belongs to one group (Horde, Spirits, Constructs,
+  Elites, Bosses) and every hero deals extra damage to one group, her bane.
+  The bonus multiplies the damage left after armor, from every source the
+  hero owns (attacks, procs, abilities, burns). Rare groups get a larger
+  bonus because they are a smaller share of a run: Horde 20%, Spirits and
+  Constructs 30%, Elites and Bosses 40%.
+
+  | Hero | Bane | Why |
+  | --- | --- | --- |
+  | Brann | Elites | a knight against knights; his stuns are halved on elites |
+  | Orrin | Constructs | lightning runs through metal |
+  | Juno | Spirits | the longest reach catches the fastest enemies |
+  | Hilde | Horde | wide swings into packs |
+  | Kaede | Bosses | single-target cuts |
+  | Lysa | Horde | bursting bolts |
+  | Ilyra | Spirits | starlight against void |
+  | Aurel | Constructs | the sunforge melts them |
+
+  The starter five cover all five groups. The player plans from the coming
+  wave's make-up (`waveMakeup` in `src/sim/economy.ts`).
 - Ability bar: 4 slots, unlocked at hero level 1, 4, 8 and 12. Each slot offers 3
   cards from that hero's pool. Slot 4 offers ultimates only.
 - Inventory: 6 slots (2 by 3), like Warcraft III.
@@ -484,7 +513,8 @@ Everything in this section is **DEFAULT** unless marked otherwise.
 - Merge: 3 items of the same rarity become 1 random item of the next rarity.
   **OPEN:** owner may prefer "3 identical items become the same item one rarity
   higher".
-- Sources: shop, elite and boss drops, portal contracts.
+- Sources: shop, elite and boss drops, portal contracts, and chance drops
+  from regular enemies (section 3.4).
 
 ### 3.4 Shop and economy
 
@@ -494,7 +524,22 @@ Everything in this section is **DEFAULT** unless marked otherwise.
   items; the two share one price.
 - Rarity odds improve with wave number.
 - Gold comes from kills, wave clear bonus, and portal contracts.
-- Build tiles are limited, so the number of heroes on the field is limited.
+- **Command** (DEFAULT, 2026-12-12; the owner's "buying extra food (it's not
+  called food) to be able to deploy another hero"): the most heroes that may
+  stand on the field at once. Benched heroes do not count. A run starts with
+  3, so the first three waves play as before; each purchase at the Tavern
+  adds one, between waves, up to 8 (the roster). Prices: 40, 80, 120, 160 and
+  200 gold for the 4th to the 8th. Placing a hero from the bench over the
+  cap is refused (in combat too); moving a hero on the field is not. Named
+  Command: short, and it says what it limits.
+- **Drops from regular enemies** (DEFAULT, 2026-12-12; owner: "Mobs and
+  extra mobs can also have chance to drop stuff"): a kill drops an item into
+  the stash with chance 0.4% times the enemy's threat (0.4% for a Rift
+  Slime, 1.4% for a Shard Construct), 2.5 times that for an enemy a portal
+  contract brought. Rarity odds rise from 70/25/5% common, uncommon, rare on
+  wave 1 to 20/35/30/12/3% on wave 25. Elites and bosses keep their own
+  tables. The sim reports every kill drop with the enemy's position
+  (`itemDropped`), for the renderer.
 
 ### 3.5 Portal contracts
 
@@ -517,6 +562,9 @@ Everything in this section is **DEFAULT** unless marked otherwise.
   rollers, crawling masses, constructs. Heroes, elites and bosses are rigged.
   Plain coded shapes are not acceptable as final art.
 - Enemy traits: fast, armored, swarm, healer, shielded, flying (ignores slows).
+- Enemy groups (for banes, section 3.2): Horde (Rift Slime, Swarmling),
+  Spirits (Void Wisp), Constructs (Shard Construct), Elites (Rift Knight),
+  Bosses (Rift Tyrant, World Eater).
 - Waves are generated from a threat budget curve. Elite and boss waves are
   hand-tuned. A headless bot plays the sim to balance the curve.
 - Leak cost: regular 1 HP, elite 5 HP, boss ends the run. Base HP 20.

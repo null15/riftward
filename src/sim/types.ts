@@ -11,6 +11,11 @@ export type Attribute = 'str' | 'agi' | 'int';
 export type Attributes = Record<Attribute, number>;
 export type Rarity = 'common' | 'uncommon' | 'rare' | 'epic' | 'legendary';
 export type RarityWeights = Record<Rarity, number>;
+/**
+ * Enemy groups for hero matchups. Every enemy belongs to one group, and every
+ * hero deals extra damage to one group (her bane, `HeroDef.bane`).
+ */
+export type EnemyGroup = 'horde' | 'spirit' | 'construct' | 'elite' | 'boss';
 
 // ---------- effect vocabulary ----------
 //
@@ -129,6 +134,8 @@ export interface HeroDef {
   innate: PassiveEffect[];
   /** Talent pool. Needs at least 6 non-ultimates and 4 ultimates so offers vary between runs. */
   talents: TalentDef[];
+  /** The enemy group she deals extra damage to (`BalanceDef.bane` sets how much). */
+  bane: EnemyGroup;
   /** Render hints. The sim ignores them. */
   visual: { color: string; fx: AttackFx };
 }
@@ -158,6 +165,8 @@ export interface EnemyDef {
   id: string;
   name: string;
   kind: EnemyKind;
+  /** Matchup group: heroes whose bane is this group deal it extra damage. */
+  group: EnemyGroup;
   hp: number;
   speed: number;
   /** Flat damage reduction per hit. */
@@ -174,7 +183,11 @@ export interface EnemyDef {
   threat: number;
   /** First wave (1-based) in which the generator may use this enemy. */
   minWave: number;
-  /** Item dropped into the stash on kill: rarity weights. Absent = no drop. */
+  /**
+   * Item dropped into the stash on every kill: rarity weights (elites and
+   * bosses). Regular enemies have no table of their own: they drop by chance
+   * from `BalanceDef.drops`.
+   */
   drop?: Partial<RarityWeights>;
   /** Render hints. The sim ignores them. */
   visual: { color: string; scale: number };
@@ -282,6 +295,22 @@ export interface BalanceDef {
     knockbackGap: number;
   };
   waveClearGold: { base: number; perWave: number };
+  /**
+   * Command: how many heroes may stand on the field at once. Benched heroes do
+   * not count. The run starts at `start`; the nth purchase (at the Tavern,
+   * between waves) costs base + step * (n - 1) and adds one, up to `max`.
+   */
+  command: { start: number; max: number; price: { base: number; step: number } };
+  /** Train: gold for one hero level between waves, base + perLevel * (level - 1), up to the level cap. */
+  train: { base: number; perLevel: number };
+  /**
+   * Item drops from regular enemies. A kill drops an item with chance
+   * perThreat * threat, times `contractMult` for an enemy a portal contract
+   * brought. The rarity odds run from `first` (wave 1) to `last` (the final wave).
+   */
+  drops: { perThreat: number; contractMult: number; odds: { first: RarityWeights; last: RarityWeights } };
+  /** Damage bonus of a hero against her bane group (0.25 = 25% more damage). */
+  bane: Record<EnemyGroup, number>;
   shop: ShopDef;
   /** Most contracts the player may accept per prep phase. */
   maxContracts: number;
@@ -588,6 +617,14 @@ export interface RunStats {
   contractsWon: number;
   contractsFailed: number;
   wavesCleared: number;
+  /** Command bought at the Tavern. */
+  commandBought: number;
+  /** Hero levels bought with Train. */
+  levelsTrained: number;
+  /** Items dropped by killed enemies (regular, elite and boss). */
+  itemsDropped: number;
+  /** Damage dealt with a bane bonus. */
+  baneDamage: number;
 }
 
 /** Plain data only: JSON.stringify(state) is a complete, comparable snapshot. */
@@ -609,6 +646,8 @@ export interface SimState {
   gold: number;
   /** Fraction of a gold piece left over from kill bounties, below 1. */
   goldCarry: number;
+  /** Command: the most heroes allowed on the field at once. */
+  command: number;
   baseHp: number;
   speed: GameSpeed;
   /** Focus-fire order for every hero without an order of their own. */
@@ -659,6 +698,10 @@ export type Command =
   | { type: 'pickTalent'; heroUid: number; slot: number; talentId: string }
   /** Accepts or declines a portal contract of this prep phase. */
   | { type: 'setContract'; contractId: number; accepted: boolean }
+  /** Buys one more Command (room for one more hero on the field). Prep phase only. */
+  | { type: 'buyCommand' }
+  /** Buys one level for an owned hero. Prep phase only. */
+  | { type: 'trainHero'; heroUid: number }
   | { type: 'startWave' }
   /** Focus fire. With heroUids the order is for those heroes, without it for all heroes. null clears it. */
   | { type: 'setFocus'; enemyId: number | null; heroUids?: number[] }
@@ -707,4 +750,12 @@ export type SimEvent =
   /** An active talent was cast. x, y is the target enemy's position, or the hero's for self casts. */
   | { type: 'abilityCast'; heroUid: number; talentId: string; slot: number; targetId: number | null; x: number; y: number }
   /** Paid (or lost) at wave end. */
-  | { type: 'contractResult'; contractId: number; success: boolean; reward: ContractReward };
+  | { type: 'contractResult'; contractId: number; success: boolean; reward: ContractReward }
+  | { type: 'commandBought'; command: number; price: number }
+  /** A level bought with Train. A `levelUp` event for the same level comes first. */
+  | { type: 'heroTrained'; heroUid: number; level: number; price: number }
+  /**
+   * A killed enemy dropped an item where it died. An `itemGained` event with
+   * source 'drop' comes first. `contract` is true for an enemy a portal contract brought.
+   */
+  | { type: 'itemDropped'; itemUid: number; itemId: string; rarity: Rarity; enemyId: number; enemyDefId: string; contract: boolean; x: number; y: number };
