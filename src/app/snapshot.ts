@@ -7,6 +7,7 @@ import { highestTier, levelXp, ruleText, type Account } from '@/meta/account';
 import {
   RARITIES,
   attacksResistedBy,
+  enemyModsFor,
   attacksStrongAgainst,
   commandPrice,
   dropChance,
@@ -14,6 +15,7 @@ import {
   nextRarity,
   strongAgainst,
   trainPrice,
+  upcomingWaves,
   weakAgainst,
   waveMakeup,
   xpNeeded,
@@ -24,6 +26,7 @@ import {
   type ItemInstance,
   type Rarity,
   type Sim,
+  type WaveMakeup,
 } from '@/sim';
 import type {
   AccountView,
@@ -37,6 +40,7 @@ import type {
   HudSnapshot,
   ItemView,
   MatchupView,
+  NextWaveView,
   ResultView,
   RosterView,
   ShopView,
@@ -444,7 +448,8 @@ export function enemyView(sim: Sim, view: ViewState): EnemyView | null {
   const enemy = sim.state.enemies.find((e) => e.id === view.enemyId && e.hp > 0);
   const def = enemy && sim.enemyDefs.get(enemy.defId);
   if (!enemy || !def) return null;
-  const mods = sim.enemyMods;
+  const mods = enemyModsFor(sim, enemy);
+  const trait = enemy.trait === null ? undefined : sim.traitDefs.get(enemy.trait);
   const balance = sim.content.balance;
   const strongest = (kind: string): { value: number; time: number } => {
     let value = 0;
@@ -467,7 +472,7 @@ export function enemyView(sim: Sim, view: ViewState): EnemyView | null {
     armor > 0 ? `Every hit on it loses ${num(armor)} damage.` : armor < 0 ? `Every hit on it deals ${num(-armor)} extra damage.` : 'Hits on it lose nothing.',
     `A hit still deals at least ${balance.minDamage}. Burns ignore armour.`,
   ];
-  if (mods.armor !== 0) armorTip.push(`This Adventure's affixes add ${num(mods.armor)}.`);
+  if (mods.armor !== 0) armorTip.push(`This Adventure's affixes${trait?.armor ? ` and its ${trait.name} pack` : ''} add ${num(mods.armor)}.`);
   if (shred.value > 0) armorTip.push(`Shredded by ${num(shred.value)} right now (base ${num(baseArmor)}).`);
 
   const enraged = mods.enrageSpeed > 0 && enemy.hp < enemy.maxHp * mods.enrageBelow;
@@ -505,7 +510,8 @@ export function enemyView(sim: Sim, view: ViewState): EnemyView | null {
   const traits: string[] = [];
   if (def.kind === 'boss') traits.push('Boss: if it reaches the citadel, the run is lost.');
   else if (def.kind === 'elite') traits.push('Elite: tough, and it pays well.');
-  // TODO(lead): its armour type deserves a chip of its own on the card, not only a trait line.
+  // TODO(lead): its armour type and its pack's wave trait deserve chips of their own on the card.
+  if (trait) traits.push(`${trait.name}: ${trait.description}`);
   traits.push(armorTrait(sim, enemy.armorType));
   if (enemy.contractId !== null) traits.push('Sent through the Portal: if it gets through, the contract fails.');
   if (def.drop) traits.push('Drops an item when it dies.');
@@ -601,18 +607,28 @@ export function economyView(sim: Sim): EconomyView {
       return { heroUid: h.uid, price: cost, canTrain: prep && cost !== null && s.gold >= cost };
     }),
     matchups: sim.content.heroes.map((h) => matchupView(sim, h.id, h.name, h.attack.type)),
-    nextWave: makeup && {
-      wave: makeup.wave,
-      kind: makeup.kind,
-      enemies: makeup.enemies.map((e) => ({
+    nextWave: makeup && waveView(sim, makeup),
+    // TODO(lead): ask A23 wants the next wave and the two after it on the HUD (top bar, details on hover).
+    upcoming: upcomingWaves(sim, 3).map((w) => waveView(sim, w)),
+  };
+}
+
+function waveView(sim: Sim, makeup: WaveMakeup): NextWaveView {
+  return {
+    wave: makeup.wave,
+    kind: makeup.kind,
+    enemies: makeup.enemies.map((e) => {
+      const trait = e.trait === null ? undefined : sim.traitDefs.get(e.trait);
+      return {
         enemyId: e.enemyId,
         name: sim.enemyDefs.get(e.enemyId)!.name,
         armorType: e.armorType,
         armorName: ARMOR_TYPE_NAMES[e.armorType],
+        trait: trait ? { id: trait.id, name: trait.name, description: trait.description } : null,
         count: e.count,
         fromContracts: e.fromContracts,
-      })),
-    },
+      };
+    }),
   };
 }
 

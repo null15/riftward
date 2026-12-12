@@ -3,7 +3,7 @@ import { levelUp } from './heroes';
 import { giveRandomItem } from './items';
 import { oddsAtWave, rollRarity } from './rarity';
 import { nextFloat } from './rng';
-import type { ArmorType, CommandResult, EnemyDef, EnemyState, HeroState, WaveKind } from './types';
+import type { ArmorType, CommandResult, EnemyDef, EnemyState, HeroState, WaveDef, WaveKind, WaveSpawn } from './types';
 
 /**
  * The economy systems beside the shop (DESIGN.md section 3.4): Command (how
@@ -123,8 +123,11 @@ export function rollKillDrop(sim: Sim, def: EnemyDef, enemy: EnemyState): void {
 
 export interface WaveMakeupEntry {
   enemyId: string;
+  /** The pack's armour type: its kind's, unless its trait changed it. */
   armorType: ArmorType;
-  /** All enemies of this type in the wave, contract enemies included. */
+  /** The pack's wave trait (`WaveTraitDef.id`), or null. */
+  trait: string | null;
+  /** All enemies of this kind and trait in the wave, contract enemies included. */
   count: number;
   /** How many of `count` the signed portal contracts add. */
   fromContracts: number;
@@ -134,8 +137,35 @@ export interface WaveMakeup {
   /** 1-based wave number. */
   wave: number;
   kind: WaveKind;
-  /** One entry per enemy type, in order of first appearance. */
+  /** One entry per enemy kind and trait, in order of first appearance. */
   enemies: WaveMakeupEntry[];
+}
+
+function makeupOf(sim: Sim, wave: WaveDef, spawns: readonly WaveSpawn[]): WaveMakeup {
+  const entries = new Map<string, WaveMakeupEntry>();
+  for (const spawn of spawns) {
+    const trait = spawn.trait ?? null;
+    const key = `${spawn.enemyId}|${trait ?? ''}`;
+    let entry = entries.get(key);
+    if (!entry) {
+      const armorType = (trait !== null ? sim.traitDefs.get(trait)?.armorType : undefined) ?? sim.enemyDefs.get(spawn.enemyId)!.armorType;
+      entry = { enemyId: spawn.enemyId, armorType, trait, count: 0, fromContracts: 0 };
+      entries.set(key, entry);
+    }
+    entry.count += 1;
+    if (spawn.contractId !== undefined) entry.fromContracts += 1;
+  }
+  return { wave: wave.number, kind: wave.kind, enemies: [...entries.values()] };
+}
+
+/** The spawns signed portal contracts add to the next wave, between waves. */
+function signedSpawns(sim: Sim): WaveSpawn[] {
+  const out: WaveSpawn[] = [];
+  for (const c of sim.state.contracts) {
+    if (!c.accepted) continue;
+    for (let i = 0; i < c.count; i++) out.push({ t: 0, enemyId: c.enemyId, contractId: c.id });
+  }
+  return out;
 }
 
 /**
@@ -145,24 +175,29 @@ export interface WaveMakeup {
  */
 export function waveMakeup(sim: Sim): WaveMakeup | null {
   const s = sim.state;
-  const combat = s.phase === 'combat';
-  const wave = sim.waves[combat ? s.wave - 1 : s.wave];
-  if (!wave) return null;
-  const entries = new Map<string, WaveMakeupEntry>();
-  const add = (enemyId: string, count: number, contract: boolean): void => {
-    let entry = entries.get(enemyId);
-    if (!entry) {
-      entry = { enemyId, armorType: sim.enemyDefs.get(enemyId)!.armorType, count: 0, fromContracts: 0 };
-      entries.set(enemyId, entry);
-    }
-    entry.count += count;
-    if (contract) entry.fromContracts += count;
-  };
-  if (combat) {
-    for (const spawn of s.spawns) add(spawn.enemyId, 1, spawn.contractId !== undefined);
-  } else {
-    for (const spawn of wave.spawns) add(spawn.enemyId, 1, false);
-    for (const c of s.contracts) if (c.accepted) add(c.enemyId, c.count, true);
+  if (s.phase === 'combat') {
+    const wave = sim.waves[s.wave - 1];
+    return wave ? makeupOf(sim, wave, s.spawns) : null;
   }
-  return { wave: wave.number, kind: wave.kind, enemies: [...entries.values()] };
+  const wave = sim.waves[s.wave];
+  return wave ? makeupOf(sim, wave, [...wave.spawns, ...signedSpawns(sim)]) : null;
+}
+
+/**
+ * The next `count` waves (ask A23: "see what mobs will spawn next and the 2
+ * after it"): between waves the coming wave, with the contracts signed so far,
+ * and the ones after it; during a wave the ones after the running wave. Fewer
+ * near the end of the run. Waves are drawn at run start, so this never changes
+ * except for the signed contracts.
+ */
+export function upcomingWaves(sim: Sim, count = 3): WaveMakeup[] {
+  const s = sim.state;
+  const first = s.phase === 'combat' ? s.wave : s.phase === 'prep' ? s.wave : sim.waves.length;
+  const out: WaveMakeup[] = [];
+  for (let i = first; i < Math.min(sim.waves.length, first + count); i++) {
+    const wave = sim.waves[i]!;
+    const contracts = i === s.wave && s.phase === 'prep' ? signedSpawns(sim) : [];
+    out.push(makeupOf(sim, wave, [...wave.spawns, ...contracts]));
+  }
+  return out;
 }

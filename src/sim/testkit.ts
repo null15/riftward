@@ -123,6 +123,7 @@ export function spawnEnemy(sim: Sim, enemyId: string, dist: number, hp?: number)
     statuses: [],
     contractId: null,
     armorType: def.armorType,
+    trait: null,
     damageBy: {},
   };
   pointAt(sim.map, dist, enemy);
@@ -260,6 +261,9 @@ export function tinyContent(hero: Partial<HeroDef> = {}, over: Partial<Content> 
       spawnInterval: { min: 1, max: 1 },
       groupGap: 1,
       earlySpacing: { waves: 1, factor: 1 },
+      traits: [],
+      traitChance: 0,
+      traitFromWave: 99,
     },
     adventure: {
       maxTier: 10,

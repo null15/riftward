@@ -49,7 +49,8 @@ export const ENEMIES: EnemyDef[] = [
     leak: 1,
     endsRun: false,
     threat: 0.45,
-    minWave: 3,
+    // From wave 2 (was 3), so the second wave can already differ between runs (ask A23).
+    minWave: 2,
     visual: { color: '#e07aa8', scale: 0.65 },
   },
   {

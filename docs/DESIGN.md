@@ -573,9 +573,9 @@ the Builder tip once.
   | Attack \ Armour | Unarmoured | Light | Heavy | Spirit | Flying | Fortified |
   | --- | --- | --- | --- | --- | --- | --- |
   | Light | 1.1 | 0.9 | **1.5** | 0.6 | 0.75 | 1.0 |
-  | Heavy | 1.0 | 1.3 | 0.75 | 0.75 | 0.6 | **1.3** |
+  | Heavy | 1.05 | 1.3 | 0.75 | 0.8 | 0.6 | **1.3** |
   | Piercing | 1.2 | **1.5** | 0.6 | 1.0 | **1.5** | 0.8 |
-  | Arcane | 1.0 | 0.75 | 1.25 | **1.5** | 1.25 | 0.9 |
+  | Arcane | 1.0 | 0.75 | 1.2 | **1.4** | 1.25 | 0.9 |
   | Celestial | 0.8 | 1.0 | 1.0 | **1.5** | 1.0 | 1.15 |
 
   | Hero | Attack type | Why |
@@ -598,14 +598,21 @@ the Builder tip once.
   | Shard Construct | Heavy |
   | Rift Knight, Rift Tyrant, World Eater | Fortified |
 
+  A wave trait may change one pack's armour type: Winged packs are Flying,
+  Ironclad Heavy, Spectral Spirit (section 3.6).
+
   Rules, checked by `src/data/content.test.ts`: every multiplier is
   between 0.5 and 1.6; no attack type is at least as good as another against
   every armour type; every enemy kind is weak to one attack type and resists
   another; every armour type has a strong answer among the starter five
   (Brann, Orrin, Juno, Kaede, Lysa); Light beats Heavy (the owner's example);
   and the Fortified elites and bosses take at most 30% more from any type, so
-  no hero is a boss killer by type. Over the enemy HP of a run (bot,
-  Adventure 1, `--types`) each attack type averages 1.00 to 1.06.
+  no hero is a boss killer by type. Over the enemy HP of a run, traits
+  included (bot, Adventures 1 and 5, 40 seeds, `--types`: about 27%
+  Unarmoured, 19% Light, 23% Heavy, 20% Spirit, 3% Flying, 8% Fortified),
+  each attack type averages 0.99 (Heavy) to 1.08 (Arcane). Heavy and Arcane
+  were 0.96 and 1.10 before Heavy gained on Unarmoured and Spirit and Arcane
+  lost on Heavy and Spirit.
   The first draft resisted Light (0.8), Piercing (0.6) and Arcane (0.8) on
   Fortified: four of the starter five then dealt less to the Rift Knight,
   who leaked on wave 5 in 57% of the bot's runs, and Adventure 1 fell from
@@ -877,6 +884,42 @@ the Builder tip once.
   Tyrant, World Eater).
 - Waves are generated from a threat budget curve. Elite and boss waves are
   hand-tuned. A headless bot plays the sim to balance the curve.
+- **Random waves** (DEFAULT, 2026-12-12; owner, third playtest, ask A23:
+  "Mobs each round should be randomized, not always same mobs ... Give
+  ability to see what mobs will spawn next and the 2 after it"). Every wave
+  is drawn at run start from a stream derived from the run seed (rule 3:
+  same seed, same run), never from the run's own RNG, so buying or
+  rerolling cannot change what comes. A wave is made of packs of regular
+  kinds eligible on it, at the threat the budget curve gives: wave 1 is one
+  pack (Rift Slimes), waves 2 and 3 one or two, later waves two or three;
+  the budget is split between the packs with weights from 0.5 to 1.5. The
+  Swarmling now comes from wave 2 (was 3), so even wave 2 differs between
+  runs; the Void Wisp from 4, the Shard Construct from 6. Elite and boss
+  waves keep their scheduled elite or boss. In 40 seeds every wave from 4
+  on had at least 10 different make-ups, wave 3 at least 4 (a test).
+- **Pack traits** (same ask). From wave 4 each pack has a 40% chance of a
+  trait, drawn with the wave; only four regular models exist, so variety
+  comes from the mix, the armour types and these traits. A trait's
+  `threat` charges it to the budget: a Hulking pack is half as many with
+  twice the HP. The renderer may draw Hulking packs larger and Winged ones
+  higher (lead).
+
+  | Trait | Effect | Kinds |
+  | --- | --- | --- |
+  | Swift | 30% faster, 20% less HP | all four |
+  | Hulking | twice the HP, half as many | all four |
+  | Teeming | half the HP, twice as many | all four |
+  | Winged | Flying armour | Swarmling, Void Wisp |
+  | Ironclad | Heavy armour and 2 more armor (threat 1.1) | Rift Slime, Swarmling |
+  | Spectral | Spirit armour | Rift Slime, Swarmling, Shard Construct |
+
+- **Wave preview** (same ask): `upcomingWaves(sim, 3)` in
+  `src/sim/economy.ts` gives the next wave and the two after it (during a
+  wave, the three after the running one): for each pack its kind, armour
+  type, trait and count, and on the next wave the enemies signed portal
+  contracts add. The snapshot carries it as `economy.upcoming`; the lead
+  builds its HUD (top bar, details on hover). The bot hires and fields from
+  the same preview.
 - **Tough early mobs** (DEFAULT, 2026-12-12; owner playtest of the deployed
   build: "I bought Kaede and I havent done much but I pretty much oneshot all
   mobs without intervention, its too easy"). Regular enemies get 2.8 times

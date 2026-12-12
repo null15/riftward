@@ -5,6 +5,7 @@ import {
   dispatch,
   spawnHp,
   trainPrice,
+  upcomingWaves,
   type ArmorType,
   type AttackType,
   type HeroDef,
@@ -235,15 +236,19 @@ function shop(sim: Sim, opt: SensibleOptions): void {
 
 type Shares = Record<ArmorType, number>;
 
-/** Share of the enemy HP of each armour type over the next `waves` waves (contracts left out). */
+/**
+ * Share of the enemy HP of each armour type over the next `waves` waves, as the HUD's wave preview
+ * shows them (`upcomingWaves`: pack traits included, contracts signed so far on the next wave).
+ */
 function comingShares(sim: Sim, waves: number): Shares {
   const shares = Object.fromEntries(ARMOR_TYPES.map((a) => [a, 0])) as Shares;
   let total = 0;
-  for (const wave of sim.waves.slice(sim.state.wave, sim.state.wave + waves)) {
-    for (const spawn of wave.spawns) {
-      const def = sim.enemyDefs.get(spawn.enemyId)!;
-      const hp = spawnHp(def, wave);
-      shares[def.armorType] += hp;
+  for (const makeup of upcomingWaves(sim, waves)) {
+    const wave = sim.waves[makeup.wave - 1]!;
+    for (const entry of makeup.enemies) {
+      const trait = entry.trait === null ? undefined : sim.traitDefs.get(entry.trait);
+      const hp = spawnHp(sim.enemyDefs.get(entry.enemyId)!, wave, trait) * entry.count;
+      shares[entry.armorType] += hp;
       total += hp;
     }
   }

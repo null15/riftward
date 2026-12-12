@@ -1,6 +1,6 @@
 import type { EnemyMods } from './core';
 import { rngSeed, sample, type RngHolder } from './rng';
-import type { AffixDef, Content } from './types';
+import type { AffixDef, Content, WaveTraitDef } from './types';
 
 /** Adventure tiers (DESIGN.md section 3.7): tier N scales enemies, and each tier from 2 adds one affix. */
 
@@ -27,6 +27,14 @@ export function enemyModsOf(affixes: readonly AffixDef[]): EnemyMods {
       mods.enrageSpeed += a.enrage.speed;
     }
   }
+  return mods;
+}
+
+/** A pack's modifiers: the run's affixes plus its wave trait's armor and speed. */
+export function traitModsOf(affixes: readonly AffixDef[], trait: WaveTraitDef): EnemyMods {
+  const mods = enemyModsOf(affixes);
+  mods.armor += trait.armor ?? 0;
+  mods.speed += trait.speed ?? 0;
   return mods;
 }
 

@@ -4,6 +4,7 @@ import type {
   CommandResult,
   Content,
   EnemyDef,
+  EnemyState,
   HeroDef,
   ItemDef,
   Rarity,
@@ -11,6 +12,7 @@ import type {
   SimState,
   TalentDef,
   WaveDef,
+  WaveTraitDef,
 } from './types';
 
 /** Simulation steps per second of game time. */
@@ -41,6 +43,9 @@ export interface Sim {
   readonly tier: number;
   readonly affixes: readonly AffixDef[];
   readonly enemyMods: EnemyMods;
+  /** Wave traits by id, and the enemy modifiers of a pack with each: the run's affixes plus the trait. */
+  readonly traitDefs: ReadonlyMap<string, WaveTraitDef>;
+  readonly traitMods: ReadonlyMap<string, EnemyMods>;
   readonly waves: readonly WaveDef[];
   readonly heroDefs: ReadonlyMap<string, HeroDef>;
   readonly talentDefs: ReadonlyMap<string, TalentDef>;
@@ -54,6 +59,11 @@ export interface Sim {
 
 export const OK: CommandResult = { ok: true };
 export const fail = (reason: string): CommandResult => ({ ok: false, reason });
+
+/** The modifiers that apply to one enemy: the run's affixes, plus its pack's wave trait. */
+export function enemyModsFor(sim: Sim, enemy: EnemyState): EnemyMods {
+  return (enemy.trait !== null && sim.traitMods.get(enemy.trait)) || sim.enemyMods;
+}
 
 /** Any owned hero, on the field or on the bench. */
 export function findHero(sim: Sim, heroUid: number) {

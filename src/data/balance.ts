@@ -70,9 +70,9 @@ export const BALANCE: BalanceDef = {
   // everywhere, and the Fortified elites and bosses take at most 30% more from anything.
   damageTable: {
     light: { unarmored: 1.1, light: 0.9, heavy: 1.5, spirit: 0.6, flying: 0.75, fortified: 1 },
-    heavy: { unarmored: 1, light: 1.3, heavy: 0.75, spirit: 0.75, flying: 0.6, fortified: 1.3 },
+    heavy: { unarmored: 1.05, light: 1.3, heavy: 0.75, spirit: 0.8, flying: 0.6, fortified: 1.3 },
     piercing: { unarmored: 1.2, light: 1.5, heavy: 0.6, spirit: 1, flying: 1.5, fortified: 0.8 },
-    arcane: { unarmored: 1, light: 0.75, heavy: 1.25, spirit: 1.5, flying: 1.25, fortified: 0.9 },
+    arcane: { unarmored: 1, light: 0.75, heavy: 1.2, spirit: 1.4, flying: 1.25, fortified: 0.9 },
     celestial: { unarmored: 0.8, light: 1, heavy: 1, spirit: 1.5, flying: 1, fortified: 1.15 },
   },
 
@@ -122,4 +122,60 @@ export const WAVES: WaveCurveDef = {
   spawnInterval: { min: 0.45, max: 0.8 },
   groupGap: 2.5,
   earlySpacing: { waves: 4, factor: 2.2 },
+  // Pack traits (DESIGN.md 3.6, ask A23): from wave 4 each pack of regulars has a 40% chance of one.
+  // `threat` charges the trait to the budget: a Hulking pack has half as many enemies, each twice the HP.
+  traitFromWave: 4,
+  traitChance: 0.4,
+  traits: [
+    {
+      id: 'swift',
+      name: 'Swift',
+      description: 'Moves 30% faster, with 20% less health.',
+      kinds: ['rift-slime', 'swarmling', 'wisp', 'construct'],
+      speed: 0.3,
+      hp: 0.8,
+      threat: 1,
+    },
+    {
+      id: 'hulking',
+      name: 'Hulking',
+      description: 'Twice the health, half as many.',
+      kinds: ['rift-slime', 'swarmling', 'wisp', 'construct'],
+      hp: 2,
+      threat: 2,
+    },
+    {
+      id: 'teeming',
+      name: 'Teeming',
+      description: 'Half the health, twice as many.',
+      kinds: ['rift-slime', 'swarmling', 'wisp', 'construct'],
+      hp: 0.5,
+      threat: 0.5,
+    },
+    {
+      id: 'winged',
+      name: 'Winged',
+      description: 'Takes to the air: Flying armour.',
+      kinds: ['swarmling', 'wisp'],
+      armorType: 'flying',
+      threat: 1,
+    },
+    {
+      id: 'ironclad',
+      name: 'Ironclad',
+      description: 'Grown a shell: Heavy armour and 2 more armor.',
+      kinds: ['rift-slime', 'swarmling'],
+      armorType: 'heavy',
+      armor: 2,
+      threat: 1.1,
+    },
+    {
+      id: 'spectral',
+      name: 'Spectral',
+      description: 'Half in the void: Spirit armour.',
+      kinds: ['rift-slime', 'swarmling', 'construct'],
+      armorType: 'spirit',
+      threat: 1,
+    },
+  ],
 };

@@ -337,6 +337,8 @@ export interface WaveEnemyView {
   name: string;
   armorType: ArmorType;
   armorName: string;
+  /** The pack's wave trait (Swift, Winged ...), or null. */
+  trait: { id: string; name: string; description: string } | null;
   count: number;
   /** How many of `count` signed portal contracts add. */
   fromContracts: number;
@@ -356,6 +358,11 @@ export interface EconomyView {
   matchups: MatchupView[];
   /** Between waves the next wave with the contracts signed so far; during a wave the running one. Null after the last wave. */
   nextWave: NextWaveView | null;
+  /**
+   * The next three waves (fewer at the end of the run): between waves the coming one, with the
+   * contracts signed so far, and the two after it; during a wave the three after the running one.
+   */
+  upcoming: NextWaveView[];
 }
 
 export interface HudSnapshot {

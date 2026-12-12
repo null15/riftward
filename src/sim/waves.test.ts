@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { CONTENT } from '../data';
 import { tierHpMult } from './adventure';
 import { buildMap, pointAt, tileKey } from './map';
+import type { WaveDef } from './types';
 import { buildWaves, spawnHp } from './waves';
 
 describe('wave generation', () => {
@@ -72,6 +73,84 @@ describe('wave generation', () => {
   it('is deterministic per seed', () => {
     expect(buildWaves(CONTENT, 2026)).toEqual(waves);
     expect(buildWaves(CONTENT, 2027)).not.toEqual(waves);
+  });
+});
+
+describe('random waves (ask A23)', () => {
+  const curve = CONTENT.waves;
+  /** A wave's make-up as text: each pack's kind, trait and count, in order. */
+  const makeup = (w: WaveDef): string => {
+    const packs: string[] = [];
+    let last = '';
+    let n = 0;
+    for (const s of w.spawns) {
+      const key = `${s.enemyId}${s.trait ? `+${s.trait}` : ''}`;
+      if (key !== last && n > 0) {
+        packs.push(`${n} ${last}`);
+        n = 0;
+      }
+      last = key;
+      n += 1;
+    }
+    if (n > 0) packs.push(`${n} ${last}`);
+    return packs.sort().join(', ');
+  };
+
+  it('two runs rarely see the same wave from wave 3 on: kinds, mix and traits vary with the seed', () => {
+    const runs = Array.from({ length: 40 }, (_, i) => buildWaves(CONTENT, 1000 + i));
+    for (let n = 3; n <= 25; n++) {
+      const seen = new Set(runs.map((r) => makeup(r[n - 1]!)));
+      expect(seen.size, `wave ${n}`).toBeGreaterThanOrEqual(n === 3 ? 4 : 10);
+    }
+    // Wave 1 is always one pack of the first regular, so a new player can read it.
+    for (const r of runs) expect(new Set(r[0]!.spawns.map((s) => s.enemyId)).size).toBe(1);
+  });
+
+  it('gives packs traits only from traitFromWave, only on kinds they fit, about traitChance of the time', () => {
+    let packs = 0;
+    let traited = 0;
+    for (let seed = 1; seed <= 60; seed++) {
+      for (const w of buildWaves(CONTENT, seed)) {
+        const kinds = new Map<string, string | undefined>();
+        for (const s of w.spawns) {
+          const def = CONTENT.enemies.find((e) => e.id === s.enemyId)!;
+          if (def.kind !== 'regular') continue;
+          kinds.set(s.enemyId, s.trait);
+          if (!s.trait) continue;
+          expect(w.number, `${s.trait} on wave ${w.number}`).toBeGreaterThanOrEqual(curve.traitFromWave);
+          expect(curve.traits.find((t) => t.id === s.trait)!.kinds).toContain(s.enemyId);
+        }
+        if (w.number < curve.traitFromWave) continue;
+        // One trait per pack: all enemies of a kind in a wave share it.
+        for (const [id, trait] of kinds) {
+          expect(w.spawns.filter((s) => s.enemyId === id).every((s) => s.trait === trait)).toBe(true);
+          packs += 1;
+          if (trait) traited += 1;
+        }
+      }
+    }
+    expect(traited / packs).toBeGreaterThan(curve.traitChance - 0.1);
+    expect(traited / packs).toBeLessThan(curve.traitChance + 0.1);
+  });
+
+  it('keeps a trait pack on the threat budget: twice the cost, about half the count', () => {
+    const hulking = curve.traits.find((t) => t.id === 'hulking')!;
+    for (let seed = 1; seed <= 200; seed++) {
+      const w = buildWaves(CONTENT, seed)[19]!;
+      const pack = w.spawns.filter((s) => s.trait === hulking.id);
+      if (pack.length === 0) continue;
+      const def = CONTENT.enemies.find((e) => e.id === pack[0]!.enemyId)!;
+      expect(spawnHp(def, w, hulking)).toBe(Math.round(def.hp * w.regularHpMult * hulking.hp!));
+      return;
+    }
+    throw new Error('no Hulking pack on wave 20 in 200 seeds');
+  });
+
+  it('wave composition does not depend on the Adventure tier, only its size does', () => {
+    const kinds = (w: WaveDef) => [...new Set(w.spawns.map((s) => `${s.enemyId}${s.trait ?? ''}`))].sort();
+    const a = buildWaves(CONTENT, 77, 1);
+    const b = buildWaves(CONTENT, 77, 6);
+    for (let i = 0; i < a.length; i++) expect(kinds(b[i]!)).toEqual(kinds(a[i]!));
   });
 });
 

@@ -132,12 +132,13 @@ export function NextWave() {
       {tag && <span className="tag">{tag}</span>}
       {next.enemies.map((e) => (
         <span
-          key={e.enemyId}
+          key={`${e.enemyId}:${e.trait?.id ?? ''}`}
           className={`nw-e ${e.fromContracts > 0 ? 'deal' : ''}`}
           {...tipProps({
             title: e.name,
             sub: `${e.armorName} armour`,
             lines: [
+              ...(e.trait ? [`${e.trait.name}: ${e.trait.description}`] : []),
               armorSentence(economy, e.armorType),
               ...(e.fromContracts > 0 ? [`${e.fromContracts} of the ${e.count} come from signed portal contracts.`] : []),
             ],

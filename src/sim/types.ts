@@ -369,6 +369,33 @@ export interface WaveCurveDef {
   groupGap: number;
   /** Spawns are spaced `factor` times wider in wave 1, easing to normal after `waves` waves. */
   earlySpacing: { waves: number; factor: number };
+  /** Pack traits (DESIGN.md 3.6): from wave `traitFromWave` each pack of regulars gets one with chance `traitChance`. */
+  traits: WaveTraitDef[];
+  traitChance: number;
+  traitFromWave: number;
+}
+
+/**
+ * A wave trait: one pack of regular enemies in a wave is changed, drawn with the run seed. Its
+ * budget cost (`threat`) keeps the wave on the threat curve: a pack of enemies that cost twice the
+ * threat has half as many.
+ */
+export interface WaveTraitDef {
+  id: string;
+  name: string;
+  description: string;
+  /** Regular enemy ids it may apply to. */
+  kinds: string[];
+  /** HP multiplier. */
+  hp?: number;
+  /** Speed share added (0.3 = 30% faster). */
+  speed?: number;
+  /** Flat armor added. */
+  armor?: number;
+  /** The pack's armour type, in place of its kind's. */
+  armorType?: ArmorType;
+  /** Budget cost of each enemy of the pack, as a multiple of its kind's threat. */
+  threat: number;
 }
 
 /** One optional enemy modifier per field. Affixes of a run are added together. */
@@ -461,6 +488,8 @@ export interface WaveSpawn {
   enemyId: string;
   /** Set for enemies that belong to an accepted portal contract. */
   contractId?: number;
+  /** Wave trait of the enemy's pack (`WaveTraitDef.id`). */
+  trait?: string;
 }
 
 export interface WaveDef {
@@ -605,6 +634,8 @@ export interface EnemyState {
   contractId: number | null;
   /** Its armour type: its kind's, unless a wave trait changed it. */
   armorType: ArmorType;
+  /** The wave trait of its pack (`WaveTraitDef.id`), or null. */
+  trait: string | null;
   /** Damage dealt per hero uid, used to split XP. */
   damageBy: Record<number, number>;
 }

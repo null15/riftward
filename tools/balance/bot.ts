@@ -105,7 +105,8 @@ export function playRun(content: Content, seed: number, tier: number, heroPool: 
           const wave = s.waves[e.wave - 1]!;
           for (const spawn of s.state.spawns) {
             const def = s.enemyDefs.get(spawn.enemyId)!;
-            hpByArmor[def.armorType] += spawnHp(def, wave);
+            const trait = spawn.trait === undefined ? undefined : s.traitDefs.get(spawn.trait);
+            hpByArmor[trait?.armorType ?? def.armorType] += spawnHp(def, wave, trait);
           }
         }
         if (e.type === 'kill') gold.kills += e.gold;
