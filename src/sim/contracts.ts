@@ -83,7 +83,7 @@ export function portalUnlocks(sim: Sim): PortalUnlock[] {
   for (const p of sim.content.balance.portal.perks) {
     out.push({ attunement: p.attunement, kind: 'perk', id: p.id, name: p.name, text: p.text, reached: at >= p.attunement });
   }
-  for (const e of sim.content.expeditions) {
+  for (const e of sim.expeditions) {
     out.push({ attunement: e.attunement, kind: 'expedition', id: e.id, name: e.name, text: e.text, reached: at >= e.attunement });
   }
   return out.sort((a, b) => a.attunement - b.attunement || (a.kind === b.kind ? 0 : a.kind === 'expedition' ? -1 : 1));

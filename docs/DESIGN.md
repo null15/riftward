@@ -1120,12 +1120,12 @@ Numbers in `BALANCE.portal`.
 
   | Attunement | Unlocks |
   | --- | --- |
-  | 1 | Expedition: Shattered Outskirts |
-  | 5 | Expedition: Drowned Archive |
+  | 1 | Expedition: the run's tier I destination |
+  | 5 | Expedition: the run's tier II destination |
   | 8 | Quickened Portal: slots rest 1 wave less (never under 1) |
-  | 10 | Expedition: Ember Wastes |
+  | 10 | Expedition: the run's tier III destination |
   | 15 | Pact Spoils: a paid contract also drops an item (the wave's drop odds) |
-  | 16 | Expedition: Heart of the Rift |
+  | 16 | Expedition: the run's tier IV destination |
   | 20 | Rift Tithe: contract enemies pay 25% more bounty |
 
   The sensible bot ends a run with attunement about 29 on Adventure 1, 16 on
@@ -1161,19 +1161,57 @@ rules in `src/sim/expeditions.ts`, numbers in `BALANCE.expedition`.
   plus the destination's bonus. A failure brings 40% of the gold and XP and no
   item.
 - Chance: 75% at the recommended level, 10 points per level above or below,
-  held between 40 and 95%. The roll is made when she returns, with the run's
-  RNG; a run that sends nobody draws nothing more.
+  15 more where the destination favours her and 15 less where it shuns her
+  (ask A48, below), held between 40 and 95%. The roll is made when she
+  returns, with the run's RNG; a run that sends nobody draws nothing more.
 
-  | Destination | Opens at attunement | Waves away | Level | Gold | XP | Item | Item level |
+  | Tier | Opens at attunement | Waves away | Level | Gold | XP | Item | Item level |
   | --- | --- | --- | --- | --- | --- | --- | --- |
-  | Shattered Outskirts | 1 | 1 | 3 | 40 | 80 | 65% Common, 32% Uncommon, 3% Rare | wave + 2 |
-  | Drowned Archive | 5 | 2 | 6 | 100 | 220 | 55% Uncommon, 40% Rare, 5% Epic | wave + 4 |
-  | Ember Wastes | 10 | 2 | 9 | 170 | 600 | 25% Uncommon, 55% Rare, 19% Epic, 1% Legendary | wave + 6 |
-  | Heart of the Rift | 16 | 3 | 12 | 300 | 1,600 | 35% Rare, 60% Epic, 5% Legendary | wave + 8 |
+  | I | 1 | 1 | 3 | 40 | 80 | 65% Common, 32% Uncommon, 3% Rare | wave + 2 |
+  | II | 5 | 2 | 6 | 100 | 220 | 55% Uncommon, 40% Rare, 5% Epic | wave + 4 |
+  | III | 10 | 2 | 9 | 170 | 600 | 25% Uncommon, 55% Rare, 19% Epic, 1% Legendary | wave + 6 |
+  | IV | 16 | 3 | 12 | 300 | 1,600 | 35% Rare, 60% Epic, 5% Legendary | wave + 8 |
 
   The XP is about 1.2 levels at the recommended level. Legendaries stay rare
   (ask A21): the first draft's 30% on Heart of the Rift and 5% on Ember Wastes
   went to 5% and 1%.
+- **Destinations drawn per run, with hero affinity** (DEFAULT, 2026-12-12;
+  owner, ask A48: "when you click the expedition it opens a small popup
+  showing heros there, each hero has better chance at certain expediton,
+  expeditions are randomized each run that u start and so their best hero
+  may vary to send on said expedition"). The pool holds three destinations
+  per tier; each run draws one of each tier (`drawExpeditions`, kept on the
+  sim as `sim.expeditions`, nearest first). The draw uses a stream of the
+  run seed of its own (seed XOR 0x6a09e667, as the affixes and the gear
+  rolls have theirs), never the run's RNG, so the same seed and commands
+  give the same waves, shop and contracts with or without it (a test
+  proves it on a seed whose draw differs). A tier's three share the
+  numbers in the table above; they differ in what they favour and shun: a
+  main attribute or an attack type. No hero is both favoured and shunned
+  at one destination, every hero is favoured somewhere, and every tier I
+  destination favours one of a new account's five heroes. The attunement
+  thresholds of ask A27 stay (1, 5, 10 and 16).
+
+  | Tier | Destination | Favours | Shuns |
+  | --- | --- | --- | --- |
+  | I | Shattered Outskirts | Strength | Intelligence |
+  | I | Thornwood | Agility | Heavy attack |
+  | I | Mirror Lake | Intelligence | Strength |
+  | II | Drowned Archive | Arcane attack | Heavy attack |
+  | II | Iron Quarry | Heavy attack | Arcane attack |
+  | II | Skyreach Cliffs | Piercing attack | Heavy attack |
+  | III | Ember Wastes | Strength | Agility |
+  | III | Shard Dunes | Agility | Strength |
+  | III | Fallen Star | Celestial attack | Arcane attack |
+  | IV | Heart of the Rift | Intelligence | Light attack |
+  | IV | Hollow Throne | Light attack | Celestial attack |
+  | IV | Maw of Echoes | Celestial attack | Piercing attack |
+
+  The snapshot gives each destination `favours` and `shuns` (kind, id, a
+  short label such as "Arcane attack" and an icon from the HUD sheet),
+  `favouredBonus` and `shunnedPenalty` (0.15), and for every hero at home
+  and the hero away her `affinity` ('favoured', 'shunned' or 'neutral').
+  The lead builds the popup from them.
 - Events: `expeditionSent` (with her chance and `returnWave`),
   `expeditionRecalled`, `expeditionReturned` (success, gold, XP and the item,
   after the wave's `waveEnd`; the item's `itemGained` has source
@@ -1187,7 +1225,7 @@ rules in `src/sim/expeditions.ts`, numbers in `BALANCE.expedition`.
   a star for a perk and the Portal sigil for a destination, lit once
   reached, with "Next at N" beside the count), then two tabs. Contracts are
   the five slots as before, each with its level ("Lv 3", gilt once used).
-  Expeditions are the four destinations as cards (tier, name, waves away,
+  Expeditions are the run's four destinations as cards (tier, name, waves away,
   recommended level, gold, XP and a chest in the likeliest rarity's
   colour; the tooltip has the full odds and the chance rule). A locked card
   names its attunement; a card with a hero there shows her, the wave she is
@@ -1202,7 +1240,13 @@ rules in `src/sim/expeditions.ts`, numbers in `BALANCE.expedition`.
   to the deepest open destination where her chance is at least 60% (else the
   nearest open one), and with five heroes on the field and two clean waves the
   weakest fielded hero too, on a trip that misses no elite or boss wave
-  (`--policy no-expeditions` turns it off).
+  (`--policy no-expeditions` turns it off). It looks only at the run's
+  destinations, and her chance includes the affinity, so a shunned hero
+  tends to go to a nearer destination; it does not match heroes to
+  destinations beyond that. With the policy off, the draw and the
+  affinity change nothing: the bot's no-expeditions output (seeds 1 to
+  100, Adventures 3, 5 and 10) was byte for byte the same before and after
+  ask A48.
 
 ### 3.6 Enemies and waves
 

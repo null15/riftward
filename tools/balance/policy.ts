@@ -336,7 +336,7 @@ const EXPEDITION_TEAM = 5;
 function sendExpeditions(sim: Sim, cleanWaves: number): void {
   const s = sim.state;
   const best = (hero: HeroState, ok: (def: ExpeditionDef) => boolean): ExpeditionDef | null => {
-    const open = sim.content.expeditions.filter((d) => expeditionBlocker(sim, d) === null && ok(d));
+    const open = sim.expeditions.filter((d) => expeditionBlocker(sim, d) === null && ok(d));
     const sure = open.filter((d) => expeditionChance(sim, hero, d) >= EXPEDITION_CHANCE);
     return sure.at(-1) ?? open[0] ?? null;
   };

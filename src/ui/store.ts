@@ -333,13 +333,34 @@ export interface ExpeditionView {
   /** Gold and XP share a failure still brings (no item). */
   failShare: number;
   /** The hero there now, or null. */
-  away: { uid: number; heroId: string; name: string; returnWave: number; chance: number } | null;
+  away: { uid: number; heroId: string; name: string; returnWave: number; chance: number; affinity: ExpeditionAffinityView } | null;
   /** Why nobody can be sent now, or null when somebody can. */
   blocker: string | null;
   /** She would be back in the prep phase of this wave if sent now. */
   returnWave: number;
   /** Every hero at home (field, then bench) and her chance here, 0 to 1. */
-  chances: { uid: number; name: string; level: number; chance: number }[];
+  chances: { uid: number; name: string; level: number; chance: number; affinity: ExpeditionAffinityView }[];
+  /** What the destination favours in a hero (ask A48): a clear bonus to her chance. Null: nothing. */
+  favours: HeroTraitView | null;
+  /** What it shuns: a penalty to her chance. Null: nothing. */
+  shuns: HeroTraitView | null;
+  /** Chance points a favoured hero gains here and a shunned one loses, 0 to 1 (0.15 = 15 points). */
+  favouredBonus: number;
+  shunnedPenalty: number;
+}
+
+/** How a destination sees a hero (ask A48): it favours her, shuns her, or neither. */
+export type ExpeditionAffinityView = 'favoured' | 'shunned' | 'neutral';
+
+/** A hero trait a destination favours or shuns (ask A48): a main attribute or an attack type. */
+export interface HeroTraitView {
+  kind: 'attribute' | 'attack';
+  /** The attribute ('str', 'agi', 'int') or the attack type ('light', 'heavy' and so on). */
+  id: string;
+  /** Short label: "Strength", "Arcane attack". */
+  label: string;
+  /** Symbol name in the HUD icon sheet. */
+  icon: string;
 }
 
 /** One attunement threshold of the Portal (ask A27): a perk or an expedition destination. */

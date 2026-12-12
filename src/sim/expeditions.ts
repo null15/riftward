@@ -3,8 +3,8 @@ import { OK, fail, type Sim } from './core';
 import { grantXp, recomputeAllStats, recomputeStats } from './heroes';
 import { giveRandomItem } from './items';
 import { rollRarity } from './rarity';
-import { nextFloat } from './rng';
-import type { CommandResult, ExpeditionDef, ExpeditionState, HeroState } from './types';
+import { nextFloat, pick, rngSeed, type RngHolder } from './rng';
+import type { CommandResult, Content, ExpeditionDef, ExpeditionState, HeroDef, HeroState, HeroTrait } from './types';
 
 /**
  * Expeditions (DESIGN.md 3.5, ask A27: "heroes can be sent on adventure to collect but unavailable to
@@ -17,10 +17,49 @@ import type { CommandResult, ExpeditionDef, ExpeditionState, HeroState } from '.
  * with the run's RNG, so a run that sends nobody draws nothing.
  */
 
-/** Her chance of success at a destination, from her level against the recommended level, and the runes' points. */
+/** Seed offset of the stream that draws a run's destinations, so the run's own RNG never sees the draw. */
+const DESTINATION_SEED = 0x6a09e667;
+
+/**
+ * A run's destinations (ask A48: "expeditions are randomized each run that u start"): one of each tier in
+ * the pool, nearest first, drawn from a stream of the run seed (like the affixes), never from the run's
+ * RNG, so the draw changes no wave, shop or contract roll.
+ */
+export function drawExpeditions(content: Content, seed: number): ExpeditionDef[] {
+  const holder: RngHolder = { rng: rngSeed(seed ^ DESTINATION_SEED) };
+  const tiers = [...new Set(content.expeditions.map((e) => e.tier))].sort((a, b) => a - b);
+  return tiers.map((tier) => pick(holder, content.expeditions.filter((e) => e.tier === tier)));
+}
+
+/** A destination of this run by id, or undefined. */
+export function runExpedition(sim: Sim, expeditionId: string): ExpeditionDef | undefined {
+  return sim.expeditions.find((e) => e.id === expeditionId);
+}
+
+/** Whether a hero has a trait: her main attribute or her attack type. */
+export function hasTrait(def: HeroDef, trait: HeroTrait | undefined): boolean {
+  if (!trait) return false;
+  return 'attribute' in trait ? def.primary === trait.attribute : def.attack.type === trait.attack;
+}
+
+/** 1 when the destination favours her, -1 when it shuns her, 0 otherwise (ask A48). */
+export function expeditionAffinity(sim: Sim, hero: HeroState, def: ExpeditionDef): -1 | 0 | 1 {
+  const heroDef = sim.heroDefs.get(hero.defId)!;
+  if (hasTrait(heroDef, def.favours)) return 1;
+  if (hasTrait(heroDef, def.shuns)) return -1;
+  return 0;
+}
+
+/**
+ * Her chance of success at a destination: her level against the recommended level, the destination's
+ * affinity for her (ask A48) and the runes' points, held between the limits.
+ */
 export function expeditionChance(sim: Sim, hero: HeroState, def: ExpeditionDef): number {
-  const c = sim.content.balance.expedition.chance;
-  return Math.min(c.max, Math.max(c.min, c.base + c.perLevel * (hero.level - def.level) + sim.perks.expeditionChance));
+  const rules = sim.content.balance.expedition;
+  const c = rules.chance;
+  const affinity = expeditionAffinity(sim, hero, def);
+  const bonus = affinity > 0 ? (rules.affinity?.favoured ?? 0) : affinity < 0 ? -(rules.affinity?.shunned ?? 0) : 0;
+  return Math.min(c.max, Math.max(c.min, c.base + c.perLevel * (hero.level - def.level) + bonus + sim.perks.expeditionChance));
 }
 
 /** The wave whose prep phase a hero sent now would be back in. */
@@ -48,7 +87,7 @@ export function expeditionBlocker(sim: Sim, def: ExpeditionDef): string | null {
 
 export function sendExpedition(sim: Sim, heroUid: number, expeditionId: string): CommandResult {
   const s = sim.state;
-  const def = sim.content.expeditions.find((e) => e.id === expeditionId);
+  const def = runExpedition(sim, expeditionId);
   if (!def) return fail('no such destination');
   const blocker = expeditionBlocker(sim, def);
   if (blocker) return fail(blocker);
@@ -101,7 +140,7 @@ export function returnExpeditions(sim: Sim): void {
   s.expeditions = s.expeditions.filter((e) => e.returnWave > coming);
   const rules = sim.content.balance.expedition;
   for (const away of due) {
-    const def = sim.content.expeditions.find((e) => e.id === away.expeditionId)!;
+    const def = runExpedition(sim, away.expeditionId)!;
     const hero = away.hero;
     const success = nextFloat(s) < expeditionChance(sim, hero, def);
     const share = success ? 1 : rules.failShare;

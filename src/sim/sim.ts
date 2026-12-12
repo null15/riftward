@@ -4,7 +4,7 @@ import { heroAct, updateEnemies } from './combat';
 import { openContracts, refreshPortal, setContract, settleContracts } from './contracts';
 import { DT, OK, TICK_RATE, fail, type Sim } from './core';
 import { buyCommand, trainHero } from './economy';
-import { recallExpedition, returnExpeditions, sendExpedition } from './expeditions';
+import { drawExpeditions, recallExpedition, returnExpeditions, sendExpedition } from './expeditions';
 import { benchHero, pickTalent, placeHero, recomputeStats, sellHero } from './heroes';
 import { equipItem, giveRandomItem, mergeItems, sellItem, unequipItem } from './items';
 import { NO_PERKS, boosted, interestGold, mendedLives, shareMult, startLives, withEnemyPerks } from './perks';
@@ -65,6 +65,7 @@ export function createSim(content: Content, seed: number, options: SimOptions = 
     itemDefs,
     itemsByRarity,
     enemyDefs,
+    expeditions: drawExpeditions(content, seed),
     perks,
     state: {
       tick: 0,

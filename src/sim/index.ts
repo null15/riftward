@@ -16,7 +16,7 @@ export {
   type WaveMakeup,
   type WaveMakeupEntry,
 } from './economy';
-export { awayAt, expeditionBlocker, expeditionChance, expeditionReturnWave } from './expeditions';
+export { awayAt, drawExpeditions, expeditionAffinity, expeditionBlocker, expeditionChance, expeditionReturnWave, hasTrait, runExpedition } from './expeditions';
 export { finishHeroes, runHeadless, type HeadlessOptions, type HeadlessResult } from './headless';
 export { WORK_REACH, isFinished } from './builder';
 export { contractTithe, portalSlots, portalUnlocks, reachedPerks, slotCooldown, type PortalSlotView, type PortalUnlock } from './contracts';

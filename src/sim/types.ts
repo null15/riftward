@@ -369,13 +369,19 @@ export interface GearAffixDef {
 }
 
 /**
- * Success chance of an expedition = base + perLevel * (her level - the recommended level), held
- * between min and max. A failure brings `failShare` of the gold and XP and no item.
+ * Success chance of an expedition = base + perLevel * (her level - the recommended level), plus the
+ * destination's affinity for her, held between min and max. A failure brings `failShare` of the gold and
+ * XP and no item.
  */
 export interface ExpeditionRulesDef {
   chance: { base: number; perLevel: number; min: number; max: number };
   failShare: number;
+  /** Points a destination adds to the chance of a hero it favours, and takes from one it shuns (ask A48). None: 0. */
+  affinity?: { favoured: number; shunned: number };
 }
+
+/** What a destination favours or shuns in a hero (ask A48): her main attribute or her attack type. */
+export type HeroTrait = { attribute: Attribute } | { attack: AttackType };
 
 /**
  * A destination a hero can be sent to through the Portal between waves (DESIGN.md 3.5, ask A27). She
@@ -401,6 +407,10 @@ export interface ExpeditionDef {
   item: Partial<RarityWeights>;
   /** Added to the wave number to give the loot's item level. */
   itemLevel: number;
+  /** Heroes with this trait get `ExpeditionRulesDef.affinity.favoured` more chance here (ask A48). */
+  favours?: HeroTrait;
+  /** Heroes with this trait get `ExpeditionRulesDef.affinity.shunned` less chance here. */
+  shuns?: HeroTrait;
 }
 
 /**

@@ -146,7 +146,10 @@ RPG systems (DESIGN.md 3.3 and 3.5): each Portal slot levels up when its
 contract's wave starts (bigger contracts, better rewards), the run's uses
 (attunement) unlock Portal perks and four expedition destinations, a hero
 sent on an expedition is away for a few waves and comes back with gold, XP
-and an item, and every item rolls affixes scaled by its item level. The
+and an item (ask A48: each run draws its four destinations, one per tier,
+from a pool of twelve, with a stream of the seed apart from the run's RNG,
+and each destination favours one hero trait and shuns another, a main
+attribute or an attack type, for 15 points of chance either way), and every item rolls affixes scaled by its item level. The
 Portal window shows the attunement track and has Contracts and
 Expeditions tabs; item tooltips show item level and affixes. Early regular
 mobs have 2.8 times their HP on wave 1, fading out by wave 10, so no
