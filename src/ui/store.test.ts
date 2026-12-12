@@ -14,7 +14,7 @@ function snapshot(over: Record<string, unknown> = {}): HudSnapshot {
     summary: null,
     result: null,
     account: { level: 1 },
-    menu: { open: false },
+    menu: { open: false, title: false },
     ...over,
   } as unknown as HudSnapshot;
 }

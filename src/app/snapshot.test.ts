@@ -129,7 +129,7 @@ describe('HUD snapshot', () => {
     expect(snap.top.enemiesLeft).toBe(sim.waves[0]!.spawns.length);
     expect(snap.shop.open).toBe(false);
     expect(snap.contracts.open).toBe(false);
-    expect(snap.menu).toEqual({ open: false, running: true });
+    expect(snap.menu).toEqual({ open: false, title: false, running: true });
   });
 
   it('still builds after a lost run', () => {

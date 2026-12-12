@@ -432,6 +432,21 @@ Consequences:
 
 Everything in this section is **DEFAULT** unless marked otherwise.
 
+### 3.0 Title, menu and result (DEFAULT, 2026-12-12)
+
+The game is called **Riftward** (owner, 2026-12-12); the name and the line
+under it live in `src/ui/brand.ts`. Every session opens on the title screen
+(`src/ui/hud/Screens.tsx`): the live map of the Adventure behind a dark scrim
+on the left and bottom, the name as live type, the account's unlocked heroes
+standing on the right as their 2D portraits, and one graphite panel with the
+Adventure choice (shown once a second Adventure is open), Play (focused on
+load, so Enter plays) and the account level. Behind the title the map takes no
+input (`inert`), the building nameplates are hidden and Escape does nothing.
+Play lifts the title over a run that is already built, so there is no second
+wait. The in-run menu and the result screen are windows of the same plate over
+the dimmed game. Starting a new Adventure from the menu while a run is going
+asks for a second press within 3 s, since it abandons the run.
+
 ### 3.1 Run loop
 
 1. **Prep phase**, untimed. Shop, place or move heroes, equip and merge items,
@@ -716,8 +731,7 @@ enemies are spheres.
 
 Done on 2026-12-12: the tier curve; the three buildings with models, windows
 and nameplates; the real HUD (mockup 01); combat effects and floating
-numbers; the MVP cut-in. Still missing: audio, the title screen, first-run
-hints, settings, and fitting the opening view to the screen the HUD leaves
+numbers; the MVP cut-in. Still missing: audio, first-run hints, settings, and fitting the opening view to the screen the HUD leaves
 free (the camera still frames as if the HUD were absent).
 
 | Date | Goal |

@@ -5,9 +5,9 @@ import { Go, Roster } from '@/ui/hud/General';
 import { HeroCard, Stash } from '@/ui/hud/HeroCard';
 import { IconSheet, Tooltip } from '@/ui/hud/kit';
 import { MvpCutIn, Summary, TalentPick } from '@/ui/hud/Moments';
+import { MenuScreen, ResultScreen, Title } from '@/ui/hud/Screens';
 import { TopBar } from '@/ui/hud/TopBar';
 import '@/ui/hud/hud.css';
-import { MenuScreen, ResultScreen } from '@/ui/panels/EndScreens';
 import type { HudActions, HudStore } from '@/ui/store';
 
 export interface HudProps {
@@ -40,6 +40,9 @@ function useHudScale(): number {
 function Modes() {
   const hero = useSection('hero');
   const building = useSection('building');
+  const menu = useSection('menu');
+  // The title screen stands alone: no general HUD behind it.
+  if (menu.title) return <Title />;
   return (
     <>
       <TopBar />
@@ -58,6 +61,8 @@ function Modes() {
       <Summary />
       <TalentPick />
       <MvpCutIn />
+      <ResultScreen />
+      <MenuScreen />
     </>
   );
 }
@@ -75,11 +80,6 @@ export function Hud({ store, actions }: HudProps) {
       {/* Tooltips are placed in window pixels, outside the zoomed layer. */}
       <div className="hud">
         <Tooltip />
-      </div>
-      {/* Menus keep their own full-screen layout. */}
-      <div className="pointer-events-none absolute inset-0 text-foreground select-none">
-        <ResultScreen />
-        <MenuScreen />
       </div>
     </HudContext.Provider>
   );

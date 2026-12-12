@@ -34,6 +34,8 @@ export interface ViewState {
   summary: SummaryView | null;
   result: ResultView | null;
   menuOpen: boolean;
+  /** The title screen, shown at boot until the player presses Play. */
+  titleOpen: boolean;
   notice: string | null;
 }
 
@@ -48,6 +50,7 @@ export function newViewState(): ViewState {
     summary: null,
     result: null,
     menuOpen: false,
+    titleOpen: false,
     notice: null,
   };
 }
@@ -330,7 +333,7 @@ export function accountView(account: Account, sim: Sim): AccountView {
     heroes: sim.content.heroes.map((h) => {
       const unlocked = account.unlockedHeroes.includes(h.id);
       const rule = rules.get(h.id);
-      return { name: h.name, title: h.title, color: h.visual.color, unlocked, rule: unlocked || !rule ? null : ruleText(rule) };
+      return { heroId: h.id, name: h.name, title: h.title, color: h.visual.color, unlocked, rule: unlocked || !rule ? null : ruleText(rule) };
     }),
     stats: { ...account.stats },
   };
@@ -351,6 +354,6 @@ export function buildSnapshot(sim: Sim, view: ViewState, account: Account): HudS
     summary: view.result ? null : view.summary,
     result: view.result,
     account: accountView(account, sim),
-    menu: { open: view.menuOpen, running: phase === 'prep' || phase === 'combat' },
+    menu: { open: view.menuOpen, title: view.titleOpen, running: phase === 'prep' || phase === 'combat' },
   };
 }

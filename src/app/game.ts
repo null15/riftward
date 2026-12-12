@@ -5,6 +5,7 @@ import { applyRunResult, highestTier, type Account } from '@/meta/account';
 import { browserStore, loadAccount, saveAccount } from '@/meta/storage';
 import { createBattlefield, type Battlefield } from '@/render/battlefield';
 import { DT, createSim, dispatch, drainEvents, findHero, step, type Command, type GameSpeed, type Sim, type SimEvent } from '@/sim';
+import { GAME_NAME } from '@/ui/brand';
 import { mountHud } from '@/ui/mount';
 import { createHudStore, type HudActions, type SummaryView } from '@/ui/store';
 import { rewardText } from './describe';
@@ -61,7 +62,7 @@ export function startGame(root: HTMLElement): void {
     noticeUntil = performance.now() + NOTICE_SECONDS * 1000;
   }
 
-  function createRun(tier: number, menuOpen: boolean): Run {
+  function createRun(tier: number, titleOpen: boolean): Run {
     const sim = createSim(CONTENT, pickSeed(), { tier, heroPool: account.unlockedHeroes });
     const battlefield = createBattlefield(canvasHost, sim, BUILDINGS, {
       onSelect: (heroUid) => actions.select(heroUid),
@@ -81,14 +82,19 @@ export function startGame(root: HTMLElement): void {
         actions.send({ type: 'setFocus', enemyId, heroUids: onField ? [selected] : undefined });
       },
     });
-    return { sim, battlefield, view: { ...newViewState(), menuOpen }, signed: new Map(), finished: false };
+    return { sim, battlefield, view: { ...newViewState(), titleOpen }, signed: new Map(), finished: false };
   }
 
   /** Tells the renderer what the view state says. */
   function syncView(): void {
-    run.battlefield.select(run.view.selectedUid);
-    run.battlefield.setPlacing(run.view.placingUid !== null);
-    run.battlefield.setOpenBuilding(run.view.building);
+    const { view } = run;
+    run.battlefield.select(view.selectedUid);
+    run.battlefield.setPlacing(view.placingUid !== null);
+    run.battlefield.setOpenBuilding(view.building);
+    // A full-screen screen (title, menu, result) owns the input: the map behind it takes no clicks or focus,
+    // and on the title the building nameplates step back too.
+    canvasHost.inert = view.titleOpen || view.menuOpen || view.result !== null;
+    root.classList.toggle('rw-title', view.titleOpen);
   }
 
   function refresh(): void {
@@ -289,10 +295,18 @@ export function startGame(root: HTMLElement): void {
       refresh();
       run.battlefield.render(1, 0);
     },
+    play(tier) {
+      // The world behind the title is already the chosen Adventure's first prep phase: Play only lifts the title.
+      if (run.view.titleOpen && run.sim.tier === tier && run.sim.state.wave === 0) {
+        run.view.titleOpen = false;
+        refresh();
+      } else actions.newRun(tier);
+    },
   };
 
-  // A returning player picks the Adventure first. A new account has one choice, so it starts playing at once.
-  let run = createRun(1, highestTier(account, CONTENT.adventure.maxTier) > 1);
+  // Every session opens on the title screen, over the highest Adventure the account may start.
+  document.title = GAME_NAME;
+  let run = createRun(highestTier(account, CONTENT.adventure.maxTier), true);
   const store = createHudStore(buildSnapshot(run.sim, run.view, account));
   syncView();
   mountHud(hudHost, { store, actions });
@@ -300,6 +314,8 @@ export function startGame(root: HTMLElement): void {
   window.addEventListener('keydown', (e) => {
     if (e.repeat || e.ctrlKey || e.metaKey || e.altKey) return;
     const { sim, view } = run;
+    // The title screen takes only its own buttons: Enter and Space press the focused one, nothing else acts.
+    if (view.titleOpen) return;
     if (e.code === 'Escape') {
       if (view.placingUid !== null) actions.place(null);
       else if (view.menuOpen) actions.setMenu(false);
@@ -342,7 +358,7 @@ export function startGame(root: HTMLElement): void {
     last = now;
     const { sim, view } = run;
 
-    const running = !view.paused && !view.menuOpen;
+    const running = !view.paused && !view.menuOpen && !view.titleOpen;
     if (running) accumulator += dt * sim.state.speed;
     let steps = 0;
     while (running && accumulator >= DT && steps < MAX_STEPS_PER_FRAME) {

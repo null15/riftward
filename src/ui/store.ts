@@ -203,7 +203,7 @@ export interface AccountView {
   xpNeeded: number;
   /** Adventure tiers the account may start. */
   tiers: number[];
-  heroes: { name: string; title: string; color: string; unlocked: boolean; rule: string | null }[];
+  heroes: { heroId: string; name: string; title: string; color: string; unlocked: boolean; rule: string | null }[];
   stats: { runs: number; wins: number; kills: number; bestWave: number };
 }
 
@@ -225,6 +225,8 @@ export interface ResultView {
 
 export interface MenuView {
   open: boolean;
+  /** The title screen is up: the game behind it waits and the general HUD is hidden. */
+  title: boolean;
   /** A run is in progress, so starting another one abandons it. */
   running: boolean;
 }
@@ -264,6 +266,8 @@ export interface HudActions {
   setMenu(open: boolean): void;
   /** Starts a new Adventure. The run in progress, if any, is abandoned. */
   newRun(tier: number): void;
+  /** Leaves the title screen into the given Adventure. */
+  play(tier: number): void;
 }
 
 export interface HudStore {

@@ -118,8 +118,9 @@ hit flash, death bursts, floating numbers, leak alarm) are in
 `src/render/effects.ts` and `floaters.ts`. No props or landmarks yet.
 
 The HUD is a port of round 4 mockup 01 (`src/ui/hud`, CSS in `hud.css`,
-scaled by window height). Only the menu and result screens keep the old stub
-style. History: the owner rejected flat UI, then the first three mockups
+scaled by window height). The title, menu and result screens use the same
+graphite plate (`src/ui/hud/Screens.tsx`); every session opens on the title.
+History: the owner rejected flat UI, then the first three mockups
 (`docs/mockups/hud`), then gave notes on ten more (`docs/mockups/hud2`). The
 owner's rules now: a small general HUD with nothing selected; selecting a hero
 swaps it for her card; each building on the map (Tavern and so on) opens its
