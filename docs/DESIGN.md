@@ -645,8 +645,9 @@ Everything in this section is **DEFAULT** unless marked otherwise.
   enough to leak now and then on Adventure 1, mostly on wave 15. That is
   where a sensible player loses a few lives without losing the run. Regular
   enemies leak a few at a time too: on Adventure 1 the bot loses a life or
-  two on wave 2 in about one run in twenty (a lone hero that cannot yet
-  afford a second), and a few on each of waves 18 to 24 in 2 to 7% of runs.
+  two on wave 2 in about one run in fifteen (a lone hero that cannot yet
+  afford a second), and a few on each of waves 16 to 25 in 1 to 6% of runs
+  (300 seeds).
 
 ### 3.7 Adventures and account
 
@@ -716,8 +717,8 @@ Everything in this section is **DEFAULT** unless marked otherwise.
     6), 1.44, 1.51, 1.54 and 1.58.
   - Adventure 1 lives: the bot's winning runs keep 15.6 of 20 lives on
     average. The waves that cost lives are wave 2 (a lone hero), the
-    elite waves 5 and 15 (lives lost in about one run in five and one in
-    four) and the late waves.
+    elite waves 5 and 15 (lives lost in about one run in four on each) and
+    the late waves.
   - Runs on Adventure 10 clear 17 waves on average.
   - Run length: about 54 game seconds per wave, 22 minutes a run on
     Adventure 1 and 3.
