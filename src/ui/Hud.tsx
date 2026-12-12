@@ -65,9 +65,9 @@ function Modes() {
   const menu = useSection('menu');
   const pick = useSection('talentPick');
   const enemy = useSection('enemy');
-  // The meter keeps the right side only while no window wants it: a building's window or an enemy card. The
-  // Tavern has no window any more (ask A42): its offers are in the console.
-  const meterRoom = (!building || building === 'tavern') && !enemy;
+  // The meter keeps the right side only while no window wants it: the Portal's window or an enemy card. The
+  // Tavern has no window any more (ask A42) and the Armoury's stands on the left.
+  const meterRoom = building !== 'portal' && !enemy;
   // The title screen stands alone: no general HUD behind it.
   if (menu.title) return <Title />;
   return (

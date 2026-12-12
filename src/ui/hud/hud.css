@@ -1254,3 +1254,32 @@
 .hud .hc-inv .slot { width: 44px; height: 44px; }
 /* The stash rides above the card's items, so a click hands an item over without leaving her card. */
 .hud .hcard > .stash { position: absolute; right: 0; bottom: calc(100% + 10px); left: auto; top: auto; }
+
+/* The Armoury (round 5 mockup 04-items): on the left above the console, four offers as cards in a 2 by 2
+   grid; the item level and Reroll in the header. */
+.hud .win.armoury { left: 16px; right: auto; top: auto; bottom: calc(var(--console-h) + 24px); width: 500px; }
+.hud .win.armoury > .hd .grow { flex: 1; }
+.hud .ar-lv { padding: 3px 8px; border-radius: 3px; background: rgba(0, 0, 0, 0.3); color: var(--ink-lo); font: 600 var(--fs-cap)/1.2 var(--f); white-space: nowrap; }
+.hud .ar-lv .num { color: var(--ink-hi); font-weight: 700; }
+.hud .ar-reroll { height: 30px; padding: 0 9px; gap: 5px; flex: none; }
+.hud .ar-reroll .ico { width: 15px; height: 15px; }
+.hud .win.armoury > .body { padding: 50px 12px 12px; }
+.hud .ar-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.hud .ar-card { position: relative; display: grid; grid-template-columns: 52px minmax(0, 1fr); gap: 10px; align-items: center; min-height: 86px; padding: 10px 10px 10px 10px;
+  border-radius: 4px; border: 1px solid var(--btn-edge); background: linear-gradient(#20262d, #15191e); cursor: pointer; min-width: 0; }
+.hud .ar-card:hover:not([aria-disabled='true']) { border-color: #aab4bf; background: linear-gradient(#2b323a, #1b2026); }
+.hud .ar-card:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.hud .ar-card[aria-disabled='true'] { cursor: default; }
+.hud .ar-card.dear .medal img { filter: saturate(0.5) brightness(0.75); }
+.hud .ar-card.locked { border-color: color-mix(in srgb, var(--gold) 70%, #000); }
+.hud .ar-card.sold { display: grid; place-items: center; grid-template-columns: 1fr; cursor: default; background: rgba(0, 0, 0, 0.2); border-style: dashed; }
+.hud .ar-card > .slot { width: 52px; height: 52px; }
+.hud .ar-txt { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.hud .ar-top { display: flex; align-items: center; gap: 6px; min-width: 0; }
+.hud .ar-top .nm { flex: 1; min-width: 0; font-size: var(--fs-body); }
+.hud .ar-fx { padding-right: 20px; font: 600 var(--fs-cap)/1.3 var(--f); color: #9fc9ff; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.hud .ar-afx { font: 600 var(--fs-cap)/1.3 var(--f); color: #7fe39a; }
+.hud .ar-price { display: flex; align-items: center; gap: 4px; flex: none; font: 700 var(--fs-body)/1 var(--f); }
+.hud .ar-price .ico { width: 14px; height: 14px; }
+.hud .ar-card .lock { position: absolute; right: 4px; bottom: 4px; opacity: 0; transition: opacity 120ms; }
+.hud .ar-card:hover .lock, .hud .ar-card .lock.on, .hud .ar-card .lock:focus-visible { opacity: 1; }

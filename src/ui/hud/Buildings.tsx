@@ -2,52 +2,13 @@ import { useEffect, useState, type CSSProperties } from 'react';
 import { BUILDINGS, type BuildingId } from '@/data/buildings';
 import { useActions, useSection } from '@/ui/context';
 import type { ExpeditionView, PortalSlotView, TipLine } from '@/ui/store';
-import { Coin, Icon, ItemPic, Portrait, Price, Window, clearTip, itemTip, rarityClass, rarityFrame, rarityName, tipProps } from './kit';
+import { Coin, Icon, ItemPic, Portrait, Window, clearTip, itemTip, rarityClass, rarityFrame, rarityName, tipProps } from './kit';
 
 
 function useBuilding(id: BuildingId) {
   const { openBuilding } = useActions();
   const def = BUILDINGS.find((b) => b.id === id)!;
   return { def, close: () => openBuilding(null) };
-}
-
-/** An offer row that acts as a button but may hold another control (the lock), so it is not a <button>. */
-function Offer({
-  className,
-  disabled,
-  onActivate,
-  children,
-  tip,
-}: {
-  className: string;
-  disabled: boolean;
-  onActivate: () => void;
-  children: React.ReactNode;
-  tip: Parameters<typeof tipProps>[0];
-}) {
-  const act = () => {
-    if (disabled) return;
-    clearTip();
-    onActivate();
-  };
-  return (
-    <div
-      role="button"
-      tabIndex={disabled ? -1 : 0}
-      aria-disabled={disabled}
-      className={`row buy ${className}`}
-      onClick={act}
-      onKeyDown={(e) => {
-        if (e.key === 'Enter' || e.key === ' ') {
-          e.preventDefault();
-          act();
-        }
-      }}
-      {...tipProps(tip)}
-    >
-      {children}
-    </div>
-  );
 }
 
 function Lock({ locked, onToggle }: { locked: boolean; onToggle: () => void }) {
@@ -68,65 +29,90 @@ function Lock({ locked, onToggle }: { locked: boolean; onToggle: () => void }) {
   );
 }
 
-function Reroll({ kind }: { kind: 'hero' | 'item' }) {
-  const shop = useSection('shop');
-  const { send } = useActions();
-  return (
-    <button type="button" className="btn" disabled={!shop.canReroll} onClick={() => send({ type: 'rerollShop', kind })}>
-      <span className="k">R</span>
-      <span>Reroll</span>
-      <span className="grow" />
-      <Coin />
-      <span className="gold num">{shop.rerollCost}</span>
-    </button>
-  );
-}
-
-/** The Armoury sells items; merging lives in the console (ask A51). */
+/**
+ * The Armoury (round 5 mockup `04-items`, ask A51): four offers as cards in a 2 by 2 grid, each with its
+ * picture, name in its rarity's colour, price, what it does and its rolled stats; the item level and Reroll
+ * (R) in the header. Merging lives in the console.
+ */
 export function Armoury() {
   const shop = useSection('shop');
   const { send } = useActions();
   const { def, close } = useBuilding('armoury');
+  const level = Math.max(0, ...shop.items.map((o) => o?.level ?? 0));
   return (
-    <Window className="win armoury" title={def.name} hotkey={def.key} onClose={close}>
-      <div className="rows">
-        {shop.items.map((offer, slot) =>
-          offer ? (
-            <Offer
-              key={`${slot}-${offer.name}`}
-              className={`short ${offer.affordable ? '' : 'dear'}`}
-              disabled={!shop.open || !offer.affordable}
-              onActivate={() => send({ type: 'buyItem', slot })}
-              tip={itemTip(offer, 'It goes to the stash.')}
-            >
-              <div className={`medal slot full ${rarityFrame(offer.rarity)}`}>
-                <ItemPic id={offer.defId} icon={offer.icon} />
-              </div>
-              <div className="grow">
-                <div className={`nm ell ${rarityClass(offer.rarity)}`}>{offer.name}</div>
-                <div className="sub small ell">
-                  {offer.lines.join(' ')}
-                  {offer.affixes.length > 0 && <span className="afx-t"> {offer.affixes.join(', ')}</span>}
-                </div>
-              </div>
-              <Price amount={offer.price} dear={!offer.affordable} />
-              <Lock locked={offer.locked} onToggle={() => send({ type: 'lockOffer', kind: 'item', slot, locked: !offer.locked })} />
-            </Offer>
-          ) : (
-            <div key={`empty-${slot}`} className="row short empty">
-              Sold
-            </div>
-          ),
+    <section className="plate pe win armoury" aria-label={def.name}>
+      <div className="hd">
+        <span className="k wide">{def.key}</span>
+        <span className="cap">{def.name}</span>
+        <span className="grow" />
+        {level > 0 && (
+          <span className="ar-lv" {...tipProps({ title: 'Item level', value: String(level), lines: ['Rises with the wave: higher levels roll bigger stats.'] })}>
+            Item level <span className="num">{level}</span>
+          </span>
         )}
+        <button
+          type="button"
+          className="btn ar-reroll"
+          disabled={!shop.canReroll}
+          aria-label="Reroll the Armoury"
+          onClick={() => send({ type: 'rerollShop', kind: 'item' })}
+          {...tipProps({ title: 'Reroll', lines: ['New offers; locked ones stay.', { hint: 'Key R' }] })}
+        >
+          <Icon name="reroll" />
+          <span className="gold num">{shop.rerollCost}</span>
+        </button>
+        <button type="button" className="x" aria-label="Close" onClick={close} />
       </div>
-      {shop.open ? (
-        <div className="ft">
-          <Reroll kind="item" />
+      <div className="body">
+        <div className="ar-grid">
+          {shop.items.map((offer, slot) =>
+            offer ? (
+              <div
+                key={`${slot}-${offer.name}`}
+                role="button"
+                tabIndex={!shop.open || !offer.affordable ? -1 : 0}
+                aria-disabled={!shop.open || !offer.affordable}
+                aria-label={`Buy ${offer.name}, ${offer.price} gold`}
+                className={`ar-card ${offer.affordable ? '' : 'dear'} ${offer.locked ? 'locked' : ''}`}
+                onClick={() => {
+                  if (!shop.open || !offer.affordable) return;
+                  clearTip();
+                  send({ type: 'buyItem', slot });
+                }}
+                onKeyDown={(e) => {
+                  if ((e.key === 'Enter' || e.key === ' ') && shop.open && offer.affordable) {
+                    e.preventDefault();
+                    send({ type: 'buyItem', slot });
+                  }
+                }}
+                {...tipProps(itemTip(offer, 'Click to buy it. It goes to the stash.'))}
+              >
+                <div className={`medal slot full ${rarityFrame(offer.rarity)}`}>
+                  <ItemPic id={offer.defId} icon={offer.icon} />
+                </div>
+                <div className="ar-txt">
+                  <div className="ar-top">
+                    <span className={`nm ell ${rarityClass(offer.rarity)}`}>{offer.name}</span>
+                    <span className="ar-price">
+                      <Coin />
+                      <span className={`gold num ${offer.affordable ? '' : 'bad'}`}>{offer.price}</span>
+                    </span>
+                  </div>
+                  <div className="ar-fx">{offer.lines.join(' ')}</div>
+                  {offer.affixes.length > 0 && <div className="ar-afx ell">{offer.affixes.join('  ')}</div>}
+                </div>
+                <Lock locked={offer.locked} onToggle={() => send({ type: 'lockOffer', kind: 'item', slot, locked: !offer.locked })} />
+              </div>
+            ) : (
+              <div key={`empty-${slot}`} className="ar-card sold">
+                <span className="sub small">Sold</span>
+              </div>
+            ),
+          )}
         </div>
-      ) : (
-        <p className="closed">The Armoury opens again after the wave.</p>
-      )}
-    </Window>
+        {!shop.open && <p className="closed">The Armoury opens again after the wave.</p>}
+      </div>
+    </section>
   );
 }
 

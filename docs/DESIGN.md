@@ -229,6 +229,12 @@ Consequences:
   multiplier), her attack type with her damage against every armour type
   (above 100% green, below red), and her six item slots. The stash rides
   above her items while she is selected; a click gives her an item.
+  The Armoury's window (round 5 mockup `04-items`, ask A51) stands on the
+  left above the console: the item level and Reroll (R) in its header, and
+  the four offers as cards in a 2 by 2 grid (picture in its rarity's
+  frame, name in its rarity's colour, price, what it does in blue, its
+  rolled stats in green; a lock on hover). The damage meter stays up while
+  it is open; only the Portal's window and the enemy card take its place.
 - **HUD mockups, round 4 (2026-12-12, owner picked 01 and 07):** ten
   variations of skin B in `docs/mockups/hud4`, each in three states (nothing
   selected, Kaede selected, Tavern clicked); renders in
