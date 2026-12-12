@@ -162,9 +162,10 @@ Consequences:
     help button, tabs and checkboxes); C, navy (03's navy window with a thin
     gold frame, without the gem, wing plates and hexagonal price plates;
     numbers in Noto Sans because Cinzel and Marcellus draw 1 like I).
-  - States: nothing selected (footprint 10.7 to 10.9%, 12 words), hero
-    selected (32.3%, 26 words), talent pick (47.5%, 54 words), Tavern clicked
-    (24.4 to 24.6%, 26 words). The backdrop was captured again from the game
+  - States: nothing selected (footprint 10.7 to 10.9%, 11 words), hero
+    selected (32.3%, 25 words), talent pick (47.5%, 53 words), Tavern clicked
+    (24.4 to 24.6%, 25 words). The footprint counts panels only; the fade
+    behind the top bar darkens a further strip about 96 px tall. The backdrop was captured again from the game
     with the current pads, one camera for both frames (Kaede selected with
     her range, and nothing selected).
   - Tools: `layout.html` is the one DOM; `skins/*.html` style it;
