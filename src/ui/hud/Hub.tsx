@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { CONTENT } from '@/data';
 import { useActions, useSection } from '@/ui/context';
-import type { AccountView, TierStepView } from '@/ui/store';
+import type { AccountView, TierStepView, TipLine } from '@/ui/store';
 import { ARMOR_TYPE_NAMES } from '@/data/enemies';
 import { HeroesPane, HistoryPane, LevelsPane, OverviewPane, PrestigePane, ROMAN, RunesPane, Segs, Stars, clock } from './Account';
 import { Icon, tipProps } from './kit';
@@ -92,7 +92,11 @@ export function Hub() {
             >
               <span className="no num">{i + 1}</span>
               {name}
-              {name === 'Runes' && (account.runes.free > 0 ? <i className="dot" aria-label={`${account.runes.free} capacity free`} /> : <i className="dot off" aria-hidden="true" />)}
+              {name === 'Runes' && account.runes.free > 0 && (
+                <span className="badge num" aria-label={`${account.runes.free} capacity free`}>
+                  +{account.runes.free}
+                </span>
+              )}
             </button>
           ))}
         </nav>
@@ -111,7 +115,7 @@ export function Hub() {
           <span className="pt">
             <b>Adventure {tier}</b>
             <span>
-              {top.mapName} · {WAVES} waves{chosen && chosen.affixes > 0 ? ` · ${chosen.affixes} ${chosen.affixes === 1 ? 'affix' : 'affixes'}` : ''}
+              {top.mapName}, {WAVES} waves{chosen && chosen.affixes > 0 ? `, ${chosen.affixes} ${chosen.affixes === 1 ? 'affix' : 'affixes'}` : ''}
             </span>
           </span>
         </div>
@@ -257,19 +261,11 @@ const MARKS = new Map<number, { id: string; kind: 'elite' | 'boss' | 'final' }>(
   [W.finalWave, { id: W.finalBossId, kind: 'final' as const }],
 ]);
 const MARK_ICON = { elite: 'sword', boss: 'skull', final: 'crest' } as const;
-/** Regular enemies by the wave they join, then the named ones by their first wave. */
-const ROSTER = [
-  ...CONTENT.enemies.filter((e) => e.kind === 'regular').map((e) => ({ e, waves: `Wave ${e.minWave}+`, kind: 'regular' })),
-  ...[W.eliteId, W.bossId, W.finalBossId].map((id) => {
-    const waves = [...MARKS].filter(([, m]) => m.id === id).map(([w]) => w);
-    return { e: ENEMY.get(id)!, waves: `${waves.length > 1 ? 'Waves' : 'Wave'} ${waves.join(', ')}`, kind: MARKS.get(waves[0]!)!.kind };
-  }),
-];
 const pct = (share: number) => `+${Math.round(share * 100)}%`;
 
 /**
- * The chosen Adventure's dossier: how hard it hits, the 25 waves with their elites and bosses, what the rift sends,
- * the affixes a run can draw and the account's record on it. What a clear gives lives on Progress (owner, A31).
+ * The chosen Adventure's dossier: how hard it hits, the 25 waves with their elites and bosses, how many affixes a
+ * run draws and the account's record on it. No enemy list: the waves are random (ask A37). What a clear gives lives on Progress (owner, A31).
  */
 function Dossier({ t, mapName }: { t: TierStepView; mapName: string }) {
   const affixes = CONTENT.adventure.affixes;
@@ -328,7 +324,7 @@ function Dossier({ t, mapName }: { t: TierStepView; mapName: string }) {
               <span
                 key={wave}
                 className={`wt ${mark?.kind ?? ''} ${reached ? 'on' : ''}`}
-                {...(foe ? tipProps({ title: foe.name, sub: `Wave ${wave} · ${mark!.kind === 'elite' ? 'Elite' : mark!.kind === 'final' ? 'Final boss' : 'Boss'}`, lines: [`${ARMOR_TYPE_NAMES[foe.armorType]} armour`] }) : {})}
+                {...(foe ? tipProps({ title: foe.name, sub: `${mark!.kind === 'elite' ? 'Elite' : mark!.kind === 'final' ? 'Final boss' : 'Boss'}, wave ${wave}`, lines: [`${ARMOR_TYPE_NAMES[foe.armorType]} armour`] }) : {})}
               >
                 {mark && <Icon name={MARK_ICON[mark.kind]} />}
                 <i />
@@ -339,31 +335,25 @@ function Dossier({ t, mapName }: { t: TierStepView; mapName: string }) {
         </div>
       </div>
       <div className="dcols">
-        <div className="droster">
-          <span className="fl">The rift sends</span>
-          {ROSTER.map(({ e, waves, kind }) => (
-            <div key={e.id} className={`dfoe ${kind}`}>
-              <i className="fd" style={{ background: e.visual.color }} />
-              <span className="fn">{e.name}</span>
-              <span className={`tchip arm ${e.armorType}`}>{ARMOR_TYPE_NAMES[e.armorType]}</span>
-              <span className="fw num">{waves}</span>
-            </div>
-          ))}
+        <div className="daff">
+          <span className="fl">
+            Affixes
+            <em className="num">{t.affixes === 0 ? 'None' : `${t.affixes} of ${affixes.length}`}</em>
+          </span>
+          {/* Ask A38: as many lit as this Adventure draws; which ones is random per run, so they have no names here. */}
+          <div
+            className="apips"
+            {...tipProps({
+              title: t.affixes === 0 ? 'No affixes' : `${t.affixes} random ${t.affixes === 1 ? 'affix' : 'affixes'} each run`,
+              lines: affixes.map((a): TipLine => ({ label: a.name, value: a.description })),
+            })}
+          >
+            {affixes.map((a, i) => (
+              <span key={a.id} className={`apip ${i < t.affixes ? 'live' : ''}`} />
+            ))}
+          </div>
         </div>
         <div className="dside">
-          <div className="daff">
-            <span className="fl">
-              Affix pool
-              <em className="num">{t.affixes === 0 ? 'None drawn' : `Draws ${t.affixes}`}</em>
-            </span>
-            <div className="chips">
-              {affixes.map((a) => (
-                <span key={a.id} className={`afx ${t.affixes > 0 ? 'live' : ''}`} {...tipProps({ title: a.name, lines: [a.description] })}>
-                  {a.name}
-                </span>
-              ))}
-            </div>
-          </div>
           <div className="drec">
             <span className="fl">Your record</span>
             <dl>

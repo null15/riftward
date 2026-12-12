@@ -393,6 +393,9 @@ export interface MeterRow {
   dps: number;
   /** Damage over the whole run, the meter's wave included. */
   run: number;
+  /** Of those, the damage to elites and bosses (ask A46). */
+  bossWave: number;
+  bossRun: number;
 }
 
 /**
@@ -411,6 +414,8 @@ export interface MeterView {
   rows: MeterRow[];
   waveTotal: number;
   runTotal: number;
+  bossWaveTotal: number;
+  bossRunTotal: number;
 }
 
 export interface AccountView {

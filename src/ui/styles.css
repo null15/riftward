@@ -128,13 +128,15 @@
     @apply font-sans;
     }
 }
-/* The frame-rate readout (src/app/fps.ts): bottom-right, above the HUD, never in the pointer's way. */
+/* The frame-rate readout (src/app/fps.ts): bottom-right until the player drags it somewhere else (ask A36). */
 .fps-meter {
   position: absolute;
   right: 8px;
   bottom: 6px;
   z-index: 50;
-  pointer-events: none;
+  cursor: grab;
+  user-select: none;
+  touch-action: none;
   padding: 2px 7px;
   border-radius: 3px;
   background: rgba(7, 9, 11, 0.62);
@@ -145,5 +147,31 @@
 }
 /* On the front screens the bottom right holds Begin: the readout moves under the camp's header. */
 .rw-title .fps-meter { bottom: auto; top: clamp(68px, 7.9vh, 102px); }
+.fps-meter:hover { box-shadow: inset 0 0 0 1px rgba(159, 230, 200, 0.45); }
+.fps-meter.dragging { cursor: grabbing; box-shadow: inset 0 0 0 1px #9fe6c8; }
 .fps-meter[data-tone='ok'] { color: #f0d27a; }
 .fps-meter[data-tone='low'] { color: #ff8a7a; }
+
+/*
+ * The front screens' wipes (src/app/game.ts, ask A41), over everything for a moment.
+ * Play: a slanted blade of rift light sweeps left to right while the camp comes up under it.
+ * Begin: the window goes to rift violet and a tear opens from the middle onto the battlefield.
+ */
+.rw-wipe { position: absolute; inset: 0; z-index: 60; pointer-events: none; overflow: hidden; }
+.rw-wipe.play { animation: rw-wipe-hold 520ms linear both; }
+.rw-wipe.play > i { position: absolute; top: -10%; bottom: -10%; left: 0; width: 34%; transform: translateX(-140%) skewX(-18deg);
+  background: linear-gradient(90deg, rgba(232, 80, 200, 0), rgba(232, 80, 200, 0.55) 40%, rgba(255, 236, 250, 0.95) 50%, rgba(232, 80, 200, 0.55) 60%, rgba(232, 80, 200, 0));
+  filter: blur(2px); animation: rw-blade 480ms cubic-bezier(0.55, 0.05, 0.3, 1) both; }
+.rw-wipe.play > i + i { width: 8%; background: rgba(255, 255, 255, 0.9); filter: blur(6px); animation-delay: 40ms; }
+@keyframes rw-blade { to { transform: translateX(420%) skewX(-18deg); } }
+@keyframes rw-wipe-hold { to { opacity: 1; } }
+@property --rw-hole { syntax: '<percentage>'; inherits: false; initial-value: 0%; }
+.rw-wipe.begin { background: radial-gradient(circle at 50% 55%, #3a0f3c, #12061a 70%);
+  -webkit-mask: radial-gradient(circle at 50% 55%, transparent var(--rw-hole), #000 calc(var(--rw-hole) + 6%));
+  mask: radial-gradient(circle at 50% 55%, transparent var(--rw-hole), #000 calc(var(--rw-hole) + 6%));
+  animation: rw-open 900ms cubic-bezier(0.6, 0, 0.25, 1) 180ms both; }
+.rw-wipe.begin > i { position: absolute; left: 50%; top: 55%; width: 12px; height: 12px; margin: -6px; border-radius: 50%;
+  box-shadow: 0 0 0 2px rgba(255, 220, 250, 0.9), 0 0 40px 12px rgba(232, 80, 200, 0.8); animation: rw-ring 900ms cubic-bezier(0.3, 0, 0.2, 1) 150ms both; }
+.rw-wipe.begin > i + i { animation-duration: 1100ms; animation-delay: 260ms; box-shadow: 0 0 0 1px rgba(255, 220, 250, 0.6), 0 0 24px 6px rgba(160, 90, 255, 0.6); }
+@keyframes rw-open { from { --rw-hole: 0%; } to { --rw-hole: 120%; } }
+@keyframes rw-ring { from { transform: scale(0); opacity: 1; } to { transform: scale(160); opacity: 0; } }

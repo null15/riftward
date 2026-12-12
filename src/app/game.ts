@@ -37,6 +37,8 @@ interface Run {
   finished: boolean;
   /** The runes the run was made with; their perks are fixed when the sim is created. */
   runes: readonly string[];
+  /** Ids of the elites and bosses seen this wave, for the damage meter's elite and boss column (ask A46). */
+  named: Set<number>;
 }
 
 const capitalize = (text: string): string => text.charAt(0).toUpperCase() + text.slice(1);
@@ -60,6 +62,25 @@ export function startGame(root: HTMLElement): void {
   hudHost.style.cssText = 'position:absolute;inset:0;pointer-events:none';
   root.append(canvasHost, hudHost);
   const fps = createFpsMeter(root);
+
+  /**
+   * The front screens' two big presses (ask A41): Play on the title and Begin in the camp each get a sound and a
+   * wipe over the whole window. Plain DOM, removed when its animation ends (rule 6); none with reduced motion.
+   */
+  function flourish(kind: 'play' | 'begin'): void {
+    audio.play(kind === 'play' ? 'ui.play' : 'ui.begin');
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const el = document.createElement('div');
+    el.className = `rw-wipe ${kind}`;
+    el.setAttribute('aria-hidden', 'true');
+    el.innerHTML = '<i></i><i></i>';
+    root.appendChild(el);
+    const done = () => el.remove();
+    el.addEventListener('animationend', (e) => {
+      if (e.target === el) done();
+    });
+    window.setTimeout(done, 1600);
+  }
 
   const saves = browserStore();
   // The damage meter's fold and tab outlive a run and a reload.
@@ -160,12 +181,12 @@ export function startGame(root: HTMLElement): void {
         const hero = run.sim.state.heroes.find((h) => h.uid === heroUid);
         if (hero && hero.progress < 1) actions.send({ type: 'builderFinish', heroUid });
       },
-      onGroundRightClick: (col, row) => {
+      onGroundRightClick: (col, row, x, y) => {
         if (run.view.placingUid !== null || run.view.result) return false;
-        return actions.send({ type: 'builderMove', col, row });
+        return actions.send({ type: 'builderMove', col, row, x, y });
       },
     });
-    return { sim, battlefield, view: { ...newViewState(), titleOpen, meter: { ...meterPrefs } }, signed: new Map(), finished: false, runes: account.runes };
+    return { sim, battlefield, view: { ...newViewState(), titleOpen, meter: { ...meterPrefs } }, signed: new Map(), finished: false, runes: account.runes, named: new Set() };
   }
 
   /** Tells the renderer what the view state says. */
@@ -335,6 +356,8 @@ export function startGame(root: HTMLElement): void {
     if (events.length === 0) return false;
     run.battlefield.onEvents(events);
     let urgent = false;
+    // Elites and bosses on the road, remembered by id so a killing blow still counts after the body is gone.
+    for (const e of sim.state.enemies) if (!run.named.has(e.id) && sim.enemyDefs.get(e.defId)?.kind !== 'regular') run.named.add(e.id);
     let ended: Extract<SimEvent, { type: 'waveEnd' }> | null = null;
     const results: Extract<SimEvent, { type: 'contractResult' }>[] = [];
     for (const e of events) {
@@ -372,7 +395,12 @@ export function startGame(root: HTMLElement): void {
             urgent = true;
           }
           break;
+        case 'damage':
+          if (run.named.has(e.enemyId)) view.bossDamage.wave[e.heroUid] = (view.bossDamage.wave[e.heroUid] ?? 0) + e.amount;
+          break;
         case 'waveStart':
+          view.bossDamage.wave = {};
+          run.named.clear();
           view.summary = null;
           view.talentSnoozed = false;
           leaksAtWaveStart = sim.state.stats.leaks;
@@ -388,6 +416,9 @@ export function startGame(root: HTMLElement): void {
           // The damage meter's run column: bank each hero's wave before the next wave clears it.
           for (const h of [...sim.state.heroes, ...sim.state.bench]) {
             view.runDamage[h.uid] = (view.runDamage[h.uid] ?? 0) + h.waveDamage;
+          }
+          for (const [uid, amount] of Object.entries(view.bossDamage.wave)) {
+            view.bossDamage.run[Number(uid)] = (view.bossDamage.run[Number(uid)] ?? 0) + amount;
           }
           break;
         case 'runWon':
@@ -580,6 +611,7 @@ export function startGame(root: HTMLElement): void {
     play(tier) {
       // The world behind the camp is already the chosen Adventure's first prep phase: Begin only lifts the front
       // screens, unless the runes changed since that run was made (their perks are fixed when the sim is created).
+      flourish('begin');
       if (run.view.titleOpen && run.sim.tier === tier && run.sim.state.wave === 0 && run.runes === account.runes) {
         run.view.titleOpen = false;
         refresh();
@@ -600,6 +632,7 @@ export function startGame(root: HTMLElement): void {
         refresh();
         return;
       }
+      if (run.view.panel === 'title' && panel === 'camp') flourish('play');
       run.view.panel = panel;
       refresh();
     },
@@ -738,7 +771,9 @@ export function startGame(root: HTMLElement): void {
 
     // Interpolate between the last two steps (a paused frame keeps its place); the Builder walks in prep too.
     // The title's key art covers the whole window, so the world is not drawn under it.
-    if (!view.titleOpen) run.battlefield.render(sim.state.phase === 'combat' || sim.state.phase === 'prep' ? accumulator / DT : 1, dt);
+    // Dev only: `__holdRender = true` stops drawing the world, so a software-rendered preview can snapshot the HUD.
+    const held = import.meta.env.DEV && (window as unknown as { __holdRender?: boolean }).__holdRender === true;
+    if (!view.titleOpen && !held) run.battlefield.render(sim.state.phase === 'combat' || sim.state.phase === 'prep' ? accumulator / DT : 1, dt);
     requestAnimationFrame(frame);
   }
 

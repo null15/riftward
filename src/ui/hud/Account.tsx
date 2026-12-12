@@ -137,7 +137,7 @@ export function LevelsPane({ account }: { account: AccountView }) {
         <div className="next">
           <Icon name="flag" />
           {nextTitle ? (
-            <Fact label="Next title" value={nextTitle.name} sub={`Level ${nextTitle.level} · ${whole.format(ahead(nextTitle.level))} XP`} />
+            <Fact label="Next title" value={nextTitle.name} sub={`Level ${nextTitle.level}, ${whole.format(ahead(nextTitle.level))} XP to go`} />
           ) : (
             <Fact label="Title" value={account.title} sub="The last one" />
           )}
@@ -146,7 +146,7 @@ export function LevelsPane({ account }: { account: AccountView }) {
           {heroReward?.heroId ? (
             <>
               <Portrait heroId={heroReward.heroId} className="np" />
-              <Fact label="Next hero" value={heroReward.text} sub={`Level ${heroStep!.level} · ${whole.format(ahead(heroStep!.level))} XP`} />
+              <Fact label="Next hero" value={heroReward.text} sub={`Level ${heroStep!.level}, ${whole.format(ahead(heroStep!.level))} XP to go`} />
             </>
           ) : clearReward?.heroId ? (
             <>
@@ -201,7 +201,7 @@ function runeTip(r: RuneView): TipContent {
   if (!r.owned) lines.push({ label: 'Locked', value: r.unlock, tone: 'bad' });
   else if (r.block) lines.push({ hint: r.block });
   else lines.push({ hint: r.equipped ? 'Click to take it off.' : 'Click to equip.' });
-  return { title: r.name, sub: r.cost < 0 ? `Pact · gives ${-r.cost} capacity` : `${r.drawback ? 'Pact' : 'Rune'} · costs ${r.cost}`, lines };
+  return { title: r.name, sub: r.cost < 0 ? `Pact, gives ${-r.cost} capacity` : `${r.drawback ? 'Pact' : 'Rune'}, costs ${r.cost}`, lines };
 }
 
 /**
@@ -358,7 +358,7 @@ export function OverviewPane({ account }: { account: AccountView }) {
   const s = account.stats;
   const rate = s.runs > 0 ? Math.round((s.wins / s.runs) * 100) : 0;
   const tiles: { label: string; value: string; sub?: string; icon: string }[] = [
-    { label: 'Adventures', value: whole.format(s.runs), sub: `${whole.format(s.wins)} won · ${rate}%`, icon: 'flag' },
+    { label: 'Adventures', value: whole.format(s.runs), sub: `${whole.format(s.wins)} won, ${rate}%`, icon: 'flag' },
     { label: 'Waves cleared', value: whole.format(s.waves), sub: `Best wave ${s.bestWave}`, icon: 'portal' },
     { label: 'Kills', value: whole.format(s.kills), sub: `Most in a run ${whole.format(s.bestKills)}`, icon: 'skull' },
     { label: 'Damage', value: compact.format(s.damage), icon: 'sword' },

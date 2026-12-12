@@ -83,7 +83,7 @@ const affixRow = (text: string): TipLine => {
 export function itemTip(item: { name: string; rarity: Rarity; lines: string[]; level: number; affixes: string[] }, ...hints: string[]): TipContent {
   return {
     title: item.name,
-    sub: `${rarityName(item.rarity)} · Item level ${item.level}`,
+    sub: `${rarityName(item.rarity)}, item level ${item.level}`,
     titleClass: rarityClass(item.rarity),
     lines: [...item.lines, ...item.affixes.map(affixRow), ...hints],
   };

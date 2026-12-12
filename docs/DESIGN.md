@@ -425,9 +425,13 @@ Consequences:
   stands at top right in general mode, folds from its header, shows this
   wave (damage and damage per second) or the whole run (damage and share),
   and after a wave adds the reward, leaks and contracts; the fold and the
-  tab are kept in `riftward.meter`. An FPS readout (`src/app/fps.ts`, ask
+  tab are kept in `riftward.meter`. Each row also shows her damage to
+  bosses and elites as a pink band and number, and the header a skull with
+  the total, for this wave or the whole run (ask A46). An FPS readout (`src/app/fps.ts`, ask
   A01) sits bottom right, with the worst frame of each half second; F2 hides
-  it, kept in `riftward.fps`. The layer is scaled with CSS `zoom` by the
+  it, kept in `riftward.fps`. It can be dragged anywhere (ask A36); the place
+  is kept in `riftward.fps.pos` as shares of the window, and a double-click
+  puts it back. The layer is scaled with CSS `zoom` by the
   window height divided by 860, between 1 and 1.5, so it reads the same from
   1024 by 640 to 3440 by 1440. Its size is set in pixels (window size over
   zoom): a percentage size left the HUD in the top-left 80% of a 1080p window
@@ -566,6 +570,13 @@ then fade in over it with no shift (the still is zoomed exactly as the
 shader is). Under the camp and Settings the last frame holds and nothing is
 drawn; a run unmounts it.
 
+Play and Begin each have a flourish (ask A41, `flourish` in
+`src/app/game.ts`, CSS `.rw-wipe` in `src/ui/styles.css`): Play sweeps a
+magenta blade across the window into the camp with a sword-draw sound
+(`ui.play`), and Begin opens the battlefield through a widening ring with a
+rift-opening sound (`ui.begin`); both duck the music, and reduced motion
+keeps the sound without the wipe.
+
 **Settings** (`src/ui/hud/Settings.tsx`) is one framed sheet: Master, Music,
 Effects and Voices sliders, Mute (M) and the frame-rate readout (F2), and the
 controls. Opened from the in-run menu it returns to that menu.
@@ -580,8 +591,10 @@ Adventure, Enter begins on the Adventure tab, Escape goes back to the title.
   its ground in numbers), the ten Adventures as rows, and the chosen one's
   dossier: enemy HP, extra enemies, affixes drawn and waves; a 25-wave
   timeline with the elites, bosses and the final boss marked and the best
-  wave reached lit; what the rift sends (each enemy, its armour type and its
-  waves); the affix pool; the account's record on it. What a clear unlocks is
+  wave reached lit; the affixes, as five pips with as many lit as the run
+  draws ("N of 5", ask A38; the pool is in the tooltip); the account's
+  record on it. It never lists which enemies come (ask A37: the waves are
+  random, so the player adapts). What a clear unlocks is
   not shown here (owner: "stop mixing stuff like adventure 2 saying it
   unlocks X hero ... All this stuff is in the progression tab"); it lives on
   Progress.
@@ -794,7 +807,11 @@ the Builder tip once.
   An earlier unfinished hero waits until the player right-clicks her (with
   or without the Builder selected; `builderFinish`). With the Builder
   selected, a right-click on open ground walks it there (`builderMove`) and
-  drops its job. Progress is kept when the Builder leaves; benching resets
+  drops its job. It ends on the exact point clicked, not the cell's centre
+  (ask A44): the route runs cell to cell and its last leg aims at the point.
+  A right-click registers unless the pointer moved more than 28 pixels; an
+  enemy takes it only within 22 pixels of the cursor, and a click past the
+  map's edge walks to the nearest point on it. Progress is kept when the Builder leaves; benching resets
   it. The finish action is called Finish, never Train (that buys a level) or
   Build. The Builder works in the prep phase, which stays untimed: there
   `step` moves only the Builder. It keeps working during combat. The balance
@@ -1074,12 +1091,14 @@ LOCKED by the owner (ask A18, 2026-12-12); numbers DEFAULT.
   Adventure 3 easier than Adventure 2 in the balance bot.
 - HUD: the Portal window shows the five slots as cards, left to right.
   Each card's top edge and skulls (one to five lit) wear its difficulty's
-  colour and name: Easy green, Fair lime, Hard amber, Brutal orange, Deadly
-  red. A card names the contract, its enemies and its reward (gold, XP for
+  colour, green, lime, amber, orange and red; the skulls are the only mark
+  of difficulty, with no word under or beside them (asks A28 and A50). A card names the contract, its enemies and its reward (gold, XP for
   each hero, or an item in its rarity's colour) and signs or unsigns on a
   click; a signed card glows in the Portal's pink. A resting slot is a
   dimmed, hatched card with "Back for wave N"; every hover says how long
-  the slot rests once signed.
+  the slot rests once signed. Tooltips are labelled rows with coloured
+  values (what it adds to the next wave in red, the reward in green, the
+  slot level, the rest), with no explanatory sentences (ask A50).
 - Sim: `portalSlots(sim)` gives each slot's difficulty, its contract (or
   null) and `readyIn`, the prep phases until it refills (0 while it holds a
   contract). `state.portal` keeps each slot's difficulty and refill wave.
@@ -1181,21 +1200,23 @@ rules in `src/sim/expeditions.ts`, numbers in `BALANCE.expedition`.
   contract win or fail sound. On the field her name and the item she brought
   (in its rarity's colour, or "came back empty-handed") and the gold rise
   over the Portal; a crossed attunement threshold names itself there too
-  (`src/render/battlefield.ts`).
+  ("Unlocked: Quickened Portal", `src/render/battlefield.ts`).
 - HUD (`src/ui/hud/Buildings.tsx`): the Portal window opens on the
-  attunement track (the run's uses on a line to 20, each threshold a node,
+  attunement track, labelled "Contracts played" since ask A49 (the word
+  attunement stays in code only; the run's uses on a line to 20, each threshold a node,
   a star for a perk and the Portal sigil for a destination, lit once
   reached, with "Next at N" beside the count), then two tabs. Contracts are
   the five slots as before, each with its level ("Lv 3", gilt once used).
   Expeditions are the four destinations as cards (tier, name, waves away,
   recommended level, gold, XP and a chest in the likeliest rarity's
   colour; the tooltip has the full odds and the chance rule). A locked card
-  names its attunement; a card with a hero there shows her, the wave she is
+  names the contracts it needs; a card with a hero there shows her, the wave she is
   back for and her chance, and Recall while she can still be called back. A
-  free card is chosen with a click (the first free one is chosen by
-  default), and under the cards every hero at home shows her chance there,
-  green from 75%, gilt from 60%, red below; a click sends her. The tab
-  carries "N away" and a dot while a destination is free between waves. An
+  click on a free card opens a small popup under it (ask A48): every hero
+  at home in a row, best chance first, with her portrait, her name,
+  "Success" and the chance, green from 75%, gilt from 60%, red below; a
+  click on a row sends her, Escape or the cross closes it. The tab
+  carries "N away" and a "free" badge while a destination is free between waves. An
   away hero stays at the foot of the hero column, faded under the Portal's
   sigil, with the waves left where the level usually is.
 - Balance bot: the sensible policy sends every hero Command keeps on the bench,

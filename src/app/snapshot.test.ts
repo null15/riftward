@@ -159,7 +159,7 @@ describe('HUD snapshot', () => {
     dispatch(sim, { type: 'setFocus', enemyId: enemy.id });
     card = buildSnapshot(sim, view, account).enemy!;
     expect(card.stats.find((s) => s.label === 'Armour')!.value).toBe(String(armor - 2));
-    expect(card.statuses).toEqual(['Armour -2 · 2 s']);
+    expect(card.statuses).toEqual(['Armour -2 for 2 s']);
     expect(card.focus).toBe(true);
 
     expect(buildSnapshot(sim, { ...view, enemyId: -1 }, account).enemy).toBeNull();

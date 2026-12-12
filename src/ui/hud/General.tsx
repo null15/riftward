@@ -37,7 +37,7 @@ export function Roster() {
           aria-label={hero.name}
           {...tipProps({
             title: hero.name,
-            sub: `Level ${hero.level}${hero.onField ? (hero.progress !== null ? ` · unfinished, ${Math.floor(hero.progress * 100)}%` : '') : ' · on the bench'}`,
+            sub: `Level ${hero.level}${hero.onField ? (hero.progress !== null ? `, unfinished ${Math.floor(hero.progress * 100)}%` : '') : ', on the bench'}`,
             lines: [
               hero.talentReady ? 'A talent is waiting.' : '',
               hero.onField ? '' : 'Click, then click any grass cell to place her.',
@@ -66,7 +66,7 @@ export function Roster() {
           aria-label={`${hero.name}, on an expedition`}
           {...tipProps({
             title: hero.name,
-            sub: `Level ${hero.level} · on an expedition`,
+            sub: `Level ${hero.level}, on an expedition`,
             lines: [
               `At ${hero.destination}, ${Math.round(hero.chance * 100)}% chance of success.`,
               `Back on the bench for wave ${hero.returnWave}.`,
@@ -76,7 +76,7 @@ export function Roster() {
         >
           <Portrait heroId={hero.heroId} className="chip away">
             <Icon name="portal" className="away-ic" />
-            <span className="lv num">{hero.wavesLeft > 0 ? hero.wavesLeft : '·'}</span>
+            <span className="lv num">{hero.wavesLeft > 0 ? hero.wavesLeft : 0}</span>
           </Portrait>
         </div>
       ))}
@@ -138,7 +138,8 @@ const WAVE_TAG = { normal: null, elite: 'Elite', boss: 'Boss', final: 'Final bos
 function waveTip(economy: EconomyView, w: NextWaveView) {
   const tag = WAVE_TAG[w.kind];
   return {
-    title: `Wave ${w.wave}${tag ? ` · ${tag}` : ''}`,
+    title: `Wave ${w.wave}`,
+    sub: tag || undefined,
     lines: w.enemies.map(
       (e) =>
         `${e.count} ${e.name}${e.trait ? ` (${e.trait.name})` : ''}, ${armorLabel(e.armorType, e.armorName)}${e.fromContracts > 0 ? `, ${e.fromContracts} from contracts` : ''}. ${armorSentence(economy, e.armorType)}`,

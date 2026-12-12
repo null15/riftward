@@ -37,7 +37,7 @@ export function TalentPick() {
         <div className="head">
           <div className="grow">
             <div className="tag">
-              {pick.ultimate ? 'Ultimate' : 'Talent'} <span className="dot" /> Level {pick.heroLevel}
+              {pick.ultimate ? 'Ultimate' : 'Talent'}, level {pick.heroLevel}
             </div>
             <div className="who">{pick.heroName}</div>
           </div>
@@ -135,7 +135,7 @@ export function MvpCutIn() {
       {art && <img className="fig" src={art} alt="" draggable={false} />}
       <div className="text">
         <div className="tag">
-          MVP <span className="dot" /> Wave {summary.wave}
+          MVP of wave {summary.wave}
         </div>
         <div className="who">{mvp.name}</div>
         <div className="what">

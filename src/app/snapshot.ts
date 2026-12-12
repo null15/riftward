@@ -97,6 +97,11 @@ export interface ViewState {
   summary: SummaryView | null;
   /** Damage each hero dealt in the waves already over, by hero uid, for the damage meter's run column. */
   runDamage: Record<number, number>;
+  /**
+   * Damage each hero dealt to elites and bosses (ask A46: "show dmg to boss/elite as well for current run & total"):
+   * this wave's, and the run's banked from the waves already over. Counted by the app from the sim's damage events.
+   */
+  bossDamage: { wave: Record<number, number>; run: Record<number, number> };
   meter: { open: boolean; tab: 'wave' | 'run' };
   result: ResultView | null;
   menuOpen: boolean;
@@ -123,6 +128,7 @@ export function newViewState(): ViewState {
     talentSnoozed: false,
     summary: null,
     runDamage: {},
+    bossDamage: { wave: {}, run: {} },
     meter: { open: true, tab: 'wave' },
     result: null,
     menuOpen: false,
@@ -791,11 +797,11 @@ export function enemyView(sim: Sim, view: ViewState): EnemyView | null {
   if (mods.enrageSpeed > 0) traits.push(`Below ${percent(mods.enrageBelow)} health it runs ${percent(mods.enrageSpeed)} faster.`);
 
   const statuses: string[] = [];
-  if (enemy.stun > 0) statuses.push(`Stunned · ${seconds(enemy.stun)}`);
-  if (slow.value > 0) statuses.push(`Slowed ${percent(Math.min(balance.crowdControl.slowCap, slow.value))} · ${seconds(slow.time)}`);
-  if (shred.value > 0) statuses.push(`Armour -${num(shred.value)} · ${seconds(shred.time)}`);
-  if (mark.value > 0) statuses.push(`Takes ${percent(mark.value)} more damage · ${seconds(mark.time)}`);
-  if (burn.value > 0) statuses.push(`Burning ${num(Math.round(burn.value))} per second · ${seconds(burn.time)}`);
+  if (enemy.stun > 0) statuses.push(`Stunned ${seconds(enemy.stun)}`);
+  if (slow.value > 0) statuses.push(`Slowed ${percent(Math.min(balance.crowdControl.slowCap, slow.value))} for ${seconds(slow.time)}`);
+  if (shred.value > 0) statuses.push(`Armour -${num(shred.value)} for ${seconds(shred.time)}`);
+  if (mark.value > 0) statuses.push(`Takes ${percent(mark.value)} more damage for ${seconds(mark.time)}`);
+  if (burn.value > 0) statuses.push(`Burning ${num(Math.round(burn.value))} per second for ${seconds(burn.time)}`);
 
   return {
     id: enemy.id,
@@ -848,7 +854,7 @@ function matchupView(sim: Sim, heroId: string, fullName: string, attack: AttackT
 }
 
 /** "Heavy armour: Kaede and Orrin deal it more damage; Brann and Juno less." */
-/** The damage table's column for one armour type, best attack first: "Light ×1.5 · Kaede". */
+/** The damage table's column for one armour type, best attack first: "Light (Kaede) ×1.5". */
 function armorColumn(sim: Sim, armorType: ArmorType): TipLine[] {
   const table = sim.content.balance.damageTable;
   return (Object.keys(table) as AttackType[])
@@ -923,6 +929,7 @@ function meterView(sim: Sim, view: ViewState): MeterView {
     const def = sim.heroDefs.get(h.defId)!;
     const wave = Math.round(h.waveDamage);
     const before = view.runDamage[h.uid] ?? 0;
+    const bossWave = Math.round(view.bossDamage.wave[h.uid] ?? 0);
     return {
       uid: h.uid,
       heroId: h.defId,
@@ -931,6 +938,8 @@ function meterView(sim: Sim, view: ViewState): MeterView {
       wave,
       dps: seconds > 0.5 ? Math.round(h.waveDamage / seconds) : 0,
       run: Math.round(before + (live ? h.waveDamage : 0)),
+      bossWave,
+      bossRun: Math.round((view.bossDamage.run[h.uid] ?? 0) + (live ? bossWave : 0)),
     };
   });
   const key = view.meter.tab === 'wave' ? 'wave' : 'run';
@@ -944,6 +953,8 @@ function meterView(sim: Sim, view: ViewState): MeterView {
     rows,
     waveTotal: rows.reduce((t, r) => t + r.wave, 0),
     runTotal: rows.reduce((t, r) => t + r.run, 0),
+    bossWaveTotal: rows.reduce((t, r) => t + r.bossWave, 0),
+    bossRunTotal: rows.reduce((t, r) => t + r.bossRun, 0),
   };
 }
 

@@ -15,16 +15,16 @@ const LEVELS: { key: 'volume' | 'music' | 'effects' | 'voice'; label: string }[]
 ];
 
 const CONTROLS: [string, string][] = [
-  ['WASD · screen edge', 'Move the camera'],
+  ['WASD, screen edge', 'Move the camera'],
   ['Wheel', 'Zoom'],
   ['Click', 'Select a hero or an enemy'],
-  ['Right-click', 'Focus fire · send the Builder'],
-  ['Space', 'Start the wave · pause'],
+  ['Right-click', 'Focus fire, send the Builder'],
+  ['Space', 'Start the wave, pause'],
   ['1 2 3', 'Game speed'],
-  ['T I P', 'Tavern · Armoury · Portal'],
+  ['T I P', 'Tavern, Armoury, Portal'],
   ['M', 'Mute'],
   ['F2', 'Frame rate'],
-  ['Esc', 'Back · menu'],
+  ['Esc', 'Back, menu'],
 ];
 
 export function SettingsSheet() {

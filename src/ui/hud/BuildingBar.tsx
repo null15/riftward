@@ -16,7 +16,7 @@ export function BuildingBar() {
   const { command } = useSection('economy');
   const { openBuilding } = useActions();
   const status: Record<BuildingId, string> = {
-    tavern: `${shop.heroes.filter(Boolean).length} for hire · field ${command.used}/${command.cap}`,
+    tavern: `${shop.heroes.filter(Boolean).length} for hire, field ${command.used}/${command.cap}`,
     armoury: `${shop.items.filter(Boolean).length} for sale`,
     portal: `${top.contractsSigned} signed`,
   };

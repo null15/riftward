@@ -64,7 +64,7 @@ export function HeroCard() {
   const xpShare = hero.xpNeeded > 0 ? Math.min(1, hero.xp / hero.xpNeeded) : 1;
   const finish = hero.finish;
   const finishTip = tipProps({
-    title: `Unfinished · ${Math.floor((finish?.progress ?? 0) * 100)}%`,
+    title: `Unfinished ${Math.floor((finish?.progress ?? 0) * 100)}%`,
     lines: [
       'A new hero fights once the Builder has finished her: no attacks, spells or experience before that.',
       finish?.state === 'waiting' ? 'Right-click her on the field to send the Builder.' : 'She keeps her progress if the Builder is called away.',
@@ -88,7 +88,7 @@ export function HeroCard() {
         className="c-cls"
         {...tipProps({
           title: hero.title,
-          sub: `${rarityName(hero.rarity)} · ${ATTRIBUTE_NAME[hero.primary]}`,
+          sub: `${ATTRIBUTE_NAME[hero.primary]} hero, ${rarityName(hero.rarity)}`,
           titleClass: rarityClass(hero.rarity),
           lines: [...hero.innate, ...(bane ? [matchupSentence(bane)] : [])],
         })}
