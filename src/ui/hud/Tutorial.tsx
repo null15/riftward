@@ -13,7 +13,7 @@ function findAnchor(anchor: NonNullable<TipView['anchor']>): HTMLElement | null 
     command: '.hud .cs-cmd',
     tavern: '.hud .cs-tavern',
     // The star on the open hero card, else the star on her portrait in the console.
-    talent: document.querySelector('.hud .c-tal .node.ready') ? '.hud .c-tal .node.ready' : '.hud .cs-chips .tstar',
+    talent: document.querySelector('.hud .hc-tal .node.ready') ? '.hud .hc-tal .node.ready' : '.hud .cs-chips .tstar',
   };
   // A building's tip points at its window while the window is open, else at its way in that is always on screen:
   // the console's Armoury button, the Portal's contracts counter on the top bar.
@@ -98,14 +98,22 @@ export function TipCallout() {
           arrowX = clamp(cx - x, 16, w - 16);
         }
         // Never over an open window (a building, a card): the plate moves to the window's left, its arrow
-        // pointing right at the target.
+        // pointing right at the target. Over the panels on the bottom edge (the console, the hero card) it
+        // stands above the panel instead.
         const py = clamp(y, 8, height - h - 8);
-        for (const win of document.querySelectorAll<HTMLElement>('.hud .win, .hud .card')) {
+        for (const win of document.querySelectorAll<HTMLElement>('.hud .win, .hud .hcard, .hud .console')) {
           const b = win.getBoundingClientRect();
           const wl = b.left / zoom;
           const wt = b.top / zoom;
           const wr = b.right / zoom;
           const wb = b.bottom / zoom;
+          if (x < wr && x + w > wl && py < wb && py + h > wt && !win.classList.contains('win')) {
+            x = clamp(cx - w / 2, 8, width - w - 8);
+            y = wt - 14 - h;
+            arrowX = clamp(cx - x, 16, w - 16);
+            side = 'above';
+            break;
+          }
           if (x < wr && x + w > wl && py < wb && py + h > wt) {
             x = Math.max(8, wl - w - 14);
             y = clamp((top + bottom) / 2 - h / 2, TOP_BAR, height - h - 8);

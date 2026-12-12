@@ -5,7 +5,7 @@ import { BuildingWindow } from '@/ui/hud/Buildings';
 import { Console } from '@/ui/hud/Console';
 import { EnemyCard } from '@/ui/hud/EnemyCard';
 import { GroupPanel, PlacingPrompt, WaveDock } from '@/ui/hud/General';
-import { HeroCard, Stash } from '@/ui/hud/HeroCard';
+import { HeroCard } from '@/ui/hud/HeroCard';
 import { IconSheet, Tooltip } from '@/ui/hud/kit';
 import { DamageMeter } from '@/ui/hud/Meter';
 import { MvpCutIn, TalentPick } from '@/ui/hud/Moments';
@@ -56,7 +56,7 @@ function useHudScale(): HudScale {
  * selected: the top bar with the wave dock under it (Start wave, speed, the next
  * waves), the damage meter, and the console at the bottom centre (Builder, heroes,
  * Tavern offers, stash, merge; asks A42 and A43). A selected hero swaps the
- * console and the meter for her card and the stash. The Armoury and the Portal
+ * console for her card in the same place, with the stash above her items. The Armoury and the Portal
  * open their own windows; the Tavern lights its row of the console.
  */
 function Modes() {
@@ -79,7 +79,8 @@ function Modes() {
         !pick && (
           <>
             <HeroCard />
-            <Stash />
+            {!enemy && <DamageMeter />}
+            <EnemyCard />
           </>
         )
       ) : (

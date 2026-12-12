@@ -175,7 +175,15 @@ export interface HeroView {
   attributes: { key: Attribute; label: string; value: number }[];
   stats: { label: string; value: string }[];
   /** The eight numbers on the hero card, in reading order (left column then right, row by row); `hi` marks the primary attribute. */
-  card: { label: string; value: string; hi: boolean; /** What the number means, shown on hover. */ tip: TipLine[] }[];
+  card: {
+    label: string;
+    value: string;
+    hi: boolean;
+    /** A small second number after the value: what items and talents add to an attribute, a critical hit's multiplier. */
+    extra?: string;
+    /** What the number means, shown on hover. */
+    tip: TipLine[];
+  }[];
   innate: string[];
   talents: TalentSlotView[];
   items: (ItemView | null)[];
@@ -700,6 +708,8 @@ export interface MatchupView {
   strong: ArmorMatchView[];
   /** Armour types that resist her, most resistant first. */
   weak: ArmorMatchView[];
+  /** Her multiplier against every armour type, in the damage table's order (the hero card's table). */
+  table: ArmorMatchView[];
 }
 
 export interface WaveEnemyView {

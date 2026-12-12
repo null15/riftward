@@ -172,7 +172,7 @@
 .hud .cs-buycmd .ico { width: 15px; height: 15px; color: #8be6a3; }
 .hud .cs-tavern { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)) 40px; gap: 6px; padding: 6px; min-height: 0; transition: box-shadow 200ms; }
 .hud .console.tavern-on .cs-tavern { box-shadow: inset 0 0 0 1.5px var(--accent), 0 0 14px rgba(var(--accent-rgb), 0.45); }
-.hud .cs-offer { position: relative; display: grid; grid-template-columns: 46px minmax(0, 1fr); gap: 7px; padding: 4px; border-radius: 4px; cursor: pointer; min-width: 0;
+.hud .cs-offer { position: relative; display: grid; grid-template-columns: 40px minmax(0, 1fr); gap: 6px; padding: 4px; border-radius: 4px; cursor: pointer; min-width: 0;
   background: linear-gradient(#232930, #171b20); border: 1px solid var(--edge-lo); box-shadow: 0 0 0 1px var(--shadow); }
 .hud .cs-offer:hover:not([aria-disabled='true']) { border-color: #aab4bf; background: linear-gradient(#2b323a, #1b2026); }
 .hud .cs-offer:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
@@ -417,26 +417,6 @@
 .hud .big > img { object-position: 50% 30%; }
 
 /* Hero card: portrait beside the name, stats in a well, the 2 by 3 inventory beside talents and orders. */
-.hud .card { right: 16px; top: 106px; width: 368px; height: min(480px, calc(100% - 120px)); }
-.hud .card > .body { padding: 52px 20px 16px; display: grid; grid-template-columns: 112px minmax(0, 1fr); column-gap: 16px;
-  grid-template-rows: 64px 48px auto auto auto; grid-template-areas: "port cls" "port lvl" "stats stats" "inv tal" "inv ord"; align-content: start; }
-.hud .c-port { grid-area: port; display: flex; }
-.hud .c-port .big { width: 112px; height: 112px; }
-.hud .c-cls { grid-area: cls; margin-top: 4px; min-width: 0; }
-.hud .c-cls .cls { font-size: var(--fs-head); font-family: var(--fc); font-weight: 600; line-height: 1.2; }
-.hud .c-lvl { grid-area: lvl; align-self: end; display: flex; align-items: center; gap: 10px; height: 24px; }
-.hud .c-lvl .xp { flex: 1; }
-.hud .c-stats { grid-area: stats; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); margin-top: 12px; }
-.hud .c-stats > div { display: flex; align-items: center; justify-content: space-between; height: 28px; }
-.hud .c-stats .hi .sub, .hud .c-stats .hi .nm { color: var(--accent); }
-.hud .c-inv { grid-area: inv; display: grid; grid-template-columns: repeat(2, 44px); gap: 8px; justify-content: start; align-content: start; margin-top: 16px; }
-.hud .c-inv .slot { width: 44px; height: 44px; }
-.hud .c-tal { grid-area: tal; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; margin-top: 16px; align-content: start; }
-.hud .c-tal .lab { flex: 0 0 100%; height: 20px; line-height: 20px; font-size: var(--fs-body); }
-.hud .c-tal .node { width: 36px; height: 36px; }
-.hud .c-tal .node.ready { width: 44px; height: 44px; }
-.hud .c-ord { grid-area: ord; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; align-content: start; }
-.hud .c-ord .btn { padding-right: 8px; }
 .hud .xp { height: 8px; border-radius: 2px; background: #0c0f12; box-shadow: inset 0 0 0 1px #3d4650; overflow: hidden; }
 .hud .xp > i { display: block; height: 100%; background: linear-gradient(90deg, var(--accent-deep), var(--accent)); }
 .hud .well { padding: 8px 12px; column-gap: 24px; border-radius: 4px; background: rgba(6, 8, 10, 0.5); box-shadow: inset 0 0 0 1px #2b323a, inset 0 2px 8px rgba(0, 0, 0, 0.5); }
@@ -1167,16 +1147,11 @@
 .hud .enemy-card .e-traits { margin: 10px 4px 0; padding: 0; list-style: none; font: 500 var(--fs-body)/1.3 var(--f); color: var(--ink); }
 .hud .enemy-card .e-traits li { position: relative; padding-left: 14px; margin-top: 4px; }
 .hud .enemy-card .e-traits li::before { content: ''; position: absolute; left: 2px; top: 7px; width: 5px; height: 5px; transform: rotate(45deg); background: var(--ink-lo); }
-.hud .c-ord .wide { grid-column: span 2; }
 
 /* Builder: the player's unit that owns focus fire. */
 
 /* Unfinished heroes (DESIGN.md 3.2): a pale portrait with the Builder's progress in a small well. */
 .hud .medal.unfinished > img { filter: saturate(0.2) brightness(1.08) contrast(0.82); }
-.hud .c-port .fin { position: absolute; left: 6px; right: 6px; bottom: 6px; display: flex; align-items: center; gap: 6px; padding: 4px 6px;
-  border-radius: 3px; background: rgba(6, 8, 10, 0.78); box-shadow: inset 0 0 0 1px #2b323a, inset 0 2px 6px rgba(0, 0, 0, 0.5); z-index: 1; }
-.hud .c-port .fin .xp { flex: 1; height: 6px; }
-.hud .c-port .fin .num { font: 700 var(--fs-body)/1 var(--f); color: var(--ink-hi); min-width: 34px; text-align: right; }
 .hud .fin-line.waiting { color: #f0c779; }
 .hud .fin-line.walking, .hud .fin-line.working { color: var(--accent); }
 .hud .chip .fin-chip { position: absolute; left: 4px; right: 4px; bottom: 4px; height: 5px; border-radius: 2px; background: #0c0f12;
@@ -1230,3 +1205,52 @@
 .hud .meter .m-last b { font-weight: 700; }
 @media (prefers-reduced-motion: reduce) { .hud .meter .m-bar > i { transition: none; } }
 
+/* The hero card (round 5 mockup 03-hero): the console's place and width, her figure raised above the plate;
+   level, experience, mana and talents under it; name, attribute, class and orders on top; her numbers, her
+   damage against each armour type and her items below. */
+.hud .hcard { position: absolute; left: 50%; bottom: 0; transform: translateX(-50%); width: min(900px, calc(100% - 24px)); height: calc(var(--console-h) + 18px);
+  display: grid; grid-template-columns: 168px minmax(0, 1.3fr) minmax(0, 1fr) 150px; grid-template-rows: 34px minmax(0, 1fr); gap: 8px 10px; padding: 8px 12px 10px; border-radius: 6px 6px 0 0; }
+.hud .hc-left { grid-row: 1 / -1; display: flex; flex-direction: column; gap: 6px; margin-top: -50px; min-width: 0; }
+.hud .hc-port { width: 168px; height: 118px; border-color: #8d98a4; background: radial-gradient(120% 90% at 50% 20%, #2c3540, #0e1114); overflow: hidden; }
+.hud .hc-port > img { object-fit: cover; object-position: 50% 6%; }
+.hud .hc-port .fin { position: absolute; left: 6px; right: 6px; bottom: 6px; display: flex; align-items: center; gap: 6px; padding: 4px 6px; border-radius: 3px; background: rgba(6, 8, 10, 0.8); }
+.hud .hc-port .fin .xp { flex: 1; height: 6px; }
+.hud .hc-port .fin .num { font: 700 var(--fs-cap)/1 var(--f); color: var(--ink-hi); }
+.hud .hc-lvl { display: flex; align-items: center; gap: 8px; height: 30px; padding: 0 6px; border-radius: 4px; background: rgba(8, 10, 12, 0.5); }
+.hud .hc-lv { font: 700 var(--fs-value)/1 var(--f); color: var(--ink-hi); min-width: 18px; text-align: center; }
+.hud .hc-bars { flex: 1; display: flex; flex-direction: column; gap: 4px; }
+.hud .hc-bars .xp { height: 6px; }
+.hud .hc-bars .xp.mana > i { background: linear-gradient(90deg, #5a4fc4, #a99bff); }
+.hud .hc-tal { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+.hud .hc-tal .node { width: 100%; height: 38px; }
+.hud .hc-head { grid-column: 2 / -1; display: flex; align-items: center; gap: 8px; min-width: 0; }
+.hud .hc-name { font: 600 var(--fs-head)/1 var(--fc); color: var(--ink-hi); text-shadow: 0 1px 2px #000; flex: none; }
+.hud .hc-attr { display: flex; align-items: center; gap: 4px; flex: none; }
+.hud .hc-attr .ico { width: 16px; height: 16px; }
+.hud .hc-cls { color: var(--ink-lo); min-width: 0; flex: 1; }
+.hud .hc-ord { display: flex; gap: 6px; flex: none; }
+.hud .hc-ord .btn { height: 32px; padding: 0 7px 0 18px; gap: 4px; }
+.hud .hc-ord .btn .ico { width: 15px; height: 15px; }
+.hud .hc-ord .gold { margin-left: 2px; }
+.hud .hcard .hc-head > .x { flex: none; margin-left: -2px; }
+.hud .hc-stats { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0 14px; padding: 6px 10px; align-content: center; }
+.hud .hc-col { display: flex; flex-direction: column; min-width: 0; }
+.hud .hc-stat { display: flex; align-items: center; gap: 6px; height: 26px; min-width: 0; }
+.hud .hc-stat .ico { width: 15px; height: 15px; color: #8d98a4; }
+.hud .hc-stat .lb { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.hud .hc-stat .v { font: 700 var(--fs-body)/1 var(--f); color: var(--ink-hi); white-space: nowrap; }
+.hud .hc-stat .v em { font-style: normal; font-weight: 600; font-size: var(--fs-cap); margin-left: 4px; color: #c9d2da; }
+.hud .hc-stat .v em.up { color: #8be6a3; } .hud .hc-stat .v em.dn { color: #ff8f8f; }
+.hud .hc-stat.hi .lb, .hud .hc-stat.hi .v { color: inherit; }
+.hud .hc-armor { display: flex; flex-direction: column; justify-content: center; padding: 4px 10px; min-width: 0; font: 600 var(--fs-cap)/1 var(--f); }
+.hud .hc-atk { display: flex; align-items: center; gap: 6px; height: 19px; font: 700 var(--fs-cap)/1 var(--f); }
+.hud .hc-atk .ico { width: 14px; height: 14px; }
+.hud .hc-ar { display: flex; align-items: center; gap: 6px; height: 16px; color: var(--ink); }
+.hud .hc-ar .ico { width: 13px; height: 13px; color: #8d98a4; }
+.hud .hc-ar .lb { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.hud .hc-ar .v { font-weight: 700; } .hud .hc-ar .v.up { color: #8be6a3; } .hud .hc-ar .v.dn { color: #ff8f8f; }
+.hud .hc-items { display: flex; flex-direction: column; gap: 4px; }
+.hud .hc-inv { display: grid; grid-template-columns: repeat(3, 44px); gap: 6px; }
+.hud .hc-inv .slot { width: 44px; height: 44px; }
+/* The stash rides above the card's items, so a click hands an item over without leaving her card. */
+.hud .hcard > .stash { position: absolute; right: 0; bottom: calc(100% + 10px); left: auto; top: auto; }

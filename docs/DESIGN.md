@@ -219,8 +219,16 @@ Consequences:
   (Enter; Escape closes it). The Tavern has no window: T, the Tavern on the
   map and the Command badge light the console's Tavern row. The Builder has
   no window either, and the building bar and the roster column are gone.
-  Selecting a hero still swaps the console for her card (the round 5 hero
-  card is next).
+  Selecting a hero swaps the console for her card in the same place
+  (`HeroCard.tsx`, round 5 mockup `03-hero`): her figure raised above the
+  plate with level, experience, mana and the four talent slots under it;
+  her first name, main attribute (icon and word in its colour) and class,
+  then Train (L), Move (M), Bench (B) and Sell (X); her numbers in two
+  columns (attributes, main first, with what items and talents add in
+  green; then Mana; Damage, Speed, Range and Critical with its
+  multiplier), her attack type with her damage against every armour type
+  (above 100% green, below red), and her six item slots. The stash rides
+  above her items while she is selected; a click gives her an item.
 - **HUD mockups, round 4 (2026-12-12, owner picked 01 and 07):** ten
   variations of skin B in `docs/mockups/hud4`, each in three states (nothing
   selected, Kaede selected, Tavern clicked); renders in

@@ -271,8 +271,8 @@ function TavernRow() {
         <div className={`cs-art ${rarityFrame(offer.rarity)}`}>{art && <img src={art} alt="" draggable={false} />}</div>
         <div className="cs-of">
           <div className={`nm ell ${rarityClass(offer.rarity)}`}>{offer.name.split(' ')[0]}</div>
+          {/* The word alone, in its colour: "Intelligence" with an icon does not fit the card. */}
           <div className={`cs-tag tone-${offer.primary}`}>
-            <Icon name={`a-${offer.primary}`} />
             <span className="ell">{ATTRIBUTE_NAME[offer.primary]}</span>
           </div>
           {bane && (

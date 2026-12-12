@@ -8,6 +8,7 @@ import { accountTitle, everCleared, highestTier, levelRewards, levelXp, prestige
 import { capacity, equipBlocker, unequipBlocker, unlocked, unlockText, usedCapacity } from '@/meta/runes';
 import { startLives } from '@/sim/perks';
 import {
+  ARMOR_TYPES,
   RARITIES,
   attacksResistedBy,
   enemyModsFor,
@@ -342,7 +343,12 @@ function heroView(sim: Sim, view: ViewState): HeroView | null {
       { label: 'Her mana per second now', value: num(Math.round(st.manaRegen * 10) / 10), tone: 'mana' },
     ],
   };
-  const attribute = (key: Attribute) => ({ label: ATTRIBUTE_CARD[key], value: String(Math.round(st[key])), hi: key === def.primary, tip: attributeTip[key] });
+  // What items and talents add on top of her base and level growth, shown small after the value.
+  const bonus = (key: Attribute): string | undefined => {
+    const extra = Math.round(st[key]) - Math.round(def.baseAttributes[key] + def.growth[key] * (hero.level - 1));
+    return extra > 0 ? `+${extra}` : extra < 0 ? `${extra}` : undefined;
+  };
+  const attribute = (key: Attribute) => ({ label: ATTRIBUTE_CARD[key], value: String(Math.round(st[key])), hi: key === def.primary, extra: bonus(key), tip: attributeTip[key] });
   return {
     uid: hero.uid,
     heroId: def.id,
@@ -384,6 +390,7 @@ function heroView(sim: Sim, view: ViewState): HeroView | null {
         label: 'Critical',
         value: percent(Math.round(st.critChance * 100) / 100),
         hi: false,
+        extra: `×${num(st.critMultiplier)}`,
         tip: [
           'Chance that an attack is a critical hit.',
           { label: 'Critical damage', value: `×${num(st.critMultiplier)}`, tone: 'gold' },
@@ -854,6 +861,7 @@ function matchupView(sim: Sim, heroId: string, fullName: string, attack: AttackT
     attackName: ATTACK_TYPE_NAMES[attack],
     strong: strongAgainst(sim.content, attack).map((a) => armorMatch(sim, attack, a)),
     weak: weakAgainst(sim.content, attack).map((a) => armorMatch(sim, attack, a)),
+    table: ARMOR_TYPES.map((a) => armorMatch(sim, attack, a)),
   };
 }
 
