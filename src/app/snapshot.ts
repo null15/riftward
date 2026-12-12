@@ -7,6 +7,7 @@ import {
   RARITIES,
   commandPrice,
   dropChance,
+  movePrice,
   nextRarity,
   trainPrice,
   waveMakeup,
@@ -23,6 +24,7 @@ import type {
   ContractsView,
   EconomyView,
   EnemyView,
+  FinishState,
   HeroView,
   HudSnapshot,
   ItemView,
@@ -192,6 +194,7 @@ function rosterView(sim: Sim, view: ViewState): RosterView {
       color: def.visual.color,
       level: h.level,
       onField: index < s.heroes.length,
+      progress: index < s.heroes.length && h.progress < 1 ? h.progress : null,
       talentReady: h.offers.some((o) => o !== null),
       waveDamage: Math.round(h.waveDamage),
       waveKills: h.waveKills,
@@ -237,6 +240,7 @@ function heroView(sim: Sim, view: ViewState): HeroView | null {
   const balance = sim.content.balance;
   const st = hero.stats;
   const maxed = hero.level >= balance.levelCap;
+  const onField = s.heroes.includes(hero);
   const k = balance.attr;
   const pct = (x: number) => percent(Math.round(x * 1000) / 1000);
   const mainLine = (key: Attribute) =>
@@ -267,7 +271,7 @@ function heroView(sim: Sim, view: ViewState): HeroView | null {
     rarity: def.rarity,
     primary: def.primary,
     color: def.visual.color,
-    onField: s.heroes.includes(hero),
+    onField,
     level: hero.level,
     levelCap: balance.levelCap,
     xp: maxed ? 0 : Math.floor(hero.xp),
@@ -314,7 +318,17 @@ function heroView(sim: Sim, view: ViewState): HeroView | null {
     items: hero.items.map((item) => (item ? itemView(sim, item) : null)),
     prep: s.phase === 'prep',
     sellValue: Math.floor(balance.shop.heroPrice[def.rarity] * balance.shop.sellRefund),
+    finish: onField && hero.progress < 1 ? { progress: hero.progress, state: finishState(sim, hero) } : null,
+    movePrice: onField ? movePrice(sim, hero) : null,
+    canMove: s.phase === 'prep' && (!onField || s.gold >= movePrice(sim, hero)),
   };
+}
+
+/** What the Builder does about an unfinished hero. */
+function finishState(sim: Sim, hero: HeroState): FinishState {
+  const b = sim.state.builder;
+  if (b.job !== hero.uid) return 'waiting';
+  return b.working ? 'working' : 'walking';
 }
 
 function stashView(sim: Sim, view: ViewState): StashView {
@@ -515,12 +529,17 @@ export function enemyView(sim: Sim, view: ViewState): EnemyView | null {
 }
 
 function builderView(sim: Sim, view: ViewState): BuilderView {
-  const focusId = sim.state.focusId;
-  const enemy = focusId === null ? undefined : sim.state.enemies.find((e) => e.id === focusId && e.hp > 0);
+  const s = sim.state;
+  const focusId = s.focusId;
+  const enemy = focusId === null ? undefined : s.enemies.find((e) => e.id === focusId && e.hp > 0);
+  const name = (hero: HeroState) => sim.heroDefs.get(hero.defId)!.name;
+  const job = s.builder.job === null ? undefined : s.heroes.find((h) => h.uid === s.builder.job);
   return {
     selected: view.builder,
     targeting: view.targeting,
     focus: enemy ? (sim.enemyDefs.get(enemy.defId)?.name ?? null) : null,
+    job: job ? { name: name(job), progress: job.progress, working: s.builder.working } : null,
+    waiting: s.heroes.filter((h) => h.progress < 1 && h !== job).map(name),
   };
 }
 

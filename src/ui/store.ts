@@ -92,6 +92,8 @@ export interface RosterHeroView {
   color: string;
   level: number;
   onField: boolean;
+  /** On the field but not finished by the Builder yet: her progress 0 to 1. Null when finished or benched. */
+  progress: number | null;
   /** A talent offer waits for a pick. */
   talentReady: boolean;
   waveDamage: number;
@@ -147,7 +149,16 @@ export interface HeroView {
   /** Moving, benching and selling are for the prep phase. */
   prep: boolean;
   sellValue: number;
+  /** Unfinished on the field: her progress 0 to 1 and what the Builder does about her. Null when finished or benched. */
+  finish: { progress: number; state: FinishState } | null;
+  /** Gold for her next move on the field, null on the bench (placing from the bench is free). */
+  movePrice: number | null;
+  /** She can be moved now: between waves, with the gold. */
+  canMove: boolean;
 }
+
+/** working: the Builder stands beside her and works. walking: it is on its way to her. waiting: it is busy elsewhere or idle. */
+export type FinishState = 'working' | 'walking' | 'waiting';
 
 /** The Builder: the player's unit that gives the focus-fire order (src/render/builder.ts). */
 export interface BuilderView {
@@ -156,6 +167,10 @@ export interface BuilderView {
   targeting: boolean;
   /** Name of the enemy under the standing order, or null. */
   focus: string | null;
+  /** The hero it is sent to finish, or null when idle. */
+  job: { name: string; progress: number; working: boolean } | null;
+  /** Unfinished heroes on the field it is not working on. */
+  waiting: string[];
 }
 
 /** The enemy the player clicked: what it is, how tough it is and what is on it right now. */

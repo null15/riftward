@@ -167,13 +167,13 @@ describe('HUD snapshot', () => {
 
   it('shows the Builder, its armed order and the name of the focused enemy', () => {
     const sim = newSim();
-    expect(buildSnapshot(sim, newViewState(), account).builder).toEqual({ selected: false, targeting: false, focus: null });
+    expect(buildSnapshot(sim, newViewState(), account).builder).toEqual({ selected: false, targeting: false, focus: null, job: null, waiting: [] });
     dispatch(sim, { type: 'startWave' });
     for (let i = 0; i < 600 && sim.state.enemies.length === 0; i++) step(sim);
     const enemy = sim.state.enemies[0]!;
     dispatch(sim, { type: 'setFocus', enemyId: enemy.id });
     const view = { ...newViewState(), builder: true, targeting: true };
-    expect(buildSnapshot(sim, view, account).builder).toEqual({ selected: true, targeting: true, focus: sim.enemyDefs.get(enemy.defId)!.name });
+    expect(buildSnapshot(sim, view, account).builder).toMatchObject({ selected: true, targeting: true, focus: sim.enemyDefs.get(enemy.defId)!.name });
   });
 
   it('still builds after a lost run', () => {

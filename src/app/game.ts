@@ -107,6 +107,15 @@ export function startGame(root: HTMLElement): void {
         run.view.targeting = false;
         actions.send({ type: 'setFocus', enemyId });
       },
+      // Right-click is the Builder's channel (owner, 2026-12-12): on an unfinished hero it sends the Builder
+      // to finish her, whatever is selected; on open ground it walks the Builder there while it is selected.
+      onHeroRightClick: (heroUid) => {
+        const hero = run.sim.state.heroes.find((h) => h.uid === heroUid);
+        if (hero && hero.progress < 1) actions.send({ type: 'builderFinish', heroUid });
+      },
+      onGroundRightClick: (col, row) => {
+        if (run.view.builder) actions.send({ type: 'builderMove', col, row });
+      },
     });
     return { sim, battlefield, view: { ...newViewState(), titleOpen }, signed: new Map(), finished: false };
   }
@@ -366,8 +375,7 @@ export function startGame(root: HTMLElement): void {
     },
     selectBuilder(pan) {
       const { view, sim } = run;
-      const spot = sim.map.def.builder;
-      if (pan && spot) run.battlefield.lookAt(spot[0], spot[1]);
+      if (pan) run.battlefield.lookAt(Math.floor(sim.state.builder.x), Math.floor(sim.state.builder.y));
       view.selectedUid = null;
       view.placingUid = null;
       view.groupUids = [];
@@ -534,8 +542,8 @@ export function startGame(root: HTMLElement): void {
       refresh();
     }
 
-    // Interpolate between the last two steps during combat (a paused frame keeps its place); otherwise show the latest state.
-    run.battlefield.render(sim.state.phase === 'combat' ? accumulator / DT : 1, dt);
+    // Interpolate between the last two steps (a paused frame keeps its place); the Builder walks in prep too.
+    run.battlefield.render(sim.state.phase === 'combat' || sim.state.phase === 'prep' ? accumulator / DT : 1, dt);
     requestAnimationFrame(frame);
   }
 
@@ -553,9 +561,10 @@ export function startGame(root: HTMLElement): void {
       },
       /** Sends a command the way the HUD does. */
       send: actions.send,
-      /** Plays up to `seconds` of the running wave at once. */
+      /** Plays up to `seconds` of the running wave, or of the Builder's work between waves, at once. */
       advance(seconds: number) {
-        for (let i = 0; i < Math.round(seconds / DT) && run.sim.state.phase === 'combat'; i++) {
+        const phase = run.sim.state.phase;
+        for (let i = 0; i < Math.round(seconds / DT) && run.sim.state.phase === phase && (phase === 'combat' || phase === 'prep'); i++) {
           step(run.sim);
           flush();
         }

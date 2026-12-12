@@ -36,16 +36,25 @@ export function Roster() {
           aria-label={hero.name}
           {...tipProps({
             title: hero.name,
-            sub: `Level ${hero.level}${hero.onField ? '' : ' · on the bench'}`,
-            lines: [hero.talentReady ? 'A talent is waiting.' : '', hero.onField ? '' : 'Click, then click the lawn to place her.'].filter(Boolean),
+            sub: `Level ${hero.level}${hero.onField ? (hero.progress !== null ? ` · unfinished, ${Math.floor(hero.progress * 100)}%` : '') : ' · on the bench'}`,
+            lines: [
+              hero.talentReady ? 'A talent is waiting.' : '',
+              hero.onField ? '' : 'Click, then click any grass cell to place her.',
+              hero.progress !== null ? 'Right-click her on the field to send the Builder.' : '',
+            ].filter(Boolean),
           })}
         >
           <Portrait
             heroId={hero.heroId}
-            className={`chip ${hero.onField ? '' : 'bench'} ${roster.placingUid === hero.uid || roster.groupUids.includes(hero.uid) ? 'placing' : ''}`}
+            className={`chip ${hero.onField ? '' : 'bench'} ${hero.progress !== null ? 'unfinished' : ''} ${roster.placingUid === hero.uid || roster.groupUids.includes(hero.uid) ? 'placing' : ''}`}
           >
             <span className="lv num">{hero.level}</span>
             {hero.talentReady && <Icon name="star" className="tstar" />}
+            {hero.progress !== null && (
+              <span className="fin-chip">
+                <i style={{ width: `${Math.max(4, hero.progress * 100)}%` }} />
+              </span>
+            )}
           </Portrait>
         </button>
       ))}
@@ -62,8 +71,8 @@ export function PlacingPrompt() {
     <div className="plate placing-tip" role="status">
       <Portrait heroId={hero.heroId} className="chip" />
       <div>
-        <div className="cap">Place {hero.name}</div>
-        <div className="sub">Click a lit lawn tile. Esc keeps her on the bench.</div>
+        <div className="cap">{hero.onField ? 'Move' : 'Place'} {hero.name}</div>
+        <div className="sub">{hero.onField ? 'Click a lit cell to move her there.' : 'Click any lit grass cell. Esc keeps her on the bench.'}</div>
       </div>
     </div>
   );
@@ -110,8 +119,10 @@ const WAVE_TAG = { normal: null, elite: 'Elite', boss: 'Boss', final: 'Final bos
 export function NextWave() {
   const top = useSection('top');
   const economy = useSection('economy');
+  const roster = useSection('roster');
   const next = economy.nextWave;
-  if (top.phase !== 'prep' || !next) return null;
+  // The placing prompt takes the same spot while a hero waits for a cell.
+  if (top.phase !== 'prep' || !next || roster.placingUid !== null) return null;
   const tag = WAVE_TAG[next.kind];
   return (
     <div className="plate pe nextwave">

@@ -21,20 +21,34 @@ import {
 /**
  * The Builder: the player's own unit on the map (owner, 2026-12-12: "Builder should have the focus fire
  * ability. All towers focus the unit the builder focus fire on. First initial builder can be a simple boring
- * stickman"). A plain chalk stickman with an ink outline that stands on its own cell off the road. It does not
- * move or build. When a focus-fire order is given it turns, points at the enemy and a line runs from its hand
- * to the target; a mark then hangs over the focused enemy for as long as the order stands.
+ * stickman"; second playtest: "Builder should be able to move"). A plain chalk stickman with an ink outline.
+ * It walks where the sim puts it (src/sim/builder.ts) with a simple gait, facing where it goes. Beside an
+ * unfinished hero it works: it leans in and sketches her in the air with its chalk hand. When a focus-fire
+ * order is given it turns, points at the enemy and a line runs from its hand to the target; a mark then hangs
+ * over the focused enemy for as long as the order stands.
  */
 export interface Builder {
   /** True when the ray hits the Builder: a generous invisible column around the figure. */
   pick(raycaster: Raycaster): boolean;
   setSelected(on: boolean): void;
   /**
-   * Once per frame. `target` is the focused enemy's body centre in world units and `top` the height above
-   * which the mark hangs, or null without an order. `newOrder` is true on the frame an order is given.
+   * Once per frame. `pose` is where the Builder stands (world units, on the ground) and what it does.
+   * `target` is the focused enemy's body centre in world units and `top` the height above which the mark
+   * hangs, or null without an order. `newOrder` is true on the frame an order is given.
    */
-  update(dt: number, clock: number, target: Vector3 | null, top: number, newOrder: boolean): void;
+  update(dt: number, clock: number, pose: BuilderPose, target: Vector3 | null, top: number, newOrder: boolean): void;
+  /** Where the chalk hand is now, in world units (for the work sparks). */
+  hand(out: Vector3): Vector3;
   dispose(): void;
+}
+
+export interface BuilderPose {
+  x: number;
+  z: number;
+  /** Walking speed in world units per second this frame, 0 when standing. */
+  speed: number;
+  /** The hero it works on, at her feet in world units, or null when it does not work. */
+  work: Vector3 | null;
 }
 
 const BODY = '#ece6da';
@@ -49,8 +63,12 @@ const GESTURE = 1.1;
 const LINE = 0.55;
 const SHOULDER_Y = 1.36;
 const ARM_LENGTH = 0.58;
+/** World units walked per full stride cycle (two steps). */
+const STRIDE = 1.5;
+/** Largest swing of a leg in radians at full walking speed. */
+const LEG_SWING = 0.55;
 
-export function createBuilder(scene: Object3D, x: number, groundY: number, z: number): Builder {
+export function createBuilder(scene: Object3D, groundY: number): Builder {
   const owned: (BufferGeometry | Material)[] = [];
   const track = <T extends BufferGeometry | Material>(thing: T): T => {
     owned.push(thing);
@@ -67,7 +85,7 @@ export function createBuilder(scene: Object3D, x: number, groundY: number, z: nu
   };
 
   const root = new Group();
-  root.position.set(x, groundY, z);
+  root.position.set(0, groundY, 0);
   scene.add(root);
 
   /** A body part with its outline, hung from `parent` at `y`. */
@@ -128,11 +146,17 @@ export function createBuilder(scene: Object3D, x: number, groundY: number, z: nu
   mark.visible = false;
   scene.add(mark);
 
-  let yaw = Math.atan2(-x, -z); // face the middle of the map until there is an order
+  let yaw = 0;
+  let placed = false;
+  /** Walk cycle phase in radians, and how much of the gait shows (eases in and out). */
+  let stride = 0;
+  let walk = 0;
+  /** How far into the working pose it is, 0 to 1. */
+  let work = 0;
   let gesture = 0;
   let lineTime = 0;
   let pop = 0;
-  const hand = new Vector3();
+  const handAt = new Vector3();
   const towards = new Vector3();
   const up = new Vector3(0, 1, 0);
 
@@ -145,7 +169,7 @@ export function createBuilder(scene: Object3D, x: number, groundY: number, z: nu
       ring.visible = on;
     },
 
-    update(dt, clock, target, top, newOrder) {
+    update(dt, clock, pose, target, top, newOrder) {
       if (newOrder && target) {
         gesture = GESTURE;
         lineTime = LINE;
@@ -155,26 +179,58 @@ export function createBuilder(scene: Object3D, x: number, groundY: number, z: nu
       lineTime = Math.max(0, lineTime - dt);
       pop = Math.max(0, pop - dt * 3);
 
-      // Turn towards the target, or back towards the middle of the map.
-      const dx = (target ? target.x : 0) - x;
-      const dz = (target ? target.z : 0) - z;
-      const want = Math.atan2(dx, dz);
-      let turn = want - yaw;
-      turn = Math.atan2(Math.sin(turn), Math.cos(turn));
-      yaw += turn * Math.min(1, dt * 8);
+      // Facing: where it walks, else the hero it works on, else the focus target; standing idle it keeps its facing.
+      const moved = Math.hypot(pose.x - root.position.x, pose.z - root.position.z);
+      let face: number | null = null;
+      if (!placed) {
+        yaw = Math.atan2(-pose.x, -pose.z); // the middle of the map
+        placed = true;
+      } else if (pose.speed > 0.05 && moved > 1e-4) face = Math.atan2(pose.x - root.position.x, pose.z - root.position.z);
+      else if (pose.work) face = Math.atan2(pose.work.x - pose.x, pose.work.z - pose.z);
+      else if (target) face = Math.atan2(target.x - pose.x, target.z - pose.z);
+      root.position.set(pose.x, groundY, pose.z);
+      if (face !== null) {
+        let turn = face - yaw;
+        turn = Math.atan2(Math.sin(turn), Math.cos(turn));
+        yaw += turn * Math.min(1, dt * 10);
+      }
       root.rotation.y = yaw;
+      const dx = (target ? target.x : 0) - pose.x;
+      const dz = (target ? target.z : 0) - pose.z;
 
-      // Idle: a slow breath and a little sway of the arms.
-      torso.position.y = Math.sin(clock * 2.2) * 0.015;
+      // Gait: the legs swing with the distance walked, the arms against them, and the body bobs twice a stride.
+      walk += ((pose.speed > 0.05 ? 1 : 0) - walk) * Math.min(1, dt * 10);
+      stride += (moved / STRIDE) * Math.PI * 2;
+      const swing = Math.sin(stride) * LEG_SWING * walk;
+      legL.rotation.x = swing;
+      legR.rotation.x = -swing;
+      work += ((pose.work ? 1 : 0) - work) * Math.min(1, dt * 6);
+
+      // Idle: a slow breath and a little sway of the arms. Walking: a bob. Working: a lean towards her.
+      const bob = Math.sin(clock * 2.2) * 0.015 * (1 - walk) + Math.abs(Math.cos(stride)) * 0.05 * walk;
+      const lean = 0.2 * work + 0.05 * walk;
+      torso.position.y = bob;
+      torso.rotation.x = lean;
+      // The shoulders ride on the leaning, bobbing body.
+      for (const [arm, side] of [
+        [armL, -0.12],
+        [armR, 0.12],
+      ] as const) {
+        arm.position.set(side, bob + SHOULDER_Y * Math.cos(lean), SHOULDER_Y * Math.sin(lean));
+      }
       armL.rotation.z = restL - Math.sin(clock * 1.5) * 0.04;
-      armL.rotation.x = 0;
+      armL.rotation.x = -swing * 0.8 + 0.35 * work;
 
-      // The pointing arm: up fast, held, down slowly. It aims along the line to the target.
+      // The right arm: pointing after an order (up fast, held, down slowly, along the line to the target);
+      // sketching small circles at her while it works; swinging while it walks.
       const raise = gesture > 0 ? Math.min(1, (GESTURE - gesture) / 0.15, gesture / 0.35) : 0;
       let elevation = 0;
       if (target) elevation = Math.atan2(target.y - (groundY + SHOULDER_Y), Math.hypot(dx, dz));
-      armR.rotation.x = -(Math.PI / 2 + elevation) * raise;
-      armR.rotation.z = (restR + Math.sin(clock * 1.5) * 0.04) * (1 - raise);
+      const sketchX = -1.25 + Math.sin(clock * 9) * 0.22;
+      const sketchZ = 0.12 + Math.cos(clock * 9) * 0.18;
+      const pointX = -(Math.PI / 2 + elevation);
+      armR.rotation.x = raise > 0 ? pointX * raise + sketchX * work * (1 - raise) : swing * 0.8 * (1 - work) + sketchX * work;
+      armR.rotation.z = (restR + Math.sin(clock * 1.5) * 0.04) * (1 - raise) * (1 - work) + sketchZ * work * (1 - raise);
 
       mark.visible = target !== null;
       if (target) {
@@ -186,14 +242,19 @@ export function createBuilder(scene: Object3D, x: number, groundY: number, z: nu
       line.visible = lineTime > 0 && target !== null;
       if (line.visible && target) {
         root.updateMatrixWorld(true);
-        armR.localToWorld(hand.set(0, -ARM_LENGTH, 0));
-        towards.subVectors(target, hand);
+        armR.localToWorld(handAt.set(0, -ARM_LENGTH, 0));
+        towards.subVectors(target, handAt);
         const length = towards.length();
-        line.position.copy(hand).addScaledVector(towards, 0.5);
+        line.position.copy(handAt).addScaledVector(towards, 0.5);
         line.quaternion.setFromUnitVectors(up, towards.normalize());
         line.scale.set(1, length, 1);
         lineMaterial.opacity = Math.min(1, lineTime / 0.25) * 0.9;
       }
+    },
+
+    hand(out) {
+      root.updateMatrixWorld(true);
+      return armR.localToWorld(out.set(0, -ARM_LENGTH, 0));
     },
 
     dispose() {

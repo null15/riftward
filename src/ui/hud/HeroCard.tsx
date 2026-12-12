@@ -4,6 +4,8 @@ import { baneOf, baneSentence, baneShort } from './bane';
 import { Icon, Portrait, Window, clearTip, rarityClass, rarityName, tipProps } from './kit';
 
 const ATTRIBUTE_NAME = { str: 'Strength', agi: 'Agility', int: 'Intelligence' } as const;
+/** What the Builder does about an unfinished hero, in one short line under her class. */
+const FINISH_LINE = { working: 'The Builder is finishing her', walking: 'The Builder is on the way', waiting: 'Waiting for the Builder' } as const;
 const TALENT_ICON = { passive: 'star', active: 'bolt', ultimate: 'crit' } as const;
 
 function TalentNode({ hero, slot }: { hero: HeroView; slot: TalentSlotView }) {
@@ -56,10 +58,27 @@ export function HeroCard() {
   const train = economy.train.find((t) => t.heroUid === hero.uid);
   const ready = hero.talents.some((t) => t.state === 'offer');
   const xpShare = hero.xpNeeded > 0 ? Math.min(1, hero.xp / hero.xpNeeded) : 1;
+  const finish = hero.finish;
+  const finishTip = tipProps({
+    title: `Unfinished · ${Math.floor((finish?.progress ?? 0) * 100)}%`,
+    lines: [
+      'A new hero fights once the Builder has finished her: no attacks, spells or experience before that.',
+      finish?.state === 'waiting' ? 'Right-click her on the field to send the Builder.' : 'She keeps her progress if the Builder is called away.',
+    ],
+  });
   return (
     <Window className="card" title={hero.name} onClose={() => select(null)}>
       <div className="c-port">
-        <Portrait heroId={hero.heroId} className="port big" />
+        <Portrait heroId={hero.heroId} className={`port big ${finish ? 'unfinished' : ''}`}>
+          {finish && (
+            <div className="fin" {...finishTip}>
+              <div className="xp fin-bar">
+                <i style={{ width: `${Math.max(3, finish.progress * 100)}%` }} />
+              </div>
+              <span className="num">{Math.floor(finish.progress * 100)}%</span>
+            </div>
+          )}
+        </Portrait>
       </div>
       <div
         className="c-cls"
@@ -71,8 +90,15 @@ export function HeroCard() {
         })}
       >
         <div className="nm cls ell">{hero.title}</div>
-        {/* Her bane is what a player chooses heroes by; the stats well already marks her main attribute. */}
-        <div className={`sub ell ${bane ? 'bane' : ''}`}>{bane ? baneShort(bane) : ATTRIBUTE_NAME[hero.primary]}</div>
+        {/* Her bane is what a player chooses heroes by; the stats well already marks her main attribute.
+            While she is unfinished the line says what the Builder does about her instead. */}
+        {finish ? (
+          <div className={`sub ell fin-line ${finish.state}`} {...finishTip}>
+            {FINISH_LINE[finish.state]}
+          </div>
+        ) : (
+          <div className={`sub ell ${bane ? 'bane' : ''}`}>{bane ? baneShort(bane) : ATTRIBUTE_NAME[hero.primary]}</div>
+        )}
       </div>
       <div className="c-lvl">
         <span className="sub">Level</span>
@@ -118,9 +144,24 @@ export function HeroCard() {
         ))}
       </div>
       <div className="c-ord">
-        <button type="button" className="btn" disabled={!hero.prep} onClick={() => place(hero.uid)} {...tipProps({ title: hero.onField ? 'Move to another cell' : 'Place on the lawn', sub: 'Between waves' })}>
+        <button
+          type="button"
+          className="btn"
+          disabled={!hero.canMove}
+          onClick={() => place(hero.uid)}
+          {...tipProps({
+            title: hero.onField ? 'Move to another cell' : 'Place on any grass cell',
+            sub: 'Between waves',
+            lines:
+              hero.movePrice === null
+                ? ['From the bench it is free. She starts unfinished, and the Builder comes to finish her.']
+                : [`Costs ${hero.movePrice} gold. Each move of hers costs more than the last.`, 'She keeps her progress. Benching her and placing her again is free, but she starts over.'],
+          })}
+        >
           <span className="k">M</span>
           <span>{hero.onField ? 'Move' : 'Place'}</span>
+          <span className="grow" />
+          {hero.movePrice !== null && <span className="gold num">{hero.movePrice}</span>}
         </button>
         <button type="button" className="btn" disabled={!hero.prep || !hero.onField} onClick={() => send({ type: 'benchHero', heroUid: hero.uid })} {...tipProps({ title: 'Take her off the field', sub: 'Between waves' })}>
           <span className="k">B</span>
