@@ -473,8 +473,10 @@ export function createWorld(scene: Scene, map: MapRuntime, quality: keyof typeof
     if (!tint) {
       const hsl = { h: 0, s: 0, l: 0 };
       color.getHSL(hsl);
-      const s = Math.min(1, hsl.s * 1.1 + 0.15);
-      padTints.set(color, (tint = [new Color().setHSL(hsl.h, s, 0.6), new Color().setHSL(hsl.h, 1, 0.63)]));
+      // A grey (the level 1 pad, ask A05) stays grey: only a real hue is pushed to full saturation.
+      const grey = hsl.s < 0.25;
+      const s = grey ? hsl.s * 0.5 : Math.min(1, hsl.s * 1.1 + 0.15);
+      padTints.set(color, (tint = [new Color().setHSL(hsl.h, s, 0.6), new Color().setHSL(hsl.h, grey ? hsl.s * 0.5 : 1, 0.63)]));
     }
     return tint;
   };

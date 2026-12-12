@@ -128,3 +128,20 @@
     @apply font-sans;
     }
 }
+/* The frame-rate readout (src/app/fps.ts): bottom-right, above the HUD, never in the pointer's way. */
+.fps-meter {
+  position: absolute;
+  right: 8px;
+  bottom: 6px;
+  z-index: 50;
+  pointer-events: none;
+  padding: 2px 7px;
+  border-radius: 3px;
+  background: rgba(7, 9, 11, 0.62);
+  color: #9fe6c8;
+  font: 600 12px/18px ui-monospace, 'Cascadia Mono', Menlo, Consolas, monospace;
+  letter-spacing: 0.02em;
+  font-variant-numeric: tabular-nums;
+}
+.fps-meter[data-tone='ok'] { color: #f0d27a; }
+.fps-meter[data-tone='low'] { color: #ff8a7a; }

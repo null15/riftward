@@ -24,6 +24,8 @@ import { pointAt, type HeroState as Hero, type Rarity, type Sim, type SimEvent }
 import { createBuilder } from './builder';
 import { createBuildings, type BuildingId, type BuildingSpec } from './buildings';
 import { createRtsCamera } from './camera';
+import { createHeroMarks, levelTier, type HeroMark } from './heroMarks';
+import { createMoveMarker } from './moveMarker';
 import { createCombatView, type Landing } from './combat';
 
 export type { Landing } from './combat';
@@ -67,6 +69,8 @@ export interface Battlefield {
   lookAt(col: number, row: number): void;
   /** Marks the building whose window is open, or none. */
   setOpenBuilding(id: string | null): void;
+  /** Screen-edge camera panning; off while the title, a menu or the result covers the map. */
+  setEdgePan(on: boolean): void;
   dispose(): void;
 }
 
@@ -83,10 +87,16 @@ export interface BattlefieldInput {
   onEnemyClick?(enemyId: number): void;
   /** Right click on an unfinished hero on the field: send the Builder to finish her. */
   onHeroRightClick?(heroUid: number): void;
-  /** Right click on open ground, no enemy or hero under the pointer (with the Builder selected: walk it there). */
-  onGroundRightClick?(col: number, row: number): void;
-  /** Left drag on the field, as in Warcraft III: the heroes on the field inside the box, maybe none. */
-  onBoxSelect?(heroUids: number[]): void;
+  /**
+   * Right click on open ground, no enemy or unfinished hero under the pointer: walk the Builder there. Returns
+   * true when the order was taken, so the view shows the move marker.
+   */
+  onGroundRightClick?(col: number, row: number): boolean;
+  /**
+   * Left drag on the field, as in Warcraft III: the heroes on the field inside the box, maybe none, and whether
+   * the Builder is inside it too.
+   */
+  onBoxSelect?(heroUids: number[], builder: boolean): void;
   /** Left click on an enemy: show its stats. */
   onEnemySelect?(enemyId: number): void;
   /** Left click on the Builder. */
@@ -233,8 +243,9 @@ export function createBattlefield(
 
   // ---------- buildings ----------
   // Each building opens a window of the HUD. Its nameplate is a DOM element over the canvas, so it shares the HUD's
-  // type and stays crisp. It follows the building as the camera moves, and when the building is off screen it waits
-  // at the nearest edge with an arrow, so every building can be found and clicked from any view.
+  // type and stays crisp. It stays above its building as the camera moves and leaves the screen with it (owner,
+  // 2026-12-12, ask A11: "fixed above building not be on the edge of the screen"); the HUD's bottom bar opens
+  // every building from any view.
   const specs: BuildingSpec[] = (sim.map.def.buildings ?? []).filter((b): b is BuildingSpec => labels.some((l) => l.id === b.id));
   const buildings = createBuildings(specs, (c, r) => new Vector3(wx(c), 0, wz(r)), lowQuality ? 'low' : 'high');
   scene.add(buildings.group);
@@ -275,39 +286,27 @@ export function createBattlefield(
     tag.addEventListener('click', () => input.onBuildingClick?.(spec.id));
     tag.addEventListener('pointerenter', () => buildings.setHover(spec.id));
     tag.addEventListener('pointerleave', () => buildings.setHover(null));
-    const arrow = document.createElement('span');
-    arrow.className = 'arrow';
-    tag.append(arrow);
     tagLayer.append(tag);
     tags.set(spec.id, tag);
     tagAnchors.set(spec.id, buildings.anchor(spec.id).clone());
   }
   const tagPoint = new Vector3();
-  /** Screen margins the nameplates keep when they wait at an edge: clear of the top bar, the hero column and Start wave. */
-  const TAG_EDGE = { top: 72, bottom: 80, left: 80, right: 16 };
   function placeTags(): void {
     const width = container.clientWidth;
     const height = container.clientHeight;
+    // The HUD's top bar (about 60 CSS pixels, scaled like the HUD layer: height / 860, from 1 to 1.5): a nameplate
+    // that would sit under it hides rather than show through the gold and lives.
+    const topBar = 60 * Math.min(1.5, Math.max(1, height / 860));
     for (const [id, tag] of tags) {
       tagPoint.copy(tagAnchors.get(id)!).project(camera);
       // Above the anchor, centred on it, in CSS pixels.
-      let x = ((tagPoint.x + 1) / 2) * width;
-      let y = ((1 - tagPoint.y) / 2) * height;
+      const x = ((tagPoint.x + 1) / 2) * width;
+      const y = ((1 - tagPoint.y) / 2) * height;
       const w = tag.offsetWidth;
       const h = tag.offsetHeight;
-      const minX = TAG_EDGE.left + w / 2;
-      const maxX = width - TAG_EDGE.right - w / 2;
-      const minY = TAG_EDGE.top + h;
-      const maxY = height - TAG_EDGE.bottom;
-      let side = '';
-      if (x < minX) side = 'w';
-      else if (x > maxX) side = 'e';
-      if (y < minY) side = 'n' + side;
-      else if (y > maxY) side = 's' + side;
-      x = Math.min(maxX, Math.max(minX, x));
-      y = Math.min(maxY, Math.max(minY, y));
-      tag.style.transform = `translate(${Math.round(x - w / 2)}px, ${Math.round(y - h)}px)`;
-      if (tag.dataset.side !== side) tag.dataset.side = side;
+      const away = tagPoint.z > 1 || x < -w || x > width + w || y - h < topBar || y > height + h;
+      tag.style.visibility = away ? 'hidden' : '';
+      if (!away) tag.style.transform = `translate(${Math.round(x - w / 2)}px, ${Math.round(y - h)}px)`;
     }
   }
   let openBuilding: BuildingId | null = null;
@@ -320,9 +319,13 @@ export function createBattlefield(
 
   const progressRings = createProgressRings(scene);
   const rings: ProgressRing[] = [];
+  const heroMarks = createHeroMarks(scene);
+  const moveMarker = createMoveMarker(scene);
+  const marks: HeroMark[] = [];
   function syncHeroes(dt: number): void {
     seen.clear();
     rings.length = 0;
+    marks.length = 0;
     for (const hero of sim.state.heroes) {
       seen.add(hero.uid);
       let view = heroViews.get(hero.uid);
@@ -334,6 +337,13 @@ export function createBattlefield(
       view.root.position.set(wx(hero.col + 0.5), TILE_HEIGHT, wz(hero.row + 0.5));
       view.setProgress(hero.progress);
       view.update(dt);
+      marks.push({
+        x: wx(hero.col + 0.5),
+        y: TILE_HEIGHT,
+        z: wz(hero.row + 0.5),
+        mana: hero.progress >= 1 && hero.stats.maxMana > 0 ? hero.mana / hero.stats.maxMana : null,
+        talentReady: hero.offers.some((o) => o !== null),
+      });
       if (hero.progress < 1) {
         rings.push({
           x: wx(hero.col + 0.5),
@@ -346,6 +356,8 @@ export function createBattlefield(
       }
     }
     progressRings.update(clock, rings);
+    heroMarks.update(marks, camera, clock);
+    moveMarker.update(dt);
     // A hero that left the field (sold, or a new run) takes its model with it.
     for (const [uid, view] of heroViews) {
       if (seen.has(uid)) continue;
@@ -549,6 +561,14 @@ export function createBattlefield(
     }
     return inside;
   }
+  /** Whether the Builder's body, at chest height, is inside a screen rectangle (ask A08: drag-select the Builder). */
+  function builderInBox(x0: number, y0: number, x1: number, y1: number): boolean {
+    const rect = canvas.getBoundingClientRect();
+    projected.set(builderPose.x, TILE_HEIGHT + 0.9, builderPose.z).project(camera);
+    const sx = rect.left + ((projected.x + 1) / 2) * rect.width;
+    const sy = rect.top + ((1 - projected.y) / 2) * rect.height;
+    return sx >= Math.min(x0, x1) && sx <= Math.max(x0, x1) && sy >= Math.min(y0, y1) && sy <= Math.max(y0, y1);
+  }
   const onPointerMove = (e: PointerEvent): void => {
     pointer = { x: e.clientX, y: e.clientY };
     if (press && press.button === 0 && !placing && (dragging || Math.hypot(e.clientX - press.x, e.clientY - press.y) > CLICK_SLOP)) {
@@ -611,7 +631,7 @@ export function createBattlefield(
     if (dragging) {
       dragging = false;
       dragBox.style.display = 'none';
-      input.onBoxSelect?.(heroesInBox(from.x, from.y, e.clientX, e.clientY));
+      input.onBoxSelect?.(heroesInBox(from.x, from.y, e.clientX, e.clientY), builderInBox(from.x, from.y, e.clientX, e.clientY));
       return;
     }
     if (moved > CLICK_SLOP) return;
@@ -631,7 +651,7 @@ export function createBattlefield(
       }
       aim(e.clientX, e.clientY);
       const cell = cellUnder();
-      if (cell) input.onGroundRightClick?.(cell.col, cell.row);
+      if (cell && input.onGroundRightClick?.(cell.col, cell.row)) moveMarker.show(planeHit.x, planeHit.y, planeHit.z);
       return;
     }
     // Left click while placing means the ground cell under the pointer, whatever stands in front of
@@ -793,8 +813,15 @@ export function createBattlefield(
   });
 
   // ---------- per-frame view of the world ----------
-  /** Cells that hold a hero, with the colour of the pad under it. */
+  /** Cells that hold a hero, with the colour of the pad under it: her level's tier (ask A05), grey at level 1. */
   const occupied = new Map<number, Color>();
+  const tierColors = new Map<string, Color>();
+  const tierColor = (level: number): Color => {
+    const hex = levelTier(level).color;
+    let color = tierColors.get(hex);
+    if (!color) tierColors.set(hex, (color = new Color(hex)));
+    return color;
+  };
   const padColors = new Map<string, Color>();
   const padColor = (defId: string): Color => {
     let color = padColors.get(defId);
@@ -834,7 +861,7 @@ export function createBattlefield(
       occupied.clear();
       for (const hero of sim.state.heroes) {
         // An unfinished hero's pad is dim and brightens as the Builder finishes her.
-        const color = padColor(hero.defId);
+        const color = tierColor(hero.level);
         occupied.set(hero.row * cols + hero.col, hero.progress >= 1 ? color : dimmed(hero.uid, color, 0.35 + 0.45 * hero.progress));
       }
       let hover: { col: number; row: number } | null = null;
@@ -941,6 +968,10 @@ export function createBattlefield(
       rts.lookAt(wx(col + 0.5), wz(row + 0.5));
     },
 
+    setEdgePan(on) {
+      rts.setEdgePan(on);
+    },
+
     dispose() {
       observer.disconnect();
       canvas.removeEventListener('pointerdown', onPointerDown);
@@ -956,6 +987,8 @@ export function createBattlefield(
       ward.dispose();
       builder.dispose();
       progressRings.dispose();
+      heroMarks.dispose();
+      moveMarker.dispose();
       effects.dispose();
       floaters.dispose();
       tagLayer.remove();

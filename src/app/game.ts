@@ -1,3 +1,4 @@
+import { createFpsMeter } from './fps';
 import { createAudio, type AudioLookup, type AudioScene } from '@/audio';
 import { CONTENT } from '@/data';
 import { BUILDINGS, isBuildingId } from '@/data/buildings';
@@ -54,8 +55,25 @@ export function startGame(root: HTMLElement): void {
   canvasHost.style.cssText = 'position:absolute;inset:0';
   hudHost.style.cssText = 'position:absolute;inset:0;pointer-events:none';
   root.append(canvasHost, hudHost);
+  const fps = createFpsMeter(root);
 
   const saves = browserStore();
+  // The damage meter's fold and tab outlive a run and a reload.
+  const meterPrefs: { open: boolean; tab: 'wave' | 'run' } = { open: true, tab: 'wave' };
+  try {
+    const kept = JSON.parse(localStorage.getItem('riftward.meter') ?? 'null') as Partial<typeof meterPrefs> | null;
+    if (kept && typeof kept.open === 'boolean') meterPrefs.open = kept.open;
+    if (kept && (kept.tab === 'wave' || kept.tab === 'run')) meterPrefs.tab = kept.tab;
+  } catch {
+    // no storage or a bad value: the defaults
+  }
+  const saveMeterPrefs = (): void => {
+    try {
+      localStorage.setItem('riftward.meter', JSON.stringify(meterPrefs));
+    } catch {
+      // storage blocked: the choice lasts for this visit
+    }
+  };
   let account: Account = loadAccount(saves, PROGRESSION);
   let noticeUntil = 0;
   // Sound loads after the first frame and starts on the first key or pointer press.
@@ -85,7 +103,8 @@ export function startGame(root: HTMLElement): void {
         actions.select(heroUid);
       },
       onBuilderClick: () => actions.selectBuilder(),
-      onBoxSelect: (heroUids) => selectGroup(heroUids),
+      // A drag box over the Builder selects it (ask A08); it is the only unit that takes orders, so it wins.
+      onBoxSelect: (heroUids, builder) => (builder ? actions.selectBuilder() : selectGroup(heroUids)),
       onEnemySelect: (enemyId) => {
         // With focus fire armed the click gives the order; otherwise it shows the enemy's card.
         if (!run.view.targeting) return actions.inspect(enemyId);
@@ -110,16 +129,19 @@ export function startGame(root: HTMLElement): void {
       // Hits, spell impacts and deaths sound when the battlefield shows them land, not at their sim event.
       onLand: (landing) => audio.onLand(landing, lookup),
       // Right-click is the Builder's channel (owner, 2026-12-12): on an unfinished hero it sends the Builder
-      // to finish her, whatever is selected; on open ground it walks the Builder there while it is selected.
+      // to finish her, whatever is selected; on open ground it walks the Builder there, whatever is selected,
+      // since it is the only unit that walks (ask A09: the order was "clunky" when it needed the Builder
+      // selected first). A move the sim takes shows the green marker where the click landed.
       onHeroRightClick: (heroUid) => {
         const hero = run.sim.state.heroes.find((h) => h.uid === heroUid);
         if (hero && hero.progress < 1) actions.send({ type: 'builderFinish', heroUid });
       },
       onGroundRightClick: (col, row) => {
-        if (run.view.builder) actions.send({ type: 'builderMove', col, row });
+        if (run.view.placingUid !== null || run.view.result) return false;
+        return actions.send({ type: 'builderMove', col, row });
       },
     });
-    return { sim, battlefield, view: { ...newViewState(), titleOpen }, signed: new Map(), finished: false };
+    return { sim, battlefield, view: { ...newViewState(), titleOpen, meter: { ...meterPrefs } }, signed: new Map(), finished: false };
   }
 
   /** Tells the renderer what the view state says. */
@@ -134,6 +156,7 @@ export function startGame(root: HTMLElement): void {
     // A full-screen screen (title, menu, result) owns the input: the map behind it takes no clicks or focus,
     // and on the title the building nameplates step back too.
     canvasHost.inert = view.titleOpen || view.menuOpen || view.result !== null;
+    run.battlefield.setEdgePan(!canvasHost.inert);
     root.classList.toggle('rw-title', view.titleOpen);
   }
 
@@ -313,6 +336,10 @@ export function startGame(root: HTMLElement): void {
           break;
         case 'waveEnd':
           ended = e;
+          // The damage meter's run column: bank each hero's wave before the next wave clears it.
+          for (const h of [...sim.state.heroes, ...sim.state.bench]) {
+            view.runDamage[h.uid] = (view.runDamage[h.uid] ?? 0) + h.waveDamage;
+          }
           break;
         case 'runWon':
           finishRun(true, 'The rift is sealed.');
@@ -347,13 +374,14 @@ export function startGame(root: HTMLElement): void {
   const actions: HudActions = {
     send(command: Command) {
       const { sim, view } = run;
-      if (view.result) return;
+      if (view.result) return false;
       const result = dispatch(sim, command);
       audio.onCommand(command, result.ok);
       if (!result.ok) notify(capitalize(result.reason) + '.');
       else if (command.type === 'startWave') view.paused = false;
       flush();
       refresh();
+      return result.ok;
     },
     select(heroUid) {
       const { sim, view } = run;
@@ -446,6 +474,18 @@ export function startGame(root: HTMLElement): void {
       saveTutorial(saves, tutorial);
       refresh();
     },
+    toggleMeter() {
+      meterPrefs.open = !meterPrefs.open;
+      run.view.meter = { ...meterPrefs };
+      saveMeterPrefs();
+      refresh();
+    },
+    setMeterTab(tab) {
+      meterPrefs.tab = tab;
+      run.view.meter = { ...meterPrefs };
+      saveMeterPrefs();
+      refresh();
+    },
     closeSummary() {
       run.view.summary = null;
       refresh();
@@ -489,6 +529,11 @@ export function startGame(root: HTMLElement): void {
 
   window.addEventListener('keydown', (e) => {
     if (e.repeat || e.ctrlKey || e.metaKey || e.altKey) return;
+    if (e.code === 'F2') {
+      e.preventDefault();
+      fps.toggle();
+      return;
+    }
     const { sim, view } = run;
     /** The talent cards on screen, if any: the offer the player opened, while it still waits. */
     const openOffer = () => {
@@ -560,6 +605,7 @@ export function startGame(root: HTMLElement): void {
   let sinceHudRefresh = 0;
 
   function frame(now: number): void {
+    fps.tick(now);
     const dt = Math.min(MAX_FRAME_SECONDS, Math.max(0, (now - last) / 1000));
     last = now;
     const { sim, view } = run;

@@ -151,6 +151,26 @@ Consequences:
   kerb's inner face. The line shimmers by 3%. Before and after:
   `docs/mockups/hud2/renders/pads-before-after.jpg`. The selection ring and
   the attack range are soft lines over a faint wash.
+- **Pad colour by level (owner, 2026-12-12, ask A05):** "the box square all
+  start white/gray for everyone and increase the more you star them up / lvl
+  them up ... 15 and final color". The pad no longer takes the hero's
+  colour: it takes her level's tier (`LEVEL_TIERS` in
+  `src/render/heroMarks.ts`): grey from level 1, green from 3, blue from 6,
+  purple from 9, orange from 12, and radiant gold at the cap, 15. A grey keeps
+  its low saturation in the wash and the line. The Builder's burst on a
+  finished hero keeps her own colour.
+- **Marks over the heroes (owner, 2026-12-12, asks A22 and A07):** every
+  finished hero with mana has a thin blue mana bar over her head ("Units need
+  a mana bar as well"). A hero with a talent waiting has a gold column of
+  light rising from her pad and a turning gold gem over her head ("some cool
+  VFX for heroes that has talent ready to pick so its easy to tell who needs
+  it"). Both are instanced, one draw call per kind (`src/render/heroMarks.ts`).
+- **Move order answer (owner, 2026-12-12, ask A09):** "theres no
+  confirmation signal like in RTS when you right click to move". A right-click
+  on the ground walks the Builder whatever is selected, and the ground answers
+  where it landed: four green chevrons close in, a ring snaps out and the point
+  flashes, over 0.6 s (`src/render/moveMarker.ts`). A box drawn round the
+  Builder selects it (ask A08: "Drag select builder dont work").
 - **HUD pick, round 4 (owner, 2026-12-12):** "Graphite and Gunmetal for
   sure. Storm not too bad either but for sure graphite and gunmetal. I think
   we spent enough time on UI now, resume actual work and systems now." The
@@ -350,8 +370,11 @@ Consequences:
   the road (the owner: "it can see about 80% of the map already"); it comes
   closer only when a whole road fits. Warcraft III style camera: tilted
   perspective, wheel zoom from a close hero to the whole map, panning with
-  WASD, arrow keys or middle-mouse drag, never beyond what the furthest zoom
-  shows. No screen-edge scrolling and no minimap yet.
+  WASD, arrow keys, middle-mouse drag or the mouse resting within 12 pixels
+  of a window edge (owner, 2026-12-12, ask A12: "not possible to move camera
+  with cursor on edges like in RTS"; `EDGE_PX` in `src/render/camera.ts`,
+  off while a menu covers the field and when the mouse leaves the page),
+  never beyond what the furthest zoom shows. No minimap yet.
 - **Scale (owner, 2026-12-11):** one cell is 2 world units and a hero is 2.4
   tall (1.2 cells; it was 3.8 before the match to Reference A). Enemies walk
   in one line through the middle of the
@@ -375,9 +398,10 @@ Consequences:
   card can open. Each window has its own Reroll, which rerolls only that
   building's offers; both share one price that rises within a prep phase.
   Every building carries a DOM nameplate with its key, placed each frame by
-  the battlefield; a building off screen keeps its nameplate on the nearest
-  screen edge with an arrow, so all three can be found from the opening
-  view. The models are procedural (`src/render/buildings.ts`, no image or
+  the battlefield above the building (owner, 2026-12-12, ask A11: "should be
+  fixed above building not be on the edge of the screen"). It hides while
+  the building is off screen or would sit under the top bar; the building
+  bar at the bottom of the HUD reaches every building from anywhere. The models are procedural (`src/render/buildings.ts`, no image or
   model files): a timber-framed Tavern with lit windows and a sign, an
   Armoury forge yard with a glowing forge mouth and a weapon rack, and a
   Portal ring on an octagonal dais with a turning disc. Each faces the
@@ -385,9 +409,25 @@ Consequences:
   when hovered or open. Their frame cost on a real GPU is not measured yet.
 - **HUD (state, 2026-12-12):** the real HUD is a port of mockup 01 of round
   4 (`src/ui/hud`, plain CSS scoped under `.hud` in `hud.css`). It has the
-  top bar, the roster column and Start wave with speed in general mode; the
-  hero card and stash in hero mode; one window per building; the talent pick
-  and the wave summary. The layer is scaled with CSS `zoom` by the
+  top bar, the roster column, the wave dock and the building bar in general
+  mode; the hero card and stash in hero mode; one window per building; the
+  damage meter; the talent pick. Third playtest layout (owner, 2026-12-12,
+  ask A19: "move this UI, start wave etc at the top, you can hover to see
+  detailed info" and "the portal, tavern, items, blabla to display at the
+  bottom"): the wave dock sits under the wave title (`WaveDock` in
+  `General.tsx`: a Next chip whose hover lists every enemy of the next wave
+  with its group, Start wave or Pause on Space, the speed button); the
+  building bar (`BuildingBar.tsx`) is centred on the bottom edge with one
+  button per building (icon, name, a status line, its key). In windows 660
+  pixels tall or less and 1200 wide or less it moves left of the hero card.
+  The after-wave Summary window is gone (ask A03: "it's annoying to
+  constantly hide it every wave"): the damage meter (`Meter.tsx`, ask A04)
+  stands at top right in general mode, folds from its header, shows this
+  wave (damage and damage per second) or the whole run (damage and share),
+  and after a wave adds the reward, leaks and contracts; the fold and the
+  tab are kept in `riftward.meter`. An FPS readout (`src/app/fps.ts`, ask
+  A01) sits bottom right, with the worst frame of each half second; F2 hides
+  it, kept in `riftward.fps`. The layer is scaled with CSS `zoom` by the
   window height divided by 860, between 1 and 1.5, so it reads the same from
   1024 by 640 to 3440 by 1440. Its size is set in pixels (window size over
   zoom): a percentage size left the HUD in the top-left 80% of a 1080p window
@@ -1286,12 +1326,13 @@ twice. Raw downloads go to `assets-src/` (git-ignored).
   Her voice, nine lines, a cast sound, five impacts and two arrow hits are
   ElevenLabs takes (about 360 credits, plus about 50 for transcripts that
   checked the words), screened by measurement and not yet heard by a person. The model is 40,226 triangles and 4.4 MB.
-- **Kaede v3, on trial (2026-12-12, owner upload):** the owner made a new
+- **Kaede v3, the default (2026-12-12, owner upload; approved the same
+  evening: "Kaede v3 is good, I like her", A02):** the owner made a new
   Kaede on the Meshy website (hakama, sash, shoulder guard) as three models:
   her body, rigged by Meshy with one clip (Weapon_Combo_2), the drawn katana
   and its scabbard, kept apart so she can draw, cut and sheathe. The game
-  plays her behind `?kaede=v3` (any build, Nightveil included); without it
-  Kaede stays v2, so the owner can compare. `tools/meshy/kaede_v3.py` builds
+  played her behind `?kaede=v3` on trial; since the owner approved her she
+  is the default, and `?kaede=v2` brings back the old model for comparison. `tools/meshy/kaede_v3.py` builds
   her and `pipeline.mjs pack kaede-v3` ships her (1.5 MB, 10,000 body
   triangles, about 4,300 for the props; v2 is 40,000 and 2.4 MB):
   - the rig is baked from centimetres under a 0.01 scale into metres;

@@ -33,6 +33,8 @@ import type {
   ShopView,
   StashView,
   SummaryView,
+  MeterRow,
+  MeterView,
   TalentPickView,
   TalentSlotView,
   TopView,
@@ -60,6 +62,9 @@ export interface ViewState {
   /** The player closed the talent cards; they stay closed until the next prep phase. */
   talentSnoozed: boolean;
   summary: SummaryView | null;
+  /** Damage each hero dealt in the waves already over, by hero uid, for the damage meter's run column. */
+  runDamage: Record<number, number>;
+  meter: { open: boolean; tab: 'wave' | 'run' };
   result: ResultView | null;
   menuOpen: boolean;
   /** The title screen, shown at boot until the player presses Play. */
@@ -82,6 +87,8 @@ export function newViewState(): ViewState {
     talentFor: null,
     talentSnoozed: false,
     summary: null,
+    runDamage: {},
+    meter: { open: true, tab: 'wave' },
     result: null,
     menuOpen: false,
     titleOpen: false,
@@ -590,6 +597,38 @@ export function economyView(sim: Sim): EconomyView {
   };
 }
 
+function meterView(sim: Sim, view: ViewState): MeterView {
+  const s = sim.state;
+  const live = s.phase === 'combat';
+  const seconds = s.waveTime;
+  const rows: MeterRow[] = ownedHeroes(sim).map((h) => {
+    const def = sim.heroDefs.get(h.defId)!;
+    const wave = Math.round(h.waveDamage);
+    const before = view.runDamage[h.uid] ?? 0;
+    return {
+      uid: h.uid,
+      heroId: h.defId,
+      name: def.name,
+      color: def.visual.color,
+      wave,
+      dps: seconds > 0.5 ? Math.round(h.waveDamage / seconds) : 0,
+      run: Math.round(before + (live ? h.waveDamage : 0)),
+    };
+  });
+  const key = view.meter.tab === 'wave' ? 'wave' : 'run';
+  rows.sort((a, b) => b[key] - a[key] || a.uid - b.uid);
+  return {
+    open: view.meter.open,
+    tab: view.meter.tab,
+    wave: s.wave,
+    live,
+    seconds: Math.round(seconds),
+    rows,
+    waveTotal: rows.reduce((t, r) => t + r.wave, 0),
+    runTotal: rows.reduce((t, r) => t + r.run, 0),
+  };
+}
+
 /** Builds the whole HUD view model. Cheap enough to run a few times per second. */
 export function buildSnapshot(sim: Sim, view: ViewState, account: Account): HudSnapshot {
   const phase = sim.state.phase;
@@ -606,6 +645,7 @@ export function buildSnapshot(sim: Sim, view: ViewState, account: Account): HudS
     talentPick: talentPickView(sim, view),
     contracts: contractsView(sim),
     summary: view.result ? null : view.summary,
+    meter: meterView(sim, view),
     result: view.result,
     account: accountView(account, sim),
     menu: { open: view.menuOpen, title: view.titleOpen, running: phase === 'prep' || phase === 'combat' },

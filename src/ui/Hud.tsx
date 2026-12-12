@@ -3,10 +3,12 @@ import { HudContext, useSection } from '@/ui/context';
 import { BuilderCard, TargetPrompt } from '@/ui/hud/BuilderCard';
 import { BuildingWindow } from '@/ui/hud/Buildings';
 import { EnemyCard } from '@/ui/hud/EnemyCard';
-import { Go, GroupPanel, NextWave, PlacingPrompt, Roster } from '@/ui/hud/General';
+import { BuildingBar } from '@/ui/hud/BuildingBar';
+import { GroupPanel, PlacingPrompt, Roster, WaveDock } from '@/ui/hud/General';
 import { HeroCard, Stash } from '@/ui/hud/HeroCard';
 import { IconSheet, Tooltip } from '@/ui/hud/kit';
-import { MvpCutIn, Summary, TalentPick } from '@/ui/hud/Moments';
+import { DamageMeter } from '@/ui/hud/Meter';
+import { MvpCutIn, TalentPick } from '@/ui/hud/Moments';
 import { MenuScreen, ResultScreen, Title } from '@/ui/hud/Screens';
 import { TopBar } from '@/ui/hud/TopBar';
 import { TipCallout } from '@/ui/hud/Tutorial';
@@ -51,20 +53,28 @@ function useHudScale(): HudScale {
 
 /**
  * Two modes (DESIGN.md, "HUD brief, round 3"). With nothing selected, a small
- * general HUD: the top bar, the hero column and Start wave. A selected hero
- * swaps the column and Start wave for her card and the stash. A building opens
- * its own window beside the general HUD. The top bar stays in both modes.
+ * general HUD: the top bar with the wave dock under it (Start wave, speed, the
+ * next wave), the hero column, the damage meter and the building bar along the
+ * bottom. A selected hero swaps the column and the meter for her card and the
+ * stash. A building opens its own window in the meter's place. The top bar, the
+ * wave dock and the building bar stay in both modes.
  */
 function Modes() {
   const hero = useSection('hero');
   const building = useSection('building');
   const menu = useSection('menu');
   const pick = useSection('talentPick');
+  const enemy = useSection('enemy');
+  const builder = useSection('builder');
+  // The meter keeps the right side only while no window wants it: a building, an enemy card, the Builder's card.
+  const meterRoom = !building && !enemy && !builder.selected;
   // The title screen stands alone: no general HUD behind it.
   if (menu.title) return <Title />;
   return (
     <>
       <TopBar />
+      <WaveDock />
+      {!pick && <BuildingBar />}
       {hero ? (
         // Her talent cards take the stage while they are open; her card comes back after the pick.
         !pick && (
@@ -78,15 +88,13 @@ function Modes() {
           <Roster />
           <PlacingPrompt />
           <GroupPanel />
-          <NextWave />
-          <Go />
           {building && <BuildingWindow />}
+          {meterRoom && <DamageMeter />}
           <EnemyCard />
           <BuilderCard />
           <TargetPrompt />
         </>
       )}
-      <Summary />
       <TipCallout />
       <TalentPick />
       <MvpCutIn />

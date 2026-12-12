@@ -19,7 +19,8 @@ const FRAME = [
 ];
 const CORNERS = [-1, 1].flatMap((sx) => [-1, 1].map((sz) => ({ x: sx * BOUNDS.halfWidth, y: 0, z: sz * BOUNDS.halfDepth })));
 
-const win = new EventTarget();
+const win = Object.assign(new EventTarget(), { innerWidth: VIEWPORT.width, innerHeight: VIEWPORT.height });
+const doc = Object.assign(new EventTarget(), { documentElement: new EventTarget() });
 const element = Object.assign(new EventTarget(), {
   getBoundingClientRect: () => ({ left: 0, top: 0, ...VIEWPORT }),
   setPointerCapture: () => {},
@@ -29,7 +30,7 @@ const element = Object.assign(new EventTarget(), {
 beforeAll(() => {
   Object.assign(globalThis, {
     window: win,
-    document: { documentElement: new EventTarget() },
+    document: doc,
     HTMLElement: class {},
   });
 });
@@ -181,12 +182,32 @@ describe('RTS camera', () => {
     rts.dispose();
   });
 
-  it('does not scroll when the pointer rests at the screen edge', () => {
+  it('pans while the mouse rests at the screen edge, and stops when it leaves the page or edge pan is off', () => {
     const rts = make();
-    const before = target(rts).x;
-    fire(win, 'pointermove', { clientX: 2, clientY: 500, target: element, pointerId: 1 });
+    rts.update(0);
+    // Zoom in first: the opening view may already be as far as the view can go left.
+    fire(element, 'wheel', { deltaY: -400, deltaMode: 0 });
     settle(rts, 1);
-    expect(target(rts).x).toBeCloseTo(before, 6);
+    const before = target(rts).x;
+    fire(win, 'pointermove', { clientX: VIEWPORT.width - 2, clientY: 500, target: element, pointerId: 1, pointerType: 'mouse' });
+    settle(rts, 0.3);
+    expect(target(rts).x).toBeGreaterThan(before);
+    // Off the page (towards the tabs or the taskbar): no more panning, once the smoothing has caught up.
+    fire(doc, 'mouseout', { relatedTarget: null });
+    settle(rts, 3);
+    const panned = target(rts).x;
+    settle(rts, 0.3);
+    expect(target(rts).x).toBeCloseTo(panned, 4);
+    // Back at the edge, but with edge pan off (a menu covers the map): still.
+    fire(win, 'pointermove', { clientX: VIEWPORT.width - 2, clientY: 500, target: element, pointerId: 1, pointerType: 'mouse' });
+    rts.setEdgePan(false);
+    settle(rts, 0.3);
+    expect(target(rts).x).toBeCloseTo(panned, 4);
+    // In the middle of the screen nothing pans.
+    rts.setEdgePan(true);
+    fire(win, 'pointermove', { clientX: 900, clientY: 500, target: element, pointerId: 1, pointerType: 'mouse' });
+    settle(rts, 0.3);
+    expect(target(rts).x).toBeCloseTo(panned, 4);
     rts.dispose();
   });
 

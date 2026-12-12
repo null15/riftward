@@ -1,6 +1,6 @@
 import { useEffect, useState, type CSSProperties } from 'react';
 import { useActions, useSection } from '@/ui/context';
-import { Icon, Portrait, Window, clearTip, figureUrl, figureUrls } from './kit';
+import { Icon, clearTip, figureUrl, figureUrls } from './kit';
 
 /** How long the MVP cut-in stays, entrance and exit included, in wall-clock milliseconds. */
 const CUT_IN_MS = 2100;
@@ -103,50 +103,6 @@ export function TalentPick() {
         </div>
       </div>
     </section>
-  );
-}
-
-/** What the last wave did: the MVP, the reward, damage per hero and contract results. */
-export function Summary() {
-  const summary = useSection('summary');
-  const hero = useSection('hero');
-  const building = useSection('building');
-  const { closeSummary } = useActions();
-  // It gives way to anything the player opened.
-  if (!summary || hero || building) return null;
-  return (
-    <Window className="summary" title={`Wave ${summary.wave} cleared`} onClose={closeSummary}>
-      {summary.mvp && (
-        <div className="mvp">
-          <Portrait heroId={summary.mvp.heroId} className="port" />
-          <div className="grow">
-            <div className="tag">MVP</div>
-            <div className="nm ell">{summary.mvp.name}</div>
-            <div className="sub small">
-              <span className="num">{summary.mvp.damage}</span> damage · <span className="num">{summary.mvp.kills}</span> kills
-            </div>
-          </div>
-        </div>
-      )}
-      <div className="list">
-        <div>
-          <span className="sub">Wave reward</span>
-          <span className="gold num">{summary.gold}</span>
-        </div>
-        {summary.leaks > 0 && (
-          <div>
-            <span className="sub">Got through</span>
-            <span className="nm num bad">{summary.leaks}</span>
-          </div>
-        )}
-        {summary.contracts.map((c) => (
-          <div key={c.name}>
-            <span className="sub">{c.name}</span>
-            <span className={`small ${c.success ? 'hot' : 'bad'}`}>{c.success ? c.reward : 'Broken'}</span>
-          </div>
-        ))}
-      </div>
-    </Window>
   );
 }
 

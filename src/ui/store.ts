@@ -243,6 +243,38 @@ export interface SummaryView {
   leaks: number;
 }
 
+/** One hero's line on the damage meter (ask A04). */
+export interface MeterRow {
+  uid: number;
+  heroId: string;
+  name: string;
+  color: string;
+  /** Damage in the meter's wave. */
+  wave: number;
+  /** Damage per second over that wave so far. */
+  dps: number;
+  /** Damage over the whole run, the meter's wave included. */
+  run: number;
+}
+
+/**
+ * The damage meter (owner, 2026-12-12, asks A03 and A04): every owned hero's damage and DPS this wave, and her
+ * damage over the run. It replaces the after-wave summary window, so nothing needs closing between waves.
+ */
+export interface MeterView {
+  open: boolean;
+  tab: 'wave' | 'run';
+  /** The wave the Wave tab counts: the running one in combat, the last one between waves; 0 before wave 1. */
+  wave: number;
+  /** True while that wave is running. */
+  live: boolean;
+  /** Seconds of that wave so far. */
+  seconds: number;
+  rows: MeterRow[];
+  waveTotal: number;
+  runTotal: number;
+}
+
 export interface AccountView {
   level: number;
   xp: number;
@@ -361,6 +393,7 @@ export interface HudSnapshot {
   talentPick: TalentPickView | null;
   contracts: ContractsView;
   summary: SummaryView | null;
+  meter: MeterView;
   result: ResultView | null;
   account: AccountView;
   menu: MenuView;
@@ -370,7 +403,8 @@ export interface HudSnapshot {
 
 /** Everything the HUD may ask for. Sim commands go through `send`; the rest is view state owned by the app. */
 export interface HudActions {
-  send(command: Command): void;
+  /** Sends a command to the sim; true when it was taken. */
+  send(command: Command): boolean;
   select(heroUid: number | null): void;
   /** Opens a building's window (and deselects the hero), or closes it with null. */
   openBuilding(id: BuildingId | null): void;
@@ -387,6 +421,9 @@ export interface HudActions {
   /** Hides the talent cards until the next prep phase. */
   closeTalent(): void;
   closeSummary(): void;
+  /** Opens or folds the damage meter. */
+  toggleMeter(): void;
+  setMeterTab(tab: 'wave' | 'run'): void;
   /** "Got it" on the shown tip. */
   dismissTip(): void;
   /** "Skip tips": no more first-run tips. */
@@ -419,6 +456,7 @@ const SECTIONS: (keyof HudSnapshot)[] = [
   'talentPick',
   'contracts',
   'summary',
+  'meter',
   'result',
   'account',
   'menu',

@@ -41,7 +41,7 @@
 .hud .r-epic { color: var(--r-epic); } .hud .r-legendary { color: var(--r-legendary); }
 
 /* Top bar: one row across the top over a fade that keeps it legible on any ground. Shown in every mode. */
-.hud .topfade { position: absolute; left: 0; right: 0; top: 0; height: 80px; pointer-events: none;
+.hud .topfade { position: absolute; left: 0; right: 0; top: 0; height: 96px; pointer-events: none;
   background: linear-gradient(rgba(10, 13, 16, 0.9), rgba(10, 13, 16, 0.72) 56%, rgba(10, 13, 16, 0)); }
 .hud .tb { position: absolute; left: 16px; right: 16px; top: 8px; height: 48px; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; }
 .hud .tb-left { display: flex; align-items: center; gap: 16px; justify-self: start; min-width: 0; }
@@ -75,7 +75,7 @@
   background: rgba(12, 15, 18, 0.88); border: 1px solid var(--edge-lo); box-shadow: 0 0 0 1px var(--shadow); font-size: 15px; color: #ffe7a8; }
 
 /* Hero column (general mode): every owned hero; a click selects. Level at the foot, a star when a talent waits. */
-.hud .roster { position: absolute; left: 16px; top: 80px; bottom: 88px; display: flex; flex-direction: column; flex-wrap: wrap; align-content: flex-start; gap: 8px 12px; }
+.hud .roster { position: absolute; left: 16px; top: 80px; bottom: 76px; display: flex; flex-direction: column; flex-wrap: wrap; align-content: flex-start; gap: 8px 12px; }
 .hud .chip-btn { display: block; border-radius: 4px; }
 .hud .chip { width: 48px; height: 48px; box-shadow: 0 0 0 1px var(--shadow), 0 3px 6px rgba(0, 0, 0, 0.6); }
 .hud .chip.bench > img { filter: saturate(0.35) brightness(0.7); }
@@ -92,9 +92,34 @@
 .hud .placing-tip .cap { font-size: 16px; }
 .hud .group-panel { position: absolute; left: 50%; bottom: 76px; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 8px 12px; white-space: nowrap; }
 .hud .group-panel .row-chips { display: flex; gap: 8px; }
-.hud .go { position: absolute; left: 50%; bottom: 16px; transform: translateX(-50%); width: 280px; height: 48px; display: flex; gap: 8px; }
-.hud .go .start { flex: 1; height: 48px; }
-.hud .go .speed { width: 48px; height: 48px; }
+/* The wave dock under the title (ask A19): the next wave, Start wave or Pause, and the speed. */
+.hud .dock { position: absolute; left: 50%; top: 58px; transform: translateX(-50%); display: flex; align-items: center; gap: 8px; white-space: nowrap; }
+.hud .dock .go { display: flex; gap: 6px; }
+.hud .dock .go .start { width: 176px; height: 40px; }
+.hud .dock .go .speed { width: 40px; height: 40px; }
+.hud .dock .nw { display: flex; align-items: center; gap: 10px; height: 40px; padding: 0 12px; border-radius: 4px; max-width: 300px; overflow: hidden;
+  background: url(./tex/v01-body.webp) 0 0 / 256px 256px; border: 1.5px solid var(--edge); box-shadow: 0 0 0 1px var(--shadow), 0 6px 16px rgba(0, 0, 0, 0.45); cursor: help; }
+.hud .dock .nw-lbl { font: 800 11px/1 var(--f); text-transform: uppercase; letter-spacing: 0.08em; color: var(--ink-lo); }
+.hud .dock .tag { font: 800 11px/1 var(--f); text-transform: uppercase; letter-spacing: 0.06em; color: #ffb14d; }
+.hud .dock .nw-e { display: inline-flex; gap: 4px; align-items: baseline; min-width: 0; font-size: 13px; color: #dfe4e9; }
+.hud .dock .nw-e .num { font-weight: 800; color: #fff; }
+.hud .dock .nw-e.deal .num { color: #e889c8; }
+.hud .dock .nw-more { font: 700 12px/1 var(--f); color: var(--ink-lo); }
+
+/* The building bar along the bottom edge (ask A19): one console button per building. */
+.hud .bbar { position: absolute; left: 50%; bottom: 10px; transform: translateX(-50%); display: flex; gap: 6px; padding: 5px; border-radius: 6px;
+  background: url(./tex/v01-body.webp) 0 0 / 256px 256px; border: 1.5px solid var(--edge); box-shadow: 0 0 0 1px var(--shadow), 0 8px 22px rgba(0, 0, 0, 0.5); }
+.hud .bbar .bb { position: relative; display: flex; align-items: center; gap: 10px; width: 196px; height: 46px; padding: 0 30px 0 6px; border-radius: 4px; cursor: pointer; text-align: left;
+  color: var(--ink); background: linear-gradient(180deg, rgba(255, 255, 255, 0.05), rgba(0, 0, 0, 0.18)); border: 1px solid var(--btn-edge); }
+.hud .bbar .bb:hover { border-color: #aab4bf; background: linear-gradient(180deg, rgba(255, 255, 255, 0.09), rgba(0, 0, 0, 0.12)); }
+.hud .bbar .bb.on { border-color: var(--accent); box-shadow: 0 0 0 1px var(--shadow), 0 0 12px rgba(var(--accent-rgb), 0.45); }
+.hud .bbar .bb-ic { display: grid; place-items: center; width: 34px; height: 34px; flex: none; border-radius: 3px; background: rgba(0, 0, 0, 0.35); box-shadow: inset 0 0 0 1px var(--edge-lo); }
+.hud .bbar .bb-ic svg { width: 20px; height: 20px; fill: #d6f5f0; }
+.hud .bbar .bb-tx { display: flex; flex-direction: column; min-width: 0; }
+.hud .bbar .bb-nm { font: 800 15px/1.15 var(--f); color: var(--ink-hi); }
+.hud .bbar .bb-st { font: 600 12px/1.2 var(--f); color: var(--ink-lo); }
+.hud .bbar .bb .k { left: auto; right: 6px; top: 50%; transform: translateY(-50%); display: grid; place-items: center; width: 20px; height: 20px; border-radius: 3px;
+  background: var(--btn-lo); border: 1px solid var(--btn-edge); color: #d6f5f0; font: 800 12px/1 var(--f); }
 
 /* Windows: graphite body, steel edge, a title strip with the title on the left and a close cross on the right. */
 .hud .plate { position: absolute; background: url(./tex/v01-body.webp) 0 0 / 256px 256px; border: 1.5px solid var(--edge); border-radius: 6px;
@@ -108,7 +133,7 @@
 .hud .x::before, .hud .x::after { content: ''; position: absolute; left: 12px; top: 4px; width: 2px; height: 18px; background: #b8c1ca; transform: rotate(45deg); }
 .hud .x::after { transform: rotate(-45deg); }
 .hud .plate > .body { padding: 52px 12px 12px; }
-.hud .win { right: 16px; top: 72px; width: 368px; }
+.hud .win { right: 16px; top: 106px; width: 368px; }
 .hud .win .blurb { margin: 0 4px 10px; font-size: 14px; }
 .hud .win .ft { display: flex; gap: 8px; margin-top: 8px; }
 .hud .win .ft .btn { flex: 1; }
@@ -156,7 +181,7 @@
 .hud .big > img { object-position: 50% 30%; }
 
 /* Hero card: portrait beside the name, stats in a well, the 2 by 3 inventory beside talents and orders. */
-.hud .card { right: 16px; top: 72px; width: 368px; height: 480px; }
+.hud .card { right: 16px; top: 106px; width: 368px; height: min(480px, calc(100% - 120px)); }
 .hud .card > .body { padding: 52px 20px 16px; display: grid; grid-template-columns: 112px minmax(0, 1fr); column-gap: 16px;
   grid-template-rows: 64px 48px auto auto auto; grid-template-areas: "port cls" "port lvl" "stats stats" "inv tal" "inv ord"; align-content: start; }
 .hud .c-port { grid-area: port; display: flex; }
@@ -181,7 +206,7 @@
 .hud .well { padding: 8px 12px; column-gap: 24px; border-radius: 4px; background: rgba(6, 8, 10, 0.5); box-shadow: inset 0 0 0 1px #2b323a, inset 0 2px 8px rgba(0, 0, 0, 0.5); }
 
 /* Stash, beside the card: items no hero carries. A click gives one to the selected hero. */
-.hud .stash { right: 400px; top: 456px; min-width: 128px; max-width: 256px; }
+.hud .stash { right: 400px; bottom: 76px; min-width: 128px; max-width: 256px; }
 .hud .stash > .hd { height: 32px; } .hud .stash > .hd .cap { font-size: 15px; }
 .hud .stash > .body { padding: 44px 10px 10px; display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
 .hud .stash .slot { width: 44px; height: 44px; }
@@ -309,12 +334,6 @@
 }
 
 /* Wave summary and MVP, under the top bar. */
-.hud .summary { left: 50%; top: 72px; transform: translateX(-50%); width: 360px; }
-.hud .summary .mvp { display: flex; gap: 12px; align-items: center; padding: 8px; border-radius: 3px; background: linear-gradient(90deg, rgba(236, 196, 106, 0.18), rgba(236, 196, 106, 0.02)); box-shadow: inset 2px 0 0 var(--gold); }
-.hud .summary .mvp .port { width: 56px; height: 56px; }
-.hud .summary .tag { font: 800 12px/1.2 var(--f); letter-spacing: 0.1em; color: var(--gold); }
-.hud .summary .list { margin-top: 8px; display: flex; flex-direction: column; gap: 2px; font-size: 14px; }
-.hud .summary .list > div { display: flex; justify-content: space-between; }
 
 /* Buttons: flat graphite, the key small in the top-left corner. */
 .hud .btn { position: relative; height: 32px; display: flex; align-items: center; gap: 8px; padding: 0 12px 0 24px; border-radius: 3px;
@@ -354,15 +373,6 @@
 .hud .forge-items { display: flex; flex-wrap: wrap; gap: 6px; }
 .hud .forge-items .medal { width: 40px; height: 40px; cursor: pointer; }
 .hud .forge-items .medal.on { border-color: var(--accent); box-shadow: 0 0 0 1px var(--shadow), 0 0 10px rgba(var(--accent-rgb), 0.55); }
-/* A building off screen: its nameplate waits at the nearest edge with an arrow pointing the way. */
-.bld-tag .arrow { display: none; width: 0; height: 0; border: 6px solid transparent; margin-left: -2px; }
-.bld-tag[data-side] .arrow { display: block; }
-.bld-tag[data-side=''] .arrow { display: none; }
-.bld-tag[data-side$='e'] .arrow { border-left-color: var(--accent); border-right-width: 0; }
-.bld-tag[data-side$='w'] { flex-direction: row-reverse; padding: 0 6px 0 12px; }
-.bld-tag[data-side$='w'] .arrow { border-right-color: var(--accent); border-left-width: 0; }
-.bld-tag[data-side='s'] .arrow { border-top-color: var(--accent); border-bottom-width: 0; margin-top: 4px; }
-.bld-tag[data-side='n'] .arrow { border-bottom-color: var(--accent); border-top-width: 0; margin-bottom: 4px; }
 
 
 /*
@@ -489,9 +499,40 @@
 
 /* Economy (DESIGN.md 3.2, 3.4): a hero's bane on her card and offer, the next wave above Start wave. */
 .hud .bane { color: #8fd6c8; }
-.hud .nextwave { left: 50%; bottom: 76px; transform: translateX(-50%); display: flex; align-items: center; gap: 12px; height: 36px; padding: 0 14px; white-space: nowrap; }
-.hud .nextwave .cap { font-size: 15px; }
-.hud .nextwave .tag { font: 800 12px/1 var(--f); text-transform: uppercase; letter-spacing: 0.06em; color: #ffb14d; }
-.hud .nextwave .nw-e { display: inline-flex; gap: 5px; align-items: baseline; font-size: 14px; color: #dfe4e9; }
-.hud .nextwave .nw-e .num { font-weight: 800; color: #fff; }
-.hud .nextwave .nw-e.deal .num { color: #e889c8; }
+
+/* The damage meter (src/ui/hud/Meter.tsx, asks A03 and A04): right side of the general HUD, never needs closing. */
+.hud .meter { right: 16px; top: 106px; width: 272px; padding: 0 0 8px; }
+.hud .meter.folded { width: auto; padding: 0; }
+.hud .meter .m-hd { display: flex; align-items: center; gap: 10px; width: 100%; height: 36px; padding: 0 10px 0 14px; border: 0; background: transparent; color: inherit; cursor: pointer; text-align: left; }
+.hud .meter .m-hd .cap { font-size: 15px; }
+.hud .meter .m-when { flex: 1; color: var(--ink-lo); white-space: nowrap; }
+.hud .meter .m-fold { width: 8px; height: 8px; border-right: 2px solid #aeb7c0; border-bottom: 2px solid #aeb7c0; transform: rotate(45deg) translate(-2px, -2px); }
+.hud .meter.folded .m-fold { transform: rotate(-45deg); }
+.hud .meter .m-tabs { display: flex; align-items: center; gap: 4px; margin: 0 10px 6px; }
+.hud .meter .m-tabs button { height: 24px; padding: 0 8px; border-radius: 3px; border: 1px solid transparent; background: transparent; color: var(--ink-lo); font: 700 12px/1 var(--f); cursor: pointer; }
+.hud .meter .m-tabs button.on { color: var(--ink-hi); background: rgba(255, 255, 255, 0.06); border-color: var(--edge-lo); }
+.hud .meter .m-total { margin-left: auto; font: 800 14px/1 var(--f); color: var(--ink-hi); }
+.hud .meter .m-rows { list-style: none; margin: 0; padding: 0 10px; display: flex; flex-direction: column; gap: 4px; }
+.hud .meter .m-rows li { display: flex; align-items: center; gap: 6px; }
+.hud .meter .m-port { width: 24px; height: 24px; flex: none; }
+.hud .meter .m-bar { position: relative; flex: 1; min-width: 0; height: 24px; display: flex; align-items: center; gap: 6px; padding: 0 6px; border-radius: 2px; background: rgba(0, 0, 0, 0.35); overflow: hidden; }
+.hud .meter .m-bar > i { position: absolute; left: 0; top: 0; bottom: 0; width: var(--w); background: linear-gradient(90deg, color-mix(in srgb, var(--hc) 70%, #000), color-mix(in srgb, var(--hc) 40%, #000)); transition: width 240ms linear; }
+.hud .meter .m-nm, .hud .meter .m-val { position: relative; font: 700 13px/1 var(--f); color: #f2f5f7; text-shadow: 0 1px 2px #000; }
+.hud .meter .m-nm { flex: 1; }
+.hud .meter .m-val { white-space: nowrap; }
+.hud .meter .m-val em { font-style: normal; font-weight: 600; color: #c9d2da; }
+.hud .meter .m-empty { margin: 4px 14px; color: var(--ink-lo); }
+.hud .meter .m-last { display: flex; flex-wrap: wrap; gap: 4px 10px; margin: 8px 12px 0; padding-top: 6px; border-top: 1px solid rgba(255, 255, 255, 0.06); color: var(--ink-lo); }
+.hud .meter .m-last b { font-weight: 800; }
+@media (prefers-reduced-motion: reduce) { .hud .meter .m-bar > i { transition: none; } }
+
+/* Short windows (1024 x 640 and the like): the building bar drops its status line so it stays clear of the card. */
+@media (max-height: 720px) {
+  .hud .bbar .bb { width: 142px; height: 40px; }
+  .hud .bbar .bb-st { display: none; }
+  .hud .bbar .bb-ic { width: 28px; height: 28px; }
+}
+/* Short and narrow (down to 1024 x 640): the centred bar would sit under the hero card, so it moves left of it. */
+@media (max-height: 660px) and (max-width: 1200px) {
+  .hud .bbar { left: 76px; transform: none; }
+}

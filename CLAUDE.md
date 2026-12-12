@@ -133,7 +133,7 @@ for gold), item drops from regular enemies, and banes (each hero deals extra
 damage to one enemy group). The HUD shows them: a Command badge on the top
 bar and a Command button at the Tavern (C), Train on the hero card (L), each
 hero's bane on her card and Tavern offer, the enemy group and its bane heroes
-on the enemy card, the next wave above Start wave, and a floater naming each
+on the enemy card, the next wave beside Start wave, and a floater naming each
 dropped item. Early regular
 mobs have 2.8 times their HP on wave 1, fading out by wave 10, so no
 level-1 hero one-shots a wave-1 mob (DESIGN.md 3.6); the bot's `passive` policy (a
@@ -151,7 +151,7 @@ sett road two cells wide with a low dark kerb, the same grass everywhere a
 hero may stand, sun shadows, void backdrop). Each hero stands on a pad that stays in
 its own cell: a tinted wash, a crisp rim line, and a spill of light only on
 open sides (DESIGN.md section 2, "Hero pads"). The camera opens on four fifths of the map
-(`src/render/camera.ts`). All nine heroes have Meshy models with cel shading: eight v2 models from GPT Image turnaround sheets, and Elowen, an owner-uploaded CC0 model re-weighted by `tools/meshy/reweight.py` (DESIGN.md section 5); `?kaede=v3` swaps in the owner's Kaede v3 on trial, who draws, cuts and sheathes a separate katana
+(`src/render/camera.ts`). All nine heroes have Meshy models with cel shading: eight v2 models from GPT Image turnaround sheets, and Elowen, an owner-uploaded CC0 model re-weighted by `tools/meshy/reweight.py` (DESIGN.md section 5); Kaede is the owner's v3 (`?kaede=v2` shows the old one), who draws, cuts and sheathes a separate katana
 (`src/render/heroes.ts`) and 2D portraits (`src/ui/hud/art`, cut by
 `tools/portraits.py`); every enemy has a Meshy model too (`src/render/enemies.ts`;
 spheres only while a file loads), and an enemy a portal contract brought wears
@@ -161,8 +161,8 @@ its kind's pact variant: ivory and gold with a hot-magenta pact seal
 while it works; an unfinished hero is drawn pale like chalk, with a progress
 ring (`src/render/progress.ts`), and her finish bursts with "Ready". Three buildings (Tavern T, Armoury I, Portal P) stand on the
 reserved map edges as procedural models (`src/render/buildings.ts`); each
-opens its own HUD window, and its nameplate clamps to the screen edge when
-the building is off screen. Combat is drawn by `src/render/combat.ts`: each
+opens its own HUD window and a button on the building bar at the bottom of
+the HUD; its nameplate stays above it and hides off screen. Combat is drawn by `src/render/combat.ts`: each
 ranged hero launches a pooled projectile (`projectiles.ts`) and the hit's
 feedback waits for it to land; a cast plays the hero's third clip, charges on
 her and releases by the ability's area shape (`spells.ts`). Low-level effects
@@ -199,6 +199,11 @@ scaled by window height). The title, menu and result screens use the same
 graphite plate (`src/ui/hud/Screens.tsx`); every session opens on the title.
 The talent pick breaks from the plate on purpose: slanted ink plates over a
 scrim with the hero's figure, keys 1 to 3 to pick (DESIGN.md, "Talent pick").
+Since the third playtest: Start wave, speed and the next wave sit in a dock
+under the wave title, the buildings in a bar on the bottom edge, a damage
+meter replaces the after-wave summary, F2 toggles an FPS readout, and the
+field shows mana bars, talent beacons, pads coloured by level and a marker
+for each move order (DESIGN.md section 2; `docs/ASKS.md` rows 29 to 53).
 History: the owner rejected flat UI, then the first three mockups
 (`docs/mockups/hud`), then gave notes on ten more (`docs/mockups/hud2`). The
 owner's rules now: a small general HUD with nothing selected; selecting a hero

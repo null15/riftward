@@ -14,9 +14,9 @@ function findAnchor(anchor: NonNullable<TipView['anchor']>): HTMLElement | null 
     // The star on the open hero card, else the star on her portrait in the roster.
     talent: document.querySelector('.hud .c-tal .node.ready') ? '.hud .c-tal .node.ready' : '.hud .roster .tstar',
   };
-  // A building's tip points at its window while the window is open: the nameplate is then beside it, and a
-  // plate placed under the nameplate would cover the very offers the tip is about.
-  const selector = HUD_ANCHORS[anchor] ?? (document.querySelector(`.hud .win.${anchor}`) ? `.hud .win.${anchor}` : `.bld-tag[data-building="${anchor}"]`);
+  // A building's tip points at its window while the window is open, else at its button on the building bar,
+  // which is always on screen (a nameplate leaves the screen with its building).
+  const selector = HUD_ANCHORS[anchor] ?? (document.querySelector(`.hud .win.${anchor}`) ? `.hud .win.${anchor}` : `.hud .bbar .bb[data-building="${anchor}"]`);
   const el = document.querySelector<HTMLElement>(selector);
   if (!el) return null;
   const r = el.getBoundingClientRect();

@@ -8,9 +8,12 @@ import { PerspectiveCamera, Vector3 } from 'three';
  * drifts off the map. All camera state lives here in the render layer; the
  * simulation knows nothing about it.
  *
- * Controls: mouse wheel to zoom, WASD or arrow keys and middle-mouse drag to
- * pan. There is no screen-edge scrolling: with so little to pan it only gets
- * in the way.
+ * Controls: mouse wheel to zoom, WASD or arrow keys, middle-mouse drag and the
+ * screen edge to pan. Edge pan (owner, 2026-12-12, ask A12: "not possible to
+ * move camera with cursor on edges like in RTS") works in a window as well as
+ * full screen: the pointer within EDGE_PX of the page's edge pans that way, and
+ * it stops when the pointer leaves the page, so reaching for the browser's
+ * tabs or the taskbar does not drag the view along.
  */
 export interface RtsCamera {
   readonly camera: PerspectiveCamera;
@@ -20,6 +23,8 @@ export interface RtsCamera {
   lookAt(x: number, z: number): void;
   /** Applies input and smoothing. Call once per frame with real seconds. */
   update(dt: number): void;
+  /** Screen-edge panning, on by default; off while a title, menu or result covers the map. */
+  setEdgePan(on: boolean): void;
   setViewport(width: number, height: number): void;
   dispose(): void;
 }
@@ -50,6 +55,8 @@ const CLOSEST_HERO_SHARE = 1 / 3;
 /** Pan speed in screen heights per second, so it feels the same at every zoom. */
 const PAN_SPEED = 1.1;
 const WHEEL_ZOOM = 0.0014;
+/** The band along the page's edge, in CSS pixels, where the pointer pans the view. */
+const EDGE_PX = 12;
 /** Higher is snappier. Applies to pan and zoom smoothing. */
 const SMOOTHING = 14;
 
@@ -137,6 +144,9 @@ export function createRtsCamera(options: RtsCameraOptions): RtsCamera {
   let touched = false;
 
   const held = new Set<string>();
+  /** The pointer's last place on the page, for edge panning; null once it has left the page. */
+  let pointer: { x: number; y: number } | null = null;
+  let edgePan = true;
   /** Middle-mouse drag: the ground point that was grabbed stays under the pointer. */
   let drag: { id: number; x: number; z: number } | null = null;
   const rayNear = new Vector3();
@@ -181,8 +191,10 @@ export function createRtsCamera(options: RtsCameraOptions): RtsCamera {
   function releaseAll(): void {
     held.clear();
     drag = null;
+    pointer = null;
   }
   function onPointerMove(e: PointerEvent): void {
+    if (e.pointerType === 'mouse') pointer = { x: e.clientX, y: e.clientY };
     if (!drag || e.pointerId !== drag.id) return;
     const under = groundAt(e.clientX, e.clientY);
     goal.x += drag.x - under.x;
@@ -213,6 +225,10 @@ export function createRtsCamera(options: RtsCameraOptions): RtsCamera {
   function onAuxClick(e: MouseEvent): void {
     if (e.button === 1) e.preventDefault();
   }
+  /** The pointer left the page (towards the tabs, another window or the taskbar): edge panning stops. */
+  function onPageLeave(e: MouseEvent): void {
+    if (e.relatedTarget === null) pointer = null;
+  }
 
   window.addEventListener('keydown', onKeyDown);
   window.addEventListener('keyup', onKeyUp);
@@ -223,6 +239,7 @@ export function createRtsCamera(options: RtsCameraOptions): RtsCamera {
   element.addEventListener('pointerdown', onPointerDown);
   element.addEventListener('wheel', onWheel, { passive: false });
   element.addEventListener('auxclick', onAuxClick);
+  document.addEventListener('mouseout', onPageLeave);
 
   function place(): void {
     camera.position.set(now.x, sinE * now.distance, now.z + cosE * now.distance);
@@ -274,6 +291,16 @@ export function createRtsCamera(options: RtsCameraOptions): RtsCamera {
           pz += dir[1];
         }
       }
+      if (edgePan && pointer && !drag) {
+        const w = window.innerWidth;
+        const h = window.innerHeight;
+        if (pointer.x <= EDGE_PX) px -= 1;
+        else if (pointer.x >= w - 1 - EDGE_PX) px += 1;
+        if (pointer.y <= EDGE_PX) pz -= 1;
+        else if (pointer.y >= h - 1 - EDGE_PX) pz += 1;
+        px = Math.max(-1, Math.min(1, px));
+        pz = Math.max(-1, Math.min(1, pz));
+      }
       if (px !== 0 || pz !== 0) {
         const speed = (viewHeightAt(goal.distance) * PAN_SPEED * dt) / Math.max(1, Math.hypot(px, pz));
         goal.x += px * speed;
@@ -286,6 +313,10 @@ export function createRtsCamera(options: RtsCameraOptions): RtsCamera {
       now.z += (goal.z - now.z) * t;
       now.distance += (goal.distance - now.distance) * t;
       place();
+    },
+
+    setEdgePan(on) {
+      edgePan = on;
     },
 
     setViewport(width, height) {
@@ -305,6 +336,7 @@ export function createRtsCamera(options: RtsCameraOptions): RtsCamera {
       element.removeEventListener('pointerdown', onPointerDown);
       element.removeEventListener('wheel', onWheel);
       element.removeEventListener('auxclick', onAuxClick);
+      document.removeEventListener('mouseout', onPageLeave);
     },
   };
 }

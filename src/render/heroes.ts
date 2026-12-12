@@ -52,7 +52,8 @@ interface ModelEntry {
   sword?: { draw: string; drawSwap: number; cut: number; ready: string; sheathe: string; sheatheSwap: number; rest: number };
 }
 const KAEDE_V2: ModelEntry = { file: 'models/kaede-v2.glb', idle: 'Idle', attack: 'Right_Hand_Sword_Slash', cast: 'Charged_Slash', release: 1.1 };
-// The owner's Meshy-site Kaede with a separate blade and scabbard (DESIGN.md section 5), on trial behind ?kaede=v3.
+// The owner's Meshy-site Kaede with a separate blade and scabbard (DESIGN.md section 5): the default since the
+// owner approved her on 2026-12-12 (A02); ?kaede=v2 brings back the old model for comparison.
 // Her cast is the last cut of the owner's Weapon_Combo_2, two-handed, landing at 3.05 s.
 const KAEDE_V3: ModelEntry = {
   file: 'models/kaede-v3.glb',
@@ -64,7 +65,7 @@ const KAEDE_V3: ModelEntry = {
 };
 function kaedeModel(): ModelEntry {
   const search = typeof location === 'undefined' ? '' : location.search;
-  return new URLSearchParams(search).get('kaede') === 'v3' ? KAEDE_V3 : KAEDE_V2;
+  return new URLSearchParams(search).get('kaede') === 'v2' ? KAEDE_V2 : KAEDE_V3;
 }
 const MODELS: Record<string, ModelEntry> = {
   kaede: kaedeModel(),
