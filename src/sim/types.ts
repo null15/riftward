@@ -1,3 +1,4 @@
+import type { RunPerks } from './perks';
 /**
  * Shared types for the simulation: content definitions (filled in by src/data),
  * runtime state, commands (input) and events (output).
@@ -480,6 +481,8 @@ export interface SimOptions {
   tier?: number;
   /** Hero ids the shop may offer (the account's unlocked heroes). Default: every hero. */
   heroPool?: readonly string[];
+  /** What the account's loadout gives this run (DESIGN.md 3.7). Default: nothing. */
+  perks?: RunPerks;
 }
 
 // ---------- generated waves ----------
@@ -736,6 +739,8 @@ export interface BuilderState {
 /** Plain data only: JSON.stringify(state) is a complete, comparable snapshot. */
 export interface SimState {
   tick: number;
+  /** Leaks of this run that cost no lives so far (the loadout's Bulwark). */
+  freeLeaksUsed: number;
   rng: number;
   phase: Phase;
   tier: number;
@@ -840,7 +845,7 @@ export interface WaveMvp {
 
 /** What dealt a hit. Only 'attack' is a hero's own basic attack. */
 export type DamageSource = 'attack' | 'proc' | 'ability' | 'burn';
-export type ItemSource = 'shop' | 'drop' | 'contract' | 'merge';
+export type ItemSource = 'shop' | 'drop' | 'contract' | 'merge' | 'loadout';
 
 export type SimEvent =
   | { type: 'waveStart'; wave: number; kind: WaveKind; contracts: number }

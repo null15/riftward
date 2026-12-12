@@ -66,6 +66,7 @@ export function collectModifiers(sim: Sim, hero: HeroState): StatModifier[] {
     for (const m of buff.mods) mods.push(buff.stacks === 1 ? m : scaled(m, buff.stacks));
   }
   for (const key in hero.grown) mods.push(hero.grown[key]!);
+  for (const m of sim.perks.heroMods) mods.push(m);
   return mods;
 }
 
@@ -129,7 +130,7 @@ export function createHero(sim: Sim, heroId: string): HeroState {
 export function grantXp(sim: Sim, hero: HeroState, amount: number): void {
   const balance = sim.content.balance;
   if (hero.level >= balance.levelCap) return;
-  hero.xp += amount;
+  hero.xp += amount * (1 + sim.perks.heroXp);
   while (hero.level < balance.levelCap && hero.xp >= xpNeeded(sim, hero)) {
     hero.xp -= xpNeeded(sim, hero);
     levelUp(sim, hero);

@@ -1,4 +1,5 @@
 import { OK, fail, findHero, type Sim } from './core';
+import { discounted } from './perks';
 import { levelUp } from './heroes';
 import { giveRandomItem } from './items';
 import { oddsAtWave, rollRarity } from './rarity';
@@ -46,7 +47,7 @@ export function buyCommand(sim: Sim): CommandResult {
 export function trainPrice(sim: Sim, hero: HeroState): number | null {
   const balance = sim.content.balance;
   if (hero.level >= balance.levelCap) return null;
-  return balance.train.base + balance.train.perLevel * (hero.level - 1);
+  return discounted(balance.train.base + balance.train.perLevel * (hero.level - 1), sim.perks.trainDiscount);
 }
 
 /**

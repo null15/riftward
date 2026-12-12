@@ -1,6 +1,7 @@
 import { OK, fail, type Sim } from './core';
 import { createHero } from './heroes';
 import { giveItem } from './items';
+import { discounted } from './perks';
 import { oddsAtWave, rollRarity } from './rarity';
 import { pick } from './rng';
 import type { CommandResult, HeroDef, ShopKind, ShopState } from './types';
@@ -81,17 +82,17 @@ export function rollShop(sim: Sim, reroll: boolean, kind?: ShopKind): void {
     const rarity = rollRarity(s, heroOdds, (r) => available.some((h) => h.rarity === r));
     if (!rarity) continue;
     const hero = pick(s, available.filter((h) => h.rarity === rarity));
-    s.shop.heroes[slot] = { heroId: hero.id, price: def.heroPrice[hero.rarity], locked: false };
+    s.shop.heroes[slot] = { heroId: hero.id, price: heroPrice(sim, hero), locked: false };
   }
 
   if (kind !== 'item' && ownedHeroCount(sim) === 0 && !s.shop.heroes.some((o) => o && o.price <= s.gold)) {
     const slot = s.shop.heroes.findIndex((o) => !o?.locked);
     if (slot >= 0) {
       s.shop.heroes[slot] = null;
-      const affordable = availableHeroes(sim).filter((h) => def.heroPrice[h.rarity] <= s.gold);
+      const affordable = availableHeroes(sim).filter((h) => heroPrice(sim, h) <= s.gold);
       if (affordable.length > 0) {
         const hero = pick(s, affordable);
-        s.shop.heroes[slot] = { heroId: hero.id, price: def.heroPrice[hero.rarity], locked: false };
+        s.shop.heroes[slot] = { heroId: hero.id, price: heroPrice(sim, hero), locked: false };
       }
     }
   }
@@ -105,17 +106,29 @@ export function rollShop(sim: Sim, reroll: boolean, kind?: ShopKind): void {
       continue;
     }
     const item = pick(s, sim.itemsByRarity[rarity]);
-    s.shop.items[slot] = { itemId: item.id, price: def.itemPrice[item.rarity], locked: false };
+    s.shop.items[slot] = { itemId: item.id, price: discounted(def.itemPrice[item.rarity], sim.perks.itemDiscount), locked: false };
   }
 
   sim.events.push(kind ? { type: 'shopRolled', reroll, kind } : { type: 'shopRolled', reroll });
+}
+
+/** A Tavern hero's price, after the loadout's Recruiter. */
+function heroPrice(sim: Sim, hero: HeroDef): number {
+  return discounted(sim.content.balance.shop.heroPrice[hero.rarity], sim.perks.heroDiscount);
+}
+
+/** The next reroll's price: the loadout's free rerolls first, then the rising price of the phase. */
+function rerollPrice(sim: Sim): number {
+  const def = sim.content.balance.shop.reroll;
+  const paid = sim.state.shop.rerolls - sim.perks.freeRerolls;
+  return paid < 0 ? 0 : def.base + def.step * paid;
 }
 
 /** The free roll at the start of every prep phase. */
 export function openShop(sim: Sim): void {
   const s = sim.state;
   s.shop.rerolls = 0;
-  s.shop.rerollCost = sim.content.balance.shop.reroll.base;
+  s.shop.rerollCost = rerollPrice(sim);
   rollShop(sim, false);
 }
 
@@ -154,8 +167,7 @@ export function rerollShop(sim: Sim, kind?: ShopKind): CommandResult {
   if (wouldStrand(sim, cost)) return fail('keep enough gold for your first hero');
   s.gold -= cost;
   s.shop.rerolls += 1;
-  const def = sim.content.balance.shop.reroll;
-  s.shop.rerollCost = def.base + def.step * s.shop.rerolls;
+  s.shop.rerollCost = rerollPrice(sim);
   rollShop(sim, true, kind);
   return OK;
 }

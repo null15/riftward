@@ -32,7 +32,7 @@ export interface RunPerks {
   itemDiscount: number;
   /** Extra share of every contract reward. */
   contractReward: number;
-  /** Leaks per wave that cost no lives (the first ones; never a boss). */
+  /** Leaks per run that cost no lives (the first ones; never a boss). */
   freeLeaks: number;
   /** Extra share of the gold elites and bosses give. */
   eliteGold: number;
@@ -90,7 +90,7 @@ export function rerollIsFree(rerollsThisPrep: number, perks: RunPerks): boolean 
   return rerollsThisPrep < perks.freeRerolls;
 }
 
-/** Whether a leak costs no lives: the first `freeLeaks` of each wave do, and never a boss's. */
+/** Whether a leak costs no lives: the first `freeLeaks` of the run do, and never a boss's. */
 export function leakIsFree(freeLeaksUsed: number, perks: RunPerks, boss: boolean): boolean {
   return !boss && freeLeaksUsed < perks.freeLeaks;
 }

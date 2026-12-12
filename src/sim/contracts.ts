@@ -2,6 +2,7 @@ import { isFinished } from './builder';
 import { OK, fail, type Sim } from './core';
 import { grantXp } from './heroes';
 import { giveRandomItem } from './items';
+import { boosted } from './perks';
 import { nextRarity } from './rarity';
 import { pick, pickWeighted } from './rng';
 import type { CommandResult, ContractDef, ContractReward, ContractState, WaveSpawn } from './types';
@@ -108,7 +109,7 @@ function scaleContract(sim: Sim, contract: ContractState, def: ContractDef, wave
     const better = sim.tier >= adventure.contractRarityUpTier ? nextRarity(def.reward.rarity) : null;
     reward = { kind: 'item', rarity: better ?? def.reward.rarity };
   } else {
-    reward = { kind: def.reward.kind, amount: Math.max(1, Math.round(def.reward.perBudget * budget * rewardMult)) };
+    reward = { kind: def.reward.kind, amount: boosted(Math.max(1, Math.round(def.reward.perBudget * budget * rewardMult)), sim.perks.contractReward) };
   }
   contract.reward = reward;
 }

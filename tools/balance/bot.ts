@@ -1,6 +1,9 @@
 import { CONTENT } from '../../src/data';
 import { PROGRESSION } from '../../src/data/progression';
 import { ARMOR_TYPES, ATTACK_TYPES, DT, buildWaves, createSim, deriveHeroStats, runHeadless, spawnHp, type ArmorType, type Content } from '../../src/sim';
+import { LOADOUT } from '../../src/data/loadout';
+import { runPerks } from '../../src/meta/loadout';
+import { NO_PERKS, type RunPerks } from '../../src/sim/perks';
 import { doNothing, passive, sensible, type Policy } from './policy';
 
 /**
@@ -26,6 +29,9 @@ import { doNothing, passive, sensible, type Policy } from './policy';
  *   --hits           also print how many basic hits (no crit, no talent procs) Kaede needs on each
  *                    regular of waves 1, 5, 10, 15 and 25 on Adventure 1: at level 1, at the level
  *                    XP alone gives her, with Train, and as the sensible bot equips her
+ *   --loadout NAME   the account loadout the runs start with (DESIGN.md 3.7): none (default), coffers,
+ *                    command or ward (that branch full, the first of its choice pair), all (the whole tree), or
+ *                    talents by id with an optional rank, without their prerequisites: bulwark or war-chest:2,haggler
  *   --set PATH=VALUE try a balance number without editing data, for example
  *                    --set waves.hpGrowth.quadratic=0.08 (repeatable; enemies by id: enemies.world-eater.hp=900;
  *                    a list of numbers by index from 0: adventure.hp.2=1.3 sets tier 3)
@@ -81,8 +87,44 @@ const POLICIES: Record<string, () => Policy> = {
   nothing: () => doNothing,
 };
 
-export function playRun(content: Content, seed: number, tier: number, heroPool: readonly string[] | undefined, policy: Policy): RunResult {
-  const sim = createSim(content, seed, { tier, heroPool });
+/** A loadout by name: none, one branch full (the first of its choice pair), or all of it. */
+export function loadoutPerks(name: string): RunPerks {
+  if (name === 'none') return NO_PERKS;
+  // "node:rank,node": the named talents alone, at the given rank or their max (no prerequisites).
+  if (name.includes(':') || LOADOUT.nodes.some((n) => n.id === name.split(',')[0])) {
+    const ranks: Record<string, number> = {};
+    for (const part of name.split(',')) {
+      const [id, rank] = part.split(':');
+      const node = LOADOUT.nodes.find((n) => n.id === id);
+      if (!node) throw new Error(`unknown talent "${id}"`);
+      ranks[node.id] = rank === undefined ? node.maxRank : Number(rank);
+    }
+    return runPerks(LOADOUT, ranks);
+  }
+  const branches = name === 'all' ? LOADOUT.branches.map((b) => b.id) : [name];
+  if (!branches.every((id) => LOADOUT.branches.some((b) => b.id === id))) throw new Error(`unknown loadout "${name}"`);
+  const ranks: Record<string, number> = {};
+  const chosen = new Set<string>();
+  for (const node of LOADOUT.nodes) {
+    if (!branches.includes(node.branch)) continue;
+    if (node.choice) {
+      if (chosen.has(node.choice)) continue;
+      chosen.add(node.choice);
+    }
+    ranks[node.id] = node.maxRank;
+  }
+  return runPerks(LOADOUT, ranks);
+}
+
+export function playRun(
+  content: Content,
+  seed: number,
+  tier: number,
+  heroPool: readonly string[] | undefined,
+  policy: Policy,
+  perks: RunPerks = NO_PERKS,
+): RunResult {
+  const sim = createSim(content, seed, { tier, heroPool, perks });
   let peakEnemies = 0;
   let leaksAtStart = 0;
   const waveSeconds: number[] = [];
@@ -351,6 +393,9 @@ export async function main(args: string[]): Promise<void> {
   const firstSeed = Number(option(args, 'first-seed') ?? 1);
   const policyArg = option(args, 'policy');
   const policyNames = policyArg ? policyArg.split(',') : ['sensible', 'nothing'];
+  const loadoutName = option(args, 'loadout') ?? 'none';
+  const perks = loadoutPerks(loadoutName);
+  if (loadoutName !== 'none') console.log(`loadout: ${loadoutName}`);
 
   const content = withOverrides(CONTENT, args);
   console.log(`${seeds} seeds per row. s/wave = game seconds per wave played. contracts = paid/failed per run. hp left = citadel HP of won runs.`);
@@ -365,7 +410,7 @@ export async function main(args: string[]): Promise<void> {
       if (policyName === 'nothing' && poolName !== pools[0]![0]) continue; // the pool does not matter when nothing is bought
       for (const tier of tiers) {
         const runs: RunResult[] = [];
-        for (let seed = firstSeed; seed < firstSeed + seeds; seed++) runs.push(playRun(content, seed * 7919, tier, pool(tier), make()));
+        for (let seed = firstSeed; seed < firstSeed + seeds; seed++) runs.push(playRun(content, seed * 7919, tier, pool(tier), make(), perks));
         const label = `A${tier} ${policyName} (${poolName} pool)`;
         console.log(summarize(label, runs));
         perWave.push([label, runs]);

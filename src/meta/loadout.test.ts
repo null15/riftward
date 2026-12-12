@@ -91,17 +91,18 @@ describe('loadout rules', () => {
   it('adds the perks of every rank, hero stat modifiers scaled by rank', () => {
     expect(runPerks(D, {})).toEqual({ ...NO_PERKS, heroMods: [] });
     const perks = runPerks(D, { 'war-chest': 3, interest: 2, 'stone-ward': 1, watchtower: 1, vanguard: 1 });
-    expect(perks).toMatchObject({ startGold: 30, interest: 0.08, interestCap: 20, startLives: 2 });
+    expect(perks).toMatchObject({ startGold: 24, interestCap: 16, startLives: 1 });
+    expect(perks.interest).toBeCloseTo(0.06);
     expect(perks.heroMods).toEqual([
-      { stat: 'damage', mul: 0.06 },
-      { stat: 'range', add: 0.3 },
+      { stat: 'damage', mul: 0.03 },
+      { stat: 'range', add: 0.2 },
     ]);
   });
 
   it('writes a node at a rank', () => {
-    expect(nodeText(node('war-chest'), 0)).toBe('+10 starting gold.');
-    expect(nodeText(node('war-chest'), 2)).toBe('+20 starting gold.');
-    expect(nodeText(node('interest'), 2)).toBe('At the end of each wave, gain 8% of your unspent gold (at most 20).');
-    expect(nodeText(node('watchtower'), 1)).toBe('Heroes have +0.3 range.');
+    expect(nodeText(node('war-chest'), 0)).toBe('+8 starting gold.');
+    expect(nodeText(node('war-chest'), 2)).toBe('+16 starting gold.');
+    expect(nodeText(node('interest'), 2)).toBe('At the end of each wave, gain 6% of your unspent gold (at most 16).');
+    expect(nodeText(node('watchtower'), 1)).toBe('Heroes have +0.2 range.');
   });
 });

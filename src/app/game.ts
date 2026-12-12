@@ -6,7 +6,7 @@ import { PROGRESSION } from '@/data/progression';
 import { LOADOUT } from '@/data/loadout';
 import { applyRunResult, highestTier, prestige, type Account } from '@/meta/account';
 import { accountPoints } from '@/meta/account';
-import { addRank, removeRank, type Ranks } from '@/meta/loadout';
+import { addRank, removeRank, runPerks, type Ranks } from '@/meta/loadout';
 import { browserStore, loadAccount, saveAccount } from '@/meta/storage';
 import { advanceTutorial, currentTip, dismissTip, loadTutorial, saveTutorial, tipLinger, type TipView } from './tutorial';
 import { createBattlefield, type Battlefield } from '@/render/battlefield';
@@ -113,7 +113,7 @@ export function startGame(root: HTMLElement): void {
   }
 
   function createRun(tier: number, titleOpen: boolean): Run {
-    const sim = createSim(CONTENT, pickSeed(), { tier, heroPool: account.unlockedHeroes });
+    const sim = createSim(CONTENT, pickSeed(), { tier, heroPool: account.unlockedHeroes, perks: runPerks(LOADOUT, account.loadout) });
     const battlefield = createBattlefield(canvasHost, sim, BUILDINGS, {
       onSelect: (heroUid) => {
         // A click on empty ground while focus fire is armed only disarms it.
@@ -690,6 +690,8 @@ export function startGame(root: HTMLElement): void {
       },
       /** Sends a command the way the HUD does. */
       send: actions.send,
+      /** Every HUD action (select, inspect, open a building ...), for checks in the preview. */
+      actions,
       /** Plays up to `seconds` of the running wave, or of the Builder's work between waves, at once. */
       advance(seconds: number) {
         const phase = run.sim.state.phase;

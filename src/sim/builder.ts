@@ -203,7 +203,7 @@ export function updateBuilder(sim: Sim): void {
   b.prevX = b.x;
   b.prevY = b.y;
 
-  let budget = sim.content.balance.builder.speed * DT;
+  let budget = sim.content.balance.builder.speed * (1 + sim.perks.builderSpeed) * DT;
   while (budget > 1e-9 && b.route.length > 0) {
     const key = b.route[0]!;
     const tx = (key % cols) + 0.5;
@@ -243,7 +243,7 @@ export function updateBuilder(sim: Sim): void {
     if (b.route.length > 0) return;
   }
   b.working = true;
-  hero.progress = Math.min(1, hero.progress + DT / sim.content.balance.builder.finishSeconds);
+  hero.progress = Math.min(1, hero.progress + (DT * (1 + sim.perks.builderSpeed)) / sim.content.balance.builder.finishSeconds);
   if (hero.progress < 1 - 1e-9) return;
   hero.progress = 1;
   hero.cooldown = 0;

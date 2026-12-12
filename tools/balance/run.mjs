@@ -9,6 +9,8 @@ const server = await createServer({
   configFile: false,
   logLevel: 'error',
   appType: 'custom',
+  // The same alias as vite.config.ts: src/meta and src/app import with "@/".
+  resolve: { alias: { '@': fileURLToPath(new URL('../../src', import.meta.url)) } },
   server: { middlewareMode: true, hmr: false, ws: false, watch: null },
   optimizeDeps: { noDiscovery: true, include: [] },
 });

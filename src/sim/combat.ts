@@ -3,6 +3,7 @@ import { DT, TICK_RATE, enemyModsFor, type Sim } from './core';
 import { forEachEffect, grantXp, recomputeStats } from './heroes';
 import { rollKillDrop } from './economy';
 import { pointAt } from './map';
+import { leakIsFree } from './perks';
 import { nextFloat } from './rng';
 import type {
   Action,
@@ -451,7 +452,8 @@ export function dealDamage(
 
   const wave = sim.waves[s.wave - 1];
   // Bounties may be fractions of a gold piece: pay the whole part and carry the rest.
-  const owed = def.bounty * (wave ? wave.bountyMult : 1) + s.goldCarry;
+  const eliteGold = def.kind === 'regular' ? 0 : sim.perks.eliteGold;
+  const owed = def.bounty * (wave ? wave.bountyMult : 1) * (1 + eliteGold) + s.goldCarry;
   const bounty = Math.floor(owed + 1e-9);
   s.goldCarry = owed - bounty;
   const xp = def.xp * (wave ? wave.xpMult : 1);
@@ -551,13 +553,17 @@ export function updateEnemies(sim: Sim): void {
 
     // Reached the citadel.
     e.hp = 0;
-    s.baseHp = Math.max(0, s.baseHp - def.leak);
+    // The loadout's Bulwark forgives the first leaks of a wave, never a boss.
+    const free = leakIsFree(s.freeLeaksUsed, sim.perks, def.kind === 'boss' || def.endsRun === true);
+    if (free) s.freeLeaksUsed += 1;
+    const hpLost = free ? 0 : def.leak;
+    s.baseHp = Math.max(0, s.baseHp - hpLost);
     s.stats.leaks += 1;
     if (e.contractId !== null) {
       const contract = s.contracts.find((c) => c.id === e.contractId);
       if (contract) contract.leaked = true;
     }
-    sim.events.push({ type: 'leak', enemyId: e.id, enemyDefId: def.id, hpLost: def.leak, baseHp: s.baseHp });
+    sim.events.push({ type: 'leak', enemyId: e.id, enemyDefId: def.id, hpLost, baseHp: s.baseHp });
     if (def.endsRun || s.baseHp <= 0) {
       s.phase = 'lost';
       sim.events.push({ type: 'runLost', wave: s.wave, reason: def.endsRun ? 'bossLeaked' : 'baseDestroyed' });

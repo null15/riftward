@@ -5,7 +5,8 @@ import { openContracts, refreshPortal, setContract, settleContracts } from './co
 import { DT, OK, TICK_RATE, fail, type Sim } from './core';
 import { buyCommand, trainHero } from './economy';
 import { benchHero, pickTalent, placeHero, recomputeStats, sellHero } from './heroes';
-import { equipItem, mergeItems, sellItem, unequipItem } from './items';
+import { equipItem, giveRandomItem, mergeItems, sellItem, unequipItem } from './items';
+import { NO_PERKS, interestGold, mendedLives } from './perks';
 import { buildMap } from './map';
 import { RARITIES } from './rarity';
 import { rngSeed } from './rng';
@@ -41,6 +42,7 @@ export function createSim(content: Content, seed: number, options: SimOptions = 
   const itemsByRarity = {} as Record<Rarity, ItemDef[]>;
   for (const r of RARITIES) itemsByRarity[r] = content.items.filter((i) => i.rarity === r);
   const heroPool = (options.heroPool ?? content.heroes.map((h) => h.id)).filter((id) => heroDefs.has(id));
+  const perks = options.perks ?? NO_PERKS;
 
   const traitDefs = new Map(content.waves.traits.map((t) => [t.id, t]));
   const traitMods = new Map(content.waves.traits.map((t) => [t.id, traitModsOf(affixes, t)]));
@@ -60,8 +62,10 @@ export function createSim(content: Content, seed: number, options: SimOptions = 
     itemDefs,
     itemsByRarity,
     enemyDefs,
+    perks,
     state: {
       tick: 0,
+      freeLeaksUsed: 0,
       rng: rngSeed(seed),
       phase: 'prep',
       tier,
@@ -70,10 +74,10 @@ export function createSim(content: Content, seed: number, options: SimOptions = 
       waveTime: 0,
       spawns: [],
       spawnCursor: 0,
-      gold: content.balance.startGold,
+      gold: content.balance.startGold + perks.startGold,
       goldCarry: 0,
-      command: content.balance.command.start,
-      baseHp: content.balance.baseHp,
+      command: content.balance.command.start + perks.startCommand,
+      baseHp: content.balance.baseHp + perks.startLives,
       speed: 1,
       focusId: null,
       nextId: 1,
@@ -107,6 +111,7 @@ export function createSim(content: Content, seed: number, options: SimOptions = 
   sim.state.shop = emptyShop(sim);
   openShop(sim);
   refreshPortal(sim);
+  for (let i = 0; i < perks.startItems; i++) giveRandomItem(sim, 'common', 'loadout');
   sim.events = []; // the opening rolls are not news
   return sim;
 }
@@ -274,10 +279,12 @@ function spawnDue(sim: Sim, wave: WaveDef): void {
 function endWave(sim: Sim, wave: WaveDef): void {
   const s = sim.state;
   const reward = sim.content.balance.waveClearGold;
-  const gold = Math.round(reward.base + reward.perWave * wave.number);
+  // Interest is paid on the gold the player kept through the wave, before the clear reward.
+  const gold = Math.round(reward.base + reward.perWave * wave.number) + interestGold(s.gold, sim.perks);
   s.gold += gold;
   s.stats.goldEarned += gold;
   s.stats.wavesCleared += 1;
+  s.baseHp = mendedLives(s.baseHp, sim.content.balance.baseHp + sim.perks.startLives, s.stats.wavesCleared, sim.perks);
   s.focusId = null;
   s.spawns = [];
   s.spawnCursor = 0;
