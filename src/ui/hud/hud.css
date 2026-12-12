@@ -86,6 +86,11 @@
 .hud .chip .tstar { position: absolute; right: -6px; top: -6px; width: 18px; height: 18px; fill: var(--gold); filter: drop-shadow(0 0 3px rgba(236, 196, 106, 0.9)) drop-shadow(0 1px 1px #000); z-index: 2; }
 
 /* Start wave and speed (general mode), or pause and speed during a wave. */
+.hud .placing-tip { position: absolute; left: 50%; bottom: 76px; transform: translateX(-50%); display: flex; align-items: center; gap: 12px; padding: 8px 16px 8px 8px; white-space: nowrap; }
+.hud .placing-tip .chip { width: 40px; height: 40px; }
+.hud .placing-tip .cap { font-size: 16px; }
+.hud .group-panel { position: absolute; left: 50%; bottom: 76px; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 8px 12px; white-space: nowrap; }
+.hud .group-panel .row-chips { display: flex; gap: 8px; }
 .hud .go { position: absolute; left: 50%; bottom: 16px; transform: translateX(-50%); width: 280px; height: 48px; display: flex; gap: 8px; }
 .hud .go .start { flex: 1; height: 48px; }
 .hud .go .speed { width: 48px; height: 48px; }
@@ -274,6 +279,9 @@
 .hud .forge { margin-top: 10px; padding-top: 10px; border-top: 1px solid rgba(255, 255, 255, 0.06); display: flex; flex-direction: column; gap: 6px; }
 .hud .forge .btn { padding-left: 10px; }
 .hud .forge .forge-ic { width: 16px; height: 16px; fill: var(--gold); }
+.hud .forge-items { display: flex; flex-wrap: wrap; gap: 6px; }
+.hud .forge-items .medal { width: 40px; height: 40px; cursor: pointer; }
+.hud .forge-items .medal.on { border-color: var(--accent); box-shadow: 0 0 0 1px var(--shadow), 0 0 10px rgba(var(--accent-rgb), 0.55); }
 /* A building off screen: its nameplate waits at the nearest edge with an arrow pointing the way. */
 .bld-tag .arrow { display: none; width: 0; height: 0; border: 6px solid transparent; margin-left: -2px; }
 .bld-tag[data-side] .arrow { display: block; }
@@ -340,3 +348,45 @@
 @media (prefers-reduced-motion: reduce) {
   .hud .front .lineup img { animation: none; }
 }
+
+/* First-run tips (src/ui/hud/Tutorial.tsx): placed by transform each frame, so left and top stay 0. */
+.hud .tipcallout { left: 0; top: 0; width: 320px; padding: 12px 14px 10px; z-index: 30; display: flex; flex-direction: column; gap: 6px;
+  border-color: rgba(var(--accent-rgb), 0.7); box-shadow: 0 0 0 1px var(--shadow), 0 8px 24px rgba(0, 0, 0, 0.55), 0 0 18px rgba(var(--accent-rgb), 0.25); }
+.hud .tipcallout .tc-hd { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+.hud .tipcallout .tc-hd .cap { font-size: 17px; }
+.hud .tipcallout p { margin: 0; line-height: 1.35; }
+.hud .tipcallout .tc-ft { display: flex; justify-content: space-between; align-items: center; margin-top: 2px; }
+.hud .tipcallout .tc-ft .btn { height: 30px; padding: 0 14px; }
+.hud .tipcallout .link { background: none; border: 0; padding: 0; color: inherit; opacity: 0.6; font: inherit; font-size: 13px; cursor: pointer; }
+.hud .tipcallout .link:hover { opacity: 1; text-decoration: underline; }
+.hud .tipcallout::after { content: ''; position: absolute; left: calc(var(--ax, 50%) - 8px); width: 0; height: 0; border: 8px solid transparent; display: none; }
+.hud .tipcallout[data-side='below']::after { display: block; top: -17px; border-bottom-color: rgba(var(--accent-rgb), 0.8); }
+.hud .tipcallout[data-side='above']::after { display: block; bottom: -17px; border-top-color: rgba(var(--accent-rgb), 0.8); }
+.hud .tip-ring { position: absolute; left: 0; top: 0; display: none; z-index: 29; pointer-events: none; border: 2px solid rgba(var(--accent-rgb), 0.85); border-radius: 8px;
+  box-shadow: 0 0 14px rgba(var(--accent-rgb), 0.55); animation: tip-ring 1.1s ease-in-out infinite alternate; }
+@keyframes tip-ring { from { opacity: 0.45; } to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .hud .tip-ring { animation: none; } }
+
+/* Enemy card: a click on an enemy shows what it is, in the building window's place. */
+.hud .enemy-card .e-hd { display: flex; align-items: center; gap: 8px; height: 24px; margin: 0 4px 6px; }
+.hud .enemy-card .e-dot { width: 12px; height: 12px; border-radius: 50%; box-shadow: 0 0 0 1px var(--shadow), 0 0 6px rgba(0, 0, 0, 0.6); }
+.hud .enemy-card .xp.hp { height: 10px; margin: 0 4px; }
+.hud .enemy-card .xp.hp > i { background: linear-gradient(90deg, #7a1e2a, #e0505a); }
+.hud .enemy-card .e-stats { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); margin-top: 12px; }
+.hud .enemy-card .e-stats > div { display: flex; align-items: center; justify-content: space-between; height: 28px; }
+.hud .enemy-card .e-status { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 4px 0; }
+.hud .enemy-card .e-chip { padding: 2px 8px; border-radius: 3px; font: 600 13px/1.4 var(--f); color: #ffd9a8; background: rgba(255, 138, 61, 0.12); box-shadow: inset 0 0 0 1px rgba(255, 138, 61, 0.4); }
+.hud .enemy-card .e-traits { margin: 10px 4px 0; padding: 0; list-style: none; font: 500 14px/1.3 var(--f); color: var(--ink); }
+.hud .enemy-card .e-traits li { position: relative; padding-left: 14px; margin-top: 4px; }
+.hud .enemy-card .e-traits li::before { content: ''; position: absolute; left: 2px; top: 7px; width: 5px; height: 5px; transform: rotate(45deg); background: var(--ink-lo); }
+.hud .c-ord .wide { grid-column: span 2; }
+
+/* Builder: the player's unit that owns focus fire. */
+.hud .builder-card .b-order { display: flex; align-items: center; justify-content: space-between; margin-top: 4px; }
+.hud .builder-card .b-order .nm.none { color: var(--ink-lo); font-weight: 600; }
+.hud .target-tip { position: absolute; left: 50%; bottom: 76px; transform: translateX(-50%); padding: 8px 16px; white-space: nowrap; text-align: center; }
+.hud .target-tip .cap { font-size: 16px; }
+.hud .builder-chip .chip { display: grid; place-items: center; background: linear-gradient(#2a3139, #161b20); }
+.hud .builder-chip svg { width: 32px; height: 32px; fill: none; stroke: #ece6da; stroke-width: 2.2; stroke-linecap: round; filter: drop-shadow(0 1px 1px #000); }
+.hud .builder-chip svg circle { fill: #ece6da; }
+.hud .tipcallout[data-side='right']::after { display: block; left: -17px; top: calc(var(--ay, 50%) - 8px); border-right-color: rgba(var(--accent-rgb), 0.8); }

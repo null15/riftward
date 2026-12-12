@@ -387,7 +387,18 @@ Consequences:
   hero card and stash in hero mode; one window per building; the talent pick
   strip and the wave summary. The layer is scaled with CSS `zoom` by the
   window height divided by 860, between 1 and 1.5, so it reads the same from
-  1024 by 640 to 3440 by 1440. Item icons come from the first stat an item
+  1024 by 640 to 3440 by 1440. Its size is set in pixels (window size over
+  zoom): a percentage size left the HUD in the top-left 80% of a 1080p window
+  in the owner's playtest. Owner's playtest fixes (2026-12-12): buying a hero
+  shows only a one-line placing prompt (no card, no talent cards); talent
+  cards never open by themselves, a star on the roster and the card marks
+  them; an empty stash is hidden; each number on the hero card explains
+  itself on hover (what the attribute does, and "her main attribute" when it
+  is); the Armoury forge lets the player pick which items to forge.
+  Left-drag on the field draws a selection box as in Warcraft III: one hero
+  inside selects her, two or more form a group (a ring on each, a strip of
+  portraits above Start wave; a portrait narrows the selection to her). A
+  group has no focus order of its own: focus fire is the Builder's. Item icons come from the first stat an item
   changes (`itemIcon` in `src/app/describe.ts`). Hero portraits are
   placeholders until the Meshy batch. The old stub panels are deleted; the
   menu and result screens still use the stub style.
@@ -447,6 +458,19 @@ wait. The in-run menu and the result screen are windows of the same plate over
 the dimmed game. Starting a new Adventure from the menu while a run is going
 asks for a second press within 3 s, since it abandons the run.
 
+### 3.0.1 First-run tips (DEFAULT, 2026-12-12)
+
+Owner: "There should be a tutorial for first time playthrough to tell them
+about Tavern, Items etc. It does not need to be extensive, just simple."
+`src/app/tutorial.ts` holds a short ordered list of tips: hire a hero (points
+at the Tavern), place her, start the wave (points at Start wave), focus fire,
+buy items (points at the Armoury), give her the item, pick a talent, portal
+contracts. One tip shows at a time, when the game reaches its moment, as a
+small graphite plate with an arrow and a soft ring around its target
+(`src/ui/hud/Tutorial.tsx`). A tip ends by itself when the player does what it
+says, or with "Got it"; "Skip tips" ends them all. The place in the list is
+saved per browser under `riftward.tutorial`, so the tips show once.
+
 ### 3.1 Run loop
 
 1. **Prep phase**, untimed. Shop, place or move heroes, equip and merge items,
@@ -467,12 +491,80 @@ asks for a second press within 3 s, since it abandons the run.
   - **Intelligence:** attack damage for Intelligence heroes, plus ability power and
     mana regeneration. Mana pays for auto-cast abilities.
 - Heroes cannot be attacked. Enemies only walk the path.
-- XP comes from damage dealt and kills. Level cap 15 per run.
+- XP comes from damage dealt and kills. Level cap 15 per run. The XP for a
+  level grows 30% per level (it was 25%), so XP alone takes a hero to about
+  level 14 by the end of a run and Train has room.
+- **Train** (DEFAULT, 2026-12-12; owner: "lvl up Manually"): between waves
+  the player buys one level for an owned hero with gold, on the field or on
+  the bench. The price rises with her level: 10 gold for level 2, then 8
+  more per level (114 for level 15, 868 from 1 to 15). A trained level is a
+  level like any other: same stats, talent slots open at the same levels.
+  XP keeps its own pace: the next level from XP needs the XP it would have
+  needed without the trained levels, so a bought level stays a level ahead.
+  The first version made later levels dearer in XP instead; XP then caught
+  up, a bought level was worth little by the end of the run, and the bot did
+  worse when it trained. Between waves only, like every other purchase:
+  gold is spent while the game waits, so a wave is decided by the plan made
+  before it, and the talent pick a level may open is made in the calm of
+  prep.
+- **Banes** (DEFAULT, 2026-12-12; owner: "Some heroes stronger on certain
+  mobs"): every enemy belongs to one group (Horde, Spirits, Constructs,
+  Elites, Bosses) and every hero deals extra damage to one group, her bane.
+  The bonus multiplies the damage left after armor, from every source the
+  hero owns (attacks, procs, abilities, burns). Rare groups get a larger
+  bonus because they are a smaller share of a run: Horde 20%, Spirits and
+  Constructs 30%, Elites and Bosses 40%.
+
+  | Hero | Bane | Why |
+  | --- | --- | --- |
+  | Brann | Constructs | heavy blows for armored enemies |
+  | Orrin | Horde | lightning jumps through packs |
+  | Juno | Spirits | the longest reach catches the fastest enemies |
+  | Hilde | Elites | the Rift Breaker breaks knights |
+  | Kaede | Bosses | single-target cuts |
+  | Lysa | Spirits | her hex binds void spirits |
+  | Ilyra | Horde | the beam runs through a line of enemies |
+  | Aurel | Constructs | the sunforge melts them |
+
+  The big groups (Horde, Constructs) go to heroes that deal less damage,
+  the small ones (Elites, Bosses) to the two that deal the most, so no hero
+  becomes best through her bane. Balance bot, Adventure 3 with all eight
+  heroes, share of the team's damage without and with banes: Hilde 20.5% and
+  18.5%, Kaede 17.0% and 14.9%, Lysa 15.2% and 15.9%, Juno 12.2% and 13.2%,
+  Aurel 11.7% and 12.4%, Ilyra 8.8% and 9.5%, Orrin 8.5% and 9.4%, Brann
+  6.6% and 6.3%. A first draft gave the Horde to Hilde and Lysa, which
+  helped the strongest heroes most. The starter five cover every group but
+  Elites; Hilde, the first unlock, brings them. The player plans from the
+  coming wave's make-up (`waveMakeup` in `src/sim/economy.ts`).
 - Ability bar: 4 slots, unlocked at hero level 1, 4, 8 and 12. Each slot offers 3
   cards from that hero's pool. Slot 4 offers ultimates only.
 - Inventory: 6 slots (2 by 3), like Warcraft III.
-- Focus fire: select one or more heroes and right-click an enemy. With nothing
-  selected the order applies to every hero in range.
+- Focus fire belongs to the Builder (DEFAULT, 2026-12-12; owner: "Builder should
+  have the focus fire ability. All towers focus the unit the builder focus fire
+  on"). The Builder is a plain chalk stickman with an ink outline on its own
+  cell off the road (`MapDef.builder`, `src/render/builder.ts`); it does not
+  move or build, and cosmetics wait for later. It stands outside the opening
+  view (every cell in that view is road or lawn), so a stickman chip heads the
+  roster: a click selects the Builder and turns the camera to it, and the
+  focus-fire tip points at the chip. Click it for its window: Focus
+  fire (F) arms the order and the next click on an enemy gives it; Clear drops
+  it. A right-click on an enemy gives the same order from anywhere, whatever is
+  selected. The order is for every hero: the Builder turns, points, a line runs
+  from its hand to the enemy, and a mark hangs over the enemy while the order
+  stands. The hero card has no Focus button, and a drag-selected group has no
+  order of its own. The sim still accepts per-hero orders (`setFocus` with
+  `heroUids`); nothing in the HUD sends one.
+- Enemy card (DEFAULT, 2026-12-12; `src/ui/hud/EnemyCard.tsx`, `enemyView` in
+  `src/app/snapshot.ts`). A left click on an enemy shows its card in the
+  building window's place, with a red ring under the enemy: name, kind, health,
+  then armour, speed, bounty, experience and leak as the sim uses them right
+  now (affixes, shred, slow, stun, enrage and this wave's bounty and experience
+  growth included), each explained on hover. Below them its effects with
+  seconds left (stun, slow, shred, mark, burn) and plain-sentence traits (boss,
+  its bane group and the heroes who deal it extra damage, portal contract, item
+  drop or drop chance, the Adventure's regeneration, tenacity and enrage). A Focus fire button gives the Builder's
+  order. The card closes with Esc, its cross, a hero or building click, or when
+  the enemy dies or leaks.
 - Combat feedback (DEFAULT, 2026-12-12, redone the same day after the owner's
   playtest: "there is no projectiles from the hero like Kaede its just
   instantenous"; `src/render/combat.ts`, `projectiles.ts`, `effects.ts`,
@@ -538,9 +630,11 @@ asks for a second press within 3 s, since it abandons the run.
 - An item gives flat or percent stats (attributes, damage, attack speed, range,
   crit, ability power, mana) and from Rare upward one passive effect.
 - Merge: 3 items of the same rarity become 1 random item of the next rarity.
+  The player picks the three in the Armoury forge (owner, 2026-12-12).
   **OPEN:** owner may prefer "3 identical items become the same item one rarity
   higher".
-- Sources: shop, elite and boss drops, portal contracts.
+- Sources: shop, elite and boss drops, portal contracts, and chance drops
+  from regular enemies (section 3.4).
 
 ### 3.4 Shop and economy
 
@@ -549,8 +643,28 @@ asks for a second press within 3 s, since it abandons the run.
   locked to carry over. The Tavern rerolls only heroes and the Armoury only
   items; the two share one price.
 - Rarity odds improve with wave number.
-- Gold comes from kills, wave clear bonus, and portal contracts.
-- Build tiles are limited, so the number of heroes on the field is limited.
+- Gold comes from kills, wave clear bonus, and portal contracts. Kill
+  bounties grow 4% a wave (1.96 times on wave 25; they did not grow before
+  2026-12-12), and contract gold rewards are 60% of their first values, so
+  kills and contracts both pay (owner: "Income on sending extra and mobs
+  themselves").
+- **Command** (DEFAULT, 2026-12-12; the owner's "buying extra food (it's not
+  called food) to be able to deploy another hero"): the most heroes that may
+  stand on the field at once. Benched heroes do not count. A run starts with
+  4 (3 in the first version, before the early mobs got tougher; section
+  3.6); each purchase at the Tavern adds one, between waves, up to 8 (the
+  roster). Prices: 40, 80, 120 and 160 gold for the 5th to the 8th. Until
+  the HUD has a Command control, a player stays at 4. Placing a hero from the bench over the
+  cap is refused (in combat too); moving a hero on the field is not. Named
+  Command: short, and it says what it limits.
+- **Drops from regular enemies** (DEFAULT, 2026-12-12; owner: "Mobs and
+  extra mobs can also have chance to drop stuff"): a kill drops an item into
+  the stash with chance 0.4% times the enemy's threat (0.4% for a Rift
+  Slime, 1.4% for a Shard Construct), 2.5 times that for an enemy a portal
+  contract brought. Rarity odds rise from 70/25/5% common, uncommon, rare on
+  wave 1 to 20/35/30/12/3% on wave 25. Elites and bosses keep their own
+  tables. The sim reports every kill drop with the enemy's position
+  (`itemDropped`), for the renderer.
 
 ### 3.5 Portal contracts
 
@@ -562,9 +676,17 @@ asks for a second press within 3 s, since it abandons the run.
   rarity on every tier (2026-12-12). The old upgrade, one rarity better
   from Adventure 3, was worth more than two tiers of difficulty and made
   Adventure 3 easier than Adventure 2 in the balance bot.
-- Contracts are most of a sensible player's income: the bot signs about 35
-  per run, and on Adventure 1 it wins 9 runs in 10 with them and about 1 in
-  5 without them.
+- Income (DEFAULT, 2026-12-12, balance bot on Adventure 1 with a new
+  account's heroes, 300 seeds, final tuning): a sensible player earns about
+  4,440 gold a run from kills (contract enemies included), 1,220 from wave
+  clears and 520 from contract rewards, and signs about 32 contracts. Before
+  the shift it was 2,920, 1,230 and 960, and the bot won about 1 run in 5
+  without contracts. Now: 92% signing up to two a wave, 82% signing at most
+  one, 42% signing none. Contracts stay clearly worth signing; a player who
+  signs fewer is not doomed. The bot signs no contract while it has a
+  single hero on the field: early mobs take several hits, and a lone hero
+  with a contract lost 1.6 to 6.4 lives on wave 2 on average, depending on
+  the contract.
 
 ### 3.6 Enemies and waves
 
@@ -573,26 +695,92 @@ asks for a second press within 3 s, since it abandons the run.
   rollers, crawling masses, constructs. Heroes, elites and bosses are rigged.
   Plain coded shapes are not acceptable as final art.
 - Enemy traits: fast, armored, swarm, healer, shielded, flying (ignores slows).
+- Enemy groups (for banes, section 3.2): Horde (Rift Slime, Swarmling),
+  Spirits (Void Wisp), Constructs (Shard Construct), Elites (Rift Knight),
+  Bosses (Rift Tyrant, World Eater).
 - Waves are generated from a threat budget curve. Elite and boss waves are
   hand-tuned. A headless bot plays the sim to balance the curve.
+- **Tough early mobs** (DEFAULT, 2026-12-12; owner playtest of the deployed
+  build: "I bought Kaede and I havent done much but I pretty much oneshot all
+  mobs without intervention, its too easy"). Regular enemies get 2.8 times
+  their HP on wave 1, fading in a straight line to 1 times on wave 10
+  (`regularHp` in `WAVES`); elites and bosses keep the plain curve. A
+  level-1 hero with no items needs three hits or more on a wave-1 mob: the
+  Rift Slime has 112 HP and the hardest hitter, Aurel, deals 54 (a hit is a
+  basic attack with no crit and no talent proc; a test checks every hero on
+  every tier). To keep wave 1 holdable by one new hero, the threat budget's
+  base fell from 9 to 2: wave 1 has 6 Rift Slimes instead of 13. On a higher
+  Adventure the boost and the tier's HP multiplier do not stack, the larger
+  applies, so every tier opens with the same wave-1 mobs and the affixes make
+  the early difference. Stacked, Adventures 8 to 10 died on waves 2 to 7.
+  Fewer early mobs also give less early XP: a lone Juno no longer reaches
+  level 2 on wave 1. Swarmlings (from wave 3, 54 HP there) still die to one
+  hit from Aurel and two from Brann at level 1; the rule covers wave-1 mobs.
+  The owner's path (Kaede alone, no items, no Train, no contracts; 30
+  seeds) now holds waves 1 and 2, leaks from wave 3 or 4 and loses on wave
+  5 or 6 (4.7 waves cleared on average).
+- Hits to kill (balance bot, `--hits`, 200 sensible runs on Adventure 1
+  with a new account's heroes): Kaede against each regular, one basic hit
+  being her damage minus armor with no crit and no talent proc. "XP only"
+  and "trained" are the median levels of the bot's Kaede (without and with
+  Train) with no items; "equipped" is her median damage as the bot fields
+  her (levels, items, talents). Damage or level in brackets.
+
+  | Wave | Enemy | HP | Level 1 | XP only | Trained | Equipped |
+  | --- | --- | --- | --- | --- | --- | --- |
+  | 1 | Rift Slime | 112 | 4 (35) | 4 (L1) | 4 (L1) | 4 (35) |
+  | 5 | Rift Slime | 235 | 7 | 6 (L4) | 6 (L4) | 6 (44) |
+  | 5 | Swarmling | 82 | 3 | 2 | 2 | 2 |
+  | 5 | Void Wisp | 153 | 5 | 4 | 4 | 4 |
+  | 10 | Rift Slime | 532 | 16 | 12 (L5) | 11 (L6) | 7 (80) |
+  | 10 | Swarmling | 186 | 6 | 4 | 4 | 3 |
+  | 10 | Void Wisp | 346 | 10 | 8 | 7 | 5 |
+  | 10 | Shard Construct (4 armor) | 1,463 | 48 | 35 | 32 | 20 |
+  | 15 | Rift Slime | 1,582 | 46 | 26 (L10) | 24 (L12) | 15 (106) |
+  | 15 | Swarmling | 554 | 16 | 9 | 9 | 6 |
+  | 15 | Void Wisp | 1,028 | 30 | 17 | 16 | 10 |
+  | 15 | Shard Construct | 4,351 | 141 | 76 | 68 | 43 |
+  | 25 | Rift Slime | 6,892 | 197 | 102 (L12) | 90 (L15) | 40 (176) |
+  | 25 | Swarmling | 2,412 | 69 | 36 | 32 | 14 |
+  | 25 | Void Wisp | 4,480 | 128 | 66 | 59 | 26 |
+  | 25 | Shard Construct | 18,952 | 612 | 297 | 260 | 110 |
+
+  Hits rise over the run in every column: enemy HP grows about 60 times from
+  wave 1 to 25, a hero's damage about 2 times from levels alone and 5 times
+  with items and talents. Before this change a wave-1 Rift Slime had 41 HP
+  and every hero killed it in one or two hits.
 - Leak cost: regular 1 HP, elite 5 HP, boss ends the run. Base HP 20.
 - The elite (Rift Knight, 1,400 HP before the wave's HP multiplier) is tough
   enough to leak now and then on Adventure 1, mostly on wave 15. That is
   where a sensible player loses a few lives without losing the run. Regular
-  enemies do not leak a few at a time: a team either holds a wave or the
-  run collapses within about two waves.
+  enemies leak a few at a time too: on Adventure 1 the bot loses a life or
+  two on wave 2 in about one run in fifteen (a lone hero that cannot yet
+  afford a second), and a few on each of waves 16 to 25 in 1 to 6% of runs
+  (300 seeds).
 
 ### 3.7 Adventures and account
 
-- Adventure N multiplies enemy HP by 1 + 0.065 (N - 1) and the wave threat
-  budget (the enemy count) by 1 + 0.02 (N - 1). The bonus eases in over the
-  first six waves. From Adventure 2 each tier adds one affix, drawn with the
-  run seed; there are five, so Adventure 6 and up have all of them. At
-  these values the affixes are mostly flavour: alone, each moves the bot's
-  win rate by 0 to 8 points (on a 53% base, within its noise), so HP does
-  most of the work from tier to tier. The first values cost 13 to 30
-  points each (Regenerating more than 40% more HP), except Plated, whose 4
-  armor did nothing.
+- Adventure N multiplies enemy HP by a value from a table (DEFAULT,
+  2026-12-12; `hp` in `src/data/adventure.ts`) and the wave threat budget
+  (the enemy count) by 1 + 0.02 (N - 1). The bonus eases in over the first
+  six waves. From Adventure 2 each tier adds one affix, drawn with the run
+  seed; there are five, so Adventure 6 and up have all of them.
+
+  | Adventure | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 |
+  | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+  | Enemy HP | 1.05 | 1.21 | 1.30 | 1.30 | 1.28 | 1.25 | 1.32 | 1.36 | 1.42 | 1.45 |
+  | Affixes | 0 | 1 | 2 | 3 | 4 | 5 | 5 | 5 | 5 | 5 |
+
+  The big steps at Adventures 2 and 3 make up for the heroes a player
+  unlocks there. Adventures 3 to 6 each add an affix and no HP; 5 and 6
+  even trim it a little, because with the tough early mobs (section 3.6)
+  the last affixes are the steepest steps: at one shared HP value the bot
+  fell from 42% on Adventure 5 to 20% on 6. A tier never trims more than
+  0.05 (a test checks it). From Adventure 7, with no affix left, HP rises.
+  The first version was one linear step (1 + 0.065 (N - 1)); it could not
+  fit the curve once the player's real hero pool was used. On early waves
+  the tier HP multiplier and the early-mob boost do not stack (section
+  3.6).
 
   | Affix | Effect |
   | --- | --- |
@@ -602,49 +790,84 @@ asks for a second press within 3 s, since it abandons the run.
   | Regenerating | Enemies regain 0.15% of their HP every second |
   | Unyielding | Stuns, slows and knockbacks are 12% weaker |
 
-- The steps are small because the outcome is steep. On Adventure 1, 30% more
-  enemy HP takes the bot from about 95% wins to about 45%, and twice the HP
-  to almost none.
-- **DEFAULT difficulty targets** (agent, 2026-12-12; the owner has set no
-  numbers). Measured with the balance bot's sensible policy, 300 seeds per
-  cell (bot seeds 1 to 300). "Starter" is a new account's five heroes, "all"
-  is all eight. Two runs of 150 seeds differed by up to 16 points in one
-  cell, so read a single cell as plus or minus 5.
+- Affixes are no longer flavour. On Adventure 5 (four of the five in each
+  run, so each is present in four runs of five), switching one off raised
+  the bot's win rate from 26% to: Swift 53%, Frenzied 43%, Plated 41%,
+  Regenerating 41%, Unyielding 33% (150 seeds, HP 1.41, measured before
+  the tough early mobs). Before Command, Train and banes each moved it by 0
+  to 8 points.
+- The outcome is steep: 0.01 more enemy HP moves the bot's win rate by
+  about 1 point on Adventure 1 and 1 to 3 points in the middle of the
+  curve.
+- **DEFAULT difficulty targets** (lead, 2026-12-12, for the heroes a player
+  really has; the owner wants Adventures 2 and 3 clearly harder than 1:
+  "winning takes planning"). Measured with the balance bot's sensible
+  policy. The real row is 600 seeds per cell (bot seeds 1 to 600, the
+  seeds it was tuned on), the others 300 (seeds 1 to 300). "Real" is the pool of an
+  account that won each lower Adventure once (`--pool real`): five heroes on
+  Adventure 1, seven on 2 (Hilde at account level 2, Ilyra for clearing
+  Adventure 1), all eight from 3 (Aurel for clearing Adventure 2).
+  "Starter" is a new account's five, "all" is all eight. Starter on
+  Adventure 1 and all from Adventure 3 are the same pools as real, so those
+  cells repeat the real row. Read a real cell as plus or minus 4, the others
+  as plus or minus 5.
 
   | Adventure | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 |
   | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-  | Target, starter | 90 to 100% | 80% | 65% | | 45% | | 30% | | | |
-  | Target, all | | | | | | | | | | 10 to 20% |
-  | Bot, starter | 94% | 85% | 70% | 52% | 32% | 16% | 11% | 8% | 3% | 4% |
-  | Bot, all | 100% | 98% | 97% | 85% | 71% | 47% | 39% | 31% | 20% | 14% |
+  | Target, real | 90% | 75% | 60% | | 40% | | 25% | | | 10 to 15% |
+  | Bot, real | 91% | 76% | 63% | 51% | 39% | 29% | 22% | 16% | 14% | 12% |
+  | Bot, starter | 91% | 55% | 26% | 22% | 16% | 12% | 8% | 4% | 2% | 5% |
+  | Bot, all | 98% | 90% | 63% | 51% | 39% | 29% | 22% | 16% | 14% | 12% |
 
-  - Met: starter Adventures 1 to 3 (Adventure 2 is 5 points easy), all
-    heroes on Adventure 10, whose losing runs reach wave 21 (median; target
-    12 or more), and a fall from tier to tier in both rows.
-  - Missed: starter Adventure 5 (32% against 45%) and 7 (11% against 30%).
-    The targets conflict with one linear HP step per tier. Without affixes,
-    the bot reaches 45% near 1.3 times Adventure 1's enemy HP and 30% near
-    1.4 with starter heroes, and 15% near 1.8 with all heroes. Reaching 1.8
-    at Adventure 10 puts Adventure 5 near 1.36 and 7 near 1.53, so even with
-    no affixes the starter row would be near 37% and 18%. The three heroes
-    outside the starter pool add 40 to 50 points in the middle of the curve.
-    Which row governs is OPEN (section 7).
-  - The curve a player meets is flatter at the start. A player has seven
-    heroes on Adventure 2 (Hilde at account level 2, Ilyra for clearing
-    Adventure 1) and all eight from Adventure 3 (Aurel for clearing
-    Adventure 2). With seven heroes the bot wins Adventure 2 in 94% and
-    Adventure 3 in 91% of runs, as often as Adventure 1 with the starter
-    five. The unlock timing in `src/data/progression.ts` is the lever.
-  - Adventure 1 lives: the bot's winning runs keep 17.6 of 20 lives on
-    average (target 12 to 17). Seven in ten never leak; the rest lose 5 or
-    10 lives to the elite, which leaks in about one run in five on wave 15
-    and one in fifty on wave 5.
-  - Run length: about 55 game seconds per wave, 23 minutes for a won run on
-    Adventure 1, rising to 26 to 28 minutes on Adventure 7 and up, where
-    enemies take longer to kill.
-  - Policies: doing nothing loses on wave 2 on every tier. Without contracts
-    and with heroes only (no items, talents or rerolls) the bot does far
-    worse than the sensible policy on every tier.
+  - Met, within the noise: every real target. Adventure 3 is 3 points easy
+    and Adventure 7 3.5 points hard. The win rate falls from tier to tier
+    in the real row; the starter row's last three cells (4, 2, 5%) are
+    within the noise of each other.
+  - The previous pass (before the tough early mobs of section 3.6) had 93,
+    76, 56, 49, 42, 29, 25, 19, 17 and 14%, with HP 1.10, 1.26, 1.39 (3 to
+    6), 1.44, 1.51, 1.54 and 1.58.
+  - Adventure 1 lives: the bot's winning runs keep 15.6 of 20 lives on
+    average. The waves that cost lives are wave 2 (a lone hero), the
+    elite waves 5 and 15 (lives lost in about one run in four on each) and
+    the late waves.
+  - Runs on Adventure 10 clear 17 waves on average.
+  - Run length: about 54 game seconds per wave, 22 minutes a run on
+    Adventure 1 and 3.
+  - Policies on Adventure 1 (30 seeds, a new account's heroes): doing
+    nothing loses on wave 3. **Passive** (DEFAULT, 2026-12-12, from the
+    owner's playtest: buys one or two heroes, picks talents, never trains,
+    never buys items, Command or rerolls, never signs a contract) loses
+    every run: its first leak is on wave 5 (wave 2 in one run), it loses
+    lives on most waves after that and dies on waves 7 to 11 (8.3 cleared on
+    average). Heroes only (heroes and Command; no items, talents,
+    contracts, rerolls or Train) loses every run by wave 12 (9.8 cleared).
+- **Economy systems in the bot** (2026-12-12, final tuning, 300 seeds per
+  cell, bot seeds 1 to 300, real pool). Use per run of the sensible policy,
+  Adventure 1 / 3 / 5: Command bought 1.0 / 3.8 / 3.5 (on top of the four a
+  run starts with); levels trained 12.9 / 16.3 / 14.1; regular-enemy drops
+  12.4 / 9.9 / 7.8, of which a hero wore 4.8 / 7.6 / 6.4 at some point (the
+  bot does not track whether the rest were merged, sold or left in the
+  stash); damage dealt with a bane bonus 20% / 22% / 21%. Win rate with one
+  system switched off:
+
+  | Adventure | 1 | 3 | 5 |
+  | --- | --- | --- | --- |
+  | Sensible | 92% | 64% | 39% |
+  | No Command bought (4 heroes) | 81% | 28% | 16% |
+  | No Train | 91% | 50% | 22% |
+  | Dropped items left unused | 84% | 52% | 31% |
+  | Bane bonuses zero (content) | 82% | 42% | 22% |
+  | No matchup preference (policy) | 89% | 63% | 35% |
+  | At most one contract a wave | 82% | 60% | 31% |
+  | No contracts | 42% | 13% | 6% |
+
+  A cell is plus or minus 5. Every system but the bot's matchup preference
+  matters from Adventure 3. On Adventure 1, Train (1 point) is inside the
+  noise: a new account's five heroes hold it without trained levels. The
+  bane bonuses cost 10 to 22 points when zeroed, more than before the tough
+  early mobs (4 to 13). The bot's own preference for matching heroes (1 to
+  4 points) is inside the noise, because it fields every hero it owns by
+  mid-run, so its only choice is which Tavern offer to hire.
 - Account save, version-tagged: account level and XP, highest Adventure cleared,
   heroes unlocked for the shop pool, cosmetics (hero palettes, tile themes,
   titles), lifetime stats.
@@ -769,10 +992,13 @@ Rewritten on 2026-12-12 after a seeded run and a balance bot pass, when the
 owner closed the HUD mockups. The sim loop, account save and tiers exist;
 what a player sees does not.
 
-State on 2026-12-12: the tier curve is tuned (section 3.7). With a new
-account's heroes the bot wins Adventure 1 in 94% of runs with 17.6 of 20
-lives left, Adventure 3 in 70% and Adventure 5 in 32%; with all eight heroes
-it wins Adventure 10 in 14% and its losing runs reach wave 21. Per-hero
+State on 2026-12-12: the economy systems (Command, Train, drops from
+regular enemies, banes) are in the sim and the bot, without HUD controls.
+Early mobs take several hits (section 3.6, after the owner's "I pretty
+much oneshot all mobs"), and a passive player loses Adventure 1. The tier
+curve is tuned for the heroes a player has on each tier (section 3.7): the
+bot wins Adventure 1 in 91% of runs with 15.6 of 20 lives left, Adventure 2
+in 76%, 3 in 63%, 5 in 39%, 7 in 22% and 10 in 12%. Per-hero
 balance is not tuned. Only Kaede has a model; seven heroes are capsules and
 enemies are spheres.
 
@@ -794,10 +1020,13 @@ free (the camera still frames as if the HUD were absent).
 ## 7. Open questions
 
 - Item merge rule (section 3.3).
-- Which row of the difficulty targets governs (section 3.7): the starter
-  targets for Adventures 5 and 7 and the all-heroes target for Adventure 10
-  cannot all be met with one HP step per tier. And whether unlocks should
-  come later, so that Adventures 2 and 3 are harder than Adventure 1 for a
-  real player.
+- The difficulty curve now follows the heroes a player really has (section
+  3.7, set by the lead). Whether the owner wants other numbers is open.
+- Tough early mobs (section 3.6): whether waves 1 to 4 now feel right in
+  play. The bot cannot judge feel; the knobs are `regularHp` (2.8, fading
+  by wave 10) and the threat budget's base (2) in `WAVES`.
+- Command's maximum equals the roster (8), so by mid-run the bench is empty
+  and choosing heroes by bane per wave never comes up. A maximum below the
+  roster would make the bench a choice, but a benched hero earns no XP.
 - Whether to enter the sponsor tracks. Meshy's track needs a post on X about the
   game. Each sponsor track needs the email of the owner's account there.

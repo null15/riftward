@@ -1,4 +1,4 @@
-import { useEffect, useSyncExternalStore, type ReactNode } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type ReactNode } from 'react';
 import type { Rarity } from '@/sim';
 import sprite from './icons.svg?raw';
 
@@ -62,6 +62,8 @@ interface TipState {
   content: TipContent;
   x: number;
   y: number;
+  /** Bottom edge of the element, for a tip that opens below it. */
+  yBelow: number;
   /** The element described. The tip goes when it does, or when the pointer is no longer over it. */
   target: HTMLElement;
 }
@@ -79,7 +81,7 @@ export function tipProps(content: TipContent | null) {
   return {
     onPointerEnter: (e: React.PointerEvent<HTMLElement>) => {
       const rect = e.currentTarget.getBoundingClientRect();
-      setTip({ content, x: rect.left + rect.width / 2, y: rect.top, target: e.currentTarget });
+      setTip({ content, x: rect.left + rect.width / 2, y: rect.top, yBelow: rect.bottom, target: e.currentTarget });
     },
     onPointerLeave: () => setTip(null),
   };
@@ -105,13 +107,22 @@ export function Tooltip() {
     }, 200);
     return () => window.clearInterval(timer);
   }, [state]);
+  // A tip opens above its element. When that would cross the window's top edge (the roster, the top bar)
+  // it is measured before paint and opens below instead.
+  const ref = useRef<HTMLDivElement>(null);
+  const [flipped, setFlipped] = useState<TipState | null>(null);
+  useLayoutEffect(() => {
+    if (!state || flipped === state) return;
+    const box = ref.current?.getBoundingClientRect();
+    if (box && box.top < 4) setFlipped(state);
+  }, [state, flipped]);
   if (!state) return null;
   const { content } = state;
-  // Above the element, centred on it, kept inside the window.
+  // Centred on the element and kept inside the window.
   const left = Math.max(8, Math.min(window.innerWidth - 288, state.x - 140));
-  const bottom = window.innerHeight - state.y + 8;
+  const place = flipped === state ? { top: state.yBelow + 8 } : { bottom: window.innerHeight - state.y + 8 };
   return (
-    <div className="tip" style={{ left, bottom }}>
+    <div ref={ref} className="tip" style={{ left, ...place }}>
       <div className={`nm ${content.titleClass ?? ''}`}>{content.title}</div>
       {content.sub && <div className="sub">{content.sub}</div>}
       {content.lines && content.lines.length > 0 && (

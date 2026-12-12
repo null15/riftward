@@ -69,10 +69,12 @@ export function plainCell(sim: Sim): Cell {
 
 /**
  * Buys nothing: grants a hero and puts it on a build tile. Without a tile the
- * hero takes the best free one (see heroTiles).
+ * hero takes the best free one (see heroTiles). Raises Command for free when
+ * the field is full.
  */
 export function fieldHero(sim: Sim, heroId: string, col?: number, row?: number): HeroState {
   const hero = grantHero(sim, heroId);
+  if (sim.state.heroes.length >= sim.state.command) sim.state.command = sim.state.heroes.length + 1;
   let cell: Cell | undefined = col === undefined || row === undefined ? undefined : { col, row };
   cell ??= heroTiles(sim).find((t) => !sim.state.heroes.some((h) => h.col === t.col && h.row === t.row));
   if (!cell) throw new Error('fieldHero: no free hero tile');
@@ -125,6 +127,7 @@ const enemy = (id: string, over: Partial<EnemyDef>): EnemyDef => ({
   id,
   name: id,
   kind: 'regular',
+  group: over.kind === 'elite' ? 'elite' : over.kind === 'boss' ? 'boss' : 'horde',
   hp: 10_000,
   speed: 0,
   armor: 0,
@@ -162,6 +165,7 @@ export function tinyContent(hero: Partial<HeroDef> = {}, over: Partial<Content> 
         attack: { baseDamage: 100, baseSpeed: 1, range: 3 },
         innate: [],
         talents: [],
+        bane: 'construct',
         visual: { color: '#ffffff', fx: 'slash' },
         ...hero,
       },
@@ -205,6 +209,10 @@ export function tinyContent(hero: Partial<HeroDef> = {}, over: Partial<Content> 
       burnInterval: 0.5,
       crowdControl: { slowCap: 0.7, bossSlow: 0.5, eliteFactor: 0.5, stunCap: 100, stunGrace: 0, knockbackGap: 0 },
       waveClearGold: { base: 10, perWave: 0 },
+      command: { start: 10, max: 12, price: { base: 10, step: 10 } },
+      train: { base: 10, perLevel: 10 },
+      drops: { perThreat: 0, contractMult: 1, odds: { first: rarities, last: rarities } },
+      bane: { horde: 0, spirit: 0, construct: 0, elite: 0, boss: 0 },
       shop: {
         heroSlots: 3,
         itemSlots: 4,
@@ -222,6 +230,7 @@ export function tinyContent(hero: Partial<HeroDef> = {}, over: Partial<Content> 
       totalWaves: 5,
       budget: { base: 1, linear: 0, quadratic: 0 },
       hpGrowth: { linear: 0, quadratic: 0, cubic: 0 },
+      regularHp: { start: 1, until: 1 },
       xpGrowth: 0,
       bountyGrowth: 0,
       eliteWaves: [],
@@ -237,7 +246,7 @@ export function tinyContent(hero: Partial<HeroDef> = {}, over: Partial<Content> 
     },
     adventure: {
       maxTier: 10,
-      hpPerTier: 0.5,
+      hp: [1, 1.5, 2, 2.5, 3, 3.5, 4, 4.5, 5, 5.5],
       countPerTier: 0.5,
       rampWaves: 1,
       affixes: [],

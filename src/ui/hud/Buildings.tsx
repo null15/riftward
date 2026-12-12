@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { BUILDINGS, type BuildingId } from '@/data/buildings';
 import { useActions, useSection } from '@/ui/context';
 import { Coin, Icon, Portrait, Price, Window, clearTip, rarityClass, rarityName, tipProps } from './kit';
@@ -124,10 +125,84 @@ export function Tavern() {
   );
 }
 
+/**
+ * The forge under the Armoury's offers: the player picks which stash items to
+ * forge (owner, 2026-12-12: with ten of a rarity, the player chooses the
+ * three). Picking an item of another rarity starts a new pick.
+ */
+function Forge() {
+  const stash = useSection('stash');
+  const { send } = useActions();
+  const [picked, setPicked] = useState<number[]>([]);
+  // Items that left the stash (equipped, sold, forged) drop out of the pick.
+  const items = stash.items;
+  const pick = picked.filter((uid) => items.some((i) => i.uid === uid));
+  const rarity = items.find((i) => i.uid === pick[0])?.rarity ?? null;
+  const merge = rarity ? stash.merges.find((m) => m.rarity === rarity) : undefined;
+  const ready = merge !== undefined && pick.length === stash.mergeCount;
+  const toggle = (uid: number) => {
+    const item = items.find((i) => i.uid === uid)!;
+    if (pick.includes(uid)) setPicked(pick.filter((u) => u !== uid));
+    else if (rarity !== null && item.rarity !== rarity) setPicked([uid]);
+    else if (pick.length < stash.mergeCount) setPicked([...pick, uid]);
+  };
+  return (
+    <div className="forge">
+      <div className="sub small">
+        {items.length === 0
+          ? 'Stash empty. Bought items wait here until you give them to a hero.'
+          : `Forge: pick ${stash.mergeCount} stash items of one rarity to make one of the next.`}
+      </div>
+      {items.length > 0 && (
+        <div className="forge-items">
+          {items.map((item) => (
+            <button
+              key={item.uid}
+              type="button"
+              className={`medal slot full ${pick.includes(item.uid) ? 'on' : ''}`}
+              aria-label={item.name}
+              aria-pressed={pick.includes(item.uid)}
+              onClick={() => toggle(item.uid)}
+              {...tipProps({ title: item.name, sub: rarityName(item.rarity), titleClass: rarityClass(item.rarity), lines: [...item.lines, pick.includes(item.uid) ? 'Click to take it out of the forge.' : 'Click to put it in the forge.'] })}
+            >
+              <Icon name={item.icon} />
+            </button>
+          ))}
+        </div>
+      )}
+      {items.length > 0 && (
+        <button
+          type="button"
+          className="btn"
+          disabled={!ready}
+          onClick={() => {
+            clearTip();
+            send({ type: 'mergeItems', itemUids: pick });
+            setPicked([]);
+          }}
+        >
+          <Icon name="star" className="forge-ic" />
+          <span>
+            {merge ? (
+              <>
+                Forge <span className="num">{pick.length}</span>/<span className="num">{stash.mergeCount}</span> <span className={rarityClass(merge.rarity)}>{merge.rarity}</span> into{' '}
+                <span className={rarityClass(merge.into)}>{merge.into}</span>
+              </>
+            ) : rarity ? (
+              `Not enough ${rarity} items to forge`
+            ) : (
+              `Pick ${stash.mergeCount} items`
+            )}
+          </span>
+        </button>
+      )}
+    </div>
+  );
+}
+
 /** The Armoury sells items and forges three of one rarity into one of the next. */
 export function Armoury() {
   const shop = useSection('shop');
-  const stash = useSection('stash');
   const { send } = useActions();
   const { def, close } = useBuilding('armoury');
   return (
@@ -166,19 +241,7 @@ export function Armoury() {
       ) : (
         <p className="closed">The Armoury opens again after the wave.</p>
       )}
-      <div className="forge">
-        <div className="sub small">
-          Stash: <span className="num">{stash.items.length}</span> {stash.items.length === 1 ? 'item' : 'items'}. Forge {stash.mergeCount} of one rarity into one of the next.
-        </div>
-        {stash.merges.map((merge) => (
-          <button key={merge.rarity} type="button" className="btn" onClick={() => send({ type: 'mergeItems', itemUids: merge.uids })}>
-            <Icon name="star" className="forge-ic" />
-            <span>
-              Forge {stash.mergeCount} <span className={rarityClass(merge.rarity)}>{merge.rarity}</span> into <span className={rarityClass(merge.into)}>{merge.into}</span>
-            </span>
-          </button>
-        ))}
-      </div>
+      <Forge />
     </Window>
   );
 }

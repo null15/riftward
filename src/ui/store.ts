@@ -101,6 +101,8 @@ export interface RosterHeroView {
 export interface RosterView {
   heroes: RosterHeroView[];
   selectedUid: number | null;
+  /** Heroes on the field picked together with a drag box; two or more, or empty. */
+  groupUids: number[];
   /** Hero waiting for a tile click, or null. */
   placingUid: number | null;
   /** Largest wave damage among the heroes, for the damage bars. */
@@ -138,14 +140,40 @@ export interface HeroView {
   attributes: { key: Attribute; label: string; value: number }[];
   stats: { label: string; value: string }[];
   /** The eight numbers on the hero card, in reading order (left column then right, row by row); `hi` marks the primary attribute. */
-  card: { label: string; value: string; hi: boolean }[];
+  card: { label: string; value: string; hi: boolean; /** What the number means, shown on hover. */ tip: string[] }[];
   innate: string[];
   talents: TalentSlotView[];
   items: (ItemView | null)[];
   /** Moving, benching and selling are for the prep phase. */
   prep: boolean;
   sellValue: number;
-  /** This hero has a focus-fire order of its own. */
+}
+
+/** The Builder: the player's unit that gives the focus-fire order (src/render/builder.ts). */
+export interface BuilderView {
+  selected: boolean;
+  /** Focus fire is armed: the next click on an enemy gives the order. */
+  targeting: boolean;
+  /** Name of the enemy under the standing order, or null. */
+  focus: string | null;
+}
+
+/** The enemy the player clicked: what it is, how tough it is and what is on it right now. */
+export interface EnemyView {
+  id: number;
+  name: string;
+  /** Regular, Elite or Boss. */
+  kind: string;
+  color: string;
+  hp: number;
+  maxHp: number;
+  /** Numbers in the stat well; each explains itself on hover. */
+  stats: { label: string; value: string; tip: string[] }[];
+  /** Plain sentences about what makes it special. */
+  traits: string[];
+  /** Effects on it now, with seconds left. */
+  statuses: string[];
+  /** Every hero without an order of her own is focusing it. */
   focus: boolean;
 }
 
@@ -231,13 +259,28 @@ export interface MenuView {
   running: boolean;
 }
 
+/** A first-run tip (src/app/tutorial.ts). */
+export interface TipView {
+  id: string;
+  title: string;
+  text: string;
+  /** What it points at: a building nameplate, Start wave, the roster, the stash, or nothing. */
+  anchor: 'tavern' | 'armoury' | 'portal' | 'start' | 'roster' | 'stash' | 'builder' | null;
+  step: number;
+  total: number;
+}
+
 export interface HudSnapshot {
   top: TopView;
+  tip: TipView | null;
   /** The building whose window is open, or null. One window at a time. */
   building: BuildingId | null;
   shop: ShopView;
   roster: RosterView;
   hero: HeroView | null;
+  /** The enemy being inspected, or null. */
+  enemy: EnemyView | null;
+  builder: BuilderView;
   stash: StashView;
   talentPick: TalentPickView | null;
   contracts: ContractsView;
@@ -255,13 +298,21 @@ export interface HudActions {
   openBuilding(id: BuildingId | null): void;
   /** Starts tile placement for a hero, or cancels it with null. */
   place(heroUid: number | null): void;
-  /** Focus fire for one hero: clears a standing order, or explains how to give one. */
-  focus(heroUid: number): void;
+  /** Selects the Builder (and clears every other selection); `pan` also turns the camera to it. */
+  selectBuilder(pan?: boolean): void;
+  /** Arms focus fire, so the next click on an enemy gives the order, or disarms it. Selects the Builder. */
+  aimFocus(on: boolean): void;
+  /** Shows an enemy's stats (and clears the hero selection), or hides them with null. */
+  inspect(enemyId: number | null): void;
   /** Opens the talent cards of one hero slot. */
   openTalent(heroUid: number, slot: number): void;
   /** Hides the talent cards until the next prep phase. */
   closeTalent(): void;
   closeSummary(): void;
+  /** "Got it" on the shown tip. */
+  dismissTip(): void;
+  /** "Skip tips": no more first-run tips. */
+  skipTips(): void;
   togglePause(): void;
   setMenu(open: boolean): void;
   /** Starts a new Adventure. The run in progress, if any, is abandoned. */
@@ -279,10 +330,13 @@ export interface HudStore {
 
 const SECTIONS: (keyof HudSnapshot)[] = [
   'top',
+  'tip',
   'building',
   'shop',
   'roster',
   'hero',
+  'enemy',
+  'builder',
   'stash',
   'talentPick',
   'contracts',

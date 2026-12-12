@@ -61,4 +61,5 @@ export const CROSSROADS: MapDef = {
     { id: 'armoury', col: 2, row: 10, cols: 2, rows: 2 }, // south-west, below the lawn south of the U
     { id: 'portal', col: 10, row: 10, cols: 2, rows: 2 }, // south, beside the last stretch and the core
   ],
+  builder: [15, 6], // east edge, on the rough ground between the Tavern and the core
 };

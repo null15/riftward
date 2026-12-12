@@ -53,8 +53,11 @@ describe('inventory', () => {
     const stone = grantItem(sim, 'whetstone');
     dispatch(sim, { type: 'equipItem', itemUid: stone.uid, heroUid: juno.uid });
     const withItem = juno.stats.damage;
-    dispatch(sim, { type: 'startWave' });
-    for (let i = 0; i < 20_000 && juno.level === 1; i++) step(sim);
+    // Wave 1 alone may not give a level: play on until she gets one.
+    for (let i = 0; i < 40_000 && juno.level === 1; i++) {
+      if (sim.state.phase === 'prep') dispatch(sim, { type: 'startWave' });
+      step(sim);
+    }
     expect(juno.level).toBeGreaterThan(1);
     const growth = CONTENT.heroes.find((h) => h.id === 'juno')!.growth.agi * (juno.level - 1) * CONTENT.balance.attr.damagePerPrimary;
     expect(juno.stats.damage).toBeCloseTo(withItem + growth);

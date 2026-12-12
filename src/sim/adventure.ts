@@ -36,7 +36,9 @@ function ramp(content: Content, wave: number): number {
 }
 
 export function tierHpMult(content: Content, tier: number, wave: number): number {
-  return 1 + content.adventure.hpPerTier * (tier - 1) * ramp(content, wave);
+  const table = content.adventure.hp;
+  const mult = table[Math.min(tier, table.length) - 1] ?? 1;
+  return 1 + (mult - 1) * ramp(content, wave);
 }
 
 export function tierCountMult(content: Content, tier: number, wave: number): number {

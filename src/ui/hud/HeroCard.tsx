@@ -48,7 +48,7 @@ function TalentNode({ hero, slot }: { hero: HeroView; slot: TalentSlotView }) {
  */
 export function HeroCard() {
   const hero = useSection('hero');
-  const { send, select, place, focus } = useActions();
+  const { send, select, place } = useActions();
   if (!hero) return null;
   const ready = hero.talents.some((t) => t.state === 'offer');
   const xpShare = hero.xpNeeded > 0 ? Math.min(1, hero.xp / hero.xpNeeded) : 1;
@@ -69,9 +69,9 @@ export function HeroCard() {
         </div>
         <span className="sub num">{hero.xpNeeded > 0 ? `${hero.xp} / ${hero.xpNeeded}` : 'Max'}</span>
       </div>
-      <div className="c-stats well" {...tipProps({ title: 'More', lines: hero.stats.map((s) => `${s.label}: ${s.value}`) })}>
+      <div className="c-stats well">
         {hero.card.map((stat) => (
-          <div key={stat.label} className={stat.hi ? 'hi' : undefined}>
+          <div key={stat.label} className={stat.hi ? 'hi' : undefined} {...tipProps({ title: `${stat.label} ${stat.value}`, lines: stat.tip })}>
             <span className="sub">{stat.label}</span>
             <span className="nm num">{stat.value}</span>
           </div>
@@ -113,17 +113,8 @@ export function HeroCard() {
           <span className="k">B</span>
           <span>Bench</span>
         </button>
-        <button
-          type="button"
-          className={`btn ${hero.focus ? 'on' : ''}`}
-          disabled={!hero.onField}
-          onClick={() => focus(hero.uid)}
-          {...tipProps({ title: hero.focus ? 'Clear focus fire' : 'Focus fire', lines: ['Right-click an enemy: she attacks it first while it is in range.'] })}
-        >
-          <span className="k">F</span>
-          <span>Focus</span>
-        </button>
-        <button type="button" className="btn" disabled={!hero.prep} onClick={() => send({ type: 'sellHero', heroUid: hero.uid })} {...tipProps({ title: 'Sell', lines: ['Her items go back to the stash.'] })}>
+        {/* Focus fire is the Builder's order now, for every hero (owner, 2026-12-12). */}
+        <button type="button" className="btn wide" disabled={!hero.prep} onClick={() => send({ type: 'sellHero', heroUid: hero.uid })} {...tipProps({ title: 'Sell', lines: ['Her items go back to the stash.'] })}>
           <span className="k">X</span>
           <span>Sell</span>
           <span className="grow" />
@@ -139,14 +130,14 @@ export function Stash() {
   const stash = useSection('stash');
   const hero = useSection('hero');
   const { send } = useActions();
-  if (!hero) return null;
+  // An empty stash stays out of the way; the tutorial points at the Armoury instead.
+  if (!hero || stash.items.length === 0) return null;
   return (
     <section className="plate pe stash" aria-label="Stash">
       <div className="hd">
         <span className="cap">Stash</span>
       </div>
       <div className="body">
-        {stash.items.length === 0 && <span className="sub none">Empty. Buy items at the Armoury.</span>}
         {stash.items.map((item) => (
           <button
             key={item.uid}

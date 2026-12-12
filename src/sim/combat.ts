@@ -1,6 +1,6 @@
 import { DT, TICK_RATE, type Sim } from './core';
 import { forEachEffect, grantXp, recomputeStats } from './heroes';
-import { dropItem } from './items';
+import { baneMultiplier, rollKillDrop } from './economy';
 import { pointAt } from './map';
 import { nextFloat } from './rng';
 import type {
@@ -419,10 +419,13 @@ export function dealDamage(
     else if (st.kind === 'shred' && st.value > shred) shred = st.value;
   }
   if (source !== 'burn') armor -= shred;
-  const amount = Math.max(sim.content.balance.minDamage, Math.round((raw - armor) * (1 + mark)));
+  // A hero's bane bonus multiplies what is left after armor, so it means the same against every enemy.
+  const bane = hero ? baneMultiplier(sim, hero, def) : 1;
+  const amount = Math.max(sim.content.balance.minDamage, Math.round((raw - armor) * (1 + mark) * bane));
   const credited = Math.min(amount, enemy.hp); // overkill does not count towards MVP or XP
   enemy.hp -= amount;
   s.stats.damage += credited;
+  if (bane > 1) s.stats.baneDamage += credited;
   if (hero) {
     enemy.damageBy[hero.uid] = (enemy.damageBy[hero.uid] ?? 0) + credited;
     hero.waveDamage += credited;
@@ -473,7 +476,7 @@ export function dealDamage(
     const amount = shared + (earned * dealt) / enemy.maxHp;
     if (amount > 0) grantXp(sim, h, amount);
   }
-  if (def.drop) dropItem(sim, def.drop);
+  rollKillDrop(sim, def, enemy);
   if (hero && depth < MAX_TRIGGER_DEPTH) fireTriggers(sim, hero, 'kill', enemy, depth + 1);
 }
 
