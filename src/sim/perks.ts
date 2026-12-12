@@ -61,3 +61,42 @@ export const NO_PERKS: RunPerks = Object.freeze({
   mendEvery: 0,
   heroMods: Object.freeze([]) as unknown as StatModifier[],
 }) as RunPerks;
+
+/*
+ * The loadout's arithmetic, kept here so `sim.ts` only asks these at the moment a price, a reward or a leak
+ * happens. Each one is the identity under `NO_PERKS`.
+ */
+
+/** A price with a share taken off: whole gold, never below 1 unless it was free already. */
+export function discounted(price: number, share: number): number {
+  if (price <= 0 || share <= 0) return price;
+  return Math.max(1, Math.round(price * (1 - share)));
+}
+
+/** A reward raised by a share: whole gold. */
+export function boosted(amount: number, share: number): number {
+  if (share <= 0) return amount;
+  return Math.round(amount * (1 + share));
+}
+
+/** Gold the interest pays at a wave's end on the gold left unspent. */
+export function interestGold(gold: number, perks: RunPerks): number {
+  if (perks.interest <= 0 || gold <= 0) return 0;
+  return Math.min(perks.interestCap, Math.floor(gold * perks.interest));
+}
+
+/** Whether a reroll costs nothing: the first `freeRerolls` of each prep phase do. */
+export function rerollIsFree(rerollsThisPrep: number, perks: RunPerks): boolean {
+  return rerollsThisPrep < perks.freeRerolls;
+}
+
+/** Whether a leak costs no lives: the first `freeLeaks` of each wave do, and never a boss's. */
+export function leakIsFree(freeLeaksUsed: number, perks: RunPerks, boss: boolean): boolean {
+  return !boss && freeLeaksUsed < perks.freeLeaks;
+}
+
+/** Lives after a wave is cleared: one comes back after every `mendEvery`th, up to the run's starting lives. */
+export function mendedLives(lives: number, startLives: number, wavesCleared: number, perks: RunPerks): number {
+  if (perks.mendEvery <= 0 || wavesCleared <= 0 || wavesCleared % perks.mendEvery !== 0) return lives;
+  return Math.max(lives, Math.min(startLives, lives + 1));
+}

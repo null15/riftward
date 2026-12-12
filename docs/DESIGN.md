@@ -1103,10 +1103,15 @@ the Builder tip once.
     contract rewards 10% higher each), Watchtower (heroes +0.3 range),
     Bulwark (the first enemy through each wave costs no life), then Bounty
     Board (elites and bosses give 50% more gold) or Mending (regain a life
-    after every fifth wave).
+    after every fifth wave, never above the run's starting lives). A boss
+    that leaks always costs its lives, Bulwark or not.
   - Perks reach the sim as plain numbers on `SimOptions` (`RunPerks` in
-    `src/sim/perks.ts`); hero perks enter as `StatModifier` values in
-    `deriveHeroStats`. The same seed and loadout give the same run.
+    `src/sim/perks.ts`, with the arithmetic beside them); hero perks enter
+    as `StatModifier` values in `deriveHeroStats`. The same seed and loadout
+    give the same run.
+  - The tier targets in section 3.7 assume an empty loadout. A full
+    loadout makes a tier easier on purpose; the balance bot measures by how
+    much, and the targets are not retuned for it.
 - **Prestige** (DEFAULT, 2026-12-12, ask A16). Once the account has cleared
   Adventure 5, it may prestige: the cleared Adventures go back to none (so
   only Adventure 1 is open again) and the account gains a prestige star,
