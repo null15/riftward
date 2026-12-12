@@ -30,12 +30,20 @@ from the list in `tools/audio/sources.json`. Generated: do not edit by hand.
 | `battle/wave-start.mp3` | `gong_02.ogg` | [100 CC0 SFX](https://opengameart.org/content/100-cc0-sfx) | rubberduck | CC0 1.0 | 2026-12-12 |
 | `death/boss.mp3` | `monster_roar.wav` | [CC0 Deep Monster Roar](https://opengameart.org/content/cc0-deep-monster-roar) | trazzz123 | CC0 1.0 | 2026-12-12 |
 | `death/boss.mp3` | `03_explosions_destruction/explosion_crunch_001_48kHz_16bit_1.36s_5803a7f0_s04.wav` | [150 Combat Sound Effects](https://opengameart.org/content/150-combat-sound-effects) (originally [Sci-fi Sounds](https://kenney.nl/assets/sci-fi-sounds)) | Kenney, collected by untamedpixels | CC0 1.0 | 2026-12-12 |
+| `death/construct-1.mp3` | `death__construct.wav` | [Sound effects generated with ElevenLabs (eleven_text_to_sound_v3)](https://elevenlabs.io/sound-effects) | ElevenLabs, generated for Riftward | ElevenLabs paid plan (Starter), commercial use allowed | 2026-12-12 |
+| `death/construct-2.mp3` | `death__construct@3.wav` | [Sound effects generated with ElevenLabs (eleven_text_to_sound_v3)](https://elevenlabs.io/sound-effects) | ElevenLabs, generated for Riftward | ElevenLabs paid plan (Starter), commercial use allowed | 2026-12-12 |
 | `death/large-1.mp3` | `troll_03.ogg` | [80 CC0 creature SFX](https://opengameart.org/content/80-cc0-creature-sfx) | rubberduck | CC0 1.0 | 2026-12-12 |
 | `death/large-1.mp3` | `impactSoft_heavy_001.ogg` | [Impact Sounds](https://kenney.nl/assets/impact-sounds) | Kenney | CC0 1.0 | 2026-12-12 |
 | `death/large-2.mp3` | `roar_06.ogg` | [80 CC0 creature SFX #2](https://opengameart.org/content/80-cc0-creture-sfx-2) | rubberduck | CC0 1.0 | 2026-12-12 |
 | `death/large-2.mp3` | `impactPunch_heavy_001.ogg` | [Impact Sounds](https://kenney.nl/assets/impact-sounds) | Kenney | CC0 1.0 | 2026-12-12 |
+| `death/rift-knight.mp3` | `death__rift-knight@3.wav` | [Sound effects generated with ElevenLabs (eleven_text_to_sound_v3)](https://elevenlabs.io/sound-effects) | ElevenLabs, generated for Riftward | ElevenLabs paid plan (Starter), commercial use allowed | 2026-12-12 |
+| `death/rift-slime-1.mp3` | `death__rift-slime.wav` | [Sound effects generated with ElevenLabs (eleven_text_to_sound_v3)](https://elevenlabs.io/sound-effects) | ElevenLabs, generated for Riftward | ElevenLabs paid plan (Starter), commercial use allowed | 2026-12-12 |
+| `death/rift-slime-2.mp3` | `death__rift-slime@3.wav` | [Sound effects generated with ElevenLabs (eleven_text_to_sound_v3)](https://elevenlabs.io/sound-effects) | ElevenLabs, generated for Riftward | ElevenLabs paid plan (Starter), commercial use allowed | 2026-12-12 |
 | `death/small-1.mp3` | `slime_04.ogg` | [40 CC0 water / splash / slime SFX](https://opengameart.org/content/40-cc0-water-splash-slime-sfx) | rubberduck | CC0 1.0 | 2026-12-12 |
 | `death/small-2.mp3` | `slime_02.ogg` | [80 CC0 creature SFX #2](https://opengameart.org/content/80-cc0-creture-sfx-2) | rubberduck | CC0 1.0 | 2026-12-12 |
+| `death/swarmling.mp3` | `death__swarmling@3.wav` | [Sound effects generated with ElevenLabs (eleven_text_to_sound_v3)](https://elevenlabs.io/sound-effects) | ElevenLabs, generated for Riftward | ElevenLabs paid plan (Starter), commercial use allowed | 2026-12-12 |
+| `death/wisp-1.mp3` | `death__wisp@2.wav` | [Sound effects generated with ElevenLabs (eleven_text_to_sound_v3)](https://elevenlabs.io/sound-effects) | ElevenLabs, generated for Riftward | ElevenLabs paid plan (Starter), commercial use allowed | 2026-12-12 |
+| `death/wisp-2.mp3` | `death__wisp@3.wav` | [Sound effects generated with ElevenLabs (eleven_text_to_sound_v3)](https://elevenlabs.io/sound-effects) | ElevenLabs, generated for Riftward | ElevenLabs paid plan (Starter), commercial use allowed | 2026-12-12 |
 | `eco/buy-hero.mp3` | `handleCoins.ogg` | [RPG Audio](https://kenney.nl/assets/rpg-audio) | Kenney | CC0 1.0 | 2026-12-12 |
 | `eco/buy-hero.mp3` | `confirmation_004.ogg` | [Interface Sounds](https://kenney.nl/assets/interface-sounds) | Kenney | CC0 1.0 | 2026-12-12 |
 | `eco/buy-item.mp3` | `dropLeather.ogg` | [RPG Audio](https://kenney.nl/assets/rpg-audio) | Kenney | CC0 1.0 | 2026-12-12 |
@@ -79,6 +87,7 @@ from the list in `tools/audio/sources.json`. Generated: do not edit by hand.
 | `hit/smash-2.mp3` | `impactPunch_heavy_001.ogg` | [Impact Sounds](https://kenney.nl/assets/impact-sounds) | Kenney | CC0 1.0 | 2026-12-12 |
 | `hit/smash-2.mp3` | `impactPlate_heavy_002.ogg` | [Impact Sounds](https://kenney.nl/assets/impact-sounds) | Kenney | CC0 1.0 | 2026-12-12 |
 | `portal/depart.mp3` | `portal__depart@3.wav` | [Sound effects generated with ElevenLabs (eleven_text_to_sound_v3)](https://elevenlabs.io/sound-effects) | ElevenLabs, generated for Riftward | ElevenLabs paid plan (Starter), commercial use allowed | 2026-12-12 |
+| `portal/return.mp3` | `portal__return@2.wav` | [Sound effects generated with ElevenLabs (eleven_text_to_sound_v3)](https://elevenlabs.io/sound-effects) | ElevenLabs, generated for Riftward | ElevenLabs paid plan (Starter), commercial use allowed | 2026-12-12 |
 | `portal/sign.mp3` | `portal__sign.wav` | [Sound effects generated with ElevenLabs (eleven_text_to_sound_v3)](https://elevenlabs.io/sound-effects) | ElevenLabs, generated for Riftward | ElevenLabs paid plan (Starter), commercial use allowed | 2026-12-12 |
 | `run/defeat.mp3` | `No Hope.wav` | [Game Over Theme (No Hope)](https://opengameart.org/content/game-over-theme) | CleytonKauffman | CC0 1.0 | 2026-12-12 |
 | `run/victory.mp3` | `Hit jingles/jingles_HIT11.ogg` | [Music Jingles](https://kenney.nl/assets/music-jingles) | Kenney | CC0 1.0 | 2026-12-12 |

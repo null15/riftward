@@ -156,6 +156,7 @@ export const CUES = {
   // Portal: a contract signed (its seal), a hero stepping through on an expedition.
   'portal.sign': { files: ['portal/sign.mp3'], bus: 'sfx', rank: 2, protect: true, priority: 3, pitch: 0.4, minInterval: 0.08 },
   'portal.depart': { files: ['portal/depart.mp3'], bus: 'sfx', rank: 2, protect: true, priority: 3, minInterval: 0.3 },
+  'portal.return': { files: ['portal/return.mp3'], bus: 'sfx', rank: 2, protect: true, priority: 3, minInterval: 0.3 },
   'eco.contractFail': { files: ['eco/contract-fail.mp3'], bus: 'sfx', priority: 2, minInterval: 0.4 },
 
   // Battle.
@@ -189,6 +190,12 @@ export const CUES = {
   'death.small': { files: ['death/small-1.mp3', 'death/small-2.mp3'], bus: 'sfx', gain: 0.8, pitch: 1.5, jitterDb: 2, maxVoices: 3, minInterval: 0.07, priority: 1 },
   'death.large': { files: ['death/large-1.mp3', 'death/large-2.mp3'], bus: 'sfx', pitch: 0.8, jitterDb: 1, maxVoices: 2, minInterval: 0.15, priority: 2 },
   'death.boss': { files: ['death/boss.mp3'], bus: 'sfx', protect: true, priority: 3, minInterval: 1, duckMusic: { db: 6, seconds: 1.5 } },
+  // An enemy's own death (ask A47), where it has one: `deathCue` prefers `death.<enemy id>`.
+  'death.rift-slime': { files: ['death/rift-slime-1.mp3', 'death/rift-slime-2.mp3'], bus: 'sfx', gain: 0.8, pitch: 1.5, jitterDb: 2, maxVoices: 3, minInterval: 0.07, priority: 1 },
+  'death.swarmling': { files: ['death/swarmling.mp3'], bus: 'sfx', gain: 0.75, pitch: 2, jitterDb: 2, maxVoices: 3, minInterval: 0.06, priority: 1 },
+  'death.wisp': { files: ['death/wisp-1.mp3', 'death/wisp-2.mp3'], bus: 'sfx', gain: 0.8, pitch: 1.2, jitterDb: 2, maxVoices: 3, minInterval: 0.08, priority: 1 },
+  'death.construct': { files: ['death/construct-1.mp3', 'death/construct-2.mp3'], bus: 'sfx', pitch: 0.8, jitterDb: 1, maxVoices: 2, minInterval: 0.15, priority: 2 },
+  'death.rift-knight': { files: ['death/rift-knight.mp3'], bus: 'sfx', pitch: 0.6, jitterDb: 1, maxVoices: 2, minInterval: 0.2, priority: 2 },
 
   // Spells: a cast per hero and an impact per active talent. Ultimates add a swell under the impact.
   ...spell('brann', ['shield-slam', 'ground-pound', 'earthsplitter', 'avalanche']),

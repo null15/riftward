@@ -80,15 +80,16 @@ describe('content coverage', () => {
     expect(actives).toBeGreaterThan(16);
   });
 
-  it('gives every enemy a death sound by size', () => {
+  it('gives every enemy a death sound: a boss the boss death, others their own', () => {
     for (const enemy of CONTENT.enemies) {
-      const cue = deathCue(lookup.enemy(enemy.id));
+      const cue = deathCue(enemy.id, lookup.enemy(enemy.id));
       if (enemy.kind === 'boss') expect(cue, enemy.id).toBe('death.boss');
-      else if (enemy.kind === 'elite') expect(cue, enemy.id).toBe('death.large');
-      else expect(['death.small', 'death.large'], enemy.id).toContain(cue);
+      else expect(cue, enemy.id).toBe(`death.${enemy.id}`);
     }
-    expect(deathCue(lookup.enemy('swarmling'))).toBe('death.small');
-    expect(deathCue(lookup.enemy('construct'))).toBe('death.large');
+    // An enemy without a sound of its own falls back to one by size.
+    expect(deathCue('newcomer', { kind: 'regular', scale: 0.7 })).toBe('death.small');
+    expect(deathCue('newcomer', { kind: 'regular', scale: 1.4 })).toBe('death.large');
+    expect(deathCue('newcomer', { kind: 'elite', scale: 1 })).toBe('death.large');
   });
 
   it('prefers a talent-specific cue when the asset map has one', () => {
@@ -163,12 +164,15 @@ describe('event to sound', () => {
     expect(cues({ type: 'waveStart', wave: 10, kind: 'boss', contracts: 0 })).toEqual(['battle.bossWave']);
     expect(cues({ type: 'waveStart', wave: 25, kind: 'final', contracts: 0 })).toEqual(['battle.bossWave']);
     expect(cues({ type: 'leak', enemyId: 1, enemyDefId: 'wisp', hpLost: 1, baseHp: 19 })).toEqual(['battle.leak']);
-    expect(landed({ kind: 'kill', enemyDefId: 'wisp', gold: 1 })).toEqual(['death.small', 'eco.gold']);
+    expect(landed({ kind: 'kill', enemyDefId: 'wisp', gold: 1 })).toEqual(['death.wisp', 'eco.gold']);
     expect(cuesForLanding({ kind: 'kill', enemyDefId: 'wisp', gold: 1 }, lookup)[1]!.delay).toBeGreaterThan(0);
-    expect(landed({ kind: 'kill', enemyDefId: 'wisp', gold: 0 })).toEqual(['death.small']);
+    expect(landed({ kind: 'kill', enemyDefId: 'wisp', gold: 0 })).toEqual(['death.wisp']);
     expect(cues({ type: 'waveEnd', wave: 1, gold: 5, mvp: null })).toEqual(['battle.waveCleared', 'eco.goldPile']);
     expect(cues({ type: 'contractResult', contractId: 1, success: true, reward: { kind: 'gold', amount: 3 } })).toEqual(['eco.contractWin']);
     expect(cues({ type: 'contractResult', contractId: 1, success: false, reward: { kind: 'gold', amount: 3 } })).toEqual(['eco.contractFail']);
+    const back = { type: 'expeditionReturned', heroUid: 1, heroId: 'juno', expeditionId: 'x', gold: 10, xp: 5, itemUid: null, itemId: null, rarity: null } as const;
+    expect(cues({ ...back, success: true })).toEqual(['eco.contractWin', 'portal.return']);
+    expect(cues({ ...back, success: false })).toEqual(['eco.contractFail', 'portal.return']);
   });
 
   it('lets the run’s end speak alone', () => {

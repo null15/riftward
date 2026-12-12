@@ -11157,6 +11157,522 @@
    },
    "creditsBefore": 35847,
    "cost": 10
+  },
+  {
+   "id": "death/rift-slime",
+   "kind": "sfx",
+   "hash": "e7c339b35aeaddca",
+   "request": {
+    "endpoint": "/v1/sound-generation",
+    "query": {
+     "output_format": "wav_44100"
+    },
+    "body": {
+     "text": "A small magical slime creature bursts in an anime fantasy game: a wet gooey squelch and pop with a tiny violet magic fizz, short and satisfying, crisp and full range, no drone, no music, no voice.",
+     "model_id": "eleven_text_to_sound_v3",
+     "duration_seconds": 0.7,
+     "prompt_influence": 0.6
+    }
+   },
+   "date": "2026-12-12T23:20:35.035Z",
+   "ok": true,
+   "file": "sfx/death__rift-slime.wav",
+   "bytes": 120030,
+   "seconds": 1.9,
+   "headers": {
+    "character-cost": "7",
+    "content-type": "audio/wav"
+   },
+   "creditsBefore": 36102,
+   "cost": 7
+  },
+  {
+   "id": "death/rift-slime@2",
+   "kind": "sfx",
+   "hash": "9df6e89dfa77d0a4",
+   "request": {
+    "take": 2,
+    "endpoint": "/v1/sound-generation",
+    "query": {
+     "output_format": "wav_44100"
+    },
+    "body": {
+     "text": "A small magical slime creature bursts in an anime fantasy game: a wet gooey squelch and pop with a tiny violet magic fizz, short and satisfying, crisp and full range, no drone, no music, no voice.",
+     "model_id": "eleven_text_to_sound_v3",
+     "duration_seconds": 0.7,
+     "prompt_influence": 0.6
+    }
+   },
+   "date": "2026-12-12T23:20:35.975Z",
+   "ok": true,
+   "file": "sfx/death__rift-slime@2.wav",
+   "bytes": 120030,
+   "seconds": 0.9,
+   "headers": {
+    "character-cost": "7",
+    "content-type": "audio/wav"
+   },
+   "creditsBefore": 36102,
+   "cost": 7
+  },
+  {
+   "id": "death/rift-slime@3",
+   "kind": "sfx",
+   "hash": "ed48c2ffbe714736",
+   "request": {
+    "take": 3,
+    "endpoint": "/v1/sound-generation",
+    "query": {
+     "output_format": "wav_44100"
+    },
+    "body": {
+     "text": "A small magical slime creature bursts in an anime fantasy game: a wet gooey squelch and pop with a tiny violet magic fizz, short and satisfying, crisp and full range, no drone, no music, no voice.",
+     "model_id": "eleven_text_to_sound_v3",
+     "duration_seconds": 0.7,
+     "prompt_influence": 0.6
+    }
+   },
+   "date": "2026-12-12T23:20:36.854Z",
+   "ok": true,
+   "file": "sfx/death__rift-slime@3.wav",
+   "bytes": 120030,
+   "seconds": 0.9,
+   "headers": {
+    "character-cost": "7",
+    "content-type": "audio/wav"
+   },
+   "creditsBefore": 36102,
+   "cost": 7
+  },
+  {
+   "id": "death/swarmling",
+   "kind": "sfx",
+   "hash": "d7da69940f8689f3",
+   "request": {
+    "endpoint": "/v1/sound-generation",
+    "query": {
+     "output_format": "wav_44100"
+    },
+    "body": {
+     "text": "A small insect-like rift creature dies in an anime fantasy game: a quick crunchy shell crack and a short skittering chitter that cuts off, light and snappy, crisp and full range, no drone, no music, no voice.",
+     "model_id": "eleven_text_to_sound_v3",
+     "duration_seconds": 0.6,
+     "prompt_influence": 0.6
+    }
+   },
+   "date": "2026-12-12T23:20:37.816Z",
+   "ok": true,
+   "file": "sfx/death__swarmling.wav",
+   "bytes": 105918,
+   "seconds": 0.9,
+   "headers": {
+    "character-cost": "6",
+    "content-type": "audio/wav"
+   },
+   "creditsBefore": 36102,
+   "cost": 6
+  },
+  {
+   "id": "death/swarmling@2",
+   "kind": "sfx",
+   "hash": "955b2b97fbbbadd8",
+   "request": {
+    "take": 2,
+    "endpoint": "/v1/sound-generation",
+    "query": {
+     "output_format": "wav_44100"
+    },
+    "body": {
+     "text": "A small insect-like rift creature dies in an anime fantasy game: a quick crunchy shell crack and a short skittering chitter that cuts off, light and snappy, crisp and full range, no drone, no music, no voice.",
+     "model_id": "eleven_text_to_sound_v3",
+     "duration_seconds": 0.6,
+     "prompt_influence": 0.6
+    }
+   },
+   "date": "2026-12-12T23:20:38.856Z",
+   "ok": true,
+   "file": "sfx/death__swarmling@2.wav",
+   "bytes": 105918,
+   "seconds": 1,
+   "headers": {
+    "character-cost": "6",
+    "content-type": "audio/wav"
+   },
+   "creditsBefore": 36102,
+   "cost": 6
+  },
+  {
+   "id": "death/swarmling@3",
+   "kind": "sfx",
+   "hash": "725ae0bbf360220a",
+   "request": {
+    "take": 3,
+    "endpoint": "/v1/sound-generation",
+    "query": {
+     "output_format": "wav_44100"
+    },
+    "body": {
+     "text": "A small insect-like rift creature dies in an anime fantasy game: a quick crunchy shell crack and a short skittering chitter that cuts off, light and snappy, crisp and full range, no drone, no music, no voice.",
+     "model_id": "eleven_text_to_sound_v3",
+     "duration_seconds": 0.6,
+     "prompt_influence": 0.6
+    }
+   },
+   "date": "2026-12-12T23:20:39.807Z",
+   "ok": true,
+   "file": "sfx/death__swarmling@3.wav",
+   "bytes": 105918,
+   "seconds": 0.9,
+   "headers": {
+    "character-cost": "6",
+    "content-type": "audio/wav"
+   },
+   "creditsBefore": 36102,
+   "cost": 6
+  },
+  {
+   "id": "death/wisp",
+   "kind": "sfx",
+   "hash": "3ec2f65570ede3b7",
+   "request": {
+    "endpoint": "/v1/sound-generation",
+    "query": {
+     "output_format": "wav_44100"
+    },
+    "body": {
+     "text": "A ghostly spirit wisp fades away in an anime fantasy game: a soft airy whoosh and a falling glassy ethereal shimmer that dissolves into nothing, crisp and full range, no drone, no music, no voice.",
+     "model_id": "eleven_text_to_sound_v3",
+     "duration_seconds": 0.9,
+     "prompt_influence": 0.6
+    }
+   },
+   "date": "2026-12-12T23:20:40.665Z",
+   "ok": true,
+   "file": "sfx/death__wisp.wav",
+   "bytes": 155310,
+   "seconds": 0.8,
+   "headers": {
+    "character-cost": "9",
+    "content-type": "audio/wav"
+   },
+   "creditsBefore": 36102,
+   "cost": 9
+  },
+  {
+   "id": "death/wisp@2",
+   "kind": "sfx",
+   "hash": "6b54e70501363c3b",
+   "request": {
+    "take": 2,
+    "endpoint": "/v1/sound-generation",
+    "query": {
+     "output_format": "wav_44100"
+    },
+    "body": {
+     "text": "A ghostly spirit wisp fades away in an anime fantasy game: a soft airy whoosh and a falling glassy ethereal shimmer that dissolves into nothing, crisp and full range, no drone, no music, no voice.",
+     "model_id": "eleven_text_to_sound_v3",
+     "duration_seconds": 0.9,
+     "prompt_influence": 0.6
+    }
+   },
+   "date": "2026-12-12T23:20:41.633Z",
+   "ok": true,
+   "file": "sfx/death__wisp@2.wav",
+   "bytes": 155310,
+   "seconds": 0.9,
+   "headers": {
+    "character-cost": "9",
+    "content-type": "audio/wav"
+   },
+   "creditsBefore": 36102,
+   "cost": 9
+  },
+  {
+   "id": "death/wisp@3",
+   "kind": "sfx",
+   "hash": "0372b43a03bd2dd4",
+   "request": {
+    "take": 3,
+    "endpoint": "/v1/sound-generation",
+    "query": {
+     "output_format": "wav_44100"
+    },
+    "body": {
+     "text": "A ghostly spirit wisp fades away in an anime fantasy game: a soft airy whoosh and a falling glassy ethereal shimmer that dissolves into nothing, crisp and full range, no drone, no music, no voice.",
+     "model_id": "eleven_text_to_sound_v3",
+     "duration_seconds": 0.9,
+     "prompt_influence": 0.6
+    }
+   },
+   "date": "2026-12-12T23:20:42.665Z",
+   "ok": true,
+   "file": "sfx/death__wisp@3.wav",
+   "bytes": 155310,
+   "seconds": 1,
+   "headers": {
+    "character-cost": "9",
+    "content-type": "audio/wav"
+   },
+   "creditsBefore": 36102,
+   "cost": 9
+  },
+  {
+   "id": "death/construct",
+   "kind": "sfx",
+   "hash": "ae60004af15c54f4",
+   "request": {
+    "endpoint": "/v1/sound-generation",
+    "query": {
+     "output_format": "wav_44100"
+    },
+    "body": {
+     "text": "A stone golem construct breaks apart in an anime fantasy game: heavy rock cracking, chunks crumbling to the ground with a deep thud and pebbles scattering, crisp and full range, no drone, no music, no voice.",
+     "model_id": "eleven_text_to_sound_v3",
+     "duration_seconds": 1.3,
+     "prompt_influence": 0.6
+    }
+   },
+   "date": "2026-12-12T23:20:43.559Z",
+   "ok": true,
+   "file": "sfx/death__construct.wav",
+   "bytes": 225870,
+   "seconds": 0.9,
+   "headers": {
+    "character-cost": "13",
+    "content-type": "audio/wav"
+   },
+   "creditsBefore": 36102,
+   "cost": 13
+  },
+  {
+   "id": "death/construct@2",
+   "kind": "sfx",
+   "hash": "a8b46e7e7d7db10b",
+   "request": {
+    "take": 2,
+    "endpoint": "/v1/sound-generation",
+    "query": {
+     "output_format": "wav_44100"
+    },
+    "body": {
+     "text": "A stone golem construct breaks apart in an anime fantasy game: heavy rock cracking, chunks crumbling to the ground with a deep thud and pebbles scattering, crisp and full range, no drone, no music, no voice.",
+     "model_id": "eleven_text_to_sound_v3",
+     "duration_seconds": 1.3,
+     "prompt_influence": 0.6
+    }
+   },
+   "date": "2026-12-12T23:20:44.496Z",
+   "ok": true,
+   "file": "sfx/death__construct@2.wav",
+   "bytes": 225870,
+   "seconds": 0.9,
+   "headers": {
+    "character-cost": "13",
+    "content-type": "audio/wav"
+   },
+   "creditsBefore": 36102,
+   "cost": 13
+  },
+  {
+   "id": "death/construct@3",
+   "kind": "sfx",
+   "hash": "8032bc78f5b221e7",
+   "request": {
+    "take": 3,
+    "endpoint": "/v1/sound-generation",
+    "query": {
+     "output_format": "wav_44100"
+    },
+    "body": {
+     "text": "A stone golem construct breaks apart in an anime fantasy game: heavy rock cracking, chunks crumbling to the ground with a deep thud and pebbles scattering, crisp and full range, no drone, no music, no voice.",
+     "model_id": "eleven_text_to_sound_v3",
+     "duration_seconds": 1.3,
+     "prompt_influence": 0.6
+    }
+   },
+   "date": "2026-12-12T23:20:45.667Z",
+   "ok": true,
+   "file": "sfx/death__construct@3.wav",
+   "bytes": 225870,
+   "seconds": 1.2,
+   "headers": {
+    "character-cost": "13",
+    "content-type": "audio/wav"
+   },
+   "creditsBefore": 36102,
+   "cost": 13
+  },
+  {
+   "id": "death/rift-knight",
+   "kind": "sfx",
+   "hash": "60ec9010a9f8c114",
+   "request": {
+    "endpoint": "/v1/sound-generation",
+    "query": {
+     "output_format": "wav_44100"
+    },
+    "body": {
+     "text": "An armoured dark knight falls in an anime fantasy game: plate armour crashing to the ground with a heavy metal clatter, a dropped sword ringing, and a fading dark magic hiss, crisp and full range, no drone, no music, no voice.",
+     "model_id": "eleven_text_to_sound_v3",
+     "duration_seconds": 1.5,
+     "prompt_influence": 0.6
+    }
+   },
+   "date": "2026-12-12T23:20:46.651Z",
+   "ok": true,
+   "file": "sfx/death__rift-knight.wav",
+   "bytes": 261150,
+   "seconds": 1,
+   "headers": {
+    "character-cost": "15",
+    "content-type": "audio/wav"
+   },
+   "creditsBefore": 36102,
+   "cost": 15
+  },
+  {
+   "id": "death/rift-knight@2",
+   "kind": "sfx",
+   "hash": "fd74a7fc6799f506",
+   "request": {
+    "take": 2,
+    "endpoint": "/v1/sound-generation",
+    "query": {
+     "output_format": "wav_44100"
+    },
+    "body": {
+     "text": "An armoured dark knight falls in an anime fantasy game: plate armour crashing to the ground with a heavy metal clatter, a dropped sword ringing, and a fading dark magic hiss, crisp and full range, no drone, no music, no voice.",
+     "model_id": "eleven_text_to_sound_v3",
+     "duration_seconds": 1.5,
+     "prompt_influence": 0.6
+    }
+   },
+   "date": "2026-12-12T23:20:47.654Z",
+   "ok": true,
+   "file": "sfx/death__rift-knight@2.wav",
+   "bytes": 261150,
+   "seconds": 1,
+   "headers": {
+    "character-cost": "15",
+    "content-type": "audio/wav"
+   },
+   "creditsBefore": 36102,
+   "cost": 15
+  },
+  {
+   "id": "death/rift-knight@3",
+   "kind": "sfx",
+   "hash": "4ca6f3301590a488",
+   "request": {
+    "take": 3,
+    "endpoint": "/v1/sound-generation",
+    "query": {
+     "output_format": "wav_44100"
+    },
+    "body": {
+     "text": "An armoured dark knight falls in an anime fantasy game: plate armour crashing to the ground with a heavy metal clatter, a dropped sword ringing, and a fading dark magic hiss, crisp and full range, no drone, no music, no voice.",
+     "model_id": "eleven_text_to_sound_v3",
+     "duration_seconds": 1.5,
+     "prompt_influence": 0.6
+    }
+   },
+   "date": "2026-12-12T23:20:48.618Z",
+   "ok": true,
+   "file": "sfx/death__rift-knight@3.wav",
+   "bytes": 261150,
+   "seconds": 1,
+   "headers": {
+    "character-cost": "15",
+    "content-type": "audio/wav"
+   },
+   "creditsBefore": 36102,
+   "cost": 15
+  },
+  {
+   "id": "portal/return@2",
+   "kind": "sfx",
+   "hash": "bb5835cf1f9580c7",
+   "request": {
+    "take": 2,
+    "endpoint": "/v1/sound-generation",
+    "query": {
+     "output_format": "wav_44100"
+    },
+    "body": {
+     "text": "A hero comes back through a magic portal from an expedition in an anime fantasy game: a swirling violet portal whoosh opening, a bright pleased two-note chime and a small pouch of coins jingling, crisp and full range, no drone, no music, no voice.",
+     "model_id": "eleven_text_to_sound_v3",
+     "duration_seconds": 1.5,
+     "prompt_influence": 0.6
+    }
+   },
+   "date": "2026-12-12T23:20:49.636Z",
+   "ok": true,
+   "file": "sfx/portal__return@2.wav",
+   "bytes": 261150,
+   "seconds": 1,
+   "headers": {
+    "character-cost": "15",
+    "content-type": "audio/wav"
+   },
+   "creditsBefore": 36102,
+   "cost": 15
+  },
+  {
+   "id": "portal/return@3",
+   "kind": "sfx",
+   "hash": "686b355775250553",
+   "request": {
+    "take": 3,
+    "endpoint": "/v1/sound-generation",
+    "query": {
+     "output_format": "wav_44100"
+    },
+    "body": {
+     "text": "A hero comes back through a magic portal from an expedition in an anime fantasy game: a swirling violet portal whoosh opening, a bright pleased two-note chime and a small pouch of coins jingling, crisp and full range, no drone, no music, no voice.",
+     "model_id": "eleven_text_to_sound_v3",
+     "duration_seconds": 1.5,
+     "prompt_influence": 0.6
+    }
+   },
+   "date": "2026-12-12T23:20:50.916Z",
+   "ok": true,
+   "file": "sfx/portal__return@3.wav",
+   "bytes": 261150,
+   "seconds": 1.2,
+   "headers": {
+    "character-cost": "15",
+    "content-type": "audio/wav"
+   },
+   "creditsBefore": 36102,
+   "cost": 15
+  },
+  {
+   "id": "portal/return",
+   "kind": "sfx",
+   "hash": "f60cbdaa92d2456c",
+   "request": {
+    "endpoint": "/v1/sound-generation",
+    "query": {
+     "output_format": "wav_44100"
+    },
+    "body": {
+     "text": "A hero comes back through a magic portal from an expedition in an anime fantasy game: a swirling violet portal whoosh opening, a bright pleased two-note chime and a small pouch of coins jingling, crisp and full range, no drone, no music, no voice.",
+     "model_id": "eleven_text_to_sound_v3",
+     "duration_seconds": 1.5,
+     "prompt_influence": 0.6
+    }
+   },
+   "date": "2026-12-12T23:21:11.798Z",
+   "ok": true,
+   "file": "sfx/portal__return.wav",
+   "bytes": 261150,
+   "seconds": 1.3,
+   "headers": {
+    "character-cost": "15",
+    "content-type": "audio/wav"
+   },
+   "creditsBefore": 36181,
+   "cost": 15
   }
  ],
  "stt": [

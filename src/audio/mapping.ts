@@ -54,9 +54,12 @@ export function hitCue(heroDefId: string, fx: AttackFx): CueId {
   return isCueId(own) ? own : HIT[fx];
 }
 
-export function deathCue(enemy: { kind: EnemyKind; scale: number } | undefined): CueId {
+/** A boss's death; else the enemy's own (`death.rift-slime`) when the asset map has one; else one by size. */
+export function deathCue(enemyDefId: string, enemy: { kind: EnemyKind; scale: number } | undefined): CueId {
   if (!enemy) return 'death.small';
   if (enemy.kind === 'boss') return 'death.boss';
+  const own = `death.${enemyDefId}`;
+  if (isCueId(own)) return own;
   if (enemy.kind === 'elite' || enemy.scale >= LARGE_SCALE) return 'death.large';
   return 'death.small';
 }
@@ -162,6 +165,7 @@ export function cuesForEvents(events: readonly SimEvent[], lookup: AudioLookup):
       // A hero back from an expedition: her loot is a reward like a contract's.
       case 'expeditionReturned':
         if (!ended) add(e.success ? 'eco.contractWin' : 'eco.contractFail', REWARD_DELAY);
+        if (e.type === 'expeditionReturned') add('portal.return');
         break;
       // A drop already sounds as itemGained (source 'drop'); a rare one or better adds a sparkle.
       case 'itemDropped':
@@ -206,7 +210,7 @@ export function cuesForLanding(landing: AudioLanding, lookup: AudioLookup): CueR
       return out;
     }
     case 'kill': {
-      const out: CueRequest[] = [{ cue: deathCue(lookup.enemy(landing.enemyDefId)), delay: 0 }];
+      const out: CueRequest[] = [{ cue: deathCue(landing.enemyDefId, lookup.enemy(landing.enemyDefId)), delay: 0 }];
       if (landing.gold > 0) out.push({ cue: 'eco.gold', delay: GOLD_DELAY });
       return out;
     }

@@ -1812,6 +1812,12 @@ twice. Raw downloads go to `assets-src/` (git-ignored).
     (`portal.sign`, from the command); a hero stepping into the Portal on
     an expedition (`portal.depart`, no longer the bench sound). Three
     takes each, the best by `screen.py`; about 300 credits in all.
+    Then each enemy's own death (`death.<enemy id>`, `deathCue` prefers it
+    and falls back to the size sounds): a slime's squelch, a swarmling's
+    crunch, a wisp's fading shimmer, a construct's crumbling stone, a rift
+    knight's armour crash; a boss keeps `death.boss`. A hero back from an
+    expedition steps out of the Portal (`portal.return`) over the reward
+    sound. About 200 credits.
   Nobody has listened to the ElevenLabs pass yet: every pick and level was
   set by measurement, and the owner's ears decide. If the owner prefers the
   CC0 score, `python3 -I tools/audio/restore-cc0-music.py` puts it
