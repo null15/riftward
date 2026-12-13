@@ -52,8 +52,6 @@ harsh sounds read high on both. Generated: do not edit by hand.
 | `eco/unlock.mp3` | 1.25 | -7.6 | -7.6 | -17.3 | -22.0 | -11.4 | -24.5 | 13 |
 | `hit/beam.mp3` | 0.58 | -8.9 | -8.7 | -21.3 |  | -6.7 | -15.3 | 6 |
 | `hit/crit.mp3` | 0.11 | -3.2 | -3.2 | -20.4 |  | -13.2 | -38.8 | 2 |
-| `hit/elowen-1.mp3` | 0.46 | -6.3 | -6.3 | -19.4 |  | -6.7 | -12.1 | 5 |
-| `hit/elowen-2.mp3` | 0.45 | -3.6 | -3.3 | -19.4 |  | -6.4 | -10.6 | 5 |
 | `hit/juno-1.mp3` | 0.42 | -7.7 | -7.7 | -19.4 |  | -6.6 | -12.1 | 5 |
 | `hit/juno-2.mp3` | 0.42 | -4.5 | -4.5 | -19.3 |  | -5.0 | -9.9 | 5 |
 | `hit/juno-3.mp3` | 0.46 | -3.3 | -3.1 | -19.4 |  | -4.7 | -10.5 | 5 |
@@ -83,12 +81,6 @@ harsh sounds read high on both. Generated: do not edit by hand.
 | `spell/brann-earthsplitter.mp3` | 2.01 | -6.1 | -6.0 | -16.4 | -21.0 | -6.4 | -16.1 | 20 |
 | `spell/brann-ground-pound.mp3` | 1.39 | -4.4 | -4.4 | -17.4 | -21.5 | -6.7 | -17.0 | 14 |
 | `spell/brann-shield-slam.mp3` | 1.20 | -2.7 | -2.5 | -17.4 | -21.9 | -7.7 | -20.7 | 13 |
-| `spell/elowen-binding-shot.mp3` | 1.26 | -2.0 | -2.0 | -18.7 | -20.8 | -6.0 | -14.9 | 13 |
-| `spell/elowen-cast.mp3` | 0.78 | -3.8 | -3.8 | -20.5 |  | -7.5 | -20.0 | 8 |
-| `spell/elowen-heartseeker.mp3` | 1.46 | -6.1 | -6.1 | -16.3 | -19.0 | -5.2 | -17.8 | 15 |
-| `spell/elowen-moonlit-hunt.mp3` | 1.30 | -5.7 | -5.6 | -16.4 | -20.7 | -7.8 | -19.3 | 13 |
-| `spell/elowen-rain-of-arrows.mp3` | 1.46 | -6.1 | -6.1 | -17.3 | -20.4 | -5.8 | -19.4 | 15 |
-| `spell/elowen-verdant-volley.mp3` | 1.53 | -5.2 | -5.2 | -16.5 | -20.8 | -7.0 | -18.0 | 16 |
 | `spell/hilde-breaker-swing.mp3` | 1.28 | -5.7 | -5.7 | -17.4 | -19.4 | -5.9 | -17.5 | 13 |
 | `spell/hilde-cast.mp3` | 0.77 | -6.4 | -6.4 | -20.4 |  | -7.4 | -22.0 | 8 |
 | `spell/hilde-gravity-hammer.mp3` | 1.80 | -5.8 | -5.8 | -16.4 | -19.9 | -6.3 | -18.8 | 18 |
@@ -152,15 +144,6 @@ harsh sounds read high on both. Generated: do not edit by hand.
 | `voice/brann/level-2.mp3` | 1.72 | -12.3 | -12.2 | -20.4 | -27.2 | -23.4 | -18.2 | 14 |
 | `voice/brann/placed-1.mp3` | 1.48 | -11.7 | -11.7 | -20.5 | -28.2 | -12.6 | -17.1 | 12 |
 | `voice/brann/placed-2.mp3` | 1.10 | -12.4 | -12.4 | -20.5 | -25.1 | -16.9 | -15.0 | 9 |
-| `voice/elowen/cast-1.mp3` | 0.93 | -12.1 | -11.9 | -20.4 |  | -9.3 | -11.2 | 8 |
-| `voice/elowen/cast-2.mp3` | 1.02 | -13.8 | -13.8 | -20.4 | -22.5 | -11.3 | -31.7 | 9 |
-| `voice/elowen/cast-3.mp3` | 1.37 | -13.5 | -13.5 | -20.4 | -24.0 | -14.0 | -27.2 | 11 |
-| `voice/elowen/hired-1.mp3` | 2.28 | -10.0 | -10.0 | -20.4 | -25.9 | -18.5 | -18.7 | 18 |
-| `voice/elowen/hired-2.mp3` | 2.73 | -10.7 | -10.7 | -20.4 | -26.4 | -15.5 | -11.2 | 22 |
-| `voice/elowen/level-1.mp3` | 1.42 | -11.7 | -11.7 | -20.3 | -25.0 | -10.2 | -14.9 | 12 |
-| `voice/elowen/level-2.mp3` | 1.70 | -11.4 | -11.4 | -20.6 | -27.7 | -16.3 | -17.8 | 14 |
-| `voice/elowen/placed-1.mp3` | 1.16 | -8.2 | -8.1 | -20.5 | -23.6 | -16.5 | -8.6 | 10 |
-| `voice/elowen/placed-2.mp3` | 1.61 | -11.9 | -11.9 | -20.4 | -26.9 | -14.7 | -12.4 | 13 |
 | `voice/hilde/cast-1.mp3` | 0.83 | -11.4 | -11.4 | -20.4 |  | -7.9 | -31.0 | 7 |
 | `voice/hilde/cast-2.mp3` | 0.59 | -12.8 | -12.8 | -20.5 |  | -6.8 | -32.5 | 5 |
 | `voice/hilde/cast-3.mp3` | 1.04 | -12.2 | -12.2 | -20.4 | -21.9 | -4.0 | -18.3 | 9 |
@@ -220,4 +203,4 @@ harsh sounds read high on both. Generated: do not edit by hand.
 | `music/combat.mp3` | 111.65 | -3.1 | -3.1 | -13.5 | -16.4 | -11.9 | -25.2 | 1309 |
 | `music/boss.mp3` | 75.80 | -1.5 | -1.5 | -12.0 | -16.4 | -12.7 | -25.1 | 889 |
 
-208 files, 6.07 MB in all. Highest true peak: -1.5 dBTP.
+191 files, 5.87 MB in all. Highest true peak: -1.5 dBTP.

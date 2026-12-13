@@ -14,7 +14,7 @@ The shared rune circle under every caster is gone; each hero charges in her own 
   A delayed impact (a falling star, an arrow rain, an implosion) sounds when it touches the ground.
 - Looks are keyed by talent id, then by hero, then by the area shape, so a talent the sim stream adds or
   renames still draws and sounds.
-- Hit looks are keyed by hero id, not by `visual.fx` (Brann and Kaede, Juno and Elowen, Lysa and Aurel
+- Hit looks are keyed by hero id, not by `visual.fx` (Brann and Kaede, Lysa and Aurel
   share one). Procs carry no talent id: their look comes from the hero and the hit's geometry (a chain
   jumps, a splash rings the target, a pierce runs on behind it).
 - Readable at the RTS camera, never hiding enemies: ground marks lie under the bodies, flashes are short,
@@ -46,10 +46,9 @@ The shared rune circle under every caster is gone; each hero charges in her own 
 | Lysa | Rift witch: slow bolts that burst on impact, area | Three motes orbit her, a dark vortex turns under her | Void orb, lobbed; the hit implodes then pops in a ring at the splash reach | Splash: motes pulled in to the burst | Void Bolt: a dark core implodes and bursts, rift shards. Gravity Well: a turning vortex on the ground for the slow, motes spiral in, enemies sag. Rift Collapse: a rift tear above the cluster collapses into a blast. Entropy: dark motes fall on every enemy. Event Horizon: a black sphere swallows light, then throws the enemies back | shards fall; sag and hops |
 | Ilyra | Star lancer: beams through every enemy in a line | A constellation of stars forms round her, linked by lines, and folds into her hands | Star lance; it runs on through the target and stars twinkle on every enemy it pierces | Pierce hits show as the lance passes each enemy | Starfall: comets fall into the area one after another. Prism: a crystal at the target splits the light enemy to enemy. Blinding Flash: a huge star flare, a twinkle on every enemy. Supernova: a star swells above her and bursts, star shards fall. Lance of Dawn: a thick beam held along the line, stars streaming down it | star shards fall with gravity; comets accelerate down |
 | Aurel | Sunforged templar: burns and stun bursts | A sun rises over her head, embers lift from her feet | Spinning sun-hammer; the hit is a sun flare with embers and a scorch mark | Every fourth blow: a sunburst ring on the ground | Sunstrike: the hammer falls from the sky in a pillar of light, scorch. Consecrate: a burning sunburst on the ground for the burn, flames round its edge. Dawnbreak: a sun climbs over her, then beams fall on every enemy. Solar Avatar: a sun halo over her for the buff | embers rise and fall; scorch fades |
-| Elowen | Wildwood ranger: long arrows that split, marks | A bowstring glint at her hands, leaves drawn in; ultimates raise a moon | An arrow in a lob; it sticks in the ground for a moment and leaves scatter | Split arrows fly on from the target to the next enemies | Rain of Arrows: arrows rise, then rain into the area and stick. Binding Shot: an arrow trailing vines; thorns ring the target for the stun. Verdant Volley: arrows fan out all round her. Moonlit Hunt: a moon over her for the buff. Heartseeker: a big arrow with a spiral trail, a piercing flash, the target thrown up | leaves flutter down; stuck arrows; hops |
 
 Passive talents that change the basic attack show through the proc looks above (Orrin's forks, Juno's
-ricochets, Elowen's splits, Ilyra's twin lances, Hilde's and Brann's splashes, Kaede's chains, Aurel's
+ricochets, Ilyra's twin lances, Hilde's and Brann's splashes, Kaede's chains, Aurel's
 pyre). Auras (Rallying Banner, Runic Ward, Constellation, Oathkeeper and others) get nothing new in this
 pass: a standing ring under every aura hero would crowd the lawn.
 
@@ -80,9 +79,7 @@ with these changes:
   Aurel's avatar sun sits just above her head (higher, the RTS camera puts it over the enemies), with
   a turning sunburst under her feet.
 - **Bolder basics.** Sparks and chunks are larger; Brann's hit is a smash with an iron flare; Juno's,
-  Orrin's, Hilde's, Ilyra's and Elowen's flashes are larger.
-- **Real arrows.** Verdant Volley fans out projectile arrows with trails; each rain arrow glints where it
-  sticks.
+  Orrin's, Hilde's and Ilyra's flashes are larger.
 - Hilde's pebbles float up and fade; they do not drop at the release.
 
 Dev clock (dev builds only): `window.__fx.scale` slows or freezes every effect, projectile and cast;

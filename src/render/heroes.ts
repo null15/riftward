@@ -2,23 +2,16 @@ import {
   type AnimationAction,
   type AnimationClip,
   AnimationMixer,
-  BackSide,
   Box3,
   CapsuleGeometry,
-  DataTexture,
   DoubleSide,
   Group,
   LoopOnce,
   type Material,
   Mesh,
-  MeshBasicMaterial,
   MeshStandardMaterial,
-  MeshToonMaterial,
-  NearestFilter,
   type Object3D,
   PMREMGenerator,
-  RedFormat,
-  SkinnedMesh,
   SphereGeometry,
   type Texture,
   Vector3,
@@ -32,9 +25,9 @@ import { HERO_HEIGHT } from './layout';
 
 /**
  * Hero models. Each hero def id maps to a bundled GLB (made by
- * tools/meshy/pipeline.mjs) with named animation clips. The model is drawn
- * cel-shaded with an ink outline. A hero without an entry here, or whose file
- * is still loading, is drawn as a capsule, so the game never waits on a model.
+ * tools/meshy/pipeline.mjs, or Kaede's own build) with named animation clips. The model is drawn with its glTF
+ * PBR material (DESIGN.md section 5, "Look"). A hero without an entry here, or whose file is still loading, is drawn
+ * as a capsule, so the game never waits on a model.
  *
  * `cast` is the clip played when she casts an active talent, and `release` the
  * second of that clip where the spell leaves her (the slash lands, the hands
@@ -45,14 +38,12 @@ interface ModelEntry {
   file: string;
   idle: string;
   attack: string;
-  /** Optional alternating second attack clip (e.g. heavy slash) to vary basic-attack rhythm. */
+  /** A second attack clip: basic attacks alternate between `attack` and this one. */
   attack2?: string;
   cast: string;
   release: number;
-  /** Rendering mode: legacy cel shading + ink hull, or native PBR with hero-only PMREM + Fresnel rim. */
-  shading?: 'toon' | 'pbr';
   /**
-   * A sword worn in a scabbard (Kaede v3, built by tools/meshy/kaede_v3.py). The file holds a `Blade` node (its steel
+   * A sword worn in a scabbard (Kaede). The file holds a `Blade` node (its steel
    * in `BladeSteel`) under a `BladeSheath` anchor on the hips, and a `BladeGrip` anchor in the right hand. Her first
    * attack draws it with the `draw` clip, a draw-cut whose cut lands `cut` seconds in; at `drawSwap` seconds the blade
    * moves to her hand. While it is drawn she waits in `ready`. After `rest` seconds with no attack or cast she puts
@@ -60,41 +51,18 @@ interface ModelEntry {
    */
   sword?: { draw: string; drawSwap: number; cut: number; ready: string; sheathe: string; sheatheSwap: number; rest: number };
 }
-const KAEDE_V2: ModelEntry = { file: 'models/kaede-v2.glb', idle: 'Idle', attack: 'Right_Hand_Sword_Slash', cast: 'Charged_Slash', release: 1.1 };
-// The owner's Meshy-site Kaede with a separate blade and scabbard (DESIGN.md section 5): the default since the
-// owner approved her on 2026-12-12 (A02); ?kaede=v2 brings back the old model for comparison.
-// Her cast is the last cut of the owner's Weapon_Combo_2, two-handed, landing at 3.05 s.
-const KAEDE_V3: ModelEntry = {
-  file: 'models/kaede-v3.glb',
-  idle: 'Idle',
-  attack: 'Slash',
-  cast: 'Weapon_Combo_2',
-  release: 3.05,
-  sword: { draw: 'Draw', drawSwap: 0.25, cut: 0.38, ready: 'Ready', sheathe: 'Sheathe', sheatheSwap: 0.55, rest: 2.5 },
-};
-// High-detail 35k PBR Kaede with 5M-baked normal maps, ORM, PBR katana + scabbard, and full combat clips (?kaede=pbr).
-const KAEDE_PBR: ModelEntry = {
-  file: 'models/kaede-pbr.glb',
-  idle: 'Idle',
-  attack: 'Attack1',
-  attack2: 'Attack2',
-  cast: 'Spell',
-  release: 3.05,
-  shading: 'pbr',
-  sword: { draw: 'Draw', drawSwap: 0.25, cut: 0.38, ready: 'Ready', sheathe: 'Sheathe', sheatheSwap: 0.55, rest: 2.5 },
-};
-function queryParam(key: string): string | null {
-  const search = typeof location === 'undefined' ? '' : location.search;
-  return new URLSearchParams(search).get(key);
-}
-function kaedeModel(): ModelEntry {
-  const pick = queryParam('kaede');
-  if (pick === 'pbr') return KAEDE_PBR;
-  if (pick === 'v2') return KAEDE_V2;
-  return KAEDE_V3;
-}
 const MODELS: Record<string, ModelEntry> = {
-  kaede: kaedeModel(),
+  // The high-detail Kaede (DESIGN.md section 5): 35k triangles with baked normal, ORM and AO maps, a PBR katana and
+  // scabbard, and her own combat clips. The owner picked her over v3 on 2026-12-13 (A58).
+  kaede: {
+    file: 'models/kaede-pbr.glb',
+    idle: 'Idle',
+    attack: 'Attack1',
+    attack2: 'Attack2',
+    cast: 'Spell',
+    release: 3.05,
+    sword: { draw: 'Draw', drawSwap: 0.25, cut: 0.38, ready: 'Ready', sheathe: 'Sheathe', sheatheSwap: 0.55, rest: 2.5 },
+  },
   brann: { file: 'models/brann-v2.glb', idle: 'Idle', attack: 'Left_Slash', cast: 'Charged_Slash', release: 1.1 },
   orrin: { file: 'models/orrin-v2.glb', idle: 'Idle', attack: 'mage_soell_cast', cast: 'Charged_Spell_Cast', release: 1.4 },
   juno: { file: 'models/juno-v2.glb', idle: 'Idle', attack: 'Cowboy_Quick_Draw_Shooting', cast: 'Draw_and_Shoot_Left', release: 1.6 },
@@ -102,20 +70,14 @@ const MODELS: Record<string, ModelEntry> = {
   lysa: { file: 'models/lysa-v2.glb', idle: 'Idle', attack: 'mage_soell_cast_1', cast: 'Charged_Spell_Cast', release: 1.4 },
   ilyra: { file: 'models/ilyra-v2.glb', idle: 'Idle', attack: 'Thrust_Slash', cast: 'Charged_Spell_Cast_1', release: 2.2 },
   aurel: { file: 'models/aurel-v2.glb', idle: 'Idle', attack: 'mage_soell_cast_2', cast: 'Charged_Upward_Slash', release: 1.6 },
-  // Archery_Shot holds the draw at her cheek from 2.8 s and lets go at 3.95 s.
-  elowen: { file: 'models/elowen.glb', idle: 'Idle', attack: 'Archery_Shot_3', cast: 'Archery_Shot', release: 3.95 },
 };
 
-/** Outline thickness in model units (the models are about 1.7 units tall before scaling). */
-const OUTLINE = 0.011;
 /** The attack clip starts this far in (skipping the wind-up) and plays this fast, so the swing lands near the hit. */
 const ATTACK_START = 0.28;
 const ATTACK_SPEED = 1.7;
 /** A draw-cut for an attack starts this far into the draw clip and plays this fast: the cut lands about 0.18 s on. */
 const DRAW_START = 0.1;
 const DRAW_SPEED = 1.55;
-/** Outline of a held or worn prop, against a body's: thinner, so a blade does not turn into a black bar. */
-const PROP_OUTLINE = 0.6;
 /** Turn speed towards a target, in radians per second. */
 const TURN_SPEED = 10;
 /** A cast clip's wind-up plays at most this much faster than drawn, to meet the charge. */
@@ -147,18 +109,13 @@ export interface HeroVisuals {
   dispose(): void;
 }
 
-interface PreparedMaterial {
-  surface: Material;
-  outline: MeshBasicMaterial | null;
-  pbr: boolean;
-}
-
 interface LoadedModel {
   gltf: GLTF;
   /** Scale that makes the model HERO_HEIGHT tall, and the lift that puts its feet on y = 0. */
   scale: number;
   lift: number;
-  materials: Map<Material, PreparedMaterial>;
+  /** Each material of the file and the hero material prepared from it. */
+  materials: Map<Material, MeshStandardMaterial>;
 }
 
 /** Whether a node is, or hangs under, a prop (a node with `extras.prop` in the file). */
@@ -229,15 +186,15 @@ function heroPbrShader(material: MeshStandardMaterial, sketch: { value: number }
   return material;
 }
 
-export function createHeroVisuals(renderer?: WebGLRenderer): HeroVisuals {
+export function createHeroVisuals(renderer: WebGLRenderer): HeroVisuals {
   const loader = new GLTFLoader();
   const loading = new Map<string, Promise<LoadedModel | null>>();
   const owned = new Set<{ dispose(): void }>();
   let disposed = false;
   let heroEnvTarget: WebGLRenderTarget | null = null;
 
-  function getHeroEnvMap(): Texture | null {
-    if (!renderer) return null;
+  /** A soft studio reflection for heroes only (built once, on the first model): metal and gold catch it, the ground does not. */
+  function getHeroEnvMap(): Texture {
     if (!heroEnvTarget) {
       const pmrem = new PMREMGenerator(renderer);
       const room = new RoomEnvironment();
@@ -249,12 +206,6 @@ export function createHeroVisuals(renderer?: WebGLRenderer): HeroVisuals {
     return heroEnvTarget.texture;
   }
 
-  // Two-tone light ramp for the cel shading: a shadow tone and a lit tone, with a brighter top step.
-  const ramp = new DataTexture(new Uint8Array([132, 132, 232, 255]), 4, 1, RedFormat);
-  ramp.minFilter = ramp.magFilter = NearestFilter;
-  ramp.needsUpdate = true;
-  owned.add(ramp);
-
   // Shared placeholder parts.
   const capsule = { height: 1.7, radius: 0.25, length: 0.85, head: 0.18 };
   const bodyGeometry = new CapsuleGeometry(capsule.radius, capsule.length, 4, 14);
@@ -264,9 +215,8 @@ export function createHeroVisuals(renderer?: WebGLRenderer): HeroVisuals {
   owned.add(headGeometry);
   owned.add(skinMaterial);
 
-  function load(file: string, usePbr: boolean): Promise<LoadedModel | null> {
-    const cacheKey = `${file}|${usePbr ? 'pbr' : 'toon'}`;
-    let pending = loading.get(cacheKey);
+  function load(file: string): Promise<LoadedModel | null> {
+    let pending = loading.get(file);
     if (!pending) {
       pending = loader
         .loadAsync(new URL(file, document.baseURI).href)
@@ -279,8 +229,8 @@ export function createHeroVisuals(renderer?: WebGLRenderer): HeroVisuals {
           });
           const size = box.getSize(new Vector3());
           const scale = HERO_HEIGHT / size.y;
-          const materials = new Map<Material, PreparedMaterial>();
-          const heroEnv = usePbr ? getHeroEnvMap() : null;
+          const materials = new Map<Material, MeshStandardMaterial>();
+          const heroEnv = getHeroEnvMap();
           gltf.scene.traverse((node) => {
             const mesh = node as Mesh;
             if (!mesh.isMesh) return;
@@ -288,48 +238,21 @@ export function createHeroVisuals(renderer?: WebGLRenderer): HeroVisuals {
             if (materials.has(source)) return;
             owned.add(mesh.geometry);
             owned.add(source);
-            if (usePbr) {
-              const surface = source.clone();
-              surface.side = DoubleSide;
-              if (heroEnv) {
-                surface.envMap = heroEnv;
-                surface.envMapIntensity = 0.35;
-              }
-              // Keep anime face shading soft & porcelain while body armor/gold/laces keep full 5M relief.
-              if (/head/i.test(surface.name)) {
-                surface.normalScale.set(0.45, 0.45);
-                surface.aoMapIntensity = 0.55;
-              } else {
-                surface.aoMapIntensity = 0.85;
-              }
-              materials.set(source, { surface, outline: null, pbr: true });
-              owned.add(surface);
-              for (const tex of [source.map, source.normalMap, source.roughnessMap, source.metalnessMap, source.aoMap]) {
-                if (tex) owned.add(tex);
-              }
+            const surface = source.clone();
+            surface.side = DoubleSide;
+            surface.envMap = heroEnv;
+            surface.envMapIntensity = 0.35;
+            // Keep anime face shading soft & porcelain while body armor/gold/laces keep full 5M relief.
+            if (/head/i.test(surface.name)) {
+              surface.normalScale.set(0.45, 0.45);
+              surface.aoMapIntensity = 0.55;
             } else {
-              // The base colour doubles as a soft glow, which lifts the dark tones the way anime shading does.
-              const toon = new MeshToonMaterial({
-                map: source.map,
-                gradientMap: ramp,
-                emissive: '#ffffff',
-                emissiveMap: source.map,
-                emissiveIntensity: 0.3,
-                side: DoubleSide,
-              });
-              // A prop's geometry has its own units (scaled by its node), so its outline is set in those units.
-              const width = isProp(mesh) ? (OUTLINE * PROP_OUTLINE) / mesh.getWorldScale(new Vector3()).x : OUTLINE;
-              const outline = new MeshBasicMaterial({ color: '#150f1c', side: BackSide });
-              outline.onBeforeCompile = (shader) => {
-                shader.vertexShader = shader.vertexShader.replace(
-                  '#include <begin_vertex>',
-                  `#include <begin_vertex>\n\ttransformed += normalize( normal ) * ${width.toFixed(5)};`,
-                );
-              };
-              materials.set(source, { surface: toon, outline, pbr: false });
-              owned.add(toon);
-              owned.add(outline);
-              if (source.map) owned.add(source.map);
+              surface.aoMapIntensity = 0.85;
+            }
+            materials.set(source, surface);
+            owned.add(surface);
+            for (const tex of [source.map, source.normalMap, source.roughnessMap, source.metalnessMap, source.aoMap]) {
+              if (tex) owned.add(tex);
             }
           });
           return { gltf, scale, lift: -box.min.y * scale, materials };
@@ -338,7 +261,7 @@ export function createHeroVisuals(renderer?: WebGLRenderer): HeroVisuals {
           console.warn(`hero model ${file} failed to load; the capsule stays`, error);
           return null;
         });
-      loading.set(cacheKey, pending);
+      loading.set(file, pending);
     }
     return pending;
   }
@@ -392,48 +315,27 @@ export function createHeroVisuals(renderer?: WebGLRenderer): HeroVisuals {
 
     const entry = MODELS[defId];
     if (entry) {
-      const usePbr = entry.shading === 'pbr' || queryParam('shading') === 'pbr';
-      void load(entry.file, usePbr).then((loaded) => {
+      void load(entry.file).then((loaded) => {
         if (!loaded || gone || disposed) return;
         const instance = cloneSkinned(loaded.gltf.scene);
         instance.scale.setScalar(loaded.scale);
         instance.position.y = loaded.lift;
-        const outlines: SkinnedMesh[] = [];
-        const propHulls: [Mesh, Mesh][] = [];
         const copies = new Map<Material, Material>();
         instance.traverse((node) => {
-          const mesh = node as SkinnedMesh;
+          const mesh = node as Mesh;
           if (!mesh.isMesh) return;
-          const pair = loaded.materials.get(mesh.material as Material);
-          if (!pair) return;
-          let own = copies.get(pair.surface);
+          const surface = loaded.materials.get(mesh.material as Material);
+          if (!surface) return;
+          let own = copies.get(surface);
           if (!own) {
-            own = pair.pbr
-              ? heroPbrShader(pair.surface.clone() as MeshStandardMaterial, sketch)
-              : sketchable(pair.surface.clone(), sketch);
-            copies.set(pair.surface, own);
+            own = heroPbrShader(surface.clone(), sketch);
+            copies.set(surface, own);
             ownMaterials.push(own);
           }
           mesh.material = own;
           mesh.castShadow = true;
           mesh.frustumCulled = false; // the bounding box is the bind pose; an animated limb can leave it
-          if (pair.outline) {
-            if (mesh.isSkinnedMesh) {
-              // Ink outline: the same mesh again, pushed out along its normals and drawn inside out.
-              const hull = new SkinnedMesh(mesh.geometry, pair.outline);
-              hull.bind(mesh.skeleton, mesh.bindMatrix);
-              hull.frustumCulled = false;
-              outlines.push(hull);
-              mesh.parent!.add(hull);
-              hull.position.copy(mesh.position);
-              hull.quaternion.copy(mesh.quaternion);
-              hull.scale.copy(mesh.scale);
-            } else {
-              propHulls.push([mesh, new Mesh(mesh.geometry, pair.outline)]);
-            }
-          }
         });
-        for (const [mesh, hull] of propHulls) mesh.add(hull);
         root.remove(placeholder);
         root.add(instance);
         model = instance;

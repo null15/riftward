@@ -20,8 +20,9 @@ export const ADVENTURE: AdventureDef = {
   maxTier: 10,
   // Enemy HP multiplier per tier, tier 1 first (was 1 + 0.065 per tier). Retuned for ask A27 (rolled
   // gear stats, Portal levels, expeditions) with the steeper late-wave curve (hpGrowth.cubic 0.0085):
-  // was 1.0, 1.38, 1.57, 1.55, 1.52, 1.48, 1.53, 1.57, 1.62 and 1.7.
-  hp: [1.0, 1.2, 1.47, 1.55, 1.52, 1.49, 1.57, 1.62, 1.65, 1.68],
+  // was 1.0, 1.38, 1.57, 1.55, 1.52, 1.48, 1.53, 1.57, 1.62 and 1.7. Adventures 4 to 6 trimmed for ask A58 (Elowen
+  // left the pool there): they were 1.55, 1.52 and 1.49.
+  hp: [1.0, 1.2, 1.47, 1.5, 1.47, 1.47, 1.57, 1.62, 1.65, 1.68],
   countPerTier: 0.02,
   rampWaves: 6,
   affixes: [

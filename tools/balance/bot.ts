@@ -14,8 +14,8 @@ import { doNothing, passive, sensible, type Policy } from './policy';
  *   --first-seed N   first bot seed (default 1), to split one table over several processes
  *   --tiers 1,2,3    Adventure tiers (default 1,2,3)
  *   --pool NAME      hero pool: "starter" (a new account), "all", or "real": what an account
- *                    that won each lower Adventure once has (5 heroes on A1, 7 on A2, 8 on A3,
- *                    9 from A4).
+ *                    that won each lower Adventure once has (5 heroes on A1, 7 on A2, all 8
+ *                    from A3).
  *                    Default: starter and all
  *   --policy NAME    sensible, heroes-only, passive (one or two heroes, nothing else), nothing,
  *                    or sensible with one part switched off:

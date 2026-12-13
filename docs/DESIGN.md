@@ -44,14 +44,16 @@ Consequences:
 - **Genre:** tower defense where towers are heroes. Reference feel: Warcraft III
   custom tower defense maps (hero towers on grass beside a wide paved mob road).
 - **Presentation:** real 3D in Three.js. Heroes are full-proportion anime
-  characters (about seven heads tall, not chibi) with clean cel shading and
-  detailed outfits, in the style of MMD or VRM models. Every hero has visible
+  characters (about seven heads tall, not chibi) with detailed outfits, in
+  the style of MMD or VRM models, drawn with PBR materials (the owner dropped
+  the first look, cel shading with an ink outline, on 2026-12-13, A58: "I
+  didnt like that cel shading thing so PBR it is"; section 5, "Look"). Every hero has visible
   "look" effects: auras, ground glows, weapon trails.
 - **Model source:** Meshy for everything, heroes included (owner, 2026-12-11).
   VRoid Studio was offered for a cleaner hero look and the owner chose Meshy.
   Known risk: Meshy heroes may look rougher than hand-built models
-  when the camera is close. Mitigations are toon shading, outlines, effects and
-  rig-friendly designs. Last-resort fallback: keep the 3D world and show heroes
+  when the camera is close. Mitigations are effects and rig-friendly designs
+  (toon shading and outlines were one until A58). Last-resort fallback: keep the 3D world and show heroes
   as 2D billboard sprites.
 - **Original characters only.** No existing characters, no ripped or downloaded
   fan models, and never feed third-party character art to a generator.
@@ -951,7 +953,6 @@ the Builder tip once.
   | Hilde | Heavy | the Rift Breaker's ground shock |
   | Kaede | Light | quick cuts that find the gaps in plate |
   | Juno | Piercing | bullets |
-  | Elowen | Piercing | arrows |
   | Orrin | Arcane | storm lightning |
   | Lysa | Arcane | void hexes |
   | Ilyra | Celestial | star lances |
@@ -1077,8 +1078,7 @@ the Builder tip once.
   Kaede a wind crescent, Brann a short sword wave (he stands 1.5 cells or more
   from the road), Hilde a ground shock that runs low across the ground to
   her target, Juno a tracer, Orrin ball lightning, Lysa a void orb on a
-  high arc, Ilyra a star lance, Aurel a spinning gold sun-hammer, Elowen a
-  green arrow on a low lob. The sim
+  high arc, Ilyra a star lance, Aurel a spinning gold sun-hammer. The sim
   has already dealt the damage; the hit's flash, sparks, numbers, procs and
   kill wait until the projectile lands, the HP bar holds until then, and a
   body killed by a shot in flight stays drawn until it lands. If the
@@ -1103,7 +1103,7 @@ the Builder tip once.
   so a new talent still draws. Brann's shield and stone, Orrin's storm,
   Juno's reticle, tracers and brass, Hilde's rubble and craters, Kaede's
   petals and wind cuts, Lysa's void orbs and vortices, Ilyra's stars and
-  lances, Aurel's suns and scorch, Elowen's arrows and leaves; the table is
+  lances and Aurel's suns and scorch; the table is
   in `docs/notes/hero-fx.md`. Debris falls and bounces, enemies hop and
   slide back, cracks and scorch stay on the ground for a while. Every pool
   has a cap; the busiest measured wave (nine maxed heroes, 27 enemies)
@@ -1642,11 +1642,12 @@ rules in `src/sim/expeditions.ts`, numbers in `BALANCE.expedition`.
 
   | Adventure | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 |
   | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-  | Enemy HP | 1.00 | 1.20 | 1.47 | 1.55 | 1.52 | 1.49 | 1.57 | 1.62 | 1.65 | 1.68 |
+  | Enemy HP | 1.00 | 1.20 | 1.47 | 1.50 | 1.47 | 1.47 | 1.57 | 1.62 | 1.65 | 1.68 |
   | Affixes | 0 | 1 | 2 | 3 | 4 | 5 | 5 | 5 | 5 | 5 |
 
   The steps at Adventures 2 to 4 make up for the heroes a player unlocks
-  there (Hilde and Ilyra on 2, Aurel on 3, Elowen on 4), and since the
+  there (Hilde and Ilyra on 2, Aurel on 3; Elowen joined on 4 until ask A58
+  removed her), and since the
   attack and armour types (section 3.2) for the types they cover.
   Adventures 5 and 6 each add an affix and trim HP a little, because with the tough early mobs (section 3.6) the
   last affixes are the steepest steps: at one shared HP value the bot fell
@@ -1664,6 +1665,10 @@ rules in `src/sim/expeditions.ts`, numbers in `BALANCE.expedition`.
   unchanged) and the
   table was 1.38, 1.57, 1.55, 1.52, 1.48, 1.53, 1.57, 1.62 and 1.70 for
   Adventures 2 to 10.
+  Retuned for ask A58 (2026-12-13), when Elowen left the pool of Adventure 4
+  and up: Adventures 4, 5 and 6 went from 1.55, 1.52 and 1.49 to 1.50, 1.47
+  and 1.47 (300 seeds, real pool: without Elowen and with the old HP they
+  were 41, 35 and 26%; now 46, 39 and 31%).
   The first version was one linear step (1 + 0.065 (N - 1)); it could not
   fit the curve once the player's real hero pool was used. On early waves
   the tier HP multiplier and the early-mob boost do not stack (section
@@ -1693,8 +1698,9 @@ rules in `src/sim/expeditions.ts`, numbers in `BALANCE.expedition`.
   seeds it was tuned on), the others 300 (seeds 1 to 300). "Real" is the pool of an
   account that won each lower Adventure once (`--pool real`): five heroes on
   Adventure 1, seven on 2 (Hilde at account level 2, Ilyra for clearing
-  Adventure 1), eight on 3 (Aurel for clearing Adventure 2), all nine
-  from 4 (Elowen for clearing Adventure 3). "Starter" is a new account's
+  Adventure 1), all eight from 3 (Aurel for clearing Adventure 2). Rows
+  before ask A58 had a ninth hero from Adventure 4 (Elowen, for clearing
+  Adventure 3), removed on 2026-12-13. "Starter" is a new account's
   five, "all" is every hero (eight in the rows below, measured before
   Elowen joined). Starter on Adventure 1 and all from Adventure 3 were the
   same pools as real, so those cells repeat the real row. Read a real cell as plus or minus 4, the others
@@ -1703,6 +1709,7 @@ rules in `src/sim/expeditions.ts`, numbers in `BALANCE.expedition`.
   | Adventure | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 |
   | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
   | Target, real | 90% | 75% | 60% | | 40% | | 25% | | | 10 to 15% |
+  | Bot, real, A58 retune without Elowen (300 seeds) | | | | 46% | 39% | 31% | 25% | 20% | 20% | 13% |
   | Bot, real (A27 retune) | 94% | 74% | 64% | 49% | 41% | 32% | 27% | 22% | 17% | 13% |
   | Bot, real, after A34 and A48 (300 seeds) | 95% | 72% | 63% | | 40% | | 27% | | | 15% |
   | Bot, real, untuned seeds (A27) | 94% | | 63% | | 41% | | | | | 18% |
@@ -1713,6 +1720,12 @@ rules in `src/sim/expeditions.ts`, numbers in `BALANCE.expedition`.
   | Bot, all (before A17) | 98% | 88% | 64% | 52% | 38% | 27% | 22% | 14% | 16% | 13% |
   | Bot, real with Elowen (before A17) | | | | 49% | 40% | 35% | 23% | 23% | 12% | 13% |
 
+  - Ask A58 (2026-12-13) removed Elowen, so the real pool is all eight
+    heroes from Adventure 3 on. Bot seeds 1 to 300, no runes: before the
+    retune Adventures 4 to 10 gave 41, 35, 26, 25, 20, 20 and 13%
+    (Adventure 5 five points under its target); after trimming the HP of
+    Adventures 4 to 6 (table above), 46, 39 and 31% on 4 to 6. Adventures 1
+    to 3 have the same pools as before and were not re-run.
   - Checked after asks A34 (more runes; no runes play as before) and A48
     (destinations drawn per run, with hero affinity), 2026-12-12: bot
     seeds 1 to 300, no runes. The same seeds before A48 gave 95, 75, 66,
@@ -2067,8 +2080,15 @@ twice. Raw downloads go to `assets-src/` (git-ignored).
   before it.
 - **Loader:** `src/render/heroes.ts` maps hero ids to models. A hero without a
   model, or whose file is still loading, is a capsule.
-- **Look:** two-tone toon shading plus an ink outline, applied in
-  `src/render/heroes.ts`, so all models read as one style.
+- **Look (heroes):** PBR since ask A58 (2026-12-13; section 2). Each hero
+  keeps her glTF material (`MeshStandardMaterial`: base colour, and normal,
+  metal-roughness and occlusion maps where the file has them) with a
+  hero-only reflection and the hero shader in `src/render/heroes.ts`
+  (details under "Hero look: PBR" below). Kaede's file carries every map;
+  the other seven Meshy v2 models have a base colour texture only and read
+  well under the same shader at play zoom. Enemies keep their two-tone ramp
+  (no outline). Before A58 heroes were two-tone toon shading plus an ink
+  outline.
 - **Viewer:** with the dev server running, `/tools/meshy/view.html?id=<id>`
   shows a raw result (`cam=front|face|game`, `clip=<name>`, `shots=4`).
   `ids=a,b,...` lines several models up side by side, and `clipAt=<0 idle,
@@ -2294,39 +2314,32 @@ twice. Raw downloads go to `assets-src/` (git-ignored).
   (7 x 49, plus Aurel's second model and rig), leaving 15, so any further
   model needs a top-up the owner pays for; ElevenLabs about 3,850 credits for
   the sheets and about 10,400 for the portraits (248 or 497 credits an image;
-  why it varies is unknown). The v1 briefs and state stay as history; their
+  why it varies is unknown). The v1 briefs and state stay as history
+  (except Kaede's, deleted by ask A58); their
   files in `public/models` are deleted. The 2D art is redrawn from each picked
   sheet with GPT Image 2.6 (3:4, 2K, high, transparent, the sheet as the
   reference image), framed to mid-thigh, so `tools/portraits.py` places each
   head crop by hand (`HEAD_BOXES`: hats, a crown, a hammer and raised hands
   pull the automatic crop off the face).
-- **Elowen, the ninth hero (2026-12-12, owner upload):** an elf ranger
-  model by atori, published under CC0 on Meshy's community page and
-  uploaded to us by the owner, then rigged by Meshy's auto-rigger with three
-  of its clips (Idle, Archery_Shot_3, Archery_Shot; 14 Meshy credits).
-  CC0 needs no credit; we name the creator anyway. Two fixes before she
-  shipped: bare skin the texture left uncovered was repainted
-  (`--texture covered`), and the rig's skin weights were redone by
-  `tools/meshy/reweight.py` (config `tools/meshy/reweight/elowen.json`).
-  The auto-rig had weighted her cape and skirt panels to the arms, so they
-  sailed out with every draw; the tool moves cloth weight off the arm
-  chains (by distance from the arm bones, blended into the spine by
-  height), keeps the rig's own weights on the bow and string so the bow
-  stays curved, holds bare skin (found by its texture colour, then opened
-  to drop cream-lining flecks) and smooths the seam over welded vertices.
-  Checked in the real renderer at game size in the idle, attack and cast
-  frames; small bow shards remain in the draw and were accepted. Her cast
-  plays Archery_Shot from the held draw (release at 3.95 s, measured from
-  the hands' path). Her 2D portrait was drawn with GPT Image 2.6 from our
-  own render of the model, by the owner's exception
-  (`tools/meshy/concepts/README.md`; prompt in
-  `tools/meshy/concepts/elowen/prompt.md`, about 2,000 ElevenLabs credits for
-  four variations); the portrait closes her neckline, the model does not.
-  Her voice, nine lines, a cast sound, five impacts and two arrow hits are
-  ElevenLabs takes (about 360 credits, plus about 50 for transcripts that
-  checked the words), screened by measurement and not yet heard by a person. The model is 40,226 triangles and 4.4 MB.
-- **Kaede v3, the default (2026-12-12, owner upload; approved the same
-  evening: "Kaede v3 is good, I like her", A02):** the owner made a new
+- **Elowen, removed (2026-12-13, A58; owner: "remove elowen as a hero, her
+  model sucks and all files associated with her"):** the ninth hero, an elf
+  ranger model by atori (CC0, uploaded by the owner on 2026-12-12, rigged by
+  Meshy, re-weighted by `tools/meshy/reweight.py`), is gone with her data,
+  model, 2D art, voice, sounds, effect kit, Meshy brief, state and
+  re-weight config, `tools/meshy/cover-skin.py` (made for her only) and her
+  local sources in `assets-src`. The ElevenLabs ledger keeps her purchases
+  as spend history. Clearing Adventure 3 no longer unlocks a hero; an old
+  save that lists her loads, and the run's hero pool drops ids that have
+  no hero. Git history before ask A58 keeps every file.
+- **Kaede v3 (2026-12-12, owner upload; approved the same
+  evening: "Kaede v3 is good, I like her", A02; replaced on 2026-12-13 by
+  the PBR Kaede below, A58, when the owner asked to remove the other
+  Kaedes: `kaede-v3.glb`, `kaede-v2.glb`, `tools/meshy/kaede_v3.py`, v1's
+  and v2's Meshy briefs, state and turnaround sheets, and their local
+  sources are deleted; git history keeps them. Kaede's 2D portrait is
+  still the one cut from v2's art, `assets-src/kaede/portrait.png` and
+  `tools/meshy/concepts/kaede-v2/portrait.webp`. The PBR Kaede was built
+  from v3's `assets-src/kaede-v3`, which stays):** the owner made a new
   Kaede on the Meshy website (hakama, sash, shoulder guard) as three models:
   her body, rigged by Meshy with one clip (Weapon_Combo_2), the drawn katana
   and its scabbard, kept apart so she can draw, cut and sheathe. The game
@@ -2355,31 +2368,31 @@ twice. Raw downloads go to `assets-src/` (git-ignored).
   zoom (draw, slashes, sheathe after the wave); the combo cast was seen
   only as posed frames. Her fingers have no bones, so her open hand holds
   the hilt. Her 2D portrait, voice and sounds are still v2's.
-- **Hero PBR trial (`?kaede=pbr` and `?shading=pbr`, 2026-12-13, OPEN):**
-  for live comparison against the cel-shaded + `0.011` inverted-hull default,
-  `src/render/heroes.ts` supports native PBR rendering on heroes: keeps the
-  glTF PBR material (`map`, `normalMap`, `roughnessMap`, `metalnessMap`,
-  `aoMap`), attaches a runtime hero-only `RoomEnvironment` PMREM `envMap`
-  (`envMapIntensity: 0.35`, leaving world grass/roads untouched so metals gleam
-  without blowing out the ground), balances hero PBR exposure in linear space
-  before ACES (`directDiffuse * 0.62`, `indirectDiffuse * 0.48`,
-  `directSpecular * 0.68`, `indirectSpecular * 0.85`) with a tight cool Fresnel
-  rim (`power 4.5`, `strength 0.14`), enforces a `0.35` roughness floor to stop
-  gold shimmer at RTS zoom, and softens `normalScale` (`0.45`) /
-  `aoMapIntensity` (`0.55`) on head materials.
-  `?kaede=pbr` loads the 34,672-triangle, 5M-baked WebP Kaede
-  (`public/models/kaede-pbr.glb`, 4.46 MB) with separate PBR katana + scabbard
-  props (`Blade`, `BladeSteel`, `BladeHilt`, `Scabbard`) and 8 clips (`Idle`,
-  `Wave`, `Ready`, `Draw`, `Sheathe`, `Attack1`, `Attack2`, `Spell`;
-  alternating `Attack1`/`Attack2` on basic swings); `?shading=pbr` switches all
-  heroes (including default Kaede v3) to the PBR shader. Default rendering
-  remains cel-shaded until the owner compares both live and decides whether to
-  replace section 2's cel-shading lock. The file is test-only: `TEST_ONLY` in
-  `vite.config.ts` drops it from a build unless `RIFTWARD_TEST_MODELS=1`, which
-  `tools/nightveil/deploy.sh` sets, so the private preview has it and the jam
-  build stays at 46.8 MB (with it, 51.2 MB, over the 50 MB limit). The dev
-  server always serves it. Without the file `?kaede=pbr` logs a warning and
-  shows the capsule.
+- **Hero look: PBR, and the PBR Kaede (2026-12-13; on trial behind
+  `?kaede=pbr` as ask A57, then the default for every hero by ask A58:
+  "Nice I like this kaede more" and "PBR it is"; this replaces the
+  cel-shading lock of section 2):** `src/render/heroes.ts` keeps each
+  model's glTF PBR material (`map`, `normalMap`, `roughnessMap`,
+  `metalnessMap`, `aoMap`, where the file has them), attaches a runtime
+  hero-only `RoomEnvironment` PMREM `envMap` (`envMapIntensity: 0.35`,
+  leaving world grass and roads untouched so metals gleam without blowing
+  out the ground), balances hero PBR exposure in linear space before ACES
+  (`directDiffuse * 0.62`, `indirectDiffuse * 0.48`, `directSpecular *
+  0.68`, `indirectSpecular * 0.85`) with a tight cool Fresnel rim (`power
+  4.5`, `strength 0.14`), enforces a `0.35` roughness floor to stop gold
+  shimmer at RTS zoom, softens `normalScale` (`0.45`) and `aoMapIntensity`
+  (`0.55`) on head materials, and keeps the chalk sketch of an unfinished
+  hero. The PBR Kaede (`public/models/kaede-pbr.glb`, 4.46 MB) is 34,672
+  triangles with normal maps baked from a 5M-triangle sculpt, WebP
+  textures, a separate PBR katana and scabbard (`Blade`, `BladeSteel`,
+  `BladeHilt`, `Scabbard`) and 8 clips (`Idle`, `Wave`, `Ready`, `Draw`,
+  `Sheathe`, `Attack1`, `Attack2`, `Spell`); her basic attacks alternate
+  `Attack1` and `Attack2`, and she draws, cuts and sheathes as v3 did. She
+  was built by another session's scripts from `assets-src/kaede-v3`
+  (`scripts/`, not committed). Seen in the game on 2026-12-13 (headless
+  Chrome, software renderer): all eight heroes at play zoom in prep and in
+  combat; frame rate on a real GPU not measured. Without Elowen and the old
+  Kaedes the jam build fell from 46.8 MB to 42.4 MB.
 
 ## 6. Schedule
 

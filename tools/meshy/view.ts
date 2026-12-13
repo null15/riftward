@@ -3,7 +3,7 @@
 // cam: front (whole body), face (head close-up), torso (chest and waist close-up), game (the in-game camera tilt and size).
 // uv=1 draws texture coordinates as colour (see below). yaw turns the model in degrees. t freezes the clip at that second (omit to play).
 // shots=4 draws four yaws side by side, `step` degrees apart (default: a full turn divided by shots).
-// Line-up: ids=kaede-v2,brann-v2,... draws several models in a row (cam=front only). clipAt=<index> picks
+// Line-up: ids=brann-v2,orrin-v2,... draws several models in a row (cam=front only). clipAt=<index> picks
 // each model's clip by position instead of name (0 idle, 1 attack, 2 cast); tf=0.5 freezes every clip at
 // that fraction of its own length; tfs=0,0.25,0.5 freezes the models in the row at those fractions, one each
 // (ids=a,a,a shows one clip as a strip). clips=Idle,Attack,... names each model's clip in the row.

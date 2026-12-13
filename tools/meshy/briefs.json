@@ -4,16 +4,6 @@
     "enemy": "Original monster design for a stylized fantasy tower defense game, single creature, full body, three-quarter front view, clean cel-shaded 3D game model look, bright saturated colours, flat colour areas with crisp shadow shapes, a bold simple silhouette that reads at a small size from far above, compact body with no thin dangling parts, no text, plain background."
   },
   "units": {
-    "kaede": {
-      "prompt": "Kaede Ashwind, a blade dancer from a wind-swept eastern realm. Young adult woman, black hair in a high ponytail tied with a red cord, calm confident face. Fitted jade-green short jacket with white trim over a dark teal knee-length split hakama, black leggings, laced boots, red sash, a sheathed katana worn at the hip.",
-      "height": 1.7,
-      "polycount": 18000,
-      "actions": [
-        0,
-        219,
-        242
-      ]
-    },
     "brann": {
       "prompt": "Brann Ironvow, a bulwark knight. Adult woman with a strong athletic build, short copper-red hair in a sharp undercut, determined grin, a small scar on one cheek. Bright coral-orange and polished steel plate armour over a cream padded gambeson: big rounded pauldrons, a breastplate with a coral sun crest, armoured gauntlets and greaves, a short coral tabard to mid-thigh. A large round shield strapped flat on her back and a sheathed broadsword at the hip.",
       "height": 1.7,
@@ -176,28 +166,6 @@
       "polycount": 16000,
       "actions": []
     },
-    "kaede-v2": {
-      "views": [
-        "tools/meshy/concepts/kaede-v2/front.webp",
-        "tools/meshy/concepts/kaede-v2/side.webp",
-        "tools/meshy/concepts/kaede-v2/back.webp"
-      ],
-      "model": {
-        "geometry_resolution": "4k",
-        "texture_model": "meshy-n1",
-        "should_remesh": true,
-        "target_polycount": 40000,
-        "save_pre_remeshed_model": true,
-        "image_enhancement": false
-      },
-      "height": 1.7,
-      "actions": [
-        0,
-        219,
-        242
-      ],
-      "texture": 2048
-    },
     "brann-v2": {
       "views": [
         "tools/meshy/concepts/brann-v2/front.webp",
@@ -351,21 +319,6 @@
         221
       ],
       "texture": 2048
-    },
-    "elowen": {
-      "source": "assets-src/elf-ranger/model.glb",
-      "height": 1.7,
-      "actions": [
-        0,
-        227,
-        224
-      ],
-      "texture": 2048
-    },
-    "kaede-v3": {
-      "note": "Made and rigged by the owner on the Meshy website (2026-12-12): assets-src/kaede-v3/upload/ holds the character with its one clip, the drawn blade and the scabbard. Not made by this pipeline: tools/meshy/kaede_v3.py builds clips.glb from it, then pack runs.",
-      "texture": 2048,
-      "keepLeaves": true
     }
   }
 }

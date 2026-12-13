@@ -3,7 +3,6 @@ import type { ShotStyle } from '../projectiles';
 import { genericKit, type HeroKit, type KitTools, type SpellLook } from './kit';
 import { aurelKit } from './kits/aurel';
 import { brannKit } from './kits/brann';
-import { elowenKit } from './kits/elowen';
 import { hildeKit } from './kits/hilde';
 import { ilyraKit } from './kits/ilyra';
 import { junoKit } from './kits/juno';
@@ -22,7 +21,7 @@ export interface Kits {
 }
 
 /** The kits that exist, for tests: hero id to the talent ids they draw on their own. */
-export const KIT_IDS = ['brann', 'orrin', 'juno', 'hilde', 'kaede', 'lysa', 'ilyra', 'aurel', 'elowen'] as const;
+export const KIT_IDS = ['brann', 'orrin', 'juno', 'hilde', 'kaede', 'lysa', 'ilyra', 'aurel'] as const;
 
 const GENERIC_SHOT: ShotStyle = { kind: 'orb', speed: 26, size: 1, arc: 0.5, trail: 1.4 };
 
@@ -36,7 +35,6 @@ export function createKits(fx: Effects, tools: KitTools): Kits {
     ['lysa', lysaKit(fx, tools)],
     ['ilyra', ilyraKit(fx, tools)],
     ['aurel', aurelKit(fx, tools)],
-    ['elowen', elowenKit(fx, tools)],
   ]);
   const generic = genericKit('orb', GENERIC_SHOT);
   const looks = new Map<string, SpellLook>();

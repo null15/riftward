@@ -234,7 +234,7 @@ describe('version 1 saves', () => {
     level: 6,
     xp: 120,
     highestCleared: 3,
-    unlockedHeroes: ['brann', 'orrin', 'juno', 'kaede', 'lysa', 'hilde', 'ilyra', 'aurel', 'elowen'],
+    unlockedHeroes: ['brann', 'orrin', 'juno', 'kaede', 'lysa', 'hilde', 'ilyra', 'aurel'],
     stats: { runs: 14, wins: 6, kills: 5200, bestWave: 25 },
   };
 

@@ -49,8 +49,6 @@ tools/       Dev-time scripts. `tools/meshy/pipeline.mjs` is the asset pipeline
              turnaround sheets in `tools/meshy/concepts/` (a `views` brief).
              `tools/meshy/reweight.py` re-weights an imported rig's skin
              (cloth off the arms, rigid props, skin held; config per hero).
-             `tools/meshy/kaede_v3.py` builds Kaede v3 (retargeted clips,
-             IK draw and sheathe, blade and scabbard anchors).
              `tools/balance` is the
              balance bot: `node --run balance -- --seeds 30 --policy sensible`.
              `tools/audio` masters and meters the sounds (usage in headers).
@@ -173,8 +171,8 @@ sett road two cells wide with a low dark kerb, the same grass everywhere a
 hero may stand, sun shadows, void backdrop). Each hero stands on a pad that stays in
 its own cell: a tinted wash, a crisp rim line, and a spill of light only on
 open sides (DESIGN.md section 2, "Hero pads"). The camera opens on four fifths of the map
-(`src/render/camera.ts`). All nine heroes have Meshy models with cel shading: eight v2 models from GPT Image turnaround sheets, and Elowen, an owner-uploaded CC0 model re-weighted by `tools/meshy/reweight.py` (DESIGN.md section 5); Kaede is the owner's v3 (`?kaede=v2` shows the old one; `?kaede=pbr` a high-detail PBR trial that only the dev server and the private preview carry, DESIGN.md section 5), who draws, cuts and sheathes a separate katana
-(`src/render/heroes.ts`) and 2D portraits (`src/ui/hud/art`, cut by
+(`src/render/camera.ts`). All eight heroes are drawn with PBR materials (ask A58: the owner dropped cel shading; DESIGN.md section 5, "Hero look: PBR"): seven Meshy v2 models from GPT Image turnaround sheets (base colour only), and Kaede, a high-detail PBR model (baked normal, ORM and AO maps) built from the owner's v3, who draws, cuts and sheathes a separate katana and alternates two attack clips
+(`src/render/heroes.ts`); Elowen and the older Kaedes were removed (A58). Each hero has 2D portraits (`src/ui/hud/art`, cut by
 `tools/portraits.py`); every enemy has a Meshy model too (`src/render/enemies.ts`;
 spheres only while a file loads), and an enemy a portal contract brought wears
 its kind's pact variant: ivory and gold with a hot-magenta pact seal
@@ -202,7 +200,7 @@ Audio (`src/audio`, DESIGN.md section 5) mixes free CC0 sounds (the first
 pass, measured, then heard and liked by the owner on 2026-12-12) with an
 ElevenLabs pass: an original score for title, prep, combat and boss (each a
 seamless loop), a cast sound per hero and an impact per active talent, and
-nine hero voices. The ElevenLabs pass is measured but has not been heard by
+eight hero voices. The ElevenLabs pass is measured but has not been heard by
 a person yet. The loop feeds it the sim's
 events (`flush` in `src/app/game.ts`), each command's result (a refusal
 beeps, the Builder's focus order has its own sound) and the scene (title,

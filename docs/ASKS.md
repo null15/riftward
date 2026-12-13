@@ -9,6 +9,13 @@ Rows 29 to 53 use the ids A01 to A25 in commit messages and DESIGN.md, and
 rows 54 on continue from A26. "On
 main" means committed but not yet seen in the deployed build.
 
+## Round 2026-12-13, hero look
+
+| # | Owner's note | Reading | State |
+| --- | --- | --- | --- |
+| 85 (A57) | "Can you add that model but special URL? I just want to test and see that model" | Show the other session's high-detail PBR Kaede behind a URL parameter without changing the default. | done (seen in the preview): `?kaede=pbr` on riftward.nightveil.dev (commit 6657331); superseded by row 86, which made her the default |
+| 86 (A58) | "Nice I like this kaede more, so remove the other kaedes the first and v2? also remove elowen as a hero, her model sucks and all files associated with her and kaede v1/v2? This should bring project size down a tad bit. Yeah I didnt like that cel shading thing so PBR? it is." | The PBR Kaede is the only Kaede; v1, v2 and v3 files go. Elowen is removed with every file of hers. Every hero is drawn with PBR, no cel shading or ink outline (enemies keep their soft ramp). | done on main: see DESIGN.md section 5 ("Elowen, removed", "Hero look: PBR"). Seen in headless Chrome (software renderer): all eight heroes in PBR at play zoom, in prep and in combat. Balance re-measured without Elowen (DESIGN.md 3.7). Frame rate on a real GPU not measured |
+
 ## Round 2026-12-13, UI review (screenshots of every screen)
 
 | # | Owner's note | Reading | State |

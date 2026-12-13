@@ -182,7 +182,6 @@ export const CUES = {
   'hit.lightning': { files: ['hit/lightning.mp3'], bus: 'sfx', gain: 0.8, pitch: 1, jitterDb: 1.5, maxVoices: 3, minInterval: 0.08, priority: 1 },
   'hit.crit': { files: ['hit/crit.mp3'], bus: 'sfx', gain: 0.8, pitch: 1, jitterDb: 1, maxVoices: 2, minInterval: 0.12, priority: 1 },
   // A hero's own hits, where a generated take passed the onset check (most peaked 150-200 ms late).
-  ...hit('elowen', 2),
   ...hit('juno', 3),
   ...hit('kaede', 3),
 
@@ -206,7 +205,6 @@ export const CUES = {
   ...spell('lysa', ['void-bolt', 'gravity-well', 'rift-collapse', 'entropy', 'event-horizon']),
   ...spell('ilyra', ['starfall', 'prism', 'blinding-flash', 'supernova', 'lance-of-dawn']),
   ...spell('aurel', ['sunstrike', 'consecrate', 'dawnbreak', 'solar-avatar']),
-  ...spell('elowen', ['rain-of-arrows', 'binding-shot', 'verdant-volley', 'moonlit-hunt', 'heartseeker']),
   'spell.ultimate': { files: ['spell/ultimate.mp3'], bus: 'sfx', protect: true, priority: 3, minInterval: 0.5, duckMusic: { db: 4, seconds: 1.2 } },
 
   // The heroes' voices.
@@ -218,7 +216,6 @@ export const CUES = {
   ...voice('lysa', LINES),
   ...voice('ilyra', LINES),
   ...voice('aurel', LINES),
-  ...voice('elowen', LINES),
 
   // The end of a run.
   'run.victory': { files: ['run/victory.mp3'], bus: 'sfx', rank: 2, protect: true, priority: 3, minInterval: 2, duckMusic: { db: 12, seconds: 2.5 } },
