@@ -158,10 +158,11 @@ describe('rune perks in the sim', () => {
     expect(firstHp(0.1)).toBeCloseTo(firstHp(0) * 1.1);
   });
 
-  it('a pact takes away, but never below one life, no gold or one Command', () => {
+  it('a pact takes away, but never below one life, the gold of the cheapest hero or one Command', () => {
     const sim = createSim(CONTENT, 4, { perks: perks({ startLives: -500, startGold: -500, startCommand: -5, heroDiscount: -0.2, trainDiscount: -0.2 }) });
     expect(sim.state.baseHp).toBe(1);
-    expect(sim.state.gold).toBe(0);
+    // A Common hero (50 gold) with the 20% markup: the run can still hire its first hero.
+    expect(sim.state.gold).toBe(discounted(CONTENT.balance.shop.heroPrice.common, -0.2));
     expect(sim.state.command).toBe(1);
     const shop = CONTENT.balance.shop;
     for (const offer of sim.state.shop.heroes) {
@@ -221,6 +222,23 @@ describe('the perk kinds of ask A34 (cards with a price)', () => {
     hero.moves = 2;
     const move = CONTENT.balance.move;
     expect(movePrice(sim, hero)).toBe(discounted(move.base + 2 * move.step, -0.5));
+    // A real move is charged that price.
+    const before = sim.state.gold;
+    const cell = [...sim.map.buildTiles].map((key) => ({ col: key % sim.map.def.cols, row: Math.floor(key / sim.map.def.cols) })).find((c) => (c.col !== hero.col || c.row !== hero.row) && !sim.state.heroes.some((h) => h.col === c.col && h.row === c.row))!;
+    expect(dispatch(sim, { type: 'placeHero', heroUid: hero.uid, col: cell.col, row: cell.row }).ok).toBe(true);
+    expect(sim.state.gold).toBe(before - discounted(move.base + 2 * move.step, -0.5));
+  });
+
+  it('a stack of gold drawbacks and Tavern markups still leaves gold for the first hero', () => {
+    const shop = CONTENT.balance.shop;
+    // Debt Pact, Smuggler's Cache and Insurance (-90 gold) with four Tavern markups (+75%).
+    const sim = createSim(CONTENT, 4, { perks: perks({ startGold: -90, heroDiscount: -0.75 }) });
+    expect(sim.state.gold).toBe(discounted(shop.heroPrice.common, -0.75));
+    const slot = sim.state.shop.heroes.findIndex((o) => o !== null && o.price <= sim.state.gold);
+    expect(slot).toBeGreaterThanOrEqual(0);
+    expect(dispatch(sim, { type: 'buyHero', slot }).ok).toBe(true);
+    // A small drawback leaves the gold as the runes say: the floor only catches a dead start.
+    expect(createSim(CONTENT, 4, { perks: perks({ startGold: -30 }) }).state.gold).toBe(CONTENT.balance.startGold - 30);
   });
 
   it('changes the drop chance of regular enemies, never below zero', () => {

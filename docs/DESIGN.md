@@ -1595,7 +1595,7 @@ rules in `src/sim/expeditions.ts`, numbers in `BALANCE.expedition`.
   - **Cards with a price** (owner, ask A34: "runes are great. They're like
     cards, like in back 4 blood, good stuff. Need more, more more. Remember
     to include negative stuff so you get a good effect but theres tradeoff
-    and stuff."). 45 of the 75 runes pair a bonus (`text`, the HUD's good
+    and stuff."). 44 of the 75 runes pair a bonus (`text`, the HUD's good
     colour) with a drawback (`drawback`, its bad colour): every Pact and 36
     of the 40 runes added for A34. A drawback is never cosmetic (no "-1
     starting Command", which the start's clamp to 1 would erase) and no
@@ -1606,7 +1606,7 @@ rules in `src/sim/expeditions.ts`, numbers in `BALANCE.expedition`.
   - **Pacts** trade a price for power: Rift Bargain (free, +60 gold, enemies
     8% more HP), Greed Pact, Glass Edge, Oath of Haste, Martyr's Oath, War
     Council (free), Quicksilver Pact, Blood Money, Frenzy Pact, and pacts
-    that give capacity instead of costing it: Debt Pact (+1, -40 starting
+    that give capacity instead of costing it: Debt Pact (+1, -30 starting
     gold, owned from the start), Gambler's Pact (+1), Iron Tide (+1), Lost
     Maps (+1), Blood Pact (+1), Hunger Pact (+2), Exposed Flank (+2),
     Doomsayer (+2) and Void Pact (+3), each with a heavy drawback. A pact
@@ -1623,7 +1623,12 @@ rules in `src/sim/expeditions.ts`, numbers in `BALANCE.expedition`.
     runes and changes nothing at 0.
   - Runes stack: two runes on one number add. Drawbacks are negative
     values on the same numbers; the sim clamps the run's start to at least
-    one life, no gold below 0 and Command 1.
+    one life and Command 1, and its gold to at least what the cheapest
+    Tavern hero costs after the runes' markups (unless the balance's own
+    starting gold is less), so no stack of gold drawbacks (Debt Pact,
+    Smuggler's Cache, Insurance) and Tavern markups (Glass Edge, Quicksilver
+    Pact, Veteran Recruits, Muster Roll) can leave a run unable to hire its
+    first hero. Without runes the floor changes nothing.
   - A click equips or takes off; a locked rune's tooltip says how to unlock
     it. A stored set is repaired on load (unknown, locked or unaffordable
     runes drop, pacts first so their capacity counts).
@@ -1645,7 +1650,7 @@ rules in `src/sim/expeditions.ts`, numbers in `BALANCE.expedition`.
     | None | 0 | 59% | 32% | 16% | 64, 35, 15% |
     | War Chest, Haggler, Stone Ward (a new account's) | 3 | 72% | 42% | 13% | 76, 41, 13% |
     | War Chest, Interest, Vanguard, Stone Ward | 6 | 81% | 60% | 25% | 89, 61, 27% |
-    | Glass cannon: Quicksilver Pact, Frenzy Pact, Glass Edge, Martyr's Oath, Bloodlust, Killer Instinct | 6 | 72% | 38% | 16% | 72, 38, 16% |
+    | Glass cannon: Quicksilver Pact, Frenzy Pact, Glass Edge, Martyr's Oath, Bloodlust, Killer Instinct | 6 | 67% | 30% | 12% | 72, 38, 16% |
     | Greed: Tax Collector, Prospector, Scavenger, Windfall | 6 | 83% | 57% | 27% | 86, 64, 33% |
     | Ward cards: Mire, Sunder, Last Stand, Insurance | 6 | 76% | 57% | 29% | 69, 57, 28% |
     | Capacity pacts: Debt Pact, Gambler's Pact, Lost Maps, Exposed Flank (5 capacity), with Vanguard, Keen Edge, Interest, Tax Collector, Bloodlust, Veteran Recruits, War Council, Stone Ward, Last Stand | 6 | 79% | 54% | 20% | 81, 44, 14% |
@@ -1653,7 +1658,9 @@ rules in `src/sim/expeditions.ts`, numbers in `BALANCE.expedition`.
     | Quicksilver Pact, Tax Collector, Long Watch, War Chest, Interest | 6 | 88% | 58% | 32% | 75, 71, 31% |
 
     The rule for ask A34: no set beats the six-capacity set by more than
-    about 8 points, and no runes play exactly as before (the bot's
+    about 8 points (checked on the sets in the table, the six strongest
+    cost-1 cards together below, and every new card alone; not on every
+    legal set), and no runes play exactly as before (the bot's
     no-runes output, seeds 1 to 300 on Adventures 1, 2, 3, 5, 7 and 10,
     was byte for byte the same before and after A34). At 100 seeds the
     strongest new cards sit 9 to 11 points over the A27 numbers (70 against
@@ -1663,7 +1670,21 @@ rules in `src/sim/expeditions.ts`, numbers in `BALANCE.expedition`.
     strongest new cards 83, 68 and 37%, the second mix 84, 61 and 33% (no
     runes on those seeds: 63, 40 and 15%). On ask A34's code alone they
     were 83, 66 and 31% for the six-capacity set and 84, 68 and 38% for the
-    strongest new cards. Cards that trade were tuned alone
+    strongest new cards. Six cost-1 cards together are the cheapest way to
+    stack bonuses, so two stacks ran on the same 300 seeds: Frenzy Pact,
+    Long Watch, Tax Collector, Executioner, Blood Money and Pathfinder gave
+    90, 71 and 59%, 25 points over the six-capacity set on Adventure 10.
+    Every card added to it (dropping one cost 6 to 21 points on Adventure
+    10, most for Frenzy Pact and Blood Money), so those two were trimmed:
+    Frenzy Pact from +10% to +5% attack speed, Blood Money from +40% kill
+    gold and -6 lives to +30% and -4 lives (at +25% and -6 lives it lost 15
+    points alone on Adventure 5; lives are the bot's most sensitive
+    number). After the trim that stack gives 76, 55 and 36%; Blood Money
+    alone 71 and 33% on Adventures 3 and 5 (no runes 63 and 40%), Frenzy
+    Pact alone 57, 42 and 15%. The other stack (Frenzy Pact, Long Watch,
+    Tax Collector, Insurance, Veteran Recruits, Fence) gives 56, 25 and 6%,
+    under no runes: its drawbacks stack. The glass cannon row is after the
+    trim. Cards that trade were tuned alone
     first (100 seeds on Adventures 3 and 5; a pact that gives capacity
     should cost about 4 points per capacity alone): Tax Collector began at
     +50% wave gold and was worth 25 points for 1 capacity, Quicksilver
@@ -1677,7 +1698,7 @@ rules in `src/sim/expeditions.ts`, numbers in `BALANCE.expedition`.
     Whole schools ignore capacity and only show the ceiling: Coffers 96,
     90 and 86% (89, 83 and 59% with the 35 runes before A34), Command 100,
     96 and 98% (90, 89 and 74%), Ward 94, 95 and 44% (91, 83 and 63%; the
-    new Ward cards' drawbacks stack), Pacts 4, 1 and 0% (9, 1 and 0%).
+    new Ward cards' drawbacks stack), Pacts 2, 0 and 0% after the trims (9, 1 and 0%).
     A full starting set is worth about a tier on the easy end and nothing
     measurable on Adventure 10; six capacity (account level 9 without
     prestige) is worth about two tiers.

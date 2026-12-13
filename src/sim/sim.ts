@@ -7,7 +7,7 @@ import { buyCommand, trainHero } from './economy';
 import { drawExpeditions, recallExpedition, returnExpeditions, sendExpedition } from './expeditions';
 import { benchHero, pickTalent, placeHero, recomputeStats, sellHero } from './heroes';
 import { equipItem, giveRandomItem, mergeItems, sellItem, unequipItem } from './items';
-import { NO_PERKS, boosted, interestGold, mendedLives, shareMult, startLives, withEnemyPerks } from './perks';
+import { NO_PERKS, boosted, discounted, interestGold, mendedLives, shareMult, startGold, startLives, withEnemyPerks } from './perks';
 import { gearSeed } from './gear';
 import { buildMap } from './map';
 import { RARITIES } from './rarity';
@@ -45,6 +45,8 @@ export function createSim(content: Content, seed: number, options: SimOptions = 
   for (const r of RARITIES) itemsByRarity[r] = content.items.filter((i) => i.rarity === r);
   const heroPool = (options.heroPool ?? content.heroes.map((h) => h.id)).filter((id) => heroDefs.has(id));
   const perks = options.perks ?? NO_PERKS;
+  const heroPrices = heroPool.map((id) => discounted(content.balance.shop.heroPrice[heroDefs.get(id)!.rarity], perks.heroDiscount));
+  const cheapestHero = heroPrices.length > 0 ? Math.min(...heroPrices) : 0;
 
   const traitDefs = new Map(content.waves.traits.map((t) => [t.id, t]));
   // The runes' enemy speed and armor ride on the affixes' modifiers, so every reader (combat, the enemy card) sees them.
@@ -79,7 +81,7 @@ export function createSim(content: Content, seed: number, options: SimOptions = 
       waveTime: 0,
       spawns: [],
       spawnCursor: 0,
-      gold: Math.max(0, content.balance.startGold + perks.startGold),
+      gold: startGold(content.balance.startGold, perks, cheapestHero),
       goldCarry: 0,
       command: Math.max(1, content.balance.command.start + perks.startCommand),
       baseHp: startLives(content.balance.baseHp, perks),

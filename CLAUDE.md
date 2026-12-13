@@ -231,7 +231,7 @@ levels, mute, the FPS readout and the controls. Play opens the camp
 (`Hub.tsx`): tabs for Adventure (world, tier and a dossier of the chosen
 Adventure), Runes, Progress, Prestige and Records, and Begin. Runes
 (`src/data/runes.ts`, rules in `src/meta/runes.ts`; DESIGN.md 3.7) are
-equipped under a capacity; 45 of the 75 are cards that pair a bonus with a
+equipped under a capacity; 44 of the 75 are cards that pair a bonus with a
 drawback (ask A34); their perks (`RunPerks`, `src/sim/perks.ts`) reach
 the sim through `SimOptions.perks`; no runes give the same run as before.
 The talent pick breaks from the plate on purpose: slanted ink plates over a

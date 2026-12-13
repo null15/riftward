@@ -43,15 +43,14 @@ function availableHeroes(sim: Sim): HeroDef[] {
   return out;
 }
 
-/** Price of the cheapest hero in the run's pool, or 0 when the pool is empty. */
+/** Price of the cheapest hero in the run's pool, after the runes' discount or markup, or 0 when the pool is empty. */
 function cheapestHeroPrice(sim: Sim): number {
   const s = sim.state;
-  const prices = sim.content.balance.shop.heroPrice;
   let best = 0;
   for (const id of s.heroPool) {
     const def = sim.heroDefs.get(id);
     if (!def) continue;
-    const price = prices[def.rarity];
+    const price = heroPrice(sim, def);
     if (best === 0 || price < best) best = price;
   }
   return best;

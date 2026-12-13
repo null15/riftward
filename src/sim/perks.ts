@@ -147,6 +147,15 @@ export function shareMult(share: number): number {
   return share === 0 ? 1 : Math.max(0, 1 + share);
 }
 
+/**
+ * The run's starting gold: the balance's and the runes', never below 0, and never below what the cheapest
+ * Tavern hero costs after the runes' markups (unless the balance itself starts with less), so a stack of
+ * gold drawbacks can never leave a run unable to hire its first hero. The balance's own gold without runes.
+ */
+export function startGold(baseGold: number, perks: RunPerks, cheapestHero: number): number {
+  return Math.max(0, baseGold + perks.startGold, Math.min(baseGold, cheapestHero));
+}
+
 /** The Ward's starting lives: the balance's and the runes', never below one (a pact may take lives). */
 export function startLives(baseHp: number, perks: RunPerks): number {
   return Math.max(1, baseHp + perks.startLives);
