@@ -76,7 +76,9 @@ Rules. The first one is enforced by `tsconfig.sim.json` and
 6. React never renders per frame. The loop pushes a `HudSnapshot` into the store
    on sim events and four times per second.
 7. View state (camera, selected hero) lives in `src/render`, not in the sim.
-8. No network at runtime. Fonts and every asset are bundled.
+8. No network at runtime. Fonts and every asset are bundled. The one exception
+   is the OpenGame SDK (`src/app/opengame.ts`), which may talk to OpenGame when
+   the game is hosted there; nothing waits on it.
 9. Sim distances are in map cells. The renderer alone converts to world units
    (`src/render/layout.ts`: `CELL = 2`, a hero is 2.4 units tall).
 
