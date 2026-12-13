@@ -313,12 +313,26 @@ export function threadPath(from: Pt, to: Rect): string {
 
 /**
  * The Begin flag beside the chosen pillar's head while Settings is open: on its right unless that runs into the
- * Settings panel (`limit`, its left edge) or off the stage, then on its left.
+ * Settings panel (`limit`, its left edge) or off the stage, then on its left; level with the head, or moved up or
+ * down off any other head it would hide.
  */
-export function settingsFlag(p: Pillar, size: { width: number; height: number }, limit: number): Rect {
-  const right = p.x + 70;
-  const left = right + size.width <= limit - 16 ? right : Math.max(MARGIN, p.x - 70 - size.width);
-  return { left, top: Math.max(124, p.top - size.height / 2), ...size };
+export function settingsFlag(p: Pillar, size: { width: number; height: number }, limit: number, stops: Pillar[] = []): Rect {
+  const sides = [p.x + 70, p.x - 70 - size.width].filter((l) => l >= MARGIN && l + size.width <= limit - 16);
+  const level = Math.max(124, p.top - size.height / 2);
+  const clear = (r: Rect) =>
+    stops.every((q) => {
+      if (q.tier === p.tier) return true;
+      const nx = Math.max(r.left, Math.min(q.x, r.left + r.width));
+      const ny = Math.max(r.top, Math.min(q.top, r.top + r.height));
+      return Math.hypot(q.x - nx, q.top - ny) >= q.r + 6;
+    });
+  for (const dy of [0, 44, -44, 88, -88, 132, 176]) {
+    for (const left of sides) {
+      const r = { left, top: Math.max(124, level + dy), ...size };
+      if (clear(r)) return r;
+    }
+  }
+  return { left: sides[0] ?? Math.max(MARGIN, p.x - 70 - size.width), top: level, ...size };
 }
 
 /**
@@ -391,4 +405,60 @@ export function spreadTags(rects: Rect[], gap = 6, top = MARGIN): number[] {
     placed.push({ ...r, top: r.top - lift });
     return lift;
   });
+}
+
+/**
+ * Where the first-clear tip stands: at `prefer` (its row's height) when that leaves every pillar's head and foot in
+ * sight, else at the nearest height between `lo` and `hi` that does. The stop it names keeps its two rings clear.
+ */
+export function clearTipTop(prefer: number, box: { left: number; width: number; height: number }, stops: Pillar[], target: number, lo: number, hi: number): number {
+  const near = (x: number, y: number, top: number, reach: number) =>
+    Math.hypot(x - Math.max(box.left, Math.min(x, box.left + box.width)), y - Math.max(top, Math.min(y, top + box.height))) < reach;
+  const hits = (top: number) => stops.some((p) => near(p.x, p.top, top, p.tier === target ? 62 : p.r + 10) || near(p.x, p.y, top, 22));
+  const start = Math.max(lo, Math.min(prefer, hi));
+  for (let d = 0; d <= hi - lo; d += 4) {
+    if (start - d >= lo && !hits(start - d)) return start - d;
+    if (start + d <= hi && !hits(start + d)) return start + d;
+  }
+  return start;
+}
+
+/**
+ * The tip over a locked stop: above its head as the mockup draws it, slid sideways, beside the head (slid up or
+ * down), lifted a little higher, or under it, whichever first leaves every other head in sight, stays on the stage
+ * and keeps off `avoid` (the dossier); failing that, the first that leaves the heads in sight. `side` is the tip's
+ * edge that carries the arrow, `pointer` the arrow's place along it.
+ */
+export function stopTipBox(
+  p: Pillar,
+  stops: Pillar[],
+  size: { width: number; height: number },
+  w: number,
+  h: number,
+  avoid: Rect[] = [],
+): { left: number; top: number; side: 'below' | 'above' | 'left' | 'right'; pointer: number } {
+  const { width: W, height: H } = size;
+  const gap = 14;
+  const above = p.top - p.r - gap - H;
+  const slides = [0, -0.3, 0.3, -0.42, 0.42].map((f) => p.x - W / 2 + f * W);
+  const options = [
+    ...slides.map((left) => ({ left, top: above, side: 'below' as const, pointer: p.x - left })),
+    ...[0, 0.3, -0.3].flatMap((f) => [
+      { left: p.x + p.r + gap, top: p.top - H / 2 + f * H, side: 'left' as const, pointer: H / 2 - f * H },
+      { left: p.x - p.r - gap - W, top: p.top - H / 2 + f * H, side: 'right' as const, pointer: H / 2 - f * H },
+    ]),
+    ...[24, 48].flatMap((lift) => slides.map((left) => ({ left, top: above - lift, side: 'below' as const, pointer: p.x - left }))),
+    // Last, under the head, over its own beam.
+    ...slides.map((left) => ({ left, top: p.top + p.r + gap, side: 'above' as const, pointer: p.x - left })),
+  ];
+  const fits = (o: { left: number; top: number }) => o.left >= MARGIN && o.left + W <= w - MARGIN && o.top >= MARGIN && o.top + H <= h - MARGIN;
+  const clear = (o: { left: number; top: number }) =>
+    stops.every((q) => {
+      if (q.tier === p.tier) return true;
+      const nx = Math.max(o.left, Math.min(q.x, o.left + W));
+      const ny = Math.max(o.top, Math.min(q.top, o.top + H));
+      return Math.hypot(q.x - nx, q.top - ny) >= q.r + 2;
+    });
+  const off = (o: { left: number; top: number }) => avoid.every((r) => o.left >= r.left + r.width || r.left >= o.left + W || o.top >= r.top + r.height || r.top >= o.top + H);
+  return options.find((o) => fits(o) && clear(o) && off(o)) ?? options.find((o) => fits(o) && clear(o)) ?? options.find(fits) ?? options[0]!;
 }

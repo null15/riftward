@@ -4,6 +4,8 @@ import { useActions, useSection } from '@/ui/context';
 import type { AccountView } from '@/ui/store';
 import {
   MARGIN,
+  clearTipTop,
+  stopTipBox,
   dossierRect,
   pillars,
   project,
@@ -221,7 +223,7 @@ export function Hub({ mode = 'camp' }: { mode?: 'camp' | 'title-settings' }) {
   let dos: Rect | null = null;
   let flag: Rect | null = null;
   if (camp && chosen && section === 'map' && !settings && dossier) dos = dossierRect(layout.camera, ROAD, stage.w, stage.h, stops);
-  if (camp && chosen && section === 'map' && settings) flag = settingsFlag(chosen, FLAG, settingsBox.left);
+  if (camp && chosen && section === 'map' && settings) flag = settingsFlag(chosen, FLAG, settingsBox.left, stops);
   if (camp && chosen && section === 'runes') flag = runesFlag(chosen, { width: FLAG.width - 10, height: 62 }, layout.camera, ROAD);
   let thread: string | null = null;
   let dot: { x: number; y: number } | null = null;
@@ -319,13 +321,13 @@ export function Hub({ mode = 'camp' }: { mode?: 'camp' | 'title-settings' }) {
       )}
       {dos && t && <Dossier t={t} rect={dos} mapName={top.mapName} account={account} onBegin={begin} onClose={() => setDossier(false)} onRunes={() => open('runes')} />}
       {flag && <BeginFlag tier={tier} rect={flag} onBegin={begin} />}
-      {hovered && hovered.state === 'locked' && <StopTip p={hovered} />}
+      {hovered && hovered.state === 'locked' && <StopTip p={hovered} stops={stops} w={stage.w} h={stage.h} avoid={[dos, flag, settings ? settingsBox : null].filter((r): r is Rect => r !== null)} />}
 
       {camp && section === 'runes' && layout.panel && <RunesPage account={account} panel={layout.panel} filter={filter} onFilter={setFilter} ghost={ghost} onGhost={setGhost} onClose={() => open('map')} />}
       {camp && section === 'progress' && layout.panel && (
         <>
           <ProgressPanel account={account} panel={layout.panel} lead={lead} onLead={setLead} onClose={() => open('map')} />
-          {lead !== null && stops[lead - 1] && <ProgressLead account={account} tier={lead} stop={stops[lead - 1]!} panel={layout.panel} root={root} w={stage.w} h={stage.h} />}
+          {lead !== null && stops[lead - 1] && <ProgressLead account={account} tier={lead} stops={stops} panel={layout.panel} root={root} w={stage.w} h={stage.h} />}
         </>
       )}
       {camp && section === 'prestige' && layout.panel && (
@@ -426,9 +428,17 @@ function Rail({ account, section, x, compact, onToggle }: { account: AccountView
 }
 
 /** A locked stop under the pointer: what opens it. */
-function StopTip({ p }: { p: Pillar }) {
+function StopTip({ p, stops, w, h, avoid }: { p: Pillar; stops: Pillar[]; w: number; h: number; avoid: Rect[] }) {
+  const ref = useRef<HTMLDivElement>(null);
+  const [at, setAt] = useState<ReturnType<typeof stopTipBox> | null>(null);
+  useLayoutEffect(() => {
+    const el = ref.current;
+    if (el) setAt(stopTipBox(p, stops, { width: el.offsetWidth, height: el.offsetHeight }, w, h, avoid));
+    // eslint-disable-next-line
+  }, [p.tier, p.x, p.top, w, h, avoid.map((r) => `${r.left},${r.top}`).join(' ')]);
+  const style: CSSProperties = at ? { left: `${Math.round(at.left)}px`, top: `${Math.round(at.top)}px` } : { left: 0, top: 0, visibility: 'hidden' };
   return (
-    <div className="ctip cp-stoptip cp-over" style={{ left: `${Math.round(p.x - 150)}px`, top: `${Math.round(p.top - p.r - 14)}px`, transform: 'translateY(-100%)' }}>
+    <div ref={ref} className={`ctip cp-stoptip cp-over ${at?.side ?? 'below'}`} style={style}>
       <div className="th">
         <span className="t-m">
           Adventure <span className="num">{p.tier}</span>
@@ -443,7 +453,7 @@ function StopTip({ p }: { p: Pillar }) {
           Clear Adventure <span className="num">{p.tier - 1}</span> first
         </span>
       </div>
-      <span className="pointer" />
+      {at && <span className="pointer" style={at.side === 'below' || at.side === 'above' ? { left: `${Math.round(at.pointer - 7)}px` } : { top: `${Math.round(at.pointer - 7)}px` }} />}
     </div>
   );
 }
@@ -453,7 +463,8 @@ function StopTip({ p }: { p: Pillar }) {
  * tooltip to its pillar, and two rings round the pillar's head. Placed once laid out (the row and the tooltip are
  * measured), never per frame.
  */
-function ProgressLead({ account, tier, stop, panel, root, w, h }: { account: AccountView; tier: number; stop: Pillar; panel: Rect; root: RefObject<HTMLDivElement | null>; w: number; h: number }) {
+function ProgressLead({ account, tier, stops, panel, root, w, h }: { account: AccountView; tier: number; stops: Pillar[]; panel: Rect; root: RefObject<HTMLDivElement | null>; w: number; h: number }) {
+  const stop = stops[tier - 1]!;
   const c = account.clears.find((x) => x.tier === tier);
   const [at, setAt] = useState<{ left: number; top: number; pointer: number; d: string } | null>(null);
   useLayoutEffect(() => {
@@ -465,12 +476,16 @@ function ProgressLead({ account, tier, stop, panel, root, w, h }: { account: Acc
     const cy = (rb.top + rb.bottom) / 2;
     const tipH = tip.offsetHeight;
     const left = panel.left + panel.width + 24;
-    const top = Math.max(MARGIN, Math.min(Math.round(cy - 36), h - 134 - tipH));
+    // Beside its row, unless that would hide pillar heads (an early Adventure's row is level with the far road).
+    const top = clearTipTop(Math.round(cy - 36), { left, width: tip.offsetWidth, height: tipH }, stops, tier, MARGIN, h - 134 - tipH);
     const tx = left + tip.offsetWidth;
     const ty = top + 24;
     const d = `M${tx} ${ty} C${tx + 80} ${ty} ${stop.x.toFixed(1)} ${(stop.top + 140).toFixed(1)} ${stop.x.toFixed(1)} ${(stop.top + 46).toFixed(1)}`;
-    setAt({ left, top, pointer: Math.round(cy - top - 7), d });
-  }, [tier, stop.x, stop.top, panel.left, panel.width, w, h, root]);
+    // The tip points at its row while the row is level with it.
+    const pointer = cy - top >= 16 && cy - top <= tipH - 16 ? Math.round(cy - top - 7) : -1;
+    setAt({ left, top, pointer, d });
+    // eslint-disable-next-line
+  }, [tier, stops.map((p) => `${p.x.toFixed(0)},${p.top.toFixed(0)}`).join(' '), panel.left, panel.width, w, h, root]);
   if (!c) return null;
   return (
     <>

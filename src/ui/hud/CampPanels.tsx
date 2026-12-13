@@ -751,7 +751,7 @@ export function ClearTip({ c, account, at }: { c: ClearStepView; account: Accoun
           </div>
         ))}
       </div>
-      <span className="pointer" style={{ top: `${at.pointer}px` }} />
+      {at.pointer >= 0 && <span className="pointer" style={{ top: `${at.pointer}px` }} />}
     </div>
   );
 }

@@ -3,13 +3,16 @@ import {
   DOSSIER,
   MARGIN,
   PANEL,
+  clearTipTop,
   dossierRect,
   pillars,
   project,
   roadPoints,
   sectionLayout,
+  settingsFlag,
   spreadTags,
   stageSize,
+  stopTipBox,
   type Camera,
   type Rect,
   type Section,
@@ -73,14 +76,15 @@ describe('camp projection', () => {
   });
 });
 
+// A played account (the mockup's: 7 cleared, 8 open), a fresh one and a full one, at 16:9, 16:10, 21:9 and 5:4.
+const ACCOUNTS: StopState[][] = [
+  [...Array<StopState>(7).fill('cleared'), 'open', 'locked', 'locked'],
+  ['open', ...Array<StopState>(9).fill('locked')],
+  Array<StopState>(10).fill('cleared'),
+];
+const STAGES = [stageSize(1920, 1080), stageSize(1440, 900), stageSize(3440, 1440), stageSize(1280, 1024)];
+
 describe('camp layout', () => {
-  // A played account (the mockup's: 7 cleared, 8 open) and a fresh one, at 16:9, 16:10, 21:9 and 5:4.
-  const ACCOUNTS: StopState[][] = [
-    [...Array<StopState>(7).fill('cleared'), 'open', 'locked', 'locked'],
-    ['open', ...Array<StopState>(9).fill('locked')],
-    Array<StopState>(10).fill('cleared'),
-  ];
-  const STAGES = [stageSize(1920, 1080), stageSize(1440, 900), stageSize(3440, 1440), stageSize(1280, 1024)];
 
   it('keeps every pillar on the stage, clear of its section panel and above the rail', () => {
     for (const { w, h } of STAGES) {
@@ -141,5 +145,62 @@ describe('record tags', () => {
     const high = lifted([{ left: 0, top: 40, width: 100, height: 50 }, { left: 50, top: 30, width: 100, height: 50 }]);
     expect(overlap(high[0]!, high[1]!)).toBe(false);
     expect(high[1]!.top).toBeGreaterThanOrEqual(MARGIN);
+  });
+});
+
+describe('first-clear tip', () => {
+  it('stands beside its row when that hides no pillar head, and clear of every head when it would', () => {
+    const lay = sectionLayout('progress', 1920, 1080);
+    const states: StopState[] = ['open', ...Array<StopState>(9).fill('locked')];
+    const stops = pillars(lay.camera, ROAD, states, lay.mini);
+    const panel = lay.panel!;
+    const box = { left: panel.left + panel.width + 24, width: 440, height: 220 };
+    const covers = (top: number) => stops.some((p) => inside({ ...box, top }, p.x, p.top, p.r));
+    const lo = MARGIN;
+    const hi = 1080 - 134 - box.height;
+    // Adventure 1's row is near the top of the panel, level with the far road.
+    expect(covers(300)).toBe(true);
+    const top = clearTipTop(300, box, stops, 1, lo, hi);
+    expect(covers(top)).toBe(false);
+    expect(top).toBeGreaterThanOrEqual(lo);
+    expect(top).toBeLessThanOrEqual(hi);
+    const free = clearTipTop(hi, box, stops, 1, lo, hi);
+    if (!covers(hi)) expect(free).toBe(hi);
+  });
+});
+
+describe('locked stop tip', () => {
+  it('keeps every other head in sight on each stage, for the first locked stop of each account', () => {
+    for (const { w, h } of STAGES) {
+      const lay = sectionLayout('map', w, h);
+      for (const states of ACCOUNTS) {
+        const stops = pillars(lay.camera, ROAD, states);
+        const p = stops.find((q) => q.state === 'locked');
+        if (!p) continue;
+        const dos = dossierRect(lay.camera, ROAD, w, h, stops);
+        const box = stopTipBox(p, stops, { width: 300, height: 100 }, w, h, [dos]);
+        const r = { left: box.left, top: box.top, width: 300, height: 100 };
+        const gapTo = (x: number, y: number) => Math.hypot(x - Math.max(r.left, Math.min(x, r.left + r.width)), y - Math.max(r.top, Math.min(y, r.top + r.height)));
+        for (const q of stops) if (q.tier !== p.tier) expect(gapTo(q.x, q.top), `${Math.round(w)} tip of ${p.tier} on ${q.tier}`).toBeGreaterThanOrEqual(q.r);
+        expect(inside(r, p.x, p.top)).toBe(false);
+      }
+    }
+  });
+});
+
+describe('Begin flag beside Settings', () => {
+  it('hides no other head, on every stage and account', () => {
+    for (const { w, h } of STAGES) {
+      const lay = sectionLayout('map', w, h);
+      for (const states of ACCOUNTS) {
+        const stops = pillars(lay.camera, ROAD, states);
+        const chosen = stops.filter((q) => q.state !== 'locked').at(-1)!;
+        const r = settingsFlag(chosen, { width: 344, height: 64 }, w - MARGIN - 600, stops);
+        const gapTo = (x: number, y: number) => Math.hypot(x - Math.max(r.left, Math.min(x, r.left + r.width)), y - Math.max(r.top, Math.min(y, r.top + r.height)));
+        for (const q of stops) if (q.tier !== chosen.tier) expect(gapTo(q.x, q.top), `${Math.round(w)} flag of ${chosen.tier} on ${q.tier}`).toBeGreaterThanOrEqual(q.r);
+        expect(r.left + r.width).toBeLessThanOrEqual(w - MARGIN - 600);
+        expect(r.top + r.height).toBeLessThanOrEqual(h - PANEL.rail.height - PANEL.rail.bottom);
+      }
+    }
   });
 });

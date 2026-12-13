@@ -795,7 +795,9 @@ round 7's ten materials for that camp (`docs/mockups/hud7`) the owner picked v10
   cleared a short teal pillar with a check, open a tall violet-white one, locked a low dim one with a lock.
   The pillars are drawn flat and upright where the plane projects their foot (`project` and `pillars` in
   `camp.ts`, tested against the mockup's own points). Clicking a stop chooses it; a locked stop's tooltip
-  says which clear opens it.
+  says which clear opens it. No tooltip, tag or Begin flag may hide another stop's head: each takes the
+  mockup's place when that is clear and otherwise the nearest place that is (`stopTipBox`, `clearTipTop`,
+  `settingsFlag`, `spreadTags` in `camp.ts`, tested on four window shapes and three accounts).
 - **Camera:** each section moves the map out of its panel's way (a 620 ms tween in requestAnimationFrame
   that writes transforms, never a React render; a jump under reduced motion): Progress swings it right,
   Records left, Prestige sinks it under the panel, Runes turns it a quarter into an arch along the top with
