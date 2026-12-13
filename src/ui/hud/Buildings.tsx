@@ -148,12 +148,12 @@ function PortalSlot({ slot, open }: { slot: PortalSlotView; open: boolean }) {
   // A contract shows the level it was offered at; a resting slot its own (one higher once its wave started).
   const shown = slot.contract?.level ?? slot.level;
   // Ask A27: "each portal used +1 level on that meaning harder but better stuff".
-  const level: TipLine = { label: 'Slot level', value: shown >= slot.maxLevel ? `${shown} (max)` : `${shown} of ${slot.maxLevel}` };
-  const rest: TipLine = { label: 'Rests after use', value: `${slot.cooldown} waves` };
+  const level: TipLine = { icon: 'up', label: 'Slot level', value: shown >= slot.maxLevel ? `${shown} (max)` : `${shown} of ${slot.maxLevel}` };
+  const rest: TipLine = { icon: 'hourglass', label: 'Rests after use', value: `${slot.cooldown} waves` };
   const c = slot.contract;
   if (!c) {
     return (
-      <div className="po-slot rest" style={style} {...tipProps({ title: 'Resting', lines: [{ label: 'New contract', value: `Wave ${slot.readyWave}` }, level] })}>
+      <div className="po-slot rest" style={style} {...tipProps({ title: 'Resting', pic: { icon: 'hourglass' }, lines: [{ icon: 'portal', label: 'New contract', value: `Wave ${slot.readyWave}` }, level] })}>
         <Skulls difficulty={slot.difficulty} dim />
         <Icon name="hourglass" className="po-hg" />
         <span className="po-back num">Wave {slot.readyWave}</span>
@@ -167,9 +167,10 @@ function PortalSlot({ slot, open }: { slot: PortalSlotView; open: boolean }) {
       style={style}
       {...tipProps({
         title: c.name,
+        pic: { enemy: c.enemyId, name: c.enemyName, pact: true },
         lines: [
-          { label: 'Adds to next wave', value: `${c.count} ${c.enemyName}${kind}`, tone: 'bad' },
-          { label: 'Reward if none leak', value: c.reward, tone: 'good' },
+          { icon: 'skull', label: 'Adds to next wave', value: `${c.count} ${c.enemyName}${kind}`, tone: 'bad' },
+          { icon: REWARD_ICON[c.rewardKind], label: 'Reward if none leak', value: c.reward, tone: 'good' },
           level,
           rest,
         ],
@@ -255,14 +256,17 @@ function Track() {
 function expeditionTip(e: ExpeditionView) {
   const lines: TipLine[] = [
     e.text,
-    { label: 'Away', value: `${e.waves} ${e.waves === 1 ? 'wave' : 'waves'}` },
-    { label: 'Recommended level', value: `${e.level}` },
-    { label: 'Success', value: `${e.gold} gold, ${e.xp} XP, an item`, tone: 'good' },
-    { label: 'Item', value: e.items.map((i) => `${pct(i.chance)} ${rarityName(i.rarity)}`).join(', ') },
-    { label: 'Failure', value: `${pct(e.failShare)} of the gold and XP`, tone: 'bad' },
+    { icon: 'hourglass', label: 'Away', value: `${e.waves} ${e.waves === 1 ? 'wave' : 'waves'}` },
+    { icon: 'up', label: 'Recommended level', value: `${e.level}` },
+    { section: 'On success' },
+    { icon: 'coins', label: 'Gold', value: `${e.gold}`, tone: 'gold' },
+    { icon: 'xp', label: 'Experience', value: `${e.xp}`, tone: 'accent' },
+    ...e.items.map((i): TipLine => ({ icon: 'chest', label: rarityName(i.rarity), value: pct(i.chance), cls: rarityClass(i.rarity), labelCls: rarityClass(i.rarity) })),
+    { section: 'On failure' },
+    { icon: 'skull', label: 'Gold and experience', value: pct(e.failShare), tone: 'bad' },
   ];
-  if (!e.unlocked) lines.push({ label: 'Unlocks at', value: `${e.attunement} contracts` });
-  return { title: e.name, lines };
+  if (!e.unlocked) lines.push({ icon: 'lock', label: 'Unlocks at', value: `${e.attunement} contracts` });
+  return { title: e.name, pic: { icon: UNLOCK_ICON[e.id] ?? 'portal', cls: 'tone-accent' }, lines };
 }
 
 /** One destination: what it pays and how long, and either its lock, the hero there, or a click to send one. */

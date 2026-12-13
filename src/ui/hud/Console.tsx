@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import type { Rarity } from '@/sim';
 import { useActions, useSection } from '@/ui/context';
 import type { ItemView, RosterHeroView, ShopHeroView } from '@/ui/store';
-import { ATTRIBUTE_NAME, heroTipLines, matchupOf } from './matchup';
+import { ATTRIBUTE_NAME, heroTip, matchupOf } from './matchup';
 import { Coin, Icon, ItemPic, Portrait, clearTip, itemTip, portraitArt, rarityClass, rarityFrame, rarityName, tipProps } from './kit';
 
 /**
@@ -261,12 +261,19 @@ function TavernRow() {
             send({ type: 'buyHero', slot });
           }
         }}
-        {...tipProps({
-          title: offer.name,
-          sub: rarityName(offer.rarity),
-          titleClass: rarityClass(offer.rarity),
-          lines: [...heroTipLines({ primary: offer.primary, cls: offer.title, bane, about: [offer.blurb], aboutHeading: null }), { hint: 'Click to hire her. She goes to the bench.' }],
-        })}
+        {...tipProps(
+          heroTip({
+            heroId: offer.heroId,
+            name: offer.name,
+            primary: offer.primary,
+            cls: `${offer.title} · ${rarityName(offer.rarity)}`,
+            titleClass: rarityClass(offer.rarity),
+            bane,
+            about: [offer.blurb],
+            aboutHeading: null,
+            more: [{ hint: 'Click to hire her. She goes to the bench.' }],
+          }),
+        )}
       >
         <div className={`cs-art ${rarityFrame(offer.rarity)}`}>{art && <img src={art} alt="" draggable={false} />}</div>
         <div className="cs-of">

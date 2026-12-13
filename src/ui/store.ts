@@ -648,14 +648,28 @@ export interface MenuView {
  * right, coloured by tone. A hint ("Click to ...") goes to a dim footer under a rule.
  */
 export type TipTone = 'gold' | 'good' | 'bad' | 'str' | 'agi' | 'int' | 'mana' | 'accent';
+/** A label and its value on one row, with an optional icon before the label (round 5 mockup `06-tooltips`). */
+export interface TipRow {
+  label: string;
+  value: string;
+  tone?: TipTone;
+  /** An extra class on the value, such as an attack type's colour. */
+  cls?: string;
+  /** An icon (an `Icon` name) before the label. */
+  icon?: string;
+  /** A class on the icon and the label, such as an armour type's colour. */
+  labelCls?: string;
+}
 export type TipLine =
   | string
-  | { label: string; value: string; tone?: TipTone; /** An extra class on the value, such as an attack type's colour. */ cls?: string }
+  | TipRow
   | { hint: string }
-  /** A small capital heading that starts a group of lines. */
+  /** A small heading under a rule that starts a group of lines. */
   | { section: string }
-  /** Short coloured tags in a wrapping row, such as a hero's damage against each armour type. */
-  | { chips: { text: string; tone?: TipTone }[] };
+  /** Short coloured tags in a wrapping row. */
+  | { chips: { text: string; tone?: TipTone }[] }
+  /** Rows in two columns, such as a hero's damage against each armour type. */
+  | { grid: TipRow[] };
 
 /** A first-run tip (src/app/tutorial.ts). */
 export interface TipView {

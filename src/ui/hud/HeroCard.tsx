@@ -1,6 +1,6 @@
 import { useActions, useSection } from '@/ui/context';
 import type { HeroView, TalentSlotView, TipTone } from '@/ui/store';
-import { ATTRIBUTE_NAME, heroTipLines, matchupLines, matchupOf, matchupShort } from './matchup';
+import { ATTRIBUTE_NAME, heroTip, matchupLines, matchupOf, matchupShort } from './matchup';
 import { Icon, ItemPic, clearTip, itemTip, portraitArt, rarityFrame, tipProps } from './kit';
 
 /** The colour of a stat's value in its tooltip: attributes in their own colours (ask A15). */
@@ -143,11 +143,7 @@ export function HeroCard() {
       <div className="hc-head">
         <span
           className="hc-name"
-          {...tipProps({
-            title: hero.name,
-            sub: hero.title,
-            lines: heroTipLines({ primary: hero.primary, bane, about: hero.innate }),
-          })}
+          {...tipProps(heroTip({ heroId: hero.heroId, name: hero.name, level: hero.level, primary: hero.primary, cls: hero.title, bane, about: hero.innate }))}
         >
           {hero.name.split(' ')[0]}
         </span>
@@ -230,7 +226,7 @@ export function HeroCard() {
         </div>
       </div>
       {bane && (
-        <div className="hc-armor well" {...tipProps({ title: matchupShort(bane), lines: matchupLines(bane) })}>
+        <div className="hc-armor well" {...tipProps({ title: matchupShort(bane), sub: 'Damage against each armour', pic: { icon: `at-${bane.attackType}`, cls: `atk-${bane.attackType}` }, lines: matchupLines(bane, false) })}>
           <div className={`hc-atk atk-${bane.attackType}`}>
             <Icon name={`at-${bane.attackType}`} />
             {matchupShort(bane)}

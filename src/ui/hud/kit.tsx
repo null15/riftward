@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type ReactNode } from 'react';
 import type { Rarity } from '@/sim';
-import type { TipLine, TipTone } from '../store';
+import type { TipLine, TipRow, TipTone } from '../store';
 import sprite from './icons.svg?raw';
 import sprite5 from './icons5.svg?raw';
 import { ITEM_ICONS } from './items';
@@ -98,22 +98,34 @@ const affixRow = (text: string): TipLine => {
  * An item's tooltip: its rarity and item level, what every copy of it does, then the stats this one rolled
  * (ask A27, DESIGN.md 3.3 "Rolled stats"), then what a click does.
  */
-export function itemTip(item: { name: string; rarity: Rarity; lines: string[]; level: number; affixes: string[] }, ...hints: string[]): TipContent {
+export function itemTip(
+  item: { name: string; rarity: Rarity; lines: string[]; level: number; affixes: string[]; defId?: string; icon?: string },
+  ...hints: string[]
+): TipContent {
   return {
     title: item.name,
     sub: `${rarityName(item.rarity)}, item level ${item.level}`,
     titleClass: rarityClass(item.rarity),
-    lines: [...item.lines, ...item.affixes.map(affixRow), ...hints],
+    pic: item.defId && item.icon ? { item: item.defId, icon: item.icon, frame: rarityFrame(item.rarity) } : undefined,
+    lines: [...item.lines, ...(item.affixes.length > 0 ? [{ section: 'Rolled' }, ...item.affixes.map(affixRow)] : []), ...hints],
   };
 }
 
 // ---------- tooltips ----------
 
+/** The picture left of a tooltip's title (round 5 mockup `06-tooltips`). */
+export type TipPic =
+  | { hero: string; level?: number }
+  | { item: string; icon: string; frame?: string }
+  | { enemy: string; name: string; pact?: boolean }
+  | { icon: string; cls?: string };
+
 export interface TipContent {
   title: string;
-  /** Short line under the title, for example the rarity or the kind of talent. */
+  /** Short line under the title, for example the rarity or the kind of talent. Attribute names are coloured. */
   sub?: string;
   titleClass?: string;
+  pic?: TipPic;
   /** A number shown large at the right of the title (a stat's value). */
   value?: string;
   valueTone?: TipTone;
@@ -153,6 +165,43 @@ export function Rich({ text }: { text: string }) {
       {lead && <span className="t-lead">{lead[1]}: </span>}
       {parts}
     </>
+  );
+}
+
+/** A label with its value on the right, and an icon before the label when it has one. */
+function TipRowView({ row }: { row: TipRow }) {
+  return (
+    <div className="t-row">
+      <span className={row.labelCls}>
+        {row.icon && <Icon name={row.icon} />}
+        {row.label}
+      </span>
+      <b className={[row.tone ? `tone-${row.tone}` : '', row.cls ?? ''].join(' ').trim() || undefined}>{row.value}</b>
+    </div>
+  );
+}
+
+/** The picture left of the title: a hero's head with her level, an item in its rarity's frame, an enemy, or an icon. */
+function TipPicture({ pic }: { pic: TipPic }) {
+  if ('hero' in pic) {
+    return (
+      <Portrait heroId={pic.hero} className="chip t-pic">
+        {pic.level !== undefined && <span className="lv num">{pic.level}</span>}
+      </Portrait>
+    );
+  }
+  if ('item' in pic) {
+    return (
+      <span className={`medal t-pic ${pic.frame ?? ''}`}>
+        <ItemPic id={pic.item} icon={pic.icon} />
+      </span>
+    );
+  }
+  if ('enemy' in pic) return <EnemyIcon enemyId={pic.enemy} name={pic.name} pact={pic.pact} className="t-pic" />;
+  return (
+    <span className={`t-pic t-ico ${pic.cls ?? ''}`}>
+      <Icon name={pic.icon} />
+    </span>
   );
 }
 
@@ -236,18 +285,27 @@ export function Tooltip() {
   if (!state) return null;
   const { content } = state;
   // Centred on the element and kept inside the window.
-  const left = Math.max(8, Math.min(window.innerWidth - 288, state.x - 140));
+  const left = Math.max(8, Math.min(window.innerWidth - 308, state.x - 150));
   const place = flipped === state ? { top: state.yBelow + 8 } : { bottom: window.innerHeight - state.y + 8 };
   const lines = content.lines ?? [];
   const body = lines.filter((line) => !isHint(line));
   const hints = lines.filter(isHint);
   return (
-    <div ref={ref} className="tip" style={{ left, ...place }}>
-      <div className="t-hd">
-        <div className={`nm ${content.titleClass ?? ''}`}>{content.title}</div>
-        {content.value && <div className={`t-val ${content.valueTone ? `tone-${content.valueTone}` : ''}`}>{content.value}</div>}
+    <div ref={ref} className={`tip ${content.pic ? 'has-pic' : ''}`} style={{ left, ...place }}>
+      <div className="t-top">
+        {content.pic && <TipPicture pic={content.pic} />}
+        <div className="t-ttl">
+          <div className="t-hd">
+            <div className={`nm ${content.titleClass ?? ''}`}>{content.title}</div>
+            {content.value && <div className={`t-val ${content.valueTone ? `tone-${content.valueTone}` : ''}`}>{content.value}</div>}
+          </div>
+          {content.sub && (
+            <div className="sub">
+              <Rich text={content.sub} />
+            </div>
+          )}
+        </div>
       </div>
-      {content.sub && <div className="sub">{content.sub}</div>}
       {body.length > 0 && (
         <div className="lines">
           {body.map((line, i) =>
@@ -256,10 +314,7 @@ export function Tooltip() {
                 <Rich text={line} />
               </p>
             ) : 'label' in line ? (
-              <div key={i} className="t-row">
-                <span>{line.label}</span>
-                <b className={[line.tone ? `tone-${line.tone}` : '', line.cls ?? ''].join(' ').trim() || undefined}>{line.value}</b>
-              </div>
+              <TipRowView key={i} row={line} />
             ) : 'section' in line ? (
               <div key={i} className="t-sec">
                 {line.section}
@@ -270,6 +325,12 @@ export function Tooltip() {
                   <span key={chip.text} className={chip.tone ? `tone-${chip.tone}` : undefined}>
                     {chip.text}
                   </span>
+                ))}
+              </div>
+            ) : 'grid' in line ? (
+              <div key={i} className="t-grid">
+                {line.grid.map((row) => (
+                  <TipRowView key={row.label} row={row} />
                 ))}
               </div>
             ) : null,

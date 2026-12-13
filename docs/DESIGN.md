@@ -629,7 +629,14 @@ Consequences:
   blue) and its lead-in ("On hit:") in bold; a row is a label with its value
   at the right; a line that says what to press ("Click to ...") goes to an
   italic footer under a second rule. The hero card's stat tips are rows, one
-  fact each, with her current totals.
+  fact each, with her current totals. Since round 5 mockup `06-tooltips`
+  (asks A50, A52) a tooltip can carry a picture left of its title (a hero's
+  head with her level, an item in its rarity's frame, an enemy, or an
+  icon), its sub line colours an attribute name, a row can start with an
+  icon, a section heading stands under a rule, and a grid lays rows in two
+  columns. A contract's rows are its enemies, reward, slot level and rest,
+  each with its icon; a destination's are its waves away, level, then "On
+  success" (gold, experience, each rarity's odds) and "On failure".
 - **Item rarity (owner, 2026-12-12, ask A13: "look in azeroth survivors for
   rarity borders"):** items take WoW's rarity colours: Common white, Uncommon
   green, Rare blue, Epic purple, Legendary orange, on the name, the drop
@@ -902,12 +909,13 @@ the Builder tip once.
   the rest to the retune (section 3.7). The HUD names a hero's attack type
   on her card and Tavern offer in one colour per type (Light pale cyan,
   Heavy orange, Piercing green, Arcane violet, Celestial gold). Her
-  tooltip is in sections (ask A52, `heroTipLines` in
-  `src/ui/hud/matchup.ts`): main attribute in its colour, class (on a
-  Tavern offer), attack type in its colour, what she does (innate effects
-  under "Innate" on her card, the blurb on an offer), then "Damage vs
-  armour" as chips, green bonuses before red penalties, never one long
-  sentence. The enemy card has chips for its armour type (its
+  tooltip is in sections (ask A52, `heroTip` in `src/ui/hud/matchup.ts`):
+  her head and level by her name, under it her main attribute in its
+  colour and her class (and rarity on a Tavern offer), what she does
+  (innate effects under "Innate" on her card, the blurb on an offer), then
+  her attack type ("Heavy attack") over her damage against all six armour
+  types in two columns, each with its icon, above 100% green and below
+  red, never one long sentence. The enemy card has chips for its armour type (its
   column of the table on hover, best attack first, with the heroes of each
   attack type) and its pack's wave trait, and a line naming the heroes
   strong and weak against it. The wave plates name each enemy's armour
@@ -1125,10 +1133,10 @@ the Builder tip once.
   pays its rarity's price, affixes or not.
 - HUD: every item view and shop offer carries `level` and `affixes`,
   short lines such as "+12 Damage" or "+5% Attack speed" (`affixText`).
-  Every item tooltip (`itemTip` in `src/ui/hud/kit.tsx`) reads "Rarity ·
-  Item level N", then the item's own stats, then each affix as a row with
-  its amount in green; an Armoury offer's line ends with its affixes in
-  green.
+  Every item tooltip (`itemTip` in `src/ui/hud/kit.tsx`) shows the item's
+  picture in its rarity's frame by its name, reads "Rarity, item level N",
+  then the item's own stats, then "Rolled" over each affix as a row with
+  its amount in green.
 
 ### 3.4 Shop and economy
 
