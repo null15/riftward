@@ -229,10 +229,17 @@ ink skin (`.ink-front`, ask A26, DESIGN.md 3.0): full-bleed key art
 a WebGL2 shader while the title is open (`AnimatedKeyArt.tsx`, ask A32; its
 rig and blink textures come from `tools/art/keyrig.py`), a painted
 wordmark image (`src/ui/hud/tex/wordmark.webp`, ask A30), and Play and
-Settings, nothing else (ask A31). Settings (`Settings.tsx`) holds the sound
-levels, mute, the FPS readout and the controls. Play opens the camp
-(`Hub.tsx`): tabs for Adventure (world, tier and a dossier of the chosen
-Adventure), Runes, Progress, Prestige and Records, and Begin. Runes
+Settings, nothing else (ask A31). The camp and Settings are round 7's v10,
+"Rift light" (ask A56, DESIGN.md 3.0; `camp.css`, textures from
+`tools/art/camp.py`): Play opens the camp (`Hub.tsx`), the Crossroads
+projected as light on an iron table with each Adventure a pillar of light on
+the road (`CampMap.tsx`; the projection, the cameras and the layout are in
+`camp.ts`, tested against the mockup), the chosen Adventure's dossier with
+Begin, and a sigil rail that opens Runes, Progress, Prestige and Records as
+glass panels while the camera moves the map aside (`CampPanels.tsx`).
+Settings (`Settings.tsx`: sound levels, mute, the FPS readout, the controls)
+stands under the camp's gear (F10), over the bare projection from the
+title, and over the battlefield from the in-run menu. Runes
 (`src/data/runes.ts`, rules in `src/meta/runes.ts`; DESIGN.md 3.7) are
 equipped under a capacity; 44 of the 75 are cards that pair a bonus with a
 drawback (ask A34); their perks (`RunPerks`, `src/sim/perks.ts`) reach
@@ -258,9 +265,9 @@ pick is one graphite plate with her figure, three straight cards with the
 stats a talent changes as before and after on her (`statsWith`), and her
 talent path with Later (DESIGN.md, "Talent pick"). Every talent is a
 mechanic, not a stat line alone (ask A53; a test in
-`src/data/content.test.ts` holds every pool to it). The camp's Runes tab
-shows the equipped hand and the collection as cards, bonus in green and
-price in red. Since the third playtest the field also shows mana bars,
+`src/data/content.test.ts` holds every pool to it). The camp's Runes section
+shows the collection as glass tiles beside the hand and its capacity, bonus
+in green and price in red. Since the third playtest the field also shows mana bars,
 talent beacons, pads coloured by level and a marker for each move order;
 a damage meter replaces the after-wave summary and F2 toggles an FPS
 readout (DESIGN.md section 2; `docs/ASKS.md` rows 29 to 81).

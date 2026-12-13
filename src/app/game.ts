@@ -577,6 +577,7 @@ export function startGame(root: HTMLElement): void {
     },
     setMenu(open) {
       run.view.menuOpen = open;
+      run.view.menuSettings = false;
       refresh();
     },
     newRun(tier) {
@@ -619,16 +620,9 @@ export function startGame(root: HTMLElement): void {
     },
     setPanel(panel) {
       if (!run.view.titleOpen) {
-        // Settings from the in-run menu: the run waits under the front screens, which the back key returns from.
-        if (panel !== 'settings') return;
-        run.view.titleOpen = true;
-        run.view.menuOpen = false;
-        settingsFromRun = true;
-      } else if (settingsFromRun && panel !== 'settings') {
-        settingsFromRun = false;
-        run.view.titleOpen = false;
-        run.view.menuOpen = true;
-        run.view.panel = 'title';
+        // In a run, Settings opens in place of the in-run menu, over the battlefield (ask A56); the menu stays open
+        // under it, so the run keeps waiting, and any other panel goes back to the menu.
+        run.view.menuSettings = panel === 'settings' && run.view.menuOpen;
         refresh();
         return;
       }
@@ -637,7 +631,6 @@ export function startGame(root: HTMLElement): void {
       refresh();
     },
     toCamp() {
-      settingsFromRun = false;
       // Behind the camp waits a fresh first prep phase of the highest open Adventure, so Begin starts at once.
       replaceRun(highestTier(account, CONTENT.adventure.maxTier), true, 'camp');
     },
@@ -650,8 +643,6 @@ export function startGame(root: HTMLElement): void {
       refresh();
     },
   };
-  /** Settings was opened from the in-run menu, so leaving it goes back to that menu, not to the title. */
-  let settingsFromRun = false;
 
   // Every session opens on the title screen, over the highest Adventure the account may start.
   document.title = GAME_NAME;

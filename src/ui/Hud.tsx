@@ -12,6 +12,7 @@ import { MvpCutIn, TalentPick } from '@/ui/hud/Moments';
 import { MenuScreen, ResultScreen, Title } from '@/ui/hud/Screens';
 import { TopBar } from '@/ui/hud/TopBar';
 import { TipCallout } from '@/ui/hud/Tutorial';
+import { hudZoom } from '@/ui/hud/scale';
 import '@/ui/hud/hud.css';
 import type { HudActions, HudStore } from '@/ui/store';
 
@@ -39,7 +40,7 @@ interface HudScale {
  */
 function useHudScale(): HudScale {
   const measure = (): HudScale => {
-    const zoom = Math.min(1.5, Math.max(1, window.innerHeight / 860));
+    const zoom = hudZoom(window.innerHeight);
     return { zoom, width: window.innerWidth / zoom, height: window.innerHeight / zoom };
   };
   const [scale, setScale] = useState(measure);

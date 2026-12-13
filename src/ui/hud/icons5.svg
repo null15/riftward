@@ -35,4 +35,9 @@
 <symbol id="i-d-wastes" viewBox="0 0 24 24"><path fill="currentColor" d="M12 1.500c1 3.300 4.900 5.700 4.900 10.500 0 .9-.2 1.700-.5 2.500 1.100-.6 1.900-1.700 2.200-3 1.400 1.600 2.400 3.500 2.400 5.600 0 3.900-3.900 5.400-9 5.400s-9-1.500-9-5.400c0-3.500 2.700-5.300 3.700-8.100.6 1.500.7 3 .4 4.200 1.100-.8 1.700-2 1.700-3.600 0-3.400 2.200-5.400 3.200-8.100z"/></symbol>
 <symbol id="i-d-heart" viewBox="0 0 24 24"><path fill="currentColor" fill-rule="evenodd" d="M12 21.500L3 12.500C.8 10.300.8 6.800 3 4.700s5.700-2.100 7.900 0L12 5.800l1.100-1.100c2.200-2.100 5.700-2.100 7.900 0s2.200 5.600 0 7.800zM12 8.500l-3 3.500 3 4.500 3-4.500z"/></symbol>
 <symbol id="i-spoils" viewBox="0 0 24 24"><path fill="currentColor" d="M3 9.500C3 6.500 5 5 8 5h8c3 0 5 1.500 5 4.500V11H3zM3 12.500h7.500v2h3v-2H21V20H3z"/></symbol>
+<!-- The camp (ask A56, round 7 mockup v10): the Runes, Records and Progress sigils and the Ward's fort. -->
+<symbol id="i-rune" viewBox="0 0 24 24"><path fill="currentColor" fill-rule="evenodd" d="M12 1.500l7.500 10.500L12 22.500 4.500 12zm0 4.300L7.600 12 12 18.200 16.400 12z"/><path fill="currentColor" d="M11 8h2v8h-2zM9.200 10.600l1.300-1.400 4.300 4.200-1.300 1.400z"/></symbol>
+<symbol id="i-tome" viewBox="0 0 24 24"><path fill="currentColor" fill-rule="evenodd" d="M4 3h12.500L20 6.500V21H4zm2 2v14h12V7.300L15.700 5z"/><path fill="currentColor" d="M8 9h8v1.800H8zM8 12.500h8v1.800H8zM8 16h5v1.800H8z"/></symbol>
+<symbol id="i-fort" viewBox="0 0 24 24"><path fill="currentColor" d="M3 22V9h3v3h2.500V9h3v3h3V9h3v3H20V9h1v13h-7v-5a2 2 0 0 0-4 0v5z"/></symbol>
+<symbol id="i-ascend" viewBox="0 0 24 24"><path fill="currentColor" d="M12 2l5 6h-3.200v5h-3.600V8H7zM5 15h14v2H5zM7 19h10v2H7z"/></symbol>
 </svg>

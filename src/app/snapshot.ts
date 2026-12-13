@@ -120,6 +120,8 @@ export interface ViewState {
   titleOpen: boolean;
   /** Which front screen shows while `titleOpen`: the title, the camp (account and Adventure pick) or Settings. */
   panel: FrontPanel;
+  /** Settings is open over the in-run menu (`menuOpen` stays set, so the run waits). */
+  menuSettings: boolean;
   notice: string | null;
   /** The first-run tip to show, worked out by the app (src/app/tutorial.ts). */
   tip: TipView | null;
@@ -145,6 +147,7 @@ export function newViewState(): ViewState {
     menuOpen: false,
     titleOpen: false,
     panel: 'title',
+    menuSettings: false,
     notice: null,
     tip: null,
   };
@@ -715,6 +718,11 @@ export function accountView(account: Account, sim: Sim): AccountView {
       maxStars: RUNES.prestige.maxStars,
       needCleared: RUNES.prestige.needCleared,
       blocker: prestigeBlocker(account, RUNES),
+      track: Array.from({ length: RUNES.prestige.maxStars }, (_, i) => ({
+        star: i + 1,
+        capacity: capacity(RUNES, { ...runeOwner(account), prestige: i + 1 }),
+        runes: RUNES.runes.filter((r) => r.unlock.kind === 'prestige' && r.unlock.stars === i + 1).map((r) => r.id),
+      })),
     },
     runes: runesView(account),
   };
@@ -727,7 +735,7 @@ const TRACK_AHEAD = 6;
 function runeReward(runeId: string): RewardView {
   const rune = RUNES.runes.find((r) => r.id === runeId);
   const color = RUNES.schools.find((s) => s.id === rune?.school)?.color;
-  return { kind: 'rune', text: rune?.name ?? runeId, ...(rune ? { icon: rune.icon } : {}), ...(color ? { color } : {}) };
+  return { kind: 'rune', text: rune?.name ?? runeId, runeId, ...(rune ? { icon: rune.icon } : {}), ...(color ? { color } : {}) };
 }
 
 function rewardView(r: LevelReward, sim: Sim): RewardView {
@@ -799,6 +807,7 @@ function runesView(account: Account): RunesView {
       id: school.id,
       name: school.name,
       color: school.color,
+      icon: school.icon,
       runes: RUNES.runes
         .filter((r) => r.school === school.id)
         .map((r) => {
@@ -1108,7 +1117,14 @@ export function buildSnapshot(sim: Sim, view: ViewState, account: Account, prefs
     meter: meterView(sim, view),
     result: view.result,
     account: accountView(account, sim),
-    menu: { open: view.menuOpen, title: view.titleOpen, panel: view.panel, running: phase === 'prep' || phase === 'combat', settings: prefs },
+    menu: {
+      open: view.menuOpen,
+      title: view.titleOpen,
+      panel: view.panel,
+      running: phase === 'prep' || phase === 'combat',
+      settingsOpen: view.menuOpen && view.menuSettings,
+      settings: prefs,
+    },
     economy: economyView(sim),
   };
 }

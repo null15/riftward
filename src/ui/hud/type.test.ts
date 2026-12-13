@@ -6,7 +6,9 @@ import { describe, expect, it } from 'vitest';
  * The HUD's one type system (ask A35, DESIGN.md "Type"): two faces, five sizes, sentence case, no tracking. The owner
  * found the old mix of faces, sizes and tracked capitals "all over the place"; this keeps new rules on the scale.
  */
-const css = readFileSync(fileURLToPath(new URL('./hud.css', import.meta.url)), 'utf8');
+const read = (name: string) => readFileSync(fileURLToPath(new URL(name, import.meta.url)), 'utf8');
+/** The HUD, and the camp and Settings (camp.css, ask A56), which take the same five steps at the mockup's sizes. */
+const css = read('./hud.css') + read('./camp.css');
 const SIZE = /^var\(--fs-(title|head|value|body|cap)\)$/;
 
 describe('HUD type', () => {

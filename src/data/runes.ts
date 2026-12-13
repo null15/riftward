@@ -41,6 +41,8 @@ export interface SchoolDef {
   name: string;
   /** Accent of the school in the HUD. */
   color: string;
+  /** Symbol name in the HUD icon sheet: the school's filter in the camp's collection. */
+  icon: string;
 }
 
 export interface RunesDef {
@@ -70,10 +72,10 @@ const star = (stars: number): RuneUnlock => ({ kind: 'prestige', stars });
 
 export const RUNES: RunesDef = {
   schools: [
-    { id: 'coffers', name: 'Coffers', color: '#e8b54a' },
-    { id: 'command', name: 'Command', color: '#4fc3a1' },
-    { id: 'ward', name: 'Ward', color: '#7fa2ff' },
-    { id: 'rift', name: 'Pacts', color: '#e23fc6' },
+    { id: 'coffers', name: 'Coffers', color: '#e8b54a', icon: 'coins' },
+    { id: 'command', name: 'Command', color: '#4fc3a1', icon: 'crest' },
+    { id: 'ward', name: 'Ward', color: '#7fa2ff', icon: 'shield' },
+    { id: 'rift', name: 'Pacts', color: '#e23fc6', icon: 'portal' },
   ],
   runes: [
     // Coffers: gold at the start and gold that grows.

@@ -3,7 +3,8 @@ import { CONTENT } from '@/data';
 import { PROGRESSION } from '@/data/progression';
 import { newAccount } from '@/meta/account';
 import { createSim, dispatch, runHeadless, step, type Sim } from '@/sim';
-import { buildSnapshot, newViewState } from './snapshot';
+import { RUNES } from '@/data/runes';
+import { accountView, buildSnapshot, newViewState } from './snapshot';
 
 /** The HUD view model, built from real content without a browser. */
 
@@ -276,5 +277,27 @@ describe('HUD snapshot', () => {
     const bought = buildSnapshot(sim, newViewState(), account).stash.items.at(-1)!;
     expect(bought).toMatchObject({ defId: offer.defId, level: 1, affixes: offer.affixes });
     expect(JSON.parse(JSON.stringify(sent))).toEqual(sent);
+  });
+
+  it('gives the camp each star\'s capacity and runes, each school\'s icon and each first clear\'s rune ids (ask A56)', () => {
+    const sim = newSim();
+    const fresh = accountView(account, sim);
+    const p = fresh.prestige;
+    expect(p.track.map((t) => t.star)).toEqual(Array.from({ length: RUNES.prestige.maxStars }, (_, i) => i + 1));
+    // Each star adds its capacity on top of what the account's level gives now.
+    p.track.forEach((t) => expect(t.capacity).toBe(fresh.runes.capacity + t.star * RUNES.capacity.perPrestige));
+    for (const t of p.track) for (const id of t.runes) expect(RUNES.runes.find((r) => r.id === id)!.unlock).toEqual({ kind: 'prestige', stars: t.star });
+    expect(p.track.flatMap((t) => t.runes).length).toBe(RUNES.runes.filter((r) => r.unlock.kind === 'prestige').length);
+    for (const school of fresh.runes.schools) expect(school.icon).toBe(RUNES.schools.find((s) => s.id === school.id)!.icon);
+    const runeRewards = fresh.clears.flatMap((c) => c.rewards).filter((r) => r.kind === 'rune');
+    expect(runeRewards.length).toBeGreaterThan(0);
+    for (const r of runeRewards) expect(RUNES.runes.find((x) => x.id === r.runeId)!.name).toBe(r.text);
+  });
+
+  it('opens Settings over the in-run menu only while the menu is open', () => {
+    const sim = newSim();
+    expect(buildSnapshot(sim, { ...newViewState(), menuOpen: true }, account).menu.settingsOpen).toBe(false);
+    expect(buildSnapshot(sim, { ...newViewState(), menuOpen: true, menuSettings: true }, account).menu.settingsOpen).toBe(true);
+    expect(buildSnapshot(sim, { ...newViewState(), menuSettings: true }, account).menu.settingsOpen).toBe(false);
   });
 });

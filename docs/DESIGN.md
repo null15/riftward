@@ -268,7 +268,8 @@ Consequences:
     1273 CSS px, so below about 1300 its wings drop to icons and counts and
     the place to its crest (about 950 in all). The Portal window (513 CSS px
     tall) has about 340 between the band and the dock at 640: there it
-    covers the dock or scrolls. The camp tabs drop card columns.
+    covers the dock or scrolls. The camp tabs drop card columns (the camp
+    has since been replaced, ask A56: section 3.0).
   - Frames and the notes they answer: 01 type sheet and kit (A35, A40). 02a
     and 02b prep with nothing selected (A42, A43, A45: Start wave under "Wave
     5 of 25", the current wave left with icons and words, the next wave right
@@ -772,41 +773,65 @@ magenta blade across the window into the camp with a sword-draw sound
 rift-opening sound (`ui.begin`); both duck the music, and reduced motion
 keeps the sound without the wipe.
 
-**Settings** (`src/ui/hud/Settings.tsx`) is one framed sheet: Master, Music,
-Effects and Voices sliders, Mute (M) and the frame-rate readout (F2), and the
-controls. Opened from the in-run menu it returns to that menu.
+**The camp and Settings: Rift light (DECIDED, ask A56, 2026-12-13).** The owner asked for a complete
+overhaul of Settings and the camp, with no Kaede key art behind them (asks A54 and A55). Of round 6's ten
+concepts (`docs/mockups/hud6`) the owner chose 03, the Campaign map (Adventures as stops on a road, sections
+over the map, each Adventure's record and best clear time pinned to its stop), with 04's Runes page; of
+round 7's ten materials for that camp (`docs/mockups/hud7`) the owner picked v10, "Rift light at night"
+("10, rift light for sure, implement it"). Built from `docs/mockups/hud7/notes/v10.md` and its frames:
 
-**Redesign under way (OPEN, asks A54 and A55, 2026-12-13):** the owner asked for a complete overhaul of
-Settings and the camp's five tabs, with no Kaede key art behind them. Of round 6's ten concepts
-(`docs/mockups/hud6`) the owner chose 03, the Campaign map (Adventures as stops on a road, sections as
-drawers over the map, each Adventure's record and best clear time pinned to its stop), with 04's Runes page
-(the collection as cards beside the hand and its capacity bar) in place of 03's rune tray. Round 7
-(`docs/mockups/hud7`) shows that camp in ten materials for the owner to pick the look; until then the camp
-below stands.
-
-**The camp** (`src/ui/hud/Hub.tsx`, ask A31) is what Play opens, before any
-run: five tabs over the dimmed key art, the account chip (level diamond,
-title, XP bar, stars) at the top right, and a footer with the chosen
-Adventure and Begin. Q and E or 1 to 5 switch tabs, the arrows pick the
-Adventure, Enter begins on the Adventure tab, Escape goes back to the title.
-
-- **Adventure:** the world (one so far: its map drawn from the map data, and
-  its ground in numbers), the ten Adventures as rows, and the chosen one's
-  dossier: enemy HP, extra enemies, affixes drawn and waves; a 25-wave
-  timeline with the elites, bosses and the final boss marked and the best
-  wave reached lit; the affixes, as five pips with as many lit as the run
-  draws ("N of 5", ask A38; the pool is in the tooltip); the account's
-  record on it. It never lists which enemies come (ask A37: the waves are
-  random, so the player adapts). What a clear unlocks is
-  not shown here (owner: "stop mixing stuff like adventure 2 saying it
-  unlocks X hero ... All this stuff is in the progression tab"); it lives on
-  Progress.
+- **Material:** a dark iron table; on it the Crossroads projected as light; everything that is read stands
+  flat in front on smoked obsidian glass with etched, faintly glowing edges, and every word and number sits
+  in a calm near-black well. Sixteen textures from `tools/art/camp.py` (`src/ui/hud/tex/camp-*.webp`,
+  0.9 MB together); the stylesheet is `src/ui/hud/camp.css`. Nothing over the battlefield blurs: no
+  backdrop-filter and no filters, so the glass is 93% opaque and every glow is a box shadow or stacked
+  strokes.
+- **Stage:** the camp is laid out in the mockup's units, 1080 tall and at least 1728 wide, zoomed to the
+  window (`stageSize` in `src/ui/hud/camp.ts`); the five type steps take the mockup's sizes there (44, 30,
+  23, 19 and 16). A wider window gets more room beside the map, a taller one more room under it.
+- **Map:** a contour wireframe of the island on a plane tilted in CSS 3D (perspective 2300), the road one
+  arc of light from the Ward round the west to the rift: teal to the last clear, violet to the open stop, a
+  dim dash beyond. Each Adventure is a pillar of light standing on the road (`src/ui/hud/CampMap.tsx`):
+  cleared a short teal pillar with a check, open a tall violet-white one, locked a low dim one with a lock.
+  The pillars are drawn flat and upright where the plane projects their foot (`project` and `pillars` in
+  `camp.ts`, tested against the mockup's own points). Clicking a stop chooses it; a locked stop's tooltip
+  says which clear opens it.
+- **Camera:** each section moves the map out of its panel's way (a 620 ms tween in requestAnimationFrame
+  that writes transforms, never a React render; a jump under reduced motion): Progress swings it right,
+  Records left, Prestige sinks it under the panel, Runes turns it a quarter into an arch along the top with
+  the pillars low. What is pinned to the stops hides while the camera moves.
+- **Chrome:** Back (Esc) with the world's name and numbers top left; the account (level, title, XP) and the
+  gear (F10) top right; the keys bottom left; the legend (cleared, open, locked) bottom right; the sigil
+  rail bottom centre, four etched medallions with their keys and one number each (Runes 2, Progress 3,
+  Prestige 4, Records 5), centred under what is left of the map. Each section hides the chrome its panel
+  needs (frames 03 to 08).
+- **Adventure:** the chosen Adventure's dossier stands beside the map, tied to its pillar by a thread of
+  light: enemy HP, extra enemies and waves; the affixes as five pips with as many lit as the run draws
+  (ask A38); runs, wins and the fastest win; the 25 waves lit to the best wave reached, with the elites,
+  bosses and the final boss marked; Runes (2) with the hand's capacity, and Begin (Enter). It never lists
+  which enemies come (ask A37) nor what a clear unlocks (Progress has that).
 - **Runes:** see section 3.7, "Runes".
-- **Progress:** level, title and XP, a track of every level and what each
-  gives (rune capacity, a rune, a hero, a title), and the next capacity,
-  title and hero (a hero a clear unlocks shows here with its Adventure).
-- **Prestige:** the stars, what prestige needs, gives, resets and keeps.
-- **Records:** lifetime numbers, heroes and recent runs.
+- **Progress:** level, title and XP; the next capacity, title and hero; every level's rewards (the levels
+  more than five under the account's folded into one line) and each Adventure's first clear. The pointer
+  on a first clear shows its rewards (each rune with its bonus) and a dashed thread to its pillar.
+- **Prestige:** the stars and what prestige needs; each star's capacity and runes (the next is what this
+  prestige gives); what it resets and keeps; the button asks for a second press within 3 s, and while it is
+  armed the map shows the road after the reset (stop 1 open, every stop that loses its clear badged).
+- **Records:** each Adventure's record floats beside its pillar on a thread (wins of runs and the fastest
+  win, or the best wave, or No runs); the panel has the lifetime numbers, a record per hero and the recent
+  runs; the pointer on a run rings its pillar.
+- **Settings** (`src/ui/hud/Settings.tsx`): an etched glass panel with Master, Music, Effects and Voices as
+  sliders with diamond thumbs (the value shows over the thumb while it is dragged), Mute (M) and the
+  frame-rate readout (F2) as switches, and the ten controls with their keys. In the camp it stands under the
+  gear with a notch toward it and a small plate beside the chosen pillar keeps Begin; from the title it
+  stands over the camp's bare projection; from the in-run menu it stands centred over the battlefield on a
+  light scrim and returns to that menu.
+
+Keys in the camp: Escape closes Settings, then the open section, then the dossier, then goes back to the
+title; 1 shows the map, 2 to 5 open and close the sections; the arrows pick the Adventure; Enter begins
+wherever Begin shows (on Prestige it presses the prestige button); Q and E step the Runes filter; F10 opens
+and closes Settings. Every control is a real button, so the HUD's hover and click sounds and the refusal
+sound (`aria-disabled`) reach it.
 
 Begin starts the chosen Adventure on a run that is already built. The in-run
 menu and the result screen stay graphite windows over the dimmed game; the
@@ -1823,7 +1848,7 @@ rules in `src/sim/expeditions.ts`, numbers in `BALANCE.expedition`.
   im thinking of runes and u can equip runes/modules instead so it gives more
   freedom and creativeness on how u wanna play"). They replace the A16 talent
   tree. Each rune costs capacity; the account equips any owned runes that fit,
-  in the camp's Runes tab, and changes them freely between runs. A run uses
+  in the camp's Runes section, and changes them freely between runs. A run uses
   the set equipped when it begins. Data: `src/data/runes.ts`; rules:
   `src/meta/runes.ts`.
   - Capacity: 3, plus 1 at account levels 3, 6, 9, 12, 15, 18, 21 and 24,
@@ -1874,20 +1899,23 @@ rules in `src/sim/expeditions.ts`, numbers in `BALANCE.expedition`.
   - A click equips or takes off; a locked rune's tooltip says how to unlock
     it. A stored set is repaired on load (unknown, locked or unaffordable
     runes drop, pacts first so their capacity counts).
-  - The Runes tab is laid out as cards (round 5 mockup 09, ask A34). Top:
-    the hand, with the capacity used and its bar, the level that adds the
-    next point, Clear, then the equipped cards and one empty card per free
-    point; past three free points one empty card gives the count ("10
-    capacity free"), and past five cards in all the hand shows small cards
-    (cost, icon, name; the rest in the tooltip) in two rows, so a level 24
-    hand of eleven fits 1024 by 640. Below: the collection, filtered by school (each tab counts owned
-    of total), owned runes first, equipped ones left out. A card shows its
-    cost top left (a pact's gift as "+N" in green), its school's icon in a
-    disc, its name, each sentence of the bonus in green and of the drawback
-    in red, and for a locked rune its icon is a lock and the last line says
-    how to earn it. The collection's rows take the height of their tallest
-    card (`grid-auto-rows: max-content`; with `auto` a grid of fixed height
-    keeps every row at the cards' minimum and long text spills).
+  - The camp's Runes section (ask A56, round 6 mockup 04 in round 7's v10
+    material; it replaces round 5 mockup 09's tab): the map turns into an
+    arch along the top with a small plate that keeps the chosen Adventure
+    and Begin, and under it two glass panels. Left, the collection as glass
+    tiles, three rows in view and the rest scrolling, filtered by school
+    (All and each school with its icon and owned of total; Q and E step
+    through them), runes in the hand first, then owned, then locked. A tile
+    shows its cost in a gem (a pact's gift as "+N" in green), its name, each
+    sentence of the bonus in green and of the drawback in red, its glyph
+    etched large, "In hand" when equipped, and for a locked rune a lock and
+    how to earn it. Right, the hand: the count, Clear, the capacity used of
+    the total in one cell per point, and the equipped runes as rows by
+    school, each with a remove cross (disabled where a pact holds other
+    runes). The pointer on a rune that can go on lifts its tile with
+    "+ Add", shows it in the hand as a dashed row and stripes the cells it
+    would take (or, for a pact, the cells it frees); on one that cannot, the
+    tile says why. A click puts it on.
   - Perks reach the sim as plain numbers on `SimOptions` (`RunPerks` in
     `src/sim/perks.ts`, with the arithmetic beside them); hero perks enter
     as `StatModifier` values in `deriveHeroStats`. No runes give the same run

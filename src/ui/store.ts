@@ -548,6 +548,8 @@ export interface RewardView {
   kind: 'capacity' | 'rune' | 'hero' | 'title' | 'tier' | 'prestige';
   text: string;
   heroId?: string;
+  /** A rune reward's id, to find its bonus in `RunesView`. */
+  runeId?: string;
   /** A rune's icon and its school's colour. */
   icon?: string;
   color?: string;
@@ -608,6 +610,15 @@ export interface PrestigeView {
   needCleared: number;
   /** Why the account may not prestige now, or null when it may. */
   blocker: string | null;
+  /** Every star from 1 to `maxStars`: the rune capacity at the account's level with that many stars, and the runes it unlocks. */
+  track: PrestigeStarView[];
+}
+
+export interface PrestigeStarView {
+  star: number;
+  capacity: number;
+  /** Rune ids this star unlocks. */
+  runes: string[];
 }
 
 /** The account's runes (DESIGN.md section 3.7, "Runes"). */
@@ -629,6 +640,8 @@ export interface RuneSchoolView {
   id: string;
   name: string;
   color: string;
+  /** Symbol name in the HUD icon sheet. */
+  icon: string;
   runes: RuneView[];
 }
 
@@ -688,6 +701,8 @@ export interface MenuView {
   panel: FrontPanel;
   /** A run is in progress, so starting another one abandons it. */
   running: boolean;
+  /** Settings is open over the in-run menu (the run waits under it, the battlefield still drawn). */
+  settingsOpen: boolean;
   settings: SettingsView;
 }
 

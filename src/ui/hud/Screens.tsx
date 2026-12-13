@@ -2,9 +2,8 @@ import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } f
 import { GAME_NAME } from '@/ui/brand';
 import { useActions, useSection } from '@/ui/context';
 import type { AccountView } from '@/ui/store';
-import { Stars } from './Account';
 import { Hub } from './Hub';
-import { SettingsSheet } from './Settings';
+import { RunSettings } from './Settings';
 import { AnimatedKeyArt } from './AnimatedKeyArt';
 import { Icon, KEY_ART, KEY_BLINK, KEY_RIG, WORDMARK } from './kit';
 
@@ -13,6 +12,17 @@ import { Icon, KEY_ART, KEY_BLINK, KEY_RIG, WORDMARK } from './kit';
 const whole = new Intl.NumberFormat('en-US', { maximumFractionDigits: 0 });
 /** How long a pressed "Start" that would abandon a run waits for the second press, in milliseconds. */
 const ARM_MS = 3000;
+
+/** Prestige stars in a row, lit for each one earned. */
+function Stars({ count, max }: { count: number; max?: number }) {
+  return (
+    <span className="pstars" aria-label={`${count} prestige ${count === 1 ? 'star' : 'stars'}`}>
+      {Array.from({ length: max ?? count }, (_, i) => (
+        <Icon key={i} name="star" className={i < count ? 'on' : ''} />
+      ))}
+    </span>
+  );
+}
 
 function AccountLine({ account }: { account: AccountView }) {
   return (
@@ -34,7 +44,7 @@ function AccountLine({ account }: { account: AccountView }) {
 /**
  * The front screens (asks A26, A30, A31). The title is the key art and a lockup in its lower left: the painted
  * wordmark over two buttons, Play and Settings, and nothing else. Play opens the camp (`Hub.tsx`), where the account
- * lives and Begin starts a run; Settings opens over the same art. The arrows move between the two buttons, Enter
+ * lives and Begin starts a run; Settings opens over the camp's bare projection (ask A56). The arrows move between the two buttons, Enter
  * presses, Escape comes back to Play.
  */
 export function Title() {
@@ -115,7 +125,7 @@ export function Title() {
         </div>
       )}
       {panel === 'camp' && <Hub />}
-      {panel === 'settings' && <SettingsSheet />}
+      {panel === 'settings' && <Hub mode="title-settings" />}
     </div>
   );
 }
@@ -147,6 +157,8 @@ export function MenuScreen() {
   const menu = useSection('menu');
   const { setMenu, setPanel, toCamp } = useActions();
   if (!menu.open || menu.title) return null;
+  // Settings stands in the menu's place over the battlefield; leaving it comes back here.
+  if (menu.settingsOpen) return <RunSettings />;
   return (
     <div className="modal pe">
       <section className="plate sheet menu" aria-label="Menu">
