@@ -1011,6 +1011,8 @@ export function economyView(sim: Sim): EconomyView {
   };
 }
 
+const KIND_ORDER = { boss: 0, elite: 1, regular: 2 } as const;
+
 function waveView(sim: Sim, makeup: WaveMakeup): NextWaveView {
   const s = sim.state;
   // The running wave counts down each kind (round 5 mockup `08-combat`): on the road plus still in the rift.
@@ -1018,13 +1020,15 @@ function waveView(sim: Sim, makeup: WaveMakeup): NextWaveView {
   return {
     wave: makeup.wave,
     kind: makeup.kind,
-    enemies: makeup.enemies.map((e) => {
+    // Bosses and elites first, so a busy wave never hides one behind "+N" in the dock.
+    enemies: [...makeup.enemies].sort((a, b) => KIND_ORDER[sim.enemyDefs.get(a.enemyId)!.kind] - KIND_ORDER[sim.enemyDefs.get(b.enemyId)!.kind]).map((e) => {
       const trait = e.trait === null ? undefined : sim.traitDefs.get(e.trait);
       let left: number | null = null;
       let hp: number | null = null;
       if (running) {
-        const alive = s.enemies.filter((x) => x.defId === e.enemyId && x.hp > 0);
-        left = alive.length + s.spawns.slice(s.spawnCursor).filter((x) => x.enemyId === e.enemyId).length;
+        // A kind can come in two packs (with and without a wave trait): each row counts its own pack.
+        const alive = s.enemies.filter((x) => x.defId === e.enemyId && x.trait === e.trait && x.hp > 0);
+        left = alive.length + s.spawns.slice(s.spawnCursor).filter((x) => x.enemyId === e.enemyId && (x.trait ?? null) === e.trait).length;
         if (sim.enemyDefs.get(e.enemyId)!.kind !== 'regular' && alive.length > 0) {
           hp = alive.reduce((n, x) => n + x.hp, 0) / alive.reduce((n, x) => n + x.maxHp, 0);
         }

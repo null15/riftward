@@ -559,7 +559,9 @@ Consequences:
   (Space) and one button per speed (1x, 2x, 3x, the current one lit), and
   each kind on the left counts down how many are left on the road or still
   to come out of the rift, turns to a check once none are, and an elite or
-  boss on the road shows its health as a bar under its icon. Enemy icons are rendered from each
+  boss on the road shows its health as a bar under its icon. Bosses and
+  elites come first in the list, so "+N" never hides one, and their kind
+  is the band's tag (the title has no line of its own under it). Enemy icons are rendered from each
   kind's own field model (`tools/art/enemy-icons.html`, encoded by
   `tools/art/enemy-icons.py` into `src/ui/hud/art/enemies/`, 128 px with a
   dark outline; `EnemyIcon` in `kit.tsx`); enemies a signed contract adds

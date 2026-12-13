@@ -410,7 +410,7 @@ function ItemsCell() {
             onClick={() => setPage((at + 1) % pages)}
             {...tipProps({
               title: `${sorted.length} items`,
-              lines: [`Page ${at + 1} of ${pages}.`, 'Click for the next page.', { hint: 'The Armoury shows them all.' }],
+              lines: [`Page ${at + 1} of ${pages}.`, 'Click for the next page.', { hint: 'Select a hero to see them all at once.' }],
             })}
           >
             <span className="num">+{sorted.length - shown.length}</span>

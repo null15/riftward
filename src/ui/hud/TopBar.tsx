@@ -1,8 +1,6 @@
 import { useActions, useSection } from '@/ui/context';
 import { Icon, tipProps } from './kit';
 
-const KIND_LINE: Record<string, string> = { elite: 'An elite joins this wave', boss: 'Boss wave', final: 'The final boss' };
-
 /**
  * One row across the top, in every mode: the place and Adventure tier, talents
  * waiting, the wave, then gold, lives, enemies left and contracts signed, and
@@ -12,7 +10,6 @@ export function TopBar() {
   const top = useSection('top');
   const { command } = useSection('economy');
   const { setMenu, openBuilding } = useActions();
-  const kindLine = KIND_LINE[top.waveKind];
   const lowLives = top.baseHp <= top.maxBaseHp / 4;
   return (
     <>
@@ -61,7 +58,7 @@ export function TopBar() {
           <span className="cap title">
             Wave <span className="num">{top.wave}</span> of <span className="num">{top.totalWaves}</span>
           </span>
-          {kindLine && <span className="sub">{kindLine}</span>}
+          {/* The wave's kind (Elite, Boss) is a tag in the wave band under the title: a line here ran into it. */}
         </div>
 
         <div className="tb-right">
