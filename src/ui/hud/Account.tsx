@@ -182,19 +182,6 @@ function LevelCard({ step }: { step: LevelStepView }) {
 }
 
 /** Every Adventure: open or not, how hard, what clearing it gives and the account's record on it. */
-/** A rune's cost as capacity pips; a pact that gives capacity shows a plus and its number. */
-function Cost({ cost }: { cost: number }) {
-  if (cost < 0) return <span className="rcost give num">+{-cost}</span>;
-  if (cost === 0) return <span className="rcost free">Free</span>;
-  return (
-    <span className="rcost" aria-label={`Costs ${cost}`}>
-      {Array.from({ length: cost }, (_, i) => (
-        <i key={i} />
-      ))}
-    </span>
-  );
-}
-
 function runeTip(r: RuneView): TipContent {
   const lines: TipLine[] = [r.text];
   if (r.drawback) lines.push({ label: 'Price', value: r.drawback, tone: 'bad' });
@@ -204,78 +191,132 @@ function runeTip(r: RuneView): TipContent {
   return { title: r.name, sub: r.cost < 0 ? `Pact, gives ${-r.cost} capacity` : `${r.drawback ? 'Pact' : 'Rune'}, costs ${r.cost}`, lines };
 }
 
+/** A rune's text as lines, one sentence each, without the closing full stops (round 5 mockup `09-runes`). */
+function sentences(text: string): string[] {
+  return text
+    .split(/(?<=\.)\s+/)
+    .map((t) => t.replace(/\.$/, '').trim())
+    .filter((t) => t.length > 0);
+}
+
+/** A rune as a card (ask A34: "They're like cards"): cost, icon, name, the bonus in green and the price in red. */
+function RuneCard({ r, hand = false }: { r: RuneView; hand?: boolean }) {
+  const { toggleRune } = useActions();
+  return (
+    <button
+      type="button"
+      aria-pressed={r.equipped}
+      aria-disabled={r.block !== null}
+      className={`rcard ${r.equipped ? 'on' : ''} ${r.owned ? '' : 'locked'} ${hand ? 'hand' : ''}`}
+      style={{ '--sc': r.color } as CSSProperties}
+      onClick={() => toggleRune(r.id)}
+      {...tipProps(runeTip(r))}
+    >
+      <span className={`rc-cost num ${r.cost < 0 ? 'give' : ''}`}>{r.cost < 0 ? `+${-r.cost}` : r.cost}</span>
+      <span className="rc-ico">{r.owned ? <Icon name={r.icon} /> : <Icon name="lock" />}</span>
+      <span className="rc-nm">{r.name}</span>
+      <span className="rc-lines">
+        {sentences(r.text).map((t) => (
+          <span key={t} className="good">
+            {t}
+          </span>
+        ))}
+        {r.drawback &&
+          sentences(r.drawback).map((t) => (
+            <span key={t} className="bad">
+              {t}
+            </span>
+          ))}
+      </span>
+      {!r.owned && <span className="rc-unlock">{r.unlock}</span>}
+    </button>
+  );
+}
+
+type RuneFilter = 'all' | string;
+
 /**
- * The runes (ask A31): capacity at the top, the equipped set on the left, every rune by school on the right.
- * A click puts a rune on or takes it off; changes are saved at once and apply from the next run.
+ * The runes (asks A31 and A34, round 5 mockup `09-runes`): the equipped set as a hand of cards with the capacity
+ * beside it, then the collection as cards, filtered by school, the owned ones first. A click puts a rune on or
+ * takes it off; changes are saved at once and apply from the next run.
  */
 export function RunesPane({ account }: { account: AccountView }) {
-  const { toggleRune, clearRunes } = useActions();
+  const { clearRunes } = useActions();
+  const [filter, setFilter] = useState<RuneFilter>('all');
   const v = account.runes;
   const all = v.schools.flatMap((s) => s.runes);
   const equipped = v.equipped.map((id) => all.find((r) => r.id === id)).filter((r): r is RuneView => r !== undefined);
+  const shown = (filter === 'all' ? all : (v.schools.find((s) => s.id === filter)?.runes ?? [])).filter((r) => !r.equipped);
+  const collection = [...shown.filter((r) => r.owned), ...shown.filter((r) => !r.owned)];
+  const used = Math.max(0, v.used);
   return (
     <div className="pane runes">
-      <div className="rhead">
-        <div className="rcap">
-          <span className="fl">Capacity</span>
+      <section className="rhand" aria-label="Equipped">
+        <div className="rh-info">
+          <span className="rh-ttl">Equipped</span>
           <span className="rcv num">
-            <b>{Math.max(0, v.used)}</b> / {v.capacity}
+            <b>{used}</b> / {v.capacity} <span className="sub small">capacity</span>
           </span>
-          <Segs value={Math.max(0, v.used)} max={Math.max(1, v.capacity)} n={Math.max(1, v.capacity)} color="var(--rift)" />
+          <Segs value={used} max={Math.max(1, v.capacity)} n={Math.max(1, v.capacity)} color="var(--rift)" />
+          {v.nextCapacity && (
+            <span className="rh-next sub small">
+              <Icon name="up" />
+              Level <span className="num">{v.nextCapacity}</span> +1
+            </span>
+          )}
+          <button type="button" className="btn small" aria-disabled={equipped.length === 0} onClick={clearRunes}>
+            Clear
+          </button>
         </div>
-        <Fact label="Owned" value={`${v.owned} / ${v.total}`} />
-        <Fact label="More capacity" value={v.nextCapacity ? `Level ${v.nextCapacity}` : '–'} sub="and each prestige star" />
-        <button type="button" className="btn" aria-disabled={equipped.length === 0} onClick={clearRunes}>
-          Clear
-        </button>
-      </div>
-      <div className="rbody">
-        <section className="requip" aria-label="Equipped">
-          <span className="fl">Equipped</span>
-          {equipped.length === 0 && <span className="none">None</span>}
+        <div className="rh-cards">
           {equipped.map((r) => (
-            <button
-              key={r.id}
-              type="button"
-              className={`req ${r.drawback ? 'pact' : ''}`}
-              style={{ '--sc': r.color } as CSSProperties}
-              aria-disabled={r.block !== null}
-              onClick={() => toggleRune(r.id)}
-              {...tipProps(runeTip(r))}
-            >
-              <Icon name={r.icon} />
-              <span className="rq">
-                <b>{r.name}</b>
-                <span className="ell">{r.text}</span>
-                {r.drawback && <span className="ell bad">{r.drawback}</span>}
-              </span>
-              <Cost cost={r.cost} />
-            </button>
+            <RuneCard key={r.id} r={r} hand />
           ))}
-        </section>
-        <div className="rschools">
-          {v.schools.map((school) => (
-            <section key={school.id} className="rschool" style={{ '--sc': school.color } as CSSProperties} aria-label={school.name}>
-              <span className="rsn">{school.name}</span>
-              {school.runes.map((r) => (
-                <button
-                  key={r.id}
-                  type="button"
-                  aria-pressed={r.equipped}
-                  aria-disabled={r.block !== null}
-                  className={`rtile ${r.equipped ? 'on' : ''} ${r.owned ? '' : 'locked'}`}
-                  onClick={() => toggleRune(r.id)}
-                  {...tipProps(runeTip(r))}
-                >
-                  <span className="ri">{r.owned ? <Icon name={r.icon} /> : <Icon name="lock" />}</span>
-                  <span className="rn ell">{r.name}</span>
-                  <Cost cost={r.cost} />
-                </button>
-              ))}
-            </section>
+          {Array.from({ length: Math.max(equipped.length === 0 ? 1 : 0, v.capacity - used) }, (_, i) => (
+            <span key={`e${i}`} className="rcard empty" aria-hidden="true">
+              {equipped.length === 0 && i === 0 && <span className="sub small">Click a rune below to equip it</span>}
+            </span>
           ))}
         </div>
-      </div>
+      </section>
+      <section className="rcoll" aria-label="Collection">
+        <div className="rc-hd">
+          <span className="rh-ttl">Collection</span>
+          <div className="rc-filters" role="tablist" aria-label="Schools">
+            <button type="button" role="tab" aria-selected={filter === 'all'} className={`rc-f ${filter === 'all' ? 'on' : ''}`} onClick={() => setFilter('all')}>
+              All
+            </button>
+            {v.schools.map((sc) => (
+              <button
+                key={sc.id}
+                type="button"
+                role="tab"
+                aria-selected={filter === sc.id}
+                className={`rc-f ${filter === sc.id ? 'on' : ''}`}
+                style={{ '--sc': sc.color } as CSSProperties}
+                onClick={() => setFilter(sc.id)}
+              >
+                <i />
+                {sc.name}
+                <span className="num">
+                  {sc.runes.filter((r) => r.owned).length}/{sc.runes.length}
+                </span>
+              </button>
+            ))}
+          </div>
+          <span className="rc-owned sub small">
+            Owned{' '}
+            <b className="num">
+              {v.owned} / {v.total}
+            </b>
+          </span>
+        </div>
+        <div className="rgrid">
+          {collection.map((r) => (
+            <RuneCard key={r.id} r={r} />
+          ))}
+        </div>
+      </section>
     </div>
   );
 }

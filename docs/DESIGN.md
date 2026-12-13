@@ -1843,6 +1843,17 @@ rules in `src/sim/expeditions.ts`, numbers in `BALANCE.expedition`.
   - A click equips or takes off; a locked rune's tooltip says how to unlock
     it. A stored set is repaired on load (unknown, locked or unaffordable
     runes drop, pacts first so their capacity counts).
+  - The Runes tab is laid out as cards (round 5 mockup 09, ask A34). Top:
+    the hand, with the capacity used and its bar, the level that adds the
+    next point, Clear, then the equipped cards and one empty card per free
+    point. Below: the collection, filtered by school (each tab counts owned
+    of total), owned runes first, equipped ones left out. A card shows its
+    cost top left (a pact's gift as "+N" in green), its school's icon in a
+    disc, its name, each sentence of the bonus in green and of the drawback
+    in red, and for a locked rune its icon is a lock and the last line says
+    how to earn it. The collection's rows take the height of their tallest
+    card (`grid-auto-rows: max-content`; with `auto` a grid of fixed height
+    keeps every row at the cards' minimum and long text spills).
   - Perks reach the sim as plain numbers on `SimOptions` (`RunPerks` in
     `src/sim/perks.ts`, with the arithmetic beside them); hero perks enter
     as `StatModifier` values in `deriveHeroStats`. No runes give the same run

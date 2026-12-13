@@ -903,45 +903,51 @@
 .hud .acc .hst b { font-weight: 600; color: var(--ivory); text-align: right; }
 
 
-/* Runes (ask A31): capacity on top, the equipped set on the left, the four schools as columns of rune tiles. */
+/* Runes (asks A31 and A34, round 5 mockup 09): the equipped set as a hand of cards, then the collection as cards. */
 .hud .acc .pane.runes { gap: 14px; }
-.hud .acc .rhead { display: flex; align-items: center; gap: 34px; padding: 10px 18px; background: rgba(12, 9, 20, 0.55); box-shadow: inset 0 0 0 1px var(--edge); }
-.hud .acc .rcap { display: flex; flex-direction: column; gap: 4px; width: 280px; }
-.hud .acc .rcap .fl { display: flex; justify-content: space-between; }
+.hud .acc .rhand { display: grid; grid-template-columns: 190px minmax(0, 1fr); gap: 16px; flex: none; padding: 12px 14px; background: rgba(12, 9, 20, 0.55); box-shadow: inset 0 0 0 1px var(--edge); }
+.hud .acc .rh-info { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; }
+.hud .acc .rh-ttl { font: 600 var(--fs-head)/1 var(--fc); color: var(--ivory); }
 .hud .acc .rcv { font: 700 var(--fs-body)/1 var(--f); color: var(--dim); }
 .hud .acc .rcv b { font: 600 var(--fs-head)/1 var(--fc); color: #fff; }
-.hud .acc .rcap .segs { height: 8px; margin: 4px 0 0; }
-.hud .acc .rhead .btn { margin-left: auto; }
-.hud .acc .rbody { flex: 1; display: grid; grid-template-columns: minmax(200px, 250px) minmax(0, 1fr); gap: 16px; min-height: 0; }
-.hud .acc .requip { display: flex; flex-direction: column; gap: 6px; min-height: 0; overflow: auto; padding: 10px; background: rgba(12, 9, 20, 0.55);
-  box-shadow: inset 0 0 0 1px var(--edge); }
-.hud .acc .requip .none { padding: 6px 2px; font: 600 var(--fs-cap)/1.4 var(--f); color: var(--dim); }
-.hud .acc .req { display: grid; grid-template-columns: 22px minmax(0, 1fr) auto; align-items: center; gap: 10px; flex: none; padding: 8px 10px; text-align: left;
-  background: color-mix(in srgb, var(--sc) 12%, #110c1b); box-shadow: inset 2px 0 0 var(--sc), inset 0 0 0 1px color-mix(in srgb, var(--sc) 45%, transparent); }
-.hud .acc .req:hover { box-shadow: inset 2px 0 0 var(--sc), inset 0 0 0 1px var(--sc); }
-.hud .acc .req > .ico { width: 20px; height: 20px; fill: var(--sc); }
-.hud .acc .req .rq { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
-.hud .acc .req .rq b { font: 700 var(--fs-cap)/1.1 var(--f); color: #fff; }
-.hud .acc .req .rq .ell { font: 600 var(--fs-cap)/1.2 var(--f); color: var(--dim); }
-.hud .acc .req .rq .bad { color: #ff9a8a; }
-.hud .acc .rschools { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; min-height: 0; }
-.hud .acc .rschool { display: flex; flex-direction: column; gap: 4px; min-height: 0; overflow: auto; padding: 8px; background: rgba(12, 9, 20, 0.55);
-  box-shadow: inset 0 2px 0 var(--sc), inset 0 0 0 1px var(--edge); }
-.hud .acc .rsn { padding: 2px 4px 6px; font: 700 var(--fs-cap)/1 var(--f); color: var(--sc); }
-.hud .acc .rtile { display: grid; grid-template-columns: 18px minmax(0, 1fr) auto; align-items: center; gap: 8px; flex: none; height: 30px; padding: 0 8px; text-align: left;
-  background: rgba(255, 255, 255, 0.035); box-shadow: inset 0 0 0 1px transparent; transition: background 120ms ease-out, box-shadow 120ms ease-out; }
-.hud .acc .rtile .ri .ico { display: block; width: 16px; height: 16px; fill: var(--sc); }
-.hud .acc .rtile .rn { font: 600 var(--fs-cap)/1 var(--f); color: var(--text); }
-.hud .acc .rtile:hover:not(.locked) { background: rgba(255, 255, 255, 0.07); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--sc) 60%, transparent); }
-.hud .acc .rtile.on { background: color-mix(in srgb, var(--sc) 24%, transparent); box-shadow: inset 0 0 0 1px var(--sc), 0 0 10px color-mix(in srgb, var(--sc) 35%, transparent); }
-.hud .acc .rtile.on .rn { color: #fff; }
-.hud .acc .rtile[aria-disabled='true']:not(.on):not(.locked) { opacity: 0.6; }
-.hud .acc .rtile.locked { opacity: 0.4; cursor: default; }
-.hud .acc .rtile.locked .ri .ico { fill: var(--dim); }
-.hud .acc .rcost { display: flex; gap: 2px; }
-.hud .acc .rcost > i { width: 5px; height: 10px; transform: skewX(-16deg); background: var(--sc, var(--gilt)); opacity: 0.85; }
-.hud .acc .rcost.give { font: 700 var(--fs-cap)/1 var(--f); color: #9be29a; }
-.hud .acc .rcost.free { font: 600 var(--fs-cap)/1 var(--f); color: var(--dim); }
+.hud .acc .rh-info .segs { align-self: stretch; height: 8px; margin: 0; }
+.hud .acc .rh-next { display: inline-flex; align-items: center; gap: 4px; }
+.hud .acc .rh-next .ico { width: 12px; height: 12px; fill: #9be29a; }
+.hud .acc .rh-info .btn { margin-top: auto; }
+.hud .acc .rh-cards { display: flex; gap: 10px; min-width: 0; overflow-x: auto; scrollbar-width: thin; padding-bottom: 2px; }
+.hud .acc .rcoll { flex: 1; display: flex; flex-direction: column; gap: 10px; min-height: 0; padding: 12px 14px; background: rgba(12, 9, 20, 0.55); box-shadow: inset 0 0 0 1px var(--edge); }
+.hud .acc .rc-hd { display: flex; align-items: center; gap: 16px; flex: none; }
+.hud .acc .rc-filters { display: flex; gap: 6px; }
+.hud .acc .rc-f { display: inline-flex; align-items: center; gap: 6px; height: 28px; padding: 0 10px; border-radius: 3px; font: 600 var(--fs-cap)/1 var(--f); color: var(--dim);
+  background: rgba(255, 255, 255, 0.04); box-shadow: inset 0 0 0 1px var(--edge); }
+.hud .acc .rc-f > i { width: 8px; height: 8px; border-radius: 2px; background: var(--sc); }
+.hud .acc .rc-f .num { color: var(--dim); font-weight: 600; }
+.hud .acc .rc-f:hover { color: var(--text); }
+.hud .acc .rc-f.on { color: #fff; box-shadow: inset 0 0 0 1px var(--sc, var(--rift)), 0 0 8px color-mix(in srgb, var(--sc, var(--rift)) 35%, transparent); }
+.hud .acc .rc-owned { margin-left: auto; }
+.hud .acc .rc-owned b { font: 700 var(--fs-body)/1 var(--f); color: #fff; }
+.hud .acc .rgrid { flex: 1; min-height: 0; overflow-y: auto; scrollbar-width: thin; display: grid; grid-template-columns: repeat(auto-fill, minmax(146px, 1fr)); grid-auto-rows: max-content; gap: 10px; align-content: start; }
+/* One card: the cost top left, the icon in a disc, the name, then each sentence of the bonus in green and of the price in red. */
+.hud .acc .rcard { position: relative; display: flex; flex-direction: column; align-items: center; gap: 6px; min-width: 0; min-height: 172px; padding: 12px 10px 10px; border-radius: 4px; text-align: center;
+  background: linear-gradient(rgba(255, 255, 255, 0.035), rgba(0, 0, 0, 0.12)), #120d1d; box-shadow: inset 0 3px 0 var(--sc), inset 0 0 0 1px color-mix(in srgb, var(--sc) 30%, var(--edge));
+  transition: box-shadow 120ms ease-out, transform 120ms ease-out; }
+.hud .acc .rcard.hand { flex: none; width: 150px; }
+.hud .acc .rcard:hover:not(.locked):not(.empty) { transform: translateY(-2px); box-shadow: inset 0 3px 0 var(--sc), inset 0 0 0 1px var(--sc), 0 6px 14px rgba(0, 0, 0, 0.45); }
+.hud .acc .rcard.on { background: linear-gradient(color-mix(in srgb, var(--sc) 16%, transparent), rgba(0, 0, 0, 0.1)), #140e20; }
+.hud .acc .rcard[aria-disabled='true']:not(.on):not(.locked) { opacity: 0.6; }
+.hud .acc .rcard.locked { cursor: default; }
+.hud .acc .rcard.locked > :not(.rc-unlock) { opacity: 0.45; }
+.hud .acc .rcard.empty { flex: none; width: 150px; height: 172px; display: grid; place-items: center; padding: 14px; background: rgba(255, 255, 255, 0.02); box-shadow: inset 0 0 0 1px var(--edge); }
+.hud .acc .rc-cost { position: absolute; left: 8px; top: 9px; min-width: 22px; height: 22px; padding: 0 5px; display: grid; place-items: center; border-radius: 3px;
+  font: 700 var(--fs-cap)/1 var(--f); color: var(--sc); background: rgba(0, 0, 0, 0.45); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--sc) 50%, transparent); }
+.hud .acc .rc-cost.give { color: #9be29a; }
+.hud .acc .rc-ico { display: grid; place-items: center; width: 44px; height: 44px; flex: none; border-radius: 50%; background: rgba(0, 0, 0, 0.4); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--sc) 40%, transparent); }
+.hud .acc .rc-ico .ico { width: 22px; height: 22px; fill: var(--sc); }
+.hud .acc .rcard.locked .rc-ico .ico { fill: var(--dim); }
+.hud .acc .rc-nm { font: 700 var(--fs-body)/1.15 var(--f); color: #fff; }
+.hud .acc .rc-lines { display: flex; flex-direction: column; gap: 3px; font: 600 var(--fs-cap)/1.25 var(--f); }
+.hud .acc .rc-lines .good { color: #9be29a; } .hud .acc .rc-lines .bad { color: #ff9a8a; }
+.hud .acc .rc-unlock { margin-top: auto; font: 600 var(--fs-cap)/1.2 var(--f); color: var(--text); }
 
 /* Prestige: the stars, the requirement, what it gives, resets and keeps. */
 .hud .acc .prestige { align-items: center; justify-content: center; gap: 14px; }
