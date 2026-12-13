@@ -1658,9 +1658,9 @@ rules in `src/sim/expeditions.ts`, numbers in `BALANCE.expedition`.
     | Quicksilver Pact, Tax Collector, Long Watch, War Chest, Interest | 6 | 88% | 58% | 32% | 75, 71, 31% |
 
     The rule for ask A34: no set beats the six-capacity set by more than
-    about 8 points (checked on the sets in the table, the six strongest
-    cost-1 cards together below, and every new card alone; not on every
-    legal set), and no runes play exactly as before (the bot's
+    about 8 points (checked on the sets in the table, two hand-picked
+    stacks of six cost-1 cards and four neighbours of the stronger one
+    below, and every new card alone; not on every legal set), and no runes play exactly as before (the bot's
     no-runes output, seeds 1 to 300 on Adventures 1, 2, 3, 5, 7 and 10,
     was byte for byte the same before and after A34). At 100 seeds the
     strongest new cards sit 9 to 11 points over the A27 numbers (70 against
@@ -1679,12 +1679,19 @@ rules in `src/sim/expeditions.ts`, numbers in `BALANCE.expedition`.
     Frenzy Pact from +10% to +5% attack speed, Blood Money from +40% kill
     gold and -6 lives to +30% and -4 lives (at +25% and -6 lives it lost 15
     points alone on Adventure 5; lives are the bot's most sensitive
-    number). After the trim that stack gives 76, 55 and 36%; Blood Money
+    number). After the trim that stack gave 76, 55 and 36%; Blood Money
     alone 71 and 33% on Adventures 3 and 5 (no runes 63 and 40%), Frenzy
-    Pact alone 57, 42 and 15%. The other stack (Frenzy Pact, Long Watch,
-    Tax Collector, Insurance, Veteran Recruits, Fence) gives 56, 25 and 6%,
-    under no runes: its drawbacks stack. The glass cannon row is after the
-    trim. Cards that trade were tuned alone
+    Pact alone 57, 42 and 15%. Its neighbours on Adventure 10 (its core of
+    Frenzy Pact, Long Watch, Tax Collector, Executioner and Pathfinder with
+    a sixth card instead of Blood Money): Last Stand 34%, Quicksilver Pact
+    38%, Giant Slayer 39%, Killer Instinct 44%. The crit pair was the edge,
+    so Executioner went from +0.4 to +0.3 critical multiplier: the Killer
+    Instinct neighbour then gave 37% and the stack 39% on Adventure 10;
+    Executioner alone 66 and 51% on Adventures 3 and 5 (70 and 46% at
+    +0.4). The other stack (Frenzy Pact, Long Watch, Tax Collector,
+    Insurance, Veteran Recruits, Fence) gives 56, 25 and 6%, under no
+    runes: its drawbacks stack. The glass cannon row is after the trims.
+    Cards that trade were tuned alone
     first (100 seeds on Adventures 3 and 5; a pact that gives capacity
     should cost about 4 points per capacity alone): Tax Collector began at
     +50% wave gold and was worth 25 points for 1 capacity, Quicksilver
@@ -1696,8 +1703,8 @@ rules in `src/sim/expeditions.ts`, numbers in `BALANCE.expedition`.
     Command (Field Marshal alone: 50 and 36% on Adventures 3 and 5): with
     room on the field it hires the dearest heroes it can at once.
     Whole schools ignore capacity and only show the ceiling: Coffers 96,
-    90 and 86% (89, 83 and 59% with the 35 runes before A34), Command 100,
-    96 and 98% (90, 89 and 74%), Ward 94, 95 and 44% (91, 83 and 63%; the
+    90 and 86% (89, 83 and 59% with the 35 runes before A34), Command 99,
+    97 and 92% (90, 89 and 74%), Ward 94, 95 and 44% (91, 83 and 63%; the
     new Ward cards' drawbacks stack), Pacts 2, 0 and 0% after the trims (9, 1 and 0%).
     A full starting set is worth about a tier on the easy end and nothing
     measurable on Adventure 10; six capacity (account level 9 without
