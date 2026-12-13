@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { CONTENT } from '../data';
-import { awayAt, expeditionBlocker, expeditionChance } from './expeditions';
+import { PROGRESSION } from '../data/progression';
+import { awayAt, drawExpeditions, expeditionAffinity, expeditionBlocker, expeditionChance, hasTrait } from './expeditions';
+import { runHeadless } from './headless';
 import { createSim, dispatch, drainEvents, step, type Sim } from './sim';
 import { fieldHero, grantHero, grantItem, tinyContent } from './testkit';
 import type { Content, ExpeditionDef, ItemDef, SimEvent } from './types';
@@ -78,7 +80,7 @@ describe('sending a hero', () => {
   });
 
   it('is refused during a wave, before the attunement opens it, while it is taken, for the last hero home and too late in the run', () => {
-    const content = fixture([destination(), destination({ id: 'far', attunement: 3 }), destination({ id: 'long', waves: 3 })]);
+    const content = fixture([destination(), destination({ id: 'far', tier: 2, attunement: 3 }), destination({ id: 'long', tier: 3, waves: 3 })]);
     const sim = createSim(content, 1);
     const a = fieldHero(sim, 'tester', 10, 0);
     const b = grantHero(sim, 'second');
@@ -188,8 +190,8 @@ describe('coming back', () => {
 describe('chance', () => {
   it('follows her level against the recommended level, within the limits', () => {
     const sim = createSim(CONTENT, 1);
-    const hero = grantHero(sim, 'kaede');
-    const def = CONTENT.expeditions[1]!; // recommended level 6
+    const hero = grantHero(sim, 'kaede'); // neither favoured nor shunned there
+    const def = CONTENT.expeditions.find((e) => e.id === 'archive')!; // recommended level 6
     const at = (level: number) => {
       hero.level = level;
       return Math.round(expeditionChance(sim, hero, def) * 100);
@@ -197,16 +199,119 @@ describe('chance', () => {
     expect([at(1), at(4), at(6), at(7), at(8), at(12)]).toEqual([40, 55, 75, 85, 95, 95]);
   });
 
-  it('the jam content: four destinations, nearer ones first, each opened by attunement', () => {
-    const list = CONTENT.expeditions;
-    expect(list).toHaveLength(4);
-    for (let i = 1; i < list.length; i++) {
-      expect(list[i]!.attunement).toBeGreaterThan(list[i - 1]!.attunement);
-      expect(list[i]!.level).toBeGreaterThan(list[i - 1]!.level);
-      expect(list[i]!.gold).toBeGreaterThan(list[i - 1]!.gold);
+  it('the jam pool: two or three destinations for each tier I to IV; a tier shares its attunement, length, level and loot', () => {
+    const pool = CONTENT.expeditions;
+    expect(pool.length).toBeGreaterThanOrEqual(10);
+    expect(new Set(pool.map((e) => e.id)).size).toBe(pool.length);
+    const tiers = [1, 2, 3, 4].map((t) => pool.filter((e) => e.tier === t));
+    expect(tiers.reduce((n, list) => n + list.length, 0)).toBe(pool.length);
+    const loot = (e: (typeof pool)[number]) => [e.attunement, e.waves, e.level, e.gold, e.xp, e.itemLevel, e.item];
+    for (const list of tiers) {
+      expect(list.length).toBeGreaterThanOrEqual(2);
+      expect(list.length).toBeLessThanOrEqual(3);
+      for (const e of list) expect(loot(e)).toEqual(loot(list[0]!));
     }
-    for (const e of list) expect(e.waves).toBeGreaterThanOrEqual(1);
-    for (const e of list) expect(e.waves).toBeLessThanOrEqual(3);
-    expect(list[0]!.attunement).toBeLessThanOrEqual(1);
+    // The attunement thresholds of ask A27 stay: one per tier.
+    expect(tiers.map((list) => list[0]!.attunement)).toEqual([1, 5, 10, 16]);
+    for (let i = 1; i < tiers.length; i++) {
+      expect(tiers[i]![0]!.level).toBeGreaterThan(tiers[i - 1]![0]!.level);
+      expect(tiers[i]![0]!.gold).toBeGreaterThan(tiers[i - 1]![0]!.gold);
+    }
+    for (const e of pool) expect(e.waves).toBeGreaterThanOrEqual(1);
+    for (const e of pool) expect(e.waves).toBeLessThanOrEqual(3);
+  });
+
+  it('every destination favours a trait and shuns another, never both in one hero; every hero is favoured somewhere', () => {
+    for (const e of CONTENT.expeditions) {
+      expect(e.favours).toBeTruthy();
+      expect(e.shuns).toBeTruthy();
+      expect(CONTENT.heroes.some((h) => hasTrait(h, e.favours))).toBe(true);
+      expect(CONTENT.heroes.some((h) => hasTrait(h, e.shuns))).toBe(true);
+      for (const h of CONTENT.heroes) expect(hasTrait(h, e.favours) && hasTrait(h, e.shuns)).toBe(false);
+    }
+    for (const h of CONTENT.heroes) expect(CONTENT.expeditions.some((e) => hasTrait(h, e.favours))).toBe(true);
+    // A new account's five heroes find a favourite at every tier I destination.
+    const starters = PROGRESSION.starterHeroes.map((id) => CONTENT.heroes.find((h) => h.id === id)!);
+    for (const e of CONTENT.expeditions.filter((x) => x.tier === 1)) expect(starters.some((h) => hasTrait(h, e.favours))).toBe(true);
+  });
+});
+
+describe("the run's destinations (ask A48)", () => {
+  const firstOfEachTier = (): Content => ({ ...CONTENT, expeditions: [1, 2, 3, 4].map((t) => CONTENT.expeditions.find((e) => e.tier === t)!) });
+
+  it('draws one of each tier with the run seed, nearest first: the same seed gives the same four, and every destination comes up', () => {
+    const sim = createSim(CONTENT, 11);
+    expect(sim.expeditions.map((e) => e.tier)).toEqual([1, 2, 3, 4]);
+    expect(createSim(CONTENT, 11).expeditions).toEqual(sim.expeditions);
+    expect(drawExpeditions(CONTENT, 11)).toEqual(sim.expeditions);
+    const seen = new Set<string>();
+    for (let seed = 1; seed <= 80; seed++) for (const e of drawExpeditions(CONTENT, seed)) seen.add(e.id);
+    expect([...seen].sort()).toEqual(CONTENT.expeditions.map((e) => e.id).sort());
+  });
+
+  it('draws from a stream of its own: the same seed and commands give the same waves, shop, contracts and run with or without the draw', () => {
+    // A seed whose draw differs from the one-per-tier pool, so the test means something.
+    let seed = 1;
+    while (drawExpeditions(CONTENT, seed).every((e, i) => e.id === firstOfEachTier().expeditions[i]!.id)) seed++;
+    const play = (content: Content) => {
+      const sim = createSim(content, seed);
+      const start = { waves: JSON.stringify(sim.waves), rng: sim.state.rng, shop: JSON.stringify(sim.state.shop), contracts: JSON.stringify(sim.state.contracts) };
+      for (const heroId of ['brann', 'juno', 'lysa', 'kaede']) fieldHero(sim, heroId);
+      runHeadless(sim, {
+        maxSteps: 120_000,
+        stopAfterWave: 4,
+        // Sign the easiest contract each wave, so the Portal's thresholds are crossed too.
+        onPrep: (s) => {
+          const offer = s.state.contracts.find((c) => c.slot === 0 && !c.accepted);
+          if (offer) dispatch(s, { type: 'setContract', contractId: offer.id, accepted: true });
+        },
+      });
+      return { ...start, state: JSON.stringify(sim.state), ids: sim.expeditions.map((e) => e.id) };
+    };
+    const drawn = play(CONTENT);
+    const fixed = play(firstOfEachTier());
+    expect(drawn.ids).not.toEqual(fixed.ids);
+    expect({ ...drawn, ids: [] }).toEqual({ ...fixed, ids: [] });
+  });
+
+  it('refuses a destination of the pool that this run did not draw', () => {
+    const sim = createSim(CONTENT, 11);
+    const other = CONTENT.expeditions.find((e) => !sim.expeditions.includes(e))!;
+    const a = fieldHero(sim, 'brann');
+    fieldHero(sim, 'juno');
+    sim.state.attunement = 99;
+    expect(dispatch(sim, { type: 'sendExpedition', heroUid: a.uid, expeditionId: other.id })).toEqual({ ok: false, reason: 'no such destination' });
+    expect(dispatch(sim, { type: 'sendExpedition', heroUid: a.uid, expeditionId: sim.expeditions[0]!.id })).toEqual({ ok: true });
+  });
+});
+
+describe('affinity (ask A48)', () => {
+  it('a favoured hero gains 15 points, a shunned one loses 15, inside the limits', () => {
+    const sim = createSim(CONTENT, 4);
+    const def = CONTENT.expeditions.find((e) => e.id === 'outskirts')!; // favours Strength, shuns Intelligence
+    const brann = grantHero(sim, 'brann'); // Strength
+    const orrin = grantHero(sim, 'orrin'); // Intelligence
+    const juno = grantHero(sim, 'juno'); // Agility
+    expect([brann, orrin, juno].map((h) => expeditionAffinity(sim, h, def))).toEqual([1, -1, 0]);
+    const at = (level: number) =>
+      [brann, orrin, juno].map((h) => {
+        h.level = level;
+        return Math.round(expeditionChance(sim, h, def) * 100);
+      });
+    expect(at(def.level)).toEqual([90, 60, 75]);
+    expect(at(def.level + 1)).toEqual([95, 70, 85]);
+    expect(at(def.level + 4)).toEqual([95, 95, 95]);
+    expect(at(1)).toEqual([70, 40, 55]);
+  });
+
+  it('an attack type counts too: the best hero to send changes with the destination', () => {
+    const sim = createSim(CONTENT, 4);
+    const archive = CONTENT.expeditions.find((e) => e.id === 'archive')!; // favours Arcane, shuns Heavy
+    const quarry = CONTENT.expeditions.find((e) => e.id === 'iron-quarry')!; // favours Heavy, shuns Arcane
+    const brann = grantHero(sim, 'brann'); // Heavy
+    const lysa = grantHero(sim, 'lysa'); // Arcane
+    brann.level = lysa.level = archive.level;
+    expect(expeditionChance(sim, lysa, archive)).toBeGreaterThan(expeditionChance(sim, brann, archive));
+    expect(expeditionChance(sim, brann, quarry)).toBeGreaterThan(expeditionChance(sim, lysa, quarry));
   });
 });

@@ -1316,12 +1316,12 @@ Numbers in `BALANCE.portal`.
 
   | Attunement | Unlocks |
   | --- | --- |
-  | 1 | Expedition: Shattered Outskirts |
-  | 5 | Expedition: Drowned Archive |
+  | 1 | Expedition: the run's tier I destination |
+  | 5 | Expedition: the run's tier II destination |
   | 8 | Quickened Portal: slots rest 1 wave less (never under 1) |
-  | 10 | Expedition: Ember Wastes |
+  | 10 | Expedition: the run's tier III destination |
   | 15 | Pact Spoils: a paid contract also drops an item (the wave's drop odds) |
-  | 16 | Expedition: Heart of the Rift |
+  | 16 | Expedition: the run's tier IV destination |
   | 20 | Rift Tithe: contract enemies pay 25% more bounty |
 
   The sensible bot ends a run with attunement about 29 on Adventure 1, 16 on
@@ -1357,19 +1357,57 @@ rules in `src/sim/expeditions.ts`, numbers in `BALANCE.expedition`.
   plus the destination's bonus. A failure brings 40% of the gold and XP and no
   item.
 - Chance: 75% at the recommended level, 10 points per level above or below,
-  held between 40 and 95%. The roll is made when she returns, with the run's
-  RNG; a run that sends nobody draws nothing more.
+  15 more where the destination favours her and 15 less where it shuns her
+  (ask A48, below), held between 40 and 95%. The roll is made when she
+  returns, with the run's RNG; a run that sends nobody draws nothing more.
 
-  | Destination | Opens at attunement | Waves away | Level | Gold | XP | Item | Item level |
+  | Tier | Opens at attunement | Waves away | Level | Gold | XP | Item | Item level |
   | --- | --- | --- | --- | --- | --- | --- | --- |
-  | Shattered Outskirts | 1 | 1 | 3 | 40 | 80 | 65% Common, 32% Uncommon, 3% Rare | wave + 2 |
-  | Drowned Archive | 5 | 2 | 6 | 100 | 220 | 55% Uncommon, 40% Rare, 5% Epic | wave + 4 |
-  | Ember Wastes | 10 | 2 | 9 | 170 | 600 | 25% Uncommon, 55% Rare, 19% Epic, 1% Legendary | wave + 6 |
-  | Heart of the Rift | 16 | 3 | 12 | 300 | 1,600 | 35% Rare, 60% Epic, 5% Legendary | wave + 8 |
+  | I | 1 | 1 | 3 | 40 | 80 | 65% Common, 32% Uncommon, 3% Rare | wave + 2 |
+  | II | 5 | 2 | 6 | 100 | 220 | 55% Uncommon, 40% Rare, 5% Epic | wave + 4 |
+  | III | 10 | 2 | 9 | 170 | 600 | 25% Uncommon, 55% Rare, 19% Epic, 1% Legendary | wave + 6 |
+  | IV | 16 | 3 | 12 | 300 | 1,600 | 35% Rare, 60% Epic, 5% Legendary | wave + 8 |
 
   The XP is about 1.2 levels at the recommended level. Legendaries stay rare
   (ask A21): the first draft's 30% on Heart of the Rift and 5% on Ember Wastes
   went to 5% and 1%.
+- **Destinations drawn per run, with hero affinity** (DEFAULT, 2026-12-12;
+  owner, ask A48: "when you click the expedition it opens a small popup
+  showing heros there, each hero has better chance at certain expediton,
+  expeditions are randomized each run that u start and so their best hero
+  may vary to send on said expedition"). The pool holds three destinations
+  per tier; each run draws one of each tier (`drawExpeditions`, kept on the
+  sim as `sim.expeditions`, nearest first). The draw uses a stream of the
+  run seed of its own (seed XOR 0x6a09e667, as the affixes and the gear
+  rolls have theirs), never the run's RNG, so the same seed and commands
+  give the same waves, shop and contracts with or without it (a test
+  proves it on a seed whose draw differs). A tier's three share the
+  numbers in the table above; they differ in what they favour and shun: a
+  main attribute or an attack type. No hero is both favoured and shunned
+  at one destination, every hero is favoured somewhere, and every tier I
+  destination favours one of a new account's five heroes. The attunement
+  thresholds of ask A27 stay (1, 5, 10 and 16).
+
+  | Tier | Destination | Favours | Shuns |
+  | --- | --- | --- | --- |
+  | I | Shattered Outskirts | Strength | Intelligence |
+  | I | Thornwood | Agility | Heavy attack |
+  | I | Mirror Lake | Intelligence | Strength |
+  | II | Drowned Archive | Arcane attack | Heavy attack |
+  | II | Iron Quarry | Heavy attack | Arcane attack |
+  | II | Skyreach Cliffs | Piercing attack | Heavy attack |
+  | III | Ember Wastes | Strength | Agility |
+  | III | Shard Dunes | Agility | Strength |
+  | III | Fallen Star | Celestial attack | Arcane attack |
+  | IV | Heart of the Rift | Intelligence | Light attack |
+  | IV | Hollow Throne | Light attack | Celestial attack |
+  | IV | Maw of Echoes | Celestial attack | Piercing attack |
+
+  The snapshot gives each destination `favours` and `shuns` (kind, id, a
+  short label such as "Arcane attack" and an icon from the HUD sheet),
+  `favouredBonus` and `shunnedPenalty` (0.15), and for every hero at home
+  and the hero away her `affinity` ('favoured', 'shunned' or 'neutral').
+  The lead builds the popup from them.
 - Events: `expeditionSent` (with her chance and `returnWave`),
   `expeditionRecalled`, `expeditionReturned` (success, gold, XP and the item,
   after the wave's `waveEnd`; the item's `itemGained` has source
@@ -1407,7 +1445,13 @@ rules in `src/sim/expeditions.ts`, numbers in `BALANCE.expedition`.
   to the deepest open destination where her chance is at least 60% (else the
   nearest open one), and with five heroes on the field and two clean waves the
   weakest fielded hero too, on a trip that misses no elite or boss wave
-  (`--policy no-expeditions` turns it off).
+  (`--policy no-expeditions` turns it off). It looks only at the run's
+  destinations, and her chance includes the affinity, so a shunned hero
+  tends to go to a nearer destination; it does not match heroes to
+  destinations beyond that. With the policy off, the draw and the
+  affinity change nothing: the bot's no-expeditions output (seeds 1 to
+  100, Adventures 3, 5 and 10) was byte for byte the same before and after
+  ask A48.
 
 ### 3.6 Enemies and waves
 
@@ -1596,6 +1640,7 @@ rules in `src/sim/expeditions.ts`, numbers in `BALANCE.expedition`.
   | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
   | Target, real | 90% | 75% | 60% | | 40% | | 25% | | | 10 to 15% |
   | Bot, real (A27 retune) | 94% | 74% | 64% | 49% | 41% | 32% | 27% | 22% | 17% | 13% |
+  | Bot, real, after A34 and A48 (300 seeds) | 95% | 72% | 63% | | 40% | | 27% | | | 15% |
   | Bot, real, untuned seeds (A27) | 94% | | 63% | | 41% | | | | | 18% |
   | Bot, real (A17 to A23 retune) | 91% | 77% | 61% | 47% | 40% | 33% | 26% | 18% | 19% | 12% |
   | Bot, real, untuned seeds | 92% | 76% | 62% | | 36% | | 27% | | | 13% |
@@ -1604,6 +1649,15 @@ rules in `src/sim/expeditions.ts`, numbers in `BALANCE.expedition`.
   | Bot, all (before A17) | 98% | 88% | 64% | 52% | 38% | 27% | 22% | 14% | 16% | 13% |
   | Bot, real with Elowen (before A17) | | | | 49% | 40% | 35% | 23% | 23% | 12% | 13% |
 
+  - Checked after asks A34 (more runes; no runes play as before) and A48
+    (destinations drawn per run, with hero affinity), 2026-12-12: bot
+    seeds 1 to 300, no runes. The same seeds before A48 gave 95, 75, 66,
+    40, 25 and 13% on Adventures 1, 2, 3, 5, 7 and 10; after, 95, 72, 63,
+    40, 27 and 15%. No tier moved by more than 3 points, inside the noise,
+    so nothing was retuned. Expeditions per run (back and failed) went
+    from 9.0 and 1.6 to 9.1 and 1.9 on Adventure 1, and from 10.3 and 2.1
+    to 10.5 and 2.2 on Adventure 5: the bot does not match heroes to
+    destinations, so the affinity only moves a shunned hero nearer.
   - The A27 retune (2026-12-12, after slot levels, expeditions and rolled
     gear stats; no runes): the real row is 600 seeds per cell on
     Adventures 1, 2, 3, 5, 7 and 10 (bot seeds 1 to 600) and 300 on 4, 6,
@@ -1737,19 +1791,49 @@ rules in `src/sim/expeditions.ts`, numbers in `BALANCE.expedition`.
   `src/meta/runes.ts`.
   - Capacity: 3, plus 1 at account levels 3, 6, 9, 12, 15, 18, 21 and 24,
     plus 2 per prestige star (11 at level 24, 21 with five stars).
-  - 35 runes in four schools. Coffers (gold, prices, rerolls, items),
-    Command (hero XP, Command, the Builder, Train, damage, mana, speed),
-    Ward (lives, free leaks, range, contracts, stuns) and Pacts. A rune is
-    owned from the start, at an account level, on a first clear of an
+  - 75 runes in four schools (35 until ask A34). Coffers (gold, prices,
+    rerolls, items, drops), Command (hero XP, Command, the Builder, Train,
+    damage, speed, crits, mana), Ward (lives, free leaks, range, contracts,
+    stuns, enemy speed and armour, expeditions) and Pacts. A rune is owned
+    from the start, at an account level (2 to 28), on a first clear of an
     Adventure, or with a prestige star. The Progress track shows which.
+  - **Cards with a price** (owner, ask A34: "runes are great. They're like
+    cards, like in back 4 blood, good stuff. Need more, more more. Remember
+    to include negative stuff so you get a good effect but theres tradeoff
+    and stuff."). 44 of the 75 runes pair a bonus (`text`, the HUD's good
+    colour) with a drawback (`drawback`, its bad colour): every Pact and 36
+    of the 40 runes added for A34. A drawback is never cosmetic (no "-1
+    starting Command", which the start's clamp to 1 would erase) and no
+    rune is a pure loss. Both lines are short and number-first ("+12%
+    attack speed.", "-0.3 range."); the 35 older runes were reworded to
+    match, with the same numbers. No rune string uses a middle dot or a
+    bullet as a separator.
   - **Pacts** trade a price for power: Rift Bargain (free, +60 gold, enemies
-    8% more HP), Greed Pact, Glass Edge, Oath of Haste, Martyr's Oath, and
-    three that give capacity instead of costing it (Blood Pact +1, Hunger
-    Pact +2, Void Pact +3), each with a heavy drawback. A pact whose capacity
-    holds other runes cannot come off until they do.
+    8% more HP), Greed Pact, Glass Edge, Oath of Haste, Martyr's Oath, War
+    Council (free), Quicksilver Pact, Blood Money, Frenzy Pact, and pacts
+    that give capacity instead of costing it: Debt Pact (+1, -30 starting
+    gold, owned from the start), Gambler's Pact (+1), Iron Tide (+1), Lost
+    Maps (+1), Blood Pact (+1), Hunger Pact (+2), Exposed Flank (+2),
+    Doomsayer (+2) and Void Pact (+3), each with a heavy drawback. A pact
+    whose capacity holds other runes cannot come off until they do.
+  - Perk kinds added for A34, each enforced in the sim and tested in
+    `src/sim/perks-sim.test.ts`: the gold of a cleared wave (`waveGold`),
+    Command, reroll and move prices (`commandDiscount`, `rerollDiscount`,
+    `moveDiscount`), a regular enemy's drop chance (`dropChance`), enemy
+    speed and armour (`enemySpeed`, `enemyArmor`, added to the run's affix
+    modifiers, so the enemy card shows them), elite and boss HP (`bossHp`),
+    points on every expedition chance (`expeditionChance`), levels a Tavern
+    hero arrives with (`recruitLevels`) and the enemies in every contract
+    (`contractEnemies`). Each is a share or a count that adds up across
+    runes and changes nothing at 0.
   - Runes stack: two runes on one number add. Drawbacks are negative
     values on the same numbers; the sim clamps the run's start to at least
-    one life, no gold below 0 and Command 1.
+    one life and Command 1, and its gold to at least what the cheapest
+    Tavern hero costs after the runes' markups (unless the balance's own
+    starting gold is less), so no stack of gold drawbacks (Debt Pact,
+    Smuggler's Cache, Insurance) and Tavern markups (Glass Edge, Quicksilver
+    Pact, Veteran Recruits, Muster Roll) can leave a run unable to hire its
+    first hero. Without runes the floor changes nothing.
   - A click equips or takes off; a locked rune's tooltip says how to unlock
     it. A stored set is repaired on load (unknown, locked or unaffordable
     runes drop, pacts first so their capacity counts).
@@ -1760,15 +1844,73 @@ rules in `src/sim/expeditions.ts`, numbers in `BALANCE.expedition`.
   - The tier targets in section 3.7 assume no runes. Runes make a tier
     easier on purpose; the balance bot measures by how much
     (`--runes war-chest,haggler` or a school name), and the targets are not
-    retuned for it. Measured after the A27 retune (sensible bot, real pool,
-    100 seeds, so read each cell as plus or minus 8):
+    retuned for it. Measured after asks A34 and A48 (sensible bot, real
+    pool, bot seeds 1 to 100, so read each cell as plus or minus 8; the
+    column "before A48" is the same run on the code of ask A34 alone, where
+    the six-capacity set gave the 89, 61 and 27% of the A27 retune). "Net
+    capacity" counts a pact that gives capacity as negative:
 
-    | Runes | Capacity | Adventure 3 | Adventure 5 | Adventure 10 |
-    | --- | --- | --- | --- | --- |
-    | None | 0 | 64% | 35% | 15% |
-    | War Chest, Haggler, Stone Ward (a new account's) | 3 | 76% | 41% | 13% |
-    | War Chest, Interest, Vanguard, Stone Ward | 6 | 89% | 61% | 27% |
+    | Runes | Net capacity | Adventure 3 | Adventure 5 | Adventure 10 | Before A48 |
+    | --- | --- | --- | --- | --- | --- |
+    | None | 0 | 59% | 32% | 16% | 64, 35, 15% |
+    | War Chest, Haggler, Stone Ward (a new account's) | 3 | 72% | 42% | 13% | 76, 41, 13% |
+    | War Chest, Interest, Vanguard, Stone Ward | 6 | 81% | 60% | 25% | 89, 61, 27% |
+    | Glass cannon: Quicksilver Pact, Frenzy Pact, Glass Edge, Martyr's Oath, Bloodlust, Killer Instinct | 6 | 67% | 30% | 12% | 72, 38, 16% |
+    | Greed: Tax Collector, Prospector, Scavenger, Windfall | 6 | 83% | 57% | 27% | 86, 64, 33% |
+    | Ward cards: Mire, Sunder, Last Stand, Insurance | 6 | 76% | 57% | 29% | 69, 57, 28% |
+    | Capacity pacts: Debt Pact, Gambler's Pact, Lost Maps, Exposed Flank (5 capacity), with Vanguard, Keen Edge, Interest, Tax Collector, Bloodlust, Veteran Recruits, War Council, Stone Ward, Last Stand | 6 | 79% | 54% | 20% | 81, 44, 14% |
+    | Strongest new cards: Quicksilver Pact, Tax Collector, Long Watch, Royal Charter | 6 | 85% | 70% | 38% | 78, 72, 38% |
+    | Quicksilver Pact, Tax Collector, Long Watch, War Chest, Interest | 6 | 88% | 58% | 32% | 75, 71, 31% |
 
+    The rule for ask A34: no set beats the six-capacity set by more than
+    about 8 points (checked on the sets in the table, two hand-picked
+    stacks of six cost-1 cards and four neighbours of the stronger one
+    below, and every new card alone; not on every legal set), and no runes play exactly as before (the bot's
+    no-runes output, seeds 1 to 300 on Adventures 1, 2, 3, 5, 7 and 10,
+    was byte for byte the same before and after A34). At 100 seeds the
+    strongest new cards sit 9 to 11 points over the A27 numbers (70 against
+    61% on Adventure 5, 38 against 27% on Adventure 10), within the noise
+    of a 100-seed cell, so the strong sets were run again on bot seeds 1 to
+    300, the same seeds for each: the six-capacity set 80, 69 and 34%, the
+    strongest new cards 83, 68 and 37%, the second mix 84, 61 and 33% (no
+    runes on those seeds: 63, 40 and 15%). On ask A34's code alone they
+    were 83, 66 and 31% for the six-capacity set and 84, 68 and 38% for the
+    strongest new cards. Six cost-1 cards together are the cheapest way to
+    stack bonuses, so two stacks ran on the same 300 seeds: Frenzy Pact,
+    Long Watch, Tax Collector, Executioner, Blood Money and Pathfinder gave
+    90, 71 and 59%, 25 points over the six-capacity set on Adventure 10.
+    Every card added to it (dropping one cost 6 to 21 points on Adventure
+    10, most for Frenzy Pact and Blood Money), so those two were trimmed:
+    Frenzy Pact from +10% to +5% attack speed, Blood Money from +40% kill
+    gold and -6 lives to +30% and -4 lives (at +25% and -6 lives it lost 15
+    points alone on Adventure 5; lives are the bot's most sensitive
+    number). After the trim that stack gave 76, 55 and 36%; Blood Money
+    alone 71 and 33% on Adventures 3 and 5 (no runes 63 and 40%), Frenzy
+    Pact alone 57, 42 and 15%. Its neighbours on Adventure 10 (its core of
+    Frenzy Pact, Long Watch, Tax Collector, Executioner and Pathfinder with
+    a sixth card instead of Blood Money): Last Stand 34%, Quicksilver Pact
+    38%, Giant Slayer 39%, Killer Instinct 44%. The crit pair was the edge,
+    so Executioner went from +0.4 to +0.3 critical multiplier: the Killer
+    Instinct neighbour then gave 37% and the stack 39% on Adventure 10;
+    Executioner alone 66 and 51% on Adventures 3 and 5 (70 and 46% at
+    +0.4). The other stack (Frenzy Pact, Long Watch, Tax Collector,
+    Insurance, Veteran Recruits, Fence) gives 56, 25 and 6%, under no
+    runes: its drawbacks stack. The glass cannon row is after the trims.
+    Cards that trade were tuned alone
+    first (100 seeds on Adventures 3 and 5; a pact that gives capacity
+    should cost about 4 points per capacity alone): Tax Collector began at
+    +50% wave gold and was worth 25 points for 1 capacity, Quicksilver
+    Pact at +25% attack speed for +25% Tavern prices, and starting gold
+    and lives proved the bot's most sensitive numbers (Debt Pact at -40
+    gold cost 14 points). A drawback-heavy set is weaker than the plain
+    six-capacity set: drawbacks stack (two Tavern drawbacks in the glass
+    cannon set add 60% to hero prices). The bot does not value starting
+    Command (Field Marshal alone: 50 and 36% on Adventures 3 and 5): with
+    room on the field it hires the dearest heroes it can at once.
+    Whole schools ignore capacity and only show the ceiling: Coffers 96,
+    90 and 86% (89, 83 and 59% with the 35 runes before A34), Command 99,
+    97 and 92% (90, 89 and 74%), Ward 94, 95 and 44% (91, 83 and 63%; the
+    new Ward cards' drawbacks stack), Pacts 2, 0 and 0% after the trims (9, 1 and 0%).
     A full starting set is worth about a tier on the easy end and nothing
     measurable on Adventure 10; six capacity (account level 9 without
     prestige) is worth about two tiers.

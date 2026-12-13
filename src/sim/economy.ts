@@ -1,5 +1,5 @@
 import { OK, fail, findHero, type Sim } from './core';
-import { discounted } from './perks';
+import { discounted, shareMult } from './perks';
 import { levelUp } from './heroes';
 import { giveRandomItem } from './items';
 import { oddsAtWave, rollRarity } from './rarity';
@@ -15,12 +15,13 @@ import type { ArmorType, CommandResult, EnemyDef, EnemyState, HeroState, WaveDef
 
 // ---------- Command ----------
 
-/** Price of the next Command, or null when the cap is at its maximum. */
+/** Price of the next Command, after the runes' discount, or null when the cap is at its maximum. */
 export function commandPrice(sim: Sim): number | null {
   const def = sim.content.balance.command;
   const bought = sim.state.command - def.start;
   if (sim.state.command >= def.max) return null;
-  return def.prices[bought] ?? null;
+  const price = def.prices[bought];
+  return price === undefined ? null : discounted(price, sim.perks.commandDiscount);
 }
 
 /** True when one more hero may come off the bench onto the field. */
@@ -73,18 +74,18 @@ export function trainHero(sim: Sim, heroUid: number): CommandResult {
 
 // ---------- moves ----------
 
-/** Gold to move a hero already on the field: dearer with each of her earlier moves. */
+/** Gold to move a hero already on the field: dearer with each of her earlier moves, after the runes' discount. */
 export function movePrice(sim: Sim, hero: HeroState): number {
   const move = sim.content.balance.move;
-  return move.base + move.step * hero.moves;
+  return discounted(move.base + move.step * hero.moves, sim.perks.moveDiscount);
 }
 
 // ---------- drops ----------
 
-/** Chance that a kill of this regular enemy drops an item. */
+/** Chance that a kill of this regular enemy drops an item, with the runes' share. */
 export function dropChance(sim: Sim, def: EnemyDef, contract: boolean): number {
   const drops = sim.content.balance.drops;
-  return Math.min(1, drops.perThreat * def.threat * (contract ? drops.contractMult : 1));
+  return Math.min(1, drops.perThreat * def.threat * (contract ? drops.contractMult : 1) * shareMult(sim.perks.dropChance));
 }
 
 /**

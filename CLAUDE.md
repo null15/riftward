@@ -146,7 +146,10 @@ RPG systems (DESIGN.md 3.3 and 3.5): each Portal slot levels up when its
 contract's wave starts (bigger contracts, better rewards), the run's uses
 (attunement) unlock Portal perks and four expedition destinations, a hero
 sent on an expedition is away for a few waves and comes back with gold, XP
-and an item, and every item rolls affixes scaled by its item level. The
+and an item (ask A48: each run draws its four destinations, one per tier,
+from a pool of twelve, with a stream of the seed apart from the run's RNG,
+and each destination favours one hero trait and shuns another, a main
+attribute or an attack type, for 15 points of chance either way), and every item rolls affixes scaled by its item level. The
 Portal window shows the attunement track and has Contracts and
 Expeditions tabs; item tooltips show item level and affixes. Early regular
 mobs have 2.8 times their HP on wave 1, fading out by wave 10, so no
@@ -156,7 +159,9 @@ tuned with the bot for the heroes a player has on each tier (`--pool real`,
 DESIGN.md section 3.7), retuned after asks A17 to A23 (types, Portal,
 merge odds, levelling, random waves) and again after ask A27 (Portal slot
 levels and attunement, expeditions, rolled item stats): 94% on Adventure 1,
-74% on 2, 64% on 3, 41% on 5, 27% on 7, 13% on 10, with no runes. `--runes`
+74% on 2, 64% on 3, 41% on 5, 27% on 7, 13% on 10, with no runes; checked
+again after asks A34 and A48 (300 seeds: 95, 72, 63, 40, 27 and 15%, inside
+the noise, not retuned). `--runes`
 measures a rune set (DESIGN.md 3.7, "Runes").
 `--hits` prints hits to kill per wave. Per-hero balance was never tuned. Keep the crowd-control limits in
 `src/data/balance.ts` (`stunCap`, `stunGrace`, `knockbackGap`): they prevent a
@@ -226,7 +231,8 @@ levels, mute, the FPS readout and the controls. Play opens the camp
 (`Hub.tsx`): tabs for Adventure (world, tier and a dossier of the chosen
 Adventure), Runes, Progress, Prestige and Records, and Begin. Runes
 (`src/data/runes.ts`, rules in `src/meta/runes.ts`; DESIGN.md 3.7) are
-equipped under a capacity; their perks (`RunPerks`, `src/sim/perks.ts`) reach
+equipped under a capacity; 44 of the 75 are cards that pair a bonus with a
+drawback (ask A34); their perks (`RunPerks`, `src/sim/perks.ts`) reach
 the sim through `SimOptions.perks`; no runes give the same run as before.
 The talent pick breaks from the plate on purpose: slanted ink plates over a
 scrim with the hero's figure, keys 1 to 3 to pick (DESIGN.md, "Talent pick").

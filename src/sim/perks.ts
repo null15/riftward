@@ -1,3 +1,4 @@
+import type { EnemyMods } from './core';
 import type { StatModifier } from './types';
 
 /**
@@ -43,6 +44,28 @@ export interface RunPerks {
   bounty: number;
   /** Extra share of every enemy's HP (a pact's drawback). */
   enemyHp: number;
+  /** Extra share of the gold a cleared wave pays (interest not included). */
+  waveGold: number;
+  /** Share taken off Command prices. */
+  commandDiscount: number;
+  /** Share taken off the price of each paid reroll. */
+  rerollDiscount: number;
+  /** Share taken off the price of moving a hero on the field. */
+  moveDiscount: number;
+  /** Extra share of a regular enemy's chance to drop an item. */
+  dropChance: number;
+  /** Extra share of every enemy's speed (below 0: slower). */
+  enemySpeed: number;
+  /** Armor added to every enemy (below 0: less armor). */
+  enemyArmor: number;
+  /** Extra share of the HP of elites and bosses, on top of `enemyHp`. */
+  bossHp: number;
+  /** Points added to every expedition's success chance (0.1 = 10 points), before its limits. */
+  expeditionChance: number;
+  /** Levels a hero bought at the Tavern arrives with, on top of level 1 (never past the level cap). */
+  recruitLevels: number;
+  /** Extra share of the enemies every contract brings. */
+  contractEnemies: number;
   /** Stat modifiers every hero gets, applied in `deriveHeroStats`. */
   heroMods: StatModifier[];
 }
@@ -66,6 +89,17 @@ export const NO_PERKS: RunPerks = Object.freeze({
   mendEvery: 0,
   bounty: 0,
   enemyHp: 0,
+  waveGold: 0,
+  commandDiscount: 0,
+  rerollDiscount: 0,
+  moveDiscount: 0,
+  dropChance: 0,
+  enemySpeed: 0,
+  enemyArmor: 0,
+  bossHp: 0,
+  expeditionChance: 0,
+  recruitLevels: 0,
+  contractEnemies: 0,
   heroMods: Object.freeze([]) as unknown as StatModifier[],
 }) as RunPerks;
 
@@ -108,7 +142,27 @@ export function mendedLives(lives: number, startLives: number, wavesCleared: num
   return Math.max(lives, Math.min(startLives, lives + 1));
 }
 
+/** A share multiplier, 1 + share, never below 0: the identity (exactly 1) under `NO_PERKS`. */
+export function shareMult(share: number): number {
+  return share === 0 ? 1 : Math.max(0, 1 + share);
+}
+
+/**
+ * The run's starting gold: the balance's and the runes', never below 0, and never below what the cheapest
+ * Tavern hero costs after the runes' markups (unless the balance itself starts with less), so a stack of
+ * gold drawbacks can never leave a run unable to hire its first hero. The balance's own gold without runes.
+ */
+export function startGold(baseGold: number, perks: RunPerks, cheapestHero: number): number {
+  return Math.max(0, baseGold + perks.startGold, Math.min(baseGold, cheapestHero));
+}
+
 /** The Ward's starting lives: the balance's and the runes', never below one (a pact may take lives). */
 export function startLives(baseHp: number, perks: RunPerks): number {
   return Math.max(1, baseHp + perks.startLives);
+}
+
+/** Enemy modifiers with the runes' enemy speed and armor added: the same numbers under `NO_PERKS`. */
+export function withEnemyPerks(mods: EnemyMods, perks: RunPerks): EnemyMods {
+  if (perks.enemySpeed === 0 && perks.enemyArmor === 0) return mods;
+  return { ...mods, speed: Math.max(0.1, mods.speed + perks.enemySpeed), armor: mods.armor + perks.enemyArmor };
 }

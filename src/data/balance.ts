@@ -112,8 +112,9 @@ export const BALANCE: BalanceDef = {
     ],
   },
   // Expeditions (ask A27): 75% at the recommended level, 10 points per level above or below, 40 to 95%.
-  // A failure still brings 40% of the gold and XP, no item.
-  expedition: { chance: { base: 0.75, perLevel: 0.1, min: 0.4, max: 0.95 }, failShare: 0.4 },
+  // A failure still brings 40% of the gold and XP, no item. Ask A48: a destination favours one trait
+  // (+15 points for a hero with it) and shuns another (-15 points), inside the same limits.
+  expedition: { chance: { base: 0.75, perLevel: 0.1, min: 0.4, max: 0.95 }, failShare: 0.4, affinity: { favoured: 0.15, shunned: 0.15 } },
   // Rolled item stats (DESIGN.md 3.3, ask A27: "gear stats"): affixes per rarity, each a different stat,
   // worth (base + perLevel * item level) * scale[rarity] * a roll of 0.8 to 1.2. Item level is the wave
   // (plus the slot level for contract rewards, the destination's bonus for expedition loot).

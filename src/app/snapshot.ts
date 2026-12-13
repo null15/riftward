@@ -16,6 +16,7 @@ import {
   awayAt,
   commandPrice,
   dropChance,
+  expeditionAffinity,
   expeditionBlocker,
   expeditionChance,
   expeditionReturnWave,
@@ -34,8 +35,10 @@ import {
   type AttackType,
   type Attribute,
   type ContractState,
+  type ExpeditionDef,
   type HeroState,
   type HeroStats,
+  type HeroTrait,
   type ItemInstance,
   type Rarity,
   type Sim,
@@ -53,6 +56,8 @@ import type {
   EnemyView,
   FinishState,
   HeroView,
+  HeroTraitView,
+  ExpeditionAffinityView,
   HudSnapshot,
   ItemView,
   LevelStepView,
@@ -151,6 +156,20 @@ const ATTRIBUTE_CARD: Record<Attribute, string> = { str: 'Strength', agi: 'Agili
 const ATTRIBUTES: Attribute[] = ['str', 'agi', 'int'];
 
 const ownedHeroes = (sim: Sim): HeroState[] => [...sim.state.heroes, ...sim.state.bench];
+
+/** Icons in the HUD sheet for the traits a destination favours or shuns (ask A48). */
+const ATTRIBUTE_ICON: Record<Attribute, string> = { str: 'gloves', agi: 'bolt', int: 'mana' };
+const ATTACK_ICON: Record<AttackType, string> = { light: 'blade', heavy: 'sword', piercing: 'range', arcane: 'portal', celestial: 'star' };
+
+function traitView(trait: HeroTrait): HeroTraitView {
+  if ('attribute' in trait) return { kind: 'attribute', id: trait.attribute, label: ATTRIBUTE_LABEL[trait.attribute], icon: ATTRIBUTE_ICON[trait.attribute] };
+  return { kind: 'attack', id: trait.attack, label: `${ATTACK_TYPE_NAMES[trait.attack]} attack`, icon: ATTACK_ICON[trait.attack] };
+}
+
+function affinityView(sim: Sim, hero: HeroState, def: ExpeditionDef): ExpeditionAffinityView {
+  const a = expeditionAffinity(sim, hero, def);
+  return a > 0 ? 'favoured' : a < 0 ? 'shunned' : 'neutral';
+}
 
 function itemView(sim: Sim, item: ItemInstance): ItemView {
   const def = sim.itemDefs.get(item.defId)!;
@@ -264,7 +283,7 @@ function rosterView(sim: Sim, view: ViewState): RosterView {
   });
   const away = s.expeditions.map((e) => {
     const def = sim.heroDefs.get(e.hero.defId)!;
-    const dest = sim.content.expeditions.find((x) => x.id === e.expeditionId)!;
+    const dest = sim.expeditions.find((x) => x.id === e.expeditionId)!;
     return {
       uid: e.hero.uid,
       heroId: def.id,
@@ -604,7 +623,7 @@ function contractsView(sim: Sim): ContractsView {
     })),
     attunement: s.attunement,
     unlocks: portalUnlocks(sim).map((u) => ({ attunement: u.attunement, kind: u.kind, id: u.id, name: u.name, text: u.text, reached: u.reached })),
-    expeditions: sim.content.expeditions.map((def) => {
+    expeditions: sim.expeditions.map((def) => {
       const there = awayAt(sim, def.id);
       const total = Object.values(def.item).reduce((sum, w) => sum + (w ?? 0), 0);
       return {
@@ -628,11 +647,22 @@ function contractsView(sim: Sim): ContractsView {
               name: sim.heroDefs.get(there.hero.defId)!.name,
               returnWave: there.returnWave,
               chance: expeditionChance(sim, there.hero, def),
+              affinity: affinityView(sim, there.hero, def),
             }
           : null,
         blocker: expeditionBlocker(sim, def),
         returnWave: expeditionReturnWave(sim, def),
-        chances: ownedHeroes(sim).map((h) => ({ uid: h.uid, name: sim.heroDefs.get(h.defId)!.name, level: h.level, chance: expeditionChance(sim, h, def) })),
+        chances: ownedHeroes(sim).map((h) => ({
+          uid: h.uid,
+          name: sim.heroDefs.get(h.defId)!.name,
+          level: h.level,
+          chance: expeditionChance(sim, h, def),
+          affinity: affinityView(sim, h, def),
+        })),
+        favours: def.favours ? traitView(def.favours) : null,
+        shuns: def.shuns ? traitView(def.shuns) : null,
+        favouredBonus: sim.content.balance.expedition.affinity?.favoured ?? 0,
+        shunnedPenalty: sim.content.balance.expedition.affinity?.shunned ?? 0,
       };
     }),
   };

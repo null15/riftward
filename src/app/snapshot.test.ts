@@ -240,8 +240,14 @@ describe('HUD snapshot', () => {
     expect(start.list.every((c) => c.level === 1)).toBe(true);
     expect(start.unlocks.map((u) => u.attunement)).toEqual([...start.unlocks.map((u) => u.attunement)].sort((x, y) => x - y));
     expect(start.unlocks.every((u) => !u.reached)).toBe(true);
-    expect(start.expeditions.map((e) => e.id)).toEqual(CONTENT.expeditions.map((e) => e.id));
+    // The run's four destinations (ask A48), nearest first, each with what it favours and shuns.
+    expect(start.expeditions.map((e) => e.id)).toEqual(sim.expeditions.map((e) => e.id));
+    expect(start.expeditions.map((e) => e.tier)).toEqual([1, 2, 3, 4]);
     const near = start.expeditions[0]!;
+    expect(near.favours).toEqual({ kind: expect.stringMatching(/^(attribute|attack)$/), id: expect.any(String), label: expect.any(String), icon: expect.any(String) });
+    expect(near.shuns).not.toBeNull();
+    expect(near.favouredBonus).toBe(CONTENT.balance.expedition.affinity!.favoured);
+    for (const c of near.chances) expect(['favoured', 'shunned', 'neutral']).toContain(c.affinity);
     expect(near).toMatchObject({ unlocked: false, blocker: `opens at attunement ${near.attunement}`, away: null, returnWave: 1 + near.waves });
     expect(near.items.reduce((sum, i) => sum + i.chance, 0)).toBeCloseTo(1);
     expect(near.chances.map((c) => c.uid)).toEqual([a!.uid, b!.uid]);

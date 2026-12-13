@@ -5,6 +5,7 @@ import type {
   CommandResult,
   Content,
   EnemyDef,
+  ExpeditionDef,
   EnemyState,
   HeroDef,
   ItemDef,
@@ -53,6 +54,8 @@ export interface Sim {
   readonly itemDefs: ReadonlyMap<string, ItemDef>;
   readonly itemsByRarity: Readonly<Record<Rarity, readonly ItemDef[]>>;
   readonly enemyDefs: ReadonlyMap<string, EnemyDef>;
+  /** The run's expedition destinations (ask A48): one of each tier, drawn with the run seed, nearest first. */
+  readonly expeditions: readonly ExpeditionDef[];
   /** The runes' perks for this run; `NO_PERKS` without runes. */
   readonly perks: RunPerks;
   readonly state: SimState;

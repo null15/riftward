@@ -1,10 +1,12 @@
 import { describe, expect, it } from 'vitest';
+import { CONTENT } from '@/data';
 import { RUNES } from '@/data/runes';
+import { createSim } from '@/sim';
 import { NO_PERKS } from '@/sim/perks';
 import { capacity, equip, equipBlocker, runePerks, sanitizeRunes, unequip, unequipBlocker, unlocked, usedCapacity, type RuneOwner } from './runes';
 
 const fresh: RuneOwner = { level: 1, prestige: 0, everCleared: 0 };
-const veteran: RuneOwner = { level: 25, prestige: 5, everCleared: 10 };
+const veteran: RuneOwner = { level: 30, prestige: 5, everCleared: 10 };
 const rune = (id: string) => RUNES.runes.find((r) => r.id === id)!;
 /** Owned runes that are not pacts, in data order, adding up to exactly `target` capacity. */
 function fill(owner: RuneOwner, target: number): string[] {
@@ -40,6 +42,18 @@ describe('rune data', () => {
     const owned = RUNES.runes.filter((r) => unlocked(r, fresh));
     expect(owned.length).toBeGreaterThanOrEqual(3);
     expect(owned.reduce((sum, r) => sum + Math.max(0, r.cost), 0)).toBeGreaterThanOrEqual(capacity(RUNES, fresh));
+  });
+
+  it('the worst stack of gold drawbacks and Tavern markups still hires a first hero', () => {
+    const ids = ['debt-pact', 'smugglers-cache', 'insurance', 'glass-edge', 'quicksilver-pact', 'veteran-recruits', 'muster-roll'];
+    for (let seed = 1; seed <= 20; seed++) {
+      const sim = createSim(CONTENT, seed, { perks: runePerks(RUNES, ids) });
+      expect(sim.state.shop.heroes.some((o) => o !== null && o.price <= sim.state.gold)).toBe(true);
+    }
+  });
+
+  it('every drawback is a line of its own, and no string uses a middle dot or a bullet', () => {
+    for (const r of RUNES.runes) for (const line of [r.name, r.text, r.drawback ?? '']) expect(line).not.toMatch(/[\u00b7\u2022]/);
   });
 
   it('a veteran owns every rune', () => {

@@ -206,7 +206,12 @@ describe('level track', () => {
   it('names what each level gives', () => {
     expect(levelRewards(P, RUNES, 1)).toEqual([{ kind: 'title', name: 'One' }]);
     expect(levelRewards(P, RUNES, 2)).toEqual([{ kind: 'rune', runeId: 'swift-builder' }, { kind: 'hero', heroId: 'c' }]);
-    expect(levelRewards(P, RUNES, 3)).toEqual([{ kind: 'capacity', count: 1 }, { kind: 'title', name: 'Three' }]);
+    expect(levelRewards(P, RUNES, 3)).toEqual([
+      { kind: 'capacity', count: 1 },
+      { kind: 'rune', runeId: 'forced-march' },
+      { kind: 'rune', runeId: 'war-council' },
+      { kind: 'title', name: 'Three' },
+    ]);
   });
 
   it('gives the highest title reached and the XP to reach a level', () => {

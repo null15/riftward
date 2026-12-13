@@ -2,7 +2,7 @@ import { isFinished } from './builder';
 import { OK, fail, type Sim } from './core';
 import { grantXp } from './heroes';
 import { giveRandomItem } from './items';
-import { boosted } from './perks';
+import { boosted, shareMult } from './perks';
 import { RARITIES, oddsAtWave, rollRarity } from './rarity';
 import { pick, pickWeighted } from './rng';
 import type { CommandResult, ContractDef, ContractReward, ContractState, PortalPerkDef, Rarity, WaveSpawn } from './types';
@@ -83,7 +83,7 @@ export function portalUnlocks(sim: Sim): PortalUnlock[] {
   for (const p of sim.content.balance.portal.perks) {
     out.push({ attunement: p.attunement, kind: 'perk', id: p.id, name: p.name, text: p.text, reached: at >= p.attunement });
   }
-  for (const e of sim.content.expeditions) {
+  for (const e of sim.expeditions) {
     out.push({ attunement: e.attunement, kind: 'expedition', id: e.id, name: e.name, text: e.text, reached: at >= e.attunement });
   }
   return out.sort((a, b) => a.attunement - b.attunement || (a.kind === b.kind ? 0 : a.kind === 'expedition' ? -1 : 1));
@@ -164,7 +164,7 @@ function scaleContract(sim: Sim, contract: ContractState, def: ContractDef, wave
   const portal = sim.content.balance.portal;
   const level = sim.state.portal[contract.slot]!.level;
   contract.level = level;
-  const sizeMult = (1 + adventure.contractSizePerTier * (sim.tier - 1)) * (1 + portal.countPerLevel * (level - 1));
+  const sizeMult = (1 + adventure.contractSizePerTier * (sim.tier - 1)) * (1 + portal.countPerLevel * (level - 1)) * shareMult(sim.perks.contractEnemies);
   const rewardMult = (1 + adventure.contractRewardPerTier * (sim.tier - 1)) * (1 + portal.rewardPerLevel * (level - 1));
   const budget = waveBudget(sim.content.waves, wave);
   if (def.enemyId === 'regular') {
