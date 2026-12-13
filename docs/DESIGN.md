@@ -776,9 +776,12 @@ keeps the sound without the wipe.
 Effects and Voices sliders, Mute (M) and the frame-rate readout (F2), and the
 controls. Opened from the in-run menu it returns to that menu.
 
-**Redesign under way (OPEN, ask A54, 2026-12-13):** the owner asked for a complete overhaul of
-Settings and the camp's five tabs, with no Kaede key art behind them. Ten concepts that each work
-differently are in `docs/mockups/hud6` (README there) for the owner to pick from; until then the camp
+**Redesign under way (OPEN, asks A54 and A55, 2026-12-13):** the owner asked for a complete overhaul of
+Settings and the camp's five tabs, with no Kaede key art behind them. Of round 6's ten concepts
+(`docs/mockups/hud6`) the owner chose 03, the Campaign map (Adventures as stops on a road, sections as
+drawers over the map, each Adventure's record and best clear time pinned to its stop), with 04's Runes page
+(the collection as cards beside the hand and its capacity bar) in place of 03's rune tray. Round 7
+(`docs/mockups/hud7`) shows that camp in ten materials for the owner to pick the look; until then the camp
 below stands.
 
 **The camp** (`src/ui/hud/Hub.tsx`, ask A31) is what Play opens, before any
@@ -2322,6 +2325,23 @@ twice. Raw downloads go to `assets-src/` (git-ignored).
   zoom (draw, slashes, sheathe after the wave); the combo cast was seen
   only as posed frames. Her fingers have no bones, so her open hand holds
   the hilt. Her 2D portrait, voice and sounds are still v2's.
+- **Hero PBR trial (`?kaede=pbr` and `?shading=pbr`, 2026-12-13, OPEN):**
+  for live comparison against the cel-shaded + `0.011` inverted-hull default,
+  `src/render/heroes.ts` supports native PBR rendering on heroes: keeps the
+  glTF PBR material (`map`, `normalMap`, `roughnessMap`, `metalnessMap`,
+  `aoMap`), attaches a runtime hero-only `RoomEnvironment` PMREM `envMap`
+  (`envMapIntensity: 0.35`, leaving world grass/roads untouched so metals gleam
+  without blowing out the ground), balances hero PBR exposure in linear space
+  before ACES (`directDiffuse * 0.62`, `indirectDiffuse * 0.48`,
+  `directSpecular * 0.68`, `indirectSpecular * 0.85`) with a tight cool Fresnel
+  rim (`power 4.5`, `strength 0.14`), enforces a `0.35` roughness floor to stop
+  gold shimmer at RTS zoom, and softens `normalScale` (`0.45`) /
+  `aoMapIntensity` (`0.55`) on head materials.
+  `?kaede=pbr` loads the 34,672-triangle, 5M-baked WebP Kaede
+  (`public/models/kaede-pbr.glb`, 3.40 MB, `Idle` and `Wave`); `?shading=pbr`
+  switches all heroes (including default Kaede v3) to the PBR shader. Default
+  rendering remains cel-shaded until the owner compares both live and decides
+  whether to replace section 2's cel-shading lock.
 
 ## 6. Schedule
 

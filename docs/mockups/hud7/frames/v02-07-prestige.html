@@ -1,0 +1,116 @@
+<!-- v02 War table, screen 07: Prestige. Tab 4 slides the Prestige ledger out from the left edge; the cloth lies
+     beside it and shows the road as it would be after the reset. The ledger: the five star sockets (1 of 5) and what
+     prestige needs (clear Adventure 5: done), each star's capacity and runes, what this prestige resets and keeps,
+     and the button. It was pressed once and waits for the second press, armed in amber; while it is armed the cloth
+     previews the reset: token 1 stands open, every token that loses its clear wears an amber reset badge, the road
+     from 1 to 8 is a dashed amber line. Esc cancels. -->
+<style>
+.v2-pres .pg { display: flex; flex-direction: column; }
+.v2-pres .top { display: flex; align-items: center; gap: 22px; height: 120px; }
+.v2-pres .sockets { display: flex; gap: 8px; }
+.sock { width: 52px; height: 52px; border-radius: 50%; display: grid; place-items: center; flex: none; }
+.sock .ic { width: 28px; height: 28px; color: rgba(210, 190, 160, 0.25); }
+.sock.on .ic { color: #2b1706; filter: drop-shadow(0 1px 0 rgba(255, 238, 196, 0.6)); }
+.sock.nx { box-shadow: inset 0 2px 3px rgba(0, 0, 0, 0.9), 0 0 0 1px #2e1b0a, 0 0 0 2px rgba(236, 195, 106, 0.85), 0 0 12px rgba(236, 195, 106, 0.45); }
+.sock.nx .ic { color: rgba(236, 195, 106, 0.6); }
+.v2-pres .need { margin-left: auto; width: 330px; height: 104px; padding: 10px 18px; display: flex; flex-direction: column; justify-content: center; gap: 2px; }
+.v2-pres .ch { height: 36px; display: flex; align-items: center; gap: 12px; margin-top: 18px; }
+.trk { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; margin-top: 8px; }
+.sc { position: relative; height: 424px; padding: 16px 12px 14px; display: flex; flex-direction: column; gap: 8px; }
+.sc .hd2 { display: flex; align-items: center; gap: 10px; }
+.sc .sock { width: 46px; height: 46px; }
+.sc .rn { height: 30px; display: flex; align-items: center; gap: 8px; white-space: nowrap; margin-top: 6px; }
+.sc .rn .ic { width: 22px; height: 22px; }
+.sc .para { line-height: 1.25; margin: -2px 0 0 2px; }
+.sc .st { margin-top: auto; display: flex; align-items: center; gap: 6px; white-space: nowrap; }
+.sc.done .st { color: var(--gold); }
+.sc.next { box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.75), 0 0 0 2px var(--gold), 0 0 18px rgba(236, 195, 106, 0.3); }
+.sc.later { opacity: 0.74; }
+.v2-pres .two { display: grid; grid-template-columns: 1fr 1.25fr; gap: 14px; margin-top: 8px; }
+.rsk { padding: 12px 18px; display: flex; flex-direction: column; gap: 2px; }
+.rsk .g2 { display: grid; grid-template-columns: 1fr 1fr; gap: 0 28px; }
+.rsk .g2.one { grid-template-columns: 1fr; }
+.rsk .ln { display: flex; align-items: center; gap: 8px; height: 44px; white-space: nowrap; }
+.rsk .ln .v { margin-left: auto; font-weight: 700; }
+.stage[data-skin=v02] .btn.go-p { margin-top: 22px; height: 88px; width: 100%; gap: 16px; font: 600 30px/1.1 var(--f-disp); color: #2a1500; border: 1px solid #ffd89a;
+  background: radial-gradient(130% 150% at 28% -10%, rgba(255, 244, 210, 0.45), rgba(255, 244, 210, 0) 55%), url(tex/grain.webp) 0 0 / 256px, linear-gradient(#ffcf7a, var(--warn) 52%, #b8741c); background-blend-mode: normal, overlay, normal;
+  box-shadow: 0 0 0 1px #2e1b0a, inset 0 1px 0 rgba(255, 255, 255, 0.5), 0 0 0 4px rgba(255, 178, 74, 0.35), 0 0 26px rgba(255, 178, 74, 0.55); text-shadow: 0 1px 0 rgba(255, 230, 180, 0.55); }
+.stage[data-skin=v02] .go-p .kcap { background: url(tex/v02-well.webp) 0 0 / 128px; color: #ffe3b0; text-shadow: none; box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.85); }
+.v2-after { right: 40px; top: 832px; height: 56px; padding: 0 20px; display: flex; align-items: center; gap: 10px; }
+.stage[data-open=prestige] .v2-world-p, .stage[data-open=prestige] .v2-keys, .stage[data-open=prestige] .v2-legend { display: none; }
+.stage[data-open=prestige] .v2-acct { right: 140px; }
+</style>
+<script>window.V2C = { cloth: [990, -20, 0.76], sel: 8, open: 'prestige', preview: 'prestige', ledger: 1000 };</script>
+<!--#include data-->
+<!--#include v02-skin-->
+<div class="stage" data-skin="v02">
+<!--#include v02-table-->
+
+  <div class="plate v2-ledger v2-pres sew fl tooled" style="width:1000px" data-box="prestige ledger">
+    <span class="spine"><i style="top:150px"></i><i style="top:330px"></i><i style="top:690px"></i><i style="top:870px"></i></span>
+    <div class="pg">
+      <div class="top">
+        <div class="col" style="gap:8px">
+          <span class="t-xl">Prestige</span>
+          <div class="row" style="gap:16px"><div class="sockets" id="socks"></div><span><span class="t-l"><span class="num" style="margin-right:5px" id="p-stars"></span> <span class="dim">/ <span class="num" id="p-max"></span></span></span> <span class="dim">stars</span></span></div>
+        </div>
+        <div class="well need">
+          <span class="dim">Needs</span>
+          <span class="t-m">Clear Adventure <span class="num" id="p-need"></span></span>
+          <span class="row c-acc b" style="gap:8px"><svg class="ic s20"><use href="#i-check"/></svg>Adventure <span class="num" id="p-hi"></span> cleared</span>
+        </div>
+      </div>
+      <div class="ch"><span class="t-l">Each star</span><span class="dim" style="margin-left:auto">Rune capacity <span class="num c-ink b">+2</span> a star</span></div>
+      <div class="trk" id="trk"></div>
+      <div class="ch"><span class="t-l">This prestige</span><span class="kcap" style="margin-left:auto">Esc</span><span class="dim">Cancel</span></div>
+      <div class="two">
+        <div class="well rsk">
+          <span class="t-m c-warn">Reset</span>
+          <div class="g2 one">
+            <div class="ln"><svg class="ic s20 c-warn"><use href="#i-reroll"/></svg>Cleared Adventures<span class="v"><span class="num" id="p-hi2"></span> <span class="dim">to</span> <span class="num">0</span></span></div>
+            <div class="ln"><svg class="ic s20 c-warn"><use href="#i-portal"/></svg>Open Adventure<span class="v"><span class="num" id="p-open"></span> <span class="dim">to</span> <span class="num">1</span></span></div>
+          </div>
+        </div>
+        <div class="well rsk">
+          <span class="t-m c-acc">Keep</span>
+          <div class="g2">
+            <div class="ln">Level and XP<span class="v num" id="p-lv"></span></div>
+            <div class="ln">Heroes<span class="v num" id="p-hero"></span></div>
+            <div class="ln">Runes<span class="v num" id="p-runes"></span></div>
+            <div class="ln">Records and history<span class="v num" id="p-hist"></span></div>
+          </div>
+        </div>
+      </div>
+      <div class="btn go-p" id="go"><span class="kcap">Enter</span>Press again to prestige</div>
+    </div>
+  </div>
+
+  <div class="plate abs sew sm v2-after" data-box="preview label"><svg class="ic s24 c-warn"><use href="#i-reroll"/></svg><span class="b c-warn">After prestige</span><span class="dim">Adventure <span class="num c-ink b">1</span> open, <span class="num c-ink b">2</span> to <span class="num c-ink b" id="p-max2"></span> locked</span></div>
+  <svg class="cursor" id="cur" viewBox="0 0 18 24"><use href="#i-cursor"/></svg>
+</div>
+<script>
+(() => {
+  const { A, S, RUNES, ic, lines } = V2;
+  const sr = document.querySelector('.stage').getBoundingClientRect();
+  const PR = A.prestige, STARS = Array.from({ length: PR.maxStars }, (_, i) => i + 1);
+  const put = (id, v) => { document.getElementById(id).textContent = v; };
+  put('p-stars', PR.stars); put('p-max', PR.maxStars); put('p-need', PR.needCleared); put('p-hi', A.highestCleared);
+  put('p-hi2', A.highestCleared); put('p-open', A.ladder.find((t) => t.state === 'open').tier); put('p-lv', A.level);
+  put('p-hero', A.heroes.filter((h) => h.unlocked).length); put('p-runes', A.runes.owned); put('p-hist', A.stats.runs); put('p-max2', D.adventure.maxTier);
+  const sock = (k, cls = '') => `<span class="sock ${k <= PR.stars ? 'coin on' : k === PR.stars + 1 ? 'socket nx' : 'socket'} ${cls}">${ic('i-star')}</span>`;
+  document.getElementById('socks').innerHTML = STARS.map((k) => sock(k)).join('');
+  const cap = { 1: 12, 2: 14, 3: 16, 4: 18, 5: 20 };
+  document.getElementById('trk').innerHTML = STARS.map((k) => {
+    const runes = Object.values(RUNES).filter((r) => r.unlock === `Earn prestige star ${k}.`);
+    const st = k <= PR.stars ? 'done' : k === PR.stars + 1 ? 'next' : 'later';
+    const state = st === 'done' ? `${ic('i-check', 's20')}<span class="b">Earned</span>` : st === 'next' ? '<span class="b c-gold">This prestige</span>' : `${ic('i-lock', 's20 dim3')}<span class="dim">Prestige again</span>`;
+    return `<div class="well sc ${st}">
+      <div class="hd2">${sock(k)}<span class="t-l">Star <span class="num">${k}</span></span></div>
+      <span class="dim">Capacity <span class="num c-ink b">${cap[k]}</span></span>
+      ${runes.map((r) => `<div class="rn">${ic('i-' + r.icon, '', `color:${S[r.school]}`)}<span class="b">${r.name}</span></div><span class="para c-good">${lines(r.text)[0]}</span>`).join('')}
+      <span class="st">${state}</span></div>`;
+  }).join('');
+  const g = document.getElementById('go').getBoundingClientRect();
+  const cur = document.getElementById('cur'); cur.style.left = (g.left - sr.left + 640) + 'px'; cur.style.top = (g.top - sr.top + 34) + 'px';
+})();
+</script>

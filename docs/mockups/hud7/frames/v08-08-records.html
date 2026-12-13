@@ -1,0 +1,124 @@
+<!-- v08 Woven cloth, screen 08: Records. The Records panel (heavy linen) hangs on the right; the tapestry pulls back to the
+     left and every stop carries its record as a sewn label tied to it with a stitch (won of runs and the fastest win,
+     the best wave for 8, "No runs" for 9 and 10). The panel: the lifetime numbers as a sewn ledger in two columns, a
+     record per hero by runs (best level too), and the recent runs. The pointer is on the newest run (Adventure 7):
+     stop 7 is ringed in running stitch. The ribbons hang from the top edge over the map; Records' is pulled. -->
+<style>
+.stage[data-open=records] .v8-world, .stage[data-open=records] .v8-acct, .stage[data-open=records] .v8-gear, .stage[data-open=records] .v8-keys, .stage[data-open=records] .v8-legend { display: none; }
+.v8-recd { width: 880px; padding: 18px 28px 18px 30px; display: flex; flex-direction: column; }
+.rh { display: flex; align-items: center; gap: 12px; height: 58px; }
+.rh .btn { margin-left: auto; width: 78px; height: 52px; gap: 4px; padding: 0 6px; }
+.rh .btn .ic { width: 26px; height: 26px; }
+.ledger { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 12px; margin-top: 12px; }
+.lg { height: 38px; padding: 0 14px 0 10px; display: flex; align-items: center; gap: 10px; white-space: nowrap; }
+.lg .ic { width: 22px; height: 22px; color: var(--gold); }
+.lg .lb { color: var(--ink-2); }
+.lg .v { margin-left: auto; font: 700 23px/1.25 var(--f-text); }
+.lg .sb { min-width: 120px; text-align: right; color: var(--ink-2); }
+.sec { margin-top: 12px; }
+.sh2 { height: 36px; display: flex; align-items: center; gap: 12px; }
+.tbl { margin-top: 4px; display: flex; flex-direction: column; gap: 4px; }
+.tr { height: 36px; padding: 0 12px 0 4px; display: grid; align-items: center; column-gap: 10px; white-space: nowrap; }
+.tr.hd { height: 28px; background: none; box-shadow: none; color: var(--ink-3); }
+.heroes .tr { grid-template-columns: 30px 1fr 96px 58px 58px 80px 80px 58px 52px; }
+.tr .port { width: 30px; height: 30px; }
+.tr .r { text-align: right; }
+.tr .at { font-weight: 600; }
+.runs .tr { grid-template-columns: 38px 1fr 76px 76px 70px 108px; height: 44px; }
+.runs .tr.hd { height: 28px; }
+.runs .nd { width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; font: 700 19px/1.2 var(--f-text);
+  border: 4px solid transparent; background: url(tex/v08-well.webp) padding-box, url(tex/v08-satin.webp) 0 0 / 24px border-box; background-color: #27a191; background-blend-mode: normal, overlay; box-shadow: 0 0 0 1px #0a2624; }
+.runs .heads { display: flex; gap: 4px; justify-content: flex-end; }
+.runs .heads .port { width: 30px; height: 30px; }
+.runs .tr.hov { box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.75), 0 0 0 2px var(--accent-hi), 0 0 14px rgba(var(--accent-rgb), 0.45); }
+.won { color: var(--good); } .lost { color: var(--bad); }
+.tag { display: flex; flex-direction: column; }
+.tag .l1 { display: flex; align-items: center; gap: 6px; white-space: nowrap; }
+.tag .ic { width: 18px; height: 18px; }
+</style>
+<script>window.V8 = { view: [0.66, -59, 236], sel: 8, open: 'records', rib: [24, 0] };</script>
+<!--#include data-->
+<div class="stage" data-skin="v08" data-open="records">
+<!--#include v08-map-->
+  <svg class="v8-lead" id="v8-leads" viewBox="0 0 1920 1080"></svg>
+  <div id="tags"></div>
+
+  <div class="plate v8-pan right v8-recd" data-box="records panel">
+    <div class="rh">
+      <span class="t-xl">Records</span>
+      <span class="chip"><svg class="ic c-acc"><use href="#i-check"/></svg>Highest cleared<span class="num bb">7</span></span>
+      <span class="chip"><svg class="ic c-gold"><use href="#i-star"/></svg><span class="num bb">1</span><span class="dim">prestige</span></span>
+      <div class="btn"><svg class="ic"><use href="#i-gear"/></svg><span class="kcap">F10</span></div>
+    </div>
+    <div class="ledger" id="life"></div>
+    <div class="sec heroes">
+      <div class="sh2"><span class="t-l">Heroes</span><span class="dim" style="margin-left:auto">By runs</span></div>
+      <div class="tbl" id="heroes"></div>
+    </div>
+    <div class="sec runs">
+      <div class="sh2"><span class="t-l">Recent runs</span><span class="dim" style="margin-left:auto"><span class="num c-ink b">5</span> of <span class="num c-ink b">32</span></span></div>
+      <div class="tbl" id="runs"></div>
+    </div>
+  </div>
+  <svg class="cursor" style="left:1420px;top:838px" viewBox="0 0 18 24"><use href="#i-cursor"/></svg>
+</div>
+<script>
+(() => {
+  const A = D.account, s = A.stats, whole = (n) => n.toLocaleString('en-US');
+  const compact = (n) => new Intl.NumberFormat('en-US', { notation: 'compact', maximumFractionDigits: 1 }).format(n);
+  const clock = (x) => `${Math.floor(x / 60)}:${String(Math.round(x % 60)).padStart(2, '0')}`;
+  const played = (x) => `${Math.floor(x / 3600)} h ${Math.floor((x % 3600) / 60)} m`;
+  const sub = (t) => t.replace(/(\d[\d,]*%?)/g, '<span class="num c-ink">$1</span>');
+  const rows = [
+    ['flag', 'Runs', whole(s.runs), `${s.wins} won, ${Math.round((100 * s.wins) / s.runs)}%`],
+    ['skull', 'Kills', whole(s.kills), `Best run ${whole(s.bestKills)}`],
+    ['portal', 'Waves', whole(s.waves), `Best ${s.bestWave}`],
+    ['sword', 'Damage', compact(s.damage), ''],
+    ['coins', 'Gold earned', compact(s.goldEarned), ''],
+    ['heart', 'Leaks', whole(s.leaks), ''],
+    ['xp', 'Levels trained', whole(s.levelsTrained), ''],
+    ['chest', 'Items', whole(s.itemsDropped), `${s.itemsMerged} merged`],
+    ['scroll', 'Contracts', whole(s.contractsWon), `${s.contractsFailed} failed`],
+    ['bolt', 'Time played', played(s.seconds), ''],
+  ];
+  // Two columns, read down: the first five on the left.
+  const order = [0, 5, 1, 6, 2, 7, 3, 8, 4, 9];
+  document.getElementById('life').innerHTML = order.map((i) => { const [ic, lb, v, sb] = rows[i];
+    return `<div class="well lg"><svg class="ic"><use href="#i-${ic}"/></svg><span class="lb">${lb}</span><span class="v num">${v}</span><span class="sb">${sb ? sub(sb) : ''}</span></div>`; }).join('');
+  const H = [...A.heroes].sort((a, b) => b.runs - a.runs);
+  document.getElementById('heroes').innerHTML = `<div class="tr hd"><span></span><span>Hero</span><span>Attack</span><span class="r">Runs</span><span class="r">Wins</span><span class="r">Kills</span><span class="r">Damage</span><span class="r">Best</span><span class="r">MVP</span></div>` +
+    H.map((h) => `<div class="well tr"><span class="port hd-${h.heroId}"></span><span class="b">${h.name}</span><span class="at at-${h.attackType}">${h.attackName}</span>
+      <span class="r num">${h.runs}</span><span class="r num">${h.wins}</span><span class="r num">${whole(h.kills)}</span><span class="r num">${compact(h.damage)}</span><span class="r dim">Lv <span class="num c-ink">${h.bestLevel}</span></span><span class="r num bb">${h.mvps}</span></div>`).join('');
+  document.getElementById('runs').innerHTML = `<div class="tr hd"><span></span><span>Result</span><span class="r">Kills</span><span class="r">Gold</span><span class="r">Time</span><span class="r">Top heroes</span></div>` +
+    A.history.slice(0, 5).map((r, i) => `<div class="well tr${i === 0 ? ' hov' : ''}"><span class="nd">${r.tier}</span>
+      <span class="${r.won ? 'won' : 'lost'} b">${r.reason.replace(/\.$/, '').replace(/(\d+)/g, '<span class="num">$1</span>')}</span>
+      <span class="r num">${whole(r.kills)}</span><span class="r num">${whole(r.gold)}</span><span class="r num">${clock(r.seconds)}</span>
+      <span class="heads">${r.heroes.slice(0, 3).map((h) => `<span class="port hd-${h.heroId}"></span>`).join('')}</span></div>`).join('');
+
+  // A sewn label on every stop, tied to it with a stitch: [dx, dy] of the label's top-left from the stop.
+  const off = { 1: [-82, 34], 2: [-30, 40], 3: [-10, 34], 4: [-20, 64], 5: [-60, -96], 6: [-184, -34], 7: [24, 40], 8: [-72, -132], 9: [-52, -76], 10: [-52, -76] };
+  let tags = '', leads = '';
+  for (const t of A.ladder) {
+    const [x, y] = window.V8S(t.tier), [dx, dy] = off[t.tier];
+    const body = t.runs === 0 ? '<span class="l1 dim">No runs</span>'
+      : `<span class="l1"><svg class="ic ${t.wins ? 'c-good' : 'dim'}"><use href="#i-flag"/></svg><span class="num bb">${t.wins}</span><span class="dim">/ <span class="num">${t.runs}</span> won</span></span>` +
+        (t.wins > 0 ? `<span class="l1"><svg class="ic dim"><use href="#hourglass"/></svg><span class="num">${clock(t.fastestWin)}</span></span>`
+          : `<span class="l1 dim">Best <span class="num c-ink">${t.bestWave}</span> / <span class="num">25</span></span>`);
+    tags += `<div class="v8lab tag" id="tag-${t.tier}" data-box="record ${t.tier}" style="left:${(x + dx).toFixed(0)}px;top:${(y + dy).toFixed(0)}px">${body}</div>`;
+  }
+  document.getElementById('tags').innerHTML = tags;
+  // The tie: a stitch from the stop's edge to the nearest point of its label.
+  for (const t of A.ladder) {
+    const [x, y] = window.V8S(t.tier), r = document.getElementById('tag-' + t.tier).getBoundingClientRect(), st = document.querySelector('.stage').getBoundingClientRect();
+    const L = r.left - st.left, T = r.top - st.top, Rr = L + r.width, B = T + r.height;
+    const px = Math.max(L + 10, Math.min(Rr - 10, x)), py = Math.max(T, Math.min(B, y));
+    const d = Math.hypot(px - x, py - y), rad = t.tier === 8 ? 44 : 31;
+    if (d <= rad + 4) continue;
+    const sx = x + ((px - x) / d) * rad, sy = y + ((py - y) / d) * rad;
+    leads += `<path d="M${sx.toFixed(1)} ${sy.toFixed(1)} L${px.toFixed(1)} ${py.toFixed(1)}" stroke="#03050f" stroke-width="4" opacity="0.5"/><path d="M${sx.toFixed(1)} ${sy.toFixed(1)} L${px.toFixed(1)} ${py.toFixed(1)}" stroke="#e2a63e" stroke-width="2.4" stroke-dasharray="6 4"/>`;
+  }
+  const [x7, y7] = window.V8S(7);
+  leads += `<circle cx="${x7}" cy="${y7}" r="46" fill="none" stroke="#03050f" stroke-width="5" opacity="0.5"/><circle cx="${x7}" cy="${y7}" r="46" fill="none" stroke="#8eecdc" stroke-width="3" stroke-dasharray="9 6"/>`;
+  document.getElementById('v8-leads').innerHTML = leads;
+})();
+</script>

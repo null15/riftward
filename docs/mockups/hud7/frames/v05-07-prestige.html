@@ -1,0 +1,136 @@
+<!-- v05 Navigator's table, screen 07: Prestige. Knob 4 raises a glass panel along the foot of the table; the chart
+     slides up and shrinks so the whole road stays in view above it. The panel: the stars (1 of 5) in a brass bezel and
+     what prestige needs (Adventure 5 cleared: done); each star's reward on a brass bar of five bezels, inlaid in brass up
+     to the earned star and dashed amber to the next one (what this prestige gives); what it resets and keeps; and the
+     button. The button was pressed once and waits for the second press; while it is armed the chart previews the reset:
+     the brass course runs only to stop 1, a dashed amber line marks the stretch that goes dark, and the cleared and
+     open pins carry the reset mark. -->
+<style>
+.v5-pp { left: 20px; top: 520px; width: 1880px; height: 470px; padding: 16px 22px 20px; z-index: 6;
+  display: grid; grid-template-columns: 296px minmax(0, 1fr) 500px; gap: 0 26px; }
+.v5-pp .pl { display: flex; flex-direction: column; gap: 12px; }
+.v5-pp .big { display: flex; align-items: center; gap: 18px; }
+.v5-bz { position: relative; flex: none; display: grid; place-items: center; }
+.v5-bz .fc { position: absolute; inset: 12%; border-radius: 50%; background: url(tex/v05-steel.webp) 0 0 / 128px; box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.9); }
+.v5-bz .bz { position: absolute; inset: 0; background: url(tex/v05-bezel.webp) 0 0 / 100%; filter: drop-shadow(2px 5px 4px rgba(0, 0, 0, 0.6)); }
+.v5-bz .ic { position: relative; z-index: 1; color: rgba(150, 160, 170, 0.32); }
+.v5-bz.on .ic { color: var(--gold); filter: drop-shadow(0 0 7px rgba(244, 198, 92, 0.9)); }
+.v5-bz.on .fc { box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.9), inset 0 0 18px rgba(244, 198, 92, 0.35); }
+.v5-bz.nx .ic { color: rgba(255, 178, 74, 0.6); }
+.v5-bz.nx::after { content: ''; position: absolute; inset: -7px; border-radius: 50%; border: 2px dashed rgba(255, 178, 74, 0.85); box-shadow: 0 0 14px rgba(255, 178, 74, 0.35); }
+.v5-bz.b104 { width: 104px; height: 104px; } .v5-bz.b104 .ic { width: 44px; height: 44px; }
+.v5-bz.b64 { width: 64px; height: 64px; } .v5-bz.b64 .ic { width: 28px; height: 28px; }
+.v5-pp .need { margin-top: auto; padding: 14px 16px; display: flex; flex-direction: column; gap: 4px; }
+.v5-pp .mid { position: relative; display: flex; flex-direction: column; }
+.v5-pp .hd2 { height: 44px; display: flex; align-items: center; gap: 12px; }
+.v5-trk { position: relative; flex: 1; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; margin-top: 34px; }
+.v5-bar { position: absolute; left: 10%; width: 80%; top: -9px; height: 18px; z-index: 1; pointer-events: none; }
+.v5-sc { position: relative; padding: 42px 12px 12px; display: flex; flex-direction: column; gap: 4px; }
+.v5-sc .v5-bz { position: absolute; left: 50%; top: -32px; margin-left: -32px; z-index: 2; }
+.v5-sc .top { display: flex; flex-direction: column; gap: 0; white-space: nowrap; }
+.v5-sc .top .t-l { line-height: 1.1; }
+.v5-sc .rn { display: flex; align-items: center; gap: 7px; white-space: nowrap; margin-top: 6px; }
+.v5-sc .rn .ic { width: 22px; height: 22px; flex: none; filter: drop-shadow(0 1px 1px #000); }
+.v5-sc .ef { margin-left: 29px; line-height: 1.25; }
+.v5-sc .st { margin-top: auto; height: 34px; display: flex; align-items: center; gap: 8px; white-space: nowrap; }
+.v5-sc.done .st { color: var(--gold); }
+.v5-sc.next { box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.75), 0 0 0 2px var(--warn), 0 0 20px rgba(255, 178, 74, 0.3); }
+.v5-sc.later .rn, .v5-sc.later .ef, .v5-sc.later .top { opacity: 0.66; }
+.v5-pp .pr { display: flex; flex-direction: column; gap: 10px; }
+.v5-pp .rsk { padding: 10px 16px; display: flex; flex-direction: column; gap: 2px; }
+.v5-pp .rsk .g2 { display: grid; grid-template-columns: 1fr 1fr; gap: 0 28px; }
+.v5-pp .rsk .g2.one { grid-template-columns: 1fr; }
+.v5-pp .rsk .ln { display: flex; align-items: center; gap: 8px; height: 34px; white-space: nowrap; }
+.v5-pp .rsk .ln .v { margin-left: auto; font-weight: 700; }
+/* The armed button: polished brass gone hot, an amber lamp ring around it. */
+.stage[data-skin=v05] .btn.v5-arm { margin-top: auto; height: 72px; font: 600 30px/1.1 var(--f-disp); color: #2a1500; border-color: #ffe0a8; gap: 14px;
+  text-shadow: 0 1px 0 rgba(255, 236, 200, 0.7);
+  background: linear-gradient(rgba(255, 246, 220, 0.55), rgba(255, 210, 120, 0.1) 45%, rgba(120, 50, 0, 0.35)), url(tex/v05-brass-face.webp) 0 0 / 256px, var(--warn);
+  background-blend-mode: normal, overlay, normal;
+  box-shadow: 0 0 0 1px #1a0e02, inset 0 1px 0 rgba(255, 255, 255, 0.6), inset 0 -3px 0 rgba(110, 50, 0, 0.5), 0 0 0 4px rgba(255, 178, 74, 0.45), 0 0 30px rgba(255, 160, 50, 0.6); }
+.stage[data-skin=v05] .btn.v5-arm .k { background: url(tex/v05-steel.webp) 0 0 / 256px; color: #ece4cf; box-shadow: 0 0 0 1px rgba(40, 24, 4, 0.8); text-shadow: none; }
+.stage[data-skin=v05] .v5-bp.v5-after { position: absolute; left: 30px; top: 26px; height: 84px; padding: 0 34px; display: flex; align-items: center; gap: 14px; z-index: 4; }
+.v5-after .ic.rs { width: 30px; height: 30px; padding: 4px; border-radius: 50%; flex: none; color: #2a1500;
+  background: url(tex/grain.webp) 0 0 / 256px, var(--warn); background-blend-mode: overlay; box-shadow: 0 0 0 2px #3a2004, 0 0 8px rgba(255, 178, 74, 0.7); }
+.v5-after .col { gap: 0; }
+</style>
+<script>window.V5 = { view: [0.6, 385, -66], sel: 8, open: 'prestige', preview: 'prestige', hide: ['cart', 'legend'] };</script>
+<!--#include data-->
+<div class="stage" data-skin="v05" data-open="prestige">
+<!--#include v05-skin-->
+<!--#include v05-map-->
+
+  <div class="v5-bp scr eng abs v5-after" data-box="preview label">
+    <svg class="ic rs"><use href="#i-reroll"/></svg>
+    <div class="col"><span class="t-m">After prestige</span><span>Adventure <span class="num bb">1</span> open, <span class="num bb">2</span> to <span class="num bb">10</span> locked</span></div>
+  </div>
+
+  <div class="plate abs v5-pp v5-corners" data-box="prestige panel">
+    <div class="pl">
+      <span class="t-xl">Prestige</span>
+      <div class="big">
+        <span class="v5-bz b104 on"><span class="fc"></span><span class="bz"></span><svg class="ic"><use href="#i-star"/></svg></span>
+        <div class="col" style="gap:0">
+          <div class="row" style="gap:10px;align-items:baseline"><span class="t-xl num">1</span><span class="t-l dim">/ <span class="num">5</span></span></div>
+          <span class="dim">stars earned</span>
+        </div>
+      </div>
+      <div class="well need">
+        <span class="dim">Needs</span>
+        <span class="t-m">Clear Adventure <span class="num">5</span></span>
+        <span class="row c-good b" style="gap:8px"><svg class="ic s20"><use href="#i-check"/></svg>Adventure <span class="num">7</span> cleared</span>
+      </div>
+    </div>
+    <div class="mid">
+      <div class="hd2"><span class="t-l">Each star</span><span class="dim" style="margin-left:auto">Rune capacity <span class="num c-ink b">+2</span> a star</span></div>
+      <div class="v5-trk" id="trk"></div>
+    </div>
+    <div class="pr">
+      <div class="hd2"><span class="t-l">This prestige</span><span class="kcap" style="margin-left:auto">Esc</span><span class="dim">Cancel</span></div>
+      <div class="well rsk">
+        <span class="t-m c-warn">Reset</span>
+        <div class="g2 one">
+          <div class="ln"><svg class="ic s20 c-warn"><use href="#i-reroll"/></svg>Cleared Adventures<span class="v"><span class="num">7</span> <span class="dim">to</span> <span class="num">0</span></span></div>
+          <div class="ln"><svg class="ic s20 c-warn"><use href="#i-portal"/></svg>Open Adventure<span class="v"><span class="num">8</span> <span class="dim">to</span> <span class="num">1</span></span></div>
+        </div>
+      </div>
+      <div class="well rsk">
+        <span class="t-m c-good">Keep</span>
+        <div class="g2">
+          <div class="ln">Level and XP<span class="v num">21</span></div>
+          <div class="ln">Heroes<span class="v num">9</span></div>
+          <div class="ln">Runes<span class="v num">57</span></div>
+          <div class="ln">Records and history<span class="v num">32</span></div>
+        </div>
+      </div>
+      <div class="btn v5-arm"><span class="k">Enter</span>Press again to prestige</div>
+    </div>
+  </div>
+  <svg class="cursor" style="left:1712px;top:946px" viewBox="0 0 18 24"><use href="#i-cursor"/></svg>
+</div>
+<script>
+(() => {
+  const all = window.V5R;
+  const cap = (n) => 10 + 2 * n; // level 21 gives 3 + 7 milestone capacity; each star adds 2 (data: capacity 12 with 1 star)
+  const bz = (cls) => `<span class="v5-bz b64 ${cls}"><span class="fc"></span><span class="bz"></span><svg class="ic"><use href="#i-star"/></svg></span>`;
+  // The brass bar behind the bezels: inlaid to star 1, dashed amber to star 2, an engraved groove beyond.
+  let html = `<svg class="v5-bar" viewBox="0 0 1000 18" preserveAspectRatio="none">
+    <rect x="0" y="4" width="1000" height="10" rx="5" fill="#120c04"/>
+    <rect x="0" y="5" width="1000" height="8" rx="4" fill="url(#v5-brassg)" opacity="0.38"/>
+    <line x1="0" y1="9" x2="250" y2="9" stroke="#ffb24a" stroke-width="4" stroke-dasharray="14 9"/>
+  </svg>`;
+  for (let n = 1; n <= 5; n++) {
+    const runes = all.filter((r) => r.unlock === `Earn prestige star ${n}.`);
+    const st = n === 1 ? 'done' : n === 2 ? 'next' : 'later';
+    const state = st === 'done' ? '<svg class="ic s20"><use href="#i-check"/></svg><span class="b">Earned</span>'
+      : st === 'next' ? '<svg class="ic s20 c-warn"><use href="#i-star"/></svg><span class="b c-warn">This prestige</span>'
+      : '<svg class="ic s20 dim3"><use href="#i-lock"/></svg><span class="dim">Prestige again</span>';
+    html += `<div class="well v5-sc ${st}">${bz(st === 'done' ? 'on' : st === 'next' ? 'nx' : '')}
+      <div class="top"><span class="t-l">Star <span class="num">${n}</span></span><span class="dim">Capacity <span class="num c-ink b">${cap(n)}</span></span></div>
+      ${runes.map((r) => `<div class="rn"><svg class="ic" style="color:${r.school}"><use href="#i-${r.icon}"/></svg><span class="b">${r.name}</span></div>
+        <span class="ef para c-good">${r.text.split('. ')[0].replace(/\.$/, '').replace(/^-/, '−')}</span>`).join('')}
+      <span class="st">${state}</span></div>`;
+  }
+  document.getElementById('trk').innerHTML = html;
+})();
+</script>

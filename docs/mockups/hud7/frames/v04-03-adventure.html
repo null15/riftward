@@ -1,0 +1,98 @@
+<!-- v04 Slate and chalk, screen 03: Adventure. The board with nothing pulled out. Adventure 8, the open stop (a thick
+     yellow double circle), is chosen: its dossier is a framed slate hanging on two cords from a nail under the stop
+     (threat, affixes, the record, the 25 waves chalked to the best wave reached, the hand in short, Begin). The pointer
+     rests on stop 9 (a dotted circle with a padlock): its note says it is locked. The four pegs wait on the ledge. -->
+<style>
+.v4-dos { left: 780px; top: 352px; width: 820px; height: 482px; z-index: 6; padding: 28px 32px 28px; display: flex; flex-direction: column; gap: 12px; }
+.v4-dos .hd { height: 50px; }
+.v4-dos .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+.v4-dos .st { height: 76px; padding: 6px 16px; display: flex; flex-direction: column; justify-content: center; }
+.v4-dos .st .t-l { line-height: 1.1; }
+.v4-dos .r2 { display: grid; grid-template-columns: 330px minmax(0, 1fr); gap: 12px; }
+.v4-dos .aff, .v4-dos .rec { height: 56px; padding: 0 16px; display: flex; align-items: center; gap: 10px; }
+.v4-dos .aff .pip { width: 26px; height: 14px; border-radius: 3px; transform: skewX(-14deg); box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.5), 0 0 8px rgba(255, 192, 102, 0.35); }
+.v4-dos .rec .lb { color: var(--ink-2); }
+.v4-dos .rec .lb + .t-m { margin-right: 12px; }
+.v4-dos .cap { height: 26px; display: flex; align-items: center; gap: 10px; color: var(--ink-2); }
+.v4-dos .cap .v { margin-left: auto; }
+.wst { position: relative; height: 104px; }
+.wst svg.strip { position: absolute; left: 14px; top: 36px; width: calc(100% - 28px); height: 34px; overflow: visible; }
+.wst .ico { position: absolute; top: 6px; width: 24px; height: 24px; margin-left: -12px; display: grid; place-items: center; }
+.wst .ico .ic { width: 22px; height: 22px; }
+.wst .nums { position: absolute; left: 14px; right: 14px; top: 72px; height: 26px; }
+.wst .nums span { position: absolute; transform: translateX(-50%); color: var(--ink-3); }
+.wst .nums span.hi { color: var(--ink); font-weight: 700; }
+.v4-dos .foot { display: flex; align-items: center; gap: 12px; margin-top: auto; }
+.v4-dos .foot .btn { height: 60px; }
+.v4-dos .foot .go { flex: 1; margin-left: auto; }
+.v4-tip9 { left: 700px; top: 88px; width: 300px; }
+.v4-tip9 .pointer { left: 112px; bottom: -7px; }
+</style>
+<script>window.V4C = { view: [1, 0, 0], sel: 8, hover: 9 };</script>
+<!--#include data-->
+<div class="stage" data-skin="v04" data-open="none">
+<!--#include v04-base-->
+
+  <div class="plate abs v4-dos" data-box="dossier">
+    <div class="v4-hd hd">
+      <span class="t-xl">Adventure <span class="num">8</span></span>
+      <span class="chip" style="color:var(--c-y)"><svg class="ic" viewBox="-12 -12 24 24" style="overflow:visible"><circle r="9" fill="none" stroke="currentColor" stroke-width="2.4"/><circle r="5" fill="none" stroke="currentColor" stroke-width="2"/></svg>Open</span>
+      <span class="dim">The Crossroads</span>
+      <div class="end"><div class="btn sm" style="padding:0 12px 0 8px"><span class="kcap">Esc</span><svg class="ic"><use href="#clear"/></svg></div></div>
+    </div>
+    <div class="stats">
+      <div class="well st"><span class="dim">Enemy HP</span><span class="t-l num">&times;1.62</span></div>
+      <div class="well st"><span class="dim">Enemies</span><span class="t-l num">+14%</span></div>
+      <div class="well st"><span class="dim">Waves</span><span class="t-l num">25</span></div>
+    </div>
+    <div class="r2">
+      <div class="well aff"><span class="dim">Affixes</span><span class="row" style="gap:7px;margin-left:6px" id="pips"></span><span style="margin-left:auto"><span class="t-m num">5</span> <span class="dim">of</span> <span class="t-m num">5</span></span></div>
+      <div class="well rec"><span class="lb">Runs</span><span class="t-m num">2</span><span class="lb">Wins</span><span class="t-m num">0</span><span class="lb">Fastest win</span><span class="t-m dim">&ndash;</span></div>
+    </div>
+    <div>
+      <div class="cap"><span>Waves</span><span class="v">Best <span class="num bb c-ink">20</span> / <span class="num">25</span></span></div>
+      <div class="well wst" id="wst"></div>
+    </div>
+    <div class="foot">
+      <div class="btn" style="padding:0 16px 0 10px"><span class="kcap">2</span><span>Runes</span><span><span class="num bb">8</span><span class="dim"> / <span class="num">12</span></span></span></div>
+      <div class="btn primary go"><span class="k">Enter</span>Begin</div>
+    </div>
+  </div>
+
+  <div class="tip v4-tip9" data-box="stop 9 note">
+    <div class="th"><span class="t-m">Adventure <span class="num">9</span></span><span class="chip" style="margin-left:auto;height:30px"><svg class="ic"><use href="#v04-lock"/></svg>Locked</span></div>
+    <div class="ln" style="margin-top:8px"><span class="c-bad">Clear Adventure <span class="num">8</span> first</span></div>
+    <span class="pointer"></span>
+  </div>
+  <svg class="cursor" style="left:834px;top:232px" viewBox="0 0 18 24"><use href="#i-cursor"/></svg>
+</div>
+<script>
+(() => {
+  const { chalk, P_, ring, box, seg, f, J, W, T, Y, LI, AM, scr } = V4;
+  // the cords: a nail under stop 8, two lengths of twine to the screw eyes on the tablet's frame
+  const [x, y] = scr(8), ny = y + 54, ey = 362;
+  const eyes = [[x - 170, ey], [x + 170, ey]];
+  let o = '';
+  for (const [ex] of eyes) o += `<path d="M${x} ${ny} L${ex} ${ey}" stroke="#000" stroke-width="5" opacity="0.35" filter="url(#v4-shadow)" transform="translate(5 7)"/>`;
+  for (const [ex] of eyes) o += `<path d="M${x} ${ny} L${ex} ${ey}" stroke="#a9875a" stroke-width="3.2"/><path d="M${x} ${ny} L${ex} ${ey}" stroke="#5e4428" stroke-width="3.2" stroke-dasharray="2 4" opacity="0.8"/>`;
+  for (const [ex] of eyes) o += `<circle cx="${ex}" cy="${ey - 2}" r="6" stroke="#8e8574" stroke-width="2.4"/><circle cx="${ex}" cy="${ey + 4}" r="2.4" fill="url(#v4-nail)"/>`;
+  o += `<circle cx="${x + 3}" cy="${ny + 4}" r="6" fill="#000" opacity="0.4" filter="url(#v4-shadow)"/><circle cx="${x}" cy="${ny}" r="6" fill="url(#v4-nail)"/>`;
+  document.getElementById('v4-over').innerHTML = o;
+
+  // the 25 waves: chalk boxes, hatched to the best wave; elites, bosses and the final boss marked above
+  const best = 20, el = document.getElementById('wst');
+  const mark = { 5: ['i-sword', AM], 15: ['i-sword', AM], 10: ['i-skull', W], 20: ['i-skull', W], 25: ['i-crest', LI] };
+  const w = 724, cw = w / 25;
+  let g = '', icons = '', nums = '';
+  for (let i = 1; i <= 25; i++) {
+    const m = mark[i], bx = (i - 1) * cw + 2, bw = cw - 6, bh = m ? 30 : 22, by = 34 - bh;
+    const col = m ? m[1] : T;
+    g += P_(box(bx, by, bw, bh, 0.5), i <= best ? col : '#8f9d9b', i <= best ? 2 : 1.6, i <= best ? '' : ' opacity="0.55"');
+    if (i <= best) { let h = ''; for (let k = -bh; k < bw; k += 5) h += `M${f(bx + Math.max(0, k))} ${f(by + Math.max(0, -k))} L${f(bx + Math.min(bw, k + bh))} ${f(by + bh - Math.max(0, k + bh - bw))} `; g += P_(h, col, 1.6, ' opacity="0.75"'); }
+    if (m) icons += `<span class="ico" style="left:calc(14px + (100% - 28px) * ${((i - 0.5) / 25).toFixed(4)})"><svg class="ic chalk" style="color:${m[1]}"><use href="#${m[0]}"/></svg></span>`;
+    if (i === 1 || i % 5 === 0) nums += `<span class="num${i === best ? ' hi' : ''}" style="left:${(((i - 0.5) / 25) * 100).toFixed(2)}%">${i}</span>`;
+  }
+  el.innerHTML = `<svg class="strip" viewBox="0 0 ${w} 34" preserveAspectRatio="none" fill="none" stroke-linecap="round">${chalk(g)}</svg>${icons}<div class="nums">${nums}</div>`;
+  document.getElementById('pips').innerHTML = Array.from({ length: 5 }, () => '<span class="pip fill" style="--c:var(--warn)"></span>').join('');
+})();
+</script>

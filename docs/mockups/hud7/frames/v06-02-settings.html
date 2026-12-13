@@ -1,0 +1,68 @@
+<!-- v06 Frosted acrylic over a dusk map, screen 02: Settings. Settings is one frosted card that floats at the centre of
+     the screen (F10 or the round gear button, lit while it is open), over the map, which stays as it was; the chosen
+     Adventure keeps its Begin pill over its bead. Sound first (the four levels as glass tracks with a bead for the
+     thumb, Mute M and the frame-rate readout F2 as switches), the ten controls under it. Master is being dragged.
+     In a run the same card floats over the battlefield. -->
+<!--#include data-->
+<!--#include v06-skin-->
+<style>
+.set6 { left: 640px; top: 126px; width: 640px; height: 830px; padding: 18px 28px 22px; z-index: 8; display: flex; flex-direction: column; }
+.set6 .v6-hd { height: 52px; }
+.set6 .cap6 { height: 36px; display: flex; align-items: flex-end; gap: 10px; padding: 0 6px 8px; color: var(--ink-2); }
+.set6 .box { padding: 8px 20px; }
+.sl { height: 46px; display: grid; grid-template-columns: 104px 1fr 52px; align-items: center; gap: 18px; }
+.sl .bar { height: 10px; overflow: visible; }
+.sl .thumb { position: absolute; top: 50%; width: 28px; height: 28px; margin: -14px 0 0 -14px; border-radius: 50%;
+  background: url(tex/v06-bead-frost.webp) 0 0 / 100% 100%; box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.5), 0 3px 6px rgba(2, 10, 20, 0.45); }
+.sl.drag .thumb { background-image: url(tex/v06-bead-hot.webp); box-shadow: 0 0 0 2px rgba(255, 240, 222, 0.95), 0 0 0 7px rgba(255, 178, 110, 0.25), 0 0 18px rgba(255, 178, 110, 0.8); }
+.sl .v { text-align: right; }
+.vbub { position: absolute; left: 0; top: -50px; transform: translateX(-50%); height: 36px; min-width: 52px; padding: 0 12px; display: grid; place-items: center; z-index: 2;
+  background: url(tex/v06-btn.webp) 0 0 / 100% 100%, url(tex/v06-frost.webp) 0 0 / 512px, rgba(255, 178, 110, 0.4); border-radius: 18px;
+  box-shadow: inset 0 0 0 1px rgba(255, 236, 214, 0.8), 0 4px 10px rgba(2, 10, 20, 0.35); }
+.tg { height: 46px; display: flex; align-items: center; gap: 12px; }
+.sw { position: relative; width: 60px; height: 32px; border-radius: 16px; margin-left: auto; }
+.sw .knob { position: absolute; left: 3px; top: 3px; width: 26px; height: 26px; border-radius: 50%; background: url(tex/v06-bead-frost.webp) 0 0 / 100% 100%;
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.45), 0 2px 4px rgba(2, 10, 20, 0.4); }
+.ctl { display: flex; flex-direction: column; gap: 0; padding: 10px 20px; }
+.cr { height: 32px; display: grid; grid-template-columns: 250px 1fr; align-items: center; }
+.cr .keys { display: flex; align-items: center; gap: 5px; color: var(--ink-2); white-space: nowrap; }
+.cr .keys .kcap { height: 28px; min-width: 28px; }
+.flag8 .lbl { white-space: nowrap; }
+.flag8::after { left: var(--stem); }
+</style>
+<script>window.V6 = { view: [1, 0, 0], sel: 8 };</script>
+<div class="stage" data-skin="v06" data-open="settings">
+<!--#include v06-map-->
+
+  <div class="plate v6-flag flag8" id="flag8" data-box="begin pill"><span class="t-m lbl">Adventure <span class="num">8</span></span><div class="btn primary"><span class="k">Enter</span><span>Begin</span></div></div>
+
+  <div class="plate abs set6" data-box="settings card">
+    <div class="v6-hd"><svg class="ic s28" style="color:var(--accent-hi)"><use href="#i-gear"/></svg><span class="t-l">Settings</span><span class="kcap" style="margin-left:auto">F10</span><div class="btn sm"><span class="k">Esc</span><svg class="ic"><use href="#clear"/></svg></div></div>
+    <div class="cap6"><svg class="ic s20"><use href="#v6-sound"/></svg><span>Sound</span></div>
+    <div class="well box" id="sound"></div>
+    <div class="well box" style="margin-top:10px" id="toggles"></div>
+    <div class="cap6" style="margin-top:4px"><svg class="ic s20"><use href="#v6-keys"/></svg><span>Controls</span></div>
+    <div class="well ctl" id="ctl"></div>
+  </div>
+  <svg class="cursor" style="left:1092px;top:268px" viewBox="0 0 18 24"><use href="#i-cursor"/></svg>
+  <div class="note" style="left:32px;top:928px"><b>1</b>In a run: the same card, over the battlefield</div>
+</div>
+<script>
+(() => {
+  const S = D.settings;
+  document.getElementById('v6-gear').classList.add('on');
+  document.getElementById('sound').innerHTML = S.sound.map((x, i) => `<div class="sl${i === 0 ? ' drag' : ''}"><span class="b">${x.name}</span>
+    <div class="bar"><div class="fill" style="width:${x.value}%"></div><span class="thumb" style="left:${x.value}%"></span>${i === 0 ? `<span class="chip vbub" style="left:${x.value}%"><span class="num bb">${x.value}</span></span>` : ''}</div>
+    <span class="v num t-m">${x.value}</span></div>`).join('');
+  document.getElementById('toggles').innerHTML = S.toggles.map((t) => `<div class="tg"><span class="b">${t.name}</span><span class="kcap">${t.key}</span><span class="dim" style="margin-left:12px">${t.on ? 'On' : 'Off'}</span><span class="well sw"><span class="knob"></span></span></div>`).join('');
+  const keys = (k) => {
+    if (k === 'WASD, screen edge') return '<span class="kcap">W</span><span class="kcap">A</span><span class="kcap">S</span><span class="kcap">D</span><span style="margin-left:4px">screen edge</span>';
+    if (/^[0-9A-Z]( [0-9A-Z])+$/.test(k)) return k.split(' ').map((c) => `<span class="kcap">${c}</span>`).join('');
+    return `<span class="kcap">${k}</span>`;
+  };
+  document.getElementById('ctl').innerHTML = S.controls.map(([k, what]) => `<div class="cr"><span class="keys">${keys(k)}</span><span>${what}</span></div>`).join('');
+  // The Begin pill stands over bead 8, its stem on the bead.
+  const [x, y] = window.V6S(8), f = document.getElementById('flag8');
+  f.style.left = `${x - 330}px`; f.style.top = `${y - 150}px`; f.style.setProperty('--stem', '330px');
+})();
+</script>

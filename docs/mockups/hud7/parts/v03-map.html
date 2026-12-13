@@ -1,0 +1,232 @@
+<!-- v03 Cartographer's blueprint: the camp's map and chrome. The world is a cyanotype: white linework on Prussian
+     blue (tex/v03-cyan.webp paper, tex/v03-lines.webp contours, hachures, dashed coast, rivers, lake, woods), with a
+     sheet border and grid ticks in the margin. The road climbs in switchbacks from the Ward (bottom) to the rift (top):
+     drawn as a double line up to the open stop, pencilled (dashed) beyond. Stops are drafted circles with tick marks
+     and a numeral: cleared ones carry a ruled check, the open one is a double circle with a centre mark, locked ones
+     are dashed with a lock. Chrome: vellum slips taped to the blueprint (the world's title block, the account, the
+     gear, keys, a map legend) and four taped index tabs on the left edge, one per section.
+     A frame sets window.V3 before including this part:
+       fit    [x0, y0, x1, y1]  the screen rectangle the road must fit in (or view: [scale, tx, ty]);
+       sel    the chosen Adventure;  hover  a stop under the pointer;  open  the section out (runes, progress,
+       prestige, records, settings) or none;  sheet  the open sheet's width (the tabs ride on its right edge);
+       preview 'prestige' draws the road as it would be after a prestige.
+     Map coordinates equal screen pixels at view [1, 0, 0]. The road, stops and labels are drawn in screen space at
+     true size; only the paper and the linework scale. window.V3 then holds the camera and helpers for the frame. -->
+<style>
+.v3-wrap { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; transform-origin: 0 0; z-index: 0; }
+.v3-paper { position: absolute; left: -3000px; top: -2200px; width: 8000px; height: 5600px;
+  background: url(tex/v03-cyan.webp) 0 0 / 512px; }
+.v3-grid { position: absolute; left: -3000px; top: -2200px; width: 8000px; height: 5600px; }
+.v3-terrain { position: absolute; left: -160px; top: -120px; width: 2240px; height: 1320px; background: url(tex/v03-lines.webp) 0 0 / 2240px 1320px; }
+.v3-svg { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; z-index: 2; pointer-events: none; overflow: visible; }
+.stage > .plate, .stage > .abs, .stage > .tip { z-index: 4; }
+
+/* ---------- stops ---------- */
+.v3n { position: absolute; z-index: 3; width: 100px; height: 100px; margin: -50px 0 0 -50px; display: grid; place-items: center; }
+.v3n .disc { position: absolute; left: 50%; top: 50%; width: 52px; height: 52px; margin: -26px 0 0 -26px; border-radius: 50%; background: url(tex/v03-ink.webp) 0 0 / 256px; }
+.v3n.open .disc { width: 64px; height: 64px; margin: -32px 0 0 -32px; }
+.v3n > svg { position: absolute; left: 0; top: 0; width: 100px; height: 100px; overflow: visible; }
+.v3n .no { position: relative; font: 700 23px/1.2 var(--f-text); color: var(--chalk); }
+.v3n.open .no { font: 600 30px/1.15 var(--f-disp); }
+.v3n.open > svg { filter: drop-shadow(0 0 5px rgba(225, 240, 255, 0.7)) drop-shadow(0 0 14px rgba(200, 225, 255, 0.45)); }
+.v3n.locked .no { color: var(--chalk-3); }
+.v3-lab { position: absolute; z-index: 3; color: var(--chalk); font: 600 19px/1.3 var(--f-text); white-space: nowrap;
+  text-shadow: 0 0 3px #123e70, 0 0 3px #123e70, 0 0 6px #123e70; }
+
+/* ---------- chrome: vellum slips on the blueprint ---------- */
+.v3-world { left: 24px; top: 22px; height: 84px; padding: 0 8px 0 16px; display: flex; align-items: center; gap: 16px; }
+.v3-world .btn { height: 52px; padding: 0 16px 0 46px; }
+.v3-tb { display: flex; align-self: stretch; margin: 8px 0; box-shadow: inset 0 0 0 1px rgba(26, 48, 76, 0.55); border-radius: 1px; }
+.v3-tb > div { display: flex; flex-direction: column; justify-content: center; padding: 0 14px; box-shadow: inset -1px 0 0 rgba(26, 48, 76, 0.4); }
+.v3-tb > div:last-child { box-shadow: none; }
+.v3-tb .t-l, .v3-tb .t-m { line-height: 1.1; }
+.v3-acct { right: 140px; top: 22px; height: 84px; padding: 0 20px 0 14px; display: flex; align-items: center; gap: 14px; }
+.v3-acct .lv { width: 58px; height: 58px; border-radius: 50%; display: grid; place-items: center; box-shadow: inset 0 0 0 2px var(--xp), inset 0 0 0 5px rgba(255, 255, 255, 0.6), inset 0 0 0 6px rgba(91, 60, 174, 0.45); }
+.v3-acct .bar { width: 220px; height: 9px; }
+.v3-gear { right: 24px; top: 22px; width: 104px; height: 84px; display: flex; align-items: center; justify-content: center; }
+.v3-gear .btn { width: 84px; height: 56px; gap: 6px; padding: 0 8px; }
+.v3-gear .btn .ic { width: 26px; height: 26px; }
+.v3-keys { left: 24px; bottom: 22px; height: 52px; padding: 0 18px; display: flex; align-items: center; gap: 10px; color: var(--ink-2); }
+.v3-keys .kcap + span { margin-right: 10px; }
+.v3-legend { right: 24px; bottom: 22px; height: 52px; padding: 0 16px; display: flex; align-items: center; gap: 10px; color: var(--ink-2); }
+.v3-legend .lg { width: 30px; height: 30px; flex: none; border-radius: 50%; background: url(tex/v03-ink.webp) 0 0 / 256px; }
+.v3-legend .lg svg { width: 30px; height: 30px; overflow: visible; }
+.v3-legend b { color: var(--ink); font-weight: 700; margin-right: 10px; }
+
+/* ---------- index tabs: taped to the left edge; with a section out they ride on its sheet's right edge ---------- */
+.v3-tab { position: absolute; z-index: 5; left: 0; width: 116px; height: 112px; padding: 12px 14px 8px 18px; display: flex; flex-direction: column; justify-content: center; gap: 2px;
+  border-radius: 0 6px 6px 0; border-left: 0; background: var(--face) 0 0 / 256px; }
+.stage[data-skin=v03] .v3-tab { background: var(--face) 0 0 / 256px; }
+.v3-tab .r1 { display: flex; align-items: center; gap: 8px; }
+.v3-tab .r1 .ic { width: 24px; height: 24px; }
+.v3-tab .nm { font: 600 19px/1.25 var(--f-text); white-space: nowrap; }
+.v3-tab .vv { color: var(--ink-2); white-space: nowrap; }
+.v3-tab .band { position: absolute; right: 0; top: 6px; bottom: 6px; width: 6px; border-radius: 0 3px 3px 0; }
+.v3-tab .tape { left: -22px; top: -8px; width: 64px; height: 22px; transform: rotate(-32deg); }
+.stage[data-skin=v03] .v3-tab.on { width: 128px; background: var(--body) 0 0 / 512px; border-color: rgba(20, 44, 78, 0.55);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.7), inset 0 0 0 2px var(--tc), 6px 6px 18px rgba(3, 14, 34, 0.45); }
+.v3-tab.on .band { width: 10px; }
+.stage[data-skin=v03] .v3-tab.back { width: 108px; filter: brightness(0.93) saturate(0.85); }
+/* A section's sheet: vellum flush to the left edge, its shadow on the blueprint. */
+.v3-sheet { position: absolute; z-index: 6; left: 0; top: 0; bottom: 0; }
+.stage[data-skin=v03] .v3-sheet { border-radius: 0 4px 4px 0; border-left: 0;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.7), inset -1px 0 0 rgba(255, 255, 255, 0.55), 4px 0 0 rgba(4, 18, 40, 0.12), 18px 0 40px rgba(3, 14, 34, 0.55); }
+.stage:not([data-open=none]):not([data-open=settings]) .v3-world, .stage:not([data-open=none]):not([data-open=settings]) .v3-keys { display: none; }
+</style>
+
+<div class="bg v3-desk"></div>
+<div class="v3-wrap" id="v3-wrap"><div class="v3-paper"></div>
+  <svg class="v3-grid" viewBox="-3000 -2200 8000 5600" aria-hidden="true"><defs><pattern id="v3-gridp" width="120" height="120" patternUnits="userSpaceOnUse" x="0" y="0"><path d="M120 0H0V120" fill="none" stroke="#eef6ff" stroke-width="1"/></pattern></defs><rect x="-3000" y="-2200" width="8000" height="5600" fill="url(#v3-gridp)" opacity="0.08"/></svg><div class="v3-terrain"></div>
+  <svg style="position:absolute;left:1760px;top:96px;width:140px;height:140px;overflow:visible" viewBox="-70 -70 140 140" aria-hidden="true">
+    <g fill="none" stroke="#eef6ff" stroke-opacity="0.75">
+      <circle r="44" stroke-width="1.2"/><circle r="38" stroke-width="0.8" stroke-dasharray="2 3"/>
+      <path d="M0 -60 L7 -8 L0 0 L-7 -8 Z" fill="#eef6ff" fill-opacity="0.85" stroke-width="1"/><path d="M0 60 L7 8 L0 0 L-7 8 Z" stroke-width="1.2"/>
+      <path d="M-60 0 L-8 -7 L0 0 L-8 7 Z M60 0 L8 -7 L0 0 L8 7 Z" stroke-width="1.2"/>
+      <path d="M-31 -31 L31 31 M31 -31 L-31 31" stroke-width="0.8"/>
+    </g>
+  </svg>
+</div>
+<svg class="v3-svg" id="v3-svg" viewBox="0 0 1920 1080" aria-hidden="true"></svg>
+<div id="v3-stops"></div>
+
+<div class="plate abs v3-world taped" data-box="world">
+  <div class="btn"><span class="k">Esc</span>Back</div>
+  <div class="v3-tb">
+    <div><span class="v3-cap">World</span><span class="t-l">The Crossroads</span></div>
+    <div><span class="v3-cap">Field</span><span class="t-m num">17 x 12</span></div>
+    <div><span class="v3-cap">Road</span><span class="t-m num">43</span></div>
+    <div><span class="v3-cap">Hero ground</span><span class="t-m num">104</span></div>
+    <div><span class="v3-cap">Buildings</span><span class="t-m num">3</span></div>
+  </div>
+</div>
+<div class="plate abs v3-acct taped" data-box="account">
+  <div class="well lv"><span class="t-m num">21</span></div>
+  <div class="col" style="gap:6px">
+    <div class="row" style="gap:12px"><span class="t-m">Ward Marshal</span><span class="dim" style="margin-left:auto"><span class="num c-ink b">1,260</span> / <span class="num">3,834</span> XP</span></div>
+    <div class="bar"><div class="fill" style="--c:var(--xp);width:32.9%"></div></div>
+  </div>
+</div>
+<div class="plate abs v3-gear" data-box="settings gear"><div class="btn" id="v3-gear"><svg class="ic"><use href="#i-gear"/></svg><span class="kcap">F10</span></div></div>
+<div class="plate abs v3-keys taped low" data-box="keys"><span class="kcap">&larr; &rarr;</span><span>Adventure</span><span class="kcap">Enter</span><span>Begin</span></div>
+<div class="plate abs v3-legend" data-box="legend" id="v3-legend"></div>
+<div id="v3-tabs"></div>
+
+<script>
+(() => {
+  const C = Object.assign({ fit: null, view: null, sel: 8, open: 'none', hover: null, preview: null, sheet: 0 }, window.V3 || {});
+  // The road: Ward, 1, 2, a hairpin, 3 to 6, a hairpin, 7 to 10, the rift (same points as tex/v03.py).
+  const P = [[900, 1010], [1150, 975], [1420, 950], [1650, 870], [1400, 790], [1110, 770], [820, 770], [540, 740], [300, 660], [520, 580], [830, 570], [1450, 560], [1640, 380], [1460, 200]];
+  const AT = [0, 1, 2, 4, 5, 6, 7, 9, 10, 11, 12, 13]; // stop n (0 the Ward, 11 the rift) -> index in P
+  let s, tx, ty;
+  if (C.view) [s, tx, ty] = C.view;
+  else {
+    const [x0, y0, x1, y1] = C.fit || [0, 0, 1920, 1080], B = C.bbox || [250, 150, 1700, 1050];
+    const bw = B[2] - B[0], bh = B[3] - B[1];
+    s = Math.min((x1 - x0) / bw, (y1 - y0) / bh);
+    tx = x0 + ((x1 - x0) - bw * s) / 2 - B[0] * s; ty = y0 + ((y1 - y0) - bh * s) / 2 - B[1] * s;
+  }
+  document.getElementById('v3-wrap').style.transform = `translate(${tx}px,${ty}px) scale(${s})`;
+  const sc = (p) => [p[0] * s + tx, p[1] * s + ty];
+  const Q = P.map(sc);
+  const S = (n) => Q[AT[n]];
+  const ctl = (i) => {
+    const p0 = Q[Math.max(0, i - 1)], p1 = Q[i], p2 = Q[i + 1], p3 = Q[Math.min(Q.length - 1, i + 2)];
+    return [[p1[0] + (p2[0] - p0[0]) / 6, p1[1] + (p2[1] - p0[1]) / 6], [p2[0] - (p3[0] - p1[0]) / 6, p2[1] - (p3[1] - p1[1]) / 6], p2];
+  };
+  const f = (v) => v.toFixed(1);
+  const path = (na, nb) => {
+    const a = AT[na], b = AT[nb];
+    let d = `M${f(Q[a][0])} ${f(Q[a][1])}`;
+    for (let i = a; i < b; i++) { const [c1, c2, e] = ctl(i); d += ` C${f(c1[0])} ${f(c1[1])} ${f(c2[0])} ${f(c2[1])} ${f(e[0])} ${f(e[1])}`; }
+    return d;
+  };
+  window.V3 = Object.assign(C, { cam: [s, tx, ty], S, path, sc });
+
+  // ---------- the sheet's border and grid ticks, the road, the Ward and the rift
+  let svg = `<defs>
+    <mask id="v3-hollow" maskUnits="userSpaceOnUse" x="0" y="0" width="1920" height="1080"><rect width="1920" height="1080" fill="#fff"/><path id="v3-hm" fill="none" stroke="#000" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></mask>
+    <filter id="v3-glow" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="9"/></filter>
+    <linearGradient id="v3-tear" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="0.5" stop-color="#e2c2ff"/><stop offset="1" stop-color="#b57cff"/></linearGradient>
+    <radialGradient id="v3-vig" cx="0.5" cy="0.5" r="0.75"><stop offset="0.55" stop-color="#04142c" stop-opacity="0"/><stop offset="1" stop-color="#04142c" stop-opacity="0.55"/></radialGradient>
+  </defs>
+  <rect width="1920" height="1080" fill="url(#v3-vig)"/>`;
+  let ticks = '';
+  for (let x = 12 + 48; x < 1908; x += 48) { const L = ((x - 12) / 48) % 4 === 0 ? 14 : 7; ticks += `M${x} 12v${L}M${x} 1068v${-L}`; }
+  for (let y = 12 + 48; y < 1068; y += 48) { const L = ((y - 12) / 48) % 4 === 0 ? 14 : 7; ticks += `M12 ${y}h${L}M1908 ${y}h${-L}`; }
+  svg += `<g fill="none" stroke="#eef6ff"><rect x="12" y="12" width="1896" height="1056" stroke-opacity="0.55" stroke-width="1.2"/><rect x="5" y="5" width="1910" height="1070" stroke-opacity="0.3" stroke-width="0.8"/>
+    <path d="${ticks}" stroke-opacity="0.5" stroke-width="1"/></g>`;
+  const lit = C.preview === 'prestige' ? 1 : C.sel;
+  const full = path(0, 11), done = path(0, lit), ahead = path(lit, 11);
+  svg += `<g fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <path d="${full}" stroke="#123e70" stroke-opacity="0.6" stroke-width="22"/>
+    <path d="${ahead}" stroke="var(--chalk)" stroke-opacity="0.78" stroke-width="2.6" stroke-dasharray="11 8"/>
+    <path d="${done}" stroke="var(--chalk)" stroke-width="8.8" mask="url(#v3-hollow)"/>` +
+    (C.preview === 'prestige' ? `<path d="${path(1, 8)}" stroke="var(--map-warn)" stroke-width="3" stroke-dasharray="12 7"/>` : '') + `</g>`;
+  const [wx, wy] = S(0), [rx, ry] = S(11);
+  svg += `<g transform="translate(${f(wx)} ${f(wy)})"><circle r="30" fill="#123e70" fill-opacity="0.9"/><use href="#v3-fort" x="-28" y="-28" width="56" height="56" style="color:var(--chalk)"/></g>
+    <g transform="translate(${f(rx)} ${f(ry)})">
+      <ellipse rx="70" ry="56" fill="#b57cff" fill-opacity="0.42" filter="url(#v3-glow)"/>
+      <circle r="40" fill="none" stroke="var(--chalk)" stroke-opacity="0.7" stroke-width="1.4" stroke-dasharray="3 5"/>
+      <path d="M-5 -36 L5 -17 L-2 -6 L10 8 L2 18 L7 36 L-7 16 L0 6 L-11 -8 L-2 -19 Z" fill="url(#v3-tear)" stroke="#ffffff" stroke-width="1"/>
+    </g>`;
+  const el = document.getElementById('v3-svg');
+  el.innerHTML = svg;
+  document.getElementById('v3-hm').setAttribute('d', done);
+
+  // ---------- stops
+  const L = D.account.ladder, tk = (r1, r2, rm, op) => {
+    let d = '';
+    for (let i = 0; i < 12; i++) { const a = i * Math.PI / 6, R1 = i % 3 ? r1 : r1 - 1, R2 = i % 3 ? r2 : rm;
+      d += `M${f(Math.cos(a) * R1)} ${f(Math.sin(a) * R1)}L${f(Math.cos(a) * R2)} ${f(Math.sin(a) * R2)}`; }
+    return `<path d="${d}" stroke="var(--chalk)" stroke-opacity="${op}" stroke-width="1.6"/>`;
+  };
+  const badge = {
+    check: `<rect x="13" y="13" width="21" height="21" fill="#164a86" stroke="var(--chalk)" stroke-width="1.6"/><use href="#v3-rcheck" x="14" y="14" width="19" height="19" style="color:var(--chalk)"/>`,
+    lock: `<rect x="13" y="13" width="21" height="21" fill="#123d6e" stroke="var(--chalk)" stroke-opacity="0.6" stroke-width="1.4" stroke-dasharray="3 2"/><use href="#i-lock" x="16" y="16" width="15" height="15" style="color:var(--chalk-2)"/>`,
+    reset: `<circle cx="24" cy="24" r="12" fill="var(--map-warn)" stroke="#123e70" stroke-width="2"/><use href="#i-reroll" x="16.5" y="16.5" width="15" height="15" style="color:#2a1700"/>`,
+  };
+  window.V3.mark = (n, st, extra = '') => {
+    const [x, y] = S(n);
+    let g = '<g fill="none">';
+    if (st === 'open') {
+      g += `<circle r="32" stroke="var(--chalk)" stroke-width="2.6"/><circle r="26.5" stroke="var(--chalk)" stroke-width="1.4"/>` + tk(36, 41, 46, 0.95) +
+        `<path d="M0 -50v-12M0 50v12M-50 0h-12M50 0h12" stroke="var(--chalk)" stroke-width="1.8"/>`;
+    } else if (st === 'locked') {
+      g += `<circle r="26" stroke="var(--chalk)" stroke-opacity="0.6" stroke-width="2" stroke-dasharray="5 4"/>` + tk(30, 34, 38, 0.4);
+    } else {
+      g += `<circle r="26" stroke="var(--chalk)" stroke-width="2.2"/>` + tk(30, 35, 40, 0.85);
+    }
+    g += '</g>' + extra;
+    return `<div class="v3n ${st}" id="v3n-${n}" style="left:${f(x)}px;top:${f(y)}px"><span class="disc"></span><svg viewBox="-50 -50 100 100">${g}</svg><span class="no num">${n}</span></div>`;
+  };
+  let html = '';
+  for (let i = 1; i <= 10; i++) {
+    let st = L[i - 1].state, b = st === 'cleared' ? badge.check : st === 'locked' ? badge.lock : '';
+    if (C.preview === 'prestige') { b = st !== 'locked' && i > 1 ? badge.reset : i === 1 ? badge.reset : badge.lock; st = i === 1 ? 'open' : 'locked'; }
+    if (st === 'open' && C.preview !== 'prestige') b = '';
+    if (C.hover === i) b += `<circle r="41" fill="none" stroke="var(--chalk)" stroke-width="1.6" stroke-dasharray="2 4"/>`;
+    html += window.V3.mark(i, st, b);
+  }
+  html += `<span class="v3-lab" style="left:${f(wx - 86)}px;top:${f(wy - 14)}px">Ward</span><span class="v3-lab" style="left:${f(rx + 48)}px;top:${f(ry - 14)}px">Rift</span>`;
+  document.getElementById('v3-stops').innerHTML = html;
+
+  // ---------- legend: the three marks as drawn on the map
+  const lg = (inner) => `<span class="lg"><svg viewBox="-36 -36 72 72"><g fill="none">${inner}</g></svg></span>`;
+  document.getElementById('v3-legend').innerHTML =
+    lg(`<circle r="22" stroke="var(--chalk)" stroke-width="3"/><path d="M-9 1l6 6 12-13" stroke="var(--chalk)" stroke-width="4" stroke-linecap="square"/>`) + `<span>Cleared</span><b class="num">7</b>` +
+    lg(`<circle r="26" stroke="var(--chalk)" stroke-width="3"/><circle r="18" stroke="var(--chalk)" stroke-width="2"/>`) + `<span>Open</span><b class="num">1</b>` +
+    lg(`<circle r="22" stroke="var(--chalk)" stroke-opacity="0.7" stroke-width="3" stroke-dasharray="6 5"/>`) + `<span>Locked</span><b class="num">2</b>`;
+
+  // ---------- index tabs
+  const T = [['runes', '2', 'i-crest', 'var(--sc-ward)', 'var(--accent)', 'Runes', '<span class="num c-ink bb">8</span> / <span class="num">12</span>'],
+    ['progress', '3', 'up', 'var(--xp)', 'var(--xp)', 'Progress', 'Level <span class="num c-ink bb">21</span>'],
+    ['prestige', '4', 'i-star', 'var(--gold)', '#c98a12', 'Prestige', '<span class="num c-ink bb">1</span> / <span class="num">5</span>'],
+    ['records', '5', 'i-flag', 'var(--good)', 'var(--good)', 'Records', '<span class="num c-ink bb">32</span> runs']];
+  const left = C.sheet || 0;
+  document.getElementById('v3-tabs').innerHTML = T.map(([id, key, icon, col, band, name, val], i) =>
+    `<div class="plate v3-tab${C.open === id ? ' on' : left ? ' back' : ''}" data-box="${id} tab" style="--tc:${band};left:${left}px;top:${300 + i * 124}px">
+      <span class="tape"></span><span class="band fill" style="--c:${band}"></span>
+      <span class="r1"><span class="kcap">${key}</span><svg class="ic" style="color:${col}"><use href="#${icon}"/></svg></span>
+      <span class="nm">${name}</span><span class="vv">${val}</span></div>`).join('');
+})();
+</script>

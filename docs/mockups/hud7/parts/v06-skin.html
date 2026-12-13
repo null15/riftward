@@ -1,0 +1,174 @@
+<!-- v06 Frosted acrylic over a dusk map: the skin. Overrides kit.css's variables and materials inside every v06 frame:
+     panes of frosted acrylic (tex/v06-frost.webp, the scatter and grain; tex/v06-sheen.webp, the light on a pane) over a
+     backdrop blur, calm dark wells for words and numbers (tex/v06-well.webp), milky pills for everything pressed
+     (tex/v06-btn.webp), lantern-apricot glass for the one primary action. Large radii, soft long shadows, white type. -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="v6-rune" viewBox="0 0 24 24"><path d="M12 2l8 10-8 10-8-10z" opacity="0.35"/><path d="M12 5.2l5.4 6.8L12 18.8 6.6 12zM11 8v8h2v-3.2l2-1.8-1.3-1.2-.7.7V8z"/></symbol>
+  <symbol id="v6-sound" viewBox="0 0 24 24"><path d="M3 9h4l5-4.500v15L7 15H3z"/><path d="M15.300 8.300a5 5 0 0 1 0 7.400l-1.400-1.400a3 3 0 0 0 0-4.600zM18.200 5.400a9 9 0 0 1 0 13.200l-1.400-1.400a7 7 0 0 0 0-10.400z"/></symbol>
+  <symbol id="v6-keys" viewBox="0 0 24 24"><path fill-rule="evenodd" d="M2 6h20v12H2zm2 2v8h16V8z"/><path d="M5.500 9.500h2v2h-2zM9 9.500h2v2H9zM12.500 9.500h2v2h-2zM16 9.500h2.500v2H16zM7 13h10v1.800H7z"/></symbol>
+  <symbol id="v6-back" viewBox="0 0 24 24"><path d="M10.600 5.400L12 6.800 7.800 11H20v2H7.800l4.200 4.200-1.400 1.400L4 12z"/></symbol>
+  <symbol id="v6-wave" viewBox="0 0 24 24"><path d="M2 15c2.500 0 2.500-3 5-3s2.500 3 5 3 2.500-3 5-3 2.500 3 5 3v2.400c-2.500 0-2.500-3-5-3s-2.500 3-5 3-2.500-3-5-3-2.500 3-5 3z"/><path d="M2 9c2.500 0 2.500-3 5-3s2.500 3 5 3 2.500-3 5-3 2.500 3 5 3v2.400c-2.500 0-2.500-3-5-3s-2.500 3-5 3-2.500-3-5-3-2.500 3-5 3z" opacity="0.55"/></symbol>
+  <symbol id="v6-time" viewBox="0 0 24 24"><path fill-rule="evenodd" d="M12 2a10 10 0 1 1 0 20 10 10 0 0 1 0-20zm0 2.500a7.500 7.500 0 1 0 0 15 7.500 7.500 0 0 0 0-15z"/><path d="M11 6.500h2v5.100l3.600 2.100-1 1.700-4.600-2.700z"/></symbol>
+</svg>
+<style>
+.stage {
+  --ink: #f7fafc; --ink-2: #d3dee4; --ink-3: #a9bcc6;
+  --accent: #ffb26e; --accent-rgb: 255, 178, 110; --accent-hi: #ffe3c4; --accent-lo: #d9773a;
+  --good: #a6f08f; --bad: #ff9184; --gold: #ffd47e; --xp: #d6bcff; --warn: #ffbf6a;
+  --rose: #ffa3c4; --rose-rgb: 255, 163, 196;
+  --edge: rgba(255, 255, 255, 0.24); --edge-hi: rgba(255, 255, 255, 0.18); --shadow: rgba(3, 12, 22, 0.5);
+  --glass: url(tex/v06-sheen.webp) 0 0 / 100% 100% no-repeat, url(tex/v06-frost.webp) 0 0 / 512px;
+  --well: url(tex/v06-well.webp); --face: url(tex/v06-btn.webp); --body: url(tex/v06-frost.webp);
+  color: var(--ink); text-shadow: 0 1px 2px rgba(2, 14, 24, 0.35);
+}
+
+/* ---------- materials ---------- */
+/* Pane: frosted acrylic. The scatter and grain are the frost tile, the light is the sheen stretched over the pane;
+   a backdrop blur makes the map behind it a soft wash; a bright top edge and a long soft shadow lift it. */
+.stage .plate { background: var(--glass), rgba(26, 50, 64, 0.5);
+  -webkit-backdrop-filter: blur(26px) saturate(1.35); backdrop-filter: blur(26px) saturate(1.35);
+  border: 1px solid rgba(255, 255, 255, 0.2); border-radius: 30px;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.62), inset 0 0 0 1px rgba(255, 255, 255, 0.05), inset 0 -1px 0 rgba(0, 10, 18, 0.2),
+    0 30px 60px -12px rgba(2, 10, 20, 0.55), 0 8px 20px rgba(2, 10, 20, 0.28); }
+/* Well: where words and numbers sit. Darker, calm, a hairline and a lit lower lip. */
+.stage .well { background: url(tex/v06-well.webp) 0 0 / 256px, rgba(5, 20, 30, 0.34); border-radius: 18px;
+  box-shadow: inset 0 1px 3px rgba(0, 8, 14, 0.32), inset 0 0 0 1px rgba(255, 255, 255, 0.07), 0 1px 0 rgba(255, 255, 255, 0.12); }
+.stage .groove { border-top: 1px solid rgba(0, 10, 18, 0.25); border-bottom: 1px solid rgba(255, 255, 255, 0.14); }
+.stage .vgroove { border-left: 1px solid rgba(0, 10, 18, 0.25); border-right: 1px solid rgba(255, 255, 255, 0.14); }
+.stage .fill { background: url(tex/v06-btn.webp) 0 0 / 100% 100%, url(tex/grain.webp) 0 0 / 256px, var(--c, var(--accent)); background-blend-mode: normal, overlay, normal; }
+
+/* Pressable: a milky pill with a lit top half. Key hints sit inside the pill, never on its corner. */
+.stage .btn { height: 52px; padding: 0 20px; gap: 10px; border-radius: 999px; color: var(--ink);
+  background: url(tex/v06-btn.webp) 0 0 / 100% 100%, url(tex/v06-frost.webp) 0 0 / 512px, rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.6), 0 6px 16px rgba(2, 10, 20, 0.26), 0 1px 2px rgba(2, 10, 20, 0.3); }
+.stage .btn.sm { height: 42px; padding: 0 14px; }
+.stage .btn.sq { width: 52px; padding: 0; } .stage .btn.sm.sq { width: 42px; }
+.stage .btn.primary { color: #2b1405; text-shadow: 0 1px 0 rgba(255, 240, 220, 0.5); border-color: rgba(255, 240, 222, 0.95);
+  background: url(tex/v06-btn.webp) 0 0 / 100% 100%, url(tex/v06-frost.webp) 0 0 / 512px, linear-gradient(#ffd8ab, #ffb470 52%, #f0904d);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.85), 0 0 0 5px rgba(255, 178, 110, 0.16), 0 10px 30px rgba(255, 140, 70, 0.42), 0 2px 4px rgba(60, 20, 0, 0.3);
+  font: 600 30px/1.1 var(--f-disp); }
+.stage .btn.on { border-color: rgba(255, 226, 196, 0.9); color: var(--accent-hi);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.6), 0 0 0 4px rgba(255, 178, 110, 0.18), 0 0 22px rgba(255, 178, 110, 0.4); }
+.stage .k, .stage .btn .k { position: static; display: inline-grid; place-items: center; min-width: 28px; height: 28px; padding: 0 9px; border-radius: 999px;
+  background: url(tex/v06-well.webp) 0 0 / 256px, rgba(4, 18, 28, 0.3); box-shadow: inset 0 1px 2px rgba(0, 8, 14, 0.35), 0 1px 0 rgba(255, 255, 255, 0.16);
+  color: var(--ink-2); font: 600 16px/1.2 var(--f-text); text-shadow: none; }
+.stage .btn.primary .k { background: url(tex/v06-well.webp) 0 0 / 256px, rgba(90, 40, 8, 0.22); color: #4a2408;
+  box-shadow: inset 0 1px 2px rgba(90, 40, 8, 0.3), 0 1px 0 rgba(255, 255, 255, 0.45); }
+.stage .kcap { min-width: 30px; height: 30px; padding: 0 9px; border-radius: 10px; color: var(--ink); text-shadow: none;
+  background: url(tex/v06-btn.webp) 0 0 / 100% 100%, url(tex/v06-well.webp) 0 0 / 256px, rgba(255, 255, 255, 0.07);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.24), inset 0 -2px 0 rgba(0, 10, 18, 0.2), 0 2px 4px rgba(2, 10, 20, 0.25); }
+.stage .chip { height: 34px; padding: 0 14px; border-radius: 999px; gap: 8px;
+  background: url(tex/v06-well.webp) 0 0 / 256px, rgba(5, 20, 30, 0.3); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.12), 0 1px 0 rgba(255, 255, 255, 0.08); }
+.stage .bar { height: 10px; border-radius: 999px; background: url(tex/v06-well.webp) 0 0 / 256px, rgba(5, 20, 30, 0.42);
+  box-shadow: inset 0 1px 2px rgba(0, 8, 14, 0.45), 0 1px 0 rgba(255, 255, 255, 0.14); }
+.stage .bar > .fill { border-radius: 999px; box-shadow: 0 0 10px color-mix(in srgb, var(--c, var(--accent)) 60%, transparent); }
+.stage .port { border-radius: 12px; background: url(tex/v06-well.webp) 0 0 / 256px, rgba(5, 20, 30, 0.4);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.2), 0 2px 6px rgba(2, 10, 20, 0.35); }
+.stage .tip { padding: 14px 18px 16px; border-radius: 22px; background: var(--glass), rgba(26, 50, 64, 0.62);
+  -webkit-backdrop-filter: blur(22px) saturate(1.3); backdrop-filter: blur(22px) saturate(1.3);
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.6), 0 20px 44px -8px rgba(2, 10, 20, 0.6), 0 4px 12px rgba(2, 10, 20, 0.3); }
+.stage .tip .sec { border-top: 1px solid rgba(255, 255, 255, 0.14); box-shadow: none; }
+.stage .tip .pointer { width: 16px; height: 16px; background: url(tex/v06-frost.webp) 0 0 / 512px, rgba(40, 64, 78, 0.95); border: 0; border-radius: 3px;
+  box-shadow: 1px 1px 0 rgba(255, 255, 255, 0.22); }
+.stage .cursor { filter: drop-shadow(0 3px 4px rgba(2, 10, 20, 0.5)); }
+.stage .ic.drop, .stage .sh { filter: drop-shadow(0 1px 1px rgba(2, 10, 20, 0.6)); }
+
+/* ---------- the camp's pieces ---------- */
+.v6-sea { background: url(tex/v06-sea.webp) 0 0 / 512px; }
+.v6-wrap { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; transform-origin: 0 0; pointer-events: none; }
+.v6-wrap .v6-mapimg { position: absolute; left: -320px; top: -180px; width: 2560px; height: 1440px; }
+.v6-wrap > svg { position: absolute; left: -320px; top: -180px; overflow: visible; }
+.v6-dusk { position: absolute; inset: 0; z-index: 0; pointer-events: none; background: url(tex/v06-dusk.webp) 0 0 / 100% 100%; }
+.v6-layer { position: absolute; inset: 0; z-index: 1; pointer-events: none; }
+.stage > .plate, .stage > .abs, .stage > .tip { z-index: 4; }
+.stage[data-blur] .v6-wrap { filter: blur(14px) saturate(1.15) brightness(0.86); }
+.stage[data-blur] #v6-stops { filter: blur(10px); opacity: 0.7; }
+
+/* Stops: glass beads on the road with a soft halo. */
+.v6-stop { position: absolute; width: 0; height: 0; z-index: 2; }
+.v6-stop .halo { position: absolute; left: -64px; top: -64px; width: 128px; height: 128px; background: url(tex/v06-halo.webp) 0 0 / 100% 100%; opacity: 0.62; }
+.v6-stop .bead { position: absolute; left: -23px; top: -23px; width: 46px; height: 46px; border-radius: 50%; display: grid; place-items: center;
+  background: url(tex/v06-bead-warm.webp) 0 0 / 100% 100%; box-shadow: 0 4px 10px rgba(50, 18, 0, 0.45), 0 0 0 1px rgba(255, 236, 214, 0.35); }
+.v6-stop .no { font: 700 23px/1.2 var(--f-text); color: #4b2207; text-shadow: 0 1px 0 rgba(255, 240, 220, 0.6); padding-top: 1px; }
+.v6-stop .bd { position: absolute; left: 9px; top: 7px; width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; color: var(--accent-hi);
+  background: url(tex/v06-well.webp) 0 0 / 256px, rgba(12, 32, 44, 0.86); box-shadow: inset 0 0 0 1px rgba(255, 226, 196, 0.5), 0 2px 4px rgba(2, 10, 20, 0.45); }
+.v6-stop .bd .ic { width: 15px; height: 15px; }
+.v6-stop.open .halo { left: -96px; top: -96px; width: 192px; height: 192px; opacity: 0.95; }
+.v6-stop.open .bead { left: -31px; top: -31px; width: 62px; height: 62px; background-image: url(tex/v06-bead-hot.webp);
+  box-shadow: 0 0 0 1px rgba(255, 246, 232, 0.7), 0 0 26px rgba(255, 190, 120, 0.85), 0 5px 12px rgba(50, 18, 0, 0.4); }
+.v6-stop.open .no { font: 600 30px/1.2 var(--f-disp); color: #5a2a08; }
+.v6-stop .ring { position: absolute; left: -46px; top: -46px; width: 92px; height: 92px; border-radius: 50%; border: 2px solid rgba(255, 236, 214, 0.95);
+  box-shadow: 0 0 16px rgba(255, 178, 110, 0.75), inset 0 0 12px rgba(255, 178, 110, 0.45); }
+.v6-stop .ring2 { position: absolute; left: -62px; top: -62px; width: 124px; height: 124px; border-radius: 50%; border: 1px solid rgba(255, 226, 196, 0.38); }
+.v6-stop.locked .halo { display: none; }
+.v6-stop.locked .bead { left: -21px; top: -21px; width: 42px; height: 42px; background-image: url(tex/v06-bead-frost.webp);
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.35), 0 4px 10px rgba(2, 10, 20, 0.4); }
+.v6-stop.locked .no { color: #34505f; text-shadow: 0 1px 0 rgba(255, 255, 255, 0.5); }
+.v6-stop.locked .bd { color: var(--ink-2); background: url(tex/v06-frost.webp) 0 0 / 512px, rgba(70, 96, 110, 0.92); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.4), 0 2px 4px rgba(2, 10, 20, 0.45); }
+.v6-stop.hover .bead { box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.95), 0 0 18px rgba(220, 240, 255, 0.6), 0 4px 10px rgba(2, 10, 20, 0.4); }
+.v6-stop.sel-ring .ring { border-color: rgba(255, 255, 255, 0.95); }
+.v6-stop.reset .bd { color: #3a0d22; background: url(tex/v06-btn.webp) 0 0 / 100% 100%, url(tex/grain.webp) 0 0 / 256px, var(--rose); background-blend-mode: normal, overlay, normal;
+  box-shadow: 0 0 0 2px rgba(12, 32, 44, 0.7), 0 0 10px rgba(var(--rose-rgb), 0.7); }
+.v6-end { position: absolute; z-index: 2; display: flex; align-items: center; gap: 8px; color: var(--ink-2); font: 600 16px/1.25 var(--f-text); white-space: nowrap; }
+
+/* The dock: one frosted pill at the bottom centre, a handle for each section, with its key and one number. */
+.v6-dock { left: 50%; bottom: 24px; transform: translateX(-50%); height: 80px; padding: 0 10px; display: flex; align-items: center; gap: 4px; border-radius: 40px; z-index: 9; }
+.stage > .v6-dock { z-index: 9; }
+.v6-h { position: relative; height: 60px; padding: 0 18px 0 12px; display: flex; align-items: center; gap: 9px; border-radius: 30px; white-space: nowrap; }
+.v6-h .lb { font: 700 23px/1.25 var(--f-text); }
+.v6-h .ic.big { width: 24px; height: 24px; }
+.v6-h .dots { display: inline-flex; gap: 3px; margin: 0 1px; }
+.v6-h .dots i { width: 10px; height: 10px; border-radius: 50%; background: url(tex/v06-bead-hot.webp) 0 0 / 100% 100%, var(--sc); background-blend-mode: multiply; box-shadow: 0 0 6px color-mix(in srgb, var(--sc) 70%, transparent); }
+.v6-h .stars { display: inline-flex; gap: 1px; }
+.v6-h .stars .ic { width: 18px; height: 18px; color: rgba(210, 226, 236, 0.35); }
+.v6-h .stars .ic.on { color: var(--gold); filter: drop-shadow(0 0 5px rgba(255, 212, 126, 0.8)); }
+.v6-h.on { background: url(tex/v06-btn.webp) 0 0 / 100% 100%, url(tex/v06-frost.webp) 0 0 / 512px, rgba(255, 178, 110, 0.26);
+  box-shadow: inset 0 0 0 1px rgba(255, 226, 196, 0.7), inset 0 1px 0 rgba(255, 255, 255, 0.6), 0 0 22px rgba(255, 178, 110, 0.38); }
+.v6-h.on::after { content: ''; position: absolute; left: 50%; bottom: -8px; width: 22px; height: 4px; margin-left: -11px; border-radius: 2px;
+  background: url(tex/v06-btn.webp) 0 0 / 100% 100%, var(--accent-hi); box-shadow: 0 0 10px rgba(255, 178, 110, 0.9); }
+.v6-h + .v6-h::before { content: ''; position: absolute; left: -4px; top: 16px; bottom: 16px; width: 1px; background: url(tex/v06-frost.webp) 0 0 / 512px, rgba(255, 255, 255, 0.18); }
+.v6-h.on + .v6-h::before, .v6-h + .v6-h.on::before { display: none; }
+
+/* Chrome cards: floating, margins all round. */
+.v6-world { left: 32px; top: 28px; height: 92px; padding: 0 28px 0 18px; display: flex; align-items: center; gap: 20px; border-radius: 46px; }
+.v6-world .vgroove { height: 52px; }
+.v6-facts { display: flex; gap: 16px; color: var(--ink-2); white-space: nowrap; }
+.v6-facts b { color: var(--ink); font-weight: 700; }
+.v6-legend { left: 50%; top: 36px; transform: translateX(-50%); height: 60px; padding: 0 24px; display: flex; align-items: center; gap: 10px; border-radius: 30px; color: var(--ink-2); white-space: nowrap; }
+.v6-legend .mk { width: 22px; height: 22px; border-radius: 50%; background: url(tex/v06-bead-warm.webp) 0 0 / 100% 100%; box-shadow: 0 0 8px rgba(255, 178, 110, 0.6); }
+.v6-legend .mk.o { background-image: url(tex/v06-bead-hot.webp); box-shadow: 0 0 0 2px rgba(18, 40, 52, 0.6), 0 0 0 3px rgba(255, 236, 214, 0.9), 0 0 12px rgba(255, 178, 110, 0.8); }
+.v6-legend .mk.l { background-image: url(tex/v06-bead-frost.webp); box-shadow: none; }
+.v6-legend b { color: var(--ink); font-weight: 700; margin-right: 12px; }
+.v6-legend b:last-child { margin-right: 0; }
+.v6-acct { right: 140px; top: 28px; height: 92px; padding: 0 28px 0 14px; display: flex; align-items: center; gap: 14px; border-radius: 46px; }
+.v6-acct .lv { width: 64px; height: 64px; border-radius: 50%; display: grid; place-items: center;
+  box-shadow: inset 0 1px 3px rgba(0, 8, 14, 0.4), 0 0 0 2px rgba(214, 188, 255, 0.75), 0 0 14px rgba(214, 188, 255, 0.35); }
+.v6-acct .bar { width: 230px; height: 8px; }
+.v6-gear { right: 32px; top: 28px; width: 92px; height: 92px; border-radius: 50%; display: grid; place-items: center; }
+.v6-gear .btn { width: 72px; height: 72px; padding: 0; flex-direction: column; gap: 2px; }
+.v6-gear .btn .ic { width: 26px; height: 26px; }
+.v6-gear .btn .k { height: 22px; min-width: 0; padding: 0 7px; }
+.v6-keys { left: 32px; bottom: 32px; height: 64px; padding: 0 22px 0 18px; display: flex; align-items: center; gap: 10px; border-radius: 32px; color: var(--ink-2); white-space: nowrap; }
+.v6-keys .kcap + span { margin-right: 10px; }
+.v6-keys span:last-child { margin-right: 0; }
+
+/* The Begin pill that stands over the chosen stop while a pane covers the dossier. */
+.v6-flag { position: absolute; z-index: 5; height: 72px; padding: 0 10px 0 22px; display: flex; align-items: center; gap: 14px; border-radius: 36px; }
+.v6-flag .btn.primary { height: 54px; padding: 0 24px 0 10px; }
+.v6-flag::after { content: ''; position: absolute; left: 50%; bottom: -26px; width: 2px; height: 26px; margin-left: -1px;
+  background: url(tex/v06-btn.webp) 0 0 / 100% 100%, rgba(255, 226, 196, 0.8); box-shadow: 0 0 8px rgba(255, 178, 110, 0.8); }
+
+/* Sheets and floating cards share the pane; a grabber says a sheet can be pulled. */
+.v6-grab { position: absolute; left: 50%; top: 10px; width: 64px; height: 6px; margin-left: -32px; border-radius: 3px;
+  background: url(tex/v06-btn.webp) 0 0 / 100% 100%, rgba(255, 255, 255, 0.42); box-shadow: 0 1px 0 rgba(0, 10, 18, 0.2); }
+.v6-hd { display: flex; align-items: center; gap: 14px; }
+.v6-close { margin-left: auto; }
+.stage .hd-brann { background: url(hud:art/brann-head.webp) 50% 18% / cover; } .stage .hd-orrin { background: url(hud:art/orrin-head.webp) 50% 18% / cover; }
+.stage .hd-juno { background: url(hud:art/juno-head.webp) 50% 18% / cover; } .stage .hd-hilde { background: url(hud:art/hilde-head.webp) 50% 18% / cover; }
+.stage .hd-kaede { background: url(hud:art/kaede-head.webp) 50% 18% / cover; } .stage .hd-lysa { background: url(hud:art/lysa-head.webp) 50% 18% / cover; }
+.stage .hd-ilyra { background: url(hud:art/ilyra-head.webp) 50% 18% / cover; } .stage .hd-aurel { background: url(hud:art/aurel-head.webp) 50% 18% / cover; }
+.stage .hd-elowen { background: url(hud:art/elowen-head.webp) 50% 18% / cover; }
+.v6-lead { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; z-index: 3; pointer-events: none; overflow: visible; }
+</style>

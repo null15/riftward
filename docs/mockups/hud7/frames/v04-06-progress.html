@@ -1,0 +1,138 @@
+<!-- v04 Slate and chalk, screen 06: Progress. Peg 3 pulled: the Progress tablet slides out from under the left rail,
+     1010 wide; the map moves into the board's right half at half size. The tablet: level 21 in a lilac chalk ring, the
+     title and XP, the next capacity, title and hero, then every level's rewards (1 to 15 folded into one line) beside
+     what each first clear gives. The pointer is on Adventure 8's first clear: a note names its three runes and a chalk
+     line runs to stop 8, ringed on the map. -->
+<style>
+.v4-prog { left: 0; top: 26px; width: 1010px; height: 986px; z-index: 20; padding: 30px 30px 30px 50px; display: flex; flex-direction: column; }
+.ph { display: flex; align-items: center; gap: 18px; height: 88px; }
+.ph .lv { position: relative; width: 84px; height: 84px; display: grid; place-items: center; flex: none; }
+.ph .lv svg { position: absolute; left: -12px; top: -12px; width: 108px; height: 108px; overflow: visible; }
+.ph .lv .num { position: relative; color: var(--xp); }
+.ph .bar { height: 12px; }
+.nx { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 14px; }
+.nx .well { height: 82px; padding: 8px 14px; display: flex; align-items: center; gap: 12px; }
+.nx .ic.lg { width: 30px; height: 30px; }
+.cols { flex: 1; display: grid; grid-template-columns: 520px minmax(0, 1fr); gap: 18px; margin-top: 14px; min-height: 0; }
+.ch { height: 36px; display: flex; align-items: center; gap: 10px; }
+.lvls { position: relative; display: flex; flex-direction: column; gap: 5px; margin-top: 4px; padding-right: 18px; }
+.lr { height: 44px; padding: 0 10px; display: flex; align-items: center; gap: 10px; }
+.lr .d { width: 34px; height: 34px; }
+.lr .d > svg { left: -8px; top: -8px; width: 50px; height: 50px; }
+.lr .d .num { position: relative; font: 700 19px/1.2 var(--f-text); }
+.lr.done .d .num { color: var(--ink-2); }
+.lvls .well.lr.now { box-shadow: inset 0 0 0 2px rgba(201, 171, 246, 0.85), inset 0 2px 5px rgba(0, 0, 0, 0.6), 0 0 14px rgba(201, 171, 246, 0.25); }
+.lr.now .d .num { color: var(--xp); }
+.lr.now .lx { width: 14px; }
+.lr .lx { width: 58px; flex: none; color: var(--ink-3); text-align: right; display: flex; justify-content: flex-end; }
+.lr .rw { display: flex; gap: 6px; min-width: 0; }
+.rwc { height: 32px; padding: 0 9px 0 6px; gap: 6px; }
+.rwc .ic { width: 20px; height: 20px; }
+.lr.done .rwc { color: var(--ink-2); }
+.fold { height: 44px; padding: 0 12px; display: flex; align-items: center; gap: 12px; color: var(--ink-2); }
+.vtrack { position: absolute; right: 0; top: 0; bottom: 0; width: 10px; border-radius: 5px; }
+.vtrack .thumb { position: absolute; left: 2px; right: 2px; top: 58%; height: 40%; border-radius: 3px; }
+.fcs { display: flex; flex-direction: column; gap: 5px; margin-top: 4px; }
+.fc { height: 56px; padding: 0 12px 0 10px; display: flex; align-items: center; gap: 10px; }
+.fc .nd { width: 34px; height: 34px; }
+.fc .nd > svg { left: -8px; top: -8px; width: 50px; height: 50px; }
+.fc .nd .num { position: relative; font: 700 19px/1.2 var(--f-text); }
+.fc.locked .nd .num { color: var(--ink-3); }
+.fc .gv { display: flex; align-items: center; gap: 5px; white-space: nowrap; }
+.fc .gv .b { margin-right: 4px; }
+.fc .gv .ic { width: 21px; height: 21px; }
+.fc .port { width: 32px; height: 32px; }
+.fc .end { margin-left: auto; display: flex; align-items: center; }
+.fc.done .end { color: var(--accent); }
+.fc.done .gv { opacity: 0.8; }
+.fcs .well.fc.hov { box-shadow: inset 0 0 0 2px var(--c-y), inset 0 2px 5px rgba(0, 0, 0, 0.6), 0 0 16px rgba(242, 218, 116, 0.25); }
+.v4-tip8 { left: 1044px; top: 712px; width: 430px; }
+.v4-tip8 .pointer { left: -7px; top: 24px; transform: rotate(135deg); }
+</style>
+<script>window.V4C = { view: [0.5, 976, 170], sel: 8, open: 'progress' };</script>
+<!--#include data-->
+<div class="stage" data-skin="v04" data-open="progress">
+<!--#include v04-base-->
+  <div class="plate abs v4-prog" data-box="progress tablet">
+    <div class="ph">
+      <div class="lv"><svg viewBox="-54 -54 108 108" fill="none" stroke-linecap="round" id="lvring"></svg><span class="t-xl num">21</span></div>
+      <div class="col grow" style="gap:6px">
+        <div class="row" style="gap:14px;align-items:baseline"><span class="t-xl">Ward Marshal</span><span class="dim">Level <span class="num c-ink b">21</span></span><span class="dim" style="margin-left:auto">Total <span class="num c-ink b">19,930</span> XP</span></div>
+        <div class="bar"><div class="fill" style="--c:var(--xp);width:32.9%"></div></div>
+        <div class="row dim" style="gap:6px"><span class="num c-ink bb">1,260</span> / <span class="num">3,834</span> XP to level <span class="num c-ink b">22</span><span style="margin-left:auto"><span class="num c-ink b">2,574</span> to go</span></div>
+      </div>
+      <div class="btn sm" style="padding:0 12px 0 8px;align-self:flex-start"><span class="kcap">Esc</span><svg class="ic"><use href="#clear"/></svg></div>
+    </div>
+    <div class="nx">
+      <div class="well"><svg class="ic lg chalk" style="color:var(--c-y)"><use href="#i-crest"/></svg><div class="col"><span class="dim">Next capacity</span><span class="t-m">Level <span class="num">24</span></span><span class="dim"><span class="num">12,696</span> XP, <span class="num">12</span> to <span class="num">13</span></span></div></div>
+      <div class="well"><svg class="ic lg chalk" style="color:var(--c-w)"><use href="#i-flag"/></svg><div class="col"><span class="dim">Next title</span><span class="t-m">Legend of the Ward</span><span class="dim">Level <span class="num">25</span>, <span class="num">19,321</span> XP</span></div></div>
+      <div class="well"><svg class="ic lg chalk" style="color:var(--good)"><use href="#v04-tick"/></svg><div class="col"><span class="dim">Heroes</span><span class="t-m">All unlocked</span><span class="dim"><span class="num">9</span> of <span class="num">9</span></span></div></div>
+    </div>
+    <div class="cols">
+      <div><div class="ch"><span class="t-l">Levels</span></div><div class="lvls" id="lvls"></div></div>
+      <div><div class="ch"><span class="t-l">First clears</span><span class="dim" style="margin-left:auto"><span class="num c-ink b">7</span> / <span class="num">10</span></span></div><div class="fcs" id="fcs"></div></div>
+    </div>
+  </div>
+
+  <div class="tip v4-tip8" data-box="clear 8 note">
+    <div class="th"><span class="t-m">First clear of Adventure <span class="num">8</span></span></div>
+    <div class="sec" id="tip8"></div>
+    <span class="pointer"></span>
+  </div>
+  <svg class="cursor" style="left:872px;top:756px" viewBox="0 0 18 24"><use href="#i-cursor"/></svg>
+</div>
+<script>
+(() => {
+  document.getElementById('v4-keys').innerHTML = '<span class="kcap">Esc</span><span>Close</span>';
+  const { A, RUNES, chalk, P_, ring, tick, f, W, T, Y, LI, AM, BL, S, scr, n, ic } = V4;
+  document.getElementById('lvring').innerHTML = chalk(P_(ring(0, 0, 45, 1.1), LI, 4) + P_(ring(0, 0, 46.5, 1.5), LI, 1.6, ' opacity="0.5"'));
+  const byName = (nm) => Object.values(RUNES).find((r) => r.name === nm);
+  const ci = (t, col, w = 2.4) => `<span class="v4-ci d"><svg viewBox="-25 -25 50 50" fill="none" stroke-linecap="round">${chalk(P_(ring(0, 0, 16, 0.6), col, w))}</svg><span class="num">${t}</span></span>`;
+  const chip = (r) => {
+    if (r.kind === 'capacity') return `<span class="chip rwc">${ic('i-crest', '', 'color:var(--c-y)')}+1 capacity</span>`;
+    if (r.kind === 'title') return `<span class="chip rwc">${ic('i-flag', '', 'color:var(--c-w)')}${r.text}</span>`;
+    if (r.kind === 'hero') return `<span class="chip rwc"><span class="port hd-${r.heroId}" style="width:24px;height:24px"></span>${r.text}</span>`;
+    const R = byName(r.text);
+    return `<span class="chip rwc">${ic('i-' + r.icon, '', `color:${S[R.school]}`)}${r.text}</span>`;
+  };
+  // levels 1 to 15 folded into one row; 16 to 27 in full
+  const early = A.track.filter((t) => t.level <= 15), rw = early.flatMap((t) => t.rewards);
+  const cnt = (k) => rw.filter((r) => r.kind === k).length;
+  let html = `<div class="well fold">${ic('v04-tick', 's20', 'color:var(--accent)')}<span>Levels <span class="num c-ink b">1</span> to <span class="num c-ink b">15</span></span>
+    <span style="margin-left:auto"><span class="num c-ink b">${cnt('capacity')}</span> capacity, <span class="num c-ink b">${cnt('rune')}</span> runes, <span class="num c-ink b">${cnt('hero')}</span> hero, <span class="num c-ink b">${cnt('title')}</span> titles</span></div>`;
+  for (const t of A.track.filter((t) => t.level >= 16)) {
+    const st = t.state === 'done' ? 'done' : t.state === 'now' ? 'now' : 'later';
+    const d = ci(t.level, st === 'done' ? T : st === 'now' ? LI : '#9aa8a6');
+    const x = st === 'done' ? ic('v04-tick', 's20', 'color:var(--accent)') : st === 'now' ? '' : `<span class="num">${n(t.xp)}</span>`;
+    const rws = t.rewards.length ? t.rewards.map(chip).join('') : '<span class="dim3">XP only</span>';
+    html += `<div class="well lr ${st}">${d}<span class="lx">${x}</span><span class="rw">${rws}</span></div>`;
+  }
+  html += '<div class="well vtrack"><div class="thumb fill" style="--c:var(--xp)"></div></div>';
+  document.getElementById('lvls').innerHTML = html;
+  // first clears, one row per Adventure, its stop's chalk mark in front
+  const L = A.ladder;
+  document.getElementById('fcs').innerHTML = A.clears.map((c) => {
+    const st = L[c.tier - 1].state === 'cleared' ? 'done' : L[c.tier - 1].state;
+    const hero = c.rewards.find((r) => r.kind === 'hero'), runes = c.rewards.filter((r) => r.kind === 'rune'), pres = c.rewards.find((r) => r.kind === 'prestige');
+    const icn = runes.map((r) => ic('i-' + r.icon, '', `color:${S[byName(r.text).school]}`)).join('');
+    const gv = hero ? `<span class="port hd-${hero.heroId}"></span><span class="b">${hero.text}</span>${icn}`
+      : `${icn}<span class="dim" style="margin-left:4px"><span class="num c-ink b">${runes.length}</span> ${runes.length === 1 ? 'rune' : 'runes'}</span>${pres ? ic('i-star', '', 'color:var(--gold);margin-left:6px') + '<span class="b c-gold">Prestige</span>' : ''}`;
+    const end = st === 'done' ? ic('v04-tick', 's24') : st === 'open' ? '<span class="b" style="color:var(--c-y)">Next</span>' : ic('v04-lock', 's20 dim3');
+    return `<div class="well fc ${st}${c.tier === 8 ? ' hov' : ''}">${ci(c.tier, st === 'done' ? T : st === 'open' ? Y : '#9aa8a6').replace('v4-ci d', 'v4-ci nd')}<span class="gv">${gv}</span><span class="end">${end}</span></div>`;
+  }).join('');
+  // the note: the three runes Adventure 8's first clear gives
+  document.getElementById('tip8').innerHTML = A.clears[7].rewards.map((r) => {
+    const R = byName(r.text);
+    return `<div class="ln">${ic('i-' + r.icon, '', `color:${S[R.school]}`)}<span class="b">${r.text}</span><span class="v c-good" style="font-weight:600">${R.text.replace(/\.$/, '')}</span></div>`;
+  }).join('');
+  // stop 8 ringed on the map, a chalk line from the note to it
+  document.fonts.ready.then(() => {
+    const [x, y] = scr(8);
+    const tip = document.querySelector('.v4-tip8').getBoundingClientRect();
+    const sx = tip.left + 390, sy = tip.top;
+    document.getElementById('v4-over').innerHTML = chalk(P_(ring(x, y, 54, 1.5, 0.2), Y, 3) +
+      P_(`M${f(sx)} ${f(sy - 4)} C${f(sx + 20)} ${f(sy - 120)} ${f(x - 60)} ${f(y + 140)} ${f(x - 8)} ${f(y + 56)}`, Y, 2.6, ' stroke-dasharray="10 9"') +
+      P_(`M${f(x - 22)} ${f(y + 62)} L${f(x - 8)} ${f(y + 56)} L${f(x - 6)} ${f(y + 72)}`, Y, 2.6));
+  });
+})();
+</script>

@@ -1,0 +1,82 @@
+<!-- v05 Navigator's table: the skin. Overrides kit.css inside .stage[data-skin=v05]: a panel is dark smoked glass in
+     a brass frame, a well is blued steel, a button is steel with a brass rim, the primary button is polished brass
+     with engraved (dark) lettering, key caps are steel studs. Brass surfaces that carry words use .eng (engraved
+     ink). Textures: tex/v05-*.webp, drawn by tex/v05.py. -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="v5-fort" viewBox="0 0 32 32"><path d="M5 12h4V8h4v4h2V8h2v4h2V8h4v4h4v16H5zm9 16v-7a2 2 0 0 1 4 0v7z" fill-rule="evenodd"/></symbol>
+  <symbol id="v5-pin" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/></symbol>
+  <symbol id="v5-loupe" viewBox="0 0 24 24"><path fill-rule="evenodd" d="M10 2a8 8 0 0 1 6.3 12.9l5.4 5.4-1.4 1.4-5.4-5.4A8 8 0 1 1 10 2zm0 2.4a5.6 5.6 0 1 0 0 11.2 5.6 5.6 0 0 0 0-11.2z"/></symbol>
+  <symbol id="v5-sound" viewBox="0 0 24 24"><path d="M3 9h4l5-4.500v15L7 15H3z"/><path d="M15.300 8.300a5 5 0 0 1 0 7.400l-1.400-1.400a3 3 0 0 0 0-4.600zM18.200 5.400a9 9 0 0 1 0 13.200l-1.400-1.400a7 7 0 0 0 0-10.400z"/></symbol>
+  <symbol id="v5-keys" viewBox="0 0 24 24"><path fill-rule="evenodd" d="M2 6h20v12H2zm2 2v8h16V8z"/><path d="M5.500 9.500h2v2h-2zM9 9.500h2v2H9zM12.500 9.500h2v2h-2zM16 9.500h2.500v2H16zM7 13h10v1.800H7z"/></symbol>
+</svg>
+<style>
+.stage[data-skin=v05] {
+  --ink: #eef0ea; --ink-2: #b5b9af; --ink-3: #878c83;
+  --accent: #e9b85c; --accent-rgb: 233, 184, 92; --accent-hi: #ffe1a1; --accent-lo: #8d6627;
+  --edge: #9c7a3e; --edge-hi: rgba(255, 226, 160, 0.22); --shadow: #090703;
+  --body: url(tex/v05-glass.webp); --body-size: 512px; --well: url(tex/v05-steel.webp); --face: url(tex/v05-steel.webp); --strip: url(tex/v05-brass.webp);
+  --engrave: #2b1e0a; --brass-line: #a8823f; }
+.stage[data-skin=v05] .bg.v5-felt { background: url(tex/v05-felt.webp) 0 0 / 512px; }
+
+/* Engraved lettering on brass: dark ink, a lit lower lip. */
+.stage[data-skin=v05] .eng { color: var(--engrave); text-shadow: 0 1px 0 rgba(255, 241, 206, 0.55); }
+.stage[data-skin=v05] .eng .dim, .stage[data-skin=v05] .eng.dim { color: #5b4520; }
+
+/* A panel: smoked glass in a bevelled brass frame. */
+.stage[data-skin=v05] .plate { border: 6px solid transparent; border-radius: 9px;
+  background: linear-gradient(118deg, rgba(220, 236, 236, 0.07), rgba(220, 236, 236, 0) 30%) padding-box,
+    url(tex/v05-glass.webp) 0 0 / 512px padding-box,
+    linear-gradient(to bottom, rgba(255, 244, 214, 0.75) 0 1px, rgba(255, 244, 214, 0) 3px calc(100% - 3px), rgba(20, 10, 0, 0.7) calc(100% - 1px)) border-box,
+    linear-gradient(to right, rgba(255, 244, 214, 0.45) 0 1px, rgba(255, 244, 214, 0) 3px calc(100% - 3px), rgba(20, 10, 0, 0.6) calc(100% - 1px)) border-box,
+    url(tex/v05-brass.webp) 0 0 / 512px border-box;
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.9), inset 0 1px 0 1px rgba(255, 240, 200, 0.05), 0 0 0 1px #140d04, 0 14px 30px rgba(0, 0, 0, 0.6), 0 3px 6px rgba(0, 0, 0, 0.55); }
+/* A brass nameplate: polished, screwed at its ends, words engraved. */
+.stage[data-skin=v05] .v5-bp { position: relative; border-radius: 4px;
+  background: linear-gradient(rgba(255, 248, 226, 0.28), rgba(255, 248, 226, 0) 40%, rgba(60, 34, 0, 0.2)), url(tex/v05-brass-face.webp) 0 0 / 256px;
+  box-shadow: 0 0 0 1px #1a1104, inset 0 1px 0 rgba(255, 250, 230, 0.7), inset 0 -2px 0 rgba(90, 58, 14, 0.55), 0 3px 6px rgba(0, 0, 0, 0.55); }
+.stage[data-skin=v05] .v5-bp.scr::before, .stage[data-skin=v05] .v5-bp.scr::after { content: ''; position: absolute; top: 50%; width: 12px; height: 12px; margin-top: -6px; border-radius: 50%;
+  background: linear-gradient(45deg, rgba(0, 0, 0, 0) 42%, rgba(40, 24, 4, 0.85) 42% 58%, rgba(0, 0, 0, 0) 58%), radial-gradient(circle at 35% 35%, #fff4d6, #b48a44 55%, #5a3e14), url(tex/v05-brass-face.webp);
+  box-shadow: 0 1px 0 rgba(255, 245, 220, 0.6), 0 -1px 0 rgba(40, 24, 4, 0.5), inset 0 0 0 1px rgba(40, 24, 4, 0.55); }
+.stage[data-skin=v05] .v5-bp.scr::before { left: 8px; } .stage[data-skin=v05] .v5-bp.scr::after { right: 8px; }
+
+/* Brass corner brackets on a large panel (laid over the frame; they do not move the layout). */
+.stage[data-skin=v05] .v5-corners::before { content: ''; position: absolute; inset: -9px; border: 44px solid transparent; border-image: url(tex/v05-case.webp) 32 / 44px / 0 stretch;
+  pointer-events: none; z-index: 3; filter: drop-shadow(1px 2px 2px rgba(0, 0, 0, 0.7)); }
+/* A well: blued steel, recessed, a lit lower lip. */
+.stage[data-skin=v05] .well { background: url(tex/v05-steel.webp) 0 0 / 256px; border-radius: 4px;
+  box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.8), inset 0 0 0 1px rgba(0, 0, 0, 0.7), 0 1px 0 rgba(255, 232, 186, 0.12); }
+
+/* Buttons: steel with a brass rim; the primary one is polished brass, lettered in dark. */
+.stage[data-skin=v05] .btn { border: 1px solid var(--brass-line); border-radius: 5px; color: var(--ink);
+  background: linear-gradient(rgba(255, 255, 255, 0.09), rgba(255, 255, 255, 0) 45%, rgba(0, 0, 0, 0.2)), url(tex/v05-steel.webp) 0 0 / 256px;
+  box-shadow: 0 0 0 1px #0c0803, inset 0 1px 0 rgba(255, 238, 205, 0.2), inset 0 -2px 0 rgba(0, 0, 0, 0.4), 0 2px 5px rgba(0, 0, 0, 0.5); }
+.stage[data-skin=v05] .btn.on { border-color: var(--accent-hi); box-shadow: 0 0 0 1px #0c0803, inset 0 1px 0 rgba(255, 238, 205, 0.2), 0 0 0 2px rgba(var(--accent-rgb), 0.55), 0 0 16px rgba(var(--accent-rgb), 0.45), inset 0 0 14px rgba(var(--accent-rgb), 0.22); color: var(--accent-hi); }
+.stage[data-skin=v05] .btn.primary { color: var(--engrave); border-color: #fff0c4; font: 600 30px/1.1 var(--f-disp); text-shadow: 0 1px 0 rgba(255, 246, 220, 0.65);
+  background: linear-gradient(rgba(255, 250, 230, 0.55), rgba(255, 250, 230, 0) 46%, rgba(80, 46, 0, 0.28)), url(tex/v05-brass-face.webp) 0 0 / 256px;
+  box-shadow: 0 0 0 1px #1a1004, inset 0 1px 0 rgba(255, 255, 255, 0.7), inset 0 -3px 0 rgba(96, 60, 12, 0.55), 0 0 0 4px rgba(var(--accent-rgb), 0.22), 0 0 22px rgba(var(--accent-rgb), 0.4), 0 4px 8px rgba(0, 0, 0, 0.6); }
+.stage[data-skin=v05] .k { background: url(tex/v05-steel.webp) 0 0 / 256px; color: #ded6c1; box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.8), 0 0 0 1px rgba(168, 130, 63, 0.6); text-shadow: none; }
+.stage[data-skin=v05] .btn.primary .k { background: url(tex/v05-steel.webp) 0 0 / 256px; color: #ece4cf; box-shadow: 0 0 0 1px rgba(40, 24, 4, 0.8); }
+.stage[data-skin=v05] .kcap { background: url(tex/v05-steel.webp) 0 0 / 256px; color: #ddd5c0; border-radius: 4px;
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.85), 0 0 0 1px rgba(168, 130, 63, 0.7), 0 1px 0 rgba(255, 236, 196, 0.25); text-shadow: none; }
+.stage[data-skin=v05] .chip { background: url(tex/v05-steel.webp) 0 0 / 256px; box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.8), inset 0 0 0 1px rgba(0, 0, 0, 0.6), 0 1px 0 rgba(255, 232, 186, 0.1); }
+.stage[data-skin=v05] .bar { background: url(tex/v05-steel.webp) 0 0 / 256px; box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.95), 0 0 0 1px rgba(168, 130, 63, 0.45); }
+.stage[data-skin=v05] .tip { border: 1px solid var(--brass-line); border-radius: 7px;
+  background: linear-gradient(118deg, rgba(220, 236, 236, 0.08), rgba(220, 236, 236, 0) 40%), url(tex/v05-glass.webp) 0 0 / 512px;
+  box-shadow: 0 0 0 1px #0c0803, inset 0 1px 0 rgba(255, 240, 200, 0.12), 0 12px 28px rgba(0, 0, 0, 0.7), 0 2px 6px rgba(0, 0, 0, 0.6); }
+.stage[data-skin=v05] .tip .pointer { background: url(tex/v05-glass.webp) 0 0 / 512px; border-right: 1px solid var(--brass-line); border-bottom: 1px solid var(--brass-line); }
+.stage[data-skin=v05] .tip .sec { border-top: 1px solid rgba(0, 0, 0, 0.8); box-shadow: inset 0 1px 0 rgba(255, 232, 186, 0.08); }
+.stage[data-skin=v05] .groove { border-top: 1px solid rgba(0, 0, 0, 0.8); border-bottom: 1px solid rgba(255, 232, 186, 0.08); }
+.stage[data-skin=v05] .note { background: url(tex/grain.webp) 0 0 / 256px, rgba(255, 214, 102, 0.95); }
+
+/* Headed sections inside a panel: an engraved brass title strip. */
+.stage[data-skin=v05] .v5-cap { display: flex; align-items: center; gap: 12px; height: 40px; }
+.stage[data-skin=v05] .v5-cap .t-l { color: var(--ink); }
+
+/* The heads (portraits) in tables and runs. */
+.hd-brann { background: url(hud:art/brann-head.webp) 50% 20% / cover; } .hd-orrin { background: url(hud:art/orrin-head.webp) 50% 20% / cover; }
+.hd-juno { background: url(hud:art/juno-head.webp) 50% 20% / cover; } .hd-hilde { background: url(hud:art/hilde-head.webp) 50% 20% / cover; }
+.hd-kaede { background: url(hud:art/kaede-head.webp) 50% 20% / cover; } .hd-lysa { background: url(hud:art/lysa-head.webp) 50% 20% / cover; }
+.hd-ilyra { background: url(hud:art/ilyra-head.webp) 50% 20% / cover; } .hd-aurel { background: url(hud:art/aurel-head.webp) 50% 20% / cover; }
+.hd-elowen { background: url(hud:art/elowen-head.webp) 50% 20% / cover; }
+.stage[data-skin=v05] .port { border-radius: 50%; box-shadow: 0 0 0 2px #b08a44, 0 0 0 3px #120c04, inset 0 0 0 1px rgba(0, 0, 0, 0.6); }
+</style>

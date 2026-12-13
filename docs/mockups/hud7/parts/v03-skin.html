@@ -1,0 +1,97 @@
+<!-- v03 Cartographer's blueprint: the skin. Two inks: white linework on the Prussian-blue cyanotype map, graphite
+     on the light drafting vellum of every panel. Overrides kit.css inside .stage[data-skin=v03]; the textures are
+     tex/v03-*.webp, baked by tex/v03.py. Also the variant's own symbols (drafting clip, star fort, ruled check). -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="v3-rcheck" viewBox="0 0 24 24"><path d="M4.5 12.5l5 5 10-11" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="square" stroke-linejoin="miter"/></symbol>
+  <symbol id="v3-fort" viewBox="-30 -30 60 60"><path d="M-12 -12 L-6 -26 L0 -14 L6 -26 L12 -12 L26 -6 L14 0 L26 6 L12 12 L6 26 L0 14 L-6 26 L-12 12 L-26 6 L-14 0 L-26 -6 Z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="miter"/><rect x="-6" y="-6" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.6"/></symbol>
+  <symbol id="v3-sound" viewBox="0 0 24 24"><path d="M3 9h4l5-4.5v15L7 15H3z"/><path d="M15.3 8.3a5 5 0 0 1 0 7.4l-1.4-1.4a3 3 0 0 0 0-4.6zM18.2 5.4a9 9 0 0 1 0 13.2l-1.4-1.4a7 7 0 0 0 0-10.4z"/></symbol>
+  <symbol id="v3-keys" viewBox="0 0 24 24"><path fill-rule="evenodd" d="M2 6h20v12H2zm2 2v8h16V8z"/><path d="M5.5 9.5h2v2h-2zM9 9.5h2v2H9zM12.5 9.5h2v2h-2zM16 9.5h2.5v2H16zM7 13h10v1.8H7z"/></symbol>
+  <symbol id="v3-ruler" viewBox="0 0 24 24"><path d="M2 8h20v8H2z" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M5 8v4M8 8v3M11 8v4M14 8v3M17 8v4M20 8v3" stroke="currentColor" stroke-width="1.5"/></symbol>
+  <!-- a drafting (bulldog) clip, drawn in place in the frames that use it -->
+  <linearGradient id="v3-steel" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e9eef2"/><stop offset="0.45" stop-color="#a9b4bd"/><stop offset="0.55" stop-color="#8d98a2"/><stop offset="1" stop-color="#c9d1d7"/></linearGradient>
+  <linearGradient id="v3-steel-d" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7d8892"/><stop offset="1" stop-color="#4b5660"/></linearGradient>
+  <filter id="v3-brush" x="0" y="0" width="1" height="1"><feTurbulence type="fractalNoise" baseFrequency="0.9 0.02" numOctaves="2" seed="4" result="n"/><feColorMatrix in="n" type="matrix" values="0 0 0 0 0.5  0 0 0 0 0.5  0 0 0 0 0.5  0 0 0 0.35 0" result="nn"/><feComposite in="nn" in2="SourceGraphic" operator="in" result="m"/><feBlend in="SourceGraphic" in2="m" mode="multiply"/></filter>
+  <symbol id="v3-clip" viewBox="0 0 120 64">
+    <path d="M30 6 C30 -6 90 -6 90 6 L84 10 C80 2 40 2 36 10 Z" fill="url(#v3-steel-d)"/>
+    <path d="M38 8 C34 -2 86 -2 82 8" fill="none" stroke="#5d6872" stroke-width="3.2"/>
+    <path d="M14 22 L106 22 L100 52 L20 52 Z" fill="url(#v3-steel)" stroke="#47525c" stroke-width="1.4" filter="url(#v3-brush)"/>
+    <path d="M16 24 L104 24" stroke="#ffffff" stroke-opacity="0.75" stroke-width="1.4"/>
+    <path d="M22 50 L98 50" stroke="#2c353d" stroke-opacity="0.5" stroke-width="1.4"/>
+    <path d="M30 22 C30 14 36 8 46 8 M90 22 C90 14 84 8 74 8" fill="none" stroke="#5d6872" stroke-width="3.6" stroke-linecap="round"/>
+    <circle cx="60" cy="37" r="4.5" fill="#6d7882" stroke="#394149" stroke-width="1"/>
+  </symbol>
+</svg>
+<style>
+.stage[data-skin=v03] {
+  --ink: #16212b; --ink-2: #3f4d5a; --ink-3: #5f6c78;
+  --accent: #1b5aa3; --accent-rgb: 27, 90, 163; --accent-hi: #0d417c; --accent-lo: #0a305d;
+  --gold: #946704; --str: #b0402c; --agi: #2b7a36; --int: #2a5cab; --mana: #2363b8; --xp: #5b3cae;
+  --good: #1b6c38; --bad: #b02b22; --warn: #a14f05;
+  --edge: rgba(24, 46, 74, 0.5); --edge-hi: rgba(255, 255, 255, 0.55); --shadow: rgba(6, 22, 46, 0.6);
+  --body: url(tex/v03-vellum.webp); --body-size: 512px; --well: url(tex/v03-well.webp); --face: url(tex/v03-card.webp); --strip: url(tex/v03-card.webp);
+  --chalk: #f1f7ff; --chalk-2: rgba(232, 242, 255, 0.78); --chalk-3: rgba(224, 236, 252, 0.55);
+  --sc-coffers: #8f6408; --sc-command: #0f7a5e; --sc-ward: #2a56b8; --sc-rift: #a3207f;
+  --map-warn: #ffb547; --rift: #d9a6ff;
+  color: var(--ink); }
+.stage[data-skin=v03] .bg.v3-desk { background: url(tex/v03-cyan.webp) 0 0 / 512px; }
+
+/* ---------- vellum: every panel. Translucent (alpha in the texture), a lifted paper edge, a soft shadow on the blueprint. */
+.stage[data-skin=v03] .plate { background: var(--body) 0 0 / 512px; border: 1px solid rgba(20, 44, 78, 0.42); border-radius: 3px; color: var(--ink);
+  -webkit-backdrop-filter: blur(2.5px); backdrop-filter: blur(2.5px);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.7), 0 2px 3px rgba(4, 18, 40, 0.38), 0 12px 30px rgba(3, 14, 34, 0.5); }
+/* Masking tape: two strips on a plate's top corners (class taped), or one strip placed by hand (.tape). */
+.stage[data-skin=v03] .taped::before, .stage[data-skin=v03] .taped::after, .stage[data-skin=v03] .tape { content: ''; position: absolute; width: 78px; height: 24px; z-index: 3; pointer-events: none;
+  background: url(tex/v03-tape.webp) 0 0 / 100% 100%; filter: drop-shadow(0 1px 1px rgba(10, 25, 45, 0.22)); }
+.stage[data-skin=v03] .taped::before { left: -24px; top: -6px; transform: rotate(-36deg); }
+.stage[data-skin=v03] .taped::after { right: -24px; top: -6px; transform: rotate(38deg); }
+.stage[data-skin=v03] .taped.low::after { top: auto; bottom: -6px; transform: rotate(-40deg); }
+
+/* ---------- wells: a ruled box on smoother paper, pressed in a hair. Words and numbers sit here. */
+.stage[data-skin=v03] .well { background: var(--well) 0 0 / 256px; border-radius: 2px; color: var(--ink);
+  box-shadow: inset 0 0 0 1px rgba(26, 48, 76, 0.42), inset 0 2px 3px rgba(18, 40, 70, 0.12), 0 1px 0 rgba(255, 255, 255, 0.75); }
+.stage[data-skin=v03] .groove { border-top: 1px solid rgba(26, 48, 76, 0.35); border-bottom: 1px solid rgba(255, 255, 255, 0.7); }
+.stage[data-skin=v03] .vgroove { border-left: 1px solid rgba(26, 48, 76, 0.35); border-right: 1px solid rgba(255, 255, 255, 0.7); }
+
+/* ---------- pressable: Bristol board, raised; the primary is blueprint board with a printed white rule. */
+.stage[data-skin=v03] .btn { background: var(--face) 0 0 / 256px; border: 1px solid rgba(20, 42, 70, 0.62); border-radius: 3px; color: var(--ink);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.95), inset 0 -2px 0 rgba(20, 42, 70, 0.1), 0 2px 0 rgba(14, 34, 62, 0.34), 0 4px 9px rgba(8, 26, 54, 0.22); }
+.stage[data-skin=v03] .btn.primary { color: #f3f8ff; border: 1px solid #08284e; background: url(tex/v03-ink.webp) 0 0 / 256px;
+  box-shadow: inset 0 0 0 4px rgba(10, 44, 88, 0), inset 0 0 0 4px #164a86, inset 0 0 0 5px rgba(236, 245, 255, 0.62), inset 0 1px 0 rgba(255, 255, 255, 0.4),
+    0 3px 0 #082a52, 0 7px 16px rgba(6, 24, 52, 0.42); font: 600 30px/1.1 var(--f-disp); }
+.stage[data-skin=v03] .btn.on { border-color: var(--accent); box-shadow: inset 0 0 0 2px rgba(var(--accent-rgb), 0.55), 0 2px 0 rgba(14, 34, 62, 0.34), 0 4px 9px rgba(8, 26, 54, 0.22); }
+.stage[data-skin=v03] .btn.off { color: var(--ink-3); }
+.stage[data-skin=v03] .k { background: var(--well) 0 0 / 256px; color: var(--ink-2); box-shadow: inset 0 0 0 1px rgba(26, 48, 76, 0.45); border-radius: 2px; }
+.stage[data-skin=v03] .btn.primary .k { background: url(tex/v03-ink.webp) 0 0 / 256px; color: #e6f0ff; box-shadow: inset 0 0 0 1px rgba(236, 245, 255, 0.6); }
+.stage[data-skin=v03] .kcap { background: var(--well) 0 0 / 256px; color: var(--ink-2); border-radius: 2px;
+  box-shadow: inset 0 0 0 1px rgba(26, 48, 76, 0.5), 0 1px 0 rgba(255, 255, 255, 0.8), 0 2px 0 rgba(20, 42, 70, 0.14); }
+.stage[data-skin=v03] .x { color: var(--ink-2); }
+
+/* ---------- chips, bars, fills (a coloured-pencil mark: the colour under the grain) */
+.stage[data-skin=v03] .chip { background: var(--well) 0 0 / 256px; color: var(--ink); border-radius: 2px; box-shadow: inset 0 0 0 1px rgba(26, 48, 76, 0.38); }
+.stage[data-skin=v03] .bar { background: var(--well) 0 0 / 256px; border-radius: 2px; box-shadow: inset 0 0 0 1px rgba(26, 48, 76, 0.45), inset 0 1px 2px rgba(18, 40, 70, 0.18); }
+.stage[data-skin=v03] .fill { background: url(tex/v03-grain.webp) 0 0 / 256px, var(--c, var(--accent)); background-blend-mode: overlay; }
+.stage[data-skin=v03] .bar > .fill { border-radius: 1px; box-shadow: inset 0 0 0 1px rgba(10, 20, 40, 0.18); }
+
+/* ---------- portraits, badges, tooltips */
+.stage[data-skin=v03] .port { background: var(--well) 0 0 / 256px; box-shadow: inset 0 0 0 1px rgba(10, 20, 40, 0.25), 0 0 0 1px rgba(26, 48, 76, 0.6); border-radius: 2px; }
+.stage[data-skin=v03] .badge { background: var(--well) 0 0 / 256px; color: var(--ink); box-shadow: 0 0 0 1px rgba(26, 48, 76, 0.5); }
+.stage[data-skin=v03] .tip { background: var(--well) 0 0 / 256px; color: var(--ink); border: 1px solid rgba(20, 44, 78, 0.5); border-radius: 3px;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.6), 0 3px 4px rgba(4, 18, 40, 0.35), 0 12px 28px rgba(3, 14, 34, 0.5); }
+.stage[data-skin=v03] .tip .sec { border-top: 1px solid rgba(26, 48, 76, 0.3); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.7); }
+.stage[data-skin=v03] .tip .pointer { background: var(--well) 0 0 / 256px; border-right: 1px solid rgba(20, 44, 78, 0.5); border-bottom: 1px solid rgba(20, 44, 78, 0.5); }
+
+/* ---------- colours that read on light vellum */
+.stage[data-skin=v03] .at-light { color: #1a6fa3; } .stage[data-skin=v03] .at-heavy { color: #b14d14; } .stage[data-skin=v03] .at-piercing { color: #457a12; }
+.stage[data-skin=v03] .at-arcane { color: #6d43bd; } .stage[data-skin=v03] .at-celestial { color: #8a6806; }
+.stage[data-skin=v03] .c-chalk { color: var(--chalk); }
+
+/* ---------- small shared pieces */
+.v3-cap { color: var(--ink-3); font: 600 16px/1.25 var(--f-text); white-space: nowrap; }
+.v3-h { display: flex; align-items: center; gap: 12px; }
+.v3-rule { height: 0; border-top: 1px solid rgba(26, 48, 76, 0.38); }
+/* a dashed preview: a rune the pointer would add */
+.v3-ghost { background: url(tex/v03-well.webp) 0 0 / 256px; outline: 2px dashed rgba(var(--accent-rgb), 0.85); outline-offset: -2px; border-radius: 2px; }
+/* hatching: a section cut, used for what a change would take */
+.v3-hatch { background: url(tex/v03-grain.webp) 0 0 / 256px, repeating-linear-gradient(135deg, rgba(var(--accent-rgb), 0.85) 0 2px, rgba(var(--accent-rgb), 0.08) 2px 7px); background-blend-mode: overlay; }
+.stage[data-skin=v03] .cursor { width: 28px; height: 38px; filter: drop-shadow(0 2px 3px rgba(3, 14, 34, 0.6)); }
+</style>

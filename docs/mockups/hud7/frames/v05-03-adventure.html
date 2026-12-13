@@ -1,0 +1,127 @@
+<!-- v05 Navigator's table, screen 03: Adventure. The chart lies under glass on the felt; the road follows the coast
+     round the island from the Ward to the rift on the north-west headland, its stops brass pins. Adventure 8, the open
+     one, is chosen: a brass loupe stands over its pin and is the dossier. The lens magnifies the chart round the pin and
+     holds the title and the threat; the ring is graduated in the 25 waves (lit to the best wave, elites, bosses and the
+     final boss marked) with the five affixes as studs at its foot; Begin and the record sit under it. The pointer rests
+     on locked 9. -->
+<style>
+.v5-lp { position: absolute; z-index: 5; width: 560px; height: 560px; }
+.v5-lp .lens { position: absolute; left: 70px; top: 70px; width: 420px; height: 420px; border-radius: 50%; overflow: hidden;
+  background: url(tex/v05-chart.webp) -1603px -432px / 3549px 1832px; }
+.v5-lp .lens > svg { position: absolute; left: 0; top: 0; }
+.v5-lp .lens::after { content: ''; position: absolute; inset: 0; border-radius: 50%; pointer-events: none;
+  background: radial-gradient(circle at 50% 50%, rgba(8, 10, 8, 0.12) 40%, rgba(8, 10, 8, 0.55) 86%, rgba(4, 4, 2, 0.85) 100%),
+    radial-gradient(120% 70% at 30% 8%, rgba(240, 250, 250, 0.16), rgba(240, 250, 250, 0) 42%), url(tex/v05-dust.webp) 0 0 / 512px; }
+.v5-lp .bez { position: absolute; inset: 0; background: url(tex/v05-bezel.webp) 0 0 / 100%; filter: drop-shadow(8px 14px 12px rgba(0, 0, 0, 0.6)) drop-shadow(1px 2px 2px rgba(0, 0, 0, 0.6)); pointer-events: none; }
+.v5-lp .scale { position: absolute; left: 0; top: 0; width: 560px; height: 560px; overflow: visible; }
+.v5-lp .wn { position: absolute; transform: translate(-50%, -50%); font: 700 19px/1.25 var(--f-text); }
+.v5-lp .mk { position: absolute; width: 26px; height: 26px; margin: -13px 0 0 -13px; border-radius: 50%; display: grid; place-items: center;
+  background: url(tex/v05-steel.webp) 0 0 / 128px; box-shadow: 0 0 0 1px #1a1104, inset 0 1px 2px rgba(0, 0, 0, 0.8); }
+.v5-lp .mk .ic { width: 18px; height: 18px; filter: drop-shadow(0 0 3px currentColor); }
+.v5-lp .mk.off { opacity: 0.85; }
+.v5-lp .mk.off .ic { filter: none; opacity: 0.7; }
+.v5-lp .stud { position: absolute; width: 22px; height: 22px; margin: -11px 0 0 -11px; border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, rgba(255, 248, 220, 0.95), rgba(255, 248, 220, 0) 40%), url(tex/grain.webp) 0 0 / 64px, #ff9f3a; background-blend-mode: normal, overlay, normal;
+  box-shadow: 0 0 0 2px #5a3a0e, 0 0 0 3px rgba(255, 230, 170, 0.4), 0 0 10px rgba(255, 160, 60, 0.85); }
+.v5-lp .bigpin { position: absolute; left: 280px; top: 280px; width: 104px; height: 104px; margin: -52px 0 0 -52px; border-radius: 50%; display: grid; place-items: center;
+  background: radial-gradient(circle at 34% 28%, rgba(255, 252, 232, 0.9), rgba(255, 252, 232, 0) 34%), radial-gradient(circle at 50% 50%, rgba(0, 0, 0, 0) 58%, rgba(50, 28, 0, 0.6) 100%), url(tex/v05-brass-face.webp) 0 0 / 256px;
+  box-shadow: inset 0 0 0 3px rgba(64, 40, 8, 0.85), inset 0 0 0 5px rgba(255, 236, 186, 0.4), 0 0 0 3px var(--accent-hi), 0 0 30px rgba(var(--accent-rgb), 0.85), 10px 16px 14px rgba(0, 0, 0, 0.6); }
+.v5-lp .bigpin .num { font: 600 44px/1.15 var(--f-disp); color: var(--engrave); text-shadow: 0 1px 0 rgba(255, 244, 214, 0.7); }
+.v5-lp .ttl { position: absolute; left: 280px; top: 116px; transform: translateX(-50%); height: 50px; padding: 0 16px 0 18px; display: flex; align-items: center; gap: 12px; white-space: nowrap; border-radius: 25px; }
+.v5-lp .ttl .lamp { width: 14px; height: 14px; border-radius: 50%; background: radial-gradient(circle at 35% 35%, #fffbe6, #ffd27a 45%, #b07a20), url(tex/grain.webp); box-shadow: 0 0 10px rgba(255, 210, 120, 0.95); }
+.v5-lp .ro { position: absolute; left: 116px; top: 336px; width: 328px; height: 78px; display: grid; grid-template-columns: 1fr 1fr 1fr; border-radius: 8px 8px 40px 40px; }
+.v5-lp .ro > div { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0; }
+.v5-lp .ro > div + div { box-shadow: inset 1px 0 0 rgba(0, 0, 0, 0.75), inset 2px 0 0 rgba(255, 232, 186, 0.08); }
+.v5-lp .ro .t-l { line-height: 1.05; }
+.v5-lp .afx { position: absolute; left: 280px; top: 424px; transform: translateX(-50%); height: 32px; padding: 0 14px; display: flex; align-items: center; gap: 8px; white-space: nowrap; border-radius: 16px; }
+.v5-lp .esc { position: absolute; right: 4px; top: 6px; height: 40px; padding: 0 10px 0 8px; gap: 6px; }
+.v5-foot { position: absolute; z-index: 5; left: 557px; top: 654px; width: 846px; height: 76px; display: flex; align-items: center; gap: 12px; }
+.v5-foot .rec { height: 72px; padding: 0 6px; display: grid; grid-template-columns: repeat(4, auto); }
+.v5-foot .rec > div { padding: 0 14px; display: flex; flex-direction: column; justify-content: center; gap: 0; }
+.v5-foot .rec > div + div { box-shadow: inset 1px 0 0 rgba(0, 0, 0, 0.75), inset 2px 0 0 rgba(255, 232, 186, 0.08); }
+.v5-foot .rec .t-m { line-height: 1.15; }
+.v5-foot .go { width: 264px; height: 72px; }
+.v5-foot .rn { height: 72px; padding: 0 16px 0 12px; gap: 10px; }
+.v5-tip9 { left: 386px; top: 392px; width: 300px; }
+.v5-tip9 .pointer { left: 238px; top: -8px; transform: rotate(-135deg); }
+</style>
+<script>window.V5 = { view: [1, 0, 0], sel: 8, hover: 9 };</script>
+<!--#include data-->
+<div class="stage" data-skin="v05" data-open="none">
+<!--#include v05-skin-->
+<!--#include v05-map-->
+
+  <div class="v5-lp" id="v5-lp" data-box="loupe" style="left:700px;top:80px">
+    <div class="lens"><svg width="420" height="420" id="v5-lsvg"></svg></div>
+    <div class="bez"></div>
+    <svg class="scale" id="v5-scale" viewBox="0 0 560 560"></svg>
+    <div id="v5-marks"></div>
+    <div class="bigpin"><span class="num">8</span></div>
+    <div class="well ttl"><span class="t-l">Adventure <span class="num">8</span></span><span class="lamp"></span><span class="b c-acc">Open</span></div>
+    <div class="well ro">
+      <div><span class="dim">Enemy HP</span><span class="t-l num">&times;1.62</span></div>
+      <div><span class="dim">Enemies</span><span class="t-l num">+14%</span></div>
+      <div><span class="dim">Waves</span><span class="t-l num">25</span></div>
+    </div>
+    <div class="well afx"><span class="dim">Affixes</span><span class="num bb">5</span><span class="dim">of</span><span class="num">5</span></div>
+    <div class="btn esc"><span class="kcap">Esc</span><svg class="ic"><use href="#clear"/></svg></div>
+  </div>
+
+  <div class="v5-foot" data-box="dossier foot">
+    <div class="well rec">
+      <div><span class="dim">Best wave</span><span class="t-m"><span class="num">20</span> <span class="dim">/ <span class="num">25</span></span></span></div>
+      <div><span class="dim">Runs</span><span class="t-m num">2</span></div>
+      <div><span class="dim">Wins</span><span class="t-m num">0</span></div>
+      <div><span class="dim">Fastest win</span><span class="t-m dim">&ndash;</span></div>
+    </div>
+    <div class="btn primary go"><span class="k">Enter</span>Begin</div>
+    <div class="btn rn"><span class="kcap">2</span><span class="b">Runes</span><span><span class="num bb">8</span><span class="dim"> / <span class="num">12</span></span></span></div>
+  </div>
+
+  <div class="tip v5-tip9" data-box="stop 9 tooltip">
+    <div class="th"><span class="t-m">Adventure <span class="num">9</span></span><span class="chip" style="margin-left:auto;height:30px"><svg class="ic"><use href="#i-lock"/></svg>Locked</span></div>
+    <div class="ln" style="margin-top:8px"><span class="c-bad b">Clear Adventure <span class="num">8</span> first</span></div>
+    <span class="pointer"></span>
+  </div>
+  <svg class="cursor" style="left:648px;top:338px" viewBox="0 0 18 24"><use href="#i-cursor"/></svg>
+</div>
+<script>
+(() => {
+  const C = [280, 280], M = 1.9, P8 = window.V5P[8];
+  // The lens: the road magnified round stop 8.
+  const half = 210 / M;
+  const ls = document.getElementById('v5-lsvg');
+  ls.setAttribute('viewBox', `${P8[0] - half} ${P8[1] - half} ${2 * half} ${2 * half}`);
+  ls.innerHTML = `<path d="${V5path(0, 11)}" fill="none" stroke="#14110a" stroke-width="11" opacity="0.55" stroke-linecap="round"/>
+    <path d="${V5path(8, 11)}" fill="none" stroke="#1b170e" stroke-width="7" opacity="0.8" stroke-linecap="round"/>
+    <path d="${V5path(8, 11)}" fill="none" stroke="#f1e8cf" stroke-width="3.2" stroke-dasharray="1 9" stroke-linecap="round"/>
+    <path d="${V5path(0, 8)}" fill="none" stroke="#241806" stroke-width="8.5" stroke-linecap="round"/>
+    <path d="${V5path(0, 8)}" fill="none" stroke="#e0b866" stroke-width="5" stroke-linecap="round"/>`;
+  // The ring: 25 waves from 8 o'clock over the top to 4 o'clock, lit to the best wave.
+  const best = 20, A0 = -125, DA = 10;
+  const mark = { 5: ['elite', '#ff9a52'], 15: ['elite', '#ff9a52'], 10: ['i-skull', '#f4efe2'], 20: ['i-skull', '#f4efe2'], 25: ['i-crest', '#c79bff'] };
+  const pol = (deg, r) => { const a = (deg - 90) * Math.PI / 180; return [C[0] + r * Math.cos(a), C[1] + r * Math.sin(a)]; };
+  const arc = (d0, d1, r0, r1) => {
+    const [a, b] = pol(d0, r1), [c, d] = pol(d1, r1), [e, f] = pol(d1, r0), [g, h] = pol(d0, r0);
+    return `M${a.toFixed(1)} ${b.toFixed(1)} A${r1} ${r1} 0 0 1 ${c.toFixed(1)} ${d.toFixed(1)} L${e.toFixed(1)} ${f.toFixed(1)} A${r0} ${r0} 0 0 0 ${g.toFixed(1)} ${h.toFixed(1)} Z`;
+  };
+  let svg = `<defs><filter id="v5-lampglow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="2.6"/></filter>
+    <radialGradient id="v5-lampg" cx="0.5" cy="0.5" r="0.7"><stop offset="0" stop-color="#fff6d2"/><stop offset="0.55" stop-color="#ffc24a"/><stop offset="1" stop-color="#e07c12"/></radialGradient></defs>`;
+  let marks = '';
+  for (let w = 1; w <= 25; w++) {
+    const c = A0 + (w - 0.5) * DA;
+    if (mark[w]) {
+      const [x, y] = pol(c, 231);
+      marks += `<span class="mk${w > best ? ' off' : ''}" style="left:${x.toFixed(1)}px;top:${y.toFixed(1)}px;${w <= best ? `box-shadow:0 0 0 1px #1a1104,0 0 0 2px ${mark[w][1]},0 0 10px ${mark[w][1]}` : ''}"><svg class="ic" style="color:${mark[w][1]}"><use href="#${mark[w][0]}"/></svg></span>`;
+    } else {
+      const d = arc(c - 4.1, c + 4.1, 225, 237);
+      svg += w <= best ? `<path d="${d}" fill="#ff9d1c" filter="url(#v5-lampglow)" opacity="0.95"/><path d="${d}" fill="url(#v5-lampg)" stroke="#3e2304" stroke-width="1.3"/>`
+        : `<path d="${d}" fill="#2a1d0b" opacity="0.85" stroke="rgba(255,240,200,0.45)" stroke-width="0.8"/>`;
+    }
+    if (w === 1 || w % 5 === 0) { const [x, y] = pol(c, 254); marks += `<span class="wn num eng${w === best ? '' : ''}" style="left:${x.toFixed(1)}px;top:${y.toFixed(1)}px">${w}</span>`; }
+  }
+  for (let i = 0; i < 5; i++) { const [x, y] = pol(160 + i * 10, 244); marks += `<span class="stud" style="left:${x.toFixed(1)}px;top:${y.toFixed(1)}px"></span>`; }
+  document.getElementById('v5-scale').innerHTML = svg;
+  document.getElementById('v5-marks').innerHTML = marks;
+})();
+</script>

@@ -1,0 +1,107 @@
+<!-- v07 Carved stone, screen 03: Adventure. The camp is a stone relief of The Crossroads; the causeway climbs from the
+     Ward on the south-west coast up the benches in steps (Adventures 1 to 6 at its turns), then runs east along the
+     northern plateau (7 to 10) to the rift's fissure. Adventure 8, the open stop, is chosen: its dossier is a stele
+     that rises out of a slot in the tablet under the gem, its top split with the quarry's drill marks. The pointer
+     rests on Adventure 9, locked. Every section is shut: its slab waits behind a carved pull on its edge. -->
+<!--#include data-->
+<!--#include v07-skin-->
+<style>
+.v7-stele { left: 980px; top: 352px; width: 560px; height: 604px; padding: 26px 18px 18px; display: flex; flex-direction: column; gap: 10px; z-index: 5; }
+.v7-stele .v7-drill:nth-child(1) { left: 24px; } .v7-stele .v7-drill:nth-child(2) { left: 84px; } .v7-stele .v7-drill:nth-child(3) { left: 144px; }
+.v7-stele .v7-drill:nth-child(4) { right: 144px; } .v7-stele .v7-drill:nth-child(5) { right: 84px; } .v7-stele .v7-drill:nth-child(6) { right: 24px; }
+.v7-slot { position: absolute; left: 956px; top: 946px; width: 608px; height: 18px; z-index: 4; border-radius: 3px; background: var(--well) 0 0 / 256px;
+  box-shadow: inset 0 4px 6px rgba(0, 0, 0, 0.95), 0 1px 0 rgba(255, 255, 255, 0.14), 0 0 0 1px rgba(0, 0, 0, 0.6); }
+.st-hd { display: flex; align-items: stretch; gap: 10px; height: 84px; }
+.st-hd > .well { flex: 1; display: flex; align-items: center; gap: 12px; padding: 0 14px 0 16px; }
+.st-hd .ttl { display: flex; flex-direction: column; }
+.st-hd .ttl .t-xl { line-height: 1.0; }
+.st-hd .chip { height: 34px; padding: 0 12px; margin-left: auto; }
+.st-hd .btn { height: auto; padding: 0 12px; flex-direction: column; gap: 4px; }
+.threat { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.threat .well { height: 78px; padding: 6px 14px; display: flex; flex-direction: column; justify-content: center; }
+.threat .t-l { line-height: 1.05; }
+.aff { height: 56px; padding: 0 14px; display: flex; align-items: center; gap: 12px; }
+.aff .pip { width: 32px; height: 14px; border-radius: 2px; box-shadow: inset 1px 1px 0 rgba(255, 255, 255, 0.35), 0 0 0 1px rgba(0, 0, 0, 0.7), 0 0 8px rgba(255, 178, 74, 0.35); }
+.wtl { position: relative; height: 126px; }
+.wtl .cap { position: absolute; left: 14px; right: 14px; top: 6px; display: flex; align-items: center; color: var(--ink-2); }
+.wtl .cap .v { margin-left: auto; }
+.wtl .segs { position: absolute; left: 14px; right: 14px; top: 66px; display: grid; grid-template-columns: repeat(25, 1fr); gap: 3px; align-items: end; }
+.wtl .sg { height: 12px; border-radius: 1px; }
+.wtl .sg.off { background: var(--chisel) 0 0 / 128px; box-shadow: inset 1px 1px 2px rgba(0, 0, 0, 0.7); filter: brightness(0.5); }
+.wtl .sg.lit { box-shadow: inset 1px 1px 0 rgba(220, 255, 236, 0.4), 0 0 0 1px rgba(0, 0, 0, 0.6); }
+.wtl .sg.mk { height: 22px; }
+.wtl .ico { position: absolute; top: 38px; width: 24px; height: 24px; margin-left: -12px; display: grid; place-items: center; }
+.wtl .ico .ic { width: 20px; height: 20px; filter: drop-shadow(0 1px 1px #000); }
+.wtl .nums { position: absolute; left: 14px; right: 14px; top: 88px; height: 26px; }
+.wtl .nums span { position: absolute; transform: translateX(-50%); }
+.wtl .nums .num { color: var(--ink-2); }
+.rec { display: grid; grid-template-columns: 1fr 1fr 1.6fr; grid-template-rows: 48px 44px; }
+.rec > div { display: flex; align-items: center; gap: 10px; padding: 0 14px; }
+.rec > div.c2, .rec > div.c3 { border-left: 1px solid rgba(0, 0, 0, 0.7); box-shadow: inset 1px 0 0 rgba(255, 255, 255, 0.07); }
+.rec > div.last { grid-column: 1 / 4; border-top: 1px solid rgba(0, 0, 0, 0.7); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.07); gap: 14px; }
+.rec .lb { color: var(--ink-3); }
+.foot { display: flex; gap: 12px; margin-top: auto; }
+.foot .btn { height: 62px; }
+.foot .runes { padding: 0 16px 0 12px; gap: 10px; }
+.foot .go { flex: 1; }
+.v7-tip9 { left: 1322px; top: 148px; width: 296px; }
+.v7-tip9 .pointer { left: 139px; bottom: -11px; transform: rotate(45deg); }
+</style>
+<script>window.V7 = { view: [1, 0, 0], sel: 8, hover: 9 };</script>
+<div class="stage" data-skin="v07" data-open="none">
+<!--#include v07-map-->
+
+  <span class="v7-slot"></span>
+  <div class="plate abs slab v7-stele" data-box="dossier">
+    <span class="v7-drill"></span><span class="v7-drill"></span><span class="v7-drill"></span><span class="v7-drill"></span><span class="v7-drill"></span><span class="v7-drill"></span>
+    <div class="st-hd">
+      <div class="well"><div class="ttl"><span class="t-xl">Adventure <span class="num">8</span></span><span class="dim">The Crossroads</span></div>
+        <span class="chip c-acc"><svg class="ic"><use href="#i-portal"/></svg>Open</span></div>
+      <div class="btn"><span class="kcap">Esc</span><svg class="ic"><use href="#clear"/></svg></div>
+    </div>
+    <div class="threat">
+      <div class="well"><span class="dim">Enemy HP</span><span class="t-l num">&times;1.62</span></div>
+      <div class="well"><span class="dim">Enemies</span><span class="t-l num">+14%</span></div>
+      <div class="well"><span class="dim">Waves</span><span class="t-l num">25</span></div>
+    </div>
+    <div class="well aff">
+      <span class="dim">Affixes</span>
+      <span class="row" style="gap:6px;margin-left:6px" id="pips"></span>
+      <span style="margin-left:auto"><span class="t-m num">5</span> <span class="dim">of</span> <span class="t-m num">5</span></span>
+    </div>
+    <div class="well wtl" id="wtl"><div class="cap"><span>Waves</span><span class="v">Best <span class="num bb">20</span> / <span class="num">25</span></span></div></div>
+    <div class="well rec">
+      <div><span class="lb">Runs</span><span class="t-m num">2</span></div>
+      <div class="c2"><span class="lb">Wins</span><span class="t-m num">0</span></div>
+      <div class="c3"><span class="lb">Fastest win</span><span class="t-m dim">&ndash;</span></div>
+      <div class="last"><span class="lb">Last run</span><span class="c-bad b">Wave <span class="num">21</span></span><span><span class="num bb">1,095</span> <span class="dim">kills</span></span><span style="margin-left:auto"><svg class="ic s20 dim"><use href="#hourglass"/></svg> <span class="num bb">15:39</span></span></div>
+    </div>
+    <div class="foot">
+      <div class="btn runes"><span class="kcap">2</span>Runes<span><span class="num bb">8</span><span class="dim"> / <span class="num">12</span></span></span></div>
+      <div class="btn primary go"><span class="k">Enter</span>Begin</div>
+    </div>
+  </div>
+
+  <div class="tip v7-tip9" data-box="stop 9 tooltip">
+    <div class="th"><span class="t-m">Adventure <span class="num">9</span></span><span class="chip" style="margin-left:auto;height:30px"><svg class="ic"><use href="#i-lock"/></svg>Locked</span></div>
+    <div class="ln" style="margin-top:8px"><span class="c-bad">Clear Adventure <span class="num">8</span> first</span></div>
+    <span class="pointer"></span>
+  </div>
+  <svg class="cursor" style="left:1478px;top:310px" viewBox="0 0 18 24"><use href="#i-cursor"/></svg>
+</div>
+<script>
+(() => {
+  const best = 20, el = document.getElementById('wtl');
+  const mark = { 5: ['i-sword', '#ffa45c'], 15: ['i-sword', '#ffa45c'], 10: ['i-skull', '#eef0ec'], 20: ['i-skull', '#eef0ec'], 25: ['i-crest', '#c79bff'] };
+  let segs = '', icons = '', nums = '';
+  for (let w = 1; w <= 25; w++) {
+    const m = mark[w];
+    const cls = w <= best ? (m ? 'fill lit' : 'jade lit') : 'off';
+    segs += `<span class="sg ${cls}${m ? ' mk' : ''}"${w <= best && m ? ` style="--c:${m[1]}"` : ''}></span>`;
+    if (m) icons += `<span class="ico" style="left:calc(14px + (100% - 28px) * ${(w - 0.5) / 25})"><svg class="ic" style="color:${m[1]}"><use href="#${m[0]}"/></svg></span>`;
+    if (w === 1 || w % 5 === 0) nums += `<span class="num" style="left:${((w - 0.5) / 25) * 100}%">${w}</span>`;
+  }
+  el.insertAdjacentHTML('beforeend', `<div class="segs">${segs}</div>${icons}<div class="nums">${nums}</div>`);
+  document.getElementById('pips').innerHTML = Array.from({ length: 5 }, () => '<span class="pip fill" style="--c:#ffb24a"></span>').join('');
+})();
+</script>

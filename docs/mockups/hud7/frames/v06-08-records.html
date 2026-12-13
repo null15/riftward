@@ -1,0 +1,122 @@
+<!-- v06 Frosted acrylic over a dusk map, screen 08: Records. Records is a frosted card floating on the right; the map's
+     camera moves the road into the left part of the screen and every bead wears its record as a small glass chip
+     (wins of runs and the fastest win; Adventure 8's best wave; "No runs" on 9 and 10). The card: the lifetime numbers,
+     a record per hero (with each hero's win rate) and the recent runs (with leaks). The pointer is on the newest run
+     (Adventure 7): its row lights and a ring closes around bead 7 on the map. -->
+<!--#include data-->
+<!--#include v06-skin-->
+<style>
+.recd { left: 980px; top: 28px; width: 908px; height: 928px; padding: 20px 24px 20px; display: flex; flex-direction: column; z-index: 6; }
+.rh { display: flex; align-items: center; gap: 12px; height: 52px; }
+.rh .btn { margin-left: auto; height: 48px; padding: 0 10px 0 14px; }
+.rh .btn .ic { width: 24px; height: 24px; }
+.life { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; margin-top: 12px; }
+.lf { height: 92px; padding: 6px 14px; display: flex; flex-direction: column; justify-content: center; }
+.lf .lb { display: flex; align-items: center; gap: 6px; color: var(--ink-2); white-space: nowrap; }
+.lf .lb .ic { width: 18px; height: 18px; color: var(--accent-hi); }
+.lf .t-l { line-height: 1.15; }
+.sec6 { margin-top: 12px; }
+.sh2 { height: 30px; display: flex; align-items: center; gap: 12px; padding: 0 4px; }
+.tbl { margin-top: 4px; padding: 4px 8px; display: flex; flex-direction: column; }
+.tr { height: 30px; padding: 0 8px 0 4px; display: grid; align-items: center; column-gap: 10px; border-radius: 16px; white-space: nowrap; }
+.tr + .tr { box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06); }
+.tr.hd { height: 26px; color: var(--ink-3); box-shadow: none; }
+.heroes .tr { grid-template-columns: 28px minmax(0, 1fr) 92px 50px 50px 66px 76px 46px 92px; }
+.tr .port { width: 26px; height: 26px; border-radius: 50%; }
+.tr .r { text-align: right; }
+.tr .at { font-weight: 600; }
+.runs .tr { grid-template-columns: 34px minmax(0, 1fr) 62px 62px 52px 60px 104px; height: 38px; }
+.runs .tr.hd { height: 26px; }
+.runs .nd { width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; font: 700 19px/1.2 var(--f-text); color: #4b2207; text-shadow: none;
+  background: url(tex/v06-bead-warm.webp) 0 0 / 100% 100%; }
+.runs .nd.o { background-image: url(tex/v06-bead-hot.webp); color: #5a2a08; }
+.runs .heads { display: flex; gap: 4px; justify-content: flex-end; }
+.runs .heads .port { width: 30px; height: 30px; }
+.runs .tr.hov { background: url(tex/v06-btn.webp) 0 0 / 100% 100%, url(tex/v06-frost.webp) 0 0 / 512px, rgba(255, 178, 110, 0.12); box-shadow: inset 0 0 0 2px rgba(255, 236, 214, 0.9), 0 0 18px rgba(255, 178, 110, 0.35); }
+.runs .tr.hov + .tr { box-shadow: none; }
+.won { color: var(--good); } .lost { color: var(--bad); }
+.pin { position: absolute; z-index: 4; padding: 5px 14px 6px 12px; display: flex; flex-direction: column; gap: 0; border-radius: 18px; white-space: nowrap;
+  background: url(tex/v06-btn.webp) 0 0 / 100% 100%, url(tex/v06-frost.webp) 0 0 / 512px, rgba(22, 46, 60, 0.62);
+  -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.55), inset 0 0 0 1px rgba(255, 255, 255, 0.16), 0 8px 18px -4px rgba(2, 10, 20, 0.55); }
+.pin .l1 { display: flex; align-items: center; gap: 6px; height: 25px; }
+.pin .ic { width: 17px; height: 17px; }
+.pin.none { padding: 4px 14px; }
+.pin.open { box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.55), inset 0 0 0 1px rgba(255, 226, 196, 0.6), 0 0 16px rgba(255, 178, 110, 0.3), 0 8px 18px -4px rgba(2, 10, 20, 0.55); }
+</style>
+<script>window.V6 = { fit: [36, 140, 840, 960], sel: 8 };</script>
+<div class="stage" data-skin="v06" data-open="records">
+<!--#include v06-map-->
+  <svg class="v6-lead" viewBox="0 0 1920 1080"><circle id="ring" r="44" fill="none" stroke="#fff3e2" stroke-width="2.5" opacity="0.95"/><circle id="ring2" r="58" fill="none" stroke="#ffe3c4" stroke-width="1" opacity="0.5"/></svg>
+  <div id="pins"></div>
+
+  <div class="plate abs recd" data-box="records card">
+    <div class="rh">
+      <span class="t-xl">Records</span>
+      <span class="chip"><svg class="ic" style="color:var(--accent-hi)"><use href="#i-check"/></svg>Highest cleared<span class="num bb">7</span></span>
+      <span class="chip"><svg class="ic c-gold"><use href="#i-star"/></svg><span class="num bb">1</span><span class="dim">prestige</span></span>
+      <div class="btn"><svg class="ic"><use href="#i-gear"/></svg><span class="k">F10</span></div>
+    </div>
+    <div class="life" id="life"></div>
+    <div class="sec6 heroes">
+      <div class="sh2"><span class="t-l">Heroes</span><span class="dim" style="margin-left:auto">By runs</span></div>
+      <div class="well tbl" id="heroes"></div>
+    </div>
+    <div class="sec6 runs">
+      <div class="sh2"><span class="t-l">Recent runs</span><span class="dim" style="margin-left:auto"><span class="num c-ink b">5</span> of <span class="num c-ink b">32</span></span></div>
+      <div class="well tbl" id="runs"></div>
+    </div>
+  </div>
+  <svg class="cursor" style="left:1318px;top:754px" viewBox="0 0 18 24"><use href="#i-cursor"/></svg>
+</div>
+<script>
+(() => {
+  const A = D.account, s = A.stats, whole = (n) => n.toLocaleString('en-US');
+  const compact = (n) => new Intl.NumberFormat('en-US', { notation: 'compact', maximumFractionDigits: 1 }).format(n);
+  const clock = (x) => `${Math.floor(x / 60)}:${String(Math.round(x % 60)).padStart(2, '0')}`;
+  const played = (x) => `${Math.floor(x / 3600)} h ${Math.floor((x % 3600) / 60)} m`;
+  const tiles = [
+    ['flag', 'Runs', whole(s.runs), `${s.wins} won, ${Math.round((100 * s.wins) / s.runs)}%`],
+    ['portal', 'Waves', whole(s.waves), `Best ${s.bestWave}`],
+    ['skull', 'Kills', whole(s.kills), `Best run ${whole(s.bestKills)}`],
+    ['sword', 'Damage', compact(s.damage), ''],
+    ['coins', 'Gold earned', compact(s.goldEarned), ''],
+    ['heart', 'Leaks', whole(s.leaks), ''],
+    ['xp', 'Levels trained', whole(s.levelsTrained), ''],
+    ['chest', 'Items', whole(s.itemsDropped), `${s.itemsMerged} merged`],
+    ['scroll', 'Contracts', whole(s.contractsWon), `${s.contractsFailed} failed`],
+    ['bolt', 'Time played', played(s.seconds), ''],
+  ];
+  const sub = (t) => t.replace(/(\d[\d,]*%?)/g, '<span class="num c-ink">$1</span>');
+  document.getElementById('life').innerHTML = tiles.map(([ic, lb, v, sb]) => `<div class="well lf"><span class="lb"><svg class="ic"><use href="#i-${ic}"/></svg>${lb}</span>
+    <span class="t-l num">${v}</span>${sb ? `<span class="dim">${sub(sb)}</span>` : '<span class="dim">&nbsp;</span>'}</div>`).join('');
+  const H = [...A.heroes].sort((a, b) => b.runs - a.runs);
+  document.getElementById('heroes').innerHTML = `<div class="tr hd"><span></span><span>Hero</span><span>Attack</span><span class="r">Runs</span><span class="r">Wins</span><span class="r">Kills</span><span class="r">Damage</span><span class="r">MVP</span><span class="r">Win rate</span></div>` +
+    H.map((h) => `<div class="tr"><span class="port hd-${h.heroId}"></span><span class="b">${h.name}</span><span class="at at-${h.attackType}">${h.attackName}</span>
+      <span class="r num">${h.runs}</span><span class="r num">${h.wins}</span><span class="r num">${whole(h.kills)}</span><span class="r num">${compact(h.damage)}</span><span class="r num bb">${h.mvps}</span><span class="r num">${Math.round((100 * h.wins) / h.runs)}%</span></div>`).join('');
+  document.getElementById('runs').innerHTML = `<div class="tr hd"><span></span><span>Result</span><span class="r">Kills</span><span class="r">Gold</span><span class="r">Leaks</span><span class="r">Time</span><span class="r">Top heroes</span></div>` +
+    A.history.slice(0, 5).map((r, i) => `<div class="tr${i === 0 ? ' hov' : ''}"><span class="nd${r.tier === 8 ? ' o' : ''}">${r.tier}</span>
+      <span class="${r.won ? 'won' : 'lost'} b">${r.reason.replace(/\.$/, '').replace(/(\d+)/g, '<span class="num">$1</span>')}</span>
+      <span class="r num">${whole(r.kills)}</span><span class="r num">${whole(r.gold)}</span><span class="r num">${r.leaks}</span><span class="r num">${clock(r.seconds)}</span>
+      <span class="heads">${r.heroes.slice(0, 3).map((h) => `<span class="port hd-${h.heroId}"></span>`).join('')}</span></div>`).join('');
+  // A glass chip on every bead: wins of runs and the fastest win, or the best wave, or "No runs".
+  const side = { 1: 'b', 2: 'b', 3: 'b', 4: 'r', 5: 'b', 6: 'b', 7: 'b', 8: 't', 9: 't', 10: 't' };
+  const P = document.getElementById('pins');
+  P.innerHTML = A.ladder.map((t) => {
+    const body = t.runs === 0 ? '<span class="l1 dim">No runs</span>'
+      : `<span class="l1"><svg class="ic ${t.wins ? 'c-good' : 'dim'}"><use href="#i-flag"/></svg><span class="num bb">${t.wins}</span><span class="dim">/ <span class="num">${t.runs}</span> won</span></span>` +
+        (t.wins > 0 ? `<span class="l1"><svg class="ic" style="color:var(--accent-hi)"><use href="#hourglass"/></svg><span class="num b">${clock(t.fastestWin)}</span><span class="dim">fastest</span></span>`
+          : `<span class="l1 dim">Best <span class="num c-ink b">${t.bestWave}</span> / <span class="num">25</span></span>`);
+    return `<div class="pin${t.runs === 0 ? ' none' : ''}${t.state === 'open' ? ' open' : ''}" id="pin-${t.tier}" data-box="record ${t.tier}">${body}</div>`;
+  }).join('');
+  for (const t of A.ladder) {
+    const el = document.getElementById(`pin-${t.tier}`), w = el.offsetWidth, h = el.offsetHeight;
+    const [x, y] = window.V6S(t.tier), r = t.state === 'open' ? 50 : 30;
+    const p = side[t.tier];
+    el.style.left = `${p === 'r' ? x + r : x - w / 2}px`;
+    el.style.top = `${p === 't' ? y - r - h : p === 'b' ? y + r : y - h / 2}px`;
+  }
+  const [x, y] = window.V6S(7);
+  for (const id of ['ring', 'ring2']) { const c = document.getElementById(id); c.setAttribute('cx', x); c.setAttribute('cy', y); }
+})();
+</script>

@@ -1,0 +1,114 @@
+<!-- v08 Woven cloth, screen 03: Adventure. The camp is an embroidered tapestry of The Crossroads: the road is couched in
+     ochre cord from the Ward (bottom left) up through a loop round the lake to the open stop, then only tacked in pale
+     thread to the rift (top right). Adventure 8 is chosen: its dossier is a cloth banner unrolled from a rod that hangs
+     on a cord from stop 8. The pointer rests on stop 9, locked. The four ribbon bookmarks hang from the top edge. -->
+<style>
+.v8-ban { position: absolute; left: 1070px; top: 566px; width: 784px; z-index: 6; }
+.v8-ban .rod { left: -10px; right: -10px; top: 0; }
+.v8-ban .cloth { position: relative; margin-top: 8px; padding: 34px 26px 24px; border-radius: 2px 2px 0 0;
+  background: linear-gradient(rgba(5, 7, 20, 0.3), rgba(5, 7, 20, 0.3)), url(tex/v08-body.webp) 0 0 / 512px;
+  display: grid; grid-template-columns: 340px minmax(0, 1fr); grid-template-rows: 52px 148px 60px; gap: 14px 20px; }
+.v8-ban .cloth::before { content: ''; position: absolute; left: 0; right: 0; top: 14px; height: 8px; background: url(tex/v08-satin.webp) 0 0 / 48px, #b77f22; background-blend-mode: overlay; box-shadow: 0 1px 0 rgba(0, 0, 0, 0.6), inset 0 -2px 3px rgba(0, 0, 0, 0.35); }
+.v8-ban .roll { position: relative; height: 30px; margin: 0 -6px; border-radius: 15px;
+  background: linear-gradient(rgba(190, 200, 240, 0.22), rgba(255, 255, 255, 0) 35%, rgba(0, 0, 0, 0) 55%, rgba(2, 4, 12, 0.65)), url(tex/v08-body.webp) 0 0 / 512px;
+  box-shadow: 0 6px 12px rgba(2, 4, 12, 0.65), 0 1px 0 #04060f, inset 0 0 0 1px rgba(0, 0, 0, 0.5); }
+.v8-ban .roll::before, .v8-ban .roll::after { content: ''; position: absolute; top: 3px; width: 24px; height: 24px; border-radius: 50%;
+  background: radial-gradient(circle at 38% 32%, rgba(255, 230, 190, 0.5), rgba(255, 255, 255, 0) 45%, rgba(20, 8, 0, 0.6)), url(tex/v08-wood.webp) 0 0 / 128px 32px; box-shadow: 0 2px 4px rgba(0, 0, 0, 0.6); }
+.v8-ban .roll::before { left: -14px; } .v8-ban .roll::after { right: -14px; }
+.v8-ban .hd { grid-column: 1 / 3; display: flex; align-items: center; gap: 14px; }
+.v8-ban .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.v8-ban .st { height: 80px; padding: 6px 12px; display: flex; flex-direction: column; justify-content: center; }
+.v8-ban .st .t-l { line-height: 1.1; }
+.v8-ban .aff { margin-top: 10px; height: 58px; padding: 0 14px; display: flex; align-items: center; gap: 8px; }
+.v8-ban .pip { width: 22px; height: 22px; transform: rotate(45deg); border-radius: 3px; margin: 0 3px; }
+.v8-ban .cap { display: flex; align-items: center; gap: 10px; height: 30px; color: var(--ink-2); }
+.v8-ban .cap .v { margin-left: auto; }
+.wtl { position: relative; height: 112px; margin-top: 6px; }
+.wtl .segs { position: absolute; left: 14px; right: 14px; top: 44px; display: grid; grid-template-columns: repeat(25, 1fr); gap: 3px; align-items: end; }
+.wtl .sg { height: 14px; border-radius: 2px; box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25), 0 1px 1px rgba(0, 0, 0, 0.7); }
+.wtl .sg.off { background: url(tex/v08-face.webp) 0 0 / 128px; box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.7); opacity: 0.7; }
+.wtl .sg.mk { height: 24px; }
+.wtl .ico { position: absolute; top: 12px; width: 24px; height: 24px; margin-left: -12px; display: grid; place-items: center; }
+.wtl .ico .ic { width: 20px; height: 20px; filter: drop-shadow(0 1px 1px #000); }
+.wtl .nums { position: absolute; left: 14px; right: 14px; top: 72px; height: 26px; }
+.wtl .nums span { position: absolute; transform: translateX(-50%); color: var(--ink-3); }
+.v8-ban .rec { height: 60px; padding: 0 16px; display: flex; align-items: center; gap: 10px; }
+.v8-ban .rec .lb { color: var(--ink-3); }
+.v8-ban .rec .lb + .t-m { margin-right: 12px; }
+.v8-ban .foot { display: flex; align-items: center; gap: 12px; }
+.v8-ban .foot .go { flex: 1; height: 60px; }
+.v8-cord { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; z-index: 5; pointer-events: none; }
+.v8-tip9 { left: 1230px; top: 248px; width: 300px; }
+.v8-tip9 .pointer { left: 143px; bottom: -8px; }
+</style>
+<script>window.V8 = { view: [1, 0, 0], sel: 8, hover: 9, rib: [769, 0] };</script>
+<!--#include data-->
+<div class="stage" data-skin="v08" data-open="none">
+<!--#include v08-map-->
+
+  <svg class="v8-cord" viewBox="0 0 1920 1080"><g fill="none" stroke-linecap="round">
+    <path d="M1126 572 L1150 526 L1174 572" stroke="#2a1a05" stroke-width="6"/>
+    <path d="M1126 572 L1150 526 L1174 572" stroke="#d8a03c" stroke-width="4"/>
+    <path d="M1126 572 L1150 526 L1174 572" stroke="#8f5f17" stroke-width="4" stroke-dasharray="1.5 2.5"/></g></svg>
+
+  <div class="v8-ban" data-box="dossier">
+    <div class="rod"></div>
+    <div class="plate cloth">
+      <div class="hd">
+        <span class="t-xl">Adventure <span class="num">8</span></span>
+        <span class="chip c-acc"><svg class="ic"><use href="#i-portal"/></svg>Open</span>
+        <span class="dim">The Crossroads</span>
+        <div class="btn sm" style="margin-left:auto;padding:0 12px 0 8px;gap:8px"><span class="kcap">Esc</span><svg class="ic"><use href="#v8-x"/></svg></div>
+      </div>
+      <div>
+        <div class="stats">
+          <div class="well st"><span class="dim">Enemy HP</span><span class="t-l num">&times;1.62</span></div>
+          <div class="well st"><span class="dim">Enemies</span><span class="t-l num">+14%</span></div>
+          <div class="well st"><span class="dim">Waves</span><span class="t-l num">25</span></div>
+        </div>
+        <div class="well aff">
+          <span class="dim">Affixes</span>
+          <span class="row" style="gap:4px;margin-left:10px" id="v8-pips"></span>
+          <span style="margin-left:auto"><span class="t-m num">5</span> <span class="dim">of</span> <span class="t-m num">5</span></span>
+        </div>
+      </div>
+      <div>
+        <div class="cap"><span>Waves</span><span class="v dim">Best <span class="num bb c-ink">20</span> / <span class="num">25</span></span></div>
+        <div class="well wtl" id="v8-wtl"></div>
+      </div>
+      <div class="well rec">
+        <span class="lb">Runs</span><span class="t-m num">2</span>
+        <span class="lb">Wins</span><span class="t-m num">0</span>
+        <span class="lb">Fastest win</span><span class="t-m dim">&ndash;</span>
+      </div>
+      <div class="foot">
+        <div class="btn" style="height:60px;padding:0 16px 0 12px;gap:10px"><span class="kcap">2</span>Runes<span><span class="num bb">8</span><span class="dim"> / <span class="num">12</span></span></span></div>
+        <div class="btn primary go"><span class="k">Enter</span>Begin</div>
+      </div>
+    </div>
+    <div class="roll"></div>
+  </div>
+
+  <div class="tip v8-tip9" data-box="stop 9 tooltip">
+    <div class="th"><span class="t-m">Adventure <span class="num">9</span></span><span class="chip" style="margin-left:auto;height:30px"><svg class="ic"><use href="#i-lock"/></svg>Locked</span></div>
+    <div class="ln" style="margin-top:8px"><span class="c-bad b">Clear Adventure <span class="num">8</span> first</span></div>
+    <span class="pointer"></span>
+  </div>
+  <svg class="cursor" style="left:1392px;top:398px" viewBox="0 0 18 24"><use href="#i-cursor"/></svg>
+</div>
+<script>
+(() => {
+  const best = 20, el = document.getElementById('v8-wtl');
+  const mark = { 5: ['elite', '#ff9a52'], 15: ['elite', '#ff9a52'], 10: ['i-skull', '#e8ecef'], 20: ['i-skull', '#e8ecef'], 25: ['i-crest', '#c79bff'] };
+  let segs = '', icons = '', nums = '';
+  for (let w = 1; w <= 25; w++) {
+    const m = mark[w];
+    const c = w <= best ? (m ? m[1] : 'var(--accent)') : null;
+    segs += `<span class="sg${m ? ' mk' : ''}${c ? ' fill' : ' off'}"${c ? ` style="--c:${c}"` : ''}></span>`;
+    if (m) icons += `<span class="ico" style="left:calc(14px + (100% - 28px) * ${(w - 0.5) / 25})"><svg class="ic" style="color:${m[1]}"><use href="#${m[0]}"/></svg></span>`;
+    if (w === 1 || w % 5 === 0) nums += `<span class="num" style="left:${((w - 0.5) / 25) * 100}%">${w}</span>`;
+  }
+  el.innerHTML = `<div class="segs">${segs}</div>${icons}<div class="nums">${nums}</div>`;
+  document.getElementById('v8-pips').innerHTML = Array.from({ length: 5 }, () => '<span class="pip fill" style="--c:var(--warn)"></span>').join('');
+})();
+</script>

@@ -1,0 +1,127 @@
+<!-- v04 Slate and chalk, screen 08: Records. Peg 5 pulled: the Records tablet slides out from under the right rail
+     (heroes by runs, the recent runs). The map moves into the board's top left and every stop gets its record chalked
+     beside it: a tally of wins, wins of runs, the fastest win with a stopwatch, or the best wave while unwon, "No runs"
+     on 9 and 10. Under the map the lifetime numbers are written on a wiped patch of the board. The pointer is on the
+     newest run (Adventure 7): stop 7 is ringed in chalk. -->
+<style>
+.v4-recd { right: 0; top: 26px; width: 892px; height: 986px; z-index: 20; padding: 30px 32px 30px; display: flex; flex-direction: column; }
+.v4-recd .hd { height: 52px; }
+.v4-recd .sec { margin-top: 16px; }
+.v4-recd .sh { height: 36px; display: flex; align-items: center; gap: 12px; }
+.tbl { margin-top: 4px; display: flex; flex-direction: column; gap: 4px; }
+.tr { height: 44px; padding: 0 12px 0 6px; display: grid; align-items: center; column-gap: 10px; }
+.tr.th { height: 28px; color: var(--ink-3); box-shadow: none; background: none; }
+.heroes .tr { grid-template-columns: 34px minmax(0, 1fr) 104px 58px 58px 84px 80px 52px; }
+.tr .port { width: 34px; height: 34px; }
+.tr .r { text-align: right; }
+.tr .at { font-weight: 600; }
+.runs .tr { grid-template-columns: 40px minmax(0, 1fr) 76px 76px 66px 116px; height: 52px; }
+.runs .tr.th { height: 28px; }
+.v4-recd .runs .well.tr.hov { box-shadow: inset 0 0 0 2px rgba(242, 218, 116, 0.85), inset 0 2px 5px rgba(0, 0, 0, 0.6), 0 0 16px rgba(242, 218, 116, 0.25); }
+.runs .heads { display: flex; gap: 4px; justify-content: flex-end; }
+.runs .heads .port { width: 34px; height: 34px; }
+.runs .nd { width: 36px; height: 36px; }
+.runs .nd > svg { left: -8px; top: -8px; width: 52px; height: 52px; }
+.runs .nd .num { position: relative; font: 700 19px/1.2 var(--f-text); }
+.won { color: var(--good); } .lost { color: var(--bad); }
+.v4-wipe.v4-pin { width: 150px; height: 62px; padding: 5px 10px; display: flex; flex-direction: column; justify-content: center; white-space: nowrap; z-index: 4; }
+.v4-pin .l1 { display: flex; align-items: center; gap: 7px; height: 26px; }
+.v4-pin .l1 svg.tal { width: 30px; height: 22px; overflow: visible; flex: none; }
+.v4-pin .ic { width: 20px; height: 20px; }
+.v4-wipe.v4-pin.none { width: auto; height: 36px; padding: 0 12px; }
+.v4-wipe.v4-life { left: 48px; top: 712px; width: 930px; height: 286px; padding: 12px 18px; display: grid; grid-template-columns: repeat(5, 1fr); grid-template-rows: 1fr 1fr; z-index: 3; }
+.v4-life > svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+.lf { position: relative; padding: 10px 14px; display: flex; flex-direction: column; justify-content: center; }
+.lf .lb { display: flex; align-items: center; gap: 7px; color: var(--ink-2); white-space: nowrap; }
+.lf .lb .ic { width: 22px; height: 22px; }
+.lf .t-xl { line-height: 1.15; }
+.v4-lifehd { left: 64px; top: 664px; z-index: 4; }
+</style>
+<script>window.V4C = { view: [0.58, -39, 40], sel: 8, open: 'records', hide: ['world'] };</script>
+<!--#include data-->
+<div class="stage" data-skin="v04" data-open="records">
+<!--#include v04-base-->
+  <div id="pins"></div>
+  <div class="v4-wipe v4-life" data-box="lifetime" id="life"></div>
+
+  <div class="plate abs v4-recd" data-box="records tablet">
+    <div class="v4-hd hd">
+      <span class="t-xl">Records</span>
+      <span class="chip"><svg class="ic c-acc"><use href="#v04-tick"/></svg>Highest cleared<span class="num bb">7</span></span>
+      <span class="chip"><svg class="ic c-gold"><use href="#i-star"/></svg><span class="num bb">1</span><span class="dim">prestige</span></span>
+      <div class="end"><div class="btn sm" style="padding:0 12px 0 8px"><span class="kcap">Esc</span><svg class="ic"><use href="#clear"/></svg></div></div>
+    </div>
+    <div class="sec heroes">
+      <div class="sh"><span class="t-l">Heroes</span><span class="dim" style="margin-left:auto">By runs</span></div>
+      <div class="tbl" id="heroes"></div>
+    </div>
+    <div class="sec runs">
+      <div class="sh"><span class="t-l">Recent runs</span><span class="dim" style="margin-left:auto"><span class="num c-ink b">5</span> of <span class="num c-ink b">32</span></span></div>
+      <div class="tbl" id="runs"></div>
+    </div>
+  </div>
+  <svg class="cursor" style="left:1420px;top:742px" viewBox="0 0 18 24"><use href="#i-cursor"/></svg>
+</div>
+<script>
+(() => {
+  document.getElementById('v4-keys').innerHTML = '<span class="kcap">Esc</span><span>Close</span>';
+  const { A, chalk, P_, ring, seg, f, J, W, T, Y, LI, AM, scr, n, clock, ic } = V4;
+  const s = A.stats;
+  const compact = (x) => new Intl.NumberFormat('en-US', { notation: 'compact', maximumFractionDigits: 1 }).format(x);
+  const played = (x) => `${Math.floor(x / 3600)} h ${Math.floor((x % 3600) / 60)} m`;
+  // lifetime numbers chalked on the board, a hand-ruled grid between them
+  const tiles = [
+    ['flag', 'Runs', n(s.runs), `${s.wins} won, ${Math.round((100 * s.wins) / s.runs)}%`],
+    ['portal', 'Waves', n(s.waves), `Best ${s.bestWave}`],
+    ['skull', 'Kills', n(s.kills), `Best run ${n(s.bestKills)}`],
+    ['sword', 'Damage', compact(s.damage), ''],
+    ['coins', 'Gold earned', compact(s.goldEarned), ''],
+    ['heart', 'Leaks', n(s.leaks), ''],
+    ['xp', 'Levels trained', n(s.levelsTrained), ''],
+    ['chest', 'Items', n(s.itemsDropped), `${s.itemsMerged} merged`],
+    ['scroll', 'Contracts', n(s.contractsWon), `${s.contractsFailed} failed`],
+    ['bolt', 'Time played', played(s.seconds), ''],
+  ];
+  const sub = (t) => t.replace(/(\d[\d,]*%?)/g, '<span class="num c-ink">$1</span>');
+  const lw = 930, lh = 286, cw = (lw - 36) / 5;
+  let grid = '';
+  for (let k = 1; k < 5; k++) grid += P_(seg(18 + cw * k, 22, 18 + cw * k, lh - 22, 1.2), W, 1.6, ' opacity="0.35"');
+  grid += P_(seg(30, lh / 2, lw - 30, lh / 2, 1.5), W, 1.6, ' opacity="0.35"');
+  const ics = { flag: Y, portal: T, skull: W, sword: AM, coins: Y, heart: '#ff9c8c', xp: LI, chest: Y, scroll: T, bolt: Y };
+  document.getElementById('life').innerHTML = `<svg viewBox="0 0 ${lw} ${lh}" fill="none" stroke-linecap="round">${chalk(grid)}</svg>` +
+    tiles.map(([icn, lb, v, sb]) => `<div class="lf"><span class="lb"><svg class="ic chalk" style="color:${ics[icn]}"><use href="#i-${icn}"/></svg>${lb}</span>
+    <span class="t-xl num">${v}</span>${sb ? `<span class="dim">${sub(sb)}</span>` : '<span class="dim">&nbsp;</span>'}</div>`).join('');
+
+  // heroes, by runs
+  const H = [...A.heroes].sort((a, b) => b.runs - a.runs);
+  document.getElementById('heroes').innerHTML = `<div class="tr th"><span></span><span>Hero</span><span>Attack</span><span class="r">Runs</span><span class="r">Wins</span><span class="r">Kills</span><span class="r">Damage</span><span class="r">MVP</span></div>` +
+    H.map((h) => `<div class="well tr"><span class="port hd-${h.heroId}"></span><span class="b">${h.name}</span><span class="at at-${h.attackType}">${h.attackName}</span>
+      <span class="r num">${h.runs}</span><span class="r num">${h.wins}</span><span class="r num">${n(h.kills)}</span><span class="r num">${compact(h.damage)}</span><span class="r num bb">${h.mvps}</span></div>`).join('');
+  // recent runs
+  const nd = (t, col) => `<span class="v4-ci nd"><svg viewBox="-26 -26 52 52" fill="none" stroke-linecap="round">${chalk(P_(ring(0, 0, 17, 0.7), col, 2.4))}</svg><span class="num">${t}</span></span>`;
+  document.getElementById('runs').innerHTML = `<div class="tr th"><span></span><span>Result</span><span class="r">Kills</span><span class="r">Gold</span><span class="r">Time</span><span class="r">Top heroes</span></div>` +
+    A.history.slice(0, 5).map((r, i) => `<div class="well tr${i === 0 ? ' hov' : ''}">${nd(r.tier, r.tier === 8 ? Y : T)}
+      <span class="${r.won ? 'won' : 'lost'} b">${r.reason.replace(/\.$/, '').replace(/(\d+)/g, '<span class="num">$1</span>')}</span>
+      <span class="r num">${n(r.kills)}</span><span class="r num">${n(r.gold)}</span><span class="r num">${clock(r.seconds)}</span>
+      <span class="heads">${r.heroes.slice(0, 3).map((h) => `<span class="port hd-${h.heroId}"></span>`).join('')}</span></div>`).join('');
+
+  // the record of every stop, chalked beside it: a tally of wins, wins of runs, the fastest win or the best wave
+  const pos = { 1: 'b', 2: 'b', 3: 'b', 4: 'b', 5: 'l', 6: 'l', 7: 't', 8: 't', 9: 't', 10: 'l' };
+  const tally = (k) => { let d = ''; for (let i = 0; i < k; i++) d += seg(4 + i * 7, 2, 3 + i * 7, 20, 0.6); return `<svg class="tal" viewBox="0 0 30 22" fill="none" stroke-linecap="round">${chalk(P_(d, T, 2.6))}</svg>`; };
+  document.getElementById('pins').innerHTML = A.ladder.map((t) => {
+    const [x, y] = scr(t.tier), r = t.tier === 8 ? 42 : 32, p = pos[t.tier];
+    if (t.runs === 0) {
+      const w = 104, h = 36, st = p === 't' ? `left:${f(x - w / 2)}px;top:${f(y - r - h - 4)}px` : `left:${f(x - r - w - 10)}px;top:${f(y - h / 2)}px`;
+      return `<div class="v4-wipe sm v4-pin none" style="${st}" data-box="record ${t.tier}"><span class="dim">No runs</span></div>`;
+    }
+    const w = 150, h = 62;
+    const st = p === 'b' ? `left:${f(x - w / 2)}px;top:${f(y + r + 4)}px` : p === 't' ? `left:${f(x - w / 2)}px;top:${f(y - r - h - 4)}px` : `left:${f(x - r - w - 12)}px;top:${f(y - h / 2)}px`;
+    const l2 = t.wins > 0 ? `<span class="l1"><svg class="ic dim"><use href="#v04-clock"/></svg><span class="num t-m">${clock(t.fastestWin)}</span></span>`
+      : `<span class="l1 dim">Best <span class="num c-ink b">${t.bestWave}</span> / <span class="num">25</span></span>`;
+    return `<div class="v4-wipe sm v4-pin" style="${st}" data-box="record ${t.tier}"><span class="l1">${t.wins ? tally(t.wins) : ''}<span class="num bb">${t.wins}</span><span class="dim">/ <span class="num">${t.runs}</span> won</span></span>${l2}</div>`;
+  }).join('');
+  // stop 7 ringed: the newest run under the pointer
+  const [x7, y7] = scr(7);
+  document.getElementById('v4-over').innerHTML = chalk(P_(ring(x7, y7, 46, 1.5, 0.2), W, 3) + P_(ring(x7, y7, 49, 2, 0.15), W, 1.4, ' opacity="0.5"'));
+})();
+</script>

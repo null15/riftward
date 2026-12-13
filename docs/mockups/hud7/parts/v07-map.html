@@ -1,0 +1,204 @@
+<!-- v07 Carved stone: the camp's map and chrome. The Crossroads is a relief carved in a stone tablet (tex/v07-relief,
+     a height field lit from the side: terraced benches, ridged ranges in the north, a bay, a tarn, rivers, stippled
+     forests), lying on a quarry floor. The road is a causeway of polished green stone inlaid in a cut channel, in
+     straight runs with right-angle turns; past the open Adventure the channel is cut but not yet laid. Each stop is a
+     cut gem set in a granite collar at a turn or on a run. A frame sets window.V7 before including this part:
+       view  [scale, x, y]  the map's camera (the stops' screen point is map point x scale + offset);
+       sel   the chosen Adventure;  open  the section that is out (runes, progress, prestige, records, settings);
+       hover a stop under the pointer;  preview 'prestige' lays the road as it would be after a prestige;
+       gs    the size of the gems (1 at full scale; less when the camera pulls back).
+     Map coordinates equal screen pixels at view [1, 0, 0]. Stops, labels and plates are HTML at true size. -->
+<style>
+.v7-floor { background: var(--chisel) 0 0 / 256px; box-shadow: inset 0 0 0 2000px rgba(9, 10, 10, 0.66); }
+.v7-wrap { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; transform-origin: 0 0; z-index: 0; }
+.v7-tablet { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px;
+  background: var(--speck) 0 0 / 256px, url(tex/v07-relief.webp) 0 0 / 1920px 1080px; background-blend-mode: soft-light, normal;
+  box-shadow: 0 0 0 2px #0a0b0b, 18px 26px 50px rgba(0, 0, 0, 0.75), 4px 6px 10px rgba(0, 0, 0, 0.6); }
+.v7-vig { position: absolute; inset: 0; z-index: 1; pointer-events: none; box-shadow: inset 0 0 260px 40px rgba(4, 5, 5, 0.55); }
+.stage > .plate, .stage > .abs, .stage > .tip { z-index: 4; }
+
+/* the causeway: a channel cut the whole way, polished jade laid in it up to the open stop */
+.v7-cs { position: absolute; border-radius: 2px; background: linear-gradient(rgba(6, 8, 8, 0.6), rgba(6, 8, 8, 0.6)), var(--chisel) 0 0 / 128px;
+  box-shadow: inset 4px 4px 6px rgba(0, 0, 0, 0.85), inset -2px -2px 0 rgba(255, 255, 255, 0.09), 1px 1px 0 rgba(255, 255, 255, 0.12); }
+.v7-is { position: absolute; border-radius: 1px; box-shadow: inset 1px 1px 0 rgba(220, 255, 236, 0.4), inset -1px -1px 0 rgba(0, 0, 0, 0.45), 0 0 0 1px rgba(2, 10, 6, 0.75); }
+.v7-ds { position: absolute; filter: drop-shadow(0 0 4px rgba(255, 178, 74, 0.7)); }
+.v7-ds.h { height: 0; border-top: 4px dashed var(--warn); } .v7-ds.v { width: 0; border-left: 4px dashed var(--warn); }
+.v7-wardst { position: absolute; width: 40px; height: 40px; margin: -20px 0 0 -20px; }
+.v7-wardst .ic { width: 24px; height: 24px; }
+.v7-riftsvg { position: absolute; left: 0; top: 0; overflow: visible; mix-blend-mode: screen; }
+
+/* ---------- stops: a cut gem in a granite collar ---------- */
+.v7-stop { position: absolute; z-index: 3; display: grid; place-items: center; background: center / 100% 100% no-repeat; filter: drop-shadow(4px 6px 4px rgba(0, 0, 0, 0.6)); }
+.v7-stop.cleared { background-image: url(tex/v07-gem-green.webp); }
+.v7-stop.open { background-image: url(tex/v07-gem-open.webp); }
+.v7-stop.locked { background-image: url(tex/v07-gem-grey.webp); }
+.v7-stop .no { font: 700 23px/1.2 var(--f-text); color: #fff; text-shadow: 0 0 4px rgba(0, 0, 0, 0.85), 0 1px 1px #000; }
+.v7-stop.open .no { font: 600 30px/1.2 var(--f-disp); color: #fff; text-shadow: 0 0 6px rgba(4, 40, 22, 0.95), 0 1px 1px #000; }
+.v7-stop.locked .no { color: #d3d8d5; }
+.v7-stop .bd { position: absolute; right: -5px; bottom: -5px; width: 26px; height: 26px; }
+.v7-stop .bd .ic { width: 16px; height: 16px; }
+.v7-stop.open .bd { right: 0; bottom: 0; }
+/* the open stop: a carved ring round its collar, the green light from inside */
+.v7-ring { position: absolute; z-index: 2; border-radius: 50%; pointer-events: none;
+  box-shadow: 0 0 0 2px rgba(var(--accent-rgb), 0.55), 0 0 0 4px rgba(0, 0, 0, 0.45), 0 0 26px 6px rgba(var(--accent-rgb), 0.38), inset 0 0 18px rgba(var(--accent-rgb), 0.3); }
+.v7-ring.hov { box-shadow: 0 0 0 2px rgba(230, 240, 236, 0.85), 0 0 0 4px rgba(0, 0, 0, 0.5), 0 0 16px 2px rgba(230, 240, 236, 0.35); }
+.v7-ring.mark { box-shadow: 0 0 0 3px rgba(var(--accent-rgb), 0.9), 0 0 0 5px rgba(0, 0, 0, 0.5), 0 0 22px 4px rgba(var(--accent-rgb), 0.45); }
+
+/* ---------- chrome ---------- */
+.v7-worldp { left: 20px; top: 16px; height: 96px; padding: 6px; display: flex; align-items: stretch; gap: 8px; }
+.v7-worldp .btn { height: auto; padding: 0 18px 0 16px; font: 600 23px/1.2 var(--f-text); }
+.v7-worldp .btn .k { position: static; margin-right: 6px; }
+.v7-worldp .well { padding: 4px 16px 0; display: flex; flex-direction: column; justify-content: center; }
+.v7-facts { display: flex; gap: 16px; color: var(--ink-2); }
+.v7-acct { right: 140px; top: 16px; height: 96px; padding: 6px; display: flex; align-items: stretch; gap: 8px; }
+.v7-acct .lv { width: 66px; display: grid; place-items: center; }
+.v7-acct .lv .num { font: 600 30px/1.2 var(--f-disp); }
+.v7-acct .who { padding: 4px 16px 0; display: flex; flex-direction: column; justify-content: center; gap: 8px; }
+.v7-acct .bar { width: 230px; height: 10px; }
+.v7-gear { right: 20px; top: 16px; width: 108px; height: 96px; padding: 6px; display: flex; }
+.v7-gear .btn { flex: 1; height: auto; gap: 6px; padding: 0 6px; }
+.v7-gear .btn .ic { width: 28px; height: 28px; }
+
+.v7-h { position: absolute; z-index: 5; display: flex; }
+.v7-h > .well { display: flex; align-items: center; gap: 10px; padding: 0 14px; }
+.v7-h.top { left: 50%; top: 0; transform: translateX(-50%); height: 72px; padding: 0 6px 6px; border-top-width: 0; border-radius: 0 0 4px 4px; }
+.v7-h.bottom { left: 50%; bottom: 0; transform: translateX(-50%); height: 72px; padding: 6px 6px 0; border-bottom-width: 0; border-radius: 4px 4px 0 0; }
+.v7-h.left { left: 0; top: 444px; width: 124px; height: 192px; padding: 6px 6px 6px 0; border-left-width: 0; border-radius: 0 4px 4px 0; }
+.v7-h.right { right: 0; top: 444px; width: 124px; height: 192px; padding: 6px 0 6px 6px; border-right-width: 0; border-radius: 4px 0 0 4px; }
+.v7-h.left > .well, .v7-h.right > .well { flex: 1; flex-direction: column; justify-content: center; gap: 6px; padding: 0; }
+.v7-h.top > .well, .v7-h.bottom > .well { flex: 1; }
+.v7-h .ic.big { width: 26px; height: 26px; }
+.v7-h .pst { display: inline-flex; gap: 2px; }
+.v7-h .pst .ic { width: 20px; height: 20px; color: rgba(150, 160, 160, 0.35); }
+.v7-h .pst .ic.on { color: var(--gold); filter: drop-shadow(0 0 4px rgba(244, 198, 92, 0.6)); }
+.v7-h .mini { display: inline-flex; gap: 3px; }
+.v7-h .mini .ic { width: 20px; height: 20px; filter: drop-shadow(0 1px 0 rgba(0, 0, 0, 0.8)); }
+.v7-h.top .v7-pull { left: 50%; bottom: -16px; margin-left: -40px; }
+.v7-h.bottom .v7-pull { left: 50%; top: -16px; margin-left: -40px; }
+.v7-h.left .v7-pull { right: -16px; top: 50%; margin-top: -40px; }
+.v7-h.right .v7-pull { left: -16px; top: 50%; margin-top: -40px; }
+
+.v7-keys { left: 20px; bottom: 16px; height: 64px; padding: 6px; display: flex; }
+.v7-keys .well, .v7-legend .well { display: flex; align-items: center; gap: 10px; padding: 0 14px; color: var(--ink-2); }
+.v7-keys .kcap + .kcap { margin-left: -4px; }
+.v7-keys .sp { width: 12px; }
+.v7-legend { right: 20px; bottom: 16px; height: 64px; padding: 6px; display: flex; }
+.v7-legend .mk { width: 26px; height: 26px; background: center / 100% 100% no-repeat; flex: none; }
+.v7-legend .mk.c { background-image: url(tex/v07-gem-green.webp); } .v7-legend .mk.o { background-image: url(tex/v07-gem-open.webp); } .v7-legend .mk.l { background-image: url(tex/v07-gem-grey.webp); }
+.v7-legend b { color: var(--num); font-weight: 700; margin-right: 10px; }
+
+/* the section that is out hides the plates it would cover; its own handle becomes its tab */
+.stage[data-open=runes] .v7-h.bottom, .stage[data-open=progress] .v7-h.left, .stage[data-open=prestige] .v7-h.top, .stage[data-open=records] .v7-h.right { display: none; }
+.stage[data-open=runes] .v7-keys, .stage[data-open=runes] .v7-legend { display: none; }
+.stage[data-open=progress] :is(.v7-worldp, .v7-keys, .v7-acct, .v7-legend) { display: none; }
+.stage[data-open=prestige] :is(.v7-worldp, .v7-acct, .v7-gear, .v7-keys, .v7-legend) { display: none; }
+.stage[data-open=records] :is(.v7-worldp, .v7-acct, .v7-gear, .v7-keys, .v7-legend) { display: none; }
+
+/* a slab out of an edge: thick granite, its leading edge chiselled, a shadow cast on the map */
+.v7-dr { position: absolute; z-index: 6; }
+.stage[data-skin=v07] .v7-dr.plate { border-width: 14px; border-radius: 0;
+  box-shadow: 0 0 0 1px #0a0b0b, inset 0 0 0 1px rgba(0, 0, 0, 0.45), 16px 22px 44px rgba(0, 0, 0, 0.7), 4px 6px 8px rgba(0, 0, 0, 0.55); }
+.v7-dr.left { left: 0; top: 0; bottom: 0; border-left-width: 0 !important; }
+.v7-dr.right { right: 0; top: 0; bottom: 0; border-right-width: 0 !important; }
+.v7-dr.top { left: 0; right: 0; top: 0; border-top-width: 0 !important; }
+.v7-dr.bottom { bottom: 0; border-bottom-width: 0 !important; }
+.v7-tab { position: absolute; z-index: 7; display: flex; }
+.v7-tab > .well { flex: 1; display: flex; align-items: center; gap: 10px; }
+</style>
+
+<div class="bg v7-floor"></div>
+<div class="v7-wrap" id="v7-wrap">
+  <div class="v7-tablet"></div>
+  <div id="v7-road"></div>
+  <span class="v7-rd jd v7-wardst" id="v7-wardst"><svg class="ic"><use href="#i-shield"/></svg></span>
+  <svg class="v7-riftsvg" width="1920" height="1080" viewBox="0 0 1920 1080" aria-hidden="true">
+    <defs><filter id="v07-glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="5"/></filter>
+      <radialGradient id="v07-rg"><stop offset="0" stop-color="#a861ff" stop-opacity="0.7"/><stop offset="0.5" stop-color="#7a35e0" stop-opacity="0.28"/><stop offset="1" stop-color="#5a1fb0" stop-opacity="0"/></radialGradient></defs>
+    <ellipse cx="1842" cy="308" rx="120" ry="190" fill="url(#v07-rg)"/>
+    <polyline points="1832,176 1846,214 1828,250 1852,300 1836,352 1856,404 1842,440" fill="none" stroke="#a45cff" stroke-width="11" stroke-linejoin="round" filter="url(#v07-glow)" opacity="0.9"/>
+    <polyline points="1832,176 1846,214 1828,250 1852,300 1836,352 1856,404 1842,440" fill="none" stroke="#f2e4ff" stroke-width="2.5" stroke-linejoin="round"/>
+  </svg>
+</div>
+<div class="v7-vig"></div>
+<div id="v7-stops"></div>
+
+<div class="plate abs v7-worldp" data-box="world">
+  <div class="btn"><span class="k">Esc</span>Back</div>
+  <div class="well">
+    <span class="t-l">The Crossroads</span>
+    <div class="v7-facts"><span>Field <span class="num bb">17 x 12</span></span><span>Road <span class="num bb">43</span></span><span>Hero ground <span class="num bb">104</span></span><span>Buildings <span class="num bb">3</span></span></div>
+  </div>
+</div>
+
+<div class="plate abs v7-acct" data-box="account">
+  <div class="well lv"><span class="num">21</span></div>
+  <div class="well who">
+    <div class="row" style="gap:14px"><span class="t-m">Ward Marshal</span><span class="dim" style="margin-left:auto"><span class="num bb">1,260</span> / <span class="num">3,834</span> XP</span></div>
+    <div class="bar"><div class="fill" style="--c:var(--xp);width:32.9%"></div></div>
+  </div>
+</div>
+<div class="plate abs v7-gear" data-box="settings gear"><div class="btn" id="v7-gear"><svg class="ic"><use href="#i-gear"/></svg><span class="kcap">F10</span></div></div>
+
+<div class="plate v7-h top" data-box="prestige handle"><div class="well"><span class="kcap">4</span><span class="t-m">Prestige</span>
+  <span class="pst"><svg class="ic on"><use href="#i-star"/></svg><svg class="ic"><use href="#i-star"/></svg><svg class="ic"><use href="#i-star"/></svg><svg class="ic"><use href="#i-star"/></svg><svg class="ic"><use href="#i-star"/></svg></span>
+  <span class="dim"><span class="num bb">1</span> / <span class="num">5</span></span></div><span class="v7-pull h"></span></div>
+<div class="plate v7-h left" data-box="progress handle"><div class="well"><span class="kcap">3</span><svg class="ic big c-xp"><use href="#up"/></svg><span class="b">Progress</span><span class="dim">Level <span class="num bb">21</span></span></div><span class="v7-pull v"></span></div>
+<div class="plate v7-h right" data-box="records handle"><div class="well"><span class="kcap">5</span><svg class="ic big" style="color:#d6ddd9"><use href="#i-flag"/></svg><span class="b">Records</span><span class="dim"><span class="num bb">32</span> runs</span></div><span class="v7-pull v"></span></div>
+<div class="plate v7-h bottom" data-box="runes handle"><div class="well"><span class="kcap">2</span><span class="t-m">Runes</span>
+  <span class="mini" id="v7-mini"></span>
+  <span class="dim"><span class="num bb">8</span> / <span class="num">12</span></span></div><span class="v7-pull h"></span></div>
+
+<div class="plate abs v7-keys" data-box="keys"><div class="well"><span class="kcap">&larr;</span><span class="kcap">&rarr;</span>Adventure<span class="sp"></span><span class="kcap">Enter</span>Begin</div></div>
+<div class="plate abs v7-legend" data-box="legend"><div class="well"><span class="mk c"></span>Cleared<b class="num">7</b><span class="mk o"></span>Open<b class="num">1</b><span class="mk l"></span>Locked<b class="num">2</b></div></div>
+
+<script>
+(() => {
+  const C = Object.assign({ view: [1, 0, 0], sel: 8, open: null, hover: null, preview: null, gs: 1 }, window.V7 || {});
+  window.V7 = C;
+  const [s, tx, ty] = C.view;
+  // The Ward, Adventures 1 to 10, the rift: map coordinates. Each turn of the causeway is a stop.
+  const P = window.V7P = [[160, 940], [360, 940], [360, 730], [590, 730], [590, 520], [820, 520], [820, 300], [1040, 300], [1260, 300], [1470, 300], [1670, 300], [1840, 300]];
+  const scr = window.V7S = (i) => [P[i][0] * s + tx, P[i][1] * s + ty];
+  document.getElementById('v7-wrap').style.transform = `translate(${tx}px,${ty}px) scale(${s})`;
+  // Segments: the cut on every run, the jade on the laid runs, the amber marks of a prestige.
+  const seg = (a, b, w) => {
+    const [x1, y1] = P[a], [x2, y2] = P[b], hz = y1 === y2;
+    return { hz, l: Math.min(x1, x2) - w / 2, t: Math.min(y1, y2) - w / 2, w: Math.abs(x2 - x1) + w, h: Math.abs(y2 - y1) + w };
+  };
+  const box = (g) => `left:${g.l}px;top:${g.t}px;width:${g.w}px;height:${g.h}px`;
+  const laid = C.preview === 'prestige' ? 1 : C.sel;
+  let road = '';
+  for (let i = 0; i < 11; i++) road += `<div class="v7-cs" style="${box(seg(i, i + 1, 38))}"></div>`;
+  for (let i = 0; i < laid; i++) {
+    const g = seg(i, i + 1, 24);
+    const j = g.hz ? '90deg' : '0deg', n = g.hz ? '180deg' : '90deg';
+    road += `<div class="v7-is" style="${box(g)};background:repeating-linear-gradient(${j}, rgba(0,0,0,0) 0 58px, rgba(2,22,12,0.6) 58px 60px), linear-gradient(${n}, rgba(255,255,255,0.22), rgba(255,255,255,0) 45%, rgba(0,0,0,0.22)), var(--jade) ${i * 37}px ${i * 53}px / 256px"></div>`;
+  }
+  if (C.preview === 'prestige') for (let i = 1; i < 8; i++) {
+    const g = seg(i, i + 1, 4);
+    road += g.hz ? `<div class="v7-ds h" style="left:${g.l + 2}px;top:${g.t}px;width:${g.w - 4}px"></div>` : `<div class="v7-ds v" style="left:${g.l}px;top:${g.t + 2}px;height:${g.h - 4}px"></div>`;
+  }
+  document.getElementById('v7-road').innerHTML = road;
+  const ws = document.getElementById('v7-wardst'); ws.style.left = P[0][0] + 'px'; ws.style.top = P[0][1] + 'px';
+  // Stops.
+  const L = D.account.ladder, gs = C.gs;
+  let html = '';
+  for (let i = 1; i <= 10; i++) {
+    let st = L[i - 1].state;
+    let badge = st === 'cleared' ? '<span class="bd v7-rd jd"><svg class="ic"><use href="#i-check"/></svg></span>' : st === 'locked' ? '<span class="bd v7-rd ir"><svg class="ic"><use href="#i-lock"/></svg></span>' : '';
+    if (C.preview === 'prestige') {
+      if (st === 'cleared' || st === 'open') badge = '<span class="bd v7-rd am"><svg class="ic"><use href="#i-reroll"/></svg></span>';
+      st = i === 1 ? 'open' : 'locked';
+    }
+    const size = Math.round((st === 'open' ? 84 : st === 'cleared' ? 64 : 56) * gs);
+    const [x, y] = scr(i);
+    if (st === 'open') html += `<span class="v7-ring" style="left:${x - size / 2 - 8}px;top:${y - size / 2 - 8}px;width:${size + 16}px;height:${size + 16}px"></span>`;
+    if (C.hover === i) html += `<span class="v7-ring hov" style="left:${x - size / 2 - 5}px;top:${y - size / 2 - 5}px;width:${size + 10}px;height:${size + 10}px"></span>`;
+    html += `<div class="v7-stop ${st}" id="v7s-${i}" style="left:${x - size / 2}px;top:${y - size / 2}px;width:${size}px;height:${size}px"><span class="no num">${i}</span>${badge}</div>`;
+  }
+  document.getElementById('v7-stops').innerHTML = html;
+  // Runes, flat, with their school; the hand in short on the runes handle.
+  const all = window.V7R = D.account.runes.schools.flatMap((sc) => sc.runes.map((r) => Object.assign({ school: sc.id, scolor: sc.color }, r)));
+  document.getElementById('v7-mini').innerHTML = D.account.runes.equipped.map((id) => { const r = all.find((x) => x.id === id); return `<svg class="ic" style="color:${r.scolor}"><use href="#i-${r.icon}"/></svg>`; }).join('');
+})();
+</script>

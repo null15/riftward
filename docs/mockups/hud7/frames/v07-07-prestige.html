@@ -1,0 +1,127 @@
+<!-- v07 Carved stone, screen 07: Prestige (4). The Prestige slab slides down out of the top edge; the tablet pulls back
+     into the lower part of the screen. The slab: the five star sockets (one star set in gold), what prestige needs
+     (Adventure 5 cleared: done), each star's capacity and runes on a carved column (the next one is what this
+     prestige gives), what it resets and keeps, and the button. The button was pressed once and waits for the second
+     press (polished amber); while it is armed the tablet previews the reset: the jade inlay stops at Adventure 1, the
+     runs after it carry amber marks where the inlay will be lifted, and the seven cleared gems wear the reset mark. -->
+<!--#include data-->
+<!--#include v07-skin-->
+<style>
+.v7-pres { height: 484px; padding: 20px 24px 22px; display: grid; grid-template-columns: 272px minmax(0, 1fr) 500px; gap: 0 22px; }
+.v7-prestab { left: 50%; top: 484px; transform: translateX(-50%); height: 70px; padding: 0 6px 6px; border-top-width: 0 !important; border-radius: 0 0 4px 4px; }
+.v7-prestab > .well { padding: 0 16px; }
+.v7-prestab .v7-pull { left: 50%; bottom: -16px; margin-left: -40px; }
+.stage[data-open=prestige] .v7-h.left, .stage[data-open=prestige] .v7-h.right { top: 600px; }
+.pl { display: flex; flex-direction: column; gap: 14px; }
+.sockets { display: flex; gap: 6px; }
+.stage[data-skin=v07] .sock { width: 48px; height: 48px; border-radius: 50%; display: grid; place-items: center; flex: none; }
+.sock .ic { width: 28px; height: 28px; color: rgba(150, 160, 160, 0.28); filter: drop-shadow(1px 1px 0 rgba(255, 255, 255, 0.08)); }
+.stage[data-skin=v07] .sock.on { box-shadow: inset 3px 3px 5px rgba(0, 0, 0, 0.85), 0 0 0 2px rgba(244, 198, 92, 0.85), 0 0 14px rgba(244, 198, 92, 0.4); }
+.sock.on .ic { color: var(--gold); filter: drop-shadow(0 1px 0 rgba(0, 0, 0, 0.9)) drop-shadow(0 0 6px rgba(244, 198, 92, 0.75)); }
+.stage[data-skin=v07] .sock.nx { box-shadow: inset 3px 3px 5px rgba(0, 0, 0, 0.85), 0 0 0 2px rgba(244, 198, 92, 0.5); }
+.sock.nx .ic { color: rgba(244, 198, 92, 0.26); }
+.need { padding: 10px 16px; display: flex; flex-direction: column; gap: 4px; }
+.gives { flex: 1; }
+.gives .ln { display: flex; align-items: center; gap: 8px; white-space: nowrap; }
+.gives .ln .ic { width: 22px; height: 22px; filter: drop-shadow(0 1px 0 rgba(0, 0, 0, 0.8)); }
+.trk { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); grid-template-rows: 40px minmax(0, 1fr); gap: 4px 10px; }
+.trk-h { grid-column: 1 / 6; display: flex; align-items: center; gap: 12px; }
+.stage[data-skin=v07] .sc { position: relative; padding: 12px 12px 12px; display: flex; flex-direction: column; gap: 6px; }
+.sc .top { display: flex; align-items: center; gap: 10px; }
+.sc .sock { width: 44px; height: 44px; }
+.sc .cap { display: flex; align-items: center; gap: 8px; height: 30px; color: var(--ink-2); }
+.sc .rn { display: flex; align-items: center; gap: 7px; white-space: nowrap; margin-top: 6px; }
+.sc .rn .ic { width: 22px; height: 22px; filter: drop-shadow(0 1px 0 rgba(0, 0, 0, 0.8)); }
+.sc .para { line-height: 1.2; }
+.sc .st { margin-top: auto; display: flex; align-items: center; gap: 8px; height: 30px; }
+.sc.done .st { color: var(--gold); }
+.stage[data-skin=v07] .sc.next { box-shadow: inset 3px 3px 5px rgba(0, 0, 0, 0.8), 0 0 0 2px var(--gold), 0 0 18px rgba(244, 198, 92, 0.32); }
+.sc.later > :not(.st) { opacity: 0.7; }
+.pr { display: flex; flex-direction: column; gap: 10px; }
+.pr .hd2 { height: 40px; display: flex; align-items: center; gap: 10px; }
+.rsk { padding: 8px 16px 10px; display: flex; flex-direction: column; gap: 2px; }
+.rsk .g2 { display: grid; grid-template-columns: 1fr 1fr; gap: 0 28px; }
+.rsk .g2.one { grid-template-columns: 1fr; }
+.rsk .ln { display: flex; align-items: center; gap: 8px; min-height: 32px; white-space: nowrap; }
+.rsk .ln .v { margin-left: auto; font-weight: 700; }
+.stage[data-skin=v07] .btn.go-p { margin-top: auto; height: 66px; font: 600 30px/1.1 var(--f-disp); color: #2a1500; text-shadow: 0 1px 0 rgba(255, 236, 190, 0.55);
+  border-color: rgba(255, 236, 190, 0.7) rgba(120, 60, 0, 0.45) rgba(90, 40, 0, 0.7) rgba(255, 236, 190, 0.45);
+  background: var(--speck) 0 0 / 256px padding-box, linear-gradient(#ffd98a, var(--warn) 52%, #c07a22) padding-box, var(--chisel) 0 0 / 256px border-box; background-blend-mode: overlay, normal, normal;
+  box-shadow: 0 0 0 1px #0a0b0b, 0 0 0 4px rgba(255, 178, 74, 0.32), 0 0 26px rgba(255, 178, 74, 0.5), 3px 5px 8px rgba(0, 0, 0, 0.5); }
+.stage[data-skin=v07] .btn.go-p .k { color: #fff1d6; text-shadow: none; background: var(--speck) 0 0 / 128px, rgba(70, 34, 0, 0.62); background-blend-mode: overlay; box-shadow: inset 1px 1px 2px rgba(0, 0, 0, 0.6); }
+.v7-after { left: 1504px; top: 836px; width: 396px; padding: 8px; display: flex; }
+.v7-after > .well { flex: 1; padding: 10px 14px; display: flex; flex-direction: column; gap: 4px; }
+</style>
+<script>window.V7 = { view: [0.54, 441, 492], sel: 8, open: 'prestige', preview: 'prestige' };</script>
+<div class="stage" data-skin="v07" data-open="prestige">
+<!--#include v07-map-->
+
+  <div class="plate v7-dr top v7-pres" data-box="prestige slab">
+    <div class="pl">
+      <div class="row" style="align-items:baseline;gap:8px"><span class="t-xl cut">Prestige</span><span class="t-l num" style="margin-left:auto">1</span><span class="t-m dim">/ <span class="num">5</span></span></div>
+      <div class="sockets" id="socks"></div>
+      <div class="well need">
+        <span class="dim">Needs</span>
+        <span class="t-m">Clear Adventure <span class="num">5</span></span>
+        <span class="row c-good b" style="gap:8px"><svg class="ic s20"><use href="#i-check"/></svg><span>Adventure <span class="num">7</span> cleared</span></span>
+      </div>
+      <div class="well need gives" id="gives"></div>
+    </div>
+    <div class="trk" id="trk"></div>
+    <div class="pr">
+      <div class="hd2"><span class="t-l cut">This prestige</span><span class="kcap" style="margin-left:auto">Esc</span><span class="eng">Cancel</span></div>
+      <div class="well rsk">
+        <span class="t-m c-warn">Reset</span>
+        <div class="g2 one">
+          <div class="ln"><svg class="ic s20 c-warn"><use href="#i-reroll"/></svg>Cleared Adventures<span class="v"><span class="num">7</span> <span class="dim">to</span> <span class="num">0</span></span></div>
+          <div class="ln"><svg class="ic s20 c-warn"><use href="#i-portal"/></svg>Open Adventure<span class="v"><span class="num">8</span> <span class="dim">to</span> <span class="num">1</span></span></div>
+        </div>
+      </div>
+      <div class="well rsk">
+        <span class="t-m c-good">Keep</span>
+        <div class="g2">
+          <div class="ln">Level and XP<span class="v num">21</span></div>
+          <div class="ln">Heroes<span class="v num">9</span></div>
+          <div class="ln">Runes<span class="v num">57</span></div>
+          <div class="ln">Records and history<span class="v num">32</span></div>
+        </div>
+      </div>
+      <div class="btn go-p"><span class="k">Enter</span>Press again to prestige</div>
+    </div>
+  </div>
+  <div class="plate v7-tab v7-prestab" data-box="prestige tab"><div class="well"><span class="kcap">4</span><span class="t-m">Prestige</span><svg class="ic s24 dim"><use href="#arrow" transform="rotate(-90 12 12)"/></svg><span class="kcap">Esc</span></div><span class="v7-pull h"></span></div>
+
+  <div class="plate abs v7-after" data-box="preview label"><div class="well">
+    <span class="row" style="gap:8px"><span class="v7-rd am" style="width:28px;height:28px"><svg class="ic s20"><use href="#i-reroll"/></svg></span><span class="t-m c-warn">After prestige</span></span>
+    <span class="dim">Adventure <span class="num">1</span> open, <span class="num">2</span> to <span class="num">10</span> locked</span>
+  </div></div>
+  <svg class="cursor" style="left:1806px;top:436px" viewBox="0 0 18 24"><use href="#i-cursor"/></svg>
+</div>
+<script>
+(() => {
+  const all = window.V7R;
+  const neg = (t) => t.replace(/(^|\s)-(\d)/g, '$1−$2');
+  document.getElementById('socks').innerHTML = [1, 2, 3, 4, 5].map((n) => `<span class="well sock${n === 1 ? ' on' : n === 2 ? ' nx' : ''}"><svg class="ic"><use href="#i-star"/></svg></span>`).join('');
+  // Capacity at level 21: 3, plus 7 milestone levels, plus 2 a star.
+  const cap = (n) => 10 + 2 * n;
+  let html = `<div class="trk-h"><span class="t-l cut">Each star</span><span class="eng" style="margin-left:auto">Rune capacity <span class="num">+2</span> a star</span></div>`;
+  for (let n = 1; n <= 5; n++) {
+    const runes = all.filter((r) => r.unlock === `Earn prestige star ${n}.`);
+    const st = n === 1 ? 'done' : n === 2 ? 'next' : 'later';
+    const state = st === 'done' ? '<svg class="ic s20"><use href="#i-check"/></svg><span class="b">Earned</span>'
+      : st === 'next' ? '<svg class="ic s20 c-gold"><use href="#i-star"/></svg><span class="b c-gold">This prestige</span>'
+      : '<svg class="ic s20 dim3"><use href="#i-lock"/></svg><span class="dim">Prestige again</span>';
+    html += `<div class="well sc ${st}">
+      <div class="top"><span class="well sock${n === 1 ? ' on' : n === 2 ? ' nx' : ''}"><svg class="ic"><use href="#i-star"/></svg></span><span class="t-l">Star <span class="num">${n}</span></span></div>
+      <span class="cap"><svg class="ic s20 c-gold"><use href="#i-crest"/></svg>Capacity <span class="num bb">${cap(n)}</span></span>
+      ${runes.map((r) => `<div class="rn"><svg class="ic" style="color:${r.scolor}"><use href="#i-${r.icon}"/></svg><span class="b">${r.name}</span></div>
+        <span class="para c-good">${neg(r.text)}</span>${r.drawback ? `<span class="para c-bad">${neg(r.drawback)}</span>` : ''}`).join('')}
+      <span class="st">${state}</span></div>`;
+  }
+  document.getElementById('trk').innerHTML = html;
+  const g2 = all.filter((r) => r.unlock === 'Earn prestige star 2.');
+  document.getElementById('gives').innerHTML = `<span class="row" style="gap:8px"><span class="t-m c-gold">Gives</span><span class="dim" style="margin-left:auto">Star <span class="num">2</span></span></span>
+    <span class="ln"><svg class="ic c-gold"><use href="#i-crest"/></svg>Capacity <span class="num bb">${cap(1)}</span> <span class="dim">to</span> <span class="num bb">${cap(2)}</span></span>
+    ${g2.map((r) => `<span class="ln"><svg class="ic" style="color:${r.scolor}"><use href="#i-${r.icon}"/></svg><span class="b">${r.name}</span></span>`).join('')}`;
+})();
+</script>

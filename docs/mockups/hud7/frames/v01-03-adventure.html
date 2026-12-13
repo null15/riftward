@@ -1,0 +1,98 @@
+<!-- v01 Graphite (the control: round 6's c03, unchanged), screen 03: Adventure. The camp is the map of The Crossroads: Adventures 1 to 10 are nodes on a
+     route from the Ward on the south coast to the rift in the northern peaks. Adventure 8, the open one, is chosen: its
+     dossier is a popover that drops into the open middle of the map (threat, the 25 waves with the best wave reached,
+     the affixes it draws, the record) with Begin. The pointer rests on Adventure 9, locked. Every drawer is shut: its
+     handle waits on its edge (Prestige top, Progress left, Records right, Runes bottom). -->
+<style>
+.c3-pop { left: 470px; top: 432px; width: 940px; height: 336px; padding: 16px 20px 20px; display: grid; grid-template-columns: 420px minmax(0, 1fr); grid-template-rows: 46px 150px 1fr; gap: 14px 22px; }
+.c3-pop::before { content: ''; position: absolute; left: 691px; top: -9px; width: 18px; height: 18px; transform: rotate(45deg); background: var(--body) 0 0 / 512px;
+  border-left: 1px solid var(--shadow); border-top: 1px solid var(--shadow); box-shadow: inset 1px 1px 0 var(--edge-hi); }
+.c3-pop .hd { grid-column: 1 / 3; display: flex; align-items: center; gap: 14px; }
+.c3-pop .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.c3-pop .st { height: 76px; padding: 8px 14px; display: flex; flex-direction: column; justify-content: center; }
+.c3-pop .st .t-l { line-height: 1.05; }
+.c3-pop .aff { margin-top: 10px; height: 64px; padding: 0 14px; display: flex; align-items: center; gap: 10px; }
+.c3-pop .aff .pip { width: 34px; height: 12px; border-radius: 3px; }
+.c3-pop .cap { display: flex; align-items: center; gap: 10px; height: 28px; color: var(--ink-2); }
+.c3-pop .cap .v { margin-left: auto; color: var(--ink); }
+.wtl { position: relative; height: 116px; margin-top: 6px; }
+.wtl .segs { position: absolute; left: 16px; right: 16px; top: 46px; display: grid; grid-template-columns: repeat(25, 1fr); gap: 3px; align-items: end; }
+.wtl .sg { height: 12px; border-radius: 2px; }
+.wtl .sg.off { background: url(tex/grain.webp) 0 0 / 256px, rgba(150, 165, 180, 0.16); background-blend-mode: overlay; }
+.wtl .sg.mk { height: 22px; }
+.wtl .ico { position: absolute; top: 12px; width: 24px; height: 24px; margin-left: -12px; display: grid; place-items: center; }
+.wtl .ico .ic { width: 20px; height: 20px; filter: drop-shadow(0 1px 1px #000); }
+.wtl .nums { position: absolute; left: 16px; right: 16px; top: 70px; height: 26px; }
+.wtl .nums span { position: absolute; transform: translateX(-50%); color: var(--ink-3); }
+.c3-pop .rec { height: 60px; padding: 0 16px; display: flex; align-items: center; gap: 10px; }
+.c3-pop .rec .lb { color: var(--ink-3); }
+.c3-pop .rec .lb + .t-m { margin-right: 14px; }
+.c3-pop .foot { display: flex; align-items: center; gap: 12px; }
+.c3-pop .foot .go { flex: 1; height: 60px; }
+.c3-pop .foot .chip { height: 44px; padding: 0 12px; }
+.c3-tip9 { left: 742px; top: 140px; width: 300px; }
+.c3-tip9 .pointer { right: 162px; bottom: -8px; left: auto; }
+</style>
+<script>window.C3 = { view: [1, 0, 0], sel: 8, hover: 9 };</script>
+<!--#include data-->
+<div class="stage" data-skin="graphite" data-open="none">
+<!--#include v01-map-->
+
+  <div class="plate abs c3-pop" data-box="dossier">
+    <div class="hd">
+      <span class="t-xl">Adventure <span class="num">8</span></span>
+      <span class="chip c-acc"><svg class="ic"><use href="#i-portal"/></svg>Open</span>
+      <span class="dim">The Crossroads</span>
+      <div class="btn sm" style="margin-left:auto;padding:0 12px 0 8px"><span class="kcap">Esc</span><svg class="ic"><use href="#clear"/></svg></div>
+    </div>
+    <div>
+      <div class="stats">
+        <div class="well st"><span class="dim">Enemy HP</span><span class="t-l num">&times;1.62</span></div>
+        <div class="well st"><span class="dim">Enemies</span><span class="t-l num">+14%</span></div>
+        <div class="well st"><span class="dim">Waves</span><span class="t-l num">25</span></div>
+      </div>
+      <div class="well aff">
+        <span class="dim">Affixes</span>
+        <span class="row" style="gap:6px;margin-left:8px" id="c3-pips"></span>
+        <span style="margin-left:auto"><span class="t-m num">5</span> <span class="dim">of</span> <span class="t-m num">5</span></span>
+      </div>
+    </div>
+    <div>
+      <div class="cap"><span>Waves</span><span class="v dim">Best <span class="num bb c-ink">20</span> <span class="dim">/ <span class="num">25</span></span></span></div>
+      <div class="well wtl" id="c3-wtl"></div>
+    </div>
+    <div class="well rec">
+      <span class="lb">Runs</span><span class="t-m num">2</span>
+      <span class="lb">Wins</span><span class="t-m num">0</span>
+      <span class="lb">Fastest win</span><span class="t-m dim">&ndash;</span>
+    </div>
+    <div class="foot">
+      <div class="btn" style="height:60px;padding:0 14px 0 10px"><span class="kcap">2</span>Runes<span><span class="num bb">8</span><span class="dim"> / <span class="num">12</span></span></span></div>
+      <div class="btn primary go" style="margin-left:auto"><span class="k">Enter</span>Begin</div>
+    </div>
+  </div>
+
+  <div class="tip c3-tip9" data-box="node 9 tooltip">
+    <div class="th"><span class="t-m">Adventure <span class="num">9</span></span><span class="chip" style="margin-left:auto;height:28px"><svg class="ic"><use href="#i-lock"/></svg>Locked</span></div>
+    <div class="ln" style="margin-top:8px"><span class="c-bad">Clear Adventure <span class="num">8</span> first</span></div>
+    <span class="pointer"></span>
+  </div>
+  <svg class="cursor" style="left:888px;top:338px" viewBox="0 0 18 24"><use href="#i-cursor"/></svg>
+</div>
+<script>
+(() => {
+  const best = 20, el = document.getElementById('c3-wtl');
+  const mark = { 5: ['i-sword', '#ff9a52'], 15: ['i-sword', '#ff9a52'], 10: ['i-skull', '#e8ecef'], 20: ['i-skull', '#e8ecef'], 25: ['i-crest', '#c79bff'] };
+  let segs = '', icons = '', nums = '';
+  for (let w = 1; w <= 25; w++) {
+    const m = mark[w];
+    const c = w <= best ? (m ? m[1] : 'var(--accent)') : null;
+    segs += `<span class="sg${m ? ' mk' : ''}${c ? ' fill' : ' off'}"${c ? ` style="--c:${c}"` : ''}></span>`;
+    const left = `calc(${((w - 0.5) / 25) * 100}%)`;
+    if (m) icons += `<span class="ico" style="left:calc(14px + (100% - 28px) * ${(w - 0.5) / 25})"><svg class="ic" style="color:${m[1]}"><use href="#${m[0]}"/></svg></span>`;
+    if (w === 1 || w % 5 === 0) nums += `<span class="num" style="left:${left}">${w}</span>`;
+  }
+  el.innerHTML = `<div class="segs">${segs}</div>${icons}<div class="nums">${nums}</div>`;
+  document.getElementById('c3-pips').innerHTML = Array.from({ length: 5 }, () => '<span class="pip fill" style="--c:#ffb24a"></span>').join('');
+})();
+</script>

@@ -1,0 +1,129 @@
+<!-- v06 the camp: the dusk map (tex/v06-map.webp, a vector topographic map baked by tex/v06.py), the road as a glowing
+     S-curve with the ten stops as glass beads, the camp's chrome as floating frosted cards (world, legend, account,
+     Settings, keys) and the dock of section handles at the bottom centre. A frame sets window.V6 before including it:
+       fit    [x0, y0, x1, y1] the free part of the screen the road must fit in (the camera fits the road to it), or
+       view   [scale, x, y]  the camera itself;      sel   the chosen Adventure;      hover  a stop under the pointer;
+       preview 'prestige' draws the road as it would be after a prestige.
+     The stage's data-open names what is out (adventure, runes, progress, prestige, records, settings); data-blur blurs
+     the map behind a big window. Map coordinates equal screen pixels at view [1, 0, 0]. Beads, chips and labels are
+     HTML at true size; only the map and the road scale. -->
+<style>
+[data-open=adventure] .v6-keys { display: none; }
+[data-open=runes] .v6-world, [data-open=runes] .v6-legend, [data-open=runes] .v6-acct, [data-open=runes] .v6-gear, [data-open=runes] .v6-keys { display: none; }
+[data-open=progress] .v6-world, [data-open=progress] .v6-legend, [data-open=progress] .v6-acct, [data-open=progress] .v6-keys { display: none; }
+[data-open=prestige] .v6-world, [data-open=prestige] .v6-legend, [data-open=prestige] .v6-acct, [data-open=prestige] .v6-gear, [data-open=prestige] .v6-keys { display: none; }
+[data-open=records] .v6-legend, [data-open=records] .v6-acct, [data-open=records] .v6-gear, [data-open=records] .v6-keys { display: none; }
+</style>
+
+<div class="bg v6-sea"></div>
+<div class="v6-wrap" id="v6-wrap-map"><img class="v6-mapimg" src="tex/v06-map.webp" alt=""></div>
+<div class="v6-dusk"></div>
+<div class="v6-wrap" id="v6-wrap-road">
+<svg width="2560" height="1440" viewBox="-320 -180 2560 1440" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  <defs>
+    <filter id="v6-glow" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="7"/></filter>
+    <filter id="v6-glow-s" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="3"/></filter>
+    <filter id="v6-glow-big" x="-100%" y="-100%" width="300%" height="300%"><feGaussianBlur stdDeviation="24"/></filter>
+    <linearGradient id="v6-tear" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f6ecff"/><stop offset="0.5" stop-color="#cf9bff"/><stop offset="1" stop-color="#8a4dff"/></linearGradient>
+  </defs>
+  <g id="v6-route" fill="none" stroke-linecap="round" stroke-linejoin="round"></g>
+  <g id="v6-ward"></g>
+  <g id="v6-rift"></g>
+</svg>
+</div>
+<div class="v6-layer" id="v6-stops"></div>
+
+<div class="plate abs v6-world" data-box="world">
+  <div class="btn"><span class="k">Esc</span><svg class="ic"><use href="#v6-back"/></svg><span>Back</span></div>
+  <span class="vgroove"></span>
+  <div class="col" style="gap:0">
+    <span class="t-l">The Crossroads</span>
+    <div class="v6-facts"><span>Field <b class="num">17 x 12</b></span><span>Road <b class="num">43</b></span><span>Hero ground <b class="num">104</b></span><span>Buildings <b class="num">3</b></span></div>
+  </div>
+</div>
+<div class="plate abs v6-legend" data-box="legend"><span class="mk"></span>Cleared<b class="num">7</b><span class="mk o"></span>Open<b class="num">1</b><span class="mk l"></span>Locked<b class="num">2</b></div>
+<div class="plate abs v6-acct" data-box="account">
+  <div class="well lv"><span class="t-l num">21</span></div>
+  <div class="col" style="gap:6px">
+    <div class="row" style="gap:16px"><span class="t-m">Ward Marshal</span><span class="dim" style="margin-left:auto"><span class="num c-ink bb">1,260</span> / <span class="num">3,834</span> XP</span></div>
+    <div class="bar"><div class="fill" style="--c:var(--xp);width:32.9%"></div></div>
+  </div>
+</div>
+<div class="plate abs v6-gear" data-box="settings button"><div class="btn" id="v6-gear"><svg class="ic"><use href="#i-gear"/></svg><span class="k">F10</span></div></div>
+<div class="plate abs v6-keys" data-box="keys"><span class="kcap">&larr; &rarr;</span><span>Adventure</span><span class="kcap">Enter</span><span>Begin</span></div>
+
+<div class="plate abs v6-dock" data-box="dock">
+  <div class="v6-h" data-h="runes"><span class="kcap">2</span><span class="lb">Runes</span><span class="dots" id="v6-dots"></span><span class="dim"><span class="num c-ink bb">8</span> / <span class="num">12</span></span></div>
+  <div class="v6-h" data-h="progress"><span class="kcap">3</span><svg class="ic big c-xp"><use href="#up"/></svg><span class="lb">Progress</span><span class="dim">Level <span class="num c-ink bb">21</span></span></div>
+  <div class="v6-h" data-h="prestige"><span class="kcap">4</span><span class="lb">Prestige</span><span class="stars"><svg class="ic on"><use href="#i-star"/></svg><svg class="ic"><use href="#i-star"/></svg><svg class="ic"><use href="#i-star"/></svg><svg class="ic"><use href="#i-star"/></svg><svg class="ic"><use href="#i-star"/></svg></span><span class="dim"><span class="num c-ink bb">1</span> / <span class="num">5</span></span></div>
+  <div class="v6-h" data-h="records"><span class="kcap">5</span><svg class="ic big" style="color:var(--ink)"><use href="#i-flag"/></svg><span class="lb">Records</span><span class="dim"><span class="num c-ink bb">32</span> runs</span></div>
+</div>
+
+<script>
+(() => {
+  const C = Object.assign({ sel: 8, hover: null, preview: null }, window.V6 || {});
+  // Ward, Adventures 1 to 10, the rift. The same list is in tex/v06.py (the map is shaped around it).
+  const P = window.V6P = [[250, 836], [560, 852], [880, 818], [1190, 842], [1468, 690], [1180, 566], [860, 548], [520, 520], [560, 300], [880, 282], [1200, 300], [1520, 276]];
+  let s, tx, ty;
+  if (C.view) [s, tx, ty] = C.view;
+  else {
+    const f = C.fit || [0, 0, 1920, 1080];
+    const bx0 = 190, by0 = 214, bx1 = 1590, by1 = 914, w = bx1 - bx0, h = by1 - by0;   // the road and its beads, with room
+    s = Math.min((f[2] - f[0]) / w, (f[3] - f[1]) / h);
+    tx = f[0] + ((f[2] - f[0]) - w * s) / 2 - bx0 * s;
+    ty = f[1] + ((f[3] - f[1]) - h * s) / 2 - by0 * s;
+  }
+  window.V6V = [s, tx, ty];
+  const scr = window.V6S = (i) => [P[i][0] * s + tx, P[i][1] * s + ty];
+  for (const id of ['v6-wrap-map', 'v6-wrap-road']) document.getElementById(id).style.transform = `translate(${tx}px,${ty}px) scale(${s})`;
+  // The road: Catmull-Rom through the points; lit to the open stop, a dotted frost line after it.
+  const ctl = (i) => {
+    const p0 = P[Math.max(0, i - 1)], p1 = P[i], p2 = P[i + 1], p3 = P[Math.min(P.length - 1, i + 2)];
+    return [[p1[0] + (p2[0] - p0[0]) / 6, p1[1] + (p2[1] - p0[1]) / 6], [p2[0] - (p3[0] - p1[0]) / 6, p2[1] - (p3[1] - p1[1]) / 6], p2];
+  };
+  const path = window.V6path = (a, b) => { let d = `M${P[a][0]} ${P[a][1]}`; for (let i = a; i < b; i++) { const [c1, c2, e] = ctl(i); d += ` C${c1[0].toFixed(1)} ${c1[1].toFixed(1)} ${c2[0].toFixed(1)} ${c2[1].toFixed(1)} ${e[0]} ${e[1]}`; } return d; };
+  const lit = C.preview === 'prestige' ? 1 : 8, k = 1 / Math.max(s, 0.55);   // strokes keep a screen width as the map shrinks
+  document.getElementById('v6-route').innerHTML = `
+    <path d="${path(0, 11)}" stroke="#04151f" stroke-width="${18 * k}" opacity="0.38" transform="translate(0 ${3 * k})"/>
+    <path d="${path(0, 11)}" stroke="#e8f2f6" stroke-width="${9 * k}" opacity="0.2"/>
+    <path d="${path(lit, 11)}" stroke="#eef5f8" stroke-width="${4 * k}" stroke-dasharray="${0.1 * k} ${13 * k}" opacity="0.85"/>
+    <path d="${path(0, lit)}" stroke="#ffab62" stroke-width="${26 * k}" opacity="0.42" filter="url(#v6-glow)"/>
+    <path d="${path(0, lit)}" stroke="#ffc58f" stroke-width="${9 * k}" opacity="0.9" filter="url(#v6-glow-s)"/>
+    <path d="${path(0, lit)}" stroke="#fff4e4" stroke-width="${3.2 * k}"/>` +
+    (C.preview === 'prestige' ? `<path d="${path(1, 8)}" stroke="var(--rose)" stroke-width="${4 * k}" stroke-dasharray="${12 * k} ${9 * k}" opacity="0.95"/>` : '');
+  // The Ward: a small fort in a lit ring. The rift: a violet tear.
+  const [wx, wy] = P[0], [rx, ry] = P[11];
+  document.getElementById('v6-ward').innerHTML = `<g transform="translate(${wx} ${wy}) scale(${k})">
+    <circle r="40" fill="#ffb26e" opacity="0.35" filter="url(#v6-glow)"/>
+    <circle r="25" fill="#123341" stroke="#ffe3c4" stroke-width="2"/>
+    <path d="M-12 -4 L-12 12 L12 12 L12 -4 L8 -4 L8 -9 L3 -9 L3 -4 L-3 -4 L-3 -9 L-8 -9 L-8 -4 Z" fill="#ffe3c4"/>
+    <rect x="-3" y="3" width="6" height="9" fill="#123341"/></g>`;
+  document.getElementById('v6-rift').innerHTML = `<g transform="translate(${rx} ${ry}) scale(${k})">
+    <ellipse rx="80" ry="64" fill="#9b5cff" opacity="0.5" filter="url(#v6-glow-big)"/>
+    <path d="M-6 -44 L6 -21 L-2 -7 L12 10 L2 21 L8 44 L-8 19 L0 7 L-14 -10 L-2 -23 Z" fill="url(#v6-tear)" filter="url(#v6-glow-s)" opacity="0.95"/>
+    <path d="M-6 -44 L6 -21 L-2 -7 L12 10 L2 21 L8 44 L-8 19 L0 7 L-14 -10 L-2 -23 Z" fill="#fdf8ff" opacity="0.85" transform="scale(0.5)"/></g>`;
+  // Stops.
+  const L = D.account.ladder;
+  let html = '';
+  for (let i = 1; i <= 10; i++) {
+    let st = L[i - 1].state;
+    let badge = st === 'cleared' ? '<span class="bd"><svg class="ic"><use href="#i-check"/></svg></span>' : st === 'locked' ? '<span class="bd"><svg class="ic"><use href="#i-lock"/></svg></span>' : '';
+    let extra = '';
+    if (C.preview === 'prestige') {
+      if (st === 'cleared' || st === 'open') { badge = '<span class="bd"><svg class="ic"><use href="#i-reroll"/></svg></span>'; extra = ' reset'; }
+      st = i === 1 ? 'open' : 'locked';
+    }
+    const [x, y] = scr(i);
+    const ring = st === 'open' ? '<span class="ring2"></span><span class="ring"></span>' : '';
+    html += `<div class="v6-stop ${st}${extra}${C.hover === i ? ' hover' : ''}" id="v6n-${i}" style="left:${x.toFixed(1)}px;top:${y.toFixed(1)}px"><span class="halo"></span>${ring}<span class="bead"><span class="no num">${i}</span></span>${badge}</div>`;
+  }
+  document.getElementById('v6-stops').innerHTML = html;
+  // The hand in short on the dock: a lit dot per equipped rune, in its school's colour.
+  const all = D.account.runes.schools.flatMap((sc) => sc.runes.map((r) => Object.assign({ school: sc.id, sc: sc.color }, r)));
+  window.V6R = all;
+  document.getElementById('v6-dots').innerHTML = D.account.runes.equipped.map((id) => `<i style="--sc:${all.find((x) => x.id === id).sc}"></i>`).join('');
+  const open = document.querySelector('.stage').dataset.open;
+  const h = document.querySelector(`.v6-h[data-h="${open}"]`);
+  if (h) h.classList.add('on');
+})();
+</script>

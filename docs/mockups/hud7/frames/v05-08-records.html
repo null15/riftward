@@ -1,0 +1,122 @@
+<!-- v05 Navigator's table, screen 08: Records. Knob 5 raises a glass panel on the table's right half; the chart slides
+     left. Each pin carries its record on an engraved brass plate screwed beside it: wins of runs and the fastest win
+     (965 s reads 16:05), or the best wave where nothing is won yet (8: 0 / 2 won, best 20 / 25), or No runs (9, 10).
+     The panel: the lifetime numbers, the heroes (runs, wins, kills, damage, best level, MVPs) and the recent runs (the
+     Adventure, the result, kills, gold, leaks, time, the top three heroes). The pointer is on the newest run, a loss on
+     Adventure 7: a loupe ring settles on stop 7. -->
+<style>
+.v5-rd { left: 940px; top: 20px; width: 960px; height: 970px; padding: 10px 20px 16px; z-index: 6; display: flex; flex-direction: column; }
+.v5-rd .rh { display: flex; align-items: center; gap: 14px; height: 54px; }
+.v5-life { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; margin-top: 8px; }
+.v5-lf { height: 78px; padding: 6px 12px; display: flex; flex-direction: column; justify-content: center; gap: 0; }
+.v5-lf .lb { display: flex; align-items: center; gap: 6px; color: var(--ink-2); white-space: nowrap; }
+.v5-lf .lb .ic { width: 20px; height: 20px; color: var(--accent); }
+.v5-lf .t-l { line-height: 1.1; }
+.v5-sec { margin-top: 8px; }
+.v5-sh { height: 40px; display: flex; align-items: center; gap: 12px; }
+.v5-tbl { display: flex; flex-direction: column; gap: 4px; }
+.v5-tr { height: 34px; padding: 0 12px 0 6px; display: grid; align-items: center; column-gap: 10px; }
+.v5-tr.hd { height: 28px; background: none; box-shadow: none; color: var(--ink-3); }
+.v5-heroes .v5-tr { grid-template-columns: 30px 1fr 96px 54px 54px 72px 80px 70px 46px; }
+.v5-tr .port { width: 28px; height: 28px; }
+.v5-tr .r { text-align: right; }
+.v5-tr .at { font-weight: 600; }
+.v5-runs .v5-tr { grid-template-columns: 34px 1fr 64px 64px 56px 64px 104px; height: 40px; }
+.v5-runs .v5-tr.hd { height: 28px; }
+.v5-runs .nd { width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; font: 700 19px/1.2 var(--f-text); color: var(--engrave); text-shadow: 0 1px 0 rgba(255, 244, 214, 0.6);
+  background: radial-gradient(circle at 35% 30%, rgba(255, 252, 232, 0.7), rgba(255, 252, 232, 0) 40%), url(tex/v05-brass-face.webp) 0 0 / 96px; box-shadow: inset 0 0 0 2px rgba(64, 40, 8, 0.8), 2px 3px 4px rgba(0, 0, 0, 0.5); }
+.v5-runs .heads { display: flex; gap: 4px; justify-content: flex-end; }
+.v5-runs .heads .port { width: 30px; height: 30px; }
+.v5-runs .v5-tr.hov { box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.75), 0 0 0 2px var(--accent-hi), 0 0 14px rgba(var(--accent-rgb), 0.45); }
+.stage[data-open=records] .v5-rose { display: none; }
+.v5-key { left: 30px; top: 810px; width: 880px; height: 72px; padding: 0 30px; display: flex; align-items: center; gap: 0; z-index: 4; }
+.v5-key > div { display: flex; flex-direction: column; justify-content: center; padding: 0 22px; white-space: nowrap; }
+.v5-key > div + div { box-shadow: inset 1px 0 0 rgba(90, 58, 14, 0.6), inset 2px 0 0 rgba(255, 244, 214, 0.5); }
+.v5-key .t-m { line-height: 1.15; }
+.won { color: var(--good); } .lost { color: var(--bad); }
+/* The record plates: engraved brass, screwed to the glass beside each pin. */
+.stage[data-skin=v05] .v5-bp.v5-tag { position: absolute; z-index: 3; width: 122px; height: 58px; padding: 4px 10px 4px 12px; display: flex; flex-direction: column; justify-content: center; gap: 0; border-radius: 3px; }
+.v5-tag .l1 { display: flex; align-items: center; gap: 6px; white-space: nowrap; font-weight: 600; }
+.v5-tag .ic { width: 17px; height: 17px; }
+.stage[data-skin=v05] .v5-bp.v5-tag.none { width: 98px; height: 36px; padding: 0 12px; align-items: center; }
+.v5-tag::after { content: ''; position: absolute; right: 4px; top: 4px; width: 7px; height: 7px; border-radius: 50%; background: radial-gradient(circle at 35% 35%, #fff4d6, #8a6428 70%), url(tex/v05-brass-face.webp); box-shadow: 0 1px 0 rgba(255, 245, 220, 0.5); }
+</style>
+<script>window.V5 = { view: [0.55, -45, 172], sel: 8, open: 'records', hide: ['cart', 'acct', 'gear'] };</script>
+<!--#include data-->
+<div class="stage" data-skin="v05" data-open="records">
+<!--#include v05-skin-->
+<!--#include v05-map-->
+  <span class="v5-ring sm" id="v5-ring7"></span>
+  <div class="v5-bp scr eng abs v5-key" data-box="record key" id="v5-key"></div>
+  <div id="tags"></div>
+
+  <div class="plate abs v5-rd v5-corners" data-box="records panel">
+    <div class="rh">
+      <span class="t-xl">Records</span>
+      <span class="chip"><svg class="ic c-acc"><use href="#i-check"/></svg>Highest cleared<span class="num bb">7</span></span>
+      <span class="chip"><svg class="ic c-gold"><use href="#i-star"/></svg><span class="num bb">1</span><span class="dim">prestige</span></span>
+      <div class="btn" style="margin-left:auto;height:46px;gap:8px;padding:0 10px"><svg class="ic" style="width:24px;height:24px"><use href="#i-gear"/></svg><span class="kcap">F10</span></div>
+    </div>
+    <div class="v5-life" id="life"></div>
+    <div class="v5-sec v5-heroes">
+      <div class="v5-sh"><span class="t-l">Heroes</span><span class="dim" style="margin-left:auto">By runs</span></div>
+      <div class="v5-tbl" id="heroes"></div>
+    </div>
+    <div class="v5-sec v5-runs">
+      <div class="v5-sh"><span class="t-l">Recent runs</span><span class="dim" style="margin-left:auto"><span class="num c-ink b">5</span> of <span class="num c-ink b">32</span></span></div>
+      <div class="v5-tbl" id="runs"></div>
+    </div>
+  </div>
+  <svg class="cursor" style="left:1540px;top:768px" viewBox="0 0 18 24"><use href="#i-cursor"/></svg>
+</div>
+<script>
+(() => {
+  const A = D.account, s = A.stats, whole = (n) => n.toLocaleString('en-US');
+  const compact = (n) => new Intl.NumberFormat('en-US', { notation: 'compact', maximumFractionDigits: 1 }).format(n);
+  const clock = (x) => `${Math.floor(x / 60)}:${String(Math.round(x % 60)).padStart(2, '0')}`;
+  const played = (x) => `${Math.floor(x / 3600)} h ${Math.floor((x % 3600) / 60)} m`;
+  const tiles = [
+    ['flag', 'Runs', whole(s.runs), `${s.wins} won, ${Math.round((100 * s.wins) / s.runs)}%`],
+    ['portal', 'Waves', whole(s.waves), `Best ${s.bestWave}`],
+    ['skull', 'Kills', whole(s.kills), `Best run ${whole(s.bestKills)}`],
+    ['sword', 'Damage', compact(s.damage), ''],
+    ['coins', 'Gold earned', compact(s.goldEarned), ''],
+    ['heart', 'Leaks', whole(s.leaks), ''],
+    ['xp', 'Levels trained', whole(s.levelsTrained), ''],
+    ['chest', 'Items', whole(s.itemsDropped), `${s.itemsMerged} merged`],
+    ['scroll', 'Contracts', whole(s.contractsWon), `${s.contractsFailed} failed`],
+    ['bolt', 'Time played', played(s.seconds), ''],
+  ];
+  const sub = (t) => t.replace(/(\d[\d,]*%?)/g, '<span class="num c-ink">$1</span>');
+  document.getElementById('life').innerHTML = tiles.map(([ic, lb, v, sb]) => `<div class="well v5-lf"><span class="lb"><svg class="ic"><use href="#i-${ic}"/></svg>${lb}</span>
+    <span class="t-l num">${v}</span>${sb ? `<span class="dim">${sub(sb)}</span>` : ''}</div>`).join('');
+  const H = [...A.heroes].sort((a, b) => b.runs - a.runs);
+  document.getElementById('heroes').innerHTML = `<div class="v5-tr hd"><span></span><span>Hero</span><span>Attack</span><span class="r">Runs</span><span class="r">Wins</span><span class="r">Kills</span><span class="r">Damage</span><span class="r">Best lv</span><span class="r">MVP</span></div>` +
+    H.map((h) => `<div class="well v5-tr"><span class="port hd-${h.heroId}"></span><span class="b">${h.name}</span><span class="at at-${h.attackType}">${h.attackName}</span>
+      <span class="r num">${h.runs}</span><span class="r num">${h.wins}</span><span class="r num">${whole(h.kills)}</span><span class="r num">${compact(h.damage)}</span><span class="r num">${h.bestLevel}</span><span class="r num bb">${h.mvps}</span></div>`).join('');
+  document.getElementById('runs').innerHTML = `<div class="v5-tr hd"><span></span><span>Result</span><span class="r">Kills</span><span class="r">Gold</span><span class="r">Leaks</span><span class="r">Time</span><span class="r">Top heroes</span></div>` +
+    A.history.slice(0, 5).map((r, i) => `<div class="well v5-tr${i === 0 ? ' hov' : ''}"><span class="nd num">${r.tier}</span>
+      <span class="${r.won ? 'won' : 'lost'} b">${r.reason.replace(/\.$/, '').replace(/(\d+)/g, '<span class="num">$1</span>')}</span>
+      <span class="r num">${whole(r.kills)}</span><span class="r num">${whole(r.gold)}</span><span class="r num">${r.leaks}</span><span class="r num">${clock(r.seconds)}</span>
+      <span class="heads">${r.heroes.slice(0, 3).map((h) => `<span class="port hd-${h.heroId}"></span>`).join('')}</span></div>`).join('');
+  // A plate beside every pin: wins of runs, then the fastest win or the best wave.
+  const at = { 1: [-61, 34], 2: [-61, 34], 3: [-61, 34], 4: [-61, 34], 5: [-109, 34], 6: [-61, 34], 7: [-61, -114], 8: [-61, -122], 9: [-49, -67], 10: [-49, -67] };
+  document.getElementById('tags').innerHTML = A.ladder.map((t) => {
+    const [x, y] = window.V5S(t.tier), [dx, dy] = at[t.tier];
+    const pos = `left:${(x + dx).toFixed(0)}px;top:${(y + dy).toFixed(0)}px`;
+    if (t.runs === 0) return `<div class="v5-bp eng v5-tag none" data-box="record ${t.tier}" style="${pos}"><span class="b">No runs</span></div>`;
+    const l2 = t.wins > 0 ? `<span class="l1"><svg class="ic"><use href="#hourglass"/></svg><span class="num">${clock(t.fastestWin)}</span></span>`
+      : `<span class="l1">Best <span class="num">${t.bestWave}</span> / <span class="num">25</span></span>`;
+    return `<div class="v5-bp eng v5-tag" data-box="record ${t.tier}" style="${pos}"><span class="l1"><svg class="ic"><use href="#i-flag"/></svg><span class="num bb">${t.wins}</span> / <span class="num">${t.runs}</span> won</span>${l2}</div>`;
+  }).join('');
+  // The chart's key: the bests across the ladder.
+  const won = A.ladder.filter((t) => t.wins > 0), fast = won.reduce((a, b) => (b.fastestWin < a.fastestWin ? b : a));
+  const most = A.ladder.reduce((a, b) => (b.runs > a.runs ? b : a));
+  const wins = A.ladder.reduce((a, t) => a + t.wins, 0);
+  document.getElementById('v5-key').innerHTML = `<div><span class="dim">Fastest win</span><span class="t-m"><span class="num">${clock(fast.fastestWin)}</span> <span class="dim">Adventure</span> <span class="num">${fast.tier}</span></span></div>
+    <div><span class="dim">Most runs</span><span class="t-m"><span class="num">${most.runs}</span> <span class="dim">Adventure</span> <span class="num">${most.tier}</span></span></div>
+    <div><span class="dim">Won</span><span class="t-m"><span class="num">${won.length}</span> <span class="dim">of</span> <span class="num">10</span> <span class="dim">Adventures</span></span></div>`;
+  const [x, y] = window.V5S(7);
+  const ring = document.getElementById('v5-ring7'); ring.style.left = x + 'px'; ring.style.top = y + 'px';
+})();
+</script>

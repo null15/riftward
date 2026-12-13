@@ -1,0 +1,112 @@
+<!-- v06 Frosted acrylic over a dusk map, screen 03: Adventure. The camp is the dusk map of The Crossroads with the road
+     as a glowing S from the Ward to the rift. Adventure 8, the open stop, is chosen: its dossier is a bottom sheet of
+     frosted acrylic that rises behind the dock (threat, affixes, the 25 waves lit to the best wave, the record), with
+     Close on its left and Begin on its right; the map's camera lifts the road into the free space above it. The
+     pointer rests on Adventure 9, locked. -->
+<!--#include data-->
+<!--#include v06-skin-->
+<style>
+.v6-sheet { left: 40px; top: 652px; width: 1840px; height: 428px; border-radius: 40px 40px 0 0; border-bottom: 0; padding: 0 28px; z-index: 6; }
+.stage > .v6-sheet { z-index: 6; }
+.v6-sheet .v6-hd { position: absolute; left: 32px; right: 32px; top: 26px; height: 56px; }
+.v6-sheet .open-chip .ic { color: var(--accent-hi); }
+.v6-sheet .body { position: absolute; left: 32px; right: 32px; top: 96px; height: 196px; display: grid; grid-template-columns: 540px 700px minmax(0, 1fr); gap: 28px; }
+.cap6 { height: 30px; display: flex; align-items: center; gap: 10px; color: var(--ink-2); white-space: nowrap; }
+.cap6 .v { margin-left: auto; }
+.stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+.st6 { height: 80px; padding: 8px 18px; display: flex; flex-direction: column; justify-content: center; }
+.aff { margin-top: 10px; height: 56px; padding: 0 18px; display: flex; align-items: center; gap: 10px; }
+.aff .pip { width: 40px; height: 14px; border-radius: 7px; }
+.wtl { position: relative; height: 146px; }
+.wtl .segs { position: absolute; left: 22px; right: 22px; top: 58px; display: grid; grid-template-columns: repeat(25, 1fr); gap: 4px; align-items: end; }
+.wtl .sg { height: 14px; border-radius: 7px; }
+.wtl .sg.off { background: url(tex/v06-frost.webp) 0 0 / 512px, rgba(255, 255, 255, 0.1); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.1); }
+.wtl .sg.mk { height: 26px; }
+.wtl .ico { position: absolute; top: 20px; width: 26px; height: 26px; margin-left: -13px; display: grid; place-items: center; }
+.wtl .ico .ic { width: 22px; height: 22px; filter: drop-shadow(0 1px 2px rgba(2, 10, 20, 0.6)); }
+.wtl .nums { position: absolute; left: 22px; right: 22px; top: 94px; height: 28px; }
+.wtl .nums span { position: absolute; transform: translateX(-50%); color: var(--ink-3); }
+.wtl .nums span.hi { color: var(--ink); font-weight: 700; }
+.rec { height: 146px; padding: 8px 24px; display: grid; grid-template-columns: auto 1fr; align-content: center; column-gap: 18px; row-gap: 4px; }
+.rec .lb { color: var(--ink-2); white-space: nowrap; }
+.rec .v { text-align: right; white-space: nowrap; }
+.foot6 { position: absolute; left: 24px; right: 24px; bottom: 24px; height: 80px; display: flex; align-items: center; }
+.foot6 .btn { height: 64px; }
+.foot6 .go { margin-left: auto; width: 272px; padding: 0 26px 0 12px; justify-content: space-between; }
+.foot6 .go .ic { width: 26px; height: 26px; }
+.tip9 { width: 330px; }
+.tip9 .pointer { left: 157px; top: -8px; transform: rotate(225deg); }
+</style>
+<script>window.V6 = { fit: [60, 128, 1860, 640], sel: 8, hover: 9 };</script>
+<div class="stage" data-skin="v06" data-open="adventure">
+<!--#include v06-map-->
+
+  <div class="plate abs v6-sheet" data-box="dossier" data-under>
+    <span class="v6-grab"></span>
+    <div class="v6-hd">
+      <span class="t-xl">Adventure <span class="num">8</span></span>
+      <span class="chip open-chip"><svg class="ic"><use href="#i-portal"/></svg>Open</span>
+      <span class="dim">The Crossroads</span>
+      <span class="row dim" style="margin-left:auto;gap:8px"><span class="kcap">&larr;</span><span class="kcap">&rarr;</span><span style="margin-left:4px">Other Adventures</span></span>
+    </div>
+    <div class="body">
+      <div>
+        <div class="cap6"><svg class="ic s20"><use href="#i-skull"/></svg><span>Threat</span></div>
+        <div class="stats">
+          <div class="well st6"><span class="dim">Enemy HP</span><span class="t-l num">&times;1.62</span></div>
+          <div class="well st6"><span class="dim">Enemies</span><span class="t-l num">+14%</span></div>
+          <div class="well st6"><span class="dim">Waves</span><span class="t-l num">25</span></div>
+        </div>
+        <div class="well aff">
+          <span class="dim">Affixes</span>
+          <span class="row" style="gap:6px;margin-left:10px" id="pips"></span>
+          <span style="margin-left:auto"><span class="t-m num">5</span> <span class="dim">of</span> <span class="t-m num">5</span></span>
+        </div>
+      </div>
+      <div>
+        <div class="cap6"><svg class="ic s20"><use href="#v6-wave"/></svg><span>Waves</span><span class="v">Best <span class="num c-ink bb">20</span> / <span class="num">25</span></span></div>
+        <div class="well wtl" id="wtl"></div>
+      </div>
+      <div>
+        <div class="cap6"><svg class="ic s20"><use href="#i-flag"/></svg><span>Record</span></div>
+        <div class="well rec">
+          <span class="lb">Runs</span><span class="v t-m num">2</span>
+          <span class="lb">Wins</span><span class="v t-m num">0</span>
+          <span class="lb">Fastest win</span><span class="v t-m dim">None yet</span>
+          <span class="lb">Last run</span><span class="v c-bad b">Lost on wave <span class="num">21</span></span>
+        </div>
+      </div>
+    </div>
+    <div class="foot6">
+      <div class="btn"><span class="k">Esc</span><span>Close</span></div>
+      <div class="btn primary go"><span class="k">Enter</span><span>Begin</span><svg class="ic"><use href="#i-play"/></svg></div>
+    </div>
+  </div>
+
+  <div class="tip tip9" id="tip9" data-box="stop 9 tooltip">
+    <div class="th"><span class="t-m">Adventure <span class="num">9</span></span><span class="chip" style="margin-left:auto"><svg class="ic"><use href="#i-lock"/></svg>Locked</span></div>
+    <div class="ln" style="margin-top:8px"><span class="c-bad b">Clear Adventure <span class="num">8</span> first</span></div>
+    <span class="pointer"></span>
+  </div>
+  <svg class="cursor" id="cur" viewBox="0 0 18 24"><use href="#i-cursor"/></svg>
+</div>
+<script>
+(() => {
+  const best = 20, el = document.getElementById('wtl');
+  const mark = { 5: ['elite', '#ff9d5c'], 15: ['elite', '#ff9d5c'], 10: ['i-skull', '#f2f5f7'], 20: ['i-skull', '#f2f5f7'], 25: ['i-crest', '#c9a2ff'] };
+  let segs = '', icons = '', nums = '';
+  for (let w = 1; w <= 25; w++) {
+    const m = mark[w];
+    const c = w <= best ? (m ? m[1] : 'var(--accent)') : null;
+    segs += `<span class="sg${m ? ' mk' : ''}${c ? ' fill' : ' off'}"${c ? ` style="--c:${c}"` : ''}></span>`;
+    if (m) icons += `<span class="ico" style="left:calc(22px + (100% - 44px) * ${(w - 0.5) / 25})"><svg class="ic" style="color:${m[1]}"><use href="#${m[0]}"/></svg></span>`;
+    if (w === 1 || w % 5 === 0) nums += `<span class="num${w === best ? ' hi' : ''}" style="left:${((w - 0.5) / 25) * 100}%">${w}</span>`;
+  }
+  el.innerHTML = `<div class="segs">${segs}</div>${icons}<div class="nums">${nums}</div>`;
+  document.getElementById('pips').innerHTML = Array.from({ length: 5 }, () => '<span class="pip fill" style="--c:var(--warn)"></span>').join('');
+  // The tooltip stands over stop 9, the pointer on its bead.
+  const [x, y] = window.V6S(9), t = document.getElementById('tip9');
+  t.style.left = `${x - 165}px`; t.style.top = `${y + 44}px`;
+  const c = document.getElementById('cur'); c.style.left = `${x + 4}px`; c.style.top = `${y + 2}px`;
+})();
+</script>

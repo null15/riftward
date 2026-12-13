@@ -1,0 +1,154 @@
+<!-- v01 Graphite (the control), screen 04: Runes. Round 6's 03 camp with round 6's 04 Runes page in place of 03's
+     tray. The Runes sheet rises from the bottom edge over three quarters of the screen; the map slides up so a strip
+     with stops 7 to 9 stays above it, and the Begin flag stands over Adventure 8 (Enter). Inside the sheet, 04's deck:
+     the collection on the left (filter by school, Ward open, owned first, Q and E step the school), the hand on the
+     right (8 runes, Clear, capacity 8 / 12 with 4 free, the rows by school). The pointer rests on Bulwark: the card
+     lifts with "+ Add", the hand previews it as a dashed row and the capacity bar stripes the two cells it would take. -->
+<style>
+.v1-sheet { top: 304px; padding: 16px 24px 20px; display: flex; gap: 0; }
+.stage[data-open=runes] .c3-h.left, .stage[data-open=runes] .c3-h.right { top: 128px; }
+.c3-traytab { left: 50%; top: 246px; transform: translateX(-50%); height: 58px; padding: 0 20px; border-radius: 12px 12px 0 0; border-bottom: 0; }
+.c3-traytab::after { content: ''; position: absolute; left: 1px; right: 1px; bottom: -3px; height: 6px; background: var(--body) 0 0 / 512px; }
+.c3-flag8 { left: 1033px; top: 73px; padding-left: 14px; gap: 10px; }
+.c3-flag8 .btn.primary { width: 156px; padding-left: 40px; }
+.c3-flag8::before { left: 70px; bottom: -8px; top: auto; border-right: 1px solid var(--shadow); border-bottom: 1px solid var(--shadow); }
+
+/* the two regions of the sheet: the collection and the hand, a groove between */
+.v1-coll { position: relative; width: 1226px; flex: none; }
+.v1-split { width: 0; margin: 0 22px; border-left: 1px solid rgba(0, 0, 0, 0.7); border-right: 1px solid rgba(255, 255, 255, 0.07); }
+.v1-hand { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.ph { display: flex; align-items: center; gap: 14px; height: 48px; flex: none; }
+.ph .end { margin-left: auto; display: flex; align-items: center; gap: 10px; }
+.seg { display: flex; align-items: center; gap: 6px; margin-left: 10px; }
+.seg .btn { height: 44px; padding: 0 12px; gap: 8px; }
+.seg .btn .ic { width: 20px; height: 20px; }
+.seg .btn .num { color: var(--ink-2); font-weight: 600; }
+.seg .btn.on { color: var(--ink); }
+.seg .btn.on .num { color: var(--ink); }
+.seg .kcap { flex: none; }
+
+/* the collection: 04's cards, five across, three rows, a scroll track */
+.grid { position: absolute; left: 0; right: 24px; top: 62px; bottom: 0; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); grid-template-rows: repeat(3, minmax(0, 1fr)); gap: 14px; }
+.track { position: absolute; right: 0; top: 62px; bottom: 0; width: 10px; border-radius: 5px; }
+.track .thumb { position: absolute; left: 1px; right: 1px; top: 0; height: 80%; border-radius: 4px; }
+.rc { position: relative; display: flex; flex-direction: column; padding: 0 0 10px; border-radius: 6px; min-width: 0;
+  background: var(--well) 0 0 / 256px; box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.7), 0 1px 0 rgba(255, 255, 255, 0.07), 0 6px 14px rgba(0, 0, 0, 0.35); }
+.rc .art { position: relative; height: 66px; margin: 6px 6px 0; border-radius: 4px; display: grid; place-items: center; flex: none;
+  background: url(tex/grain.webp) 0 0 / 256px, radial-gradient(circle at 50% 60%, color-mix(in srgb, var(--sc) 55%, #10161c), color-mix(in srgb, var(--sc) 14%, #0b0f13) 75%); background-blend-mode: overlay;
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.6), inset 0 -10px 18px rgba(0, 0, 0, 0.35); }
+.rc .art .big { width: 44px; height: 44px; color: color-mix(in srgb, var(--sc) 45%, #ffffff); filter: drop-shadow(0 0 10px color-mix(in srgb, var(--sc) 80%, transparent)) drop-shadow(0 2px 2px #000); }
+.rc .gem { position: absolute; left: 6px; top: 6px; width: 40px; height: 40px; border-radius: 20px; display: grid; place-items: center;
+  background: var(--well) 0 0 / 256px; box-shadow: 0 0 0 2px var(--sc), 0 0 0 3px rgba(0, 0, 0, 0.8), 0 2px 6px rgba(0, 0, 0, 0.7); }
+.rc .badge2 { position: absolute; right: 6px; top: 6px; height: 28px; padding: 0 8px; border-radius: 4px; display: flex; align-items: center; gap: 4px;
+  background: url(tex/grain.webp) 0 0 / 256px, var(--accent); background-blend-mode: overlay; color: #06231e; font: 600 16px/1.2 var(--f-text); box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.7); }
+.rc .badge2 .ic { width: 16px; height: 16px; }
+.rc .nm { margin: 6px 12px 2px; font: 700 23px/1.25 var(--f-text); white-space: nowrap; }
+.rc .para { margin: 0 12px; line-height: 1.2; }
+.rc .unl { margin: auto 12px 0; display: flex; align-items: center; gap: 6px; color: var(--ink-2); font-weight: 600; white-space: nowrap; }
+.rc .unl .ic { width: 18px; height: 18px; }
+.rc.hand { box-shadow: inset 0 0 0 2px rgba(var(--accent-rgb), 0.85), 0 6px 14px rgba(0, 0, 0, 0.35); }
+.rc.lock .art { filter: grayscale(1) brightness(0.6); }
+.rc.lock .nm, .rc.lock .para { opacity: 0.55; }
+.rc.hover { transform: translateY(-6px); box-shadow: inset 0 0 0 2px #e9f3f7, 0 0 0 1px #000, 0 14px 26px rgba(0, 0, 0, 0.7), 0 0 22px rgba(var(--accent-rgb), 0.35); z-index: 2; }
+.rc .add { position: absolute; right: 10px; bottom: 10px; height: 32px; padding: 0 12px 0 8px; display: flex; align-items: center; gap: 4px; border-radius: 4px;
+  background: url(tex/grain.webp) 0 0 / 256px, var(--accent); background-blend-mode: overlay; color: #06231e; font: 600 19px/1.2 var(--f-text); box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.7), 0 0 12px rgba(var(--accent-rgb), 0.5); }
+.cost { display: grid; place-items: center; font: 700 23px/1.15 var(--f-text); color: var(--sc); }
+.cost.give { color: var(--good); }
+
+/* the hand: the capacity on one line, then the rows by school */
+.capb { margin: 10px 0 10px; height: 56px; flex: none; padding: 0 16px; display: flex; align-items: center; gap: 14px; }
+.capb .t-l { line-height: 1.1; }
+.cells { flex: 1; display: flex; gap: 4px; }
+.cells .c { flex: 1; height: 18px; border-radius: 3px; background: var(--face) 0 0 / 256px; box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.9), 0 0 0 1px rgba(0, 0, 0, 0.55); }
+.cells .c.on { background: url(tex/grain.webp) 0 0 / 256px, var(--accent); background-blend-mode: overlay; box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35), 0 0 0 1px rgba(0, 0, 0, 0.7); }
+.cells .c.pre { background: url(tex/grain.webp) 0 0 / 256px, repeating-linear-gradient(135deg, rgba(var(--accent-rgb), 0.75) 0 5px, rgba(var(--accent-rgb), 0.18) 5px 10px); background-blend-mode: overlay;
+  box-shadow: inset 0 0 0 1px var(--accent-hi), 0 0 8px rgba(var(--accent-rgb), 0.5); }
+.hl { display: flex; flex-direction: column; gap: 6px; }
+.hr { position: relative; min-height: 61px; display: flex; align-items: center; gap: 12px; padding: 5px 10px 5px 12px; }
+.hr::before { content: ''; position: absolute; left: 0; top: 6px; bottom: 6px; width: 4px; border-radius: 0 2px 2px 0; background: url(tex/grain.webp) 0 0 / 256px, var(--sc); background-blend-mode: overlay; }
+.hr .ct { width: 42px; height: 42px; border-radius: 21px; flex: none; display: grid; place-items: center; background: var(--face) 0 0 / 256px; box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.7), inset 0 1px 0 rgba(255, 255, 255, 0.1); }
+.hr .hb { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 0; }
+.hr .hn { display: flex; align-items: center; gap: 8px; }
+.hr .hn .ic { width: 22px; height: 22px; color: var(--sc); }
+.hr .hn .t-m { line-height: 1.15; }
+.hr .fx { display: flex; flex-wrap: wrap; column-gap: 14px; }
+.hr .fx .para { line-height: 1.2; }
+.hr .xx { width: 28px; height: 28px; display: grid; place-items: center; color: var(--ink-3); flex: none; }
+.hr .xx .ic { width: 16px; height: 16px; }
+.hr.ghost { background: linear-gradient(rgba(var(--accent-rgb), 0.12), rgba(var(--accent-rgb), 0.12)), var(--well) 0 0 / 256px; border-radius: 4px; outline: 2px dashed rgba(var(--accent-rgb), 0.8); outline-offset: -2px; }
+.hr.ghost .tag { flex: none; color: var(--accent-hi); font-weight: 600; }
+</style>
+<script>window.C3 = { view: [1, -60, -155], sel: 8, open: 'runes' };</script>
+<!--#include data-->
+<div class="stage" data-skin="graphite" data-open="runes" id="stage">
+<!--#include v01-map-->
+
+  <div class="plate c3-flag c3-flag8" data-box="begin flag">
+    <span class="t-m">Adventure <span class="num">8</span></span>
+    <div class="btn primary"><span class="k">Enter</span>Begin</div>
+  </div>
+
+  <div class="plate c3-tab c3-traytab" data-box="sheet tab"><span class="kcap">2</span><span class="t-m">Runes</span><svg class="ic s24 dim"><use href="#arrow" transform="rotate(90 12 12)"/></svg><span class="kcap">Esc</span></div>
+  <div class="plate c3-dr bottom v1-sheet" data-box="runes sheet">
+    <div class="v1-coll" id="coll"></div>
+    <div class="v1-split"></div>
+    <div class="v1-hand" id="hand"></div>
+  </div>
+  <svg class="cursor" style="left:884px;top:432px" viewBox="0 0 18 24"><use href="#i-cursor"/></svg>
+</div>
+<script>
+(() => {
+  const A = D.account, schools = A.runes.schools;
+  const S = Object.fromEntries(schools.map((s) => [s.id, s.color]));
+  const SCHOOL_ICON = { coffers: 'i-coins', command: 'i-crest', ward: 'i-shield', rift: 'i-portal' };
+  const RUNES = {};
+  for (const s of schools) for (const r of s.runes) RUNES[r.id] = Object.assign({}, r, { school: s.id });
+  const ic = (id, cls = '') => `<svg class="ic ${cls}"><use href="#${id}"/></svg>`;
+  const minus = (t) => t.replace(/(^|[\s(])-(\d)/g, '$1−$2');
+  const lines = (t) => (t ? t.split(/(?<=\.)\s+/).map((x) => minus(x.replace(/\.$/, ''))) : []);
+  const costHtml = (r) => r.cost < 0 ? `<span class="cost give num">+${-r.cost}</span>` : `<span class="cost num">${r.cost}</span>`;
+  const FILTER = 'ward', HOVER = 'bulwark';
+
+  // The collection: the school filter (Q and E step it), owned first, 5 x 3 cards and a scroll track.
+  const seg = `<div class="seg"><span class="kcap">Q</span><div class="btn"><span>All</span><span class="num">${A.runes.owned} / ${A.runes.total}</span></div>` + schools.map((s) => {
+    const own = s.runes.filter((r) => r.owned).length;
+    return `<div class="btn${s.id === FILTER ? ' on' : ''}">${ic(SCHOOL_ICON[s.id])}<span>${s.name}</span><span class="num">${own} / ${s.runes.length}</span></div>`;
+  }).join('') + '<span class="kcap">E</span></div>';
+  const school = schools.find((s) => s.id === FILTER);
+  const order = [...school.runes.filter((r) => r.equipped), ...school.runes.filter((r) => r.owned && !r.equipped), ...school.runes.filter((r) => !r.owned)];
+  const card = (r) => {
+    const R = RUNES[r.id], lock = !r.owned, state = r.equipped ? ' hand' : lock ? ' lock' : r.id === HOVER ? ' hover' : '';
+    return `<div class="rc${state}" style="--sc:${S[R.school]}">
+      <div class="art">${ic(lock ? 'i-lock' : 'i-' + r.icon, 'big')}</div>
+      <span class="gem">${costHtml(R)}</span>
+      ${r.equipped ? `<span class="badge2">${ic('i-check')}<span>In hand</span></span>` : ''}
+      <span class="nm">${r.name}</span>
+      ${lines(r.text).map((t) => `<span class="para c-good">${t}</span>`).join('')}
+      ${lines(r.drawback).map((t) => `<span class="para c-bad">${t}</span>`).join('')}
+      ${lock ? `<span class="unl">${ic('i-lock')}<span>${r.unlock.replace(/\.$/, '')}</span></span>` : ''}
+      ${r.id === HOVER ? '<span class="add"><span>+ Add</span></span>' : ''}
+    </div>`;
+  };
+  document.getElementById('coll').innerHTML = `<div class="ph"><span class="t-l">Collection</span>${seg}<span class="end"><span class="chip"><span class="dim">Owned first</span></span></span></div>
+    <div class="grid">${order.slice(0, 15).map(card).join('')}</div>
+    <div class="well track"><div class="thumb fill" style="--c:${S[FILTER]}"></div></div>`;
+
+  // The hand: in school order, the hovered card previewed in its place; the capacity stripes its two cells.
+  const hand = A.runes.equipped.map((id) => RUNES[id]);
+  const rank = { coffers: 0, command: 1, ward: 2, rift: 3 };
+  const rows = [...hand, Object.assign({}, RUNES[HOVER], { ghost: true })].sort((a, b) => rank[a.school] - rank[b.school]);
+  const row = (r) => `<div class="${r.ghost ? '' : 'well '}hr${r.ghost ? ' ghost' : ''}" style="--sc:${S[r.school]}">
+      <span class="ct">${costHtml(r)}</span>
+      <div class="hb"><div class="hn">${ic('i-' + r.icon)}<span class="t-m">${r.name}</span></div>
+        <div class="fx">${lines(r.text).map((t) => `<span class="para c-good">${t}</span>`).join('')}${lines(r.drawback).map((t) => `<span class="para c-bad">${t}</span>`).join('')}</div></div>
+      ${r.ghost ? '' : `<span class="xx">${ic('clear')}</span>`}
+    </div>`;
+  const cells = [];
+  for (let i = 0; i < A.runes.capacity; i++) cells.push(`<span class="c${i < A.runes.used ? ' on' : i < A.runes.used + RUNES[HOVER].cost ? ' pre' : ''}"></span>`);
+  document.getElementById('hand').innerHTML = `<div class="ph"><span class="t-l">Hand</span><span class="chip"><span class="num">${hand.length}</span><span class="dim">runes</span></span>
+      <span class="end"><div class="btn sm">${ic('clear')}<span>Clear</span></div></span></div>
+    <div class="well capb"><span class="t-l num">${A.runes.used}</span><span class="t-l dim">/ <span class="num">${A.runes.capacity}</span></span><span class="dim">capacity</span>
+      <div class="cells">${cells.join('')}</div><span class="t-l num c-acc">${A.runes.free}</span><span class="dim">free</span></div>
+    <div class="hl">${rows.map(row).join('')}</div>`;
+})();
+</script>

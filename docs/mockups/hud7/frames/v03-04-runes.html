@@ -1,0 +1,154 @@
+<!-- v03 Cartographer's blueprint, screen 04: Runes (round 6's 04 page as a drafting sheet). Key 2 or the Runes tab
+     slides a drafting sheet over the blueprint from the left; the map moves into the strip on the right, so the end of
+     the road (8 to the rift) stays in view. The sheet has a drawing border: the collection on the left (index tabs by
+     school with owned counts, Owned first, the cards with cost, icon, name, bonus and drawback, "In hand" on runes in
+     the hand, a locked rune with its unlock), the hand on the right as rows by school, and in the corner the title
+     block: the capacity (8 / 12, 4 free, twelve cells), the chosen Adventure and Begin (Enter). The pointer is on
+     Bulwark: the card lifts with "+ Add", the hand previews it as a dashed row and the title block hatches the two
+     cells it would take. -->
+<style>
+.v3-rsheet { width: 1380px; }
+.v3-dframe { position: absolute; left: 16px; top: 16px; right: 16px; bottom: 16px; border: 2px solid rgba(22, 40, 64, 0.62); pointer-events: none; }
+.v3-dframe::after { content: ''; position: absolute; left: 4px; top: 4px; right: 4px; bottom: 4px; border: 1px solid rgba(22, 40, 64, 0.3); }
+.v3-coll { position: absolute; left: 38px; top: 30px; width: 846px; bottom: 30px; }
+.v3-coll .ph { height: 56px; display: flex; align-items: center; gap: 14px; }
+.ftabs { position: absolute; left: 0; top: 66px; right: 0; height: 46px; display: flex; align-items: flex-end; gap: 6px; padding-left: 2px; }
+.ftabs::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; border-top: 1.5px solid rgba(22, 40, 64, 0.55); }
+.stage[data-skin=v03] .ftabs .btn { height: 42px; padding: 0 13px; gap: 7px; border-radius: 4px 4px 0 0; border-bottom: 0; box-shadow: inset 0 1px 0 #fff, 0 -1px 2px rgba(8, 26, 54, 0.12); }
+.ftabs .btn .ic { width: 20px; height: 20px; }
+.ftabs .btn .num { color: var(--ink-2); font-weight: 600; }
+.stage[data-skin=v03] .ftabs .btn.on { height: 46px; z-index: 1; background: var(--well) 0 0 / 256px; border-color: rgba(22, 40, 64, 0.65); box-shadow: inset 0 3px 0 var(--sc-ward), inset 0 1px 0 #fff; }
+.ftabs .btn.on .num { color: var(--ink); }
+.grid { position: absolute; left: 0; right: 24px; top: 128px; bottom: 0; display: grid; grid-template-columns: repeat(3, 1fr); grid-template-rows: repeat(5, 1fr); gap: 12px; }
+.track { position: absolute; right: 2px; top: 128px; bottom: 0; width: 10px; }
+.track .thumb { position: absolute; left: 2px; right: 2px; top: 0; height: 82%; border-radius: 1px; }
+.rc { position: relative; display: flex; flex-direction: column; gap: 2px; padding: 10px 12px 8px 16px; }
+.rc::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 5px; background: url(tex/v03-grain.webp) 0 0 / 256px, var(--sc); background-blend-mode: overlay; border-radius: 2px 0 0 2px; }
+.rc .top { display: flex; align-items: center; gap: 8px; height: 40px; margin-bottom: 2px; }
+.rc .gem { width: 38px; height: 38px; flex: none; border-radius: 50%; display: grid; place-items: center; background: url(tex/v03-card.webp) 0 0 / 256px;
+  box-shadow: inset 0 0 0 2px var(--sc), inset 0 0 0 4px rgba(255, 255, 255, 0.9), inset 0 0 0 5px color-mix(in srgb, var(--sc) 45%, transparent); }
+.cost { font: 700 23px/1.15 var(--f-text); color: var(--sc); }
+.cost.give { color: var(--good); }
+.rc .top .ic { width: 24px; height: 24px; color: var(--sc); }
+.rc .nm { font: 700 23px/1.25 var(--f-text); white-space: nowrap; }
+.rc .para { line-height: 1.2; font-weight: 600; }
+.rc .unl { margin-top: auto; display: flex; align-items: center; gap: 6px; color: var(--ink-2); font-weight: 600; white-space: nowrap; }
+.rc .unl .ic { width: 18px; height: 18px; }
+.rc .inh { position: absolute; right: 10px; bottom: 10px; height: 28px; padding: 0 8px; border-radius: 2px; display: flex; align-items: center; gap: 4px; color: #f3f8ff; font: 600 16px/1.2 var(--f-text);
+  background: url(tex/v03-ink.webp) 0 0 / 256px; box-shadow: inset 0 0 0 1px rgba(236, 245, 255, 0.5); }
+.rc .inh .ic { width: 16px; height: 16px; }
+.stage[data-skin=v03] .rc.hand { box-shadow: inset 0 0 0 2px var(--accent), inset 0 2px 3px rgba(18, 40, 70, 0.12); }
+.rc.lock .top .ic, .rc.lock .nm, .rc.lock .para { opacity: 0.5; }
+.rc.lock .gem { filter: grayscale(1); opacity: 0.6; }
+.stage[data-skin=v03] .rc.hover { transform: translateY(-7px) rotate(-0.6deg); z-index: 2; background: var(--well) 0 0 / 256px;
+  box-shadow: inset 0 0 0 2px var(--accent), 0 3px 0 rgba(14, 34, 62, 0.25), 0 16px 26px rgba(6, 24, 52, 0.38); }
+.stage[data-skin=v03] .rc .btn.primary.add { position: absolute; right: 10px; bottom: 10px; height: 34px; padding: 0 12px; font: 600 19px/1.2 var(--f-text); }
+
+.v3-hand { position: absolute; left: 904px; top: 30px; width: 440px; bottom: 30px; display: flex; flex-direction: column; }
+.v3-hand .ph { height: 56px; display: flex; align-items: center; gap: 12px; }
+.v3-hand .ph .end { margin-left: auto; }
+.hl { display: flex; flex-direction: column; gap: 6px; margin-top: 10px; }
+.hr { position: relative; min-height: 60px; display: flex; align-items: center; gap: 10px; padding: 6px 8px 6px 14px; }
+.hr::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 5px; background: url(tex/v03-grain.webp) 0 0 / 256px, var(--sc); background-blend-mode: overlay; border-radius: 2px 0 0 2px; }
+.hr .ct { width: 38px; height: 38px; flex: none; border-radius: 50%; display: grid; place-items: center; background: url(tex/v03-card.webp) 0 0 / 256px;
+  box-shadow: inset 0 0 0 2px var(--sc), inset 0 0 0 4px rgba(255, 255, 255, 0.9); }
+.hr .hb { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.hr .hn { display: flex; align-items: center; gap: 8px; }
+.hr .hn .ic { width: 22px; height: 22px; color: var(--sc); }
+.hr .hn .t-m { line-height: 1.15; }
+.hr .fx { display: flex; flex-wrap: wrap; column-gap: 12px; }
+.hr .fx .para { line-height: 1.2; font-weight: 600; }
+.hr .xx { width: 28px; height: 28px; display: grid; place-items: center; color: var(--ink-3); flex: none; }
+.hr .xx .ic { width: 16px; height: 16px; }
+.hr.v3-ghost { padding-left: 14px; }
+.hr .tag { flex: none; color: var(--accent); font-weight: 600; }
+
+/* the title block: the drawing's corner, ruled into cells */
+.v3-tblock { position: absolute; right: 0; bottom: 0; width: 440px; height: 248px; display: grid; grid-template-rows: 84px 50px 1fr; }
+.stage[data-skin=v03] .v3-tblock { box-shadow: inset 0 0 0 2px rgba(22, 40, 64, 0.62), inset 0 2px 3px rgba(18, 40, 70, 0.1); }
+.v3-tblock > div { display: flex; box-shadow: inset 0 -1px 0 rgba(22, 40, 64, 0.45); }
+.v3-tblock > div:last-child { box-shadow: none; }
+.v3-tblock .c { display: flex; flex-direction: column; justify-content: center; padding: 0 16px; box-shadow: inset -1px 0 0 rgba(22, 40, 64, 0.45); }
+.v3-tblock .c:last-child { box-shadow: none; }
+.v3-tblock .t-xl { line-height: 1.05; }
+.cells { display: flex; gap: 4px; align-items: center; flex: 1; padding: 0 16px; }
+.cells .k3 { flex: 1; height: 20px; border-radius: 1px; }
+.cells .k3.off { background: url(tex/v03-well.webp) 0 0 / 256px; box-shadow: inset 0 0 0 1px rgba(22, 40, 64, 0.5); }
+.cells .k3.on { box-shadow: inset 0 0 0 1px rgba(8, 20, 40, 0.3); }
+.cells .k3.v3-hatch { box-shadow: inset 0 0 0 1.5px var(--accent); }
+.v3-tblock .go { height: 64px; width: 196px; margin: auto 14px auto auto; }
+.stage[data-open=runes] .v3-acct, .stage[data-open=runes] .v3-legend { display: none; }
+/* stops 6 and 7 lie under the index tabs: only the strip right of the tabs shows stops */
+#v3n-6, #v3n-7 { visibility: hidden; }
+</style>
+<script>window.V3 = { sel: 8, open: 'runes', sheet: 1380, view: [0.37, 1243, 429] };</script>
+<!--#include data-->
+<!--#include v03-skin-->
+<div class="stage" data-skin="v03" data-open="runes" id="stage">
+<!--#include v03-map-->
+</div>
+<script>
+(() => {
+  const A = D.account, schools = A.runes.schools;
+  const SC = { coffers: 'var(--sc-coffers)', command: 'var(--sc-command)', ward: 'var(--sc-ward)', rift: 'var(--sc-rift)' };
+  const SI = { coffers: 'i-coins', command: 'i-crest', ward: 'i-shield', rift: 'i-portal' };
+  const RUNES = {};
+  for (const s of schools) for (const r of s.runes) RUNES[r.id] = Object.assign({}, r, { school: s.id });
+  const ic = (id, cls = '') => `<svg class="ic ${cls}"><use href="#${id}"/></svg>`;
+  const minus = (t) => t.replace(/(^|[\s(])-(\d)/g, '$1&minus;$2');
+  const lines = (t) => (t ? t.split(/(?<=\.)\s+/).map((x) => minus(x.replace(/\.$/, ''))) : []);
+  const cost = (r) => r.cost < 0 ? `<span class="cost give num">+${-r.cost}</span>` : `<span class="cost num">${r.cost}</span>`;
+  const FILTER = 'ward', HOVER = 'bulwark';
+
+  const tabs = `<div class="btn"><span>All</span><span class="num">57 / 75</span></div>` + schools.map((s) => {
+    const own = s.runes.filter((r) => r.owned).length;
+    return `<div class="btn${s.id === FILTER ? ' on' : ''}"><svg class="ic" style="color:${SC[s.id]}"><use href="#${SI[s.id]}"/></svg><span>${s.name}</span><span class="num">${own} / ${s.runes.length}</span></div>`;
+  }).join('');
+  const school = schools.find((s) => s.id === FILTER);
+  const order = [...school.runes.filter((r) => r.equipped), ...school.runes.filter((r) => r.owned && !r.equipped), ...school.runes.filter((r) => !r.owned)];
+  const card = (r) => {
+    const R = RUNES[r.id], lock = !r.owned, st = r.equipped ? ' hand' : lock ? ' lock' : r.id === HOVER ? ' hover' : '';
+    return `<div class="well rc${st}" style="--sc:${SC[R.school]}">
+      <div class="top"><span class="gem">${cost(R)}</span>${ic(lock ? 'i-lock' : 'i-' + r.icon)}<span class="nm">${r.name}</span></div>
+      ${lines(r.text).map((t) => `<span class="para c-good">${t}</span>`).join('')}
+      ${lines(r.drawback).map((t) => `<span class="para c-bad">${t}</span>`).join('')}
+      ${r.equipped ? `<span class="inh">${ic('i-check')}<span>In hand</span></span>` : ''}
+      ${lock ? `<span class="unl">${ic('i-lock')}<span>${r.unlock.replace(/\.$/, '')}</span></span>` : ''}
+      ${r.id === HOVER ? `<span class="btn primary add">+ Add</span>` : ''}
+    </div>`;
+  };
+  const coll = `<div class="v3-coll">
+    <div class="ph"><span class="t-xl">Runes</span><span class="t-l dim">Collection</span>
+      <span style="margin-left:auto" class="chip"><svg class="ic" style="color:var(--ink-3)"><use href="#up"/></svg><span class="dim">Owned first</span></span></div>
+    <div class="ftabs">${tabs}</div>
+    <div class="grid">${order.slice(0, 15).map(card).join('')}</div>
+    <div class="well track"><div class="thumb fill" style="--c:var(--sc-ward)"></div></div>
+  </div>`;
+
+  const hand = A.runes.equipped.map((id) => RUNES[id]);
+  const rank = { coffers: 0, command: 1, ward: 2, rift: 3 };
+  const rows = [...hand, Object.assign({}, RUNES[HOVER], { ghost: true })].sort((a, b) => rank[a.school] - rank[b.school]);
+  const row = (r) => `<div class="${r.ghost ? 'v3-ghost' : 'well'} hr" style="--sc:${SC[r.school]}">
+      <span class="ct">${cost(r)}</span>
+      <div class="hb"><div class="hn">${ic('i-' + r.icon)}<span class="t-m">${r.name}</span></div>
+        <div class="fx">${lines(r.text).map((t) => `<span class="para c-good">${t}</span>`).join('')}${lines(r.drawback).map((t) => `<span class="para c-bad">${t}</span>`).join('')}</div></div>
+      ${r.ghost ? '' : `<span class="xx">${ic('clear')}</span>`}
+    </div>`;
+  const cells = [];
+  for (let i = 0; i < A.runes.capacity; i++) cells.push(`<span class="k3 ${i < A.runes.used ? 'on fill' : i < A.runes.used + RUNES[HOVER].cost ? 'v3-hatch' : 'off'}"${i < A.runes.used ? ' style="--c:var(--accent)"' : ''}></span>`);
+  const handp = `<div class="v3-hand">
+    <div class="ph"><span class="t-l">Hand</span><span class="chip"><span class="num bb">${hand.length}</span><span class="dim">runes</span></span>
+      <span class="end"><div class="btn sm">${ic('clear')}<span>Clear</span></div></span></div>
+    <div class="hl">${rows.map(row).join('')}</div>
+    <div class="well v3-tblock">
+      <div><div class="c" style="width:250px"><span class="v3-cap">Capacity</span><span><span class="t-xl num">${A.runes.used}</span> <span class="t-l dim">/ <span class="num">${A.runes.capacity}</span></span></span></div>
+        <div class="c grow"><span class="v3-cap">Free</span><span><span class="t-xl num c-acc">${A.runes.free}</span> <span class="dim">of <span class="num">${A.runes.capacity}</span></span></span></div></div>
+      <div><div class="cells">${cells.join('')}</div></div>
+      <div><div class="c" style="width:210px"><span class="v3-cap">Adventure</span><span class="t-l">Adventure <span class="num">8</span></span><span class="dim">The Crossroads</span></div>
+        <div class="btn primary go"><span class="k">Enter</span>Begin</div></div>
+    </div>
+  </div>`;
+  document.getElementById('stage').insertAdjacentHTML('beforeend', `<div class="plate v3-sheet v3-rsheet" data-box="runes sheet"><div class="v3-dframe"></div>${coll}${handp}</div>` +
+    '<svg class="cursor" style="left:236px;top:402px" viewBox="0 0 18 24"><use href="#i-cursor"/></svg>');
+})();
+</script>

@@ -1,0 +1,165 @@
+<!-- v10 Rift light at night, screen 04: Runes (round 6's 04 page). The Runes sigil (2) is lit; the table turns a
+     quarter and the map's light tilts almost flat into an arch along the top, the whole road still in view, and a
+     plate hung under pillar 8 keeps Adventure 8 and Begin (Enter). Below it the page is projected as two glass panels: the collection (filter by school with
+     owned counts, Owned first, runes as glass tiles with etched edges: cost, name, bonus in the good colour, drawback
+     in the bad colour; in the hand marked In hand; locked dark with its unlock) and the hand (8 runes, Clear, the
+     capacity 8 / 12 in twelve cells, the runes as rows by school). The pointer is on Bulwark: the tile lifts with
+     + Add, the hand previews it as a dashed row in Ward's place and the capacity stripes the two cells it would take. -->
+<!--#include data-->
+<!--#include v10-skin-->
+<style>
+.stage[data-open=runes] .v10-worldp, .stage[data-open=runes] .v10-keys, .stage[data-open=runes] .v10-legend { display: none; }
+/* the quarter turn foreshortens both ends of the road: the Ward steps back off pillar 1, the tear off pillar 10 */
+.stage[data-open=runes] .v10-ward { transform: translate(-26px, 18px) scale(0.8); }
+.stage[data-open=runes] .v10-tear { transform: translate(26px, 0) scale(0.78); transform-origin: 50% 100%; }
+.v10-coll { left: 24px; top: 236px; width: 1262px; height: 722px; padding: 18px 20px 20px; }
+.v10-coll .ph { height: 48px; display: flex; align-items: center; gap: 14px; }
+.v10-coll .ph .end { margin-left: auto; }
+.seg { display: flex; gap: 6px; margin-left: 10px; }
+.seg .btn { height: 44px; padding: 0 14px; gap: 8px; }
+.seg .btn .ic { width: 20px; height: 20px; }
+.seg .btn .num { color: var(--ink-2); font-weight: 600; }
+.seg .btn.on .num { color: var(--ink); }
+.grid { position: absolute; left: 20px; right: 44px; top: 82px; bottom: 20px; display: grid; grid-template-columns: repeat(5, 1fr); grid-template-rows: repeat(3, 1fr); gap: 12px; }
+.track { position: absolute; right: 20px; top: 82px; bottom: 20px; width: 10px; border-radius: 5px; }
+.track .thumb { position: absolute; left: 1px; right: 1px; top: 0; height: 80%; border-radius: 4px; }
+/* a rune tile: smoked glass, an etched rim, the school's light along its top edge, its glyph etched large */
+.rt { position: relative; display: flex; flex-direction: column; gap: 2px; padding: 12px 14px 12px; border-radius: 4px; overflow: hidden;
+  background: url(tex/v10-well.webp) 0 0 / 256px;
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.9), inset 0 0 0 2px rgba(170, 168, 225, 0.12), inset 0 3px 0 -1px color-mix(in srgb, var(--sc) 85%, transparent), inset 0 14px 22px -14px color-mix(in srgb, var(--sc) 55%, transparent), 0 6px 14px rgba(0, 0, 0, 0.45); }
+.rt .glyph { position: absolute; right: -10px; top: 26px; width: 96px; height: 96px; color: var(--sc); opacity: 0.13; }
+.rt .top { display: flex; align-items: center; gap: 10px; height: 42px; }
+.rt .gem { width: 40px; height: 40px; border-radius: 50%; flex: none; display: grid; place-items: center; background: url(tex/v10-face.webp) 0 0 / 256px;
+  box-shadow: inset 0 0 0 2px var(--sc), inset 0 0 10px color-mix(in srgb, var(--sc) 45%, transparent), 0 0 0 2px #050508; }
+.rt .cost { font: 700 23px/1.15 var(--f-text); color: var(--ink); }
+.rt .cost.give { color: var(--good); }
+.rt .nm { font: 700 23px/1.25 var(--f-text); white-space: nowrap; }
+.rt .si { width: 22px; height: 22px; color: var(--sc); margin-left: auto; }
+.rt .para { line-height: 1.22; position: relative; }
+.rt .ih { position: absolute; right: 10px; bottom: 10px; height: 30px; padding: 0 10px 0 6px; display: flex; align-items: center; gap: 4px; border-radius: 3px; color: #032a24; font: 600 19px/1.2 var(--f-text);
+  background: url(tex/v10-lit.webp) 0 0 / 256px, var(--clr); background-blend-mode: overlay; box-shadow: 0 0 0 1px #000, 0 0 10px rgba(var(--clr-rgb), 0.45); }
+.rt .ih .ic { width: 16px; height: 16px; }
+.rt.hand { box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.9), inset 0 0 0 2px rgba(var(--clr-rgb), 0.75), inset 0 3px 0 -1px color-mix(in srgb, var(--sc) 85%, transparent), 0 0 14px rgba(var(--clr-rgb), 0.18), 0 6px 14px rgba(0, 0, 0, 0.45); }
+.rt.lock .gem, .rt.lock .nm, .rt.lock .para { opacity: 0.5; }
+.rt.lock .glyph { opacity: 0.06; }
+.rt.lock { box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.9), inset 0 0 0 2px rgba(120, 122, 150, 0.14), 0 6px 14px rgba(0, 0, 0, 0.45); }
+.rt .unl { margin-top: auto; display: flex; align-items: center; gap: 6px; color: var(--ink-2); font-weight: 600; white-space: nowrap; }
+.rt .unl .ic { width: 18px; height: 18px; }
+.rt.hover { transform: translateY(-8px); z-index: 2; overflow: visible;
+  box-shadow: inset 0 0 0 1px #000, inset 0 0 0 2px #efe9ff, inset 0 3px 0 -1px color-mix(in srgb, var(--sc) 85%, transparent), 0 0 0 1px #000, 0 18px 30px rgba(0, 0, 0, 0.75), 0 0 26px rgba(var(--accent-rgb), 0.45); }
+.rt .add { position: absolute; right: 10px; bottom: 10px; height: 34px; padding: 0 12px; display: flex; align-items: center; border-radius: 3px; color: #150b33; font: 600 19px/1.2 var(--f-text);
+  background: url(tex/v10-lit.webp) 0 0 / 256px, linear-gradient(#f4f0ff, #c8b9ff 50%, #9b82f5); background-blend-mode: overlay; box-shadow: 0 0 0 1px #000, 0 0 14px rgba(var(--accent-rgb), 0.6); }
+
+.v10-hand { left: 1306px; top: 236px; width: 590px; height: 722px; padding: 18px 18px 18px; display: flex; flex-direction: column; }
+.v10-hand .ph { height: 48px; display: flex; align-items: center; gap: 12px; }
+.v10-hand .ph .end { margin-left: auto; display: flex; gap: 8px; }
+.capb { margin: 6px 0 8px; padding: 8px 16px 10px; display: flex; align-items: center; gap: 18px; }
+.capb .big { display: flex; align-items: baseline; gap: 8px; }
+.capb .big .t-xl { line-height: 1.15; }
+.capb .side { flex: 1; display: flex; flex-direction: column; gap: 6px; }
+.capb .lbl { display: flex; align-items: baseline; gap: 8px; }
+.capb .free { margin-left: auto; display: flex; align-items: baseline; gap: 6px; }
+.cells { display: flex; gap: 5px; }
+.cells .c { flex: 1; height: 16px; border-radius: 2px; background: url(tex/v10-face.webp) 0 0 / 256px; box-shadow: inset 0 1px 3px #000, inset 0 0 0 1px rgba(150, 150, 210, 0.16); }
+.cells .c.on { background: url(tex/v10-lit.webp) 0 0 / 256px, var(--accent); background-blend-mode: overlay; box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.5), 0 0 0 1px #000, 0 0 8px rgba(var(--accent-rgb), 0.5); }
+.cells .c.pre { background: url(tex/v10-lit.webp) 0 0 / 256px, repeating-linear-gradient(135deg, rgba(var(--accent-rgb), 0.8) 0 5px, rgba(var(--accent-rgb), 0.15) 5px 10px); background-blend-mode: overlay;
+  box-shadow: inset 0 0 0 1px #efe9ff, 0 0 10px rgba(var(--accent-rgb), 0.55); }
+.hl { display: flex; flex-direction: column; gap: 3px; }
+.hr { position: relative; min-height: 48px; display: flex; align-items: center; gap: 12px; padding: 3px 10px 3px 12px; }
+.hr::before { content: ''; position: absolute; left: 0; top: 7px; bottom: 7px; width: 3px; border-radius: 0 2px 2px 0; background: url(tex/v10-lit.webp) 0 0 / 256px, var(--sc); background-blend-mode: overlay; box-shadow: 0 0 6px var(--sc); }
+.hr .ct { width: 40px; height: 40px; border-radius: 50%; flex: none; display: grid; place-items: center; background: url(tex/v10-face.webp) 0 0 / 256px; box-shadow: 0 0 0 1px #000, inset 0 0 0 1px color-mix(in srgb, var(--sc) 70%, transparent); }
+.hr .ct .cost { font: 700 23px/1.15 var(--f-text); color: var(--ink); }
+.hr .ct .cost.give { color: var(--good); }
+.hr .hb { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 0; }
+.hr .hn { display: flex; align-items: center; gap: 8px; }
+.hr .hn .ic { width: 20px; height: 20px; color: var(--sc); }
+.hr .hn .t-m { line-height: 1.15; }
+.hr .fx { display: flex; flex-wrap: wrap; column-gap: 14px; }
+.hr .fx .para { line-height: 1.2; }
+.hr .xx { width: 28px; height: 28px; display: grid; place-items: center; color: var(--ink-3); flex: none; }
+.hr .xx .ic { width: 16px; height: 16px; }
+.hr.ghost { background: url(tex/v10-well.webp) 0 0 / 256px; border-radius: 3px; outline: 2px dashed rgba(var(--accent-rgb), 0.85); outline-offset: -2px; box-shadow: inset 0 0 18px rgba(var(--accent-rgb), 0.18); }
+.hr.ghost .tag { flex: none; color: var(--accent-hi); font-weight: 600; }
+.v10-flag { height: 62px; padding: 0 8px 0 18px; display: flex; align-items: center; gap: 14px; }
+.v10-flag .btn.primary { height: 46px; width: 160px; padding-left: 44px; }
+</style>
+<script>window.V10 = { cam: [960, 178, 0.85, 74, 90], sel: 8, open: 'runes', mini: true };</script>
+<div class="stage" data-skin="v10" data-open="runes" id="stage">
+<!--#include v10-map-->
+  <svg class="v10-thread" viewBox="0 0 1920 1080" style="position:absolute;left:0;top:0;width:1920px;height:1080px;z-index:3;pointer-events:none"><path id="v10-thr" fill="none" stroke="#cbbcff" stroke-width="1.5" opacity="0.85"/><circle id="v10-thd" r="4" fill="#efe9ff"/></svg>
+  <div class="plate abs v10-flag" id="v10-flag" data-box="begin flag">
+    <span class="t-m">Adventure <span class="num">8</span></span>
+    <div class="btn primary"><span class="k">Enter</span>Begin</div>
+  </div>
+</div>
+<script>
+(() => {
+  const A = D.account;
+  const S = { coffers: '#e8b54a', command: '#4fc3a1', ward: '#7fa2ff', rift: '#e23fc6' };
+  const SI = { coffers: 'i-coins', command: 'i-crest', ward: 'i-shield', rift: 'i-portal' };
+  const RUNES = {};
+  for (const s of A.runes.schools) for (const r of s.runes) RUNES[r.id] = Object.assign({}, r, { school: s.id });
+  const ic = (id, cls = '') => `<svg class="ic ${cls}"><use href="#${id}"/></svg>`;
+  const minus = (t) => t.replace(/(^|[\s(])-(\d)/g, '$1−$2');
+  const lines = (t) => (t ? t.split(/(?<=\.)\s+/).map((x) => minus(x.replace(/\.$/, ''))) : []);
+  const costHtml = (r) => r.cost < 0 ? `<span class="cost give num">+${-r.cost}</span>` : `<span class="cost num">${r.cost}</span>`;
+  const schools = A.runes.schools, FILTER = 'ward', HOVER = 'bulwark';
+
+  const seg = `<div class="seg"><div class="btn"><span>All</span><span class="num">57 / 75</span></div>` + schools.map((s) => {
+    const own = s.runes.filter((r) => r.owned).length;
+    return `<div class="btn${s.id === FILTER ? ' on' : ''}">${ic(SI[s.id])}<span>${s.name}</span><span class="num">${own} / ${s.runes.length}</span></div>`;
+  }).join('') + '</div>';
+  const school = schools.find((s) => s.id === FILTER);
+  const order = [...school.runes.filter((r) => r.equipped), ...school.runes.filter((r) => r.owned && !r.equipped), ...school.runes.filter((r) => !r.owned)];
+  const tile = (r) => {
+    const R = RUNES[r.id], lock = !r.owned, st = r.equipped ? ' hand' : lock ? ' lock' : r.id === HOVER ? ' hover' : '';
+    return `<div class="rt${st}" style="--sc:${S[R.school]}">
+      ${ic(lock ? 'i-lock' : 'i-' + r.icon, 'glyph')}
+      <div class="top"><span class="gem">${costHtml(R)}</span><span class="nm">${r.name}</span></div>
+      ${lines(r.text).map((t) => `<span class="para c-good">${t}</span>`).join('')}
+      ${lines(r.drawback).map((t) => `<span class="para c-bad">${t}</span>`).join('')}
+      ${lock ? `<span class="unl">${ic('i-lock')}<span>${r.unlock.replace(/\.$/, '')}</span></span>` : ''}
+      ${r.equipped ? `<span class="ih">${ic('i-check')}<span>In hand</span></span>` : ''}
+      ${r.id === HOVER ? '<span class="add">+ Add</span>' : ''}
+    </div>`;
+  };
+  const coll = `<div class="plate abs v10-coll" data-box="collection">
+    <div class="ph"><span class="t-l">Collection</span>${seg}<span class="end"><span class="chip"><span class="dim">Owned first</span></span></span></div>
+    <div class="grid">${order.slice(0, 15).map(tile).join('')}</div>
+    <div class="well track"><div class="thumb fill" style="--c:${S[FILTER]}"></div></div>
+  </div>`;
+
+  const hand = A.runes.equipped.map((id) => RUNES[id]);
+  const rank = { coffers: 0, command: 1, ward: 2, rift: 3 };
+  const rows = [...hand, Object.assign({}, RUNES[HOVER], { ghost: true })].sort((a, b) => rank[a.school] - rank[b.school]);
+  const row = (r) => `<div class="${r.ghost ? '' : 'well '}hr${r.ghost ? ' ghost' : ''}" style="--sc:${S[r.school]}">
+      <span class="ct">${costHtml(r)}</span>
+      <div class="hb"><div class="hn">${ic('i-' + r.icon)}<span class="t-m">${r.name}</span></div>
+        <div class="fx">${lines(r.text).map((t) => `<span class="para c-good">${t}</span>`).join('')}${lines(r.drawback).map((t) => `<span class="para c-bad">${t}</span>`).join('')}</div></div>
+      ${r.ghost ? '' : `<span class="xx">${ic('clear')}</span>`}
+    </div>`;
+  const cells = [];
+  for (let i = 0; i < A.runes.capacity; i++) cells.push(`<span class="c${i < A.runes.used ? ' on' : i < A.runes.used + RUNES[HOVER].cost ? ' pre' : ''}"></span>`);
+  const handp = `<div class="plate abs v10-hand" data-box="hand">
+    <div class="ph"><span class="t-l">Hand</span><span class="chip"><span class="num">${hand.length}</span><span class="dim">runes</span></span>
+      <span class="end"><div class="btn sm">${ic('clear')}<span>Clear</span></div><div class="btn sm" style="padding:0 12px 0 8px"><span class="kcap">Esc</span>${ic('clear')}</div></span></div>
+    <div class="well capb">
+      <div class="big"><span class="t-xl num">${A.runes.used}</span><span class="t-l dim">/ <span class="num">${A.runes.capacity}</span></span></div>
+      <div class="side"><div class="lbl"><span class="dim">capacity</span><span class="free"><span class="num c-acc">${A.runes.free}</span><span class="dim">free</span></span></div>
+        <div class="cells">${cells.join('')}</div></div>
+    </div>
+    <div class="hl">${rows.map(row).join('')}</div>
+  </div>`;
+  document.getElementById('stage').insertAdjacentHTML('beforeend', coll + handp + '<svg class="cursor" id="v10-cur" viewBox="0 0 18 24"><use href="#i-cursor"/></svg>');
+
+  // Begin hangs in the arch under pillar 8, the pointer on Bulwark.
+  const s8 = V10S(8), f = document.getElementById('v10-flag');
+  const fw = f.offsetWidth, L = Math.round(s8.x + 44 - fw), T = Math.round(s8.y + 58);
+  f.style.left = L + 'px'; f.style.top = T + 'px';
+  document.getElementById('v10-thr').setAttribute('d', `M${s8.x} ${s8.y + 4} V${T}`);
+  const d = document.getElementById('v10-thd'); d.setAttribute('cx', s8.x); d.setAttribute('cy', s8.y + 4);
+  const st = document.getElementById('stage').getBoundingClientRect();
+  const hv = document.querySelector('.rt.hover').getBoundingClientRect();
+  const cur = document.getElementById('v10-cur'); cur.style.left = Math.round(hv.left - st.left + hv.width * 0.8) + 'px'; cur.style.top = Math.round(hv.top - st.top + 110) + 'px';
+})();
+</script>

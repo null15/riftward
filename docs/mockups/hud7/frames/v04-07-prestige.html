@@ -1,0 +1,107 @@
+<!-- v04 Slate and chalk, screen 07: Prestige. Peg 4 pulled: the Prestige tablet slides down from under the top rail,
+     476 tall; the map moves into the lower half of the board and shows the road after the reset. The tablet: the five
+     star sockets (1 / 5) and what prestige needs (clear Adventure 5: done), each star's capacity and runes (star 2 is
+     what this prestige gives), what it resets and keeps, and the button, pressed once and armed in amber. On the map
+     stop 1 is the open double circle, every stop that loses its clear carries an amber reset mark, the walked road
+     from 1 to 8 is dashed amber and a note says what the board will look like. -->
+<style>
+.v4-pres { left: 26px; top: 0; width: 1868px; height: 478px; z-index: 20; padding: 40px 32px 30px; display: grid; grid-template-columns: 290px minmax(0, 1fr) 520px; gap: 0 22px; }
+.pl { display: flex; flex-direction: column; gap: 12px; }
+.sockets { display: flex; gap: 6px; }
+.sock { position: relative; width: 48px; height: 48px; display: grid; place-items: center; flex: none; }
+.sock > svg { position: absolute; left: -10px; top: -10px; width: 68px; height: 68px; overflow: visible; }
+.sock .ic { position: relative; width: 26px; height: 26px; color: rgba(190, 205, 200, 0.3); }
+.sock.on .ic { color: var(--gold); filter: url(#v4-chalk-ic) drop-shadow(0 0 6px rgba(242, 218, 116, 0.7)); }
+.sock.nx .ic { color: rgba(242, 218, 116, 0.55); }
+.need { padding: 12px 16px; display: flex; flex-direction: column; gap: 4px; }
+.trk { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); grid-template-rows: 36px 1fr; gap: 6px 10px; }
+.trk-h { grid-column: 1 / 6; display: flex; align-items: center; gap: 12px; }
+.sc { position: relative; padding: 12px 12px 12px; display: flex; flex-direction: column; gap: 8px; }
+.sc .top { display: flex; align-items: center; gap: 10px; }
+.sc .sock { width: 40px; height: 40px; }
+.sc .sock > svg { left: -9px; top: -9px; width: 58px; height: 58px; }
+.sc .sock .ic { width: 22px; height: 22px; }
+.sc .rn { height: 28px; display: flex; align-items: center; gap: 8px; white-space: nowrap; margin-top: 2px; }
+.sc .rn .ic { width: 22px; height: 22px; }
+.sc .st { margin-top: auto; display: flex; align-items: center; gap: 8px; }
+.sc.done .st { color: var(--gold); }
+.v4-pres .well.sc.next { box-shadow: inset 0 0 0 2px var(--c-y), inset 0 2px 5px rgba(0, 0, 0, 0.6), 0 0 18px rgba(242, 218, 116, 0.22); }
+.sc.later { opacity: 0.74; }
+.sc .para { line-height: 1.22; }
+.pr { display: flex; flex-direction: column; gap: 10px; }
+.pr .hd2 { height: 36px; display: flex; align-items: center; gap: 12px; }
+.rsk { padding: 10px 16px; display: flex; flex-direction: column; gap: 2px; }
+.rsk .g2 { display: grid; grid-template-columns: 1fr 1fr; gap: 0 28px; }
+.rsk .g2.one { grid-template-columns: 1fr; }
+.rsk .ln { display: flex; align-items: center; gap: 8px; min-height: 32px; white-space: nowrap; }
+.rsk .ln .v { margin-left: auto; font-weight: 700; }
+.stage[data-skin=v04] .btn.go-p { margin-top: auto; height: 62px; font: 600 30px/1.1 var(--f-disp); color: #2a1700; border: 1px solid #6e4a10;
+  background: var(--paint) 0 0 / 256px, linear-gradient(#ffd68a, var(--warn) 55%, #d98f2c); background-blend-mode: overlay;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.5), inset 0 -3px 0 rgba(110, 60, 0, 0.4), 0 3px 0 #3a2410, 0 0 0 3px rgba(255, 192, 102, 0.35), 0 0 22px rgba(255, 192, 102, 0.5); }
+.stage[data-skin=v04] .btn.go-p .k { background: var(--well) 0 0 / 256px; color: #fff1d6; }
+.v4-wipe.v4-after { left: 64px; top: 560px; height: 92px; padding: 0 20px 0 16px; display: flex; align-items: center; gap: 12px; }
+</style>
+<script>window.V4C = { view: [0.58, 450, 420], sel: 8, open: 'prestige', preview: 'prestige' };</script>
+<!--#include data-->
+<div class="stage" data-skin="v04" data-open="prestige">
+<!--#include v04-base-->
+  <div class="plate abs v4-pres" data-box="prestige tablet">
+    <div class="pl">
+      <div class="row" style="gap:10px"><span class="t-xl">Prestige</span></div>
+      <div class="sockets" id="socks"></div>
+      <div class="row" style="gap:10px;align-items:baseline"><span class="t-xl num">1</span><span class="t-l dim">/ <span class="num">5</span></span><span class="dim">stars</span></div>
+      <div class="well need">
+        <span class="dim">Needs</span>
+        <span class="t-m">Clear Adventure <span class="num">5</span></span>
+        <span class="row c-good b" style="gap:8px"><svg class="ic s20"><use href="#v04-tick"/></svg>Adventure <span class="num">7</span> cleared</span>
+      </div>
+    </div>
+    <div class="trk" id="trk"></div>
+    <div class="pr">
+      <div class="hd2"><span class="t-l">This prestige</span><span class="kcap" style="margin-left:auto">Esc</span><span class="dim">Cancel</span></div>
+      <div class="well rsk">
+        <span class="t-m c-warn">Reset</span>
+        <div class="g2 one">
+          <div class="ln"><svg class="ic s20 c-warn"><use href="#i-reroll"/></svg>Cleared Adventures<span class="v"><span class="num">7</span> <span class="dim">to</span> <span class="num">0</span></span></div>
+          <div class="ln"><svg class="ic s20 c-warn"><use href="#i-portal"/></svg>Open Adventure<span class="v"><span class="num">8</span> <span class="dim">to</span> <span class="num">1</span></span></div>
+        </div>
+      </div>
+      <div class="well rsk">
+        <span class="t-m c-good">Keep</span>
+        <div class="g2">
+          <div class="ln">Level and XP<span class="v num">21</span></div>
+          <div class="ln">Heroes<span class="v num">9</span></div>
+          <div class="ln">Runes<span class="v num">57</span></div>
+          <div class="ln">Records and history<span class="v num">32</span></div>
+        </div>
+      </div>
+      <div class="btn go-p"><span class="k">Enter</span>Press again to prestige</div>
+    </div>
+  </div>
+  <div class="v4-wipe v4-after" data-box="after prestige"><svg class="ic s32 chalk c-warn"><use href="#i-reroll"/></svg><div class="col"><span class="t-m c-warn">After prestige</span><span class="dim">Adventure <span class="num c-ink b">1</span> open, <span class="num c-ink b">2</span> to <span class="num c-ink b">10</span> locked</span></div></div>
+  <svg class="cursor" style="left:1700px;top:430px" viewBox="0 0 18 24"><use href="#i-cursor"/></svg>
+</div>
+<script>
+(() => {
+  document.getElementById('v4-keys').innerHTML = '<span class="kcap">Enter</span><span>Prestige</span><span class="kcap">Esc</span><span>Cancel</span>';
+  document.getElementById('v4-legend').style.display = 'none';
+  const { A, RUNES, S, chalk, P_, ring, ic, Y } = V4;
+  const all = Object.values(RUNES);
+  const sock = (k, cls) => `<span class="sock ${cls}"><svg viewBox="-34 -34 68 68" fill="none" stroke-linecap="round">${chalk(P_(ring(0, 0, 23, 0.8), cls === 'on' ? Y : cls === 'nx' ? Y : '#9aa8a6', cls === 'on' ? 3 : 2, cls === 'on' ? '' : cls === 'nx' ? ' stroke-dasharray="6 6"' : ' opacity="0.6"'))}</svg>${ic('i-star')}</span>`;
+  document.getElementById('socks').innerHTML = [1, 2, 3, 4, 5].map((k) => sock(k, k === 1 ? 'on' : k === 2 ? 'nx' : '')).join('');
+  const cap = { 1: 12, 2: 14, 3: 16, 4: 18, 5: 20 };
+  let html = `<div class="trk-h"><span class="t-l">Each star</span><span class="dim" style="margin-left:auto">Rune capacity <span class="num c-ink b">+2</span> a star</span></div>`;
+  for (let k = 1; k <= 5; k++) {
+    const runes = all.filter((r) => r.unlock === `Earn prestige star ${k}.`);
+    const st = k === 1 ? 'done' : k === 2 ? 'next' : 'later';
+    const state = st === 'done' ? `${ic('v04-tick', 's20')}<span class="b">Earned</span>` : st === 'next' ? '<span class="b c-gold">This prestige</span>' : `${ic('v04-lock', 's20 dim3')}<span class="dim">Prestige again</span>`;
+    html += `<div class="well sc ${st}">
+      <div class="top">${sock(k, k === 1 ? 'on' : k === 2 ? 'nx' : '')}<span class="t-l">Star <span class="num">${k}</span></span></div>
+      <span class="dim">Capacity <span class="num c-ink b">${cap[k]}</span></span>
+      ${runes.map((r) => `<div class="rn">${ic('i-' + r.icon, '', `color:${S[r.school]}`)}<span class="b">${r.name}</span></div>
+        <span class="para c-good" style="margin:-4px 0 0 2px">${r.text.split('. ')[0].replace(/\.$/, '')}</span>`).join('')}
+      <span class="st">${state}</span></div>`;
+  }
+  document.getElementById('trk').innerHTML = html;
+})();
+</script>

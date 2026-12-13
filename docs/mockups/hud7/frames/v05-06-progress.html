@@ -1,0 +1,138 @@
+<!-- v05 Navigator's table, screen 06: Progress. Knob 3 raises a glass panel on the table's left half; the chart slides
+     right and shrinks so the whole road stays in view. The panel: level 21 in a brass bezel, Ward Marshal, the XP tube
+     (1,260 / 3,834, 2,574 to go), the next capacity, title and hero; then every level's rewards (1 to 15 folded, 16 to
+     27 listed) and what each Adventure's first clear gives. The pointer is on Adventure 8's row: a loupe ring settles
+     on stop 8 and an engraved leader runs from it to the row's tooltip (the three runes the clear gives). -->
+<style>
+.v5-pg { left: 20px; top: 20px; width: 980px; height: 970px; padding: 14px 22px 18px; z-index: 6; display: flex; flex-direction: column; }
+.v5-pg .ph { display: flex; align-items: center; gap: 18px; height: 96px; }
+.v5-pg .lvd { position: relative; width: 92px; height: 92px; flex: none; display: grid; place-items: center; }
+.v5-pg .lvd .bz { position: absolute; inset: 0; background: url(tex/v05-bezel.webp) 0 0 / 100%; filter: drop-shadow(3px 6px 5px rgba(0, 0, 0, 0.6)); }
+.v5-pg .lvd .fc { position: absolute; inset: 11px; border-radius: 50%; background: url(tex/v05-steel.webp) 0 0 / 128px; box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.9); }
+.v5-pg .lvd .num { position: relative; z-index: 1; color: var(--xp); text-shadow: 0 0 10px rgba(198, 162, 255, 0.5); }
+.v5-tube { position: relative; height: 16px; border-radius: 8px; background: url(tex/v05-steel.webp) 0 0 / 128px;
+  box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.95), 0 0 0 2px #8c6b33, 0 0 0 3px #150e04, 0 1px 0 3px rgba(255, 232, 186, 0.12); }
+.v5-tube .fill { position: absolute; left: 3px; top: 3px; bottom: 3px; border-radius: 5px; box-shadow: 0 0 10px rgba(198, 162, 255, 0.7), inset 0 1px 0 rgba(255, 255, 255, 0.5); }
+.v5-nx { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 12px; }
+.v5-nx .well { height: 86px; padding: 10px 14px; display: flex; align-items: center; gap: 12px; }
+.v5-nx .ic.lg { width: 30px; height: 30px; }
+.v5-cols { flex: 1; display: grid; grid-template-columns: 524px minmax(0, 1fr); gap: 16px; margin-top: 10px; min-height: 0; }
+.v5-ch { height: 40px; display: flex; align-items: center; gap: 10px; }
+.v5-lvls { position: relative; display: flex; flex-direction: column; gap: 5px; margin-top: 4px; padding-right: 16px; }
+.v5-lr { height: 46px; padding: 0 10px; display: flex; align-items: center; gap: 10px; }
+.v5-lr .d { width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; flex: none; font: 700 19px/1.2 var(--f-text);
+  background: url(tex/v05-steel.webp) 0 0 / 64px; box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.85), 0 0 0 2px #59646b; }
+.v5-lr.done .d { box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.85), 0 0 0 2px #a8823f; color: var(--ink-2); }
+.v5-lr.now { box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.75), 0 0 0 2px var(--xp), 0 0 14px rgba(198, 162, 255, 0.35); }
+.v5-lr.now .d { background: url(tex/grain.webp) 0 0 / 256px, var(--xp); background-blend-mode: overlay; color: #1b0f33; box-shadow: 0 0 0 2px var(--xp), 0 0 10px rgba(198, 162, 255, 0.6); }
+.v5-lr .lx { width: 54px; flex: none; color: var(--ink-3); text-align: right; }
+.v5-lr .rw { display: flex; gap: 6px; min-width: 0; }
+.v5-rwc { height: 32px; padding: 0 8px 0 5px; gap: 5px; }
+.v5-rwc .ic { width: 20px; height: 20px; }
+.v5-lr.done .v5-rwc { color: var(--ink-2); }
+.v5-fold { height: 46px; padding: 0 12px; display: flex; align-items: center; gap: 10px; color: var(--ink-2); white-space: nowrap; }
+.v5-vt { position: absolute; right: 0; top: 0; bottom: 0; width: 8px; border-radius: 4px; }
+.v5-vt .thumb { position: absolute; left: 1px; right: 1px; top: 58%; height: 42%; border-radius: 3px; }
+.v5-fcs { display: flex; flex-direction: column; gap: 5px; margin-top: 4px; }
+.v5-fc { height: 61px; padding: 0 12px 0 10px; display: flex; align-items: center; gap: 10px; }
+.v5-fc .nd { width: 38px; height: 38px; border-radius: 50%; display: grid; place-items: center; flex: none; font: 700 19px/1.2 var(--f-text); color: var(--engrave); text-shadow: 0 1px 0 rgba(255, 244, 214, 0.6);
+  background: radial-gradient(circle at 35% 30%, rgba(255, 252, 232, 0.7), rgba(255, 252, 232, 0) 40%), url(tex/v05-brass-face.webp) 0 0 / 96px; box-shadow: inset 0 0 0 2px rgba(64, 40, 8, 0.8), 2px 3px 4px rgba(0, 0, 0, 0.5); }
+.v5-fc.locked .nd { color: #aab2b6; text-shadow: 0 1px 1px #000; background: radial-gradient(circle at 35% 30%, rgba(220, 230, 236, 0.4), rgba(220, 230, 236, 0) 40%), url(tex/v05-steel.webp) 0 0 / 96px; box-shadow: inset 0 0 0 2px rgba(0, 0, 0, 0.8), 2px 3px 4px rgba(0, 0, 0, 0.5); }
+.v5-fc.open .nd { box-shadow: inset 0 0 0 2px rgba(64, 40, 8, 0.8), 0 0 0 2px var(--accent-hi), 0 0 12px rgba(var(--accent-rgb), 0.8); }
+.v5-fc .gv { display: flex; align-items: center; gap: 5px; white-space: nowrap; }
+.v5-fc .gv .b { margin-right: 4px; }
+.v5-fc .gv .ic { width: 21px; height: 21px; filter: drop-shadow(0 1px 1px #000); }
+.v5-fc .port { width: 34px; height: 34px; }
+.v5-fc .end { margin-left: auto; display: flex; align-items: center; }
+.v5-fc.done .end { color: var(--accent); }
+.v5-fc.done .gv { opacity: 0.78; }
+.v5-fc.hov { box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.75), 0 0 0 2px var(--accent-hi), 0 0 16px rgba(var(--accent-rgb), 0.45); }
+.v5-tip8 { left: 1060px; top: 770px; width: 470px; }
+.v5-lead { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; z-index: 4; pointer-events: none; }
+</style>
+<script>window.V5 = { view: [0.48, 993, 210], sel: 8, open: 'progress', hide: ['cart', 'acct'] };</script>
+<!--#include data-->
+<div class="stage" data-skin="v05" data-open="progress">
+<!--#include v05-skin-->
+<!--#include v05-map-->
+
+  <svg class="v5-lead" viewBox="0 0 1920 1080"><path id="v5-leadp" d="" fill="none" stroke="#2a1d0a" stroke-width="5" opacity="0.7"/><path id="v5-leadq" d="" fill="none" stroke="#ffe1a1" stroke-width="2" stroke-dasharray="7 6"/></svg>
+  <span class="v5-ring" id="v5-ring8"></span>
+
+  <div class="plate abs v5-pg v5-corners" data-box="progress panel">
+    <div class="ph">
+      <div class="lvd"><div class="fc"></div><div class="bz"></div><span class="t-xl num">21</span></div>
+      <div class="col grow" style="gap:8px">
+        <div class="row" style="gap:14px;align-items:baseline"><span class="t-xl">Ward Marshal</span><span class="dim">Level <span class="num c-ink b">21</span></span><span class="dim" style="margin-left:auto">Total <span class="num c-ink b">19,930</span> XP</span></div>
+        <div class="v5-tube"><div class="fill" style="--c:var(--xp);width:calc(32.9% - 6px)"></div></div>
+        <div class="row dim" style="gap:6px"><span class="num c-ink bb">1,260</span> / <span class="num">3,834</span> XP to level <span class="num c-ink b">22</span><span style="margin-left:auto"><span class="num c-ink b">2,574</span> to go</span></div>
+      </div>
+    </div>
+    <div class="v5-nx">
+      <div class="well"><svg class="ic lg c-acc"><use href="#i-crest"/></svg><div class="col"><span class="dim">Next capacity</span><span class="t-m">Level <span class="num">24</span></span><span class="dim"><span class="num">12</span> to <span class="num">13</span>, <span class="num">12,696</span> XP</span></div></div>
+      <div class="well"><svg class="ic lg" style="color:#e9e2cf"><use href="#i-flag"/></svg><div class="col"><span class="dim">Next title</span><span class="t-m">Legend of the Ward</span><span class="dim">Level <span class="num">25</span>, <span class="num">19,321</span> XP</span></div></div>
+      <div class="well"><svg class="ic lg c-good"><use href="#i-check"/></svg><div class="col"><span class="dim">Heroes</span><span class="t-m">All unlocked</span><span class="dim"><span class="num">9</span> of <span class="num">9</span></span></div></div>
+    </div>
+    <div class="v5-cols">
+      <div>
+        <div class="v5-ch"><span class="t-l">Levels</span></div>
+        <div class="v5-lvls" id="lvls"></div>
+      </div>
+      <div>
+        <div class="v5-ch"><span class="t-l">First clears</span><span class="dim" style="margin-left:auto"><span class="num c-ink b">7</span> / <span class="num">10</span></span></div>
+        <div class="v5-fcs" id="fcs"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="tip v5-tip8" data-box="clear 8 tooltip">
+    <div class="th"><svg class="ic s24 c-acc"><use href="#v5-loupe"/></svg><span class="t-m">First clear of Adventure <span class="num">8</span></span></div>
+    <div class="sec" id="tip8"></div>
+  </div>
+  <svg class="cursor" style="left:850px;top:788px" viewBox="0 0 18 24"><use href="#i-cursor"/></svg>
+</div>
+<script>
+(() => {
+  const A = D.account;
+  const all = window.V5R, byName = (n) => all.find((r) => r.name === n);
+  const chip = (r) => {
+    if (r.kind === 'capacity') return `<span class="chip v5-rwc"><svg class="ic c-acc"><use href="#i-crest"/></svg>+1 capacity</span>`;
+    if (r.kind === 'title') return `<span class="chip v5-rwc"><svg class="ic" style="color:#e9e2cf"><use href="#i-flag"/></svg>${r.text}</span>`;
+    if (r.kind === 'hero') return `<span class="chip v5-rwc"><span class="port hd-${r.heroId}" style="width:24px;height:24px"></span>${r.text}</span>`;
+    return `<span class="chip v5-rwc"><svg class="ic" style="color:${r.color}"><use href="#i-${r.icon}"/></svg>${r.text}</span>`;
+  };
+  const early = A.track.filter((t) => t.level <= 15), rw = early.flatMap((t) => t.rewards);
+  const n = (k) => rw.filter((r) => r.kind === k).length;
+  let html = `<div class="well v5-fold"><svg class="ic s20 c-acc"><use href="#i-check"/></svg><span>Levels <span class="num c-ink b">1</span> to <span class="num c-ink b">15</span></span>
+    <span style="margin-left:auto"><span class="num c-ink b">${n('capacity')}</span> capacity, <span class="num c-ink b">${n('rune')}</span> runes, <span class="num c-ink b">${n('hero')}</span> hero, <span class="num c-ink b">${n('title')}</span> titles</span></div>`;
+  for (const t of A.track.filter((t) => t.level >= 16)) {
+    const st = t.state === 'done' ? 'done' : t.state === 'now' ? 'now' : 'later';
+    const d = st === 'now' ? `<span class="d fill num" style="--c:var(--xp)">${t.level}</span>` : `<span class="d num">${t.level}</span>`;
+    const x = st === 'done' ? '<svg class="ic s20 c-acc"><use href="#i-check"/></svg>' : st === 'now' ? '' : `<span class="num">${t.xp.toLocaleString('en-US')}</span>`;
+    const rws = t.rewards.length ? t.rewards.map(chip).join('') : '<span class="dim3">XP only</span>';
+    html += `<div class="well v5-lr ${st}">${d}<span class="lx">${x}</span><span class="rw">${rws}</span></div>`;
+  }
+  html += '<div class="well v5-vt"><div class="thumb fill" style="--c:var(--xp)"></div></div>';
+  document.getElementById('lvls').innerHTML = html;
+  const L = A.ladder;
+  document.getElementById('fcs').innerHTML = A.clears.map((c) => {
+    const st = L[c.tier - 1].state === 'cleared' ? 'done' : L[c.tier - 1].state;
+    const hero = c.rewards.find((r) => r.kind === 'hero'), runes = c.rewards.filter((r) => r.kind === 'rune'), pres = c.rewards.find((r) => r.kind === 'prestige');
+    const ic = runes.map((r) => `<svg class="ic" style="color:${r.color}"><use href="#i-${r.icon}"/></svg>`).join('');
+    const gv = hero ? `<span class="port hd-${hero.heroId}"></span><span class="b">${hero.text}</span>${ic}`
+      : `${ic}<span class="dim" style="margin-left:4px"><span class="num c-ink b">${runes.length}</span> ${runes.length === 1 ? 'rune' : 'runes'}</span>${pres ? '<svg class="ic c-gold" style="margin-left:6px"><use href="#i-star"/></svg><span class="b c-gold">Prestige</span>' : ''}`;
+    const end = st === 'done' ? '<svg class="ic s24"><use href="#i-check"/></svg>' : st === 'open' ? '<span class="b c-acc">Next</span>' : '<svg class="ic s20 dim3"><use href="#i-lock"/></svg>';
+    return `<div class="well v5-fc ${st}${c.tier === 8 ? ' hov' : ''}" id="fc-${c.tier}"><span class="nd num">${c.tier}</span><span class="gv">${gv}</span><span class="end">${end}</span></div>`;
+  }).join('');
+  document.getElementById('tip8').innerHTML = A.clears[7].rewards.map((r) => {
+    const rr = byName(r.text);
+    return `<div class="ln"><svg class="ic" style="color:${r.color}"><use href="#i-${r.icon}"/></svg><span class="b">${r.text}</span><span class="v c-good" style="font-weight:600">${rr.text.replace(/\.$/, '').replace(/^-/, '−')}</span></div>`;
+  }).join('');
+  // The ring on stop 8 and the leader from it to the tooltip.
+  const [x, y] = window.V5S(8);
+  const ring = document.getElementById('v5-ring8'); ring.style.left = x + 'px'; ring.style.top = y + 'px';
+  document.getElementById('v5p-8').classList.add('hover');
+  const d = `M${x - 20} ${y + 62} C${x - 60} ${y + 220} 1240 660 1230 770`;
+  document.getElementById('v5-leadp').setAttribute('d', d); document.getElementById('v5-leadq').setAttribute('d', d);
+})();
+</script>

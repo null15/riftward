@@ -1,0 +1,267 @@
+<!-- v09 Watercolour atlas: the camp's map and its fixed chrome. The page is cold-press paper (tex/v09-page); the
+     island is painted on it in washes (tex/v09-map, laid on with multiply, baked by tex/v09.py); the coast, its
+     water lines, the rivers, the lake, trees, peaks, the road, the Ward and the rift are ink drawn here from the same
+     point lists as the bake (V9_COAST is printed by tex/v09.py). Stops, labels and plates are HTML at true size; only
+     the painting and its ink scale. A frame sets window.V9 before including this part:
+       view   [scale, x, y]  the map's camera (map units equal screen pixels at [1, 0, 0]);
+       sel    the chosen Adventure;   open  the section out (runes, progress, prestige, records, settings) or none;
+       sheet  the left edge of the open section's sheet (the paper tabs stand against it);
+       hover  a stop under the pointer;   preview  'prestige' draws the road as it would be after a prestige. -->
+<style>
+.v9-wrap { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; transform-origin: 0 0; z-index: 1; mix-blend-mode: multiply; pointer-events: none; }
+.v9-wrap > img { position: absolute; left: 360px; top: -200px; width: 1720px; height: 1460px; }
+.v9-wrap > svg { position: absolute; left: 0; top: -300px; overflow: visible; }
+.stage > .plate, .stage > .abs, .stage > .tip { z-index: 4; }
+
+/* ---------- stops: ink rings with a wash inside ---------- */
+.v9n { position: absolute; z-index: 3; width: 58px; height: 58px; margin: -29px 0 0 -29px; display: grid; place-items: center; color: var(--pen); --wc: var(--w-sage); }
+.v9n .ws { position: absolute; left: 6px; top: 7px; right: 4px; bottom: 4px; border-radius: 50%;
+  background: url(tex/v09-wash.webp) 0 0 / 128px, var(--wc); background-blend-mode: multiply;
+  box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--wc) 62%, #24323c), inset 0 0 7px color-mix(in srgb, var(--wc) 72%, #24323c); }
+.v9n .pp { position: absolute; inset: 2px; border-radius: 50%; background: url(tex/v09-sheet.webp) 0 0 / 320px; box-shadow: 0 2px 5px rgba(30, 42, 51, 0.28); }
+.v9n .rg { position: absolute; inset: 0; width: 100%; height: 100%; fill: currentColor; }
+.v9n .no { position: relative; font: 700 23px/1.2 var(--f-text); color: var(--ink); }
+.v9n .tk { position: absolute; right: -12px; top: -14px; width: 32px; height: 32px; fill: var(--pen); }
+.v9n.open { width: 80px; height: 80px; margin: -40px 0 0 -40px; --wc: var(--w-teal); }
+.v9n.open .no { font: 600 30px/1.2 var(--f-disp); }
+.v9n.open .r2 { position: absolute; inset: -13px; width: calc(100% + 26px); height: calc(100% + 26px); fill: currentColor; opacity: 0.85; }
+.v9-halo { position: absolute; z-index: 2; width: 150px; height: 150px; margin: -75px 0 0 -75px; border-radius: 50%; mix-blend-mode: multiply; pointer-events: none;
+  background: url(tex/v09-wash.webp) 0 0 / 128px, radial-gradient(closest-side, rgba(92, 186, 172, 0.75), rgba(114, 197, 185, 0.45) 55%, rgba(114, 197, 185, 0) 100%); background-blend-mode: multiply; }
+.v9n.locked { color: #8a959e; --wc: var(--w-grey); }
+.v9n.locked .no { color: var(--ink-3); }
+.v9n .lk { position: absolute; right: -6px; bottom: -6px; width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; color: var(--ink-2);
+  background: url(tex/v09-sheet.webp) 0 0 / 320px; box-shadow: inset 0 0 0 1.5px #8a959e, 0 1px 3px rgba(30, 42, 51, 0.3); }
+.v9n .lk .ic { width: 15px; height: 15px; }
+.v9n .rs { position: absolute; right: -8px; bottom: -8px; width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; color: #5a3204;
+  background: url(tex/v09-wash.webp) 0 0 / 128px, var(--w-amber); background-blend-mode: multiply; box-shadow: inset 0 0 0 1.5px #a0600e, 0 1px 3px rgba(30, 42, 51, 0.3); }
+.v9n .rs .ic { width: 17px; height: 17px; }
+.v9n.hover { color: var(--pen); }
+.v9n.hover::after { content: ''; position: absolute; inset: -9px; border-radius: 50%; border: 1.5px dashed rgba(36, 50, 60, 0.75); }
+.v9-mini .v9n { width: 44px; height: 44px; margin: -22px 0 0 -22px; }
+.v9-mini .v9n .no { font-size: 19px; }
+.v9-mini .v9n.open { width: 60px; height: 60px; margin: -30px 0 0 -30px; }
+.v9-mini .v9n.open .no { font-size: 23px; }
+.v9-mini .v9n.open .r2 { inset: -9px; width: calc(100% + 18px); height: calc(100% + 18px); }
+.v9-mini .v9n .tk { width: 24px; height: 24px; right: -9px; top: -10px; }
+.v9-mini .v9n .lk { width: 20px; height: 20px; right: -5px; bottom: -5px; } .v9-mini .v9n .lk .ic { width: 12px; height: 12px; }
+.v9-mini .v9n .rs { width: 22px; height: 22px; right: -6px; bottom: -6px; } .v9-mini .v9n .rs .ic { width: 14px; height: 14px; }
+.v9-mini .v9-halo { width: 112px; height: 112px; margin: -56px 0 0 -56px; }
+.v9-lbl { position: absolute; z-index: 3; font: 600 19px/1.2 var(--f-text); color: var(--ink); white-space: nowrap; }
+
+/* ---------- chrome: paper labels on the page ---------- */
+.v9-world { left: 24px; top: 20px; height: 88px; padding: 0 24px 0 16px; display: flex; align-items: center; gap: 18px; }
+.v9-world .btn { height: 52px; padding: 0 16px 0 40px; }
+.v9-world .vgroove { height: 56px; }
+.v9-facts { display: flex; gap: 16px; color: var(--ink-2); }
+.v9-facts b { color: var(--ink); font-weight: 700; }
+.v9-acct { right: 140px; top: 20px; height: 88px; padding: 0 22px 0 16px; display: flex; align-items: center; gap: 14px; }
+.v9-acct .v9-disc { width: 58px; height: 58px; --wc: var(--w-violet); }
+.v9-acct .bar { width: 232px; height: 10px; }
+.v9-gear { right: 24px; top: 20px; width: 100px; height: 88px; display: flex; align-items: center; justify-content: center; }
+.v9-gear .btn { width: 80px; height: 56px; gap: 6px; padding: 0 8px; }
+.v9-gear .btn .ic { width: 26px; height: 26px; }
+.v9-gear .btn.on { background: url(tex/v09-wash.webp) 0 0 / 128px, var(--w-teal); background-blend-mode: multiply; }
+.v9-keys { left: 24px; bottom: 20px; height: 56px; padding: 0 20px; display: flex; align-items: center; gap: 10px; color: var(--ink-2); }
+.v9-keys .kcap { margin-left: 8px; } .v9-keys .kcap:first-child { margin-left: 0; }
+.v9-legend { right: 24px; bottom: 20px; height: 56px; padding: 0 20px; display: flex; align-items: center; gap: 10px; color: var(--ink-2); }
+.v9-legend b { color: var(--ink); font-weight: 700; margin-right: 12px; }
+.v9-legend .mk { position: relative; width: 24px; height: 24px; border-radius: 50%; background: url(tex/v09-wash.webp) 0 0 / 128px, var(--wc); background-blend-mode: multiply;
+  box-shadow: inset 0 0 0 2px var(--rc, var(--pen)); }
+
+/* ---------- the paper tabs: one per section, standing against the screen's right edge or the open sheet ---------- */
+.v9-tab { position: absolute; z-index: 5; width: 104px; height: 124px; padding: 10px 6px 10px 18px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
+  border-image: url(tex/v09-rim-s.webp) 22 0 22 22 / 22px 0 22px 22px / 22px 0 22px 22px round; }
+.v9-tab::before { content: ''; position: absolute; left: -48px; top: 50%; width: 112px; height: 14px; margin-top: -7px; transform: rotate(-90deg) translateY(-1px); transform-origin: 50% 50%;
+  background: url(tex/v09-wash.webp) 0 0 / 128px, var(--tc); background-blend-mode: multiply;
+  -webkit-mask: url(tex/v09-stroke.webp) 0 0 / 100% 100%; mask: url(tex/v09-stroke.webp) 0 0 / 100% 100%; }
+.v9-tab .top { display: flex; align-items: center; gap: 8px; }
+.v9-tab .top .ic { width: 24px; height: 24px; color: var(--ti); }
+.v9-tab .nm { font-weight: 600; }
+.v9-tab.under { z-index: 5; background: url(tex/v09-page.webp) 0 0 / 512px; }
+.v9-tab.on { z-index: 7; }
+.v9-gtab { height: 92px; gap: 8px; }
+.v9-gtab > .ic { width: 28px; height: 28px; color: var(--ink-2); }
+.v9-tab.on::after { content: ''; position: absolute; top: 0; bottom: 0; right: -16px; width: 18px; background: url(tex/v09-sheet.webp) 0 0 / 320px; }
+
+/* ---------- a section's sheet ---------- */
+.v9-sheet { position: absolute; z-index: 6; top: 20px; bottom: 20px; right: 20px; }
+.v9-sheet > .hd { display: flex; align-items: center; gap: 14px; height: 60px; }
+.v9-sheet > .hd .v9-band { padding: 0 6px; }
+
+/* ---------- a note: small paper with a few words, pinned beside a stop ---------- */
+.v9-note { position: absolute; z-index: 4; padding: 6px 12px 7px; display: flex; flex-direction: column; gap: 0; }
+.v9-lead { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; z-index: 3; pointer-events: none; overflow: visible; }
+
+.stage[data-open=runes] .v9-world, .stage[data-open=runes] .v9-keys, .stage[data-open=runes] .v9-legend, .stage[data-open=runes] .v9-acct, .stage[data-open=runes] .v9-gear,
+.stage[data-open=progress] .v9-world, .stage[data-open=progress] .v9-keys, .stage[data-open=progress] .v9-legend, .stage[data-open=progress] .v9-acct, .stage[data-open=progress] .v9-gear,
+.stage[data-open=prestige] .v9-world, .stage[data-open=prestige] .v9-keys, .stage[data-open=prestige] .v9-legend, .stage[data-open=prestige] .v9-acct, .stage[data-open=prestige] .v9-gear,
+.stage[data-open=records] .v9-world, .stage[data-open=records] .v9-keys, .stage[data-open=records] .v9-legend, .stage[data-open=records] .v9-acct, .stage[data-open=records] .v9-gear { display: none; }
+</style>
+
+<div class="v9-page"></div>
+<div class="v9-wrap" id="v9-wrap">
+  <img src="tex/v09-map.webp" alt="">
+  <svg id="v9-ink" width="2400" height="1700" viewBox="0 -300 2400 1700" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"></svg>
+</div>
+<div id="v9-nodes"></div>
+
+<div class="plate sm abs v9-world" data-box="world">
+  <div class="btn"><span class="k">Esc</span>Back</div>
+  <span class="vgroove"></span>
+  <div class="col" style="gap:0">
+    <span class="t-l">The Crossroads</span>
+    <div class="v9-facts"><span>Field <b class="num">17 x 12</b></span><span>Road <b class="num">43</b></span><span>Hero ground <b class="num">104</b></span><span>Buildings <b class="num">3</b></span></div>
+  </div>
+</div>
+<div class="plate sm abs v9-acct" data-box="account">
+  <span class="v9-disc"><span class="t-m num">21</span></span>
+  <div class="col" style="gap:6px">
+    <div class="row" style="gap:16px"><span class="t-m">Ward Marshal</span><span class="dim" style="margin-left:auto"><span class="num c-ink bb">1,260</span> / <span class="num">3,834</span> XP</span></div>
+    <div class="bar"><div class="fill" style="--c:var(--w-violet);width:32.9%"></div></div>
+  </div>
+</div>
+<div class="plate sm abs v9-gear" data-box="settings gear"><div class="btn" id="v9-gear"><svg class="ic"><use href="#i-gear"/></svg><span class="kcap">F10</span></div></div>
+<div class="plate sm abs v9-keys" data-box="keys"><span class="kcap">&larr; &rarr;</span>Adventure<span class="kcap">Enter</span>Begin</div>
+<div class="plate sm abs v9-legend" data-box="legend">
+  <span class="mk" style="--wc:var(--w-sage)"></span>Cleared<b class="num">7</b>
+  <span class="mk" style="--wc:var(--w-teal)"></span>Open<b class="num">1</b>
+  <span class="mk" style="--wc:var(--w-grey);--rc:#8a959e"></span>Locked<b class="num">2</b>
+</div>
+<div id="v9-tabs"></div>
+
+<script>
+const V9_COAST = [[1178,69],[1182,74],[1186,73],[1192,69],[1198,67],[1202,71],[1207,75],[1212,78],[1217,81],[1222,83],[1228,85],[1234,86],[1241,85],[1248,85],[1252,94],[1256,103],[1262,109],[1269,116],[1277,119],[1287,120],[1296,117],[1305,115],[1313,116],[1321,115],[1330,116],[1336,109],[1342,105],[1348,103],[1353,100],[1360,100],[1365,97],[1366,85],[1371,83],[1377,83],[1381,79],[1384,72],[1389,72],[1393,73],[1398,64],[1403,59],[1409,59],[1415,57],[1422,53],[1427,57],[1434,57],[1440,57],[1445,61],[1451,63],[1458,60],[1467,57],[1471,63],[1476,67],[1481,70],[1487,73],[1495,70],[1500,75],[1505,78],[1513,77],[1522,77],[1528,81],[1526,94],[1528,102],[1529,109],[1527,118],[1528,125],[1533,129],[1535,134],[1531,143],[1530,151],[1534,155],[1542,158],[1546,163],[1556,164],[1561,168],[1568,169],[1573,173],[1573,181],[1575,189],[1579,194],[1586,195],[1595,192],[1598,198],[1604,200],[1609,204],[1615,205],[1620,209],[1623,215],[1629,217],[1638,213],[1648,210],[1652,215],[1656,220],[1662,224],[1664,232],[1664,239],[1662,248],[1665,253],[1669,257],[1668,265],[1670,270],[1675,274],[1683,276],[1684,283],[1684,289],[1683,296],[1680,303],[1688,306],[1692,311],[1698,315],[1691,322],[1687,328],[1686,333],[1689,338],[1686,342],[1681,344],[1675,345],[1672,348],[1678,358],[1680,367],[1674,370],[1668,373],[1656,369],[1644,365],[1640,370],[1630,370],[1629,379],[1626,387],[1623,395],[1621,404],[1620,414],[1620,424],[1623,434],[1628,442],[1630,449],[1633,456],[1636,462],[1639,468],[1648,470],[1657,471],[1662,474],[1668,478],[1670,484],[1670,491],[1670,500],[1674,504],[1679,508],[1680,515],[1683,520],[1688,523],[1688,531],[1688,539],[1695,542],[1704,543],[1706,549],[1708,556],[1711,561],[1717,564],[1721,569],[1725,572],[1732,574],[1736,578],[1736,584],[1743,585],[1743,592],[1740,598],[1738,602],[1743,603],[1743,606],[1746,610],[1743,614],[1751,620],[1748,625],[1747,630],[1745,635],[1743,640],[1740,645],[1734,648],[1733,653],[1727,655],[1721,658],[1726,669],[1724,674],[1724,683],[1722,690],[1721,701],[1716,708],[1709,709],[1700,703],[1693,701],[1687,704],[1681,704],[1677,713],[1672,717],[1667,720],[1664,729],[1661,734],[1659,742],[1656,742],[1653,744],[1652,746],[1646,746],[1640,747],[1636,750],[1628,750],[1620,751],[1611,752],[1607,756],[1600,760],[1591,762],[1588,768],[1578,772],[1565,776],[1560,784],[1565,794],[1566,804],[1564,817],[1567,827],[1573,835],[1575,844],[1583,847],[1589,851],[1596,853],[1604,855],[1602,865],[1603,871],[1605,875],[1609,877],[1610,880],[1614,879],[1614,879],[1617,880],[1621,883],[1618,886],[1617,890],[1619,895],[1624,903],[1627,909],[1620,912],[1614,914],[1612,919],[1609,922],[1608,928],[1601,926],[1595,923],[1597,932],[1592,925],[1588,916],[1586,916],[1582,918],[1577,918],[1572,916],[1567,917],[1560,925],[1553,926],[1546,932],[1539,937],[1533,941],[1527,937],[1521,935],[1514,937],[1508,939],[1502,941],[1494,936],[1489,943],[1485,948],[1479,950],[1476,956],[1471,960],[1465,962],[1462,968],[1459,974],[1456,980],[1450,981],[1446,987],[1439,988],[1434,991],[1428,994],[1420,992],[1415,996],[1409,997],[1403,998],[1398,1001],[1394,1006],[1389,1010],[1385,1016],[1381,1020],[1376,1024],[1371,1028],[1364,1029],[1361,1036],[1357,1041],[1351,1044],[1347,1051],[1342,1056],[1337,1061],[1333,1069],[1327,1072],[1318,1063],[1312,1066],[1306,1068],[1300,1067],[1293,1067],[1286,1065],[1279,1062],[1274,1066],[1267,1065],[1260,1062],[1254,1060],[1248,1061],[1241,1059],[1235,1060],[1228,1056],[1223,1060],[1217,1060],[1211,1061],[1205,1063],[1199,1063],[1194,1067],[1188,1069],[1182,1066],[1177,1070],[1171,1079],[1165,1072],[1159,1075],[1153,1076],[1147,1073],[1141,1072],[1135,1070],[1129,1071],[1123,1072],[1117,1070],[1111,1069],[1104,1071],[1099,1068],[1092,1070],[1087,1067],[1080,1069],[1075,1066],[1068,1069],[1062,1067],[1057,1062],[1051,1063],[1045,1063],[1040,1059],[1033,1061],[1028,1057],[1022,1056],[1015,1063],[1009,1060],[1003,1060],[998,1053],[993,1048],[987,1047],[980,1049],[974,1050],[969,1044],[965,1035],[959,1034],[952,1037],[944,1043],[940,1037],[935,1031],[929,1028],[924,1026],[919,1021],[915,1012],[912,1003],[906,1001],[901,998],[894,1000],[887,1002],[883,996],[877,997],[871,996],[865,994],[859,994],[851,997],[846,996],[841,992],[834,993],[829,989],[825,983],[819,983],[812,982],[807,980],[800,981],[797,974],[792,970],[789,964],[784,960],[778,959],[774,954],[771,948],[765,948],[762,942],[754,944],[746,944],[742,940],[737,936],[729,935],[729,927],[728,921],[723,917],[720,912],[720,905],[717,900],[717,894],[716,888],[715,883],[711,879],[703,875],[701,869],[696,863],[697,856],[702,851],[708,847],[709,841],[715,838],[722,836],[723,830],[724,823],[731,821],[735,816],[743,814],[745,807],[745,800],[753,795],[755,786],[757,777],[758,768],[759,758],[752,751],[751,743],[748,735],[742,731],[735,728],[729,726],[729,717],[720,718],[717,714],[712,710],[707,704],[701,701],[696,696],[686,699],[677,702],[673,697],[673,686],[668,684],[663,681],[660,676],[657,672],[654,668],[651,665],[654,661],[658,658],[663,656],[669,654],[672,652],[675,650],[672,645],[672,640],[669,634],[671,629],[672,624],[681,623],[685,620],[687,615],[696,616],[699,616],[701,616],[700,611],[702,607],[708,607],[712,603],[716,600],[718,590],[723,586],[728,579],[732,572],[739,569],[750,568],[754,559],[758,549],[758,538],[762,528],[769,517],[766,509],[761,503],[754,498],[754,492],[743,489],[745,483],[751,474],[742,472],[738,468],[738,464],[740,459],[745,456],[746,453],[747,449],[749,445],[746,439],[750,435],[754,431],[758,427],[759,421],[758,415],[760,410],[755,400],[755,394],[757,388],[763,384],[762,377],[764,371],[767,366],[767,359],[777,358],[776,351],[782,347],[788,344],[797,343],[799,337],[800,331],[804,326],[810,324],[819,323],[824,320],[833,319],[836,314],[835,306],[837,300],[839,294],[845,292],[852,290],[855,285],[852,275],[855,270],[855,262],[857,256],[866,256],[872,253],[880,253],[883,248],[886,243],[891,240],[890,231],[895,228],[898,222],[895,211],[894,202],[903,203],[909,201],[911,193],[910,184],[916,182],[923,180],[927,176],[932,173],[937,169],[937,161],[941,156],[944,151],[948,146],[950,139],[956,137],[965,138],[969,134],[975,133],[980,129],[985,126],[994,129],[1000,128],[1004,123],[1010,122],[1016,121],[1016,110],[1021,106],[1026,103],[1032,101],[1035,94],[1038,88],[1041,81],[1045,74],[1051,74],[1055,67],[1062,67],[1066,61],[1069,53],[1075,51],[1082,51],[1088,49],[1095,53],[1102,52],[1108,52],[1114,51],[1121,56],[1128,59],[1135,63],[1140,59],[1146,61],[1151,56],[1156,52],[1163,61],[1168,64],[1174,64]];
+const V9_ISLETS = [[[1779,829],[1779,822],[1782,817],[1788,815],[1794,816],[1800,816],[1806,817],[1811,817],[1815,812],[1819,808],[1824,809],[1829,809],[1832,813],[1834,818],[1838,821],[1842,824],[1845,827],[1851,829],[1851,834],[1849,840],[1851,843],[1854,848],[1854,853],[1853,858],[1852,863],[1842,863],[1836,865],[1836,869],[1835,875],[1831,877],[1829,881],[1826,883],[1821,882],[1817,880],[1811,885],[1805,886],[1801,880],[1800,873],[1797,869],[1794,867],[1785,869],[1780,866],[1781,859],[1786,853],[1781,849],[1779,845],[1776,840],[1775,834]],[[554,325],[557,320],[564,320],[565,311],[571,311],[579,317],[583,314],[589,316],[592,310],[596,303],[601,302],[605,308],[607,315],[612,315],[621,313],[628,313],[636,315],[636,322],[633,330],[637,335],[638,341],[634,346],[630,350],[628,355],[630,361],[628,367],[625,371],[622,376],[616,377],[612,382],[606,380],[600,377],[596,378],[590,381],[584,384],[580,381],[575,378],[572,373],[566,372],[562,369],[558,366],[555,361],[557,355],[552,351],[557,345],[559,341],[557,336],[555,331]],[[1779,297],[1778,295],[1781,294],[1783,287],[1787,283],[1793,287],[1798,280],[1804,282],[1806,289],[1810,292],[1816,293],[1822,296],[1827,301],[1826,308],[1825,316],[1818,319],[1812,320],[1806,322],[1804,326],[1802,331],[1797,331],[1793,329],[1788,327],[1785,323],[1783,318],[1781,313],[1775,311],[1774,306],[1779,299]]];
+(() => {
+  const C = window.V9C = Object.assign({ view: [1, 0, 0], sel: 8, open: null, sheet: 1920, hover: null, preview: null }, window.V9 || {});
+  const [s, tx, ty] = C.view;
+  // Map points: the Ward, Adventures 1 to 10, the rift. Shared with tex/v09.py (WARD, RIFT).
+  const P = window.V9P = [[1160, 1028], [985, 962], [820, 872], [850, 744], [1040, 690], [1290, 660], [1470, 560], [1350, 440], [1090, 392], [880, 316], [990, 206], [1236, 112]];
+  const scr = window.V9S = (i) => [P[i][0] * s + tx, P[i][1] * s + ty];
+  window.V9M = (x, y) => [x * s + tx, y * s + ty];
+  document.getElementById('v9-wrap').style.transform = `translate(${tx}px,${ty}px) scale(${s})`;
+  // ---- ink on the map
+  const LAKE = [[1150, 506], [1214, 488], [1268, 512], [1262, 560], [1204, 580], [1150, 566]];
+  const RIVERS = [[[1262, 538], [1340, 560], [1420, 610], [1500, 600], [1590, 640], [1700, 652]], [[1040, 210], [1000, 290], [980, 380], [920, 460], [860, 560], [790, 640], [680, 690]]];
+  const FORESTS = [[890, 610, 70, 46], [1480, 820, 80, 44], [1430, 290, 60, 40], [1110, 880, 54, 34], [800, 430, 44, 30], [1570, 470, 46, 60]];
+  const ctl = (Q, i, closed) => {
+    const n = Q.length, g = (k) => Q[closed ? (k + n) % n : Math.max(0, Math.min(n - 1, k))];
+    const p0 = g(i - 1), p1 = g(i), p2 = g(i + 1), p3 = g(i + 2);
+    return [[p1[0] + (p2[0] - p0[0]) / 6, p1[1] + (p2[1] - p0[1]) / 6], [p2[0] - (p3[0] - p1[0]) / 6, p2[1] - (p3[1] - p1[1]) / 6], p2];
+  };
+  const spline = (Q, a = 0, b = Q.length - 1, closed = false) => {
+    let d = `M${Q[a][0]} ${Q[a][1]}`;
+    const end = closed ? Q.length : b;
+    for (let i = a; i < end; i++) { const [c1, c2, e] = ctl(Q, i, closed); d += `C${c1[0].toFixed(1)} ${c1[1].toFixed(1)} ${c2[0].toFixed(1)} ${c2[1].toFixed(1)} ${e[0]} ${e[1]}`; }
+    return d + (closed ? 'Z' : '');
+  };
+  const poly = (Q) => 'M' + Q.map((p) => p.join(' ')).join('L') + 'Z';
+  const coastD = poly(V9_COAST) + V9_ISLETS.map(poly).join('');
+  // seeded randomness for trees and peaks
+  let seed = 7; const rnd = () => { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; };
+  // distance from a point to the road, sampled
+  const roadPts = [];
+  for (let i = 0; i < P.length - 1; i++) { const [c1, c2, e] = ctl(P, i, false), p = P[i]; for (let t = 0; t <= 1; t += 0.05) { const u = 1 - t; roadPts.push([u * u * u * p[0] + 3 * u * u * t * c1[0] + 3 * u * t * t * c2[0] + t * t * t * e[0], u * u * u * p[1] + 3 * u * u * t * c1[1] + 3 * u * t * t * c2[1] + t * t * t * e[1]]); } }
+  const near = (x, y, r) => roadPts.some((q) => Math.hypot(q[0] - x, q[1] - y) < r) || P.some((q) => Math.hypot(q[0] - x, q[1] - y) < r + 24);
+  const inside = (x, y) => { let c = false; for (let i = 0, j = V9_COAST.length - 1; i < V9_COAST.length; j = i++) { const [xi, yi] = V9_COAST[i], [xj, yj] = V9_COAST[j]; if ((yi > y) !== (yj > y) && x < ((xj - xi) * (y - yi)) / (yj - yi) + xi) c = !c; } return c; };
+  const coastNear = (x, y, r) => V9_COAST.some((q) => Math.hypot(q[0] - x, q[1] - y) < r);
+  let trees = '';
+  for (const [cx, cy, rx, ry] of FORESTS) {
+    const n = Math.round((rx * ry) / 220);
+    for (let k = 0; k < n * 3 && n > 0; k++) {
+      const a = rnd() * Math.PI * 2, r = Math.sqrt(rnd()) * 0.9, x = cx + Math.cos(a) * rx * r, y = cy + Math.sin(a) * ry * r;
+      if (near(x, y, 26) || !inside(x, y) || coastNear(x, y, 16)) continue;
+      const sc = 0.8 + rnd() * 0.45;
+      trees += `<use href="#v09-tree" x="${(x - 10 * sc).toFixed(1)}" y="${(y - 20 * sc).toFixed(1)}" width="${(20 * sc).toFixed(1)}" height="${(24 * sc).toFixed(1)}"/>`;
+    }
+  }
+  let peaks = '';
+  for (let k = 0, placed = []; k < 260 && placed.length < 26; k++) {
+    const x = 900 + rnd() * 720, y = 80 + rnd() * 260;
+    if (y > 330 - (x > 1300 ? 60 : 0) || near(x, y, 44) || Math.hypot(x - P[11][0], y - P[11][1]) < 96 || !inside(x, y) || coastNear(x, y, 34) || placed.some((q) => Math.hypot(q[0] - x, (q[1] - y) * 1.6) < 50)) continue;
+    placed.push([x, y]);
+    const sc = 0.85 + rnd() * 0.5;
+    peaks += `<use href="#v09-peak" x="${(x - 20 * sc).toFixed(1)}" y="${(y - 14 * sc).toFixed(1)}" width="${(40 * sc).toFixed(1)}" height="${(28 * sc).toFixed(1)}"/>`;
+  }
+  // water lines: rings round the coast on the sea side only
+  const rings = [[9, 0.8, 0.55], [18, 0.7, 0.38], [29, 0.65, 0.24], [42, 0.6, 0.13]];
+  const masks = rings.map(([d, w], i) => `<mask id="v09-wl${i}" maskUnits="userSpaceOnUse" x="0" y="-300" width="2400" height="1700"><path d="${coastD}" fill="none" stroke="#fff" stroke-width="${2 * (d + w)}" stroke-linejoin="round"/><path d="${coastD}" fill="none" stroke="#000" stroke-width="${2 * (d - w)}" stroke-linejoin="round"/><path d="${coastD}" fill="#000"/></mask>`).join('');
+  const lit = C.preview === 'prestige' ? 1 : C.sel;
+  const ink = '#24323c';
+  let road = `<path d="${spline(P)}" stroke="#e3c27e" stroke-width="20" opacity="0.38" filter="url(#v09-wob)"/>`;
+  road += `<path d="${spline(P, 0, lit)}" stroke="${ink}" stroke-width="8.5"/><path d="${spline(P, 0, lit)}" stroke="#fbfcfc" stroke-width="4.6"/><path d="${spline(P, 0, lit)}" stroke="#e2bf78" stroke-width="4.6" opacity="0.85"/>`;
+  road += `<path d="${spline(P, lit, 11)}" stroke="#3a4752" stroke-width="3.6" stroke-dasharray="0.1 10"/>`;
+  if (C.preview === 'prestige') road += `<path d="${spline(P, 1, 8)}" stroke="#b86d12" stroke-width="3.6" stroke-dasharray="12 9" opacity="0.95"/>`;
+  const W = P[0], R = P[11];
+  document.getElementById('v9-ink').innerHTML = `<defs>
+      <filter id="v09-wob" x="-10%" y="-10%" width="120%" height="120%"><feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="4"/><feDisplacementMap in="SourceGraphic" scale="2.6" xChannelSelector="R" yChannelSelector="G"/></filter>
+      ${masks}</defs>
+    <g filter="url(#v09-wob)">
+      ${rings.map(([d, w, o], i) => `<rect x="0" y="-300" width="2400" height="1700" fill="${ink}" opacity="${o}" mask="url(#v09-wl${i})"/>`).join('')}
+      <path d="${coastD}" fill="none" stroke="${ink}" stroke-width="2.4" stroke-linejoin="round"/>
+      <g fill="none" stroke-linecap="round" stroke="#2c4656">${RIVERS.map((r) => `<path d="${spline(r)}" stroke-width="1.7"/>`).join('')}
+        <path d="${spline(LAKE, 0, 0, true)}" stroke-width="1.8"/></g>
+      <g color="#33453a" opacity="0.9">${trees}</g>
+      <g color="#3b3850" opacity="0.85">${peaks}</g>
+    </g>
+    <g fill="none" stroke-linecap="round" stroke-linejoin="round">${road}</g>
+    <use href="#v09-fort" x="${W[0] - 24}" y="${W[1] - 22}" width="48" height="40" color="${ink}"/>
+    <use href="#v09-tear" x="${R[0] - 20}" y="${R[1] - 40}" width="40" height="80" fill="#4b2a7e"/>
+    <use href="#v09-tear" x="${R[0] - 10}" y="${R[1] - 20}" width="20" height="40" fill="#f4ecff" opacity="0.85"/>`;
+  // ---- stops
+  const L = D.account.ladder;
+  let html = '';
+  for (let i = 1; i <= 10; i++) {
+    let st = L[i - 1].state, badge = '';
+    if (st === 'cleared') badge = '<svg class="tk"><use href="#v09-tick"/></svg>';
+    if (st === 'locked') badge = '<span class="lk"><svg class="ic"><use href="#i-lock"/></svg></span>';
+    if (C.preview === 'prestige') {
+      badge = (st === 'cleared' || st === 'open') ? '<span class="rs"><svg class="ic"><use href="#i-reroll"/></svg></span>' : badge;
+      st = i === 1 ? 'open' : 'locked';
+      if (i === 1) badge = '<span class="rs"><svg class="ic"><use href="#i-reroll"/></svg></span>';
+    }
+    const [x, y] = scr(i);
+    const extra = st === 'open' ? '<svg class="r2"><use href="#v09-ring-thin"/></svg>' : '';
+    if (st === 'open') html += `<span class="v9-halo" style="left:${x.toFixed(1)}px;top:${y.toFixed(1)}px"></span>`;
+    html += `<div class="v9n ${st}${C.hover === i ? ' hover' : ''}" id="v9n-${i}" style="left:${x.toFixed(1)}px;top:${y.toFixed(1)}px">${extra}<span class="pp"></span><span class="ws"></span><svg class="rg"><use href="#v09-ring"/></svg><span class="no num">${i}</span>${badge}</div>`;
+  }
+  const [wx, wy] = scr(0), [rx, ry] = scr(11);
+  if (C.labels !== false) html += `<span class="v9-lbl" style="left:${(wx + 34 * Math.max(s, 0.6)).toFixed(0)}px;top:${(wy - 4).toFixed(0)}px">Ward</span><span class="v9-lbl" style="left:${(rx + 26).toFixed(0)}px;top:${(ry - 26).toFixed(0)}px">Rift</span>`;
+  document.getElementById('v9-nodes').innerHTML = html;
+  if (C.mini) document.getElementById('v9-nodes').classList.add('v9-mini');
+  // ---- the paper tabs
+  const A = D.account;
+  const TABS = [
+    ['runes', '2', 'Runes', 'i-crest', 'var(--w-teal)', 'var(--accent)', `<span class="num c-ink bb">${A.runes.used}</span> / <span class="num">${A.runes.capacity}</span>`],
+    ['progress', '3', 'Progress', 'up', 'var(--w-violet)', 'var(--xp)', `Level <span class="num c-ink bb">${A.level}</span>`],
+    ['prestige', '4', 'Prestige', 'i-star', 'var(--w-ochre)', 'var(--gold)', `<span class="num c-ink bb">${A.prestige.stars}</span> / <span class="num">${A.prestige.maxStars}</span>`],
+    ['records', '5', 'Records', 'i-flag', 'var(--w-blue)', 'var(--i-ward)', `<span class="num c-ink bb">${A.stats.runs}</span> runs`],
+  ];
+  const tabX = (C.sheet || 1920) - 104;
+  document.getElementById('v9-tabs').innerHTML = TABS.map(([id, key, name, icon, tc, ti, val], i) => {
+    const on = C.open === id, under = C.open && C.open !== 'settings' && !on;
+    const body = on ? `<div class="top"><span class="kcap">${key}</span><svg class="ic"><use href="#${icon}"/></svg></div><span class="nm">${name}</span><span class="row" style="gap:6px"><span class="kcap">Esc</span><svg class="ic s20 dim"><use href="#arrow"/></svg></span>`
+      : `<div class="top"><span class="kcap">${key}</span><svg class="ic"><use href="#${icon}"/></svg></div><span class="nm">${name}</span><span class="dim">${val}</span>`;
+    return `<div class="plate v9-tab${on ? ' on' : ''}${under ? ' under' : ''}" data-box="${name.toLowerCase()} tab" style="left:${tabX}px;top:${262 + i * 136}px;--tc:${tc};--ti:${ti}">${body}</div>`;
+  }).join('') + (C.open && C.open !== 'settings'
+    ? `<div class="plate v9-tab v9-gtab under" data-box="settings tab" style="left:${tabX}px;top:${262 + 4 * 136}px;--tc:var(--w-grey);--ti:var(--ink-2)"><svg class="ic"><use href="#i-gear"/></svg><span class="kcap">F10</span></div>` : '');
+})();
+// ---- helpers for the frames
+window.V9H = (() => {
+  const A = D.account;
+  const SCH = { coffers: { ink: 'var(--i-coffers)', wash: 'var(--w-coffers)', icon: 'i-coins' }, command: { ink: 'var(--i-command)', wash: 'var(--w-command)', icon: 'i-crest' },
+    ward: { ink: 'var(--i-ward)', wash: 'var(--w-ward)', icon: 'i-shield' }, rift: { ink: 'var(--i-rift)', wash: 'var(--w-rift)', icon: 'i-portal' } };
+  const BYCOLOR = { '#e8b54a': 'coffers', '#4fc3a1': 'command', '#7fa2ff': 'ward', '#e23fc6': 'rift' };
+  const RUNES = {};
+  for (const sc of A.runes.schools) for (const r of sc.runes) RUNES[r.id] = Object.assign({}, r, { school: sc.id });
+  const byName = (n) => Object.values(RUNES).find((r) => r.name === n);
+  const inkOf = (hex) => SCH[BYCOLOR[hex]] ? SCH[BYCOLOR[hex]].ink : 'var(--ink-2)';
+  const ic = (id, cls = '', style = '') => `<svg class="ic ${cls}"${style ? ` style="${style}"` : ''}><use href="#${id}"/></svg>`;
+  const n = (x) => x.toLocaleString('en-US');
+  const clock = (x) => `${Math.floor(x / 60)}:${String(Math.round(x % 60)).padStart(2, '0')}`;
+  const minus = (t) => t.replace(/(^|[\s(])-(\d)/g, '$1−$2');
+  const lines = (t) => (t ? t.split(/(?<=\.)\s+/).map((x) => minus(x.replace(/\.$/, ''))) : []);
+  const costHtml = (r) => r.cost < 0 ? `<span class="cost give num">+${-r.cost}</span>` : `<span class="cost num">${r.cost}</span>`;
+  return { A, SCH, RUNES, byName, inkOf, ic, n, clock, minus, lines, costHtml };
+})();
+</script>

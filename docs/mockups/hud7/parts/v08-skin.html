@@ -1,0 +1,104 @@
+<!-- v08 Woven cloth: the skin. Overrides kit.css's variables and components inside .stage[data-skin=v08]:
+     heavy indigo linen plates with an ochre running stitch (tex/v08-body, v08-st-ochre), calm sateen wells (v08-well),
+     pressed felt buttons and key caps (v08-face) with a pale running stitch, satin-stitched fills (v08-satin over a
+     colour), grosgrain ribbons (v08-ribbon), woven twill patches (v08-weave), turned-ash rods (v08-wood).
+     Shared pieces: .stp (running-stitch border on any box), .rod (a rod with finials), .v8b (an embroidered stop
+     badge), .v8lab (a sewn label), .xst (a cross-stitch capacity cell). -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="v8-needle" viewBox="0 0 24 24"><path d="M20.200 2.400c.900-.300 1.700.500 1.400 1.400L9.700 18.600l-4 2.600a1 1 0 0 1-1.400-1.400l2.600-4zM18.900 4.600a.900.900 0 1 0 .500.500z"/><path d="M3.800 20.200c-1-.300-1.600-1.200-1.400-2.100.300-1.400 2.200-1.800 2.200-3.600 0-1-.800-1.700-1.600-2l.600-1.200c1.400.500 2.400 1.700 2.400 3.200 0 2.500-2.200 3-2.200 3.800 0 .400.300.600.600.700z" opacity=".75"/></symbol>
+  <symbol id="v8-spool" viewBox="0 0 24 24"><path d="M5 2h14v3H5zM5 19h14v3H5z"/><path fill-rule="evenodd" d="M7 6h10v12H7zm1.500 2v1.300h7V8zm0 3v1.300h7V11zm0 3v1.300h7V14z"/></symbol>
+  <symbol id="v8-x" viewBox="0 0 24 24"><path d="M5.200 3.800 12 10.600l6.800-6.800 1.400 1.400-6.800 6.800 6.800 6.800-1.400 1.400-6.800-6.800-6.800 6.800-1.400-1.400 6.800-6.800-6.800-6.800z"/></symbol>
+</svg>
+<style>
+.stage[data-skin=v08] {
+  --ink: #eef0f7; --ink-2: #b4bbd6; --ink-3: #8790b4;
+  --accent: #3fc0ae; --accent-rgb: 63, 192, 174; --accent-hi: #8eecdc; --accent-lo: #1b776c;
+  --gold: #ebb54f; --gold-rgb: 235, 181, 79; --ochre: #d89c36; --warn: #f4a640; --xp: #c4a6ff;
+  --good: #9de27c; --bad: #ff8574;
+  --edge: #3d4a80; --edge-hi: rgba(160, 175, 225, 0.2); --shadow: #060915;
+  --body: url(tex/v08-body.webp); --body-size: 512px; --well: url(tex/v08-well.webp); --face: url(tex/v08-face.webp); --strip: url(tex/v08-body.webp);
+  --satin: url(tex/v08-satin.webp); --weave: url(tex/v08-weave.webp); --ribbon: url(tex/v08-ribbon.webp); --wood: url(tex/v08-wood.webp);
+  --st-ochre: url(tex/v08-st-ochre.webp); --st-teal: url(tex/v08-st-teal.webp); --st-pale: url(tex/v08-st-pale.webp);
+}
+
+/* ---------- plates: heavy linen, a folded hem, an ochre running stitch ---------- */
+.stage[data-skin=v08] .plate { border: 1px solid var(--shadow); border-radius: 4px;
+  box-shadow: inset 0 0 0 1px rgba(150, 165, 220, 0.16), inset 0 2px 0 rgba(190, 200, 240, 0.08), inset 0 -3px 6px rgba(0, 0, 0, 0.35), 0 10px 24px rgba(2, 4, 12, 0.6), 0 2px 4px rgba(2, 4, 12, 0.55); }
+.stage[data-skin=v08] .plate::after { content: ''; position: absolute; inset: 3px; border: 12px solid transparent; border-image: var(--st-ochre) 16 / 12px / 0 round; pointer-events: none; opacity: 0.85; }
+.stage[data-skin=v08] .plate.nost::after { display: none; }
+
+/* ---------- wells: calm sateen pockets ---------- */
+.stage[data-skin=v08] .well { border-radius: 3px;
+  box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.65), inset 0 0 0 1px rgba(0, 0, 0, 0.55), 0 1px 0 rgba(170, 185, 235, 0.1); }
+
+/* ---------- buttons: pressed felt with a pale running stitch ---------- */
+.stage[data-skin=v08] .btn { border: 1px solid #090d1f; border-radius: 5px; background: var(--face) 0 0 / 256px;
+  box-shadow: inset 0 1px 0 rgba(200, 210, 250, 0.16), inset 0 -3px 0 rgba(0, 0, 0, 0.3), 0 3px 6px rgba(2, 4, 12, 0.55), 0 1px 0 rgba(2, 4, 12, 0.8); }
+.stage[data-skin=v08] .btn::after { content: ''; position: absolute; inset: 1px; border: 10px solid transparent; border-image: var(--st-pale) 16 / 10px / 0 round; pointer-events: none; opacity: 0.55; }
+.stage[data-skin=v08] .btn.primary { color: #06201c; border-color: #0a2a26; font: 600 30px/1.1 var(--f-disp);
+  background: var(--satin) 0 0 / 64px, linear-gradient(#7fe3d2, var(--accent) 48%, #1f8f81); background-blend-mode: overlay;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.4), inset 0 -4px 0 rgba(0, 40, 34, 0.35), 0 3px 8px rgba(2, 4, 12, 0.6), 0 0 18px rgba(var(--accent-rgb), 0.3); }
+.stage[data-skin=v08] .btn.primary::after { border-image: var(--st-ochre) 16 / 10px / 0 round; opacity: 0.9; }
+.stage[data-skin=v08] .btn.on { border-color: #0a2a26; box-shadow: inset 0 0 0 2px var(--accent), inset 0 0 14px rgba(var(--accent-rgb), 0.3), 0 3px 6px rgba(2, 4, 12, 0.55); }
+.stage[data-skin=v08] .k { border-radius: 3px; background: var(--well) 0 0 / 256px; box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.8), 0 0 0 1px rgba(150, 165, 220, 0.18); color: var(--ink-2); z-index: 1; }
+.stage[data-skin=v08] .btn.primary .k { background: var(--well) 0 0 / 256px; color: #bff3ea; box-shadow: 0 0 0 1px rgba(0, 30, 26, 0.7); }
+.stage[data-skin=v08] .kcap { border-radius: 4px; background: var(--face) 0 0 / 256px; color: var(--ink);
+  box-shadow: inset 0 1px 0 rgba(200, 210, 250, 0.16), inset 0 -2px 0 rgba(0, 0, 0, 0.3), 0 0 0 1px #070a18, 0 2px 3px rgba(0, 0, 0, 0.45); }
+
+/* ---------- chips, bars and satin fills ---------- */
+.stage[data-skin=v08] .chip { border-radius: 3px; box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.7), 0 0 0 1px rgba(150, 165, 220, 0.12); }
+.stage[data-skin=v08] .fill { background: var(--satin) 0 0 / 64px, var(--c, var(--accent)); background-blend-mode: overlay; }
+.stage[data-skin=v08] .bar { border-radius: 3px; box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.9), 0 1px 0 rgba(170, 185, 235, 0.1); }
+.stage[data-skin=v08] .bar > .fill { border-radius: 2px; box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.3), inset 0 -1px 0 rgba(0, 0, 0, 0.3); }
+
+/* ---------- tooltips: a sewn label ---------- */
+.stage[data-skin=v08] .tip { background: var(--well) 0 0 / 256px; border: 1px solid #04060f; border-radius: 4px;
+  box-shadow: inset 0 0 0 1px rgba(150, 165, 220, 0.18), 0 10px 26px rgba(2, 4, 12, 0.75), 0 2px 5px rgba(2, 4, 12, 0.6); }
+.stage[data-skin=v08] .tip::after { content: ''; position: absolute; inset: 2px; border: 10px solid transparent; border-image: var(--st-teal) 16 / 10px / 0 round; pointer-events: none; opacity: 0.8; }
+.stage[data-skin=v08] .tip .pointer { background: var(--well) 0 0 / 256px; border-right: 1px solid #04060f; border-bottom: 1px solid #04060f; }
+.stage[data-skin=v08] .port { border-radius: 4px; box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.7), 0 0 0 2px #0a0e20, 0 0 0 3px rgba(var(--gold-rgb), 0.45); }
+
+/* ---------- a running stitch on any box: .stp (ochre), .stp.t (teal), .stp.p (pale) ---------- */
+.stp { position: relative; }
+.stp::after { content: ''; position: absolute; inset: 2px; border: 10px solid transparent; border-image: var(--st-ochre) 16 / 10px / 0 round; pointer-events: none; }
+.stp.t::after { border-image: var(--st-teal) 16 / 10px / 0 round; }
+.stp.p::after { border-image: var(--st-pale) 16 / 10px / 0 round; opacity: 0.7; }
+
+/* ---------- a turned rod with round finials ---------- */
+.rod { position: absolute; height: 22px; border-radius: 11px; z-index: 2;
+  background: linear-gradient(rgba(255, 228, 190, 0.35), rgba(255, 255, 255, 0) 30%, rgba(0, 0, 0, 0) 55%, rgba(20, 8, 0, 0.55)), var(--wood) 0 0 / 256px 64px;
+  box-shadow: 0 4px 8px rgba(2, 4, 12, 0.6), 0 1px 0 rgba(0, 0, 0, 0.6); }
+.rod::before, .rod::after { content: ''; position: absolute; top: -6px; width: 34px; height: 34px; border-radius: 50%;
+  background: radial-gradient(circle at 38% 32%, rgba(255, 230, 190, 0.55), rgba(255, 255, 255, 0) 45%, rgba(20, 8, 0, 0.6) 100%), var(--wood) 0 0 / 128px 32px;
+  box-shadow: 0 3px 6px rgba(2, 4, 12, 0.6), inset 0 0 0 1px rgba(30, 14, 0, 0.5); }
+.rod::before { left: -26px; } .rod::after { right: -26px; }
+
+/* ---------- a cross-stitch cell: on, half (preview) or empty (aida) ---------- */
+.xst { position: relative; flex: 1; height: 26px; border-radius: 2px; background: var(--well) 0 0 / 256px;
+  box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.85), 0 0 0 1px rgba(150, 165, 220, 0.12); }
+.xst::before { content: ''; position: absolute; inset: 5px; border-radius: 1px; opacity: 0.35;
+  background: radial-gradient(circle, rgba(170, 185, 235, 0.55) 1px, rgba(0, 0, 0, 0) 1.6px) 0 0 / 5px 5px, var(--well) 0 0 / 256px; }
+.xst svg { position: absolute; inset: 3px; width: calc(100% - 6px); height: calc(100% - 6px); overflow: visible; }
+
+/* ---------- a sewn label (record pins, the Begin flag): woven, ends folded under, stitched at the folds ---------- */
+.v8lab { position: absolute; z-index: 3; padding: 5px 20px 6px 20px; border-radius: 2px; background: var(--well) 0 0 / 256px;
+  box-shadow: inset 0 0 0 1px rgba(150, 165, 220, 0.2), inset 9px 0 0 -3px rgba(0, 0, 0, 0.4), inset -9px 0 0 -3px rgba(0, 0, 0, 0.4), 0 4px 10px rgba(2, 4, 12, 0.65), 0 1px 0 rgba(2, 4, 12, 0.8); }
+.v8lab::after { content: ''; position: absolute; left: 2px; right: 2px; top: 3px; bottom: 3px; border-style: solid; border-color: transparent; border-width: 0 10px; border-image: var(--st-ochre) 16 / 0 10px / 0 round; pointer-events: none; }
+
+/* ---------- hero portraits (the game's own heads) ---------- */
+.hd-brann { background: url(hud:art/brann-head.webp) 50% 20% / cover; } .hd-orrin { background: url(hud:art/orrin-head.webp) 50% 20% / cover; }
+.hd-juno { background: url(hud:art/juno-head.webp) 50% 20% / cover; } .hd-hilde { background: url(hud:art/hilde-head.webp) 50% 20% / cover; }
+.hd-kaede { background: url(hud:art/kaede-head.webp) 50% 20% / cover; } .hd-lysa { background: url(hud:art/lysa-head.webp) 50% 20% / cover; }
+.hd-ilyra { background: url(hud:art/ilyra-head.webp) 50% 20% / cover; } .hd-aurel { background: url(hud:art/aurel-head.webp) 50% 20% / cover; }
+.hd-elowen { background: url(hud:art/elowen-head.webp) 50% 20% / cover; }
+
+/* ---------- a section panel: heavy linen hanging from the top edge, flush to a side ---------- */
+.v8-pan { position: absolute; z-index: 6; }
+.v8-pan.right { right: 0; top: 0; bottom: 0; border-radius: 8px 0 0 8px; border-right: 0; }
+.v8-pan.left { left: 0; top: 0; bottom: 0; border-radius: 0 8px 8px 0; border-left: 0; }
+.v8-pan.top { left: 0; right: 0; top: 0; border-radius: 0 0 8px 8px; border-top: 0; }
+.stage[data-skin=v08] .v8-pan.right { box-shadow: inset 0 0 0 1px rgba(150, 165, 220, 0.16), -16px 0 36px rgba(2, 4, 12, 0.65), -2px 0 0 rgba(2, 4, 12, 0.6); }
+.stage[data-skin=v08] .v8-pan.left { box-shadow: inset 0 0 0 1px rgba(150, 165, 220, 0.16), 16px 0 36px rgba(2, 4, 12, 0.65), 2px 0 0 rgba(2, 4, 12, 0.6); }
+.stage[data-skin=v08] .v8-pan.top { box-shadow: inset 0 0 0 1px rgba(150, 165, 220, 0.16), 0 16px 36px rgba(2, 4, 12, 0.65), 0 2px 0 rgba(2, 4, 12, 0.6); }
+.v8-lead { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; z-index: 3; pointer-events: none; overflow: visible; }
+</style>

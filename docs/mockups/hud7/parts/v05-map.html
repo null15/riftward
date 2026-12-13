@@ -1,0 +1,214 @@
+<!-- v05 Navigator's table: the table and everything on it. The felt, the brass frame of the table, the engraved chart
+     of The Crossroads under its glass sheet (tex/v05-chart.webp, with the rose and a scale bar), the road and its
+     brass pins, the camp's chrome (the chart's cartouche with Back, the account, the gear) and the instrument rail
+     at the foot of the table: the keys, the four section knobs (2 to 5) and the legend.
+     A frame sets window.V5 before including this part:
+       view  [scale, x, y]  the chart's camera (map coordinates equal screen pixels at [1, 0, 0]);
+       sel   the chosen Adventure;  open  the section that is out (runes, progress, prestige, records, settings);
+       hover a stop under the pointer;  preview 'prestige' draws the road as it would be after a prestige;
+       hide  chrome to leave out (cart, acct, gear, legend). -->
+<style>
+.v5-world { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; transform-origin: 0 0; z-index: 0; }
+.v5-sheet { position: absolute; left: 26px; top: 22px; width: 1868px; height: 964px; background: url(tex/v05-chart.webp) 0 0 / 100% 100%;
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.5), 0 10px 24px rgba(0, 0, 0, 0.55), 0 2px 4px rgba(0, 0, 0, 0.6); }
+/* The glass sheet over the chart: dust and hairlines, one long sheen, brass clips at its corners. */
+.v5-glass { position: absolute; left: 18px; top: 14px; width: 1884px; height: 980px; border-radius: 4px; pointer-events: none;
+  background: linear-gradient(112deg, rgba(230, 245, 245, 0) 14%, rgba(230, 245, 245, 0.11) 22%, rgba(230, 245, 245, 0.04) 30%, rgba(230, 245, 245, 0) 44%, rgba(230, 245, 245, 0) 66%, rgba(230, 245, 245, 0.07) 72%, rgba(230, 245, 245, 0) 77%), url(tex/v05-dust.webp) 0 0 / 512px;
+  box-shadow: inset 0 0 0 1px rgba(220, 240, 240, 0.18), inset 0 0 0 2px rgba(0, 0, 0, 0.35), 0 0 0 1px rgba(0, 0, 0, 0.4); opacity: 0.9; }
+.v5-clip { position: absolute; width: 54px; height: 54px; background: url(tex/v05-case.webp) 0 0 / 108px 108px; filter: drop-shadow(0 3px 3px rgba(0, 0, 0, 0.6)); }
+.v5-clip.tl { left: 12px; top: 8px; background-position: 0 0; } .v5-clip.tr { right: 12px; top: 8px; background-position: 100% 0; }
+.v5-clip.bl { left: 12px; top: 946px; background-position: 0 100%; } .v5-clip.br { right: 12px; top: 946px; background-position: 100% 100%; }
+.v5-rose { position: absolute; width: 190px; height: 190px; margin: -95px 0 0 -95px; background: url(tex/v05-rose.webp) 0 0 / 100%; filter: drop-shadow(0 3px 4px rgba(0, 0, 0, 0.55)); opacity: 0.94; }
+.v5-scale { position: absolute; left: 64px; top: 936px; width: 230px; height: 12px; display: grid; grid-template-columns: repeat(8, 1fr);
+  background: url(tex/grain.webp) 0 0 / 256px; box-shadow: 0 0 0 2px #2a2418, 0 2px 3px rgba(0, 0, 0, 0.5); }
+.v5-scale i { display: block; }
+.v5-scale i:nth-child(odd) { background: url(tex/grain.webp) 0 0 / 256px, #2a2418; background-blend-mode: overlay; }
+.v5-scale i:nth-child(even) { background: url(tex/grain.webp) 0 0 / 256px, #b9ad8a; background-blend-mode: overlay; }
+.v5-world > svg { position: absolute; left: 0; top: 0; overflow: visible; }
+.v5-shade { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; z-index: 0; pointer-events: none; }
+
+/* ---------- the stops: brass map pins ---------- */
+.v5-pin { position: absolute; z-index: 3; width: 50px; height: 50px; margin: -25px 0 0 -25px; border-radius: 50%; display: grid; place-items: center;
+  background: radial-gradient(circle at 34% 28%, rgba(255, 252, 232, 0.85), rgba(255, 252, 232, 0) 34%), radial-gradient(circle at 50% 50%, rgba(0, 0, 0, 0) 58%, rgba(50, 28, 0, 0.55) 100%), url(tex/v05-brass-face.webp) 0 0 / 128px;
+  box-shadow: inset 0 0 0 2px rgba(64, 40, 8, 0.85), inset 0 0 0 3px rgba(255, 236, 186, 0.35), 0 0 0 1px rgba(10, 6, 0, 0.7), 5px 8px 7px rgba(0, 0, 0, 0.55), 1px 2px 2px rgba(0, 0, 0, 0.6); }
+.v5-pin .no { font: 700 23px/1.2 var(--f-text); color: var(--engrave); text-shadow: 0 1px 0 rgba(255, 244, 214, 0.7); }
+.v5-pin.open { width: 66px; height: 66px; margin: -33px 0 0 -33px;
+  box-shadow: inset 0 0 0 2px rgba(64, 40, 8, 0.85), inset 0 0 0 3px rgba(255, 236, 186, 0.45), 0 0 0 2px var(--accent-hi), 0 0 0 5px rgba(20, 12, 2, 0.6), 0 0 26px rgba(var(--accent-rgb), 0.8), 6px 9px 8px rgba(0, 0, 0, 0.55); }
+.v5-pin.open .no { font: 600 30px/1.2 var(--f-disp); }
+.v5-pin.open::before { content: ''; position: absolute; inset: -16px; border-radius: 50%; border: 2px solid rgba(var(--accent-rgb), 0.6); box-shadow: 0 0 12px rgba(var(--accent-rgb), 0.35); }
+.v5-pin.open::after { content: ''; position: absolute; inset: -30px; border-radius: 50%; border: 1px solid rgba(var(--accent-rgb), 0.3); }
+.v5-pin.locked { background: radial-gradient(circle at 34% 28%, rgba(220, 230, 236, 0.45), rgba(220, 230, 236, 0) 34%), radial-gradient(circle at 50% 50%, rgba(0, 0, 0, 0) 55%, rgba(0, 0, 0, 0.6) 100%), url(tex/v05-steel.webp) 0 0 / 128px;
+  box-shadow: inset 0 0 0 2px rgba(0, 0, 0, 0.8), inset 0 0 0 3px rgba(190, 205, 215, 0.2), 0 0 0 1px rgba(0, 0, 0, 0.7), 5px 8px 7px rgba(0, 0, 0, 0.55); }
+.v5-pin.locked .no { color: #aab2b6; text-shadow: 0 1px 1px #000; }
+.v5-pin.hover { box-shadow: inset 0 0 0 2px rgba(0, 0, 0, 0.8), 0 0 0 2px #e8eef0, 0 0 14px rgba(230, 240, 245, 0.45), 5px 8px 7px rgba(0, 0, 0, 0.55); }
+.v5-pin .bd { position: absolute; right: -7px; bottom: -6px; width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; color: var(--accent-hi);
+  background: url(tex/v05-steel.webp) 0 0 / 128px; box-shadow: 0 0 0 2px #b08a44, 0 0 0 3px #120c04, 0 2px 4px rgba(0, 0, 0, 0.6); }
+.v5-pin .bd .ic { width: 16px; height: 16px; }
+.v5-pin .bd.lk { color: #aab2b6; box-shadow: 0 0 0 2px #59646b, 0 0 0 3px #090b0c, 0 2px 4px rgba(0, 0, 0, 0.6); }
+.v5-pin .bd.rs { color: var(--warn); box-shadow: 0 0 0 2px var(--warn), 0 0 0 3px #120c04, 0 0 10px rgba(255, 178, 74, 0.6); }
+.v5-pin.open .bd { right: -4px; bottom: -3px; }
+/* A small loupe ring: the chosen or pointed-at stop. */
+.v5-ring { position: absolute; z-index: 2; width: 132px; height: 132px; margin: -66px 0 0 -66px; border-radius: 50%; pointer-events: none;
+  background: url(tex/v05-bezel.webp) 0 0 / 100%; filter: drop-shadow(4px 8px 6px rgba(0, 0, 0, 0.6)); }
+.v5-ring.sm { width: 104px; height: 104px; margin: -52px 0 0 -52px; }
+.v5-ring::after { content: ''; position: absolute; inset: 0; border-radius: 50%; box-shadow: 0 0 0 2px rgba(var(--accent-rgb), 0.55), 0 0 22px rgba(var(--accent-rgb), 0.45); }
+
+/* ---------- chrome ---------- */
+.v5-cart { left: 26px; top: 24px; height: 80px; display: flex; align-items: center; gap: 0; z-index: 4; }
+.v5-cart .btn { height: 80px; width: 112px; padding: 0 0 0 30px; border-radius: 6px 0 0 6px; }
+.v5-cart .v5-bp { height: 80px; padding: 0 34px 0 30px; display: flex; flex-direction: column; justify-content: center; border-radius: 0 6px 6px 0; }
+.v5-cart .v5-bp .t-l { line-height: 1.1; }
+.v5-cart .facts { display: flex; gap: 14px; white-space: nowrap; }
+.v5-cart .facts b { font-weight: 700; }
+.v5-acct { right: 134px; top: 24px; height: 80px; padding: 0 20px 0 12px; display: flex; align-items: center; gap: 14px; z-index: 4; }
+.v5-lv { width: 58px; height: 58px; border-radius: 50%; display: grid; place-items: center; flex: none; position: relative;
+  background: url(tex/v05-steel.webp) 0 0 / 128px; box-shadow: 0 0 0 4px #b48c48, 0 0 0 5px #1c1205, inset 0 2px 5px rgba(0, 0, 0, 0.9), 0 0 0 7px rgba(0, 0, 0, 0.25); }
+.v5-lv .num { color: var(--ink); }
+.v5-acct .bar { width: 230px; height: 10px; }
+.v5-gear { right: 26px; top: 24px; width: 96px; height: 80px; display: grid; place-items: center; z-index: 4; }
+.v5-gear .btn { width: 72px; height: 56px; flex-direction: column; gap: 0; padding: 0; }
+.v5-gear .btn .ic { width: 26px; height: 26px; }
+
+/* ---------- the table: brass frame and the instrument rail ---------- */
+.v5-frame { position: absolute; inset: 0; z-index: 9; pointer-events: none; border: 12px solid transparent; border-bottom-width: 0;
+  background: linear-gradient(to bottom, rgba(255, 244, 214, 0.6) 0 1px, rgba(255, 244, 214, 0) 2px) border-box, url(tex/v05-brass.webp) 0 0 / 512px border-box;
+  -webkit-mask: linear-gradient(#000, #000) border-box, linear-gradient(#000, #000) padding-box; -webkit-mask-composite: xor; mask-composite: exclude; }
+.v5-inner { position: absolute; left: 12px; top: 12px; right: 12px; bottom: 82px; z-index: 9; pointer-events: none; border-radius: 3px;
+  box-shadow: inset 0 0 0 1px rgba(10, 6, 0, 0.9), inset 0 3px 8px rgba(0, 0, 0, 0.7), inset 0 0 26px rgba(0, 0, 0, 0.45); }
+.v5-rail { left: 0; top: 998px; width: 1920px; height: 82px; z-index: 10; display: flex; align-items: center; padding: 0 24px; gap: 0;
+  background: linear-gradient(to bottom, rgba(10, 6, 0, 0.85) 0 1px, rgba(255, 244, 214, 0.55) 1px 2px, rgba(255, 244, 214, 0) 6px, rgba(0, 0, 0, 0) 70%, rgba(20, 10, 0, 0.35)), url(tex/v05-brass.webp) 0 0 / 512px; }
+.v5-keys { height: 52px; padding: 0 30px; display: flex; align-items: center; gap: 10px; font-weight: 600; }
+.v5-keys .kcap { margin-left: 8px; } .v5-keys .kcap:first-child { margin-left: 0; }
+.v5-knobs { position: absolute; left: 50%; top: 9px; transform: translateX(-50%); display: flex; gap: 14px; }
+.v5-kn { position: relative; height: 64px; padding: 0 20px 0 6px; display: flex; align-items: center; gap: 12px; border-radius: 34px; }
+.v5-kn .knob { position: relative; width: 56px; height: 56px; flex: none; border-radius: 50%; display: grid; place-items: center; background: url(tex/v05-knob.webp) 0 0 / 100%;
+  box-shadow: 3px 5px 6px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(20, 12, 2, 0.5); }
+.v5-kn .knob .num { font: 700 23px/1.2 var(--f-text); color: var(--engrave); text-shadow: 0 1px 0 rgba(255, 244, 214, 0.75); }
+.v5-kn .lb { display: flex; flex-direction: column; gap: 0; white-space: nowrap; }
+.v5-kn .lb .t-m { line-height: 1.1; }
+.v5-kn .lb .v { display: flex; align-items: center; gap: 6px; font-weight: 600; line-height: 1.25; }
+.v5-kn .pst { display: inline-flex; gap: 1px; }
+.v5-kn .pst .ic { width: 18px; height: 18px; color: rgba(70, 48, 14, 0.45); }
+.v5-kn .pst .ic.on { color: #fff1b8; filter: drop-shadow(0 0 3px rgba(255, 200, 80, 0.9)) drop-shadow(0 1px 0 rgba(60, 30, 0, 0.8)); }
+.v5-kn.on { box-shadow: 0 0 0 1px #1a1104, 0 0 0 3px rgba(var(--accent-rgb), 0.75), 0 0 22px rgba(var(--accent-rgb), 0.6), inset 0 1px 0 rgba(255, 250, 230, 0.7); }
+.v5-kn.on .knob { box-shadow: 0 0 0 2px var(--accent-hi), 0 0 14px rgba(var(--accent-rgb), 0.9), 2px 3px 4px rgba(0, 0, 0, 0.5); }
+.v5-legend { margin-left: auto; height: 52px; padding: 0 30px; display: flex; align-items: center; gap: 10px; font-weight: 600; }
+.v5-legend .mk { width: 22px; height: 22px; border-radius: 50%; flex: none; background: radial-gradient(circle at 35% 30%, rgba(255, 252, 232, 0.9), rgba(255, 252, 232, 0) 45%), url(tex/v05-brass-face.webp) 0 0 / 64px; box-shadow: inset 0 0 0 1px rgba(60, 36, 6, 0.9), 2px 3px 3px rgba(0, 0, 0, 0.5); }
+.v5-legend .mk.o { box-shadow: inset 0 0 0 1px rgba(60, 36, 6, 0.9), 0 0 0 2px #fff4cc, 0 0 10px rgba(255, 200, 90, 0.95); }
+.v5-legend .mk.l { background: radial-gradient(circle at 35% 30%, rgba(220, 230, 236, 0.5), rgba(220, 230, 236, 0) 45%), url(tex/v05-steel.webp) 0 0 / 64px; box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.9), 2px 3px 3px rgba(0, 0, 0, 0.5); }
+.v5-legend b { font-weight: 700; margin-right: 12px; }
+.v5-legend b:last-child { margin-right: 0; }
+.stage > .tip { z-index: 20; }
+</style>
+
+<div class="bg v5-felt"></div>
+<div class="v5-world" id="v5-world">
+  <div class="v5-sheet"></div>
+  <svg width="1920" height="1080" viewBox="0 0 1920 1080" aria-hidden="true">
+    <defs>
+      <filter id="v5-glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="5"/></filter>
+      <filter id="v5-glow-big" x="-100%" y="-100%" width="300%" height="300%"><feGaussianBlur stdDeviation="20"/></filter>
+      <linearGradient id="v5-rift" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f6ecff"/><stop offset="0.5" stop-color="#c58bff"/><stop offset="1" stop-color="#7d3cff"/></linearGradient>
+      <linearGradient id="v5-brassg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff0c0"/><stop offset="0.45" stop-color="#d4a85a"/><stop offset="1" stop-color="#7a5520"/></linearGradient>
+    </defs>
+    <g id="v5-route" fill="none" stroke-linecap="round" stroke-linejoin="round"></g>
+    <g id="v5-rift" transform="translate(205 172)">
+      <ellipse rx="78" ry="62" fill="#9b4dff" opacity="0.45" filter="url(#v5-glow-big)"/>
+      <path d="M-6 -42 L6 -20 L-2 -7 L11 9 L2 20 L7 42 L-7 18 L0 7 L-13 -9 L-2 -22 Z" fill="url(#v5-rift)" filter="url(#v5-glow)" opacity="0.95"/>
+      <path d="M-6 -42 L6 -20 L-2 -7 L11 9 L2 20 L7 42 L-7 18 L0 7 L-13 -9 L-2 -22 Z" fill="#fbf4ff" opacity="0.9" transform="scale(0.55)"/>
+    </g>
+    <g id="v5-ward" transform="translate(215 690)">
+      <circle r="34" fill="#ffd27a" opacity="0.28" filter="url(#v5-glow)"/>
+      <circle r="24" fill="#1d1407" stroke="url(#v5-brassg)" stroke-width="4"/>
+      <use href="#v5-fort" x="-15" y="-16" width="30" height="30" fill="url(#v5-brassg)"/>
+    </g>
+  </svg>
+  <div class="v5-scale"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+  <div class="v5-rose" style="left:1790px;top:880px"></div>
+  <div class="v5-glass"></div>
+  <span class="v5-clip tl"></span><span class="v5-clip tr"></span><span class="v5-clip bl"></span><span class="v5-clip br"></span>
+</div>
+<svg class="v5-shade" viewBox="0 0 1920 1080" aria-hidden="true"><defs><radialGradient id="v5-vig" cx="0.5" cy="0.46" r="0.62"><stop offset="0.6" stop-color="#060a08" stop-opacity="0"/><stop offset="1" stop-color="#060a08" stop-opacity="0.5"/></radialGradient></defs><rect width="1920" height="1080" fill="url(#v5-vig)"/></svg>
+<div id="v5-pins"></div>
+
+<div class="abs v5-cart" data-box="cartouche" id="v5-cart">
+  <div class="btn"><span class="k">Esc</span>Back</div>
+  <div class="v5-bp scr eng">
+    <span class="t-l">The Crossroads</span>
+    <div class="facts"><span>Field <b class="num">17 x 12</b></span><span>Road <b class="num">43</b></span><span>Hero ground <b class="num">104</b></span><span>Buildings <b class="num">3</b></span></div>
+  </div>
+</div>
+<div class="plate abs v5-acct" data-box="account" id="v5-acct">
+  <div class="v5-lv"><span class="t-m num">21</span></div>
+  <div class="col" style="gap:6px">
+    <div class="row" style="gap:14px"><span class="t-m">Ward Marshal</span><span class="dim" style="margin-left:auto"><span class="num c-ink bb">1,260</span> / <span class="num">3,834</span> XP</span></div>
+    <div class="bar"><div class="fill" style="--c:var(--xp);width:32.9%"></div></div>
+  </div>
+</div>
+<div class="plate abs v5-gear" data-box="settings gear" id="v5-gear"><div class="btn" id="v5-gearbtn"><svg class="ic"><use href="#i-gear"/></svg><span class="t-xs">F10</span></div></div>
+
+<div class="v5-inner"></div>
+<div class="v5-frame"></div>
+<div class="abs v5-rail" data-box="rail">
+  <div class="v5-bp scr eng v5-keys" id="v5-keyplate"><span class="kcap">&larr; &rarr;</span>Adventure<span class="kcap">Enter</span>Begin</div>
+  <div class="v5-knobs" id="v5-knobs"></div>
+  <div class="v5-bp scr eng v5-legend" id="v5-legend"><span class="mk"></span>Cleared<b class="num">7</b><span class="mk o"></span>Open<b class="num">1</b><span class="mk l"></span>Locked<b class="num">2</b></div>
+</div>
+
+<script>
+(() => {
+  const C = Object.assign({ view: [1, 0, 0], sel: 8, open: null, hover: null, preview: null, hide: [] }, window.V5 || {});
+  const [s, tx, ty] = C.view;
+  // Ward, Adventures 1 to 10, the rift (map coordinates; the same list as ROUTE in tex/v05.py).
+  const P = window.V5P = [[215, 690], [430, 828], [760, 868], [1120, 872], [1480, 826], [1712, 628], [1630, 400], [1320, 338], [980, 360], [640, 328], [392, 300], [205, 172]];
+  const scr = window.V5S = (i) => [P[i][0] * s + tx, P[i][1] * s + ty];
+  document.getElementById('v5-world').style.transform = `translate(${tx}px,${ty}px) scale(${s})`;
+  const ctl = (i) => {
+    const p0 = P[Math.max(0, i - 1)], p1 = P[i], p2 = P[i + 1], p3 = P[Math.min(P.length - 1, i + 2)];
+    return [[p1[0] + (p2[0] - p0[0]) / 6, p1[1] + (p2[1] - p0[1]) / 6], [p2[0] - (p3[0] - p1[0]) / 6, p2[1] - (p3[1] - p1[1]) / 6], p2];
+  };
+  const path = window.V5path = (a, b) => { let d = `M${P[a][0]} ${P[a][1]}`; for (let i = a; i < b; i++) { const [c1, c2, e] = ctl(i); d += ` C${c1[0].toFixed(1)} ${c1[1].toFixed(1)} ${c2[0].toFixed(1)} ${c2[1].toFixed(1)} ${e[0]} ${e[1]}`; } return d; };
+  const lit = C.preview === 'prestige' ? 1 : 8;
+  // The road: the chart's own engraved track, then the course inlaid in brass up to the open stop, dotted past it.
+  document.getElementById('v5-route').innerHTML = `<path d="${path(0, 11)}" stroke="#14110a" stroke-width="11" opacity="0.55"/>
+    <path d="${path(0, 11)}" stroke="#d9cfb0" stroke-width="5" opacity="0.5"/>
+    <path d="${path(lit, 11)}" stroke="#1b170e" stroke-width="7" opacity="0.8"/>
+    <path d="${path(lit, 11)}" stroke="#f1e8cf" stroke-width="3.2" stroke-dasharray="1 9"/>
+    <path d="${path(0, lit)}" stroke="#ffcf6e" stroke-width="12" opacity="0.32" filter="url(#v5-glow)"/>
+    <path d="${path(0, lit)}" stroke="#241806" stroke-width="8.5"/>
+    <path d="${path(0, lit)}" stroke="url(#v5-brassg)" stroke-width="5"/>
+    <path d="${path(0, lit)}" stroke="#fff3cf" stroke-width="1.2" opacity="0.7" transform="translate(-0.8 -1)"/>` +
+    (C.preview === 'prestige' ? `<path d="${path(1, 8)}" stroke="#1b1006" stroke-width="7"/><path d="${path(1, 8)}" stroke="#ffb24a" stroke-width="3.4" stroke-dasharray="11 8"/>` : '');
+  // The pins.
+  const L = D.account.ladder;
+  let html = '';
+  for (let i = 1; i <= 10; i++) {
+    let st = L[i - 1].state;
+    let badge = st === 'cleared' ? '<span class="bd"><svg class="ic"><use href="#i-check"/></svg></span>' : st === 'locked' ? '<span class="bd lk"><svg class="ic"><use href="#i-lock"/></svg></span>' : '';
+    if (C.preview === 'prestige') {
+      if (st === 'cleared' || st === 'open') badge = '<span class="bd rs"><svg class="ic"><use href="#i-reroll"/></svg></span>';
+      st = i === 1 ? 'open' : 'locked';
+    }
+    const [x, y] = scr(i);
+    html += `<div class="v5-pin ${st}${C.hover === i ? ' hover' : ''}" id="v5p-${i}" style="left:${x}px;top:${y}px"><span class="no num">${i}</span>${badge}</div>`;
+  }
+  document.getElementById('v5-pins').innerHTML = html;
+  // The four section knobs on the rail.
+  const knobs = [
+    ['2', 'runes', 'Runes', '<span class="num bb">8</span> / <span class="num">12</span>'],
+    ['3', 'progress', 'Progress', 'Level <span class="num bb">21</span>'],
+    ['4', 'prestige', 'Prestige', '<span class="pst"><svg class="ic on"><use href="#i-star"/></svg><svg class="ic"><use href="#i-star"/></svg><svg class="ic"><use href="#i-star"/></svg><svg class="ic"><use href="#i-star"/></svg><svg class="ic"><use href="#i-star"/></svg></span><span class="num bb">1</span> / <span class="num">5</span>'],
+    ['5', 'records', 'Records', '<span class="num bb">32</span> runs'],
+  ];
+  document.getElementById('v5-knobs').innerHTML = knobs.map(([k, id, name, v]) => `<div class="v5-bp eng v5-kn${C.open === id ? ' on' : ''}" data-knob="${id}">
+    <span class="knob"><span class="num">${k}</span></span><span class="lb"><span class="t-m">${name}</span><span class="v">${v}</span></span>${C.open === id ? '<span class="kcap" style="margin-left:4px">Esc</span>' : ''}</div>`).join('');
+  // The keys plate names what Enter and Esc do while a section is out (Begin is not shown on Progress, Records or Prestige).
+  const keys = { progress: '<span class="kcap">Esc</span>Close', records: '<span class="kcap">Esc</span>Close',
+    prestige: '<span class="kcap">Esc</span>Cancel<span class="kcap">Enter</span>Prestige' }[C.open];
+  if (keys) document.getElementById("v5-keyplate").innerHTML = keys;
+  for (const h of C.hide) { const el = document.getElementById('v5-' + h); if (el) el.style.display = 'none'; }
+  if (C.open === 'settings') document.getElementById('v5-gearbtn').classList.add('on');
+  // Everything the frames share.
+  window.V5R = D.account.runes.schools.flatMap((sc) => sc.runes.map((r) => Object.assign({ school: sc.color, schoolId: sc.id }, r)));
+})();
+</script>

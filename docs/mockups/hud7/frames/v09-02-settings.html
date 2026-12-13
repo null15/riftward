@@ -1,0 +1,85 @@
+<!-- v09 Watercolour atlas, screen 02: Settings (F10). A sheet of paper slides down from the gear in the top right
+     corner, beside the paper tabs; the map steps left so the whole road and Adventure 8's Begin note stay in view.
+     Sound as ink rules with a painted level and a ring for the thumb (Master is being dragged to 80), Mute (M) and
+     Frame rate (F2) as two inked switches, both off, then the ten controls with their keys. In a run the same sheet
+     comes from the in-run menu's gear, over the battlefield. -->
+<!--#include data-->
+<style>
+.v9-set { left: 1176px; top: 124px; width: 612px; height: 864px; padding: 16px 26px 22px; z-index: 8; }
+.v9-set .hd { height: 62px; display: flex; align-items: center; gap: 12px; }
+.v9-set .hd .ic.lg { width: 30px; height: 30px; color: var(--accent-hi); }
+.v9-set .hd .end { margin-left: auto; display: flex; align-items: center; gap: 10px; }
+.v9-set .hd .btn { width: 44px; height: 44px; padding: 0; }
+.v9-set .cap { height: 36px; display: flex; align-items: center; gap: 10px; margin-top: 6px; }
+.v9-set .box { padding: 4px 18px; }
+.sl { height: 48px; display: grid; grid-template-columns: 104px 1fr 50px; align-items: center; gap: 18px; }
+.sl .rule { position: relative; height: 28px; }
+.sl .rule .ln { position: absolute; left: 0; right: 0; top: 13px; height: 1.5px; background: url(tex/v09-wash.webp) 0 0 / 128px, #3a4853; background-blend-mode: multiply; border-radius: 1px; }
+.sl .rule .tk { position: absolute; top: 15px; width: 1.2px; height: 6px; background: url(tex/v09-wash.webp) 0 0 / 128px, #6b7781; background-blend-mode: multiply; }
+.sl .rule .tk.big { top: 15px; height: 10px; background: url(tex/v09-wash.webp) 0 0 / 128px, #3a4853; background-blend-mode: multiply; }
+.sl .rule .paint { position: absolute; left: -6px; top: 6px; height: 13px; background: url(tex/v09-wash.webp) 0 0 / 128px, var(--w-teal); background-blend-mode: multiply;
+  -webkit-mask: url(tex/v09-stroke.webp) 0 0 / 100% 100%; mask: url(tex/v09-stroke.webp) 0 0 / 100% 100%; opacity: 0.8; }
+.sl .thumb { position: absolute; top: 14px; width: 28px; height: 28px; margin: -14px 0 0 -14px; border-radius: 50%; background: url(tex/v09-sheet.webp) 0 0 / 320px;
+  box-shadow: inset 0 0 0 2px var(--pen), 0 2px 4px rgba(30, 42, 51, 0.35); }
+.sl.drag .thumb { background: url(tex/v09-wash.webp) 0 0 / 128px, var(--w-teal); background-blend-mode: multiply; box-shadow: inset 0 0 0 2px var(--pen), 0 0 0 5px rgba(114, 197, 185, 0.45), 0 3px 6px rgba(30, 42, 51, 0.4); }
+.sl .v { text-align: right; }
+.vbub { position: absolute; top: -46px; transform: translateX(-50%); height: 36px; padding: 0 12px; display: grid; place-items: center; }
+.tg { height: 46px; display: flex; align-items: center; gap: 12px; }
+.sw { position: relative; width: 58px; height: 30px; border-radius: 15px; margin-left: auto; background: url(tex/v09-sheet.webp) 0 0 / 320px; box-shadow: inset 0 0 0 2px var(--pen); }
+.sw .knob { position: absolute; left: 4px; top: 4px; width: 22px; height: 22px; border-radius: 50%; background: url(tex/v09-wash.webp) 0 0 / 128px, var(--w-grey); background-blend-mode: multiply;
+  box-shadow: inset 0 0 0 1.5px var(--pen); }
+.ctl { display: flex; flex-direction: column; gap: 2px; }
+.cr { height: 33px; display: grid; grid-template-columns: 262px 1fr; align-items: center; }
+.cr .keys { display: flex; align-items: center; gap: 5px; color: var(--ink-2); white-space: nowrap; }
+.cr .keys .kcap { min-width: 30px; }
+.v9-flag { position: absolute; z-index: 4; display: flex; align-items: center; gap: 14px; padding: 8px 8px 8px 18px; }
+.v9-flag .btn.primary { height: 50px; width: 170px; padding-left: 40px; }
+.stage .note { z-index: 40; }
+</style>
+<script>window.V9 = { view: [0.86, -150, 70], sel: 8, open: 'settings' };</script>
+<div class="stage" data-skin="v09" data-open="settings">
+<!--#include v09-skin-->
+<!--#include v09-map-->
+  <svg class="v9-lead" viewBox="0 0 1920 1080"><path id="v9-leadf" fill="none" stroke="#24323c" stroke-width="1.5" stroke-dasharray="5 5" stroke-linecap="round"/></svg>
+  <div class="plate sm v9-flag" id="v9-flag" data-box="begin note">
+    <span class="t-m">Adventure <span class="num">8</span></span>
+    <div class="btn primary"><span class="k">Enter</span>Begin</div>
+  </div>
+
+  <div class="plate abs v9-set" data-box="settings sheet">
+    <div class="hd"><svg class="ic lg"><use href="#i-gear"/></svg><span class="t-xl v9-band" style="--bc:var(--w-teal)">Settings</span>
+      <span class="end"><span class="kcap">F10</span><div class="btn"><svg class="ic"><use href="#v09-brush-x"/></svg></div></span></div>
+    <div class="cap"><span class="t-m">Sound</span></div>
+    <div class="well box" id="sound"></div>
+    <div class="well box" style="margin-top:10px" id="toggles"></div>
+    <div class="cap" style="margin-top:14px"><span class="t-m">Controls</span></div>
+    <div class="well box ctl" id="ctl"></div>
+  </div>
+  <svg class="cursor" id="v9-cur" viewBox="0 0 18 24"><use href="#i-cursor"/></svg>
+  <div class="note" style="left:360px;top:1028px"><b>1</b>In a run: the same sheet, from the in-run menu's gear</div>
+</div>
+<script>
+(() => {
+  const S = D.settings;
+  document.getElementById('v9-gear').classList.add('on');
+  const ticks = Array.from({ length: 11 }, (_, i) => `<span class="tk${i % 5 === 0 ? ' big' : ''}" style="left:calc(${i * 10}% - 0.75px)"></span>`).join('');
+  document.getElementById('sound').innerHTML = S.sound.map((x, i) => `<div class="sl${i === 0 ? ' drag' : ''}"><span class="b">${x.name}</span>
+    <div class="rule"><span class="paint" style="width:calc(${x.value}% + 8px)"></span><span class="ln"></span>${ticks}<span class="thumb" style="left:${x.value}%"></span>${i === 0 ? `<span class="plate sm vbub" style="left:${x.value}%"><span class="num bb">${x.value}</span></span>` : ''}</div>
+    <span class="v num t-m">${x.value}</span></div>`).join('');
+  document.getElementById('toggles').innerHTML = S.toggles.map((t) => `<div class="tg"><span class="b">${t.name}</span><span class="kcap">${t.key}</span><span class="dim" style="margin-left:12px">${t.on ? 'On' : 'Off'}</span><span class="sw"><span class="knob"></span></span></div>`).join('');
+  const keys = (k) => {
+    if (k === 'WASD, screen edge') return '<span class="kcap">W</span><span class="kcap">A</span><span class="kcap">S</span><span class="kcap">D</span><span style="margin-left:4px">screen edge</span>';
+    if (/^[0-9A-Z]( [0-9A-Z])+$/.test(k)) return k.split(' ').map((c) => `<span class="kcap">${c}</span>`).join('');
+    return `<span class="kcap">${k}</span>`;
+  };
+  document.getElementById('ctl').innerHTML = S.controls.map(([k, what]) => `<div class="cr"><span class="keys">${keys(k)}</span><span>${what}</span></div>`).join('');
+  // The Begin note beside Adventure 8, and its pen line.
+  const [x8, y8] = window.V9S(8), f = document.getElementById('v9-flag');
+  f.style.left = `${x8 - 40}px`; f.style.top = `${y8 - 138}px`;
+  document.getElementById('v9-leadf').setAttribute('d', `M${x8 - 6} ${y8 - 70} L${x8 - 2} ${y8 - 44}`);
+  document.fonts.ready.then(() => {
+    const t = document.querySelector('.sl.drag .thumb').getBoundingClientRect(), c = document.getElementById('v9-cur');
+    c.style.left = `${t.left + 10}px`; c.style.top = `${t.top + 12}px`;
+  });
+})();
+</script>

@@ -1,0 +1,136 @@
+<!-- v04 Slate and chalk, screen 04: Runes. Peg 2 pulled: the collection rises from the ledge as a framed slate (the
+     Ward school, fifteen runes as slate tiles: cost in a chalk ring, the rune chalked in its school's colour, the bonus
+     in green, the drawback in coral, a locked one dark with its unlock). The hand is written straight on the board's
+     right, rubbed clean for it: the capacity as twelve chalk boxes, then the runes in school order. The top strip keeps
+     the road in view with the Begin sign at stop 8. The pointer is on Bulwark: the tile lifts with "+ Add", the hand
+     previews it as a dashed row and two yellow-striped boxes. -->
+<style>
+.v4-coll { left: 26px; top: 300px; width: 1228px; height: 712px; z-index: 20; padding: 28px 30px 30px; }
+.v4-coll .hd { height: 48px; gap: 16px; }
+.seg { display: flex; gap: 6px; }
+.seg .btn { height: 44px; padding: 0 12px; gap: 7px; }
+.seg .btn .ic { width: 20px; height: 20px; }
+.seg .btn .num { color: var(--ink-2); font-weight: 600; }
+.seg .btn.on .num { color: var(--ink); }
+.grid { position: absolute; left: 30px; right: 58px; top: 96px; bottom: 30px; display: grid; grid-template-columns: repeat(5, 1fr); grid-template-rows: repeat(3, 1fr); gap: 12px 14px; }
+.track { position: absolute; right: 30px; top: 96px; bottom: 30px; width: 12px; border-radius: 6px; }
+.track .thumb { position: absolute; left: 2px; right: 2px; top: 2px; height: 78%; border-radius: 4px; }
+.rc { position: relative; display: flex; flex-direction: column; padding: 0 0 10px; border-radius: 5px; background: var(--face) 0 0 / 256px;
+  box-shadow: inset 0 1px 0 rgba(235, 245, 240, 0.16), inset 0 -2px 0 rgba(0, 0, 0, 0.35), 0 3px 0 #0a0f10, 0 7px 12px rgba(0, 0, 0, 0.42); }
+.rc .art { position: relative; height: 64px; flex: none; }
+.rc .art .big { position: absolute; right: 16px; top: 10px; }
+.rc .art .big { width: 46px; height: 46px; color: var(--sc); filter: url(#v4-chalk-ic) drop-shadow(0 0 8px color-mix(in srgb, var(--sc) 45%, transparent)); }
+.rc .gem { position: absolute; left: 10px; top: 12px; }
+.rc .tag { position: absolute; left: 60px; top: 16px; height: 30px; padding: 0 9px 0 6px; gap: 4px; color: var(--accent-hi); }
+.rc .tag .ic { width: 18px; height: 18px; }
+.rc .nm { margin: 0 14px 2px; font: 700 23px/1.25 var(--f-text); white-space: nowrap; }
+.rc .para { margin: 0 14px; line-height: 1.22; }
+.rc .unl { margin: auto 14px 0; display: flex; align-items: center; gap: 6px; color: var(--ink-2); font-weight: 600; white-space: nowrap; }
+.rc .unl .ic { width: 18px; height: 18px; }
+.rc.hand { box-shadow: inset 0 0 0 2px rgba(var(--accent-rgb), 0.8), inset 0 -2px 0 rgba(0, 0, 0, 0.35), 0 3px 0 #0a0f10, 0 7px 12px rgba(0, 0, 0, 0.42); }
+.rc.lock { background: var(--well) 0 0 / 256px; box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.6), 0 1px 0 rgba(225, 240, 235, 0.06); }
+.rc.lock .art .big { color: #8f9d9b; filter: url(#v4-chalk-ic); }
+.rc.lock .nm, .rc.lock .para { opacity: 0.55; }
+.rc.hover { transform: translateY(-10px); z-index: 2;
+  box-shadow: inset 0 0 0 2px var(--c-y), inset 0 1px 0 rgba(235, 245, 240, 0.16), 0 3px 0 #0a0f10, 0 20px 26px rgba(0, 0, 0, 0.6), 0 0 22px rgba(242, 218, 116, 0.22); }
+.rc .add { position: absolute; left: 60px; top: 14px; height: 36px; padding: 0 14px; font: 600 19px/1.2 var(--f-text); }
+/* the hand, written on the board */
+.v4-wipe.v4-hand { left: 1270px; top: 140px; width: 610px; height: 826px; z-index: 6; padding: 16px 18px; display: flex; flex-direction: column; }
+.v4-hand .hd { height: 48px; }
+.capw { margin-top: 10px; padding: 4px 2px 0; }
+.capw .top { display: flex; align-items: baseline; gap: 8px; }
+.capw .top .t-xl { line-height: 1.15; }
+.capw .free { margin-left: auto; display: flex; align-items: baseline; gap: 8px; }
+.capw svg.boxes { display: block; width: 570px; height: 44px; margin-top: 6px; overflow: visible; }
+.hl { position: relative; margin-top: 12px; display: flex; flex-direction: column; }
+.hl > svg { position: absolute; left: 0; top: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+.hr { position: relative; min-height: 64px; display: flex; align-items: center; gap: 12px; padding: 6px 6px 6px 2px; }
+.hr .hb { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 0; }
+.hr .hn { display: flex; align-items: center; gap: 8px; }
+.hr .hn .ic { width: 22px; height: 22px; }
+.hr .hn .t-m { line-height: 1.2; }
+.hr .fx { display: flex; flex-wrap: wrap; column-gap: 14px; }
+.hr .fx .para { line-height: 1.25; }
+.hr .xx { width: 30px; height: 30px; display: grid; place-items: center; color: var(--ink-3); flex: none; }
+.hr .xx .ic { width: 16px; height: 16px; }
+.hr.ghost .tg { flex: none; color: var(--c-y); font-weight: 600; margin-right: 6px; }
+</style>
+<script>window.V4C = { view: [1, 0, 0], sel: 8, open: 'runes' };</script>
+<!--#include data-->
+<div class="stage" data-skin="v04" data-open="runes">
+<!--#include v04-base-->
+  <div id="flag"></div>
+  <div class="plate abs v4-coll" data-box="collection" id="coll"></div>
+  <div class="v4-wipe v4-hand" data-box="hand" id="hand"></div>
+  <svg class="cursor" style="left:900px;top:452px" viewBox="0 0 18 24"><use href="#i-cursor"/></svg>
+</div>
+<script>
+(() => {
+  const { A, S, SCHOOL_ICON, RUNES, ic, lines, cost, chalk, P_, ring, seg, box, f, J, W, T, Y, flag } = V4;
+  document.getElementById('flag').innerHTML = flag(8);
+  document.getElementById('v4-keys').innerHTML = '<span class="kcap">Q</span><span class="kcap">E</span><span>School</span><span class="kcap">Enter</span><span>Begin</span>';
+  const schools = A.runes.schools, FILTER = 'ward', HOVER = 'bulwark';
+  // the collection: the school filter, then the school's runes as slate tiles (in hand, owned, locked)
+  const segs = `<div class="seg"><div class="btn"><span>All</span><span class="num">57 / 75</span></div>` + schools.map((s) => {
+    const own = s.runes.filter((r) => r.owned).length;
+    return `<div class="btn${s.id === FILTER ? ' on' : ''}">${ic(SCHOOL_ICON[s.id], '', `color:${S[s.id]}`)}<span>${s.name}</span><span class="num">${own} / ${s.runes.length}</span></div>`;
+  }).join('') + '</div>';
+  const school = schools.find((s) => s.id === FILTER);
+  const order = [...school.runes.filter((r) => r.equipped), ...school.runes.filter((r) => r.owned && !r.equipped), ...school.runes.filter((r) => !r.owned)];
+  const card = (r) => {
+    const R = RUNES[r.id], lock = !r.owned, st = r.equipped ? ' hand' : lock ? ' lock' : r.id === HOVER ? ' hover' : '';
+    return `<div class="rc${st}" style="--sc:${S[R.school]}">
+      <div class="art">${ic(lock ? 'v04-lock' : 'i-' + r.icon, 'big')}<span class="gem">${cost(R)}</span>
+        ${r.equipped ? `<span class="chip tag">${ic('v04-tick')}<span>In hand</span></span>` : ''}${r.id === HOVER ? '<span class="btn primary add">+ Add</span>' : ''}</div>
+      <span class="nm">${r.name}</span>
+      ${lines(r.text).map((t) => `<span class="para c-good">${t}</span>`).join('')}
+      ${lines(r.drawback).map((t) => `<span class="para c-bad">${t}</span>`).join('')}
+      ${lock ? `<span class="unl">${ic('v04-lock')}<span>${r.unlock.replace(/\.$/, '')}</span></span>` : ''}
+    </div>`;
+  };
+  document.getElementById('coll').innerHTML = `<div class="v4-hd hd"><span class="t-l">Collection</span>${segs}<div class="end"><span class="chip"><span class="dim">Owned first</span></span></div></div>
+    <div class="grid">${order.slice(0, 15).map(card).join('')}</div>
+    <div class="well track"><div class="thumb fill" style="--c:${S[FILTER]}"></div></div>`;
+
+  // the hand: in school order, the hovered rune previewed in its place
+  const hand = A.runes.equipped.map((id) => RUNES[id]);
+  const rank = { coffers: 0, command: 1, ward: 2, rift: 3 };
+  const rows = [...hand, Object.assign({}, RUNES[HOVER], { ghost: true })].sort((a, b) => rank[a.school] - rank[b.school]);
+  const row = (r) => `<div class="hr${r.ghost ? ' ghost' : ''}">${cost(r)}
+      <div class="hb"><div class="hn">${ic('i-' + r.icon, 'chalk', `color:${S[r.school]}`)}<span class="t-m">${r.name}</span></div>
+        <div class="fx">${lines(r.text).map((t) => `<span class="para c-good">${t}</span>`).join('')}${lines(r.drawback).map((t) => `<span class="para c-bad">${t}</span>`).join('')}</div></div>
+      ${r.ghost ? '<span class="tg">+ Add</span>' : `<span class="xx">${ic('clear')}</span>`}
+    </div>`;
+  // twelve chalk boxes: eight filled, the two Bulwark would take striped yellow, the rest empty
+  const used = A.runes.used, cap = A.runes.capacity, add = RUNES[HOVER].cost, bw = 40, gap = 7.2;
+  let bx = '';
+  for (let i = 0; i < cap; i++) {
+    const x = i * (bw + gap), y = 6, h = 32;
+    if (i < used) {
+      let z = `M${f(x + 5)} ${f(y + 6)}`; for (let k = 0; k < 6; k++) z += ` L${f(x + 6 + (k % 2 ? 28 : 0) + J(1))} ${f(y + 7 + k * 4.2 + J(0.8))}`;
+      bx += P_(box(x, y, bw, h, 0.6), W, 2.4) + P_(z, W, 3.2, ' opacity="0.85"');
+    } else if (i < used + add) {
+      let hz = ''; for (let k = -h; k < bw; k += 7) hz += `M${f(x + Math.max(0, k))} ${f(y + Math.max(0, -k))} L${f(x + Math.min(bw, k + h))} ${f(y + h - Math.max(0, k + h - bw))} `;
+      bx += P_(box(x, y, bw, h, 0.6), Y, 2.4, ' stroke-dasharray="6 5"') + P_(hz, Y, 2.4, ' opacity="0.85"');
+    } else bx += P_(box(x, y, bw, h, 0.6), '#9aa8a6', 2, ' opacity="0.6"');
+  }
+  // rules under each row, a dashed yellow box round the preview
+  const el = document.getElementById('hand');
+  el.innerHTML = `<div class="v4-hd hd"><span class="t-l">Hand</span><span class="chip"><span class="num">${hand.length}</span><span class="dim">runes</span></span>
+      <div class="end"><div class="btn sm">${ic('clear')}<span>Clear</span></div></div></div>
+    <div class="capw"><div class="top"><span class="t-xl num">${used}</span><span class="t-l dim">/ <span class="num">${cap}</span></span><span class="dim">capacity</span>
+      <span class="free"><span class="t-l num" style="color:var(--c-y)">+${add}</span><span class="dim">Bulwark</span><span class="t-l num c-acc" style="margin-left:14px">${A.runes.free}</span><span class="dim">free</span></span></div>
+      <svg class="boxes" viewBox="0 0 570 44" fill="none" stroke-linecap="round" stroke-linejoin="round">${chalk(bx)}</svg></div>
+    <div class="hl" id="hl"><svg id="hlsvg" fill="none" stroke-linecap="round"></svg>${rows.map(row).join('')}</div>`;
+  document.fonts.ready.then(() => {
+    const hl = document.getElementById('hl'), hb = hl.getBoundingClientRect();
+    let g = '';
+    [...hl.querySelectorAll('.hr')].forEach((r, i, all) => {
+      const b = r.getBoundingClientRect(), y = b.bottom - hb.top, x0 = b.left - hb.left, x1 = b.right - hb.left, y0 = b.top - hb.top;
+      if (r.classList.contains('ghost')) g += P_(box(x0 - 2, y0 + 1, x1 - x0 + 2, b.height - 2, 0.8), Y, 2.4, ' stroke-dasharray="9 7"');
+      else if (i < all.length - 1 && !all[i + 1].classList.contains('ghost')) g += P_(seg(x0 + 52, y, x1 - 8, y, 0.8), W, 1.4, ' opacity="0.22"');
+    });
+    document.getElementById('hlsvg').innerHTML = chalk(g);
+  });
+})();
+</script>

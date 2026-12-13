@@ -1,0 +1,82 @@
+<!-- v03 Cartographer's blueprint, screen 02: Settings. A vellum sheet drops from the gear in the top right corner
+     (F10), with a notch to the gear; the blueprint stays as it was and a callout over stop 8 keeps Adventure 8 and
+     Begin (Enter) in reach. Each sound level is a ruler with a slide-rule cursor; Master is being dragged to 80. Mute (M)
+     and Frame rate (F2) are switches, both off; the ten controls follow with their key caps. In a run the same sheet
+     drops from the in-run menu's gear, over the battlefield. -->
+<style>
+.v3-set { left: 1300px; top: 124px; width: 596px; height: 876px; padding: 0 22px 18px; z-index: 8; }
+.v3-set::before { content: ''; position: absolute; right: 42px; top: -10px; width: 18px; height: 18px; transform: rotate(45deg); background: var(--body) 0 0 / 512px;
+  border-left: 1px solid rgba(20, 44, 78, 0.42); border-top: 1px solid rgba(20, 44, 78, 0.42); }
+.v3-set .hd { height: 64px; display: flex; align-items: center; gap: 12px; }
+.v3-set .cap { height: 32px; display: flex; align-items: center; gap: 8px; color: var(--ink-2); }
+.v3-set .cap .ic { width: 20px; height: 20px; color: var(--ink-3); }
+.v3-set .box { padding: 6px 16px; }
+.sl { height: 54px; display: grid; grid-template-columns: 96px 1fr 48px; align-items: center; gap: 16px; }
+.sl .v { text-align: right; }
+.rul { position: relative; height: 30px; }
+.rul > svg { position: absolute; left: 0; top: 0; width: 100%; height: 30px; overflow: visible; }
+.rul .cur { position: absolute; top: -7px; width: 22px; height: 44px; margin-left: -11px; border-radius: 2px; background: url(tex/v03-vellum.webp) 0 0 / 256px;
+  box-shadow: inset 0 0 0 1px rgba(20, 44, 78, 0.6), 0 2px 4px rgba(4, 18, 40, 0.35); }
+.rul .cur .hair { position: absolute; left: 10px; top: 3px; bottom: 3px; width: 2px; }
+.sl.drag .cur { box-shadow: inset 0 0 0 1px var(--accent), 0 0 0 2px rgba(var(--accent-rgb), 0.45), 0 3px 8px rgba(4, 18, 40, 0.4); }
+.vbub { position: absolute; top: -46px; transform: translateX(-50%); height: 32px; padding: 0 10px; display: grid; place-items: center; }
+.tg { height: 44px; display: flex; align-items: center; gap: 12px; }
+.sw { position: relative; width: 58px; height: 28px; margin-left: auto; }
+.sw .knob { position: absolute; left: 3px; top: 3px; width: 26px; height: 22px; border-radius: 2px; background: var(--face) 0 0 / 256px;
+  box-shadow: inset 0 0 0 1px rgba(20, 42, 70, 0.6), inset 0 1px 0 #fff, 0 1px 2px rgba(8, 26, 54, 0.3); }
+.ctl { display: flex; flex-direction: column; gap: 2px; }
+.cr { height: 32px; display: grid; grid-template-columns: 262px 1fr; align-items: center; }
+.cr .keys { display: flex; align-items: center; gap: 5px; color: var(--ink-2); white-space: nowrap; }
+.cr .keys .kcap { min-width: 30px; }
+.v3-flag8 { left: 660px; top: 418px; height: 78px; padding: 0 10px 0 18px; display: flex; align-items: center; gap: 14px; }
+.v3-flag8::after { content: ''; position: absolute; left: 160px; bottom: -11px; width: 20px; height: 20px; transform: rotate(45deg); background: var(--body) 0 0 / 512px;
+  border-right: 1px solid rgba(20, 44, 78, 0.42); border-bottom: 1px solid rgba(20, 44, 78, 0.42); }
+.v3-flag8 .btn.primary { height: 56px; width: 172px; padding-left: 40px; }
+.stage .note { z-index: 40; }
+</style>
+<script>window.V3 = { view: [1, 0, 0], sel: 8, open: 'settings' };</script>
+<!--#include data-->
+<!--#include v03-skin-->
+<div class="stage" data-skin="v03" data-open="settings">
+<!--#include v03-map-->
+
+  <div class="plate abs v3-flag8" data-box="begin callout"><span class="tape" style="left:-30px;top:-4px;transform:rotate(-34deg)"></span>
+    <div class="col" style="gap:0"><span class="v3-cap">Chosen</span><span class="t-m">Adventure <span class="num">8</span></span></div>
+    <div class="btn primary"><span class="k">Enter</span>Begin</div>
+  </div>
+
+  <div class="plate abs v3-set" data-box="settings sheet">
+    <div class="hd"><svg class="ic s28" style="color:var(--accent)"><use href="#i-gear"/></svg><span class="t-l">Settings</span><span class="kcap" style="margin-left:auto">F10</span><div class="btn sm sq"><svg class="ic"><use href="#clear"/></svg></div></div>
+    <div class="cap"><svg class="ic"><use href="#v3-sound"/></svg><span>Sound</span></div>
+    <div class="well box" id="sound"></div>
+    <div class="well box" style="margin-top:10px" id="toggles"></div>
+    <div class="cap" style="margin-top:10px"><svg class="ic"><use href="#v3-keys"/></svg><span>Controls</span></div>
+    <div class="well box ctl" id="ctl"></div>
+  </div>
+  <svg class="cursor" style="left:1702px;top:262px" viewBox="0 0 18 24"><use href="#i-cursor"/></svg>
+  <div class="note" style="left:24px;top:956px"><b>1</b>In a run: the same sheet, from the in-run menu's gear</div>
+</div>
+<script>
+(() => {
+  const S = D.settings;
+  document.getElementById('v3-gear').classList.add('on');
+  // A ruler: ticks every 5, longer every 10, longest at 0, 50 and 100; the part up to the value washed in blue ink.
+  const ruler = (v) => {
+    let t = '';
+    for (let i = 0; i <= 20; i++) { const x = (i * 5).toFixed(2), L = i % 10 === 0 ? 16 : i % 2 === 0 ? 11 : 6; t += `<line x1="${x}%" x2="${x}%" y1="30" y2="${30 - L}"/>`; }
+    return `<svg aria-hidden="true"><rect x="0" y="0" width="100%" height="30" fill="#f2f5f5" stroke="rgba(26,48,76,0.55)" stroke-width="1"/>
+      <rect x="0" y="0" width="${v}%" height="30" fill="rgba(27,90,163,0.2)"/><rect x="0" y="0" width="${v}%" height="3" fill="#1b5aa3"/>
+      <g stroke="rgba(22,33,43,0.62)" stroke-width="1">${t}</g></svg>`;
+  };
+  document.getElementById('sound').innerHTML = S.sound.map((x, i) => `<div class="sl${i === 0 ? ' drag' : ''}"><span class="b">${x.name}</span>
+    <div class="rul">${ruler(x.value)}<span class="cur" style="left:${x.value}%"><span class="hair fill" style="--c:var(--ink)"></span></span>${i === 0 ? `<span class="well vbub" style="left:${x.value}%"><span class="num bb">${x.value}</span></span>` : ''}</div>
+    <span class="v num t-m">${x.value}</span></div>`).join('');
+  document.getElementById('toggles').innerHTML = S.toggles.map((t) => `<div class="tg"><span class="b">${t.name}</span><span class="kcap">${t.key}</span><span class="dim" style="margin-left:12px">${t.on ? 'On' : 'Off'}</span><span class="well sw"><span class="knob"></span></span></div>`).join('');
+  const keys = (k) => {
+    if (k === 'WASD, screen edge') return '<span class="kcap">W</span><span class="kcap">A</span><span class="kcap">S</span><span class="kcap">D</span><span style="margin-left:4px">screen edge</span>';
+    if (/^[0-9A-Z]( [0-9A-Z])+$/.test(k)) return k.split(' ').map((c) => `<span class="kcap">${c}</span>`).join('');
+    return `<span class="kcap">${k}</span>`;
+  };
+  document.getElementById('ctl').innerHTML = S.controls.map(([k, what]) => `<div class="cr"><span class="keys">${keys(k)}</span><span>${what}</span></div>`).join('');
+})();
+</script>

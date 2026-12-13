@@ -1,0 +1,365 @@
+<!-- v08 Woven cloth: the camp's tapestry and chrome. A frame sets window.V8 before including this part:
+       view  [scale, x, y]  the tapestry's camera (map coordinates equal screen pixels at [1, 0, 0]);
+       sel   the chosen Adventure;  open  the section that is out (runes, progress, prestige, records, settings) or none;
+       hover a stop under the pointer;  preview 'prestige' draws the road as it would be after a prestige;
+       rib   [x, y, align]  where the ribbon bookmarks hang from (the top edge of whatever is above the map).
+     The tapestry: indigo linen (tex/v08-ground) bound in heavy linen, an appliqued chambray island (tex/v08-land)
+     with a satin-stitched coast, echo-quilted sea, French-knot forests, satin mountains, a stem-stitched river, a
+     satin lake inside the road's loop, and the road couched in ochre cord from the Ward (bottom left) to the rift
+     (top right, a tear in the cloth). Past the open stop the road is only tacked in pale thread. All of it is SVG
+     drawn here; stops, labels and chrome are HTML at true size. Exposes V8S(stop) for screen positions. -->
+<!--#include v08-skin-->
+<style>
+.v8-wall { background: url(tex/v08-felt.webp) 0 0 / 512px; }
+.v8-wrap { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; transform-origin: 0 0; z-index: 0; }
+.v8-cloth { position: absolute; left: 10px; top: 8px; width: 1900px; height: 1064px; padding: 16px; border-radius: 3px;
+  background: url(tex/v08-body.webp) 0 0 / 512px; box-shadow: 0 0 0 1px #04060f, 0 18px 40px rgba(0, 0, 0, 0.7), inset 0 0 0 1px rgba(150, 165, 220, 0.15); }
+.v8-cloth::after { content: ''; position: absolute; inset: 2px; border: 12px solid transparent; border-image: url(tex/v08-st-ochre.webp) 16 / 12px / 0 round; }
+.v8-ground { position: absolute; inset: 16px; background: url(tex/v08-ground.webp) -26px -24px / 512px; box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.6), inset 0 0 30px rgba(4, 6, 18, 0.55); }
+.v8-landsh { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; filter: drop-shadow(0 3px 2px rgba(4, 6, 18, 0.7)); }
+.v8-land { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; background: url(tex/v08-land.webp) 0 0 / 512px; }
+.v8-wrap > svg { position: absolute; left: 0; top: 0; overflow: visible; }
+.v8-shade { position: absolute; inset: 0; z-index: 0; pointer-events: none;
+  background: url(tex/v08-felt.webp) 0 0 / 512px; opacity: 0.0; }
+.stage > .plate, .stage > .abs, .stage > .tip { z-index: 4; }
+
+/* ---------- stops: embroidered badges ---------- */
+.v8n { position: absolute; z-index: 3; width: 60px; height: 60px; margin: -30px 0 0 -30px; border-radius: 50%; display: grid; place-items: center;
+  border: 9px solid transparent; background-image: url(tex/v08-well.webp), url(tex/v08-satin.webp); background-size: 256px, 48px; background-clip: padding-box, border-box;
+  background-origin: border-box; background-color: #27a191; background-blend-mode: normal, overlay;
+  box-shadow: 0 0 0 2px #0a2624, 0 5px 9px rgba(2, 4, 12, 0.65), 0 1px 0 rgba(2, 4, 12, 0.9), inset 0 2px 4px rgba(0, 0, 0, 0.7); }
+.v8n > svg.rim { position: absolute; left: -9px; top: -9px; width: 60px; height: 60px; overflow: visible; pointer-events: none; }
+.v8n .no { position: relative; font: 700 23px/1.25 var(--f-text); color: var(--ink); text-shadow: 0 1px 1px rgba(0, 0, 0, 0.8); }
+.v8n.open { width: 84px; height: 84px; margin: -42px 0 0 -42px; border-width: 12px; background-color: #d99a2e; box-shadow: 0 0 0 2px #2a1a04, 0 6px 12px rgba(2, 4, 12, 0.7), 0 1px 0 rgba(2, 4, 12, 0.9), inset 0 2px 5px rgba(0, 0, 0, 0.7), 0 0 26px rgba(var(--gold-rgb), 0.35); }
+.v8n.open > svg.rim { left: -12px; top: -12px; width: 84px; height: 84px; }
+.v8n.open .no { font: 600 30px/1.2 var(--f-disp); color: #ffe2a6; }
+.v8n.locked { width: 54px; height: 54px; margin: -27px 0 0 -27px; border-width: 0; background: none; box-shadow: none; }
+.v8n.locked::before { content: ''; position: absolute; inset: 4px; border-radius: 50%; background: url(tex/v08-well.webp) 0 0 / 256px; opacity: 0.72; box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.6); }
+.v8n.locked > svg.rim { left: 0; top: 0; width: 54px; height: 54px; }
+.v8n.locked .no { color: #b9c0dc; }
+.v8n.hover.locked::before { opacity: 0.9; box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.6), 0 0 0 2px rgba(220, 228, 250, 0.7), 0 0 14px rgba(200, 215, 250, 0.45); }
+.v8n.hover:not(.locked) { box-shadow: 0 0 0 2px #0a2624, 0 0 0 4px rgba(220, 240, 236, 0.75), 0 5px 9px rgba(2, 4, 12, 0.65), 0 0 16px rgba(var(--accent-rgb), 0.5); }
+.v8n .bd { position: absolute; right: -16px; bottom: -16px; width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; color: #2a1800;
+  background: url(tex/v08-satin.webp) 0 0 / 32px, var(--gold); background-blend-mode: overlay; box-shadow: 0 0 0 2px #1d1204, 0 2px 4px rgba(0, 0, 0, 0.6); }
+.v8n.cleared .bd { color: #062a25; background: url(tex/v08-satin.webp) 0 0 / 32px, #8eecdc; background-blend-mode: overlay; box-shadow: 0 0 0 2px #0a2624, 0 2px 4px rgba(0, 0, 0, 0.6); }
+.v8n.locked .bd { right: -7px; bottom: -7px; color: #c9cfe6; background: url(tex/v08-face.webp) 0 0 / 128px; box-shadow: 0 0 0 2px #070a18, 0 2px 4px rgba(0, 0, 0, 0.6); }
+.v8n.reset .bd { color: #2a1500; background: url(tex/v08-satin.webp) 0 0 / 32px, var(--warn); background-blend-mode: overlay; box-shadow: 0 0 0 2px #2a1500, 0 2px 4px rgba(0, 0, 0, 0.6); }
+.v8n .bd .ic { width: 16px; height: 16px; }
+.v8n.open .bd { right: -18px; bottom: -18px; }
+
+/* ---------- chrome ---------- */
+.v8-world { left: 24px; top: 20px; height: 88px; padding: 0 24px 0 18px; display: flex; align-items: center; gap: 18px; }
+.v8-world .btn { height: 52px; padding: 0 18px 0 46px; }
+.v8-world .facts { display: flex; gap: 6px; }
+.v8-world .facts .well { height: 34px; padding: 0 10px; display: flex; align-items: center; gap: 6px; color: var(--ink-2); white-space: nowrap; }
+.v8-world .facts b { color: var(--ink); font-weight: 700; }
+.v8-acct { right: 136px; top: 20px; height: 88px; padding: 0 24px 0 18px; display: flex; align-items: center; gap: 14px; }
+.v8-acct .lv { position: relative; width: 60px; height: 60px; border-radius: 50%; display: grid; place-items: center; border: 7px solid transparent;
+  background-image: url(tex/v08-well.webp), url(tex/v08-satin.webp); background-size: 256px, 40px; background-clip: padding-box, border-box; background-origin: border-box;
+  background-color: #8a6ad6; background-blend-mode: normal, overlay; box-shadow: 0 0 0 2px #120a26, 0 3px 6px rgba(0, 0, 0, 0.6), inset 0 2px 4px rgba(0, 0, 0, 0.7); }
+.v8-acct .bar { width: 220px; height: 10px; }
+.v8-gear { right: 24px; top: 20px; width: 100px; height: 88px; display: flex; align-items: center; justify-content: center; }
+.v8-gear .btn { width: 78px; height: 56px; gap: 4px; padding: 0 6px; }
+.v8-gear .btn .ic { width: 26px; height: 26px; }
+.v8-gear .btn.on { color: var(--accent-hi); }
+.v8-keys { left: 24px; bottom: 18px; height: 56px; padding: 0 22px; display: flex; align-items: center; gap: 10px; color: var(--ink-2); }
+.v8-keys .kcap + span { margin-right: 10px; }
+.v8-legend { left: 372px; bottom: 18px; height: 56px; padding: 0 22px; display: flex; align-items: center; gap: 10px; color: var(--ink-2); }
+.v8-legend .mk { position: relative; width: 24px; height: 24px; border-radius: 50%; flex: none; }
+.v8-legend .mk.c { border: 5px solid transparent; background: url(tex/v08-well.webp) padding-box, url(tex/v08-satin.webp) 0 0 / 24px border-box; background-color: #27a191; background-blend-mode: normal, overlay; box-shadow: 0 0 0 1px #0a2624; }
+.v8-legend .mk.o { border: 5px solid transparent; background: url(tex/v08-well.webp) padding-box, url(tex/v08-satin.webp) 0 0 / 24px border-box; background-color: #d99a2e; background-blend-mode: normal, overlay; box-shadow: 0 0 0 1px #2a1a04, 0 0 8px rgba(var(--gold-rgb), 0.6); }
+.v8-legend .mk.l { border: 2px dashed #a9b2d6; }
+.v8-legend b { color: var(--ink); font-weight: 700; margin-right: 12px; }
+
+/* ---------- ribbon bookmarks, hanging from the top edge of the map's area ---------- */
+.v8-ribs { position: absolute; z-index: 5; display: flex; gap: 12px; align-items: flex-start; }
+.v8rb { position: relative; width: 128px; filter: drop-shadow(0 6px 6px rgba(2, 4, 12, 0.55)) drop-shadow(0 1px 1px rgba(2, 4, 12, 0.8)); }
+.v8rb .cl { position: relative; height: 100%; padding: 18px 10px 0; display: flex; flex-direction: column; align-items: center; gap: 6px;
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 50% calc(100% - 24px), 0 100%);
+  background: url(tex/v08-ribbon.webp) 0 0 / 64px, linear-gradient(90deg, rgba(0, 0, 0, 0.3), rgba(255, 255, 255, 0.07) 22%, rgba(255, 255, 255, 0) 50%, rgba(0, 0, 0, 0.12) 78%, rgba(0, 0, 0, 0.32)), var(--rc);
+  background-blend-mode: overlay, normal, normal; }
+.v8rb .cl::before { content: ''; position: absolute; left: 0; right: 0; top: 0; height: 14px; background: url(tex/v08-ribbon.webp) 0 0 / 64px, linear-gradient(rgba(2, 4, 12, 0.6), rgba(2, 4, 12, 0)); background-blend-mode: overlay; }
+.v8rb .cl::after { content: ''; position: absolute; left: 5px; right: 5px; top: 0; bottom: 0; border: 10px solid transparent; border-width: 0 10px; border-image: url(tex/v08-st-pale.webp) 16 / 0 10px / 0 round; opacity: 0.55; }
+.v8rb .lb { font: 700 23px/1.2 var(--f-text); color: #f6f7fb; text-shadow: 0 1px 2px rgba(0, 0, 0, 0.6); white-space: nowrap; }
+.v8rb .vl { color: rgba(246, 247, 251, 0.86); text-shadow: 0 1px 2px rgba(0, 0, 0, 0.6); white-space: nowrap; }
+.v8rb .vl .num { color: #fff; font-weight: 700; }
+.v8rb .kcap { position: relative; z-index: 1; }
+.v8rb .mini { position: relative; z-index: 1; display: grid; grid-template-columns: repeat(4, 20px); gap: 2px 4px; padding: 5px 7px; }
+.v8rb .mini .ic { width: 20px; height: 20px; }
+.v8rb .pst { display: flex; gap: 1px; }
+.v8rb .pst .ic { width: 19px; height: 19px; color: rgba(255, 255, 255, 0.3); }
+.v8rb .pst .ic.on { color: #ffe08a; filter: drop-shadow(0 0 4px rgba(255, 220, 130, 0.8)); }
+.v8rb.open { filter: drop-shadow(0 8px 8px rgba(2, 4, 12, 0.6)) drop-shadow(0 0 10px rgba(255, 255, 255, 0.22)); }
+.v8rb.open .cl::after { opacity: 0.9; border-image: url(tex/v08-st-ochre.webp) 16 / 0 10px / 0 round; }
+.v8rb .esc { display: flex; align-items: center; gap: 6px; color: rgba(246, 247, 251, 0.9); }
+</style>
+
+<div class="bg v8-wall"></div>
+<div class="v8-wrap" id="v8-wrap">
+  <div class="v8-cloth"><div class="v8-ground"></div></div>
+  <div class="v8-landsh"><div class="v8-land" id="v8-land"></div></div>
+  <svg width="1920" height="1080" viewBox="0 0 1920 1080" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <defs>
+      <filter id="v8-th" x="-5%" y="-5%" width="110%" height="110%" color-interpolation-filters="sRGB">
+        <feGaussianBlur in="SourceAlpha" stdDeviation="0.9" result="b"/>
+        <feSpecularLighting in="b" surfaceScale="2.4" specularConstant="0.8" specularExponent="16" lighting-color="#ffffff" result="sp"><feDistantLight azimuth="235" elevation="48"/></feSpecularLighting>
+        <feComposite in="sp" in2="SourceAlpha" operator="in" result="spi"/>
+        <feComposite in="SourceGraphic" in2="spi" operator="arithmetic" k1="0" k2="1" k3="0.55" k4="0" result="lit"/>
+        <feGaussianBlur in="SourceAlpha" stdDeviation="1.3" result="sb"/>
+        <feOffset in="sb" dx="1" dy="1.8" result="so"/>
+        <feFlood flood-color="#03050f" flood-opacity="0.75"/>
+        <feComposite in2="so" operator="in" result="sh"/>
+        <feMerge><feMergeNode in="sh"/><feMergeNode in="lit"/></feMerge>
+      </filter>
+      <filter id="v8-sh" x="-5%" y="-5%" width="110%" height="110%" color-interpolation-filters="sRGB">
+        <feDropShadow dx="0.8" dy="1.4" stdDeviation="0.9" flood-color="#02040c" flood-opacity="0.8"/>
+      </filter>
+      <filter id="v8-glow" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="16"/></filter>
+      <radialGradient id="v8-k1" cx="38%" cy="32%" r="70%"><stop offset="0" stop-color="#b9f5e6"/><stop offset="0.35" stop-color="#3db5a4"/><stop offset="1" stop-color="#0f4a45"/></radialGradient>
+      <radialGradient id="v8-k2" cx="38%" cy="32%" r="70%"><stop offset="0" stop-color="#8fd8c4"/><stop offset="0.35" stop-color="#23806f"/><stop offset="1" stop-color="#0a302c"/></radialGradient>
+      <radialGradient id="v8-k3" cx="38%" cy="32%" r="70%"><stop offset="0" stop-color="#c8e8b8"/><stop offset="0.35" stop-color="#5f9f7e"/><stop offset="1" stop-color="#1c3b31"/></radialGradient>
+      <radialGradient id="v8-k4" cx="38%" cy="32%" r="70%"><stop offset="0" stop-color="#ffe2a0"/><stop offset="0.35" stop-color="#d09a38"/><stop offset="1" stop-color="#5a3a0c"/></radialGradient>
+      <pattern id="v8-mlit" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(-62)"><rect width="5" height="5" fill="#b7c2e2"/><rect width="1.1" height="5" fill="#5e6a9c"/></pattern>
+      <pattern id="v8-mdark" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(58)"><rect width="5" height="5" fill="#5b679a"/><rect width="1.1" height="5" fill="#2a3360"/></pattern>
+      <pattern id="v8-snow" width="4" height="4" patternUnits="userSpaceOnUse" patternTransform="rotate(-62)"><rect width="4" height="4" fill="#eef1fa"/><rect width="0.9" height="4" fill="#9aa5cc"/></pattern>
+      <pattern id="v8-lake" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(-8)"><rect width="5" height="5" fill="#2f8fa0"/><rect width="5" height="1.1" fill="#155061"/></pattern>
+      <pattern id="v8-field" width="18" height="18" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+        <path d="M0 9H18M9 0V18" stroke="#c99a46" stroke-width="1.8"/><path d="M6.5 6.5l5 5M11.5 6.5l-5 5" stroke="#3fc0ae" stroke-width="1.6"/></pattern>
+      <linearGradient id="v8-tear" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2a0f4a"/><stop offset="0.5" stop-color="#05020c"/><stop offset="1" stop-color="#1a0833"/></linearGradient>
+      <radialGradient id="v8-riftg" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="#c58bff" stop-opacity="0.75"/><stop offset="0.6" stop-color="#7d3cff" stop-opacity="0.25"/><stop offset="1" stop-color="#7d3cff" stop-opacity="0"/></radialGradient>
+    </defs>
+    <path id="v8-island" d="" fill="none"/>
+    <g id="v8-sea" fill="none" stroke-linecap="round"></g>
+    <g id="v8-fields" filter="url(#v8-sh)"></g>
+    <g id="v8-river" fill="none" stroke-linecap="round" stroke-linejoin="round" filter="url(#v8-th)"></g>
+    <g id="v8-lakeg" filter="url(#v8-th)"></g>
+    <g id="v8-mtn" filter="url(#v8-th)"></g>
+    <g id="v8-knots" filter="url(#v8-sh)"></g>
+    <g id="v8-coast" fill="none" filter="url(#v8-th)"></g>
+    <g id="v8-road" fill="none" stroke-linecap="round" stroke-linejoin="round"></g>
+    <g id="v8-ward"></g>
+    <g id="v8-rift"></g>
+  </svg>
+</div>
+<div id="v8-stops"></div>
+
+<div class="plate abs v8-world" data-box="world">
+  <div class="btn"><span class="k">Esc</span><span>Back</span></div>
+  <div class="col" style="gap:4px">
+    <span class="t-l">The Crossroads</span>
+    <div class="facts"><span class="well">Field <b class="num">17 x 12</b></span><span class="well">Road <b class="num">43</b></span><span class="well">Hero ground <b class="num">104</b></span><span class="well">Buildings <b class="num">3</b></span></div>
+  </div>
+</div>
+<div class="plate abs v8-acct" data-box="account">
+  <div class="lv"><span class="t-m num">21</span></div>
+  <div class="col" style="gap:7px">
+    <div class="row" style="gap:14px"><span class="t-m">Ward Marshal</span><span class="dim" style="margin-left:auto"><span class="num c-ink b">1,260</span> / <span class="num">3,834</span> XP</span></div>
+    <div class="bar"><div class="fill" style="--c:var(--xp);width:32.9%"></div></div>
+  </div>
+</div>
+<div class="plate abs v8-gear" data-box="settings gear"><div class="btn" id="v8-gearb"><svg class="ic"><use href="#i-gear"/></svg><span class="kcap">F10</span></div></div>
+<div class="v8-ribs" id="v8-ribs"></div>
+<div class="plate abs v8-keys" data-box="keys"><span class="kcap">&larr; &rarr;</span><span>Adventure</span><span class="kcap">Enter</span><span>Begin</span></div>
+<div class="plate abs v8-legend" data-box="legend"><span class="mk c"></span>Cleared<b class="num">7</b><span class="mk o"></span>Open<b class="num">1</b><span class="mk l"></span>Locked<b class="num">2</b></div>
+
+<script>
+(() => {
+  const C = Object.assign({ view: [1, 0, 0], sel: 8, open: null, hover: null, preview: null, rib: [769, 0] }, window.V8 || {});
+  const [s, tx, ty] = C.view;
+  const NS = 'http://www.w3.org/2000/svg';
+  document.getElementById('v8-wrap').style.transform = `translate(${tx}px,${ty}px) scale(${s})`;
+  // Zoomed out, the cloth keeps its weave at the panels' pitch and the threads keep a readable width.
+  const k = Math.min(1.5, 1 / Math.sqrt(s)), kw = (w) => +(w * k).toFixed(2), kd = (d) => d.split(' ').map((x) => +(x * k).toFixed(2)).join(' ');
+  if (s !== 1) for (const q of ['.v8-cloth', '.v8-ground', '.v8-land']) document.querySelector(q).style.backgroundSize = `${(512 / s).toFixed(1)}px`;
+  let seed = 7;
+  const rnd = () => { seed |= 0; seed = (seed + 0x6d2b79f5) | 0; let t = Math.imul(seed ^ (seed >>> 15), 1 | seed); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+
+  // ---------- the road: [stop, x, y]; W the Ward, R the rift, null a bend ----------
+  const WP = [['W', 150, 945], [1, 300, 905], [2, 465, 862], [3, 590, 772], [null, 660, 700], [4, 762, 610], [null, 842, 500], [null, 816, 380],
+    [5, 700, 318], [null, 588, 350], [6, 540, 470], [null, 570, 592], [null, 668, 662], [null, 792, 672], [7, 935, 604], [8, 1150, 482],
+    [9, 1380, 392], [10, 1585, 292], ['R', 1772, 182]];
+  const P = WP.map((w) => [w[1], w[2]]);
+  const at = {}; WP.forEach((w, i) => { if (w[0] !== null) at[w[0]] = i; });
+  window.V8P = (k) => P[at[k]];
+  window.V8S = (k) => [P[at[k]][0] * s + tx, P[at[k]][1] * s + ty];
+  const ctl = (Q, i, closed) => {
+    const n = Q.length, g = (j) => closed ? Q[(j + n) % n] : Q[Math.max(0, Math.min(n - 1, j))];
+    const p0 = g(i - 1), p1 = g(i), p2 = g(i + 1), p3 = g(i + 2);
+    return [[p1[0] + (p2[0] - p0[0]) / 6, p1[1] + (p2[1] - p0[1]) / 6], [p2[0] - (p3[0] - p1[0]) / 6, p2[1] - (p3[1] - p1[1]) / 6], p2];
+  };
+  const curve = (Q, a, b, closed) => { let d = `M${Q[a][0]} ${Q[a][1]}`; for (let i = a; i < b; i++) { const [c1, c2, e] = ctl(Q, i, closed); d += ` C${c1[0].toFixed(1)} ${c1[1].toFixed(1)} ${c2[0].toFixed(1)} ${c2[1].toFixed(1)} ${e[0].toFixed(1)} ${e[1].toFixed(1)}`; } return d + (closed ? ' Z' : ''); };
+  const samples = (Q, a, b) => { const out = []; for (let i = a; i < b; i++) { const [c1, c2, e] = ctl(Q, i, false), p = Q[i];
+    for (let k = 0; k < 24; k++) { const t = k / 24, u = 1 - t; out.push([u * u * u * p[0] + 3 * u * u * t * c1[0] + 3 * u * t * t * c2[0] + t * t * t * e[0], u * u * u * p[1] + 3 * u * u * t * c1[1] + 3 * u * t * t * c2[1] + t * t * t * e[1]]); } } return out; };
+  const roadPts = samples(P, 0, P.length - 1);
+  const nearRoad = (x, y, d) => roadPts.some((p) => (p[0] - x) ** 2 + (p[1] - y) ** 2 < d * d);
+  const el = (tag, attrs, parent) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (parent) parent.appendChild(e); return e; };
+
+  // ---------- the island: an appliqued piece of chambray, satin-stitched at the coast ----------
+  const ISL = [[120, 150], [300, 92], [520, 118], [700, 78], [900, 106], [1100, 86], [1300, 116], [1480, 84], [1660, 104], [1830, 150], [1872, 300], [1830, 410], [1712, 470],
+    [1742, 548], [1866, 610], [1878, 790], [1832, 930], [1690, 1006], [1480, 990], [1300, 1034], [1100, 1004], [900, 1034], [700, 1008], [500, 1036], [300, 1014],
+    [118, 1012], [56, 880], [92, 712], [50, 560], [84, 400], [52, 262]];
+  const isl = curve(ISL, 0, ISL.length, true);
+  document.getElementById('v8-island').setAttribute('d', isl);
+  document.getElementById('v8-land').style.clipPath = `path('${isl}')`;
+  const islEl = document.getElementById('v8-island');
+  const onLand = (x, y) => islEl.isPointInFill(new DOMPoint(x, y));
+  // Sea: echo quilting, three running stitches following the coast outward.
+  const sea = document.getElementById('v8-sea');
+  [[1.022, 0.5], [1.048, 0.38], [1.078, 0.26]].forEach(([k, o]) => el('path', { d: isl, transform: `translate(960 560) scale(${k}) translate(-960 -560)`, stroke: '#7d8cc4', 'stroke-width': 2.2 / k, 'stroke-dasharray': '9 7', opacity: o }, sea));
+  [[0.985, 0.22]].forEach(([k, o]) => el('path', { d: isl, transform: `translate(960 560) scale(${k}) translate(-960 -560)`, stroke: '#c9d2ee', 'stroke-width': 1.6, 'stroke-dasharray': '6 9', opacity: o }, sea));
+  const coast = document.getElementById('v8-coast');
+  el('path', { d: isl, stroke: '#0b2f2d', 'stroke-width': kw(12) }, coast);
+  el('path', { d: isl, stroke: '#38b3a2', 'stroke-width': kw(9), 'stroke-dasharray': kd('1.9 1.2') }, coast);
+
+  // ---------- lake inside the road's loop: satin fill, stem-stitch edge ----------
+  const lk = document.getElementById('v8-lakeg');
+  const lake = 'M692 404 C736 400 764 446 760 496 C756 552 724 584 690 580 C650 576 628 536 632 488 C636 440 654 408 692 404 Z';
+  el('path', { d: lake, fill: 'url(#v8-lake)' }, lk);
+  el('path', { d: lake, fill: 'none', stroke: '#8fd6e0', 'stroke-width': 2.6, 'stroke-dasharray': '6 1.4' }, lk);
+
+  // ---------- rivers: stem stitch ----------
+  const rv = document.getElementById('v8-river');
+  const rivers = ['M330 250 C390 300 410 340 450 372 C500 410 560 400 600 430 C620 446 630 460 636 470',
+    'M712 576 C722 640 790 700 790 770 C790 850 830 880 820 960 C815 1000 830 1020 840 1040',
+    'M1380 110 C1360 180 1420 220 1470 260 C1530 310 1560 360 1640 400 C1690 425 1700 450 1718 470'];
+  rivers.forEach((d) => { el('path', { d, stroke: '#0f2240', 'stroke-width': kw(8), opacity: 0.5 }, rv); el('path', { d, stroke: '#86bde2', 'stroke-width': kw(5), 'stroke-dasharray': kd('8 1.6'), 'stroke-linecap': 'butt' }, rv); });
+
+  // ---------- fields: lattice (trellis) couching near the Ward ----------
+  const fl = document.getElementById('v8-fields');
+  ['M300 760 L420 742 L432 812 L312 830 Z', 'M440 735 L540 720 L552 770 L452 786 Z', 'M330 960 L470 940 L482 1000 L342 1012 Z', 'M520 920 L640 900 L650 960 L530 978 Z', 'M180 790 L282 776 L292 836 L190 850 Z'].forEach((d) => {
+    el('path', { d, fill: '#2a3561', opacity: 0.6 }, fl); el('path', { d, fill: 'url(#v8-field)' }, fl);
+    el('path', { d, fill: 'none', stroke: '#c99a46', 'stroke-width': 2.4, 'stroke-dasharray': '8 5' }, fl); });
+
+  // ---------- mountains: long-and-short satin, lit face and shadow face, a snow cap, a stem-stitch outline ----------
+  const mt = document.getElementById('v8-mtn');
+  const peaks = [];
+  const ranges = [[170, 200, 470, 450, 15], [520, 160, 740, 250, 5], [1350, 140, 1520, 230, 4], [100, 500, 230, 620, 3]];
+  for (const [x0, y0, x1, y1, n] of ranges) for (let i = 0; i < n * 3 && peaks.filter((p) => p.r === x0).length < n; i++) {
+    const x = x0 + rnd() * (x1 - x0), y = y0 + rnd() * (y1 - y0), w = 44 + rnd() * 40, h = w * (0.72 + rnd() * 0.3);
+    if (!onLand(x, y) || !onLand(x - w / 2, y) || !onLand(x + w / 2, y) || nearRoad(x, y - h / 3, 60) || peaks.some((p) => Math.abs(p.x - x) < 40 && Math.abs(p.y - y) < 28)) continue;
+    peaks.push({ x, y, w, h, r: x0 });
+  }
+  peaks.sort((a, b) => a.y - b.y).forEach(({ x, y, w, h }) => {
+    const ax = x + (rnd() - 0.5) * w * 0.2, ay = y - h, mx = x + (rnd() - 0.3) * w * 0.15;
+    el('path', { d: `M${x - w / 2} ${y} Q${ax - w * 0.2} ${ay + h * 0.45} ${ax} ${ay} L${mx} ${y} Z`, fill: 'url(#v8-mlit)' }, mt);
+    el('path', { d: `M${ax} ${ay} Q${ax + w * 0.22} ${ay + h * 0.5} ${x + w / 2} ${y} L${mx} ${y} Z`, fill: 'url(#v8-mdark)' }, mt);
+    el('path', { d: `M${ax} ${ay} L${ax - w * 0.13} ${ay + h * 0.3} L${ax - w * 0.04} ${ay + h * 0.24} L${ax + w * 0.03} ${ay + h * 0.33} L${ax + w * 0.12} ${ay + h * 0.26} Z`, fill: 'url(#v8-snow)' }, mt);
+    el('path', { d: `M${x - w / 2} ${y} Q${ax - w * 0.2} ${ay + h * 0.45} ${ax} ${ay} Q${ax + w * 0.22} ${ay + h * 0.5} ${x + w / 2} ${y}`, fill: 'none', stroke: '#141b3a', 'stroke-width': 2.2, 'stroke-dasharray': '5 1.3' }, mt);
+  });
+
+  // ---------- forests: a felt underlay, then French knots packed on it ----------
+  const kn = document.getElementById('v8-knots');
+  const woods = [[1440, 800, 250, 110], [1660, 660, 80, 44], [420, 640, 66, 46], [1020, 330, 130, 52], [255, 690, 70, 40], [980, 850, 100, 74],
+    [1270, 680, 90, 40], [960, 450, 50, 60], [150, 340, 46, 70], [640, 1000, 60, 26], [1270, 250, 64, 30]];
+  const knots = [], blobs = [];
+  for (const [cx, cy, rx, ry] of woods) {
+    const ph = rnd() * 6, pts = [];
+    for (let k = 0; k < 14; k++) { const a = (k / 14) * Math.PI * 2, w = 1 + 0.16 * Math.sin(a * 3 + ph) + 0.1 * Math.sin(a * 5 + ph * 2); pts.push([cx + Math.cos(a) * rx * w, cy + Math.sin(a) * ry * w]); }
+    blobs.push(pts);
+    const inBlob = (x, y) => { const a = Math.atan2((y - cy) / ry, (x - cx) / rx), w = 1 + 0.16 * Math.sin(a * 3 + ph) + 0.1 * Math.sin(a * 5 + ph * 2); return ((x - cx) / rx) ** 2 + ((y - cy) / ry) ** 2 < (w * 0.94) ** 2; };
+    const tries = Math.round(rx * ry * 0.16);
+    for (let i = 0; i < tries; i++) {
+      const x = cx + (rnd() * 2 - 1) * rx * 1.3, y = cy + (rnd() * 2 - 1) * ry * 1.3;
+      if (!inBlob(x, y) || !onLand(x, y) || nearRoad(x, y, 22) || knots.some((k) => (k[0] - x) ** 2 + (k[1] - y) ** 2 < 40)) continue;
+      if ((x - 696) ** 2 / 90 ** 2 + (y - 492) ** 2 / 120 ** 2 < 1) continue;
+      knots.push([x, y]);
+    }
+  }
+  const under = el('g', { opacity: 0.9 }, kn);
+  blobs.forEach((pts) => el('path', { d: curve(pts, 0, pts.length, true), fill: '#173f43', stroke: '#0c2629', 'stroke-width': 2 }, under));
+  knots.sort((a, b) => a[1] - b[1]).forEach(([x, y]) => {
+    const v = rnd(), g = v < 0.42 ? 'v8-k1' : v < 0.78 ? 'v8-k2' : v < 0.95 ? 'v8-k3' : 'v8-k4';
+    el('circle', { cx: x.toFixed(1), cy: y.toFixed(1), r: (3.7 + rnd() * 1.1).toFixed(2), fill: `url(#${g})` }, kn);
+  });
+
+  // ---------- the road: couched ochre cord up to the open stop, tacked in pale thread beyond ----------
+  const rd = document.getElementById('v8-road');
+  const lit = at[C.preview === 'prestige' ? 1 : C.sel];
+  const full = curve(P, 0, P.length - 1);
+  el('path', { d: full, stroke: '#c7cde8', 'stroke-width': kw(1.4), 'stroke-dasharray': kd('2 5'), opacity: 0.45 }, rd);
+  const tack = el('g', { filter: 'url(#v8-sh)' }, rd);
+  el('path', { d: curve(P, lit, P.length - 1), stroke: '#d6dbf0', 'stroke-width': kw(3), 'stroke-dasharray': kd('15 10') }, tack);
+  const cord = el('g', { filter: 'url(#v8-th)' }, rd);
+  const done = curve(P, 0, lit);
+  el('path', { d: done, stroke: '#2a1a05', 'stroke-width': kw(15) }, cord);
+  el('path', { d: done, stroke: '#dca341', 'stroke-width': kw(11.5) }, cord);
+  el('path', { d: done, stroke: '#9a6719', 'stroke-width': kw(11.5), 'stroke-dasharray': kd('1.8 3.2'), 'stroke-linecap': 'butt', opacity: s < 0.8 ? 0.45 : 0.7 }, cord);
+  el('path', { d: done, stroke: '#1d6f66', 'stroke-width': kw(17), 'stroke-dasharray': kd('2 22'), 'stroke-linecap': 'butt' }, cord);
+  if (C.preview === 'prestige') {
+    const un = el('g', { filter: 'url(#v8-sh)' }, rd);
+    el('path', { d: curve(P, at[1], at[8]), stroke: '#f4a640', 'stroke-width': kw(4.5), 'stroke-dasharray': kd('12 8') }, un);
+  }
+
+  // ---------- the Ward: a shield patch, satin, with a fort in pale thread ----------
+  const wd = document.getElementById('v8-ward'), [wx, wy] = P[at.W];
+  wd.setAttribute('transform', `translate(${wx} ${wy})`);
+  wd.innerHTML = `<g filter="url(#v8-th)"><path d="M-30 -34 H30 V2 C30 22 14 34 0 42 C-14 34 -30 22 -30 2 Z" fill="#1b776c"/>
+    <path d="M-30 -34 H30 V2 C30 22 14 34 0 42 C-14 34 -30 22 -30 2 Z" fill="none" stroke="#e0a63e" stroke-width="6" stroke-dasharray="1.7 1.1"/>
+    <path d="M-15 -4 L-15 16 L15 16 L15 -4 L10 -4 L10 -11 L4 -11 L4 -4 L-4 -4 L-4 -11 L-10 -11 L-10 -4 Z" fill="#dfe6f6"/>
+    <rect x="-4" y="5" width="8" height="11" fill="#1b776c"/></g>`;
+
+  // ---------- the rift: a tear in the cloth, frayed, with violet straight stitches around it ----------
+  const rf = document.getElementById('v8-rift'), [rx, ry] = P[at.R];
+  rf.setAttribute('transform', `translate(${rx} ${ry})`);
+  let rays = '';
+  for (let i = 0; i < 34; i++) { const a = (i / 34) * Math.PI * 2 + rnd() * 0.08, r0 = 30 + rnd() * 10, r1 = r0 + 22 + rnd() * 34;
+    rays += `<path d="M${(Math.cos(a) * r0 * 0.8).toFixed(1)} ${(Math.sin(a) * r0).toFixed(1)} L${(Math.cos(a) * r1 * 0.8).toFixed(1)} ${(Math.sin(a) * r1).toFixed(1)}" stroke="${i % 3 ? '#b77cff' : '#e3a2ff'}" stroke-width="2.6"/>`; }
+  let fray = '';
+  const tear = [[0, -52], [9, -30], [3, -12], [15, 6], [5, 22], [10, 50], [-4, 24], [-12, 8], [-3, -10], [-14, -28]];
+  for (let i = 0; i < 40; i++) { const k = Math.floor(rnd() * tear.length), q = tear[k], nx = q[0] + (rnd() - 0.5) * 6, ny = q[1] + (rnd() - 0.5) * 8, a = Math.atan2(ny, nx) + (rnd() - 0.5);
+    fray += `<path d="M${nx.toFixed(1)} ${ny.toFixed(1)} l${(Math.cos(a) * 9).toFixed(1)} ${(Math.sin(a) * 9).toFixed(1)}" stroke="#9aa6d6" stroke-width="1.6" stroke-linecap="round"/>`; }
+  rf.innerHTML = `<ellipse rx="96" ry="112" fill="url(#v8-riftg)" filter="url(#v8-glow)"/>
+    <g fill="none" stroke-linecap="round" filter="url(#v8-th)">${rays}</g>
+    <g>${fray}</g>
+    <path d="M${tear.map((q) => q.join(' ')).join(' L')} Z" fill="url(#v8-tear)" stroke="#e8c4ff" stroke-width="1.4"/>
+    <path d="M0 -40 L5 -24 L1 -10 L9 6 L3 20 L5 38 L-2 20 L-7 6 L-1 -10 L-8 -24 Z" fill="#c58bff" opacity="0.55" filter="url(#v8-sh)"/>`;
+
+  // ---------- stops: embroidered badges ----------
+  const L = D.account.ladder;
+  const ring = (st, size) => {
+    const c = size / 2;
+    if (st === 'locked') return `<svg class="rim" viewBox="0 0 ${size} ${size}"><circle cx="${c}" cy="${c}" r="${c - 3}" fill="none" stroke="#c9cfe6" stroke-width="2.6" stroke-dasharray="7 5" stroke-linecap="round"/></svg>`;
+    const col = st === 'open' ? '#ffd27a' : '#8eecdc', dark = st === 'open' ? '#3a2404' : '#08312d', w = st === 'open' ? 12 : 9;
+    return `<svg class="rim" viewBox="0 0 ${size} ${size}"><circle cx="${c}" cy="${c}" r="${c - 0.5}" fill="none" stroke="${dark}" stroke-width="1.5"/>
+      <circle cx="${c}" cy="${c}" r="${c - w / 2}" fill="none" stroke="${col}" stroke-width="${w - 2}" stroke-dasharray="1.3 2.1" opacity="0.5"/>
+      <circle cx="${c}" cy="${c}" r="${c - w - 3.5}" fill="none" stroke="${col}" stroke-width="1.8" stroke-dasharray="4 3" opacity="0.6"/></svg>`;
+  };
+  let html = '';
+  for (let i = 1; i <= 10; i++) {
+    let st = L[i - 1].state;
+    let bd = st === 'cleared' ? '<span class="bd"><svg class="ic"><use href="#i-check"/></svg></span>' : st === 'locked' ? '<span class="bd"><svg class="ic"><use href="#i-lock"/></svg></span>' : '';
+    let extra = '';
+    if (C.preview === 'prestige') {
+      if (st === 'cleared' || st === 'open') { bd = '<span class="bd"><svg class="ic"><use href="#i-reroll"/></svg></span>'; extra = ' reset'; }
+      st = i === 1 ? 'open' : 'locked';
+      if (i === 1) bd = '<span class="bd"><svg class="ic"><use href="#i-reroll"/></svg></span>';
+    }
+    const [x, y] = window.V8S(i), size = st === 'open' ? 84 : st === 'locked' ? 54 : 60;
+    html += `<div class="v8n ${st}${extra}${C.hover === i ? ' hover' : ''}" id="v8n-${i}" style="left:${x.toFixed(1)}px;top:${y.toFixed(1)}px">${ring(st, size)}<span class="no num">${i}</span>${bd}</div>`;
+  }
+  document.getElementById('v8-stops').innerHTML = html;
+
+  // ---------- runes, in one list (used by the ribbons and the frames) ----------
+  const SC = { coffers: '#e8b54a', command: '#4fc3a1', ward: '#7fa2ff', rift: '#e23fc6' };
+  const all = D.account.runes.schools.flatMap((sc) => sc.runes.map((r) => Object.assign({}, r, { school: sc.id, sc: SC[sc.id] })));
+  window.V8R = all; window.V8SC = SC;
+
+  // ---------- ribbon bookmarks ----------
+  const [rbx, rby] = C.rib;
+  const R = document.getElementById('v8-ribs');
+  R.style.left = rbx + 'px'; R.style.top = rby + 'px';
+  const mini = D.account.runes.equipped.map((id) => { const r = all.find((x) => x.id === id); return `<svg class="ic" style="color:${r.sc}"><use href="#i-${r.icon}"/></svg>`; }).join('');
+  const stars = [1, 2, 3, 4, 5].map((n) => `<svg class="ic${n <= D.account.prestige.stars ? ' on' : ''}"><use href="#i-star"/></svg>`).join('');
+  const ribs = [
+    ['runes', '2', 'Runes', '#1d7a70', `<span class="vl"><span class="num">8</span> / <span class="num">12</span></span><span class="well mini">${mini}</span>`, 212],
+    ['progress', '3', 'Progress', '#5b4aa0', `<span class="vl">Level <span class="num">21</span></span>`, 158],
+    ['prestige', '4', 'Prestige', '#a06d1c', `<span class="pst">${stars}</span><span class="vl"><span class="num">1</span> / <span class="num">5</span></span>`, 186],
+    ['records', '5', 'Records', '#2a6a9c', `<span class="vl"><span class="num">32</span> runs</span>`, 158],
+  ];
+  R.innerHTML = ribs.map(([id, key, name, col, body, h]) => {
+    const open = C.open === id;
+    return `<div class="v8rb${open ? ' open' : ''}" data-box="${id} ribbon" style="--rc:${col};height:${h + (open ? 44 : 0) + 4}px"><div class="cl">
+      <span class="kcap">${key}</span><span class="lb">${name}</span>${body}${open ? '<span class="esc"><span class="kcap">Esc</span>Close</span>' : ''}</div></div>`;
+  }).join('');
+})();
+</script>

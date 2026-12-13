@@ -1,0 +1,386 @@
+<!-- v04 Slate and chalk in a wooden frame: what every v04 frame shares. The whole camp is one slate board in a worn oak
+     frame with a chalk ledge at the foot. The map of The Crossroads is drawn on the board in coloured chalk (SVG
+     strokes through a chalk filter: the slate's tooth breaks every line, dust haloes it); the road spirals in from the
+     Ward on the south-west coast to the rift at the heart of the island. Stops are chalk circles. Words sit on wiped
+     patches (calm slate with an eraser halo) or on framed slate tablets; keys are beech chips; handles are oak pegs
+     on the ledge. A frame sets window.V4C before including this part:
+       view [scale, x, y]  the map's camera (sections move it so the road stays in the free part of the board);
+       sel   the chosen Adventure;  open  the section that is out (runes, progress, prestige, records, settings);
+       hover a stop under the pointer;  preview 'prestige' draws the road as it would be after a prestige;
+       hide  chrome to leave out: 'world', 'account', 'gear', 'flag' (the Begin sign at the chosen stop).
+     Map coordinates equal screen pixels at view [1, 0, 0]; stops and words are HTML at true size, only the drawing
+     scales. -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <!-- Chalk: a slow wobble bends the stroke, the slate's tooth (fine noise) bites holes in it, a dust halo under it. -->
+    <filter id="v4-chalk" x="-30%" y="-30%" width="160%" height="160%" color-interpolation-filters="sRGB">
+      <feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="7" result="wob"/>
+      <feDisplacementMap in="SourceGraphic" in2="wob" scale="3.2" xChannelSelector="R" yChannelSelector="G" result="d"/>
+      <feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="2" seed="3" result="tooth"/>
+      <feColorMatrix in="tooth" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  3.4 0 0 0 -0.95" result="holes"/>
+      <feComposite in="d" in2="holes" operator="in" result="grainy"/>
+      <feGaussianBlur in="d" stdDeviation="2.4" result="halo"/>
+      <feComponentTransfer in="halo" result="dust"><feFuncA type="linear" slope="0.32"/></feComponentTransfer>
+      <feMerge><feMergeNode in="dust"/><feMergeNode in="grainy"/></feMerge>
+    </filter>
+    <!-- Chalk for small icons: less bite, so a 20 px glyph keeps its shape. -->
+    <filter id="v4-chalk-ic" x="-30%" y="-30%" width="160%" height="160%" color-interpolation-filters="sRGB">
+      <feTurbulence type="fractalNoise" baseFrequency="1.1" numOctaves="2" seed="5" result="tooth"/>
+      <feColorMatrix in="tooth" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  3 0 0 0 -0.55" result="holes"/>
+      <feComposite in="SourceGraphic" in2="holes" operator="in" result="grainy"/>
+      <feGaussianBlur in="SourceGraphic" stdDeviation="1.6" result="halo"/>
+      <feComponentTransfer in="halo" result="dust"><feFuncA type="linear" slope="0.35"/></feComponentTransfer>
+      <feMerge><feMergeNode in="dust"/><feMergeNode in="grainy"/></feMerge>
+    </filter>
+    <!-- Smudged chalk fill: a shape rubbed with a finger, patchy and soft. -->
+    <filter id="v4-dust" x="-10%" y="-10%" width="120%" height="120%" color-interpolation-filters="sRGB">
+      <feTurbulence type="fractalNoise" baseFrequency="0.011 0.02" numOctaves="4" seed="19" result="n"/>
+      <feColorMatrix in="n" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  2.6 0 0 0 -0.85" result="m"/>
+      <feComposite in="SourceGraphic" in2="m" operator="in" result="patchy"/>
+      <feGaussianBlur in="patchy" stdDeviation="7"/>
+    </filter>
+    <filter id="v4-soft" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="10"/></filter>
+    <filter id="v4-glow" x="-100%" y="-100%" width="300%" height="300%"><feGaussianBlur stdDeviation="26"/></filter>
+    <filter id="v4-shadow" x="-20%" y="-20%" width="140%" height="160%"><feGaussianBlur stdDeviation="2.2"/></filter>
+    <radialGradient id="v4-nail" cx="0.38" cy="0.32" r="0.7"><stop offset="0" stop-color="#e9e1cf"/><stop offset="0.45" stop-color="#9b8f7a"/><stop offset="1" stop-color="#3b342b"/></radialGradient>
+    <radialGradient id="v4-vig" cx="0.5" cy="0.47" r="0.72"><stop offset="0.6" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity="0.42"/></radialGradient>
+    <linearGradient id="v4-floor" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#dfe8e6" stop-opacity="0"/><stop offset="1" stop-color="#dfe8e6" stop-opacity="0.1"/></linearGradient>
+  </defs>
+  <symbol id="v04-tick" viewBox="0 0 24 24"><path d="M4.5 12.5l4.8 5L19.5 5.5" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="v04-lock" viewBox="0 0 24 24"><path d="M7.5 11V8.2a4.5 4.5 0 0 1 9 0V11" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><rect x="5" y="11" width="14" height="10" rx="1.6" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M12 14.6v2.6" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></symbol>
+  <symbol id="v04-clock" viewBox="0 0 24 24"><circle cx="12" cy="13.5" r="7.5" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M12 9.5v4.4l2.8 1.8M9.5 3h5M12 3v3" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="v04-tally" viewBox="0 0 24 24"><path d="M5 4v16M10 4v16M15 4v16M2 15l20-6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></symbol>
+</svg>
+<style>
+/* ---------- the skin: kit variables and components, recut in slate, chalk and oak ---------- */
+.stage[data-skin=v04] {
+  --ink: #eef3f1; --ink-2: #b3c2c1; --ink-3: #85948f;
+  --accent: #79dccb; --accent-rgb: 121, 220, 203; --accent-hi: #b0f2e6; --accent-lo: #2f8c80;
+  --gold: #f2da74; --xp: #c9abf6; --good: #a8e68e; --bad: #ff9c8c; --warn: #ffc066;
+  --edge: #6d5034; --edge-hi: rgba(225, 236, 232, 0.14); --shadow: #0b1011;
+  --body: url(tex/v04-slate.webp); --body-size: 512px; --well: url(tex/v04-well.webp); --face: url(tex/v04-face.webp); --strip: url(tex/v04-wood-h.webp);
+  --wood-h: url(tex/v04-wood-h.webp); --wood-v: url(tex/v04-wood-v.webp); --beech: url(tex/v04-light.webp); --paint: url(tex/v04-paint.webp); --chalkg: url(tex/v04-chalk.webp);
+  --c-w: #eef3f1; --c-t: #79dccb; --c-y: #f2da74; --c-l: #c9abf6; }
+.stage[data-skin=v04] .fill { background: var(--chalkg) 0 0 / 128px, var(--c, var(--accent)); background-blend-mode: overlay; }
+/* A tablet: slate in an oak frame (a 9-slice laid over the edge), recessed under the frame, casting a shadow on the board. */
+.stage[data-skin=v04] .plate { background: var(--body) 0 0 / 512px; border: 0; border-radius: 5px;
+  box-shadow: 0 16px 34px rgba(0, 0, 0, 0.55), 0 4px 8px rgba(0, 0, 0, 0.5); }
+.stage[data-skin=v04] .plate:not(.abs) { position: relative; }
+.stage[data-skin=v04] .plate::after { content: ''; position: absolute; inset: 0; border: 14px solid transparent; border-image: url(tex/v04-frame.webp) 40 / 14px round; border-radius: 5px; pointer-events: none; z-index: 4; }
+.stage[data-skin=v04] .plate::before { content: ''; position: absolute; inset: 12px; pointer-events: none; z-index: 4;
+  box-shadow: inset 0 4px 9px rgba(0, 0, 0, 0.6), inset 0 0 0 1px rgba(0, 0, 0, 0.5), inset 0 -1px 0 1px rgba(255, 255, 255, 0.04); }
+/* A well: a smooth, recessed patch of slate where words and numbers sit. */
+.stage[data-skin=v04] .well { background: var(--well) 0 0 / 256px; border-radius: 4px;
+  box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.62), inset 0 0 0 1px rgba(0, 0, 0, 0.38), 0 1px 0 rgba(225, 240, 235, 0.07); }
+/* A button: a raised slate tile with a chipped light edge. */
+.stage[data-skin=v04] .btn { background: var(--face) 0 0 / 256px; border: 1px solid #0d1314; border-radius: 4px; color: var(--ink);
+  box-shadow: inset 0 1px 0 rgba(235, 245, 240, 0.2), inset 0 -2px 0 rgba(0, 0, 0, 0.35), 0 2px 0 #0a0f10, 0 4px 9px rgba(0, 0, 0, 0.45); }
+/* Begin: a plank painted in yellow chalk-paint, the wood showing through, dark slate letters. */
+.stage[data-skin=v04] .btn.primary { color: #1c2729; border: 1px solid #6e5a1e;
+  background: var(--paint) 0 0 / 256px, linear-gradient(#f8e38a, #e9c95a 60%, #d8b443); background-blend-mode: overlay;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.55), inset 0 -3px 0 rgba(110, 80, 10, 0.4), 0 3px 0 #3a2c10, 0 7px 14px rgba(0, 0, 0, 0.5); }
+.stage[data-skin=v04] .btn.on { border-color: #0d1314; box-shadow: inset 0 0 0 2px rgba(var(--accent-rgb), 0.85), inset 0 1px 0 rgba(235, 245, 240, 0.2), 0 2px 0 #0a0f10, 0 0 16px rgba(var(--accent-rgb), 0.35); }
+/* Keys: beech chips, the letters burnt in. */
+.stage[data-skin=v04] .kcap, .stage[data-skin=v04] .k { background: var(--beech) 0 0 / 256px; color: #2d1e0f; border-radius: 3px;
+  box-shadow: inset 0 1px 0 rgba(255, 245, 225, 0.5), inset 0 -2px 0 rgba(90, 55, 20, 0.35), 0 1px 2px rgba(0, 0, 0, 0.65); }
+.stage[data-skin=v04] .btn.primary .k { background: var(--well) 0 0 / 256px; color: var(--ink); box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.7); }
+.stage[data-skin=v04] .chip { background: var(--well) 0 0 / 256px; box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.7), 0 1px 0 rgba(225, 240, 235, 0.07); border-radius: 4px; }
+.stage[data-skin=v04] .bar { background: var(--well) 0 0 / 256px; box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.85), 0 1px 0 rgba(225, 240, 235, 0.08); border-radius: 3px; }
+.stage[data-skin=v04] .bar > .fill { border-radius: 2px; box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.3); }
+.stage[data-skin=v04] .tip { background: var(--well) 0 0 / 256px; border: 0; border-radius: 4px; padding: 16px 18px;
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.7), 0 2px 6px rgba(0, 0, 0, 0.6); }
+.stage[data-skin=v04] .tip::after { content: ''; position: absolute; inset: 0; border: 6px solid transparent; border-image: url(tex/v04-frame.webp) 40 / 6px round; border-radius: 4px; pointer-events: none; }
+.stage[data-skin=v04] .tip .pointer { background: var(--wood-h) 0 0 / 256px 128px; border: 0; }
+.stage[data-skin=v04] .port { border-radius: 3px; box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.7), 0 0 0 2px #7a5a3a, 0 0 0 3px #1a120a; }
+.stage[data-skin=v04] .groove { border-top: 1px solid rgba(0, 0, 0, 0.55); border-bottom: 1px solid rgba(225, 240, 235, 0.08); }
+.stage[data-skin=v04] .note { z-index: 60; }
+
+/* ---------- the board ---------- */
+.v4-slate { position: absolute; left: 26px; top: 26px; width: 1868px; height: 986px; z-index: 0; background: var(--body) 0 0 / 512px; }
+.v4-clip { position: absolute; left: 26px; top: 26px; width: 1868px; height: 986px; overflow: hidden; z-index: 1; }
+.v4-map { position: absolute; left: -26px; top: -26px; width: 1920px; height: 1080px; transform-origin: 0 0; }
+.v4-map > svg { position: absolute; left: 0; top: 0; overflow: visible; }
+.v4-fx { position: absolute; left: 26px; top: 26px; width: 1868px; height: 986px; z-index: 1; pointer-events: none; }
+/* The oak frame: four mitred rails over everything, so a tablet slides out from under them. */
+.v4-fr { position: absolute; z-index: 40; pointer-events: none; }
+.v4-fr.t { left: 0; top: 0; width: 1920px; height: 26px; clip-path: polygon(0 0, 100% 0, calc(100% - 26px) 100%, 26px 100%);
+  background: linear-gradient(rgba(255, 232, 200, 0.2), rgba(255, 232, 200, 0) 30%, rgba(0, 0, 0, 0) 60%, rgba(0, 0, 0, 0.5)), var(--wood-h) 0 0 / 512px 256px; }
+.v4-fr.l { left: 0; top: 0; width: 26px; height: 1080px; clip-path: polygon(0 0, 100% 26px, 100% 1012px, 0 100%);
+  background: linear-gradient(90deg, rgba(255, 232, 200, 0.18), rgba(255, 232, 200, 0) 30%, rgba(0, 0, 0, 0) 60%, rgba(0, 0, 0, 0.45)), var(--wood-v) 0 0 / 256px 512px; }
+.v4-fr.r { right: 0; top: 0; width: 26px; height: 1080px; clip-path: polygon(0 26px, 100% 0, 100% 100%, 0 1012px);
+  background: linear-gradient(90deg, rgba(0, 0, 0, 0.5), rgba(0, 0, 0, 0) 40%, rgba(255, 232, 200, 0) 70%, rgba(255, 232, 200, 0.12)), var(--wood-v) 64px 0 / 256px 512px; }
+.v4-inner { position: absolute; left: 26px; top: 26px; width: 1868px; height: 986px; z-index: 39; pointer-events: none;
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.7), inset 0 7px 12px -4px rgba(0, 0, 0, 0.7), inset 7px 0 12px -5px rgba(0, 0, 0, 0.55), inset -7px 0 12px -5px rgba(0, 0, 0, 0.45); }
+/* The ledge: a chalk tray along the foot (a dusty top, a front face) holding the pegs, the keys and the legend. */
+.v4-ledge { position: absolute; left: 26px; top: 1012px; width: 1868px; height: 68px; z-index: 41; }
+.v4-ledge .top { position: absolute; left: 0; right: 0; top: 0; height: 12px;
+  background: linear-gradient(rgba(0, 0, 0, 0.4), rgba(255, 240, 215, 0.12) 30%, rgba(230, 236, 232, 0.16) 70%, rgba(0, 0, 0, 0.35)), var(--wood-h) 0 40px / 512px 256px; }
+.v4-ledge .front { position: absolute; left: -26px; right: -26px; top: 12px; bottom: 0;
+  background: linear-gradient(rgba(255, 236, 205, 0.22), rgba(255, 236, 205, 0) 12%, rgba(0, 0, 0, 0) 70%, rgba(0, 0, 0, 0.42)), var(--wood-h) 0 120px / 512px 256px;
+  box-shadow: 0 -2px 0 rgba(0, 0, 0, 0.45); }
+.v4-props { position: absolute; z-index: 42; height: 64px; background: url(tex/v04-props.webp) 0 0 / 520px 64px; pointer-events: none; }
+.v4-props.a { left: 150px; top: 972px; width: 240px; }
+.v4-props.b { left: 1500px; top: 972px; width: 280px; background-position: -240px 0; }
+
+/* Pegs: turned oak knobs on the ledge, the key burnt into the face. */
+.v4-pegs { position: absolute; z-index: 43; left: 354px; right: 446px; top: 1026px; height: 50px; display: flex; justify-content: center; gap: 16px; pointer-events: none; }
+.v4-h { position: relative; height: 50px; display: flex; align-items: center; gap: 8px; }
+.v4-peg { position: relative; width: 46px; height: 46px; border-radius: 50%; flex: none; display: grid; place-items: center;
+  background: url(tex/v04-peg.webp) center / 100% 100%; box-shadow: 0 5px 6px -1px rgba(0, 0, 0, 0.65), 0 1px 1px rgba(0, 0, 0, 0.6);
+  font: 700 23px/1 var(--f-text); color: #3a2612; text-shadow: 0 1px 0 rgba(255, 236, 205, 0.45); }
+.v4-peg .ic { width: 24px; height: 24px; color: #3a2612; filter: drop-shadow(0 1px 0 rgba(255, 236, 205, 0.45)); }
+.v4-lab { height: 40px; padding: 0 12px; display: flex; align-items: center; gap: 8px; white-space: nowrap; }
+.v4-h.on .v4-peg { box-shadow: 0 0 0 3px rgba(var(--accent-rgb), 0.9), 0 0 16px rgba(var(--accent-rgb), 0.6), 0 5px 6px -1px rgba(0, 0, 0, 0.65); }
+.v4-h.on .v4-lab { box-shadow: inset 0 0 0 2px rgba(var(--accent-rgb), 0.75), inset 0 2px 5px rgba(0, 0, 0, 0.6); }
+.v4-h .pst { display: inline-flex; gap: 2px; }
+.v4-h .pst .ic { width: 20px; height: 20px; color: rgba(190, 205, 200, 0.32); }
+.v4-h .pst .ic.on { color: var(--gold); filter: drop-shadow(0 0 4px rgba(242, 218, 116, 0.6)); }
+.v4-keys { position: absolute; z-index: 43; left: 40px; top: 1030px; height: 42px; padding: 0 14px; display: flex; align-items: center; gap: 8px; color: var(--ink-2); }
+.v4-keys .kcap + span { margin-right: 10px; }
+.v4-legend { position: absolute; z-index: 43; right: 40px; top: 1030px; height: 42px; padding: 0 14px; display: flex; align-items: center; gap: 8px; color: var(--ink-2); }
+.v4-legend svg { width: 26px; height: 26px; overflow: visible; }
+.v4-legend b { color: var(--ink); font-weight: 700; margin-right: 12px; }
+.v4-legend b:last-child { margin-right: 0; }
+
+/* Wiped patches: where the board's own words sit, rubbed clean, an eraser halo round them. */
+.v4-wipe { position: absolute; z-index: 3; isolation: isolate; background: var(--well) 0 0 / 256px; border-radius: 12px; }
+.v4-wipe::before { content: ''; position: absolute; inset: -64px; z-index: -1; border: 64px solid transparent; border-image: url(tex/v04-smudge.webp) 64 fill / 64px stretch; pointer-events: none; }
+.v4-wipe.sm::before { inset: -34px; border-width: 34px; border-image-width: 34px; }
+
+/* ---------- chrome written on the board ---------- */
+.v4-world { left: 44px; top: 40px; height: 100px; padding: 0 24px 0 16px; display: flex; align-items: center; gap: 18px; }
+.v4-world .btn { height: 52px; padding: 0 16px 0 48px; }
+.v4-facts { display: flex; gap: 16px; color: var(--ink-2); }
+.v4-facts b { color: var(--ink); font-weight: 700; }
+.v4-acct { right: 132px; top: 40px; height: 88px; padding: 0 22px 0 14px; display: flex; align-items: center; gap: 14px; }
+.v4-acct .lv { position: relative; width: 62px; height: 62px; display: grid; place-items: center; }
+.v4-acct .lv svg { position: absolute; left: -14px; top: -14px; width: 90px; height: 90px; overflow: visible; }
+.v4-acct .lv .num { position: relative; color: var(--xp); }
+.v4-acct .bar { width: 230px; height: 10px; }
+.v4-gear { right: 40px; top: 40px; width: 80px; height: 88px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; }
+.v4-gear.on .v4-peg { box-shadow: 0 0 0 3px rgba(var(--accent-rgb), 0.9), 0 0 16px rgba(var(--accent-rgb), 0.6), 0 5px 6px -1px rgba(0, 0, 0, 0.65); }
+.stage[data-skin=v04] .v4-gear .kcap { height: 24px; }
+
+/* ---------- stops ---------- */
+.v4n { position: absolute; z-index: 4; width: 60px; height: 60px; margin: -30px 0 0 -30px; border-radius: 50%; display: grid; place-items: center;
+  background: var(--body) 0 0 / 512px; }
+.v4n > svg { position: absolute; left: -30px; top: -30px; width: 120px; height: 120px; overflow: visible; pointer-events: none; }
+.v4n .no { position: relative; font: 700 23px/1.2 var(--f-text); color: var(--ink); text-shadow: 0 0 6px rgba(0, 0, 0, 0.6); }
+.v4n.open { width: 80px; height: 80px; margin: -40px 0 0 -40px; }
+.v4n.open > svg { left: -20px; top: -20px; }
+.v4n.open .no { font: 600 30px/1.15 var(--f-disp); color: var(--c-y); }
+.v4n.locked .no { color: var(--ink-3); }
+.v4n.hover .no { color: var(--ink); }
+/* The Begin sign at the chosen stop: a framed slate on an oak stake. */
+.v4-flag { position: absolute; z-index: 6; height: 86px; padding: 0 16px 0 26px; display: flex; align-items: center; gap: 14px; }
+.v4-flag .btn.primary { height: 50px; width: 178px; padding-left: 46px; font-size: 30px; }
+.v4-stake { position: absolute; z-index: 5; width: 10px; border-radius: 2px; background: var(--wood-v) 0 0 / 128px 256px;
+  box-shadow: inset 2px 0 0 rgba(255, 236, 205, 0.25), inset -3px 0 0 rgba(0, 0, 0, 0.4), 4px 4px 6px rgba(0, 0, 0, 0.45); }
+.v4-over { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; z-index: 5; pointer-events: none; overflow: visible; }
+
+/* ---------- shared pieces ---------- */
+.v4-hd { display: flex; align-items: center; gap: 14px; }
+.v4-hd .end { margin-left: auto; display: flex; align-items: center; gap: 10px; }
+.v4-ci { display: inline-grid; place-items: center; position: relative; flex: none; }
+.v4-ci > svg { position: absolute; overflow: visible; pointer-events: none; }
+.v4-cost { width: 40px; height: 40px; }
+.v4-cost > svg { left: -8px; top: -8px; width: 56px; height: 56px; }
+.v4-cost .num { position: relative; font: 700 23px/1.15 var(--f-text); }
+.ic.chalk { filter: url(#v4-chalk-ic); }
+.hd-brann { background: url(hud:art/brann-head.webp) 50% 20% / cover; } .hd-orrin { background: url(hud:art/orrin-head.webp) 50% 20% / cover; }
+.hd-juno { background: url(hud:art/juno-head.webp) 50% 20% / cover; } .hd-hilde { background: url(hud:art/hilde-head.webp) 50% 20% / cover; }
+.hd-kaede { background: url(hud:art/kaede-head.webp) 50% 20% / cover; } .hd-lysa { background: url(hud:art/lysa-head.webp) 50% 20% / cover; }
+.hd-ilyra { background: url(hud:art/ilyra-head.webp) 50% 20% / cover; } .hd-aurel { background: url(hud:art/aurel-head.webp) 50% 20% / cover; }
+.hd-elowen { background: url(hud:art/elowen-head.webp) 50% 20% / cover; }
+.stage[data-open=progress] .v4-world, .stage[data-open=progress] .v4-acct,
+.stage[data-open=prestige] .v4-world, .stage[data-open=prestige] .v4-acct, .stage[data-open=prestige] .v4-gear,
+.stage[data-open=records] .v4-acct, .stage[data-open=records] .v4-gear, .stage[data-open=runes] .v4-acct { display: none; }
+</style>
+
+<div class="v4-slate"></div>
+<div class="v4-clip"><div class="v4-map" id="v4-map"><svg id="v4-svg" width="1920" height="1080" viewBox="0 0 1920 1080" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"></svg></div></div>
+<svg class="v4-fx" viewBox="0 0 1868 986" aria-hidden="true"><rect width="1868" height="986" fill="url(#v4-vig)"/><rect y="880" width="1868" height="106" fill="url(#v4-floor)" filter="url(#v4-dust)"/></svg>
+<div id="v4-nodes"></div>
+<svg class="v4-over" id="v4-over" viewBox="0 0 1920 1080" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"></svg>
+
+<div class="v4-wipe v4-world" data-box="world">
+  <div class="btn"><span class="k">Esc</span><span>Back</span></div>
+  <div class="col" style="gap:0">
+    <span class="t-xl">The Crossroads</span>
+    <div class="v4-facts"><span>Field <b class="num">17 x 12</b></span><span>Road <b class="num">43</b></span><span>Hero ground <b class="num">104</b></span><span>Buildings <b class="num">3</b></span></div>
+  </div>
+</div>
+<div class="v4-wipe v4-acct" data-box="account">
+  <div class="lv"><svg viewBox="-45 -45 90 90" fill="none" stroke-linecap="round" id="v4-lvring"></svg><span class="t-l num">21</span></div>
+  <div class="col" style="gap:6px">
+    <div class="row" style="gap:12px"><span class="t-m">Ward Marshal</span><span class="dim" style="margin-left:auto"><span class="num c-ink bb">1,260</span> / <span class="num">3,834</span> XP</span></div>
+    <div class="bar"><div class="fill" style="--c:var(--xp);width:32.9%"></div></div>
+  </div>
+</div>
+<div class="v4-wipe v4-gear" data-box="settings peg" id="v4-gear"><span class="v4-peg"><svg class="ic"><use href="#i-gear"/></svg></span><span class="kcap">F10</span></div>
+
+<div class="v4-fr t"></div><div class="v4-fr l"></div><div class="v4-fr r"></div><div class="v4-inner"></div>
+<div class="v4-ledge"><div class="top"></div><div class="front"></div></div>
+<div class="v4-props a"></div><div class="v4-props b"></div>
+<div class="v4-keys well" data-box="keys" id="v4-keys"><span class="kcap">&larr; &rarr;</span><span>Adventure</span><span class="kcap">Enter</span><span>Begin</span></div>
+<div class="v4-pegs">
+<div class="v4-h" data-box="runes peg" id="v4-h-runes"><span class="v4-peg">2</span><span class="well v4-lab"><span class="t-m">Runes</span><span class="dim"><span class="num c-ink bb">8</span> / <span class="num">12</span></span></span></div>
+<div class="v4-h" data-box="progress peg" id="v4-h-progress"><span class="v4-peg">3</span><span class="well v4-lab"><span class="t-m">Progress</span><span class="dim">Level <span class="num c-ink bb">21</span></span></span></div>
+<div class="v4-h" data-box="prestige peg" id="v4-h-prestige"><span class="v4-peg">4</span><span class="well v4-lab"><span class="t-m">Prestige</span>
+  <span class="pst"><svg class="ic on"><use href="#i-star"/></svg><svg class="ic"><use href="#i-star"/></svg><svg class="ic"><use href="#i-star"/></svg><svg class="ic"><use href="#i-star"/></svg><svg class="ic"><use href="#i-star"/></svg></span>
+  <span class="dim"><span class="num c-ink bb">1</span> / <span class="num">5</span></span></span></div>
+<div class="v4-h" data-box="records peg" id="v4-h-records"><span class="v4-peg">5</span><span class="well v4-lab"><span class="t-m">Records</span><span class="dim"><span class="num c-ink bb">32</span> runs</span></span></div>
+</div>
+<div class="v4-legend well" data-box="legend" id="v4-legend"></div>
+
+<script>
+const V4 = window.V4 = (() => {
+  const C = Object.assign({ view: [1, 0, 0], sel: 8, open: null, hover: null, preview: null, hide: [] }, window.V4C || {});
+  const A = D.account, L = A.ladder;
+  const [s, tx, ty] = C.view;
+  const W = '#eef3f1', T = '#79dccb', Y = '#f2da74', LI = '#c9abf6', AM = '#ffc066', BL = '#9dbdff';
+  // Ward, Adventures 1 to 10, the rift. Map coordinates: the road spirals in from the south-west coast.
+  const P = [[210, 860], [420, 900], [740, 930], [1080, 925], [1420, 870], [1680, 680], [1700, 420], [1540, 230], [1190, 200], [820, 220], [480, 400], [730, 610]];
+  const scr = (i) => [P[i][0] * s + tx, P[i][1] * s + ty];
+  document.getElementById('v4-map').style.transform = `translate(${tx}px,${ty}px) scale(${s})`;
+
+  // ---- chalk geometry: seeded, so every frame draws the same board ----
+  let seed = 4041;
+  const rnd = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
+  const J = (a) => (rnd() - 0.5) * 2 * a;
+  const f = (n) => (Math.round(n * 10) / 10).toString();
+  const cr = (pts, closed) => { // Catmull-Rom through points, as cubic Beziers
+    const n = pts.length, g = (i) => closed ? pts[(i + n) % n] : pts[Math.max(0, Math.min(n - 1, i))];
+    let d = `M${f(pts[0][0])} ${f(pts[0][1])}`;
+    for (let i = 0; i < (closed ? n : n - 1); i++) {
+      const p0 = g(i - 1), p1 = g(i), p2 = g(i + 1), p3 = g(i + 2);
+      d += ` C${f(p1[0] + (p2[0] - p0[0]) / 6)} ${f(p1[1] + (p2[1] - p0[1]) / 6)} ${f(p2[0] - (p3[0] - p1[0]) / 6)} ${f(p2[1] - (p3[1] - p1[1]) / 6)} ${f(p2[0])} ${f(p2[1])}`;
+    }
+    return d + (closed ? 'Z' : '');
+  };
+  const ring = (cx, cy, r, a = 1, over = 0.1, n = 14) => { // a hand-drawn circle that overruns its start a little
+    const a0 = rnd() * Math.PI * 2, pts = [];
+    for (let k = 0; k <= n; k++) { const t = a0 + (k / n) * Math.PI * 2 * (1 + over); const rr = r + J(a) + (k === 0 ? -a : 0); pts.push([cx + Math.cos(t) * rr, cy + Math.sin(t) * rr]); }
+    return cr(pts, false);
+  };
+  const seg = (x1, y1, x2, y2, a = 0.6) => { const mx = (x1 + x2) / 2 + J(a), my = (y1 + y2) / 2 + J(a); return `M${f(x1 + J(a))} ${f(y1 + J(a))} Q${f(mx)} ${f(my)} ${f(x2 + J(a))} ${f(y2 + J(a))}`; };
+  const box = (x, y, w, h, a = 0.8) => // a box drawn in four strokes, corners overrunning
+    seg(x - 2, y, x + w + 2, y, a) + seg(x + w, y - 2, x + w, y + h + 2, a) + seg(x + w + 2, y + h, x - 2, y + h, a) + seg(x, y + h + 2, x, y - 2, a);
+  const tick = (x, y, k = 1) => `M${f(x)} ${f(y)} Q${f(x + 4 * k)} ${f(y + 5 * k)} ${f(x + 7 * k)} ${f(y + 9 * k)} Q${f(x + 12 * k)} ${f(y - 4 * k)} ${f(x + 22 * k)} ${f(y - 14 * k)}`;
+  const padlock = (x, y, k = 1) => `M${f(x - 5 * k)} ${f(y - 1 * k)} V${f(y - 6 * k)} A${f(5 * k)} ${f(5 * k)} 0 0 1 ${f(x + 5 * k)} ${f(y - 6 * k)} V${f(y - 1 * k)}` +
+    box(x - 8 * k, y - 1 * k, 16 * k, 12 * k, 0.4) + `M${f(x)} ${f(y + 3 * k)} v${f(4 * k)}`;
+  const chalk = (inner, cls = '') => `<g filter="url(#v4-chalk)"${cls}>${inner}</g>`;
+  const P_ = (d, col, w, extra = '') => `<path d="${d}" stroke="${col}" stroke-width="${w}"${extra}/>`;
+
+  // ---- the map ----
+  const coast = [[150, 300], [230, 175], [410, 128], [590, 150], [760, 112], [980, 124], [1180, 100], [1400, 128], [1590, 108], [1750, 168], [1830, 300], [1800, 450],
+    [1848, 600], [1812, 760], [1716, 880], [1570, 952], [1380, 978], [1160, 990], [940, 994], [720, 988], [520, 978], [340, 960], [180, 930], [118, 820], [128, 680], [86, 540], [112, 400]];
+  const offset = (k) => coast.map(([x, y]) => [960 + (x - 960) * k, 545 + (y - 545) * k]);
+  let m = '';
+  // the land rubbed in with the side of the chalk, then the coast
+  m += `<path d="${cr(coast, true)}" fill="#dfe9e6" fill-opacity="0.09" filter="url(#v4-dust)"/>`;
+  m += `<path d="${cr(coast, true)}" stroke="#dfe9e6" stroke-width="40" opacity="0.06" filter="url(#v4-soft)"/>`;
+  m += `<path d="${cr(coast, true)}" fill="${T}" fill-opacity="0.03" filter="url(#v4-dust)" transform="translate(6 4)"/>`;
+  m += chalk(P_(cr(offset(1.035), true), T, 1.6, ' stroke-dasharray="14 10" opacity="0.45"') + P_(cr(offset(1.07), true), T, 1.3, ' stroke-dasharray="6 14" opacity="0.3"'));
+  m += chalk(P_(cr(coast, true), W, 3.4, ' opacity="0.86"') + P_(cr(coast.map(([x, y]) => [x + J(2), y + J(2)]), true), W, 1.4, ' opacity="0.35"'));
+  // sea: little wave marks
+  const waves = [[60, 470], [70, 620], [48, 980], [300, 1000], [610, 1006], [1040, 1008], [1470, 1000], [1870, 520], [1880, 860], [1680, 80], [1300, 70], [880, 66], [470, 80], [130, 140]];
+  m += chalk(waves.map(([x, y]) => P_(`M${x - 14} ${y} q7 -7 14 0 t14 0`, T, 2, ' opacity="0.5"')).join(''));
+  // rivers and the lake (teal)
+  m += chalk(P_(cr([[1340, 300], [1310, 380], [1330, 470], [1272, 560]]), T, 3, ' opacity="0.8"') + P_(cr([[1236, 636], [1250, 720], [1206, 800], [1236, 880], [1218, 990]]), T, 3.4, ' opacity="0.8"') +
+    P_(cr([[250, 470], [290, 560], [250, 650], [290, 740], [262, 820], [300, 930], [290, 985]]), T, 2.6, ' opacity="0.7"'));
+  const lake = [[1206, 584], [1236, 556], [1282, 562], [1302, 596], [1286, 630], [1240, 640], [1210, 622]];
+  m += `<path d="${cr(lake, true)}" fill="${T}" fill-opacity="0.12" filter="url(#v4-dust)"/>`;
+  m += chalk(P_(cr(lake, true), T, 3, ' opacity="0.85"') + P_('M1230 588 q8 -5 16 0 t16 0 M1244 612 q8 -5 16 0 t16 0', T, 1.8, ' opacity="0.55"'));
+  // mountains round the rift: peaks with hatching down the shade side
+  const peak = (x, y, w, h, col = W, o = 0.7) => { // two flanks to a point, the shade flank hatched from the ridge down
+    const px = x + J(2), py = y - h;
+    let d = `M${f(x - w / 2)} ${f(y)} L${f(px)} ${f(py)} L${f(x + w / 2)} ${f(y)}`;
+    for (let k = 1; k <= 6; k++) { const t = k / 7; const sx = px + (x + w / 2 - px) * t, sy = py + h * t; d += ` M${f(sx - 1)} ${f(sy + 1)} L${f(sx - w * 0.07 - (1 - t) * w * 0.08)} ${f(y - 1)}`; }
+    return P_(d, col, 2, ` opacity="${o}"`);
+  };
+  const hill = (x, y, w, h, col = Y, o = 0.42) => { // a ridge with hachures falling away from it
+    let d = `M${f(x - w / 2)} ${f(y)} Q${f(x)} ${f(y - h * 1.6)} ${f(x + w / 2)} ${f(y)}`;
+    for (let k = 1; k < 7; k++) { const t = k / 7, u = t * 2 - 1; const sx = x + u * w / 2 * 0.98, sy = y - h * 0.8 * (1 - u * u); const L = 5 + h * 0.35 * (1 - Math.abs(u)); d += ` M${f(sx)} ${f(sy + 3)} l${f(u * 2)} ${f(L)}`; }
+    return P_(d, col, 1.8, ` opacity="${o}"`);
+  };
+  m += chalk([peak(612, 560, 70, 56), peak(668, 520, 56, 44), peak(838, 548, 74, 58), peak(884, 640, 60, 46), peak(836, 712, 50, 36), peak(604, 690, 54, 40), peak(560, 628, 44, 32),
+    peak(1010, 175, 54, 34, W, 0.5), peak(1060, 168, 40, 26, W, 0.45), peak(640, 175, 48, 30, W, 0.5), peak(1380, 175, 50, 30, W, 0.5)].join(''));
+  m += chalk([hill(1010, 430, 70, 22), hill(1090, 470, 56, 18), hill(1440, 470, 66, 20), hill(1500, 560, 52, 16), hill(1380, 700, 70, 22), hill(1110, 760, 64, 20), hill(990, 800, 50, 16),
+    hill(620, 830, 62, 20), hill(520, 780, 46, 14), hill(330, 540, 58, 18), hill(380, 640, 46, 14), hill(1580, 340, 52, 16), hill(1560, 790, 58, 18), hill(940, 330, 56, 18), hill(560, 300, 54, 16), hill(220, 380, 50, 16), hill(410, 760, 50, 16), hill(1240, 420, 54, 16), hill(840, 860, 50, 14)].join(''));
+  // woods: clusters of small teal loops
+  const wood = (x, y, n) => { let d = ''; for (let k = 0; k < n; k++) { const cx = x + J(26), cy = y + J(14); d += `M${f(cx)} ${f(cy + 6)} v6 M${f(cx - 6)} ${f(cy + 1)} a6 6 0 1 1 12 0 a6 6 0 1 1 -12 0`; } return P_(d, T, 1.8, ' opacity="0.6"'); };
+  m += chalk([wood(170, 660, 5), wood(1160, 620, 4), wood(1600, 260, 4), wood(560, 900, 3), wood(1300, 800, 4), wood(1000, 680, 3), wood(360, 300, 4), wood(470, 560, 3), wood(1480, 700, 3)].join(''));
+  // the rift: a lilac tear scrawled over and over, its dust glowing
+  const [rx, ry] = P[11];
+  m += `<ellipse cx="${rx}" cy="${ry}" rx="90" ry="70" fill="${LI}" opacity="0.2" filter="url(#v4-glow)"/>`;
+  let tear = '';
+  for (let k = 0; k < 4; k++) tear += `M${f(rx - 6 + J(3))} ${f(ry - 58 + J(4))} L${f(rx + 10 + J(3))} ${f(ry - 28 + J(3))} L${f(rx - 4 + J(3))} ${f(ry - 8 + J(3))} L${f(rx + 14 + J(3))} ${f(ry + 14 + J(3))} L${f(rx + J(3))} ${f(ry + 30 + J(3))} L${f(rx + 8 + J(3))} ${f(ry + 58 + J(3))} `;
+  let swirl = ''; for (let k = 0; k < 3; k++) swirl += ring(rx, ry, 34 + k * 10, 4, 0.5 - k * 0.12, 10);
+  m += chalk(P_(tear, LI, 3.4) + P_(swirl, LI, 1.6, ' opacity="0.5"'));
+  // the Ward: a little fort on the coast
+  const [wx, wy] = P[0];
+  m += chalk(P_(`M${wx - 24} ${wy + 16} V${wy - 8} h8 v-8 h8 v8 h8 v-8 h8 v8 h8 V${wy + 16} Z M${wx - 6} ${wy + 16} v-12 a6 6 0 0 1 12 0 v12 M${wx} ${wy - 16} v-22 l16 6 l-16 6`, W, 2.6) +
+    P_(`M${wx} ${wy - 38} l16 6 l-16 6`, T, 2.4));
+  // the road: the walked part a firm stroke with a dust trail, the rest dotted
+  const ctl = (i) => { const p0 = P[Math.max(0, i - 1)], p1 = P[i], p2 = P[i + 1], p3 = P[Math.min(P.length - 1, i + 2)];
+    return [[p1[0] + (p2[0] - p0[0]) / 6, p1[1] + (p2[1] - p0[1]) / 6], [p2[0] - (p3[0] - p1[0]) / 6, p2[1] - (p3[1] - p1[1]) / 6], p2]; };
+  const road = (a, b) => { let d = `M${P[a][0]} ${P[a][1]}`; for (let i = a; i < b; i++) { const [c1, c2, e] = ctl(i); d += ` C${f(c1[0])} ${f(c1[1])} ${f(c2[0])} ${f(c2[1])} ${e[0]} ${e[1]}`; } return d; };
+  const lit = C.preview === 'prestige' ? 1 : C.sel;
+  m += `<path d="${road(0, lit)}" stroke="#dfe9e6" stroke-width="20" opacity="0.07" filter="url(#v4-soft)"/>`;
+  m += chalk(P_(road(lit, 11), W, 4.4, ' stroke-dasharray="0.5 13" opacity="0.7"'));
+  m += chalk(P_(road(0, lit), C.preview === 'prestige' ? W : W, 6.4, ' opacity="0.92"'));
+  if (C.preview === 'prestige') m += chalk(P_(road(1, 8), AM, 3.4, ' stroke-dasharray="12 10"'));
+  document.getElementById('v4-svg').innerHTML = m;
+
+  // ---- stops: HTML at true size, a chalk circle round a wiped disc ----
+  const stopSvg = (st, hov, reset) => {
+    let g = '';
+    if (st === 'cleared') g = P_(ring(0, 0, 30, 1.1), T, 3.6) + P_(ring(0, 0, 31, 1.4), T, 1.4, ' opacity="0.45"') + P_(tick(18, 14, 1.15), T, 4.4);
+    else if (st === 'open') g = P_(ring(0, 0, 40, 1, 0.06), Y, 5.2) + P_(ring(0, 0, 32, 0.8, 0.06), Y, 3.2) + `<circle r="40" stroke="${Y}" stroke-width="10" opacity="0.18" filter="url(#v4-soft)"/>`;
+    else g = P_(ring(0, 0, 30, 0.6, 0), hov ? W : '#aebcba', hov ? 3.4 : 3, ' stroke-dasharray="1 8"' + (hov ? '' : ' opacity="0.8"')) + `<circle cx="25" cy="22" r="13" fill="#263134"/>` + P_(padlock(25, 22, 1.05), hov ? W : '#aebcba', 2.2);
+    if (reset) g += `<circle cx="26" cy="-22" r="13" fill="#263134"/>` + P_(`M34 -24 a8.5 8.5 0 1 1 -3 -7 M32 -34 l-1 7 l7 1`, AM, 2.8);
+    return `<svg viewBox="-60 -60 120 120" fill="none" stroke-linecap="round" stroke-linejoin="round">${chalk(g)}</svg>`;
+  };
+  let html = '';
+  for (let i = 1; i <= 10; i++) {
+    let st = L[i - 1].state, reset = false;
+    if (C.preview === 'prestige') { reset = st === 'cleared' || st === 'open'; st = i === 1 ? 'open' : 'locked'; if (i === 1) reset = true; }
+    const [x, y] = scr(i);
+    html += `<div class="v4n ${st}${C.hover === i ? ' hover' : ''}" id="v4n-${i}" style="left:${f(x)}px;top:${f(y)}px"${C.boxStops ? ` data-box="stop ${i}"` : ''}>${stopSvg(st, C.hover === i, reset)}<span class="no num">${i}</span></div>`;
+  }
+  document.getElementById('v4-nodes').innerHTML = html;
+  // the level ring on the account, the legend's marks
+  document.getElementById('v4-lvring').innerHTML = chalk(P_(ring(0, 0, 33, 0.9), LI, 3.4) + P_(ring(0, 0, 34, 1.2), LI, 1.4, ' opacity="0.5"'));
+  const mk = (g) => `<svg viewBox="-14 -14 28 28" fill="none" stroke-linecap="round">${chalk(g)}</svg>`;
+  document.getElementById('v4-legend').innerHTML = mk(P_(ring(0, 0, 9, 0.5), T, 2.6) + P_(tick(3, 4, 0.5), T, 2.6)) + '<span>Cleared</span><b class="num">7</b>' +
+    mk(P_(ring(0, 0, 10, 0.4, 0.05), Y, 2.8) + P_(ring(0, 0, 6, 0.3, 0.05), Y, 2)) + '<span>Open</span><b class="num">1</b>' +
+    mk(P_(ring(0, 0, 9, 0.3, 0), '#aebcba', 2.4, ' stroke-dasharray="1 5"')) + '<span>Locked</span><b class="num">2</b>';
+  // chrome the frame leaves out, the open section's peg
+  for (const h of C.hide) { const el = { world: '.v4-world', account: '.v4-acct', gear: '.v4-gear' }[h]; if (el) document.querySelector(el).style.display = 'none'; }
+  if (C.open && document.getElementById('v4-h-' + C.open)) document.getElementById('v4-h-' + C.open).classList.add('on');
+  if (C.open === 'settings') document.getElementById('v4-gear').classList.add('on');
+
+  // ---- helpers for the frames ----
+  const S = { coffers: Y, command: T, ward: BL, rift: '#ee9be0' };
+  const SCHOOL_ICON = { coffers: 'i-coins', command: 'i-crest', ward: 'i-shield', rift: 'i-portal' };
+  const RUNES = {};
+  for (const sc of A.runes.schools) for (const r of sc.runes) RUNES[r.id] = Object.assign({}, r, { school: sc.id });
+  const ic = (id, cls = '', st = '') => `<svg class="ic ${cls}"${st ? ` style="${st}"` : ''}><use href="#${id}"/></svg>`;
+  const n = (x) => x.toLocaleString('en-US');
+  const clock = (x) => `${Math.floor(x / 60)}:${String(Math.round(x % 60)).padStart(2, '0')}`;
+  const minus = (t) => t.replace(/(^|[\s(])-(\d)/g, '$1−$2');
+  const lines = (t) => (t ? t.split(/(?<=\.)\s+/).map((x) => minus(x.replace(/\.$/, ''))) : []);
+  // a cost in a chalk circle in the rune's school colour; a pact that gives capacity reads +1 in the good colour
+  const cost = (r) => `<span class="v4-ci v4-cost"><svg viewBox="-28 -28 56 56" fill="none" stroke-linecap="round">${chalk(P_(ring(0, 0, 19, 0.8), S[r.school], 2.6))}</svg>` +
+    (r.cost < 0 ? `<span class="num c-good">+${-r.cost}</span>` : `<span class="num" style="color:${S[r.school]}">${r.cost}</span>`) + '</span>';
+  // the Begin sign at stop i: a framed slate on a stake, set above-left of the stop
+  const flag = (i, dx = -330, dy = -168) => {
+    const [x, y] = scr(i);
+    const fx = x + dx, fy = y + dy;
+    return `<div class="v4-stake" style="left:${f(x - 62)}px;top:${f(fy + 70)}px;height:${f(y - fy - 82)}px"></div>
+      <div class="plate abs v4-flag" style="left:${f(fx)}px;top:${f(fy)}px" data-box="begin sign"><span class="t-m">Adventure <span class="num">${i}</span></span><div class="btn primary"><span class="k">Enter</span>Begin</div></div>`;
+  };
+  return { C, A, L, P, scr, rnd, J, f, cr, ring, seg, box, tick, padlock, chalk, P_, W, T, Y, LI, AM, BL, S, SCHOOL_ICON, RUNES, ic, n, clock, minus, lines, cost, flag };
+})();
+</script>

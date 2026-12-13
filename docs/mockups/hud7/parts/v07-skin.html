@@ -1,0 +1,102 @@
+<!-- v07 Carved stone: the skin. Overrides kit.css inside .stage[data-skin=v07]: granite slabs whose edges are
+     chiselled bevels (a translucent border, lit at the top left, over the tool-marked granite), honed black wells
+     sunk into them for every word and number, raised granite buttons and key caps, polished jade for the road, the
+     primary button and every lit cell. One light for everything: from the upper left, so slabs cast their shadows
+     to the lower right. Textures: tex/v07-*.webp, baked by tex/v07.py. -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="v07-pull" viewBox="0 0 24 24"><path d="M4 9h16v6H4z"/></symbol>
+  <symbol id="v07-tri" viewBox="0 0 24 24"><path d="M12 6l7 12H5z"/></symbol>
+</svg>
+<style>
+.stage[data-skin=v07] {
+  --accent: #4fcf8e; --accent-rgb: 79, 207, 142; --accent-hi: #a9f1c9; --accent-lo: #1f6d46;
+  --ink: #f3f5f2; --ink-2: #bdc4c0; --ink-3: #8f9893; --num: #fafcf8;
+  --good: #8fe36f; --bad: #ff7468; --warn: #ffb24a; --gold: #f4c65c; --xp: #c6a2ff;
+  --edge: #7d8384; --edge-hi: rgba(222, 228, 225, 0.2); --shadow: #090a0a;
+  --body: url(tex/v07-granite.webp); --body-size: 512px; --well: url(tex/v07-well.webp); --face: url(tex/v07-face.webp); --strip: url(tex/v07-chisel.webp);
+  --chisel: url(tex/v07-chisel.webp); --jade: url(tex/v07-jade.webp); --speck: url(tex/v07-speck.webp); --iron: url(tex/v07-iron.webp);
+  /* engraved: the cut's upper edge in shadow, its lower edge catching the light */
+  text-shadow: 0 -1px 0 rgba(0, 0, 0, 0.6), 0 1px 0 rgba(255, 255, 255, 0.07);
+}
+.stage[data-skin=v07] .num { color: var(--num); text-shadow: 0 1px 2px rgba(0, 0, 0, 0.85); }
+.stage[data-skin=v07] :is(.c-good, .c-bad, .c-warn, .c-gold, .c-acc, .c-xp, .dim, .dim3, .won, .lost) .num:not(.c-ink),
+.stage[data-skin=v07] .num:is(.c-good, .c-bad, .c-warn, .c-gold, .c-acc, .c-xp) { color: inherit; }
+.stage[data-skin=v07] .dim .num.c-ink, .stage[data-skin=v07] .num.c-ink { color: var(--num); }
+.stage[data-skin=v07] .eng { color: #e6ebe7; font-weight: 600; text-shadow: 0 -1px 0 rgba(0, 0, 0, 0.95), 0 1px 0 rgba(255, 255, 255, 0.18), 0 0 4px rgba(0, 0, 0, 0.75), 0 0 9px rgba(0, 0, 0, 0.45); }
+.stage[data-skin=v07] .cut { color: #eef1ed; text-shadow: 0 -1px 0 rgba(0, 0, 0, 0.8), 0 1px 0 rgba(255, 255, 255, 0.2), 0 0 2px rgba(0, 0, 0, 0.45); }
+
+/* A fill is the colour with crystal speckle over it. */
+.stage[data-skin=v07] .fill { background: var(--speck) 0 0 / 256px, var(--c, var(--accent)); background-blend-mode: overlay; }
+.stage[data-skin=v07] .jade { background: linear-gradient(rgba(255, 255, 255, 0.12), rgba(255, 255, 255, 0) 50%, rgba(0, 0, 0, 0.16)), var(--jade) 0 0 / 256px; }
+
+/* ---------- slab: granite with a chiselled bevel (the border, lit top left) ---------- */
+.stage[data-skin=v07] .plate {
+  border: 8px solid; border-color: rgba(255, 255, 255, 0.17) rgba(0, 0, 0, 0.3) rgba(0, 0, 0, 0.5) rgba(255, 255, 255, 0.1); border-radius: 3px;
+  background: var(--body) 0 0 / 512px padding-box, var(--chisel) 0 0 / 256px border-box;
+  box-shadow: 0 0 0 1px #0a0b0b, inset 0 0 0 1px rgba(0, 0, 0, 0.42), 8px 14px 26px rgba(0, 0, 0, 0.55), 2px 4px 5px rgba(0, 0, 0, 0.5); }
+.stage[data-skin=v07] .slab { border-width: 12px; }
+
+/* ---------- well: honed black stone sunk into the slab ---------- */
+.stage[data-skin=v07] .well { background: var(--well) 0 0 / 256px; border-radius: 2px;
+  box-shadow: inset 3px 3px 5px rgba(0, 0, 0, 0.8), inset 0 0 0 1px rgba(0, 0, 0, 0.75), 1px 1px 0 rgba(255, 255, 255, 0.14), -1px -1px 0 rgba(0, 0, 0, 0.4); }
+.stage[data-skin=v07] .chip { background: var(--well) 0 0 / 256px; border-radius: 2px;
+  box-shadow: inset 2px 2px 3px rgba(0, 0, 0, 0.8), inset 0 0 0 1px rgba(0, 0, 0, 0.7), 1px 1px 0 rgba(255, 255, 255, 0.13); }
+.stage[data-skin=v07] .groove { border-top: 1px solid rgba(0, 0, 0, 0.65); border-bottom: 1px solid rgba(255, 255, 255, 0.12); }
+.stage[data-skin=v07] .vgroove { border-left: 1px solid rgba(0, 0, 0, 0.65); border-right: 1px solid rgba(255, 255, 255, 0.12); }
+
+/* ---------- buttons: raised blocks of honed granite; primary is polished jade ---------- */
+.stage[data-skin=v07] .btn { border: 3px solid; border-color: rgba(255, 255, 255, 0.28) rgba(0, 0, 0, 0.26) rgba(0, 0, 0, 0.46) rgba(255, 255, 255, 0.16); border-radius: 3px;
+  background: var(--face) 0 0 / 256px padding-box, var(--chisel) 0 0 / 256px border-box; color: var(--ink);
+  box-shadow: 0 0 0 1px #0a0b0b, 3px 4px 6px rgba(0, 0, 0, 0.5); text-shadow: 0 1px 2px rgba(0, 0, 0, 0.75); }
+.stage[data-skin=v07] .btn.primary { color: #fbfffc; border-color: rgba(205, 255, 228, 0.42) rgba(0, 0, 0, 0.24) rgba(0, 0, 0, 0.46) rgba(205, 255, 228, 0.24);
+  background: linear-gradient(rgba(255, 255, 255, 0.16), rgba(255, 255, 255, 0) 45%, rgba(0, 0, 0, 0.18)) padding-box, var(--jade) 0 0 / 256px padding-box, var(--jade) 40px 0 / 256px border-box;
+  box-shadow: 0 0 0 1px #06140d, 3px 5px 9px rgba(0, 0, 0, 0.55), 0 0 18px rgba(var(--accent-rgb), 0.22);
+  text-shadow: 0 -1px 0 rgba(0, 0, 0, 0.45), 0 1px 3px rgba(0, 0, 0, 0.6); }
+.stage[data-skin=v07] .btn.on { border-color: rgba(169, 241, 201, 0.7) rgba(31, 109, 70, 0.8) rgba(31, 109, 70, 0.9) rgba(169, 241, 201, 0.55);
+  box-shadow: 0 0 0 1px #0a0b0b, 3px 4px 6px rgba(0, 0, 0, 0.5), 0 0 14px rgba(var(--accent-rgb), 0.45); }
+.stage[data-skin=v07] .k { background: var(--well) 0 0 / 256px; border-radius: 2px; box-shadow: inset 1px 1px 2px rgba(0, 0, 0, 0.9); color: var(--ink-2); text-shadow: none; }
+.stage[data-skin=v07] .btn.primary .k { background: var(--well) 0 0 / 256px; color: #d9f8e7; }
+.stage[data-skin=v07] .kcap { min-width: 28px; height: 28px; padding: 0 6px; border: 2px solid; border-radius: 3px;
+  border-color: rgba(255, 255, 255, 0.26) rgba(0, 0, 0, 0.3) rgba(0, 0, 0, 0.5) rgba(255, 255, 255, 0.14);
+  background: var(--face) 0 0 / 256px padding-box, var(--chisel) 0 0 / 256px border-box; color: var(--ink);
+  box-shadow: 0 0 0 1px #0a0b0b, 1px 2px 3px rgba(0, 0, 0, 0.5); text-shadow: 0 1px 1px rgba(0, 0, 0, 0.8); }
+
+/* ---------- bars: a carved groove, the fill inlaid ---------- */
+.stage[data-skin=v07] .bar { background: var(--well) 0 0 / 256px; border-radius: 2px; box-shadow: inset 2px 2px 3px rgba(0, 0, 0, 0.9), 1px 1px 0 rgba(255, 255, 255, 0.14); }
+.stage[data-skin=v07] .bar > .fill { border-radius: 2px; box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35), inset 0 -1px 0 rgba(0, 0, 0, 0.3); }
+
+/* ---------- tooltip: a small tablet, honed face in a chiselled granite rim ---------- */
+.stage[data-skin=v07] .tip { border: 6px solid; border-radius: 3px; border-color: rgba(255, 255, 255, 0.2) rgba(0, 0, 0, 0.3) rgba(0, 0, 0, 0.5) rgba(255, 255, 255, 0.12);
+  background: var(--well) 0 0 / 256px padding-box, var(--chisel) 0 0 / 256px border-box;
+  box-shadow: 0 0 0 1px #0a0b0b, 8px 14px 24px rgba(0, 0, 0, 0.6), 2px 3px 5px rgba(0, 0, 0, 0.5); }
+.stage[data-skin=v07] .tip .sec { border-top: 1px solid rgba(0, 0, 0, 0.8); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08); }
+.stage[data-skin=v07] .tip .pointer { width: 18px; height: 18px; background: var(--chisel) 0 0 / 256px; border: 0; box-shadow: 3px 3px 4px rgba(0, 0, 0, 0.45); }
+
+/* ---------- carved stone pieces ---------- */
+/* A carved roundel: a disc of jade, iron or amber stone with an engraved mark (state badges, the ward stone). */
+.v7-rd { display: grid; place-items: center; border-radius: 50%; color: #0c2a1b;
+  box-shadow: 0 0 0 1px #070808, inset 1px 1px 0 rgba(255, 255, 255, 0.35), inset -1px -2px 2px rgba(0, 0, 0, 0.35), 2px 3px 4px rgba(0, 0, 0, 0.6); }
+.v7-rd .ic { filter: drop-shadow(0 1px 0 rgba(255, 255, 255, 0.4)); }
+.v7-rd.jd { background: linear-gradient(rgba(255, 255, 255, 0.15), rgba(0, 0, 0, 0.1)), var(--jade) 0 0 / 128px; }
+.v7-rd.ir { background: radial-gradient(circle at 35% 30%, rgba(255, 255, 255, 0.22), rgba(0, 0, 0, 0) 60%), var(--iron) 0 0 / 128px; color: #b9c2c8; }
+.v7-rd.ir .ic { filter: drop-shadow(0 -1px 0 rgba(0, 0, 0, 0.9)); }
+.v7-rd.am { background: var(--speck) 0 0 / 128px, linear-gradient(#ffd27a, #e8962c); background-blend-mode: overlay; color: #3a1d00; }
+/* A pull: a stone grip on the slab's edge, a raised granite bar with a carved finger hollow. */
+.v7-pull { position: absolute; display: block; border-radius: 4px; background: var(--face) 0 0 / 256px;
+  box-shadow: 0 0 0 1px #0a0b0b, inset 2px 2px 0 rgba(255, 255, 255, 0.3), inset -2px -2px 0 rgba(0, 0, 0, 0.4), 3px 5px 6px rgba(0, 0, 0, 0.65); }
+.v7-pull::after { content: ''; position: absolute; inset: 6px 14px; border-radius: 6px; background: var(--well) 0 0 / 256px;
+  box-shadow: inset 2px 2px 3px rgba(0, 0, 0, 0.9), 1px 1px 0 rgba(255, 255, 255, 0.2); }
+.v7-pull.v::after { inset: 14px 6px; }
+.v7-pull.h { width: 80px; height: 22px; } .v7-pull.v { width: 22px; height: 80px; }
+/* Drill marks: half-round grooves left by the quarry's feathers and wedges along a split edge. */
+.v7-drill { position: absolute; top: -12px; width: 14px; height: 40px; border-radius: 0 0 7px 7px; background: var(--chisel) 0 0 / 128px;
+  box-shadow: inset 4px 0 5px rgba(0, 0, 0, 0.8), inset -2px 0 2px rgba(255, 255, 255, 0.16), inset 0 -2px 2px rgba(0, 0, 0, 0.5); }
+/* School stones: cost gems in each rune school's colour (the number sits on the table facet). */
+.v7-cg { position: relative; flex: none; display: grid; place-items: center; background: center / 100% 100% no-repeat; }
+.v7-cg.coffers { background-image: url(tex/v07-cg-coffers.webp); } .v7-cg.command { background-image: url(tex/v07-cg-command.webp); }
+.v7-cg.ward { background-image: url(tex/v07-cg-ward.webp); } .v7-cg.rift { background-image: url(tex/v07-cg-rift.webp); }
+.v7-cg .num { font: 700 19px/1.2 var(--f-text); color: #fff; text-shadow: 0 0 3px rgba(0, 0, 0, 0.9), 0 1px 1px #000; }
+.v7-cg .num.give { color: var(--good); }
+.stage[data-skin=v07] .cursor { filter: drop-shadow(2px 3px 2px rgba(0, 0, 0, 0.75)); }
+.stage[data-skin=v07] .note { text-shadow: none; }
+</style>

@@ -1,0 +1,113 @@
+<!-- v02 War table, screen 03: Adventure. The cloth map of The Crossroads lies pinned on the walnut table, tilted
+     away; the road climbs from the Ward on the south coast along the river to the rift in the northern peaks. Each
+     Adventure is a carved token standing on its stop: 1 to 7 fly a teal pennant with a check, 8 (open) is larger,
+     lit by the lamp, ringed in brass on the cloth, 9 and 10 are dark wood with an iron lock. Adventure 8 is chosen:
+     its dossier is a tooled-leather card docked at the right edge, Begin a brass plate at its foot. The pointer
+     rests on token 9. The four ledger tabs wait on the left edge. -->
+<style>
+.v2-dos .dh { display: flex; align-items: center; gap: 14px; height: 56px; }
+.v2-dos .dh .t-xl { line-height: 1; }
+.v2-dos .sub { display: flex; align-items: center; gap: 10px; height: 30px; color: var(--ink-2); margin-top: 2px; }
+.v2-dos .cap { display: flex; align-items: center; gap: 10px; height: 34px; margin-top: 14px; color: var(--ink-2); }
+.v2-dos .cap .r { margin-left: auto; }
+.v2-dos .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 16px; }
+.v2-dos .st { height: 84px; padding: 8px 16px; display: flex; flex-direction: column; justify-content: center; }
+.v2-dos .st .t-l { line-height: 1.1; }
+.v2-dos .aff { height: 60px; padding: 0 16px; display: flex; align-items: center; gap: 10px; }
+.v2-dos .aff .pip { width: 34px; height: 14px; border-radius: 4px; }
+.v2-dos .wtl { position: relative; height: 112px; }
+.wtl .segs { position: absolute; left: 16px; right: 16px; top: 44px; display: grid; grid-template-columns: repeat(25, 1fr); gap: 4px; align-items: end; }
+.wtl .sg { height: 14px; border-radius: 3px; }
+.wtl .sg.mk { height: 24px; }
+.wtl .ico { position: absolute; top: 10px; width: 26px; height: 26px; margin-left: -13px; display: grid; place-items: center; }
+.wtl .ico .ic { width: 22px; height: 22px; filter: drop-shadow(0 1px 1px #000); }
+.wtl .nums { position: absolute; left: 16px; right: 16px; top: 74px; height: 26px; }
+.wtl .nums span { position: absolute; transform: translateX(-50%); color: var(--ink-3); }
+.v2-dos .rec { padding: 12px 16px; display: flex; flex-direction: column; gap: 10px; }
+.v2-dos .rec .r1 { display: flex; align-items: center; gap: 10px; height: 32px; }
+.v2-dos .rec .lb { color: var(--ink-3); }
+.v2-dos .rec .lb + .t-m { margin-right: 16px; }
+.v2-dos .rec .r2 { display: grid; grid-template-columns: 24px 118px 100px 64px 1fr; align-items: center; gap: 10px; height: 48px; border-top: 1px solid rgba(0, 0, 0, 0.55); box-shadow: inset 0 1px 0 rgba(255, 222, 172, 0.08); }
+.v2-dos .rec .r2 .heads { display: flex; gap: 4px; justify-content: flex-end; }
+.v2-dos .rec .r2 .head { width: 34px; height: 34px; }
+.v2-dos .rec .r2 .ic { width: 20px; height: 20px; }
+.v2-dos .rec .r2 .r { text-align: right; }
+.v2-dos .hand { height: 64px; padding: 0 10px 0 12px; display: flex; align-items: center; gap: 10px; }
+.v2-dos .hand .ics { display: flex; gap: 4px; }
+.v2-dos .hand .ics .ic { width: 22px; height: 22px; filter: drop-shadow(0 1px 1px #000); }
+.v2-dos .go { margin-top: auto; height: 84px; width: 100%; gap: 16px; font: 600 44px/1 var(--f-disp); }
+.v2-dos .go .kcap { font-size: 16px; }
+.v2-tip9 { width: 312px; }
+.v2-tip9 .pointer { left: 148px; bottom: -8px; }
+</style>
+<script>window.V2C = { cloth: [118, 34, 0.93], sel: 8, hover: 9 };</script>
+<!--#include data-->
+<!--#include v02-skin-->
+<div class="stage" data-skin="v02">
+<!--#include v02-table-->
+
+  <div class="plate v2-dock v2-dos sew fr tooled" data-box="dossier">
+    <div class="pg">
+      <div class="dh">
+        <span class="t-xl">Adventure <span class="num">8</span></span>
+        <span class="chip c-acc"><svg class="ic"><use href="#i-portal"/></svg>Open</span>
+        <div class="btn sm" style="margin-left:auto;padding:0 10px 0 6px"><span class="kcap">Esc</span><svg class="ic"><use href="#clear"/></svg></div>
+      </div>
+      <div class="sub"><span>The Crossroads</span></div>
+      <div class="stats">
+        <div class="well st"><span class="dim">Enemy HP</span><span class="t-l num">&times;1.62</span></div>
+        <div class="well st"><span class="dim">Enemies</span><span class="t-l num">+14%</span></div>
+        <div class="well st"><span class="dim">Waves</span><span class="t-l num">25</span></div>
+      </div>
+      <div class="cap"><span>Affixes</span><span class="r"><span class="num c-ink bb">5</span> of <span class="num">5</span></span></div>
+      <div class="well aff" id="pips"></div>
+      <div class="cap"><span>Waves</span><span class="r">Best <span class="num c-ink bb">20</span> / <span class="num">25</span></span></div>
+      <div class="well wtl" id="wtl"></div>
+      <div class="cap"><span>Record</span></div>
+      <div class="well rec">
+        <div class="r1"><span class="lb">Runs</span><span class="t-m num">2</span><span class="lb">Wins</span><span class="t-m num">0</span><span class="lb">Fastest win</span><span class="t-m dim">&ndash;</span></div>
+        <div id="runs8"></div>
+      </div>
+      <div class="cap"><span>Hand</span></div>
+      <div class="well hand" id="hand"></div>
+      <div class="btn primary screws go" style="margin-top:auto"><span class="kcap">Enter</span>Begin</div>
+    </div>
+  </div>
+
+  <div class="tip v2-tip9" id="tip9" data-box="stop 9 tooltip">
+    <div class="th"><span class="t-m">Adventure <span class="num">9</span></span><span class="chip" style="margin-left:auto;height:30px"><svg class="ic"><use href="#i-lock"/></svg>Locked</span></div>
+    <div class="ln" style="margin-top:8px"><span class="c-warn b">Clear Adventure <span class="num">8</span> first</span></div>
+    <span class="pointer"></span>
+  </div>
+  <svg class="cursor" id="cur" viewBox="0 0 18 24"><use href="#i-cursor"/></svg>
+</div>
+<script>
+(() => {
+  const { A, ic, RUNES, S, n, clock } = V2;
+  // Affix pips, all five lit; the wave strip lit to the best wave.
+  document.getElementById('pips').innerHTML = '<span class="dim">Drawn</span><span class="row" style="gap:8px;margin-left:10px">' +
+    D.adventure.affixes.map(() => '<span class="pip enamel" style="--c:#ffb24a"></span>').join('') + '</span><span class="dim" style="margin-left:auto">Adventure <span class="num c-ink b">8</span> draws <span class="num c-ink b">5</span></span>';
+  const best = 20, mark = { 5: ['elite', '#ffb24a'], 15: ['elite', '#ffb24a'], 10: ['i-skull', '#efe6d6'], 20: ['i-skull', '#efe6d6'], 25: ['i-crest', '#c79bff'] };
+  let segs = '', icons = '', nums = '';
+  for (let w = 1; w <= 25; w++) {
+    const m = mark[w], c = w <= best ? (m ? m[1] : 'var(--accent)') : null;
+    segs += `<span class="sg${m ? ' mk' : ''} ${c ? 'enamel' : 'socket'}"${c ? ` style="--c:${c}"` : ''}></span>`;
+    if (m) icons += `<span class="ico" style="left:calc(16px + (100% - 32px) * ${(w - 0.5) / 25})">${ic(m[0], '', `color:${m[1]}`)}</span>`;
+    if (w === 1 || w % 5 === 0) nums += `<span class="num${w === best ? ' c-ink' : ''}" style="left:${((w - 0.5) / 25) * 100}%">${w}</span>`;
+  }
+  document.getElementById('wtl').innerHTML = `${icons}<div class="segs">${segs}</div><div class="nums">${nums}</div>`;
+  // The runs on Adventure 8, deepest first: how far each got, its kills, its time, its top three heroes.
+  const runs = A.history.filter((h) => h.tier === 8).sort((a, b) => b.waves - a.waves);
+  document.getElementById('runs8').innerHTML = runs.map((r) => `<div class="r2">${ic('i-skull', 'c-warn')}<span>Wave <span class="num c-ink bb">${r.waves}</span> / <span class="num">25</span></span>
+    <span class="r"><span class="num c-ink bb">${n(r.kills)}</span> <span class="dim">kills</span></span><span class="num c-ink bb r">${clock(r.seconds)}</span>
+    <span class="heads">${r.heroes.slice(0, 3).map((h) => `<span class="head ${h.heroId}"></span>`).join('')}</span></div>`).join('');
+  document.getElementById('hand').innerHTML = `<div class="btn sm" style="padding:0 12px 0 8px"><span class="kcap">2</span>Runes</div>
+    <span class="ics">${A.runes.equipped.map((id) => ic('i-' + RUNES[id].icon, '', `color:${S[RUNES[id].school]}`)).join('')}</span>
+    <span style="margin-left:auto"><span class="num c-ink bb">8</span><span class="dim"> / <span class="num">12</span></span></span>`;
+  // Tooltip over token 9, the pointer on it.
+  const [x, y] = V2S(9);
+  const tip = document.getElementById('tip9');
+  tip.style.left = (x - 156) + 'px'; tip.style.top = (y - 36 - tip.offsetHeight) + 'px';
+  const cur = document.getElementById('cur'); cur.style.left = (x + 4) + 'px'; cur.style.top = (y - 6) + 'px';
+})();
+</script>

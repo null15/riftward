@@ -1,0 +1,117 @@
+<!-- v06 Frosted acrylic over a dusk map, screen 07: Prestige. Prestige is a wide frosted card floating across the top;
+     the map's camera sets the road in the band beneath it. The card: the five star sockets (1 / 5) and what prestige
+     needs (Adventure 5 cleared: done), each star's capacity and runes (the next one is what this prestige gives),
+     what it resets and keeps, and the button. The button was pressed once and waits for the second press; while it is
+     armed the map shows the road after the reset: lit only to Adventure 1, a rose dashed line over 1 to 8, and a rose
+     reset badge on every bead that loses its clear. -->
+<!--#include data-->
+<!--#include v06-skin-->
+<style>
+.pres { left: 32px; top: 28px; width: 1856px; height: 488px; padding: 26px 28px 26px; display: grid; grid-template-columns: 284px minmax(0, 1fr) 520px; gap: 0 26px; z-index: 6; }
+.pl { display: flex; flex-direction: column; gap: 12px; }
+.sockets { display: flex; gap: 8px; }
+.sock { width: 50px; height: 50px; border-radius: 50%; display: grid; place-items: center; flex: none; }
+.sock .ic { width: 26px; height: 26px; color: rgba(210, 226, 236, 0.3); }
+.sock.on { box-shadow: inset 0 1px 3px rgba(0, 8, 14, 0.4), 0 0 0 2px var(--gold), 0 0 16px rgba(255, 212, 126, 0.5); }
+.sock.on .ic { color: var(--gold); filter: drop-shadow(0 0 6px rgba(255, 212, 126, 0.85)); }
+.sock.nx { box-shadow: inset 0 1px 3px rgba(0, 8, 14, 0.4), 0 0 0 2px rgba(255, 212, 126, 0.55); }
+.sock.nx .ic { color: rgba(255, 212, 126, 0.55); }
+.need { padding: 14px 18px; display: flex; flex-direction: column; gap: 4px; }
+.trk { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); grid-template-rows: 40px minmax(0, 1fr); gap: 0 12px; }
+.trk-h { grid-column: 1 / 6; display: flex; align-items: flex-start; gap: 12px; }
+.sc { position: relative; padding: 14px 14px 14px; display: flex; flex-direction: column; gap: 6px; border-radius: 24px; }
+.sc .top { display: flex; align-items: center; gap: 12px; }
+.sc .sock { width: 44px; height: 44px; }
+.sc .rn { height: 30px; display: flex; align-items: center; gap: 8px; white-space: nowrap; margin-top: 6px; }
+.sc .rn .ic { width: 22px; height: 22px; flex: none; }
+.sc .para { line-height: 1.22; }
+.sc .st { margin-top: auto; display: flex; align-items: center; gap: 8px; white-space: nowrap; }
+.sc.done .st { color: var(--gold); }
+.sc.next { box-shadow: inset 0 0 0 2px rgba(255, 212, 126, 0.9), 0 0 24px rgba(255, 212, 126, 0.25); }
+.sc.later { opacity: 0.74; }
+.pr { display: flex; flex-direction: column; gap: 12px; }
+.pr .hd2 { height: 40px; display: flex; align-items: flex-start; gap: 12px; }
+.rsk { padding: 12px 20px 12px; display: flex; flex-direction: column; gap: 2px; }
+.rsk .g2 { display: grid; grid-template-columns: 1fr 1fr; gap: 0 30px; }
+.rsk .g2.one { grid-template-columns: 1fr; }
+.rsk .ln { display: flex; align-items: center; gap: 8px; min-height: 34px; white-space: nowrap; }
+.rsk .ln .v { margin-left: auto; font-weight: 700; }
+.c-rose { color: var(--rose); }
+.stage .btn.go-p { margin-top: auto; height: 68px; justify-content: center; gap: 16px; font: 600 30px/1.1 var(--f-disp); color: #3a0d22; text-shadow: 0 1px 0 rgba(255, 230, 240, 0.5);
+  border-color: rgba(255, 228, 238, 0.95);
+  background: url(tex/v06-btn.webp) 0 0 / 100% 100%, url(tex/v06-frost.webp) 0 0 / 512px, linear-gradient(#ffd0e1, #ffa3c4 52%, #e9779f);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.85), 0 0 0 6px rgba(255, 163, 196, 0.2), 0 0 0 12px rgba(255, 163, 196, 0.08), 0 10px 30px rgba(255, 120, 170, 0.45); }
+.stage .btn.go-p .k { background: url(tex/v06-well.webp) 0 0 / 256px, rgba(90, 10, 40, 0.2); color: #5a1434; }
+.after { height: 56px; padding: 0 22px 0 18px; display: flex; align-items: center; gap: 10px; border-radius: 28px; white-space: nowrap; }
+</style>
+<script>window.V6 = { fit: [40, 532, 1880, 944], sel: 8, preview: 'prestige' };</script>
+<div class="stage" data-skin="v06" data-open="prestige">
+<!--#include v06-map-->
+
+  <div class="plate abs pres" data-box="prestige card">
+    <div class="pl">
+      <span class="t-xl">Prestige</span>
+      <div class="sockets" id="socks"></div>
+      <div class="row" style="gap:10px;align-items:baseline"><span class="t-xl num">1</span><span class="t-l dim">/ <span class="num">5</span></span><span class="dim">stars</span></div>
+      <div class="well need">
+        <span class="dim">Needs</span>
+        <span class="t-m">Clear Adventure <span class="num">5</span></span>
+        <span class="row c-good b" style="gap:8px"><svg class="ic s20"><use href="#i-check"/></svg><span>Adventure <span class="num">7</span> cleared</span></span>
+      </div>
+      <div class="well need">
+        <span class="dim">Gives</span>
+        <span class="t-m c-gold">Star <span class="num">2</span></span>
+        <span>Capacity <span class="num b">12</span> <span class="dim">to</span> <span class="num b">14</span><span class="dim">,</span> <span class="num b">2</span> runes</span>
+      </div>
+    </div>
+    <div class="trk" id="trk"></div>
+    <div class="pr">
+      <div class="hd2"><span class="t-l">This prestige</span><div class="btn sm" style="margin-left:auto"><span class="k">Esc</span><span>Cancel</span></div></div>
+      <div class="well rsk">
+        <span class="t-m c-rose">Reset</span>
+        <div class="g2 one">
+          <div class="ln"><svg class="ic s20 c-rose"><use href="#i-reroll"/></svg>Cleared Adventures<span class="v"><span class="num">7</span> <span class="dim">to</span> <span class="num">0</span></span></div>
+          <div class="ln"><svg class="ic s20 c-rose"><use href="#i-portal"/></svg>Open Adventure<span class="v"><span class="num">8</span> <span class="dim">to</span> <span class="num">1</span></span></div>
+        </div>
+      </div>
+      <div class="well rsk">
+        <span class="t-m c-good">Keep</span>
+        <div class="g2">
+          <div class="ln">Level and XP<span class="v num">21</span></div>
+          <div class="ln">Heroes<span class="v num">9</span></div>
+          <div class="ln">Runes<span class="v num">57</span></div>
+          <div class="ln">Records and history<span class="v num">32</span></div>
+        </div>
+      </div>
+      <div class="btn go-p"><span class="k">Enter</span><span>Press again to prestige</span></div>
+    </div>
+  </div>
+
+  <div class="plate abs after" id="after" data-box="preview label"><svg class="ic s24 c-rose"><use href="#i-reroll"/></svg><span class="b c-rose">After prestige</span><span class="dim">Adventure <span class="num c-ink b">1</span> open, <span class="num c-ink b">2</span> to <span class="num c-ink b">10</span> locked</span></div>
+  <svg class="cursor" style="left:1800px;top:474px" viewBox="0 0 18 24"><use href="#i-cursor"/></svg>
+</div>
+<script>
+(() => {
+  const all = window.V6R;
+  const minus = (t) => t.replace(/(^|\s)-(\d)/g, '$1−$2');
+  const first = (t) => minus(t.split('. ')[0].replace(/\.$/, ''));
+  document.getElementById('socks').innerHTML = [1, 2, 3, 4, 5].map((n) => `<span class="well sock${n === 1 ? ' on' : n === 2 ? ' nx' : ''}"><svg class="ic"><use href="#i-star"/></svg></span>`).join('');
+  const cap = { 1: 12, 2: 14, 3: 16, 4: 18, 5: 20 };
+  let html = `<div class="trk-h"><span class="t-l">Each star</span><span class="dim" style="margin-left:auto;margin-top:6px">Rune capacity <span class="num c-ink b">+2</span> a star</span></div>`;
+  for (let n = 1; n <= 5; n++) {
+    const runes = all.filter((r) => r.unlock === `Earn prestige star ${n}.`);
+    const st = n === 1 ? 'done' : n === 2 ? 'next' : 'later';
+    const state = st === 'done' ? '<svg class="ic s20"><use href="#i-check"/></svg><span class="b">Earned</span>' : st === 'next' ? '<svg class="ic s20 c-gold"><use href="#i-star"/></svg><span class="b c-gold">This prestige</span>' : `<svg class="ic s20 dim3"><use href="#i-lock"/></svg><span class="dim">Prestige again</span>`;
+    html += `<div class="well sc ${st}">
+      <div class="top"><span class="well sock${n === 1 ? ' on' : n === 2 ? ' nx' : ''}"><svg class="ic"><use href="#i-star"/></svg></span><span class="t-l">Star <span class="num">${n}</span></span></div>
+      <span class="dim">Capacity <span class="num c-ink b">${cap[n]}</span></span>
+      ${runes.map((r) => `<div class="rn"><svg class="ic" style="color:${r.sc}"><use href="#i-${r.icon}"/></svg><span class="b">${r.name}</span></div>
+        <span class="para c-good">${first(r.text)}</span>${r.drawback ? `<span class="para c-bad">${first(r.drawback)}</span>` : ''}`).join('')}
+      <span class="st">${state}</span></div>`;
+  }
+  document.getElementById('trk').innerHTML = html;
+  // The preview label sits on the map, right of the road's bend at 4.
+  const [x, y] = window.V6S(4), a = document.getElementById('after');
+  a.style.left = `${x + 70}px`; a.style.top = `${y - 150}px`;
+})();
+</script>

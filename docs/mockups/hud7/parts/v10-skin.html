@@ -1,0 +1,79 @@
+<!-- v10 Rift light at night: the skin. Etched iron (the table, the sigil rail), smoked obsidian glass (every panel,
+     a little translucent and blurred over the projection), calm near-black wells for words and numbers, glowing
+     etched edges. Overrides kit.css inside .stage[data-skin=v10]; textures from tex/v10.py. Icons this variant adds
+     are the symbols below. -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="v10-rune" viewBox="0 0 24 24"><path fill-rule="evenodd" d="M12 1.500l7.500 10.500L12 22.500 4.500 12zm0 4.300L7.600 12 12 18.200 16.400 12z"/><path d="M11 8h2v8h-2z"/><path d="M9.200 10.600l1.300-1.400 4.300 4.200-1.300 1.400z"/></symbol>
+  <symbol id="v10-tome" viewBox="0 0 24 24"><path fill-rule="evenodd" d="M4 3h12.500L20 6.500V21H4zm2 2v14h12V7.300L15.700 5z"/><path d="M8 9h8v1.800H8zM8 12.500h8v1.800H8zM8 16h5v1.800H8z"/></symbol>
+  <symbol id="v10-fort" viewBox="0 0 24 24"><path d="M3 22V9h3v3h2.500V9h3v3h3V9h3v3H20V9h1v13h-7v-5a2 2 0 0 0-4 0v5z"/></symbol>
+  <symbol id="v10-ascend" viewBox="0 0 24 24"><path d="M12 2l5 6h-3.200v5h-3.600V8H7z"/><path d="M5 15h14v2H5zM7 19h10v2H7z"/></symbol>
+</svg>
+<style>
+.stage[data-skin=v10] { --ink: #eceaf6; --ink-2: #adb0c9; --ink-3: #7c7f99;
+  --accent: #a993ff; --accent-rgb: 169, 147, 255; --accent-hi: #e4dcff; --accent-lo: #5a42c4;
+  --clr: #4fe0c8; --clr-rgb: 79, 224, 200; --ice: #a9dcff; --ice-rgb: 169, 220, 255;
+  --edge: #4a4c66; --edge-hi: rgba(190, 196, 255, 0.16); --shadow: #030306;
+  --body: url(tex/v10-glass.webp); --body-size: 512px; --well: url(tex/v10-well.webp); --face: url(tex/v10-face.webp); --strip: url(tex/v10-face.webp); }
+
+/* ---------- glass: every panel ---------- */
+:where(.stage[data-skin=v10]) .plate { border: 1px solid #020204; border-radius: 3px; backdrop-filter: blur(10px) saturate(0.75) brightness(0.8);
+  box-shadow: inset 0 0 0 1px rgba(170, 160, 255, 0.10), inset 0 1px 0 rgba(225, 220, 255, 0.12), inset 0 -18px 30px rgba(0, 0, 0, 0.25), 0 22px 46px rgba(0, 0, 0, 0.62), 0 3px 8px rgba(0, 0, 0, 0.6), 0 0 34px rgba(110, 90, 255, 0.06); }
+/* the etched, faintly glowing edge (9-slice) and the projection's scanlines under the content */
+:where(.stage[data-skin=v10]) .plate::before { content: ''; position: absolute; inset: -1px; border: 20px solid transparent; border-image: url(tex/v10-frame.webp) 40 / 20px stretch; pointer-events: none; z-index: 1; }
+:where(.stage[data-skin=v10]) .plate::after { content: ''; position: absolute; inset: 0; background: url(tex/v10-scan.webp) 0 0 / 256px; opacity: 0.28; pointer-events: none; z-index: -1; border-radius: 3px; }
+:where(.stage[data-skin=v10]) .plate.slim::before { border-width: 14px; border-image-width: 14px; }
+
+/* ---------- wells: calm, near black, an etched lip ---------- */
+:where(.stage[data-skin=v10]) .well { background: var(--well) 0 0 / 256px; border-radius: 3px;
+  box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.85), inset 0 0 0 1px rgba(0, 0, 0, 0.75), 0 1px 0 rgba(205, 205, 255, 0.08), 0 0 0 1px rgba(150, 140, 255, 0.05); }
+:where(.stage[data-skin=v10]) .groove { border-top: 1px solid rgba(0, 0, 0, 0.85); border-bottom: 1px solid rgba(190, 185, 255, 0.10); }
+:where(.stage[data-skin=v10]) .vgroove { border-left: 1px solid rgba(0, 0, 0, 0.85); border-right: 1px solid rgba(190, 185, 255, 0.10); }
+:where(.stage[data-skin=v10]) .fill { background: url(tex/v10-lit.webp) 0 0 / 256px, var(--c, var(--accent)); background-blend-mode: overlay; }
+
+/* ---------- pressables: polished obsidian, an etched rim ---------- */
+:where(.stage[data-skin=v10]) .btn { background: var(--face) 0 0 / 256px; border: 1px solid rgba(165, 160, 225, 0.30); border-radius: 3px; color: var(--ink);
+  box-shadow: 0 0 0 1px #020203, inset 0 1px 0 rgba(232, 228, 255, 0.16), inset 0 -2px 0 rgba(0, 0, 0, 0.4), inset 0 0 14px rgba(140, 120, 255, 0.07), 0 3px 8px rgba(0, 0, 0, 0.45); }
+:where(.stage[data-skin=v10]) .btn.primary { color: #150b33; border-color: #f1ecff;
+  background: url(tex/v10-lit.webp) 0 0 / 256px, linear-gradient(#f4f0ff, #c8b9ff 46%, #8e73f0); background-blend-mode: overlay;
+  box-shadow: 0 0 0 1px #000, inset 0 1px 0 rgba(255, 255, 255, 0.7), inset 0 -3px 0 rgba(60, 30, 150, 0.35), 0 0 22px rgba(var(--accent-rgb), 0.42), 0 0 3px rgba(240, 235, 255, 0.6); }
+:where(.stage[data-skin=v10]) .btn.primary .k { background: var(--well) 0 0 / 256px; color: var(--accent-hi); box-shadow: inset 0 1px 2px #000; }
+:where(.stage[data-skin=v10]) .btn.on { border-color: rgba(var(--accent-rgb), 0.9); color: var(--accent-hi);
+  box-shadow: 0 0 0 1px #020203, inset 0 1px 0 rgba(232, 228, 255, 0.16), 0 0 16px rgba(var(--accent-rgb), 0.45), inset 0 0 14px rgba(var(--accent-rgb), 0.25); }
+:where(.stage[data-skin=v10]) .k { background: var(--well) 0 0 / 256px; box-shadow: inset 0 1px 2px #000, 0 0 0 1px rgba(160, 160, 225, 0.18); border-radius: 2px; }
+:where(.stage[data-skin=v10]) .kcap { background: var(--well) 0 0 / 256px; border-radius: 3px; color: var(--ink-2);
+  box-shadow: inset 0 1px 2px #000, 0 0 0 1px rgba(160, 160, 225, 0.24), 0 1px 0 rgba(205, 205, 255, 0.06); }
+:where(.stage[data-skin=v10]) .chip { background: var(--well) 0 0 / 256px; border-radius: 3px;
+  box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.85), 0 0 0 1px rgba(160, 160, 225, 0.14); }
+:where(.stage[data-skin=v10]) .bar { background: var(--well) 0 0 / 256px; box-shadow: inset 0 1px 2px #000, 0 0 0 1px rgba(160, 160, 225, 0.14); }
+:where(.stage[data-skin=v10]) .bar > .fill { box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45), 0 0 8px color-mix(in srgb, var(--c, var(--accent)) 60%, transparent); }
+:where(.stage[data-skin=v10]) .port { box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.7), 0 0 0 1px rgba(160, 160, 225, 0.35), 0 0 0 2px #020203; border-radius: 3px; }
+
+/* ---------- tooltips: a calm well with a lit edge ---------- */
+:where(.stage[data-skin=v10]) .tip { background: var(--well) 0 0 / 256px; border: 1px solid #020204; border-radius: 3px;
+  box-shadow: inset 0 0 0 1px rgba(var(--accent-rgb), 0.38), inset 0 1px 0 rgba(235, 230, 255, 0.14), 0 0 20px rgba(110, 90, 255, 0.18), 0 14px 30px rgba(0, 0, 0, 0.75); }
+:where(.stage[data-skin=v10]) .tip .pointer { background: var(--well) 0 0 / 256px; border-right: 1px solid rgba(var(--accent-rgb), 0.5); border-bottom: 1px solid rgba(var(--accent-rgb), 0.5); }
+:where(.stage[data-skin=v10]) .tip .sec { border-top: 1px solid rgba(0, 0, 0, 0.9); box-shadow: inset 0 1px 0 rgba(190, 185, 255, 0.10); }
+
+/* ---------- colour words ---------- */
+:where(.stage[data-skin=v10]) .c-acc { color: var(--accent-hi); }
+.c-clr { color: var(--clr); }
+.c-ice { color: var(--ice); }
+
+/* ---------- iron: the sigil rail and anything cast ---------- */
+.v10-iron { background: url(tex/v10-iron.webp) 0 0 / 512px; border: 20px solid transparent; border-image: url(tex/v10-bevel.webp) 40 / 20px stretch;
+  box-shadow: 0 14px 30px rgba(0, 0, 0, 0.7), 0 2px 4px rgba(0, 0, 0, 0.8); }
+
+/* a sigil: the etched medallion, its key and one number */
+.v10-sig { position: relative; display: flex; align-items: center; gap: 14px; height: 72px; padding: 0 16px 0 4px; border-radius: 38px 6px 6px 38px; }
+.v10-sig .med { position: relative; width: 64px; height: 64px; flex: none; border-radius: 50%; display: grid; place-items: center;
+  background: url(tex/v10-sigil.webp) 0 0 / 100%; box-shadow: 0 3px 8px rgba(0, 0, 0, 0.7); }
+.v10-sig .med .ic { width: 26px; height: 26px; color: #9aa0bd; filter: drop-shadow(0 1px 0 rgba(0, 0, 0, 0.9)); }
+.v10-sig .lab { display: flex; flex-direction: column; gap: 0; }
+.v10-sig .med .kcap { position: absolute; right: -6px; bottom: -4px; min-width: 26px; box-shadow: inset 0 1px 2px #000, 0 0 0 1px rgba(160, 160, 225, 0.35), 0 0 0 3px #08080c; }
+.v10-sig.on .med .kcap { color: var(--accent-hi); box-shadow: inset 0 1px 2px #000, 0 0 0 1px rgba(var(--accent-rgb), 0.8), 0 0 0 3px #08080c; }
+.v10-sig .lab .t-m { line-height: 1.2; }
+.v10-sig.on { background: url(tex/v10-well.webp) 0 0 / 256px; box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.85), inset 0 0 0 1px rgba(var(--accent-rgb), 0.45), 0 0 18px rgba(var(--accent-rgb), 0.18); }
+.v10-sig.on .med { background-image: url(tex/v10-sigil-on.webp); box-shadow: 0 0 18px rgba(var(--accent-rgb), 0.55), 0 3px 8px rgba(0, 0, 0, 0.7); }
+.v10-sig.on .med .ic { color: #f1ecff; filter: drop-shadow(0 0 6px rgba(var(--accent-rgb), 0.95)); }
+.v10-sig.on .t-m { color: var(--accent-hi); }
+</style>

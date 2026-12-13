@@ -1,0 +1,126 @@
+<!-- v03 Cartographer's blueprint, screen 08: Records. Key 5 or the Records tab slides a vellum sheet over the
+     blueprint from the left; the map moves into the right part and every stop gets an engineering callout on a leader
+     line: wins of runs and the fastest win (ladder[].fastestWin, 965 s is 16:05), or the best wave for 8, or "No runs".
+     The sheet: the lifetime numbers, the heroes (by runs) and the recent runs. The pointer is on the newest run
+     (Adventure 7): its stop is ringed on the map. -->
+<style>
+.v3-recd { width: 860px; padding: 18px 26px 16px 28px; display: flex; flex-direction: column; }
+.rh { display: flex; align-items: center; gap: 14px; height: 56px; }
+.life { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; margin-top: 10px; }
+.lf { height: 84px; padding: 6px 12px; display: flex; flex-direction: column; justify-content: center; }
+.lf .lb { display: flex; align-items: center; gap: 6px; color: var(--ink-2); white-space: nowrap; }
+.lf .lb .ic { width: 20px; height: 20px; color: var(--accent); }
+.lf .t-l { line-height: 1.1; }
+.sec { margin-top: 12px; }
+.sh2 { height: 34px; display: flex; align-items: center; gap: 12px; }
+.tbl { margin-top: 4px; display: flex; flex-direction: column; gap: 4px; }
+.tr { height: 38px; padding: 0 12px 0 6px; display: grid; align-items: center; column-gap: 10px; }
+.tr.hd { height: 28px; color: var(--ink-3); }
+.heroes .tr { grid-template-columns: 32px 1fr 96px 56px 56px 76px 76px 48px; }
+.tr .port { width: 32px; height: 32px; }
+.tr .r { text-align: right; }
+.tr .at { font-weight: 600; }
+.runs .tr { grid-template-columns: 34px 1fr 74px 70px 64px 108px; height: 44px; }
+.runs .tr.hd { height: 28px; }
+.runs .nd { width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; font: 700 19px/1.2 var(--f-text); background: url(tex/v03-ink.webp) 0 0 / 256px; color: var(--chalk);
+  box-shadow: inset 0 0 0 2px var(--chalk), 0 0 0 1px rgba(10, 30, 60, 0.6); }
+.runs .heads { display: flex; gap: 3px; justify-content: flex-end; }
+.runs .heads .port { width: 32px; height: 32px; }
+.stage[data-skin=v03] .runs .tr.hov { box-shadow: inset 0 0 0 2px var(--accent), 0 0 0 3px rgba(var(--accent-rgb), 0.22), 0 4px 10px rgba(8, 26, 54, 0.25); }
+.won { color: var(--good); } .lost { color: var(--bad); }
+.stage[data-skin=v03] .port.hd-brann { background: url(hud:art/brann-head.webp) 50% 20% / cover; } .stage[data-skin=v03] .port.hd-orrin { background: url(hud:art/orrin-head.webp) 50% 20% / cover; }
+.stage[data-skin=v03] .port.hd-juno { background: url(hud:art/juno-head.webp) 50% 20% / cover; } .stage[data-skin=v03] .port.hd-hilde { background: url(hud:art/hilde-head.webp) 50% 20% / cover; }
+.stage[data-skin=v03] .port.hd-kaede { background: url(hud:art/kaede-head.webp) 50% 20% / cover; } .stage[data-skin=v03] .port.hd-lysa { background: url(hud:art/lysa-head.webp) 50% 20% / cover; }
+.stage[data-skin=v03] .port.hd-ilyra { background: url(hud:art/ilyra-head.webp) 50% 20% / cover; } .stage[data-skin=v03] .port.hd-aurel { background: url(hud:art/aurel-head.webp) 50% 20% / cover; }
+.stage[data-skin=v03] .port.hd-elowen { background: url(hud:art/elowen-head.webp) 50% 20% / cover; }
+/* engineering callouts: a ruled label on the blueprint, a leader to its stop */
+.v3-co { position: absolute; z-index: 3; padding: 4px 10px 5px; display: flex; flex-direction: column; }
+.v3-co .l1 { display: flex; align-items: center; gap: 6px; white-space: nowrap; }
+.v3-co .ic { width: 18px; height: 18px; }
+.v3-co.none { padding: 3px 10px; }
+.v3-lead { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; z-index: 3; pointer-events: none; }
+.stage[data-open=records] .v3-legend { display: none; }
+</style>
+<script>window.V3 = { sel: 8, open: 'records', sheet: 860, view: [0.626, 839.5, 199] };</script>
+<!--#include data-->
+<!--#include v03-skin-->
+<div class="stage" data-skin="v03" data-open="records">
+<!--#include v03-map-->
+  <svg class="v3-lead" viewBox="0 0 1920 1080" id="v3-lead"></svg>
+  <div id="cos"></div>
+
+  <div class="plate v3-sheet v3-recd" data-box="records sheet">
+    <div class="rh">
+      <span class="t-xl">Records</span>
+      <span class="chip"><svg class="ic c-good"><use href="#v3-rcheck"/></svg>Highest cleared<span class="num bb">7</span></span>
+      <span class="chip"><svg class="ic" style="color:var(--gold)"><use href="#i-star"/></svg><span class="num bb">1</span><span class="dim">prestige</span></span>
+    </div>
+    <div class="life" id="life"></div>
+    <div class="sec heroes">
+      <div class="sh2"><span class="t-l">Heroes</span><span class="dim" style="margin-left:auto">By runs</span></div>
+      <div class="tbl" id="heroes"></div>
+    </div>
+    <div class="sec runs">
+      <div class="sh2"><span class="t-l">Recent runs</span><span class="dim" style="margin-left:auto"><span class="num c-ink b">5</span> of <span class="num c-ink b">32</span></span></div>
+      <div class="tbl" id="runs"></div>
+    </div>
+  </div>
+  <svg class="cursor" style="left:560px;top:838px" viewBox="0 0 18 24"><use href="#i-cursor"/></svg>
+</div>
+<script>
+(() => {
+  const A = D.account, s = A.stats, whole = (n) => n.toLocaleString('en-US');
+  const compact = (n) => new Intl.NumberFormat('en-US', { notation: 'compact', maximumFractionDigits: 1 }).format(n);
+  const clock = (x) => `${Math.floor(x / 60)}:${String(Math.round(x % 60)).padStart(2, '0')}`;
+  const played = (x) => `${Math.floor(x / 3600)} h ${Math.floor((x % 3600) / 60)} m`;
+  const tiles = [
+    ['flag', 'Runs', whole(s.runs), `${s.wins} won, ${Math.round((100 * s.wins) / s.runs)}%`],
+    ['portal', 'Waves', whole(s.waves), `Best ${s.bestWave}`],
+    ['skull', 'Kills', whole(s.kills), `Best run ${whole(s.bestKills)}`],
+    ['sword', 'Damage', compact(s.damage), ''],
+    ['coins', 'Gold earned', compact(s.goldEarned), ''],
+    ['heart', 'Leaks', whole(s.leaks), ''],
+    ['xp', 'Levels trained', whole(s.levelsTrained), ''],
+    ['chest', 'Items', whole(s.itemsDropped), `${s.itemsMerged} merged`],
+    ['scroll', 'Contracts', whole(s.contractsWon), `${s.contractsFailed} failed`],
+    ['bolt', 'Time played', played(s.seconds), ''],
+  ];
+  const sub = (t) => t.replace(/(\d[\d,]*%?)/g, '<span class="num c-ink">$1</span>');
+  document.getElementById('life').innerHTML = tiles.map(([ic, lb, v, sb]) => `<div class="well lf"><span class="lb"><svg class="ic"><use href="#i-${ic}"/></svg>${lb}</span>
+    <span class="t-l num">${v}</span>${sb ? `<span class="dim">${sub(sb)}</span>` : '<span class="dim">&nbsp;</span>'}</div>`).join('');
+  const H = [...A.heroes].sort((a, b) => b.runs - a.runs);
+  document.getElementById('heroes').innerHTML = `<div class="tr hd"><span></span><span>Hero</span><span>Attack</span><span class="r">Runs</span><span class="r">Wins</span><span class="r">Kills</span><span class="r">Damage</span><span class="r">MVP</span></div>` +
+    H.map((h) => `<div class="well tr"><span class="port hd-${h.heroId}"></span><span class="b">${h.name}</span><span class="at at-${h.attackType}">${h.attackName}</span>
+      <span class="r num">${h.runs}</span><span class="r num">${h.wins}</span><span class="r num">${whole(h.kills)}</span><span class="r num">${compact(h.damage)}</span><span class="r num bb">${h.mvps}</span></div>`).join('');
+  document.getElementById('runs').innerHTML = `<div class="tr hd"><span></span><span>Result</span><span class="r">Kills</span><span class="r">Gold</span><span class="r">Time</span><span class="r">Top heroes</span></div>` +
+    A.history.slice(0, 5).map((r, i) => `<div class="well tr${i === 0 ? ' hov' : ''}"><span class="nd">${r.tier}</span>
+      <span class="${r.won ? 'won' : 'lost'} b">${r.reason.replace(/\.$/, '').replace(/(\d+)/g, '<span class="num">$1</span>')}</span>
+      <span class="r num">${whole(r.kills)}</span><span class="r num">${whole(r.gold)}</span><span class="r num">${clock(r.seconds)}</span>
+      <span class="heads">${r.heroes.slice(0, 3).map((h) => `<span class="port hd-${h.heroId}"></span>`).join('')}</span></div>`).join('');
+
+  // A callout for every stop: where its label sits (left, top in screen px) and the leader from the stop's ring to it.
+  const POS = { 1: [1490, 866], 2: [1676, 852], 3: [1772, 600], 4: [1392, 722], 5: [1238, 726], 6: [1076, 712], 7: [1098, 446], 8: [1286, 434], 9: [1572, 468], 10: [1706, 416] };
+  let html = '', svg = '';
+  for (const t of A.ladder) {
+    const [x, y] = window.V3.S(t.tier), [bx, by] = POS[t.tier];
+    const body = t.runs === 0 ? `<span class="l1 dim">No runs</span>`
+      : `<span class="l1"><svg class="ic ${t.wins ? 'c-good' : 'dim'}"><use href="#i-flag"/></svg><span class="num bb">${t.wins}</span><span class="dim">/ <span class="num">${t.runs}</span> won</span></span>` +
+        (t.wins > 0 ? `<span class="l1"><svg class="ic dim"><use href="#hourglass"/></svg><span class="num b">${clock(t.fastestWin)}</span></span>`
+          : `<span class="l1 dim">Best <span class="num c-ink b">${t.bestWave}</span> / <span class="num">25</span></span>`);
+    html += `<div class="well v3-co${t.runs === 0 ? ' none' : ''}" id="co-${t.tier}" data-box="record ${t.tier}" style="left:${bx}px;top:${by}px">${body}</div>`;
+  }
+  document.getElementById('cos').innerHTML = html;
+  const st = document.querySelector('.stage').getBoundingClientRect();
+  for (const t of A.ladder) {
+    const [x, y] = window.V3.S(t.tier), r = document.getElementById('co-' + t.tier).getBoundingClientRect();
+    const L = r.left - st.left, T = r.top - st.top, R = L + r.width, B = T + r.height;
+    const ax = Math.min(Math.max(x, L + 10), R - 10), ay = Math.min(Math.max(y, T), B);
+    const px = ay === T || ay === B ? ax : (x < L ? L : R), py = ay === T || ay === B ? ay : Math.min(Math.max(y, T + 8), B - 8);
+    const dx = px - x, dy = py - y, d = Math.hypot(dx, dy) || 1, rr = t.tier === 8 ? 34 : 28;
+    svg += `<path d="M${(x + dx / d * rr).toFixed(1)} ${(y + dy / d * rr).toFixed(1)}L${px.toFixed(1)} ${py.toFixed(1)}" stroke="#f1f7ff" stroke-width="1.6" fill="none"/><circle cx="${(x + dx / d * rr).toFixed(1)}" cy="${(y + dy / d * rr).toFixed(1)}" r="2.6" fill="#f1f7ff"/>`;
+  }
+  const [x7, y7] = window.V3.S(7);
+  svg += `<circle cx="${x7}" cy="${y7}" r="48" fill="none" stroke="#f1f7ff" stroke-width="2.2"/><circle cx="${x7}" cy="${y7}" r="54" fill="none" stroke="#f1f7ff" stroke-opacity="0.5" stroke-width="1" stroke-dasharray="3 5"/>`;
+  document.getElementById('v3-lead').innerHTML = svg;
+})();
+</script>

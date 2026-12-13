@@ -1,0 +1,237 @@
+<!-- v10 Rift light at night: the camp. An etched iron table; on it the Crossroads projected as light: a contour
+     wireframe of the island on a plane tilted in CSS 3D, scanlines, the rift's glow, and the road, one bright arc
+     from the Ward at the bottom centre round the west to the rift at the top. Stops are pillars of light standing on
+     the road, drawn flat and upright over the plane at the points it projects to (cleared: teal with a check; open:
+     tall violet-white; locked: dim with a lock). The chrome: world (top left), account and Settings (top right), keys
+     and legend (bottom corners), and the sigil rail (bottom): four etched medallions, one per section, with its key.
+     A frame sets window.V10 before including this part:
+       cam      [x, y, scale, tilt, turn]  where the plane's centre sits on screen, its scale, its tilt and its turn
+                (degrees; Runes turns it a quarter so the road runs left to right along a strip);
+       sel      the chosen Adventure;   hover  a stop under the pointer;   open  the section out (runes, progress,
+       prestige, records, settings) or none;   preview  'prestige' draws the road as it would be after a prestige;
+       rail     the sigil rail's centre x (it follows the map when a panel takes one side).
+     Plane coordinates: 1700 x 1150; the part exposes V10S(i) = { x, y, k, top } in screen pixels for the Ward (0),
+     Adventures 1 to 10 and the rift (11): the foot of the pillar, the local scale and the centre of its head. -->
+<style>
+.v10-table { background: radial-gradient(75% 75% at 50% 50%, rgba(3, 3, 6, 0) 35%, rgba(3, 3, 6, 0.78) 100%), url(tex/v10-iron.webp) 0 0 / 512px; }
+.v10-persp { position: absolute; inset: 0; z-index: 1; perspective: 2300px; pointer-events: none; }
+.v10-plane { position: absolute; width: 1700px; height: 1150px; transform-origin: 50% 50%; transform-style: flat; }
+.v10-plane > * { position: absolute; left: 0; top: 0; }
+.v10-plane .ring { width: 1700px; height: 1150px; }
+.v10-plane .mapimg { width: 1700px; height: 1150px; opacity: 0.95; filter: brightness(1.35) saturate(1.1); }
+.v10-plane .spill { left: -250px; top: -200px; width: 2200px; height: 1550px; background: url(tex/v10-spill.webp) 0 0 / 100% 100%; opacity: 0.55; }
+.v10-plane .rglow { width: 520px; height: 520px; opacity: 0.9; background: url(tex/v10-rift.webp) 0 0 / 100%; }
+.v10-plane .scanp { width: 1700px; height: 1150px; background: url(tex/v10-scan.webp) 0 0 / 256px; opacity: 0.5; }
+.v10-plane .road { width: 1700px; height: 1150px; overflow: visible; }
+.v10-plane .anc { position: absolute; width: 2px; height: 2px; }
+
+/* ---------- pillars: flat, upright, over the plane ---------- */
+.v10-pills { position: absolute; inset: 0; z-index: 2; pointer-events: none; }
+.v10-beam { position: absolute; background: url(tex/v10-beam-c.webp) 50% 100% / 100% 100% no-repeat; }
+.v10-beam.open { background-image: url(tex/v10-beam-o.webp); }
+.v10-beam.locked { background-image: url(tex/v10-beam-l.webp); }
+.v10-head { position: absolute; z-index: 3; border-radius: 50%; display: grid; place-items: center;
+  background: url(tex/v10-well.webp) 0 0 / 256px; }
+.v10-head .no { font: 700 23px/1.2 var(--f-text); }
+.v10-head.cleared { width: 46px; height: 46px; margin: -23px 0 0 -23px; color: #dffbf6;
+  box-shadow: inset 0 0 0 2px var(--clr), inset 0 0 12px rgba(var(--clr-rgb), 0.35), 0 0 0 3px rgba(2, 2, 4, 0.75), 0 0 16px rgba(var(--clr-rgb), 0.45); }
+.v10-head.open { width: 64px; height: 64px; margin: -32px 0 0 -32px; color: #fbf9ff;
+  box-shadow: inset 0 0 0 3px #efe9ff, inset 0 0 18px rgba(var(--accent-rgb), 0.7), 0 0 0 3px rgba(2, 2, 4, 0.8), 0 0 0 5px rgba(var(--accent-rgb), 0.55), 0 0 30px rgba(var(--accent-rgb), 0.75); }
+.v10-head.open .no { font: 600 30px/1.15 var(--f-disp); }
+.v10-head.locked { width: 42px; height: 42px; margin: -21px 0 0 -21px; color: var(--ink-3);
+  box-shadow: inset 0 0 0 2px #464a5e, 0 0 0 3px rgba(2, 2, 4, 0.75); }
+.v10-head.hover { box-shadow: inset 0 0 0 2px #e6e8f5, inset 0 0 10px rgba(220, 225, 255, 0.2), 0 0 0 3px rgba(2, 2, 4, 0.75), 0 0 16px rgba(220, 225, 255, 0.4); color: var(--ink); }
+.v10-head .bd { position: absolute; right: -7px; bottom: -6px; width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center;
+  box-shadow: 0 0 0 2px #050508, 0 2px 4px rgba(0, 0, 0, 0.7); }
+.v10-head .bd .ic { width: 15px; height: 15px; }
+.v10-head .bd.ok { background: url(tex/v10-lit.webp) 0 0 / 256px, var(--clr); background-blend-mode: overlay; color: #032a24; }
+.v10-head .bd.lk { background: url(tex/v10-well.webp) 0 0 / 256px; color: var(--ink-2); box-shadow: 0 0 0 2px #050508, inset 0 0 0 1px #464a5e; }
+.v10-head .bd.rs { background: url(tex/v10-lit.webp) 0 0 / 256px, var(--warn); background-blend-mode: overlay; color: #2a1700; }
+.v10-pills.mini .v10-head.cleared { width: 36px; height: 36px; margin: -18px 0 0 -18px; }
+.v10-pills.mini .v10-head.open { width: 50px; height: 50px; margin: -25px 0 0 -25px; }
+.v10-pills.mini .v10-head.locked { width: 32px; height: 32px; margin: -16px 0 0 -16px; }
+.v10-pills.mini .v10-head .no { font: 700 19px/1.2 var(--f-text); }
+.v10-pills.mini .v10-head.open .no { font: 700 23px/1.2 var(--f-text); }
+.v10-pills.mini .v10-head .bd { width: 18px; height: 18px; right: -6px; bottom: -5px; }
+.v10-pills.mini .v10-head .bd .ic { width: 12px; height: 12px; }
+.v10-ward, .v10-tear { position: absolute; z-index: 3; fill: currentColor; }
+
+/* ---------- chrome ---------- */
+.v10-worldp { left: 24px; top: 20px; height: 88px; padding: 0 26px 0 20px; display: flex; align-items: center; gap: 18px; }
+.v10-worldp .vgroove { height: 52px; }
+.v10-facts { display: flex; gap: 16px; color: var(--ink-2); }
+.v10-facts b { color: var(--ink); font-weight: 700; }
+.v10-acct { right: 148px; top: 20px; height: 88px; padding: 0 24px 0 20px; display: flex; align-items: center; gap: 14px; }
+.stage .v10-acct .lv { width: 58px; height: 58px; border-radius: 50%; display: grid; place-items: center; box-shadow: inset 0 2px 5px #000, 0 0 0 2px rgba(198, 162, 255, 0.7), 0 0 12px rgba(198, 162, 255, 0.25); }
+.v10-acct .bar { width: 220px; height: 8px; }
+.v10-gear { right: 24px; top: 20px; width: 112px; height: 88px; display: flex; align-items: center; justify-content: center; }
+.v10-gear .btn { width: 84px; height: 54px; gap: 6px; padding: 0 8px; }
+.v10-gear .btn .ic { width: 26px; height: 26px; }
+.v10-keys { left: 24px; bottom: 24px; height: 60px; padding: 0 22px; display: flex; align-items: center; gap: 10px; color: var(--ink-2); }
+.v10-keys .kcap + span { margin-right: 10px; }
+.v10-legend { right: 24px; bottom: 24px; height: 60px; padding: 0 22px; display: flex; align-items: center; gap: 10px; color: var(--ink-2); }
+.v10-legend .mk { width: 6px; height: 26px; border-radius: 3px; margin-left: 6px; }
+.v10-legend .mk:first-child { margin-left: 0; }
+.v10-legend .mk.c { background: url(tex/v10-beam-c.webp) 50% 100% / 600% 100%; box-shadow: 0 0 8px rgba(var(--clr-rgb), 0.6); }
+.v10-legend .mk.o { background: url(tex/v10-beam-o.webp) 50% 100% / 600% 100%; box-shadow: 0 0 8px rgba(var(--accent-rgb), 0.7); }
+.v10-legend .mk.l { background: url(tex/v10-beam-l.webp) 50% 100% / 600% 100%; box-shadow: 0 0 0 1px #2a2d3c; }
+.v10-legend b { color: var(--ink); font-weight: 700; margin-right: 12px; }
+.v10-legend b:last-child { margin-right: 0; }
+.v10-rail { position: absolute; z-index: 5; bottom: 10px; height: 104px; padding: 0 6px; display: flex; align-items: center; gap: 4px; transform: translateX(-50%); }
+.v10-rail .sep { width: 0; height: 44px; border-left: 1px solid rgba(0, 0, 0, 0.9); border-right: 1px solid rgba(150, 156, 190, 0.14); margin: 0 2px; }
+.stage > .plate, .stage > .abs, .stage > .tip { z-index: 4; }
+</style>
+
+<div class="bg v10-table"></div>
+<div class="v10-persp" id="v10-persp">
+  <div class="v10-plane" id="v10-plane">
+    <svg class="ring" viewBox="0 0 1700 1150" aria-hidden="true">
+      <g fill="none">
+        <ellipse cx="860" cy="590" rx="845" ry="574" stroke="#000" stroke-width="3" opacity="0.8"/>
+        <ellipse cx="860" cy="591.5" rx="845" ry="574" stroke="#8d93b4" stroke-width="1.2" opacity="0.22"/>
+        <ellipse cx="860" cy="590" rx="820" ry="556" stroke="#000" stroke-width="2" opacity="0.7" stroke-dasharray="2 22"/>
+        <ellipse cx="860" cy="591" rx="820" ry="556" stroke="#8d93b4" stroke-width="1" opacity="0.18" stroke-dasharray="2 22"/>
+      </g>
+    </svg>
+    <div class="spill"></div>
+    <img class="mapimg" src="tex/v10-map.webp" alt="">
+    <div class="rglow" id="v10-rglow"></div>
+    <div class="scanp"></div>
+    <svg class="road" viewBox="0 0 1700 1150" aria-hidden="true">
+      <defs>
+        <filter id="v10-blur" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="7"/></filter>
+        <filter id="v10-blur2" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="3"/></filter>
+      </defs>
+      <g id="v10-road" fill="none" stroke-linecap="round" stroke-linejoin="round"></g>
+      <g id="v10-bases" fill="none"></g>
+    </svg>
+    <div id="v10-anc"></div>
+  </div>
+</div>
+<div class="v10-pills" id="v10-pills"></div>
+
+<div class="plate abs v10-worldp" data-box="world">
+  <div class="btn" style="height:52px;padding:0 18px 0 44px"><span class="k">Esc</span>Back</div>
+  <span class="vgroove"></span>
+  <div class="col" style="gap:2px">
+    <span class="t-l">The Crossroads</span>
+    <div class="v10-facts"><span>Field <b class="num">17 x 12</b></span><span>Road <b class="num">43</b></span><span>Hero ground <b class="num">104</b></span><span>Buildings <b class="num">3</b></span></div>
+  </div>
+</div>
+
+<div class="plate abs v10-acct" data-box="account">
+  <div class="well lv"><span class="t-m num" style="color:var(--xp)">21</span></div>
+  <div class="col" style="gap:8px">
+    <div class="row" style="gap:14px"><span class="t-m">Ward Marshal</span><span class="dim" style="margin-left:auto"><span class="num c-ink b">1,260</span> / <span class="num">3,834</span> XP</span></div>
+    <div class="bar"><div class="fill" style="--c:var(--xp);width:32.9%"></div></div>
+  </div>
+</div>
+<div class="plate abs v10-gear" data-box="settings gear"><div class="btn" id="v10-gearbtn"><svg class="ic"><use href="#i-gear"/></svg><span class="kcap">F10</span></div></div>
+
+<div class="plate abs v10-keys" data-box="keys"><span class="kcap">&larr; &rarr;</span><span>Adventure</span><span class="kcap">Enter</span><span>Begin</span></div>
+<div class="plate abs v10-legend" data-box="legend"><span class="mk c"></span>Cleared<b class="num">7</b><span class="mk o"></span>Open<b class="num">1</b><span class="mk l"></span>Locked<b class="num">2</b></div>
+
+<div class="v10-iron v10-rail" id="v10-rail" data-box="sections rail">
+  <div class="v10-sig" data-sec="runes"><span class="med"><svg class="ic"><use href="#v10-rune"/></svg><span class="kcap">2</span></span>
+    <span class="lab"><span class="t-m">Runes</span><span class="dim"><span class="num c-ink bb">8</span> / <span class="num">12</span></span></span></div>
+  <span class="sep"></span>
+  <div class="v10-sig" data-sec="progress"><span class="med"><svg class="ic"><use href="#v10-ascend"/></svg><span class="kcap">3</span></span>
+    <span class="lab"><span class="t-m">Progress</span><span class="dim">Level <span class="num c-ink bb">21</span></span></span></div>
+  <span class="sep"></span>
+  <div class="v10-sig" data-sec="prestige"><span class="med"><svg class="ic"><use href="#i-star"/></svg><span class="kcap">4</span></span>
+    <span class="lab"><span class="t-m">Prestige</span><span class="dim"><span class="num c-ink bb">1</span> / <span class="num">5</span> stars</span></span></div>
+  <span class="sep"></span>
+  <div class="v10-sig" data-sec="records"><span class="med"><svg class="ic"><use href="#v10-tome"/></svg><span class="kcap">5</span></span>
+    <span class="lab"><span class="t-m">Records</span><span class="dim"><span class="num c-ink bb">32</span> runs</span></span></div>
+</div>
+
+<script>
+(() => {
+  const C = Object.assign({ cam: [960, 560, 0.86, 47], sel: 8, open: null, hover: null, preview: null, rail: 960, mini: false }, window.V10 || {});
+  if (C.mini) document.getElementById('v10-pills').classList.add('mini');
+  const [cx, cy, s, tilt, rz = 0] = C.cam;
+  const persp = document.getElementById('v10-persp'), plane = document.getElementById('v10-plane');
+  persp.style.perspectiveOrigin = `${cx}px ${cy}px`;
+  plane.style.left = `${cx - 850}px`; plane.style.top = `${cy - 575}px`;
+  plane.style.transform = `scale3d(${s}, ${s}, ${s}) rotateX(${tilt}deg) rotateZ(${rz}deg)`;
+  document.getElementById('v10-rail').style.left = `${C.rail}px`;
+  if (C.open) { const sg = document.querySelector(`.v10-sig[data-sec=${C.open}]`); if (sg) sg.classList.add('on'); }
+  if (C.open === 'settings') document.getElementById('v10-gearbtn').classList.add('on');
+
+  // The road: Ward, Adventures 1 to 10, the rift, on one arc round the west (plane coordinates).
+  const ox = 860, oy = 560, rx = 690, ry = 450, a0 = 90, a1 = 284;
+  const wob = [1, 1.0, 0.96, 1.03, 0.97, 1.03, 0.97, 1.02, 0.99, 0.97, 1.02, 1];
+  const P = window.V10P = wob.map((w, i) => {
+    const t = Math.pow(i / 11, 1.18), a = (a0 + (a1 - a0) * t) * Math.PI / 180;
+    return [ox + rx * w * Math.cos(a), oy + ry * w * Math.sin(a)];
+  });
+  const ctl = (i) => {
+    const p0 = P[Math.max(0, i - 1)], p1 = P[i], p2 = P[i + 1], p3 = P[Math.min(P.length - 1, i + 2)];
+    return [[p1[0] + (p2[0] - p0[0]) / 6, p1[1] + (p2[1] - p0[1]) / 6], [p2[0] - (p3[0] - p1[0]) / 6, p2[1] - (p3[1] - p1[1]) / 6], p2];
+  };
+  const f1 = (v) => v.toFixed(1);
+  const path = (a, b) => { let d = `M${f1(P[a][0])} ${f1(P[a][1])}`; for (let i = a; i < b; i++) { const [c1, c2, e] = ctl(i); d += ` C${f1(c1[0])} ${f1(c1[1])} ${f1(c2[0])} ${f1(c2[1])} ${f1(e[0])} ${f1(e[1])}`; } return d; };
+  const pre = C.preview === 'prestige';
+  const done = pre ? 0 : 7, open = pre ? 1 : 8;
+  let road = `<path d="${path(0, 11)}" stroke="#000" stroke-width="16" opacity="0.55"/>
+    <path d="${path(open, 11)}" stroke="#aeb6d8" stroke-width="3" stroke-dasharray="2 11" opacity="0.55"/>`;
+  if (done > 0) road += `<path d="${path(0, done)}" stroke="#3fd8c0" stroke-width="12" opacity="0.5" filter="url(#v10-blur)"/>
+    <path d="${path(0, done)}" stroke="#8ff5e4" stroke-width="4"/><path d="${path(0, done)}" stroke="#f0fffc" stroke-width="1.5" opacity="0.9"/>`;
+  road += `<path d="${path(done, open)}" stroke="#9b80ff" stroke-width="12" opacity="0.55" filter="url(#v10-blur)"/>
+    <path d="${path(done, open)}" stroke="#d9ceff" stroke-width="4"/><path d="${path(done, open)}" stroke="#ffffff" stroke-width="1.5" opacity="0.9"/>`;
+  if (pre) road += `<path d="${path(1, 8)}" stroke="#ffb24a" stroke-width="3.5" stroke-dasharray="14 10" opacity="0.95"/>`;
+  document.getElementById('v10-road').innerHTML = road;
+
+  // States after the preview.
+  const L = D.account.ladder;
+  const state = (i) => pre ? (i === 1 ? 'open' : 'locked') : L[i - 1].state;
+  // Bases on the road (in the plane), the stop's own ring of light.
+  let bases = `<circle cx="${f1(P[0][0])}" cy="${f1(P[0][1])}" r="30" stroke="#3fd8c0" stroke-width="2" opacity="0.7"/><circle cx="${f1(P[0][0])}" cy="${f1(P[0][1])}" r="44" stroke="#3fd8c0" stroke-width="1" opacity="0.3"/>`;
+  for (let i = 1; i <= 10; i++) {
+    const [x, y] = P[i].map(f1), st = state(i), hv = C.hover === i;
+    if (st === 'cleared') bases += `<circle cx="${x}" cy="${y}" r="22" stroke="#8ff5e4" stroke-width="2.5" opacity="0.85"/><circle cx="${x}" cy="${y}" r="30" stroke="#3fd8c0" stroke-width="6" opacity="0.35" filter="url(#v10-blur2)"/>`;
+    else if (st === 'open') bases += `<circle cx="${x}" cy="${y}" r="30" stroke="#f1ecff" stroke-width="3"/><circle cx="${x}" cy="${y}" r="34" stroke="#9b80ff" stroke-width="10" opacity="0.5" filter="url(#v10-blur2)"/>
+      <circle cx="${x}" cy="${y}" r="54" stroke="#b9a6ff" stroke-width="1.5" opacity="0.55"/><circle cx="${x}" cy="${y}" r="78" stroke="#b9a6ff" stroke-width="1" opacity="0.28"/>`;
+    else bases += `<circle cx="${x}" cy="${y}" r="20" stroke="${hv ? '#e6e8f5' : '#6a7090'}" stroke-width="2" stroke-dasharray="5 5" opacity="${hv ? 0.95 : 0.75}"/>`;
+    if (pre && L[i - 1].state !== 'locked') bases += `<circle cx="${x}" cy="${y}" r="27" stroke="#ffb24a" stroke-width="1.5" stroke-dasharray="3 5" opacity="0.8"/>`;
+  }
+  document.getElementById('v10-bases').innerHTML = bases;
+  const rg = document.getElementById('v10-rglow'); rg.style.left = `${P[11][0] - 260}px`; rg.style.top = `${P[11][1] - 260}px`;
+
+  // Anchors: where each point lands on screen, and the local scale beside it.
+  const anc = document.getElementById('v10-anc');
+  anc.innerHTML = P.map(([x, y], i) => `<div class="anc" id="v10a-${i}" style="left:${x - 1}px;top:${y - 1}px"></div><div class="anc" id="v10b-${i}" style="left:${x + 39}px;top:${y - 1}px"></div><div class="anc" id="v10c-${i}" style="left:${x - 1}px;top:${y + 39}px"></div>`).join('');
+  const stage = plane.closest('.stage').getBoundingClientRect();
+  const ctr = (el) => { const r = el.getBoundingClientRect(); return [r.left + r.width / 2 - stage.left, r.top + r.height / 2 - stage.top]; };
+  const H = { cleared: 96, open: 210, locked: 64 };
+  const S = window.V10PTS = P.map((_, i) => {
+    // the local scale: the longer of two plane steps on screen (the other one is foreshortened by the tilt)
+    const [x, y] = ctr(document.getElementById(`v10a-${i}`)), b = ctr(document.getElementById(`v10b-${i}`)), c = ctr(document.getElementById(`v10c-${i}`));
+    const k = Math.max(Math.hypot(b[0] - x, b[1] - y), Math.hypot(c[0] - x, c[1] - y)) / 40;
+    const st = i === 0 || i === 11 ? null : state(i);
+    const h = st ? H[st] * k * (C.mini ? 0.3 : 1) : 0;
+    return { x, y, k, h, top: y - h, st };
+  });
+  window.V10S = (i) => S[i];
+  document.getElementById('v10-pills').dataset.pts = JSON.stringify(S.map((p) => [Math.round(p.x), Math.round(p.y), Math.round(p.top)]));
+
+  // Pillars, far ones first.
+  const order = [...Array(10).keys()].map((i) => i + 1).sort((a, b) => S[a].y - S[b].y);
+  let html = '';
+  for (const i of order) {
+    const p = S[i], st = p.st, w = (st === 'open' ? 120 : st === 'cleared' ? 72 : 52) * Math.max(0.7, p.k);
+    let badge = st === 'cleared' ? '<span class="bd ok"><svg class="ic"><use href="#i-check"/></svg></span>' : st === 'locked' ? '<span class="bd lk"><svg class="ic"><use href="#i-lock"/></svg></span>' : '';
+    if (pre && L[i - 1].state !== 'locked' && i !== 1) badge = '<span class="bd rs"><svg class="ic"><use href="#i-reroll"/></svg></span>';
+    if (pre && i === 1) badge = '<span class="bd rs"><svg class="ic"><use href="#i-reroll"/></svg></span>';
+    html += `<div class="v10-beam ${st}" style="left:${(p.x - w / 2).toFixed(1)}px;top:${(p.y - p.h).toFixed(1)}px;width:${w.toFixed(1)}px;height:${(p.h + 6).toFixed(1)}px;z-index:${Math.round(p.y)}"></div>`;
+    html += `<div class="v10-head ${st}${C.hover === i ? ' hover' : ''}" id="v10h-${i}" style="left:${p.x.toFixed(1)}px;top:${p.top.toFixed(1)}px;z-index:${Math.round(p.y) + 1}"><span class="no num">${i}</span>${badge}</div>`;
+  }
+  // The Ward (a small fort of light) and the rift (an upright tear).
+  const w0 = S[0], r0 = S[11];
+  html += `<svg class="v10-ward" viewBox="0 0 24 24" style="left:${(w0.x - 20).toFixed(1)}px;top:${(w0.y - 44).toFixed(1)}px;width:40px;height:40px;z-index:${Math.round(w0.y)};color:#8ff5e4;filter:drop-shadow(0 0 8px rgba(79,224,200,0.8)) drop-shadow(0 2px 2px #000)"><use href="#v10-fort"/></svg>`;
+  const th = 150 * r0.k;
+  html += `<svg class="v10-tear" viewBox="-20 -60 40 120" style="left:${(r0.x - th / 6).toFixed(1)}px;top:${(r0.y - th).toFixed(1)}px;width:${(th / 3).toFixed(1)}px;height:${th.toFixed(1)}px;z-index:${Math.round(r0.y)};filter:drop-shadow(0 0 10px rgba(155,92,255,0.95)) drop-shadow(0 0 24px rgba(155,92,255,0.6))">
+    <path d="M-3 -58 L7 -26 L-1 -10 L12 12 L3 26 L8 58 L-8 24 L0 10 L-14 -12 L-2 -28 Z" fill="#b48cff"/><path d="M-3 -58 L7 -26 L-1 -10 L12 12 L3 26 L8 58 L-8 24 L0 10 L-14 -12 L-2 -28 Z" fill="#fbf6ff" transform="scale(0.5)"/></svg>`;
+  document.getElementById('v10-pills').innerHTML = html;
+})();
+</script>

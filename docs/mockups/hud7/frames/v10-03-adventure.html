@@ -1,0 +1,105 @@
+<!-- v10 Rift light at night, screen 03: Adventure. The Crossroads projected on the iron table; no section is out, the
+     four sigils wait on the rail. Adventure 8, the open stop, is chosen: its pillar stands tall and its dossier is a
+     projected glass panel beside it, tied to the pillar by a thread of light (threat, affixes, the 25 waves lit to the
+     best wave, the record, the hand in short and Begin). The pointer rests on locked stop 9. -->
+<!--#include data-->
+<!--#include v10-skin-->
+<style>
+.v10-dos { width: 948px; height: 330px; padding: 20px 24px 22px; display: grid; grid-template-columns: 424px minmax(0, 1fr); grid-template-rows: 50px 1fr; gap: 14px 24px; }
+.v10-dos .hd { grid-column: 1 / 3; display: flex; align-items: center; gap: 14px; }
+.v10-dos .hd .t-xl { line-height: 1.1; }
+.v10-dos .lc { display: flex; flex-direction: column; gap: 10px; }
+.v10-dos .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.v10-dos .st { height: 78px; padding: 8px 14px; display: flex; flex-direction: column; justify-content: center; }
+.v10-dos .st .t-l { line-height: 1.1; }
+.v10-dos .aff { height: 54px; padding: 0 14px; display: flex; align-items: center; gap: 10px; }
+.v10-dos .pip { width: 14px; height: 14px; transform: rotate(45deg); border-radius: 2px; margin: 0 4px; box-shadow: 0 0 0 1px #000, 0 0 8px rgba(255, 178, 74, 0.55); }
+.v10-dos .rec { height: 54px; padding: 0 14px; display: flex; align-items: center; gap: 8px; }
+.v10-dos .rec .lb { color: var(--ink-3); }
+.v10-dos .rec .lb + span { margin-right: 14px; }
+.v10-dos .rc2 { display: flex; flex-direction: column; gap: 8px; }
+.v10-dos .cap { display: flex; align-items: center; gap: 10px; height: 26px; color: var(--ink-2); }
+.v10-dos .cap .v { margin-left: auto; }
+.v10-tl { position: relative; height: 118px; }
+.v10-tl .segs { position: absolute; left: 16px; right: 16px; top: 44px; height: 26px; display: grid; grid-template-columns: repeat(25, 1fr); gap: 4px; align-items: end; }
+.v10-tl .sg { height: 14px; border-radius: 2px; }
+.v10-tl .sg.off { background: url(tex/v10-face.webp) 0 0 / 256px; box-shadow: inset 0 0 0 1px rgba(150, 150, 210, 0.16); }
+.v10-tl .sg.on { box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.5), 0 0 7px color-mix(in srgb, var(--c) 70%, transparent); }
+.v10-tl .sg.mk { height: 26px; }
+.v10-tl .ico { position: absolute; top: 12px; width: 24px; height: 24px; margin-left: -12px; display: grid; place-items: center; }
+.v10-tl .ico .ic { width: 22px; height: 22px; filter: drop-shadow(0 1px 1px #000); }
+.v10-tl .nums { position: absolute; left: 16px; right: 16px; top: 76px; height: 26px; }
+.v10-tl .nums span { position: absolute; transform: translateX(-50%); color: var(--ink-3); }
+.v10-tl .nums span.hi { color: var(--ink); font-weight: 700; }
+.v10-dos .foot { display: flex; align-items: center; gap: 12px; margin-top: 4px; }
+.v10-dos .foot .go { flex: 1; height: 60px; }
+.v10-thread { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; z-index: 3; pointer-events: none; }
+.v10-tip9 { width: 300px; }
+.v10-tip9 .pointer { left: 133px; bottom: -8px; }
+</style>
+<script>window.V10 = { cam: [990, 560, 1.0, 45], sel: 8, hover: 9 };</script>
+<div class="stage" data-skin="v10" data-open="none" id="stage">
+<!--#include v10-map-->
+  <svg class="v10-thread" viewBox="0 0 1920 1080"><path id="v10-thr" fill="none" stroke="#cbbcff" stroke-width="1.5" opacity="0.85"/><circle id="v10-thd" r="4" fill="#efe9ff"/></svg>
+
+  <div class="plate abs v10-dos" id="v10-dos" data-box="dossier">
+    <div class="hd">
+      <span class="t-xl">Adventure <span class="num">8</span></span>
+      <span class="chip c-acc"><svg class="ic"><use href="#i-portal"/></svg>Open</span>
+      <span class="dim">The Crossroads</span>
+      <div class="btn sm" style="margin-left:auto;padding:0 12px 0 8px"><span class="kcap">Esc</span><svg class="ic"><use href="#clear"/></svg></div>
+    </div>
+    <div class="lc">
+      <div class="stats">
+        <div class="well st"><span class="dim">Enemy HP</span><span class="t-l num">&times;1.62</span></div>
+        <div class="well st"><span class="dim">Enemies</span><span class="t-l num">+14%</span></div>
+        <div class="well st"><span class="dim">Waves</span><span class="t-l num">25</span></div>
+      </div>
+      <div class="well aff"><span class="dim">Affixes</span><span class="row" style="margin-left:10px" id="v10-pips"></span><span style="margin-left:auto"><span class="t-m num">5</span> <span class="dim">of</span> <span class="t-m num">5</span></span></div>
+      <div class="well rec"><span class="lb">Runs</span><span class="t-m num">2</span><span class="lb">Wins</span><span class="t-m num">0</span><span class="lb">Fastest win</span><span class="dim">None yet</span></div>
+    </div>
+    <div class="rc2">
+      <div class="cap"><span>Waves</span><span class="v dim">Best <span class="num bb c-ink">20</span> / <span class="num">25</span></span></div>
+      <div class="well v10-tl" id="v10-tl"></div>
+      <div class="foot">
+        <div class="btn" style="height:60px;padding:0 16px 0 10px"><span class="kcap">2</span><svg class="ic" style="color:var(--accent-hi)"><use href="#v10-rune"/></svg>Runes<span><span class="num bb">8</span><span class="dim"> / <span class="num">12</span></span></span></div>
+        <div class="btn primary go"><span class="k">Enter</span>Begin</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="tip v10-tip9" id="v10-tip9" data-box="stop 9 tooltip">
+    <div class="th"><span class="t-m">Adventure <span class="num">9</span></span><span class="chip" style="margin-left:auto;height:30px"><svg class="ic"><use href="#i-lock"/></svg>Locked</span></div>
+    <div class="ln" style="margin-top:8px"><span class="c-bad">Clear Adventure <span class="num">8</span> first</span></div>
+    <span class="pointer"></span>
+  </div>
+  <svg class="cursor" id="v10-cur" viewBox="0 0 18 24"><use href="#i-cursor"/></svg>
+</div>
+<script>
+(() => {
+  const s8 = V10S(8), s9 = V10S(9);
+  // The dossier stands beside pillar 8, its top at the pillar's foot; a thread of light ties them.
+  const dos = document.getElementById('v10-dos');
+  const L = Math.round(s8.x + 96), T = Math.round(s8.y + 4);
+  dos.style.left = L + 'px'; dos.style.top = T + 'px';
+  document.getElementById('v10-thr').setAttribute('d', `M${s8.x + 34} ${s8.y - 8} L${L - 18} ${T + 46} H${L}`);
+  const d = document.getElementById('v10-thd'); d.setAttribute('cx', s8.x + 34); d.setAttribute('cy', s8.y - 8);
+  // Stop 9's tooltip above its head, the pointer on it.
+  const tip = document.getElementById('v10-tip9');
+  tip.style.left = Math.round(s9.x - 140) + 'px'; tip.style.top = Math.round(s9.top - 26 - 104) + 'px';
+  const cur = document.getElementById('v10-cur'); cur.style.left = Math.round(s9.x + 4) + 'px'; cur.style.top = Math.round(s9.top + 2) + 'px';
+  // Waves: 25 segments of light, lit to the best wave (20); elites 5 and 15, bosses 10 and 20, the final boss 25.
+  const best = 20, el = document.getElementById('v10-tl');
+  const mark = { 5: ['elite', '#ffb24a'], 15: ['elite', '#ffb24a'], 10: ['i-skull', '#ff6f63'], 20: ['i-skull', '#ff6f63'], 25: ['i-crest', '#ff8ad8'] };
+  let segs = '', icons = '', nums = '';
+  for (let w = 1; w <= 25; w++) {
+    const m = mark[w], on = w <= best;
+    const c = m ? m[1] : 'var(--clr)';
+    segs += `<span class="sg${m ? ' mk' : ''}${on ? ' on fill' : ' off'}" style="--c:${c}${!on && m ? `;box-shadow:inset 0 0 0 2px ${m[1]}` : ''}"></span>`;
+    if (m) icons += `<span class="ico" style="left:calc(16px + (100% - 32px) * ${(w - 0.5) / 25})"><svg class="ic" style="color:${m[1]}"><use href="#${m[0]}"/></svg></span>`;
+    if (w === 1 || w % 5 === 0) nums += `<span class="num${w === best ? ' hi' : ''}" style="left:${((w - 0.5) / 25) * 100}%">${w}</span>`;
+  }
+  el.innerHTML = `${icons}<div class="segs">${segs}</div><div class="nums">${nums}</div>`;
+  document.getElementById('v10-pips').innerHTML = Array.from({ length: 5 }, () => '<span class="pip fill" style="--c:#ffb24a"></span>').join('');
+})();
+</script>

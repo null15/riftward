@@ -1,0 +1,3259 @@
+{
+ "note": "Made by dump.mjs from the game sources. The account is invented; every name, rule and formula is the game's.",
+ "account": {
+  "level": 21,
+  "xp": 1260,
+  "xpNeeded": 3834,
+  "tiers": [
+   1,
+   2,
+   3,
+   4,
+   5,
+   6,
+   7,
+   8
+  ],
+  "heroes": [
+   {
+    "heroId": "brann",
+    "name": "Brann Ironvow",
+    "title": "Bulwark Knight",
+    "color": "#ff7a59",
+    "attackType": "heavy",
+    "attackName": "Heavy",
+    "unlocked": true,
+    "rule": null,
+    "runs": 23,
+    "wins": 11,
+    "kills": 6431,
+    "damage": 1967819,
+    "bestLevel": 11,
+    "mvps": 7
+   },
+   {
+    "heroId": "orrin",
+    "name": "Orrin Vasht",
+    "title": "Storm Scribe",
+    "color": "#b48cff",
+    "attackType": "arcane",
+    "attackName": "Arcane",
+    "unlocked": true,
+    "rule": null,
+    "runs": 25,
+    "wins": 13,
+    "kills": 5980,
+    "damage": 1991500,
+    "bestLevel": 11,
+    "mvps": 6
+   },
+   {
+    "heroId": "juno",
+    "name": "Juno Vale",
+    "title": "Gunslinger",
+    "color": "#f2c14e",
+    "attackType": "piercing",
+    "attackName": "Piercing",
+    "unlocked": true,
+    "rule": null,
+    "runs": 26,
+    "wins": 13,
+    "kills": 6161,
+    "damage": 2053154,
+    "bestLevel": 11,
+    "mvps": 4
+   },
+   {
+    "heroId": "hilde",
+    "name": "Hilde Varr",
+    "title": "Rift Breaker",
+    "color": "#e05d8c",
+    "attackType": "heavy",
+    "attackName": "Heavy",
+    "unlocked": true,
+    "rule": null,
+    "runs": 19,
+    "wins": 10,
+    "kills": 3659,
+    "damage": 1282434,
+    "bestLevel": 11,
+    "mvps": 2
+   },
+   {
+    "heroId": "kaede",
+    "name": "Kaede Ashwind",
+    "title": "Blade Dancer",
+    "color": "#58e39a",
+    "attackType": "light",
+    "attackName": "Light",
+    "unlocked": true,
+    "rule": null,
+    "runs": 24,
+    "wins": 12,
+    "kills": 6774,
+    "damage": 1993936,
+    "bestLevel": 11,
+    "mvps": 5
+   },
+   {
+    "heroId": "lysa",
+    "name": "Lysa Morrow",
+    "title": "Rift Witch",
+    "color": "#7aa2ff",
+    "attackType": "arcane",
+    "attackName": "Arcane",
+    "unlocked": true,
+    "rule": null,
+    "runs": 22,
+    "wins": 11,
+    "kills": 4811,
+    "damage": 1618804,
+    "bestLevel": 11,
+    "mvps": 2
+   },
+   {
+    "heroId": "ilyra",
+    "name": "Ilyra Venn",
+    "title": "Star Lancer",
+    "color": "#6fe9ff",
+    "attackType": "celestial",
+    "attackName": "Celestial",
+    "unlocked": true,
+    "rule": null,
+    "runs": 18,
+    "wins": 8,
+    "kills": 3893,
+    "damage": 1204771,
+    "bestLevel": 11,
+    "mvps": 3
+   },
+   {
+    "heroId": "aurel",
+    "name": "Aurel Kestrane",
+    "title": "Sunforged Templar",
+    "color": "#ffd66b",
+    "attackType": "celestial",
+    "attackName": "Celestial",
+    "unlocked": true,
+    "rule": null,
+    "runs": 17,
+    "wins": 7,
+    "kills": 3721,
+    "damage": 1220995,
+    "bestLevel": 11,
+    "mvps": 1
+   },
+   {
+    "heroId": "elowen",
+    "name": "Elowen Thornveil",
+    "title": "Wildwood Ranger",
+    "color": "#8fd66a",
+    "attackType": "piercing",
+    "attackName": "Piercing",
+    "unlocked": true,
+    "rule": null,
+    "runs": 16,
+    "wins": 5,
+    "kills": 3713,
+    "damage": 1122721,
+    "bestLevel": 11,
+    "mvps": 2
+   }
+  ],
+  "stats": {
+   "runs": 32,
+   "wins": 15,
+   "kills": 28433,
+   "bestWave": 25,
+   "waves": 626,
+   "damage": 14456134,
+   "goldEarned": 58220,
+   "leaks": 373,
+   "itemsMerged": 129,
+   "itemsDropped": 288,
+   "contractsWon": 154,
+   "contractsFailed": 30,
+   "levelsTrained": 120,
+   "seconds": 27214,
+   "bestKills": 1336
+  },
+  "title": "Ward Marshal",
+  "nextTitle": {
+   "level": 25,
+   "name": "Legend of the Ward"
+  },
+  "totalXp": 19930,
+  "track": [
+   {
+    "level": 1,
+    "state": "done",
+    "xp": 0,
+    "rewards": [
+     {
+      "kind": "title",
+      "text": "Recruit"
+     }
+    ]
+   },
+   {
+    "level": 2,
+    "state": "done",
+    "xp": 100,
+    "rewards": [
+     {
+      "kind": "rune",
+      "text": "Swift Builder",
+      "icon": "move",
+      "color": "#4fc3a1"
+     },
+     {
+      "kind": "hero",
+      "text": "Hilde Varr",
+      "heroId": "hilde"
+     }
+    ]
+   },
+   {
+    "level": 3,
+    "state": "done",
+    "xp": 120,
+    "rewards": [
+     {
+      "kind": "capacity",
+      "text": "+1 rune capacity"
+     },
+     {
+      "kind": "rune",
+      "text": "Forced March",
+      "icon": "move",
+      "color": "#4fc3a1"
+     },
+     {
+      "kind": "rune",
+      "text": "War Council",
+      "icon": "crest",
+      "color": "#e23fc6"
+     },
+     {
+      "kind": "title",
+      "text": "Sentry"
+     }
+    ]
+   },
+   {
+    "level": 4,
+    "state": "done",
+    "xp": 144,
+    "rewards": [
+     {
+      "kind": "rune",
+      "text": "Interest",
+      "icon": "bag",
+      "color": "#e8b54a"
+     }
+    ]
+   },
+   {
+    "level": 5,
+    "state": "done",
+    "xp": 173,
+    "rewards": [
+     {
+      "kind": "rune",
+      "text": "Watchtower",
+      "icon": "range",
+      "color": "#7fa2ff"
+     },
+     {
+      "kind": "title",
+      "text": "Warden"
+     }
+    ]
+   },
+   {
+    "level": 6,
+    "state": "done",
+    "xp": 207,
+    "rewards": [
+     {
+      "kind": "capacity",
+      "text": "+1 rune capacity"
+     },
+     {
+      "kind": "rune",
+      "text": "Bargain Bin",
+      "icon": "reroll",
+      "color": "#e8b54a"
+     },
+     {
+      "kind": "rune",
+      "text": "Veteran Recruits",
+      "icon": "xp",
+      "color": "#4fc3a1"
+     }
+    ]
+   },
+   {
+    "level": 7,
+    "state": "done",
+    "xp": 249,
+    "rewards": [
+     {
+      "kind": "rune",
+      "text": "Field Marshal",
+      "icon": "crest",
+      "color": "#4fc3a1"
+     }
+    ]
+   },
+   {
+    "level": 8,
+    "state": "done",
+    "xp": 299,
+    "rewards": [
+     {
+      "kind": "rune",
+      "text": "Recruiter",
+      "icon": "flag",
+      "color": "#e8b54a"
+     },
+     {
+      "kind": "rune",
+      "text": "Last Stand",
+      "icon": "heart",
+      "color": "#7fa2ff"
+     },
+     {
+      "kind": "title",
+      "text": "Vanguard"
+     }
+    ]
+   },
+   {
+    "level": 9,
+    "state": "done",
+    "xp": 358,
+    "rewards": [
+     {
+      "kind": "capacity",
+      "text": "+1 rune capacity"
+     },
+     {
+      "kind": "rune",
+      "text": "Tax Collector",
+      "icon": "coins",
+      "color": "#e8b54a"
+     },
+     {
+      "kind": "rune",
+      "text": "Bloodlust",
+      "icon": "bolt",
+      "color": "#4fc3a1"
+     },
+     {
+      "kind": "rune",
+      "text": "Insurance",
+      "icon": "shield",
+      "color": "#7fa2ff"
+     }
+    ]
+   },
+   {
+    "level": 10,
+    "state": "done",
+    "xp": 430,
+    "rewards": [
+     {
+      "kind": "rune",
+      "text": "Drill Yard",
+      "icon": "scroll",
+      "color": "#4fc3a1"
+     },
+     {
+      "kind": "rune",
+      "text": "Pathfinder",
+      "icon": "spyglass",
+      "color": "#7fa2ff"
+     }
+    ]
+   },
+   {
+    "level": 11,
+    "state": "done",
+    "xp": 516,
+    "rewards": [
+     {
+      "kind": "rune",
+      "text": "Bulwark",
+      "icon": "shield",
+      "color": "#7fa2ff"
+     }
+    ]
+   },
+   {
+    "level": 12,
+    "state": "done",
+    "xp": 619,
+    "rewards": [
+     {
+      "kind": "capacity",
+      "text": "+1 rune capacity"
+     },
+     {
+      "kind": "rune",
+      "text": "Muster Roll",
+      "icon": "flag",
+      "color": "#e8b54a"
+     },
+     {
+      "kind": "rune",
+      "text": "Killer Instinct",
+      "icon": "crit",
+      "color": "#4fc3a1"
+     },
+     {
+      "kind": "title",
+      "text": "Rift Warden"
+     }
+    ]
+   },
+   {
+    "level": 13,
+    "state": "done",
+    "xp": 743,
+    "rewards": [
+     {
+      "kind": "rune",
+      "text": "Quartermaster",
+      "icon": "chest",
+      "color": "#e8b54a"
+     },
+     {
+      "kind": "rune",
+      "text": "Iron Tide",
+      "icon": "shield",
+      "color": "#e23fc6"
+     }
+    ]
+   },
+   {
+    "level": 14,
+    "state": "done",
+    "xp": 892,
+    "rewards": [
+     {
+      "kind": "rune",
+      "text": "Quickdraw",
+      "icon": "bolt",
+      "color": "#4fc3a1"
+     },
+     {
+      "kind": "rune",
+      "text": "Sunder",
+      "icon": "gloves",
+      "color": "#7fa2ff"
+     }
+    ]
+   },
+   {
+    "level": 15,
+    "state": "done",
+    "xp": 1070,
+    "rewards": [
+     {
+      "kind": "capacity",
+      "text": "+1 rune capacity"
+     },
+     {
+      "kind": "rune",
+      "text": "Quick Study",
+      "icon": "scroll",
+      "color": "#4fc3a1"
+     }
+    ]
+   },
+   {
+    "level": 16,
+    "state": "done",
+    "xp": 1284,
+    "rewards": [
+     {
+      "kind": "rune",
+      "text": "Concussion",
+      "icon": "anklet",
+      "color": "#7fa2ff"
+     },
+     {
+      "kind": "title",
+      "text": "Riftbreaker"
+     }
+    ]
+   },
+   {
+    "level": 17,
+    "state": "done",
+    "xp": 1541,
+    "rewards": [
+     {
+      "kind": "rune",
+      "text": "Arcanum",
+      "icon": "mana",
+      "color": "#4fc3a1"
+     }
+    ]
+   },
+   {
+    "level": 18,
+    "state": "done",
+    "xp": 1849,
+    "rewards": [
+     {
+      "kind": "capacity",
+      "text": "+1 rune capacity"
+     },
+     {
+      "kind": "rune",
+      "text": "Golden Hoard",
+      "icon": "bag",
+      "color": "#e8b54a"
+     }
+    ]
+   },
+   {
+    "level": 19,
+    "state": "done",
+    "xp": 2219,
+    "rewards": [
+     {
+      "kind": "rune",
+      "text": "Loaded Dice",
+      "icon": "reroll",
+      "color": "#e8b54a"
+     }
+    ]
+   },
+   {
+    "level": 20,
+    "state": "done",
+    "xp": 2662,
+    "rewards": [
+     {
+      "kind": "rune",
+      "text": "Blood Pact",
+      "icon": "heart",
+      "color": "#e23fc6"
+     },
+     {
+      "kind": "title",
+      "text": "Ward Marshal"
+     }
+    ]
+   },
+   {
+    "level": 21,
+    "state": "now",
+    "xp": 3195,
+    "rewards": [
+     {
+      "kind": "capacity",
+      "text": "+1 rune capacity"
+     },
+     {
+      "kind": "rune",
+      "text": "Windfall",
+      "icon": "chest",
+      "color": "#e8b54a"
+     },
+     {
+      "kind": "rune",
+      "text": "Executioner",
+      "icon": "blade",
+      "color": "#4fc3a1"
+     }
+    ]
+   },
+   {
+    "level": 22,
+    "state": "next",
+    "xp": 3834,
+    "rewards": [
+     {
+      "kind": "rune",
+      "text": "Ward Battery",
+      "icon": "heart",
+      "color": "#7fa2ff"
+     }
+    ]
+   },
+   {
+    "level": 23,
+    "state": "later",
+    "xp": 4601,
+    "rewards": [
+     {
+      "kind": "rune",
+      "text": "Glass Edge",
+      "icon": "blade",
+      "color": "#e23fc6"
+     }
+    ]
+   },
+   {
+    "level": 24,
+    "state": "later",
+    "xp": 5521,
+    "rewards": [
+     {
+      "kind": "capacity",
+      "text": "+1 rune capacity"
+     },
+     {
+      "kind": "rune",
+      "text": "Field Engineer",
+      "icon": "gear",
+      "color": "#4fc3a1"
+     }
+    ]
+   },
+   {
+    "level": 25,
+    "state": "later",
+    "xp": 6625,
+    "rewards": [
+     {
+      "kind": "rune",
+      "text": "Hunger Pact",
+      "icon": "xp",
+      "color": "#e23fc6"
+     },
+     {
+      "kind": "title",
+      "text": "Legend of the Ward"
+     }
+    ]
+   },
+   {
+    "level": 26,
+    "state": "later",
+    "xp": 7950,
+    "rewards": [
+     {
+      "kind": "rune",
+      "text": "Quicksilver Pact",
+      "icon": "bolt",
+      "color": "#e23fc6"
+     }
+    ]
+   },
+   {
+    "level": 27,
+    "state": "later",
+    "xp": 9540,
+    "rewards": []
+   }
+  ],
+  "ladder": [
+   {
+    "tier": 1,
+    "state": "cleared",
+    "hp": 1,
+    "affixes": 0,
+    "enemies": 0,
+    "runs": 4,
+    "wins": 3,
+    "bestWave": 25,
+    "fastestWin": 965
+   },
+   {
+    "tier": 2,
+    "state": "cleared",
+    "hp": 1.2,
+    "affixes": 1,
+    "enemies": 0.02,
+    "runs": 3,
+    "wins": 3,
+    "bestWave": 25,
+    "fastestWin": 1041
+   },
+   {
+    "tier": 3,
+    "state": "cleared",
+    "hp": 1.47,
+    "affixes": 2,
+    "enemies": 0.04,
+    "runs": 8,
+    "wins": 3,
+    "bestWave": 25,
+    "fastestWin": 972
+   },
+   {
+    "tier": 4,
+    "state": "cleared",
+    "hp": 1.55,
+    "affixes": 3,
+    "enemies": 0.06,
+    "runs": 4,
+    "wins": 2,
+    "bestWave": 25,
+    "fastestWin": 1048
+   },
+   {
+    "tier": 5,
+    "state": "cleared",
+    "hp": 1.52,
+    "affixes": 4,
+    "enemies": 0.08,
+    "runs": 4,
+    "wins": 2,
+    "bestWave": 25,
+    "fastestWin": 1087
+   },
+   {
+    "tier": 6,
+    "state": "cleared",
+    "hp": 1.49,
+    "affixes": 5,
+    "enemies": 0.1,
+    "runs": 5,
+    "wins": 1,
+    "bestWave": 25,
+    "fastestWin": 967
+   },
+   {
+    "tier": 7,
+    "state": "cleared",
+    "hp": 1.57,
+    "affixes": 5,
+    "enemies": 0.12,
+    "runs": 2,
+    "wins": 1,
+    "bestWave": 25,
+    "fastestWin": 1109
+   },
+   {
+    "tier": 8,
+    "state": "open",
+    "hp": 1.62,
+    "affixes": 5,
+    "enemies": 0.14,
+    "runs": 2,
+    "wins": 0,
+    "bestWave": 20,
+    "fastestWin": 0
+   },
+   {
+    "tier": 9,
+    "state": "locked",
+    "hp": 1.65,
+    "affixes": 5,
+    "enemies": 0.16,
+    "runs": 0,
+    "wins": 0,
+    "bestWave": 0,
+    "fastestWin": 0
+   },
+   {
+    "tier": 10,
+    "state": "locked",
+    "hp": 1.68,
+    "affixes": 5,
+    "enemies": 0.18,
+    "runs": 0,
+    "wins": 0,
+    "bestWave": 0,
+    "fastestWin": 0
+   }
+  ],
+  "clears": [
+   {
+    "tier": 1,
+    "done": true,
+    "rewards": [
+     {
+      "kind": "hero",
+      "text": "Ilyra Venn",
+      "heroId": "ilyra"
+     },
+     {
+      "kind": "rune",
+      "text": "Smuggler's Cache",
+      "icon": "chest",
+      "color": "#e8b54a"
+     },
+     {
+      "kind": "rune",
+      "text": "Pact Broker",
+      "icon": "portal",
+      "color": "#7fa2ff"
+     },
+     {
+      "kind": "rune",
+      "text": "Fine Print",
+      "icon": "portal",
+      "color": "#7fa2ff"
+     }
+    ]
+   },
+   {
+    "tier": 2,
+    "done": true,
+    "rewards": [
+     {
+      "kind": "hero",
+      "text": "Aurel Kestrane",
+      "heroId": "aurel"
+     },
+     {
+      "kind": "rune",
+      "text": "Arms Dealer",
+      "icon": "sword",
+      "color": "#e8b54a"
+     },
+     {
+      "kind": "rune",
+      "text": "Mire",
+      "icon": "anklet",
+      "color": "#7fa2ff"
+     },
+     {
+      "kind": "rune",
+      "text": "Long Watch",
+      "icon": "range",
+      "color": "#7fa2ff"
+     },
+     {
+      "kind": "rune",
+      "text": "Gambler's Pact",
+      "icon": "reroll",
+      "color": "#e23fc6"
+     }
+    ]
+   },
+   {
+    "tier": 3,
+    "done": true,
+    "rewards": [
+     {
+      "kind": "hero",
+      "text": "Elowen Thornveil",
+      "heroId": "elowen"
+     },
+     {
+      "kind": "rune",
+      "text": "Prospector",
+      "icon": "coins",
+      "color": "#e8b54a"
+     },
+     {
+      "kind": "rune",
+      "text": "Vanguard",
+      "icon": "blade",
+      "color": "#4fc3a1"
+     }
+    ]
+   },
+   {
+    "tier": 4,
+    "done": true,
+    "rewards": [
+     {
+      "kind": "rune",
+      "text": "Bounty Board",
+      "icon": "skull",
+      "color": "#e8b54a"
+     },
+     {
+      "kind": "rune",
+      "text": "Spellweaver",
+      "icon": "mana",
+      "color": "#4fc3a1"
+     },
+     {
+      "kind": "rune",
+      "text": "Lost Maps",
+      "icon": "portal",
+      "color": "#e23fc6"
+     }
+    ]
+   },
+   {
+    "tier": 5,
+    "done": true,
+    "rewards": [
+     {
+      "kind": "rune",
+      "text": "Fence",
+      "icon": "sword",
+      "color": "#e8b54a"
+     },
+     {
+      "kind": "rune",
+      "text": "Drill Sergeant",
+      "icon": "crest",
+      "color": "#4fc3a1"
+     },
+     {
+      "kind": "rune",
+      "text": "Mending",
+      "icon": "check",
+      "color": "#7fa2ff"
+     },
+     {
+      "kind": "prestige",
+      "text": "Prestige"
+     }
+    ]
+   },
+   {
+    "tier": 6,
+    "done": true,
+    "rewards": [
+     {
+      "kind": "rune",
+      "text": "Treasure Hunter",
+      "icon": "skull",
+      "color": "#e8b54a"
+     },
+     {
+      "kind": "rune",
+      "text": "Keen Edge",
+      "icon": "crit",
+      "color": "#4fc3a1"
+     },
+     {
+      "kind": "rune",
+      "text": "Exposed Flank",
+      "icon": "skull",
+      "color": "#e23fc6"
+     }
+    ]
+   },
+   {
+    "tier": 7,
+    "done": true,
+    "rewards": [
+     {
+      "kind": "rune",
+      "text": "Overcharge",
+      "icon": "star",
+      "color": "#4fc3a1"
+     },
+     {
+      "kind": "rune",
+      "text": "Greed Pact",
+      "icon": "coins",
+      "color": "#e23fc6"
+     }
+    ]
+   },
+   {
+    "tier": 8,
+    "done": false,
+    "rewards": [
+     {
+      "kind": "rune",
+      "text": "Sentinel",
+      "icon": "spyglass",
+      "color": "#7fa2ff"
+     },
+     {
+      "kind": "rune",
+      "text": "Giant Slayer",
+      "icon": "skull",
+      "color": "#7fa2ff"
+     },
+     {
+      "kind": "rune",
+      "text": "Blood Money",
+      "icon": "heart",
+      "color": "#e23fc6"
+     }
+    ]
+   },
+   {
+    "tier": 9,
+    "done": false,
+    "rewards": [
+     {
+      "kind": "rune",
+      "text": "Rift Bargain",
+      "icon": "portal",
+      "color": "#e23fc6"
+     }
+    ]
+   },
+   {
+    "tier": 10,
+    "done": false,
+    "rewards": [
+     {
+      "kind": "rune",
+      "text": "Martyr's Oath",
+      "icon": "star",
+      "color": "#e23fc6"
+     }
+    ]
+   }
+  ],
+  "history": [
+   {
+    "at": 1797212852571,
+    "tier": 7,
+    "won": false,
+    "waves": 4,
+    "totalWaves": 25,
+    "kills": 222,
+    "damage": 118052,
+    "gold": 448,
+    "leaks": 20,
+    "seconds": 169,
+    "xp": 160,
+    "stars": 1,
+    "heroes": [
+     {
+      "heroId": "orrin",
+      "name": "Orrin Vasht",
+      "level": 4,
+      "damage": 33269
+     },
+     {
+      "heroId": "kaede",
+      "name": "Kaede Ashwind",
+      "level": 3,
+      "damage": 24198
+     },
+     {
+      "heroId": "elowen",
+      "name": "Elowen Thornveil",
+      "level": 2,
+      "damage": 18511
+     },
+     {
+      "heroId": "ilyra",
+      "name": "Ilyra Venn",
+      "level": 4,
+      "damage": 16356
+     },
+     {
+      "heroId": "hilde",
+      "name": "Hilde Varr",
+      "level": 3,
+      "damage": 14407
+     }
+    ],
+    "reason": "The citadel fell on wave 5."
+   },
+   {
+    "at": 1797205061215,
+    "tier": 8,
+    "won": false,
+    "waves": 20,
+    "totalWaves": 25,
+    "kills": 1095,
+    "damage": 586197,
+    "gold": 2360,
+    "leaks": 20,
+    "seconds": 939,
+    "xp": 900,
+    "stars": 1,
+    "heroes": [
+     {
+      "heroId": "orrin",
+      "name": "Orrin Vasht",
+      "level": 9,
+      "damage": 165453
+     },
+     {
+      "heroId": "elowen",
+      "name": "Elowen Thornveil",
+      "level": 8,
+      "damage": 131700
+     },
+     {
+      "heroId": "ilyra",
+      "name": "Ilyra Venn",
+      "level": 7,
+      "damage": 98809
+     },
+     {
+      "heroId": "hilde",
+      "name": "Hilde Varr",
+      "level": 9,
+      "damage": 96142
+     },
+     {
+      "heroId": "brann",
+      "name": "Brann Ironvow",
+      "level": 8,
+      "damage": 94093
+     }
+    ],
+    "reason": "A boss reached the citadel on wave 21."
+   },
+   {
+    "at": 1797185804128,
+    "tier": 8,
+    "won": false,
+    "waves": 14,
+    "totalWaves": 25,
+    "kills": 888,
+    "damage": 483034,
+    "gold": 1652,
+    "leaks": 20,
+    "seconds": 670,
+    "xp": 630,
+    "stars": 1,
+    "heroes": [
+     {
+      "heroId": "orrin",
+      "name": "Orrin Vasht",
+      "level": 6,
+      "damage": 118321
+     },
+     {
+      "heroId": "brann",
+      "name": "Brann Ironvow",
+      "level": 7,
+      "damage": 102339
+     },
+     {
+      "heroId": "ilyra",
+      "name": "Ilyra Venn",
+      "level": 5,
+      "damage": 83222
+     },
+     {
+      "heroId": "juno",
+      "name": "Juno Vale",
+      "level": 6,
+      "damage": 64323
+     },
+     {
+      "heroId": "kaede",
+      "name": "Kaede Ashwind",
+      "level": 7,
+      "damage": 57445
+     }
+    ],
+    "reason": "The citadel fell on wave 15."
+   },
+   {
+    "at": 1797175904005,
+    "tier": 7,
+    "won": true,
+    "waves": 25,
+    "totalWaves": 25,
+    "kills": 1336,
+    "damage": 769942,
+    "gold": 2800,
+    "leaks": 5,
+    "seconds": 1109,
+    "xp": 1600,
+    "stars": 1,
+    "heroes": [
+     {
+      "heroId": "juno",
+      "name": "Juno Vale",
+      "level": 11,
+      "damage": 212552
+     },
+     {
+      "heroId": "orrin",
+      "name": "Orrin Vasht",
+      "level": 10,
+      "damage": 182598
+     },
+     {
+      "heroId": "lysa",
+      "name": "Lysa Morrow",
+      "level": 9,
+      "damage": 156164
+     },
+     {
+      "heroId": "brann",
+      "name": "Brann Ironvow",
+      "level": 11,
+      "damage": 111267
+     },
+     {
+      "heroId": "elowen",
+      "name": "Elowen Thornveil",
+      "level": 10,
+      "damage": 107361
+     }
+    ],
+    "reason": "All 25 waves held."
+   },
+   {
+    "at": 1797161761468,
+    "tier": 6,
+    "won": true,
+    "waves": 25,
+    "totalWaves": 25,
+    "kills": 1196,
+    "damage": 637108,
+    "gold": 2650,
+    "leaks": 0,
+    "seconds": 967,
+    "xp": 1400,
+    "stars": 1,
+    "heroes": [
+     {
+      "heroId": "aurel",
+      "name": "Aurel Kestrane",
+      "level": 11,
+      "damage": 171044
+     },
+     {
+      "heroId": "kaede",
+      "name": "Kaede Ashwind",
+      "level": 10,
+      "damage": 129761
+     },
+     {
+      "heroId": "juno",
+      "name": "Juno Vale",
+      "level": 9,
+      "damage": 110545
+     },
+     {
+      "heroId": "lysa",
+      "name": "Lysa Morrow",
+      "level": 11,
+      "damage": 93370
+     },
+     {
+      "heroId": "hilde",
+      "name": "Hilde Varr",
+      "level": 10,
+      "damage": 73322
+     }
+    ],
+    "reason": "All 25 waves held."
+   },
+   {
+    "at": 1797148996874,
+    "tier": 6,
+    "won": false,
+    "waves": 17,
+    "totalWaves": 25,
+    "kills": 947,
+    "damage": 492106,
+    "gold": 1802,
+    "leaks": 20,
+    "seconds": 765,
+    "xp": 595,
+    "stars": 1,
+    "heroes": [
+     {
+      "heroId": "elowen",
+      "name": "Elowen Thornveil",
+      "level": 8,
+      "damage": 136306
+     },
+     {
+      "heroId": "kaede",
+      "name": "Kaede Ashwind",
+      "level": 7,
+      "damage": 100696
+     },
+     {
+      "heroId": "lysa",
+      "name": "Lysa Morrow",
+      "level": 6,
+      "damage": 90954
+     },
+     {
+      "heroId": "aurel",
+      "name": "Aurel Kestrane",
+      "level": 8,
+      "damage": 59432
+     },
+     {
+      "heroId": "juno",
+      "name": "Juno Vale",
+      "level": 7,
+      "damage": 57523
+     }
+    ],
+    "reason": "The citadel fell on wave 18."
+   },
+   {
+    "at": 1797130581232,
+    "tier": 6,
+    "won": false,
+    "waves": 7,
+    "totalWaves": 25,
+    "kills": 380,
+    "damage": 206697,
+    "gold": 742,
+    "leaks": 20,
+    "seconds": 299,
+    "xp": 245,
+    "stars": 1,
+    "heroes": [
+     {
+      "heroId": "juno",
+      "name": "Juno Vale",
+      "level": 5,
+      "damage": 53900
+     },
+     {
+      "heroId": "lysa",
+      "name": "Lysa Morrow",
+      "level": 4,
+      "damage": 43571
+     },
+     {
+      "heroId": "elowen",
+      "name": "Elowen Thornveil",
+      "level": 5,
+      "damage": 34996
+     },
+     {
+      "heroId": "kaede",
+      "name": "Kaede Ashwind",
+      "level": 3,
+      "damage": 32432
+     },
+     {
+      "heroId": "brann",
+      "name": "Brann Ironvow",
+      "level": 4,
+      "damage": 24088
+     }
+    ],
+    "reason": "The citadel fell on wave 8."
+   },
+   {
+    "at": 1797120556931,
+    "tier": 6,
+    "won": false,
+    "waves": 17,
+    "totalWaves": 25,
+    "kills": 809,
+    "damage": 458945,
+    "gold": 1802,
+    "leaks": 20,
+    "seconds": 765,
+    "xp": 595,
+    "stars": 1,
+    "heroes": [
+     {
+      "heroId": "lysa",
+      "name": "Lysa Morrow",
+      "level": 8,
+      "damage": 137567
+     },
+     {
+      "heroId": "elowen",
+      "name": "Elowen Thornveil",
+      "level": 6,
+      "damage": 104850
+     },
+     {
+      "heroId": "kaede",
+      "name": "Kaede Ashwind",
+      "level": 7,
+      "damage": 86389
+     },
+     {
+      "heroId": "aurel",
+      "name": "Aurel Kestrane",
+      "level": 7,
+      "damage": 68381
+     },
+     {
+      "heroId": "ilyra",
+      "name": "Ilyra Venn",
+      "level": 8,
+      "damage": 61758
+     }
+    ],
+    "reason": "The citadel fell on wave 18."
+   },
+   {
+    "at": 1797107528620,
+    "tier": 6,
+    "won": false,
+    "waves": 19,
+    "totalWaves": 25,
+    "kills": 1059,
+    "damage": 581568,
+    "gold": 2014,
+    "leaks": 20,
+    "seconds": 853,
+    "xp": 665,
+    "stars": 1,
+    "heroes": [
+     {
+      "heroId": "kaede",
+      "name": "Kaede Ashwind",
+      "level": 9,
+      "damage": 155126
+     },
+     {
+      "heroId": "brann",
+      "name": "Brann Ironvow",
+      "level": 8,
+      "damage": 110349
+     },
+     {
+      "heroId": "juno",
+      "name": "Juno Vale",
+      "level": 9,
+      "damage": 94420
+     },
+     {
+      "heroId": "elowen",
+      "name": "Elowen Thornveil",
+      "level": 7,
+      "damage": 84097
+     },
+     {
+      "heroId": "orrin",
+      "name": "Orrin Vasht",
+      "level": 8,
+      "damage": 64505
+     }
+    ],
+    "reason": "The citadel fell on wave 20."
+   },
+   {
+    "at": 1797095941771,
+    "tier": 5,
+    "won": true,
+    "waves": 25,
+    "totalWaves": 25,
+    "kills": 1177,
+    "damage": 687730,
+    "gold": 2500,
+    "leaks": 0,
+    "seconds": 1107,
+    "xp": 1200,
+    "stars": 1,
+    "heroes": [
+     {
+      "heroId": "hilde",
+      "name": "Hilde Varr",
+      "level": 10,
+      "damage": 164374
+     },
+     {
+      "heroId": "lysa",
+      "name": "Lysa Morrow",
+      "level": 9,
+      "damage": 139058
+     },
+     {
+      "heroId": "elowen",
+      "name": "Elowen Thornveil",
+      "level": 11,
+      "damage": 131621
+     },
+     {
+      "heroId": "kaede",
+      "name": "Kaede Ashwind",
+      "level": 11,
+      "damage": 87228
+     },
+     {
+      "heroId": "juno",
+      "name": "Juno Vale",
+      "level": 10,
+      "damage": 70473
+     }
+    ],
+    "reason": "All 25 waves held."
+   },
+   {
+    "at": 1797077572407,
+    "tier": 5,
+    "won": false,
+    "waves": 19,
+    "totalWaves": 25,
+    "kills": 957,
+    "damage": 527972,
+    "gold": 1900,
+    "leaks": 20,
+    "seconds": 873,
+    "xp": 570,
+    "stars": 1,
+    "heroes": [
+     {
+      "heroId": "orrin",
+      "name": "Orrin Vasht",
+      "level": 8,
+      "damage": 125478
+     },
+     {
+      "heroId": "brann",
+      "name": "Brann Ironvow",
+      "level": 9,
+      "damage": 116842
+     },
+     {
+      "heroId": "juno",
+      "name": "Juno Vale",
+      "level": 7,
+      "damage": 95594
+     },
+     {
+      "heroId": "kaede",
+      "name": "Kaede Ashwind",
+      "level": 9,
+      "damage": 64319
+     },
+     {
+      "heroId": "elowen",
+      "name": "Elowen Thornveil",
+      "level": 8,
+      "damage": 51685
+     }
+    ],
+    "reason": "The citadel fell on wave 20."
+   },
+   {
+    "at": 1797071822216,
+    "tier": 4,
+    "won": true,
+    "waves": 25,
+    "totalWaves": 25,
+    "kills": 1140,
+    "damage": 543484,
+    "gold": 2350,
+    "leaks": 4,
+    "seconds": 1048,
+    "xp": 1000,
+    "stars": 1,
+    "heroes": [
+     {
+      "heroId": "brann",
+      "name": "Brann Ironvow",
+      "level": 11,
+      "damage": 153532
+     },
+     {
+      "heroId": "lysa",
+      "name": "Lysa Morrow",
+      "level": 9,
+      "damage": 124645
+     },
+     {
+      "heroId": "orrin",
+      "name": "Orrin Vasht",
+      "level": 10,
+      "damage": 109653
+     },
+     {
+      "heroId": "juno",
+      "name": "Juno Vale",
+      "level": 10,
+      "damage": 81913
+     },
+     {
+      "heroId": "ilyra",
+      "name": "Ilyra Venn",
+      "level": 11,
+      "damage": 73741
+     }
+    ],
+    "reason": "All 25 waves held."
+   },
+   {
+    "at": 1797053922882,
+    "tier": 4,
+    "won": false,
+    "waves": 4,
+    "totalWaves": 25,
+    "kills": 173,
+    "damage": 81161,
+    "gold": 376,
+    "leaks": 20,
+    "seconds": 171,
+    "xp": 100,
+    "stars": 1,
+    "heroes": [
+     {
+      "heroId": "ilyra",
+      "name": "Ilyra Venn",
+      "level": 4,
+      "damage": 21146
+     },
+     {
+      "heroId": "aurel",
+      "name": "Aurel Kestrane",
+      "level": 2,
+      "damage": 19326
+     },
+     {
+      "heroId": "juno",
+      "name": "Juno Vale",
+      "level": 3,
+      "damage": 16811
+     },
+     {
+      "heroId": "orrin",
+      "name": "Orrin Vasht",
+      "level": 4,
+      "damage": 13136
+     },
+     {
+      "heroId": "hilde",
+      "name": "Hilde Varr",
+      "level": 3,
+      "damage": 10742
+     }
+    ],
+    "reason": "The citadel fell on wave 5."
+   },
+   {
+    "at": 1797047803531,
+    "tier": 3,
+    "won": true,
+    "waves": 25,
+    "totalWaves": 25,
+    "kills": 1136,
+    "damage": 549958,
+    "gold": 2200,
+    "leaks": 4,
+    "seconds": 1190,
+    "xp": 800,
+    "stars": 1,
+    "heroes": [
+     {
+      "heroId": "elowen",
+      "name": "Elowen Thornveil",
+      "level": 11,
+      "damage": 123434
+     },
+     {
+      "heroId": "aurel",
+      "name": "Aurel Kestrane",
+      "level": 10,
+      "damage": 111008
+     },
+     {
+      "heroId": "ilyra",
+      "name": "Ilyra Venn",
+      "level": 9,
+      "damage": 94153
+     },
+     {
+      "heroId": "juno",
+      "name": "Juno Vale",
+      "level": 11,
+      "damage": 78734
+     },
+     {
+      "heroId": "orrin",
+      "name": "Orrin Vasht",
+      "level": 10,
+      "damage": 69482
+     }
+    ],
+    "reason": "All 25 waves held."
+   },
+   {
+    "at": 1797032379705,
+    "tier": 3,
+    "won": false,
+    "waves": 16,
+    "totalWaves": 25,
+    "kills": 681,
+    "damage": 321513,
+    "gold": 1408,
+    "leaks": 20,
+    "seconds": 614,
+    "xp": 320,
+    "stars": 1,
+    "heroes": [
+     {
+      "heroId": "brann",
+      "name": "Brann Ironvow",
+      "level": 8,
+      "damage": 99979
+     },
+     {
+      "heroId": "lysa",
+      "name": "Lysa Morrow",
+      "level": 7,
+      "damage": 70240
+     },
+     {
+      "heroId": "aurel",
+      "name": "Aurel Kestrane",
+      "level": 6,
+      "damage": 66356
+     },
+     {
+      "heroId": "hilde",
+      "name": "Hilde Varr",
+      "level": 8,
+      "damage": 50915
+     },
+     {
+      "heroId": "juno",
+      "name": "Juno Vale",
+      "level": 7,
+      "damage": 34023
+     }
+    ],
+    "reason": "The citadel fell on wave 17."
+   },
+   {
+    "at": 1797027089240,
+    "tier": 3,
+    "won": false,
+    "waves": 17,
+    "totalWaves": 25,
+    "kills": 765,
+    "damage": 351346,
+    "gold": 1496,
+    "leaks": 20,
+    "seconds": 731,
+    "xp": 340,
+    "stars": 1,
+    "heroes": [
+     {
+      "heroId": "kaede",
+      "name": "Kaede Ashwind",
+      "level": 8,
+      "damage": 92540
+     },
+     {
+      "heroId": "ilyra",
+      "name": "Ilyra Venn",
+      "level": 7,
+      "damage": 74108
+     },
+     {
+      "heroId": "lysa",
+      "name": "Lysa Morrow",
+      "level": 8,
+      "damage": 60730
+     },
+     {
+      "heroId": "juno",
+      "name": "Juno Vale",
+      "level": 6,
+      "damage": 53927
+     },
+     {
+      "heroId": "hilde",
+      "name": "Hilde Varr",
+      "level": 7,
+      "damage": 42238
+     }
+    ],
+    "reason": "The citadel fell on wave 18."
+   },
+   {
+    "at": 1797017833766,
+    "tier": 3,
+    "won": false,
+    "waves": 17,
+    "totalWaves": 25,
+    "kills": 712,
+    "damage": 393355,
+    "gold": 1496,
+    "leaks": 20,
+    "seconds": 706,
+    "xp": 340,
+    "stars": 1,
+    "heroes": [
+     {
+      "heroId": "hilde",
+      "name": "Hilde Varr",
+      "level": 8,
+      "damage": 105374
+     },
+     {
+      "heroId": "brann",
+      "name": "Brann Ironvow",
+      "level": 7,
+      "damage": 85866
+     },
+     {
+      "heroId": "ilyra",
+      "name": "Ilyra Venn",
+      "level": 6,
+      "damage": 68704
+     },
+     {
+      "heroId": "orrin",
+      "name": "Orrin Vasht",
+      "level": 8,
+      "damage": 58312
+     },
+     {
+      "heroId": "juno",
+      "name": "Juno Vale",
+      "level": 7,
+      "damage": 44254
+     }
+    ],
+    "reason": "The citadel fell on wave 18."
+   },
+   {
+    "at": 1797010226075,
+    "tier": 3,
+    "won": false,
+    "waves": 11,
+    "totalWaves": 25,
+    "kills": 456,
+    "damage": 190912,
+    "gold": 968,
+    "leaks": 20,
+    "seconds": 436,
+    "xp": 220,
+    "stars": 1,
+    "heroes": [
+     {
+      "heroId": "ilyra",
+      "name": "Ilyra Venn",
+      "level": 6,
+      "damage": 56075
+     },
+     {
+      "heroId": "orrin",
+      "name": "Orrin Vasht",
+      "level": 5,
+      "damage": 41005
+     },
+     {
+      "heroId": "brann",
+      "name": "Brann Ironvow",
+      "level": 4,
+      "damage": 39788
+     },
+     {
+      "heroId": "juno",
+      "name": "Juno Vale",
+      "level": 6,
+      "damage": 29625
+     },
+     {
+      "heroId": "lysa",
+      "name": "Lysa Morrow",
+      "level": 5,
+      "damage": 24419
+     }
+    ],
+    "reason": "The citadel fell on wave 12."
+   },
+   {
+    "at": 1796994545704,
+    "tier": 2,
+    "won": true,
+    "waves": 25,
+    "totalWaves": 25,
+    "kills": 1099,
+    "damage": 534308,
+    "gold": 2050,
+    "leaks": 5,
+    "seconds": 1118,
+    "xp": 600,
+    "stars": 1,
+    "heroes": [
+     {
+      "heroId": "kaede",
+      "name": "Kaede Ashwind",
+      "level": 11,
+      "damage": 141934
+     },
+     {
+      "heroId": "juno",
+      "name": "Juno Vale",
+      "level": 10,
+      "damage": 121555
+     },
+     {
+      "heroId": "hilde",
+      "name": "Hilde Varr",
+      "level": 9,
+      "damage": 80925
+     },
+     {
+      "heroId": "orrin",
+      "name": "Orrin Vasht",
+      "level": 11,
+      "damage": 63279
+     },
+     {
+      "heroId": "brann",
+      "name": "Brann Ironvow",
+      "level": 10,
+      "damage": 53637
+     }
+    ],
+    "reason": "All 25 waves held."
+   },
+   {
+    "at": 1796985253013,
+    "tier": 1,
+    "won": true,
+    "waves": 25,
+    "totalWaves": 25,
+    "kills": 917,
+    "damage": 331802,
+    "gold": 1900,
+    "leaks": 0,
+    "seconds": 1092,
+    "xp": 400,
+    "stars": 1,
+    "heroes": [
+     {
+      "heroId": "ilyra",
+      "name": "Ilyra Venn",
+      "level": 11,
+      "damage": 89472
+     },
+     {
+      "heroId": "juno",
+      "name": "Juno Vale",
+      "level": 10,
+      "damage": 81481
+     },
+     {
+      "heroId": "kaede",
+      "name": "Kaede Ashwind",
+      "level": 9,
+      "damage": 65627
+     },
+     {
+      "heroId": "hilde",
+      "name": "Hilde Varr",
+      "level": 11,
+      "damage": 54349
+     },
+     {
+      "heroId": "brann",
+      "name": "Brann Ironvow",
+      "level": 10,
+      "damage": 40873
+     }
+    ],
+    "reason": "All 25 waves held."
+   }
+  ],
+  "highestCleared": 7,
+  "prestige": {
+   "stars": 1,
+   "maxStars": 5,
+   "needCleared": 5,
+   "blocker": null
+  },
+  "runes": {
+   "capacity": 12,
+   "used": 8,
+   "free": 4,
+   "owned": 57,
+   "total": 75,
+   "equipped": [
+    "war-chest",
+    "drillmaster",
+    "stone-ward",
+    "debt-pact",
+    "scavenger",
+    "haggler",
+    "interest",
+    "bounty-board"
+   ],
+   "nextCapacity": 24,
+   "schools": [
+    {
+     "id": "coffers",
+     "name": "Coffers",
+     "color": "#e8b54a",
+     "runes": [
+      {
+       "id": "war-chest",
+       "name": "War Chest",
+       "icon": "coins",
+       "color": "#e8b54a",
+       "cost": 1,
+       "text": "+15 starting gold.",
+       "drawback": null,
+       "owned": true,
+       "equipped": true,
+       "unlock": "Owned from the start.",
+       "block": null
+      },
+      {
+       "id": "haggler",
+       "name": "Haggler",
+       "icon": "reroll",
+       "color": "#e8b54a",
+       "cost": 1,
+       "text": "+1 free reroll in each prep phase.",
+       "drawback": null,
+       "owned": true,
+       "equipped": true,
+       "unlock": "Owned from the start.",
+       "block": null
+      },
+      {
+       "id": "interest",
+       "name": "Interest",
+       "icon": "bag",
+       "color": "#e8b54a",
+       "cost": 2,
+       "text": "+5% interest on unspent gold after each wave (at most 10).",
+       "drawback": null,
+       "owned": true,
+       "equipped": true,
+       "unlock": "Reach account level 4.",
+       "block": null
+      },
+      {
+       "id": "recruiter",
+       "name": "Recruiter",
+       "icon": "flag",
+       "color": "#e8b54a",
+       "cost": 1,
+       "text": "-10% Tavern prices.",
+       "drawback": null,
+       "owned": true,
+       "equipped": false,
+       "unlock": "Reach account level 8.",
+       "block": null
+      },
+      {
+       "id": "arms-dealer",
+       "name": "Arms Dealer",
+       "icon": "sword",
+       "color": "#e8b54a",
+       "cost": 1,
+       "text": "-12% Armoury prices.",
+       "drawback": null,
+       "owned": true,
+       "equipped": false,
+       "unlock": "Clear Adventure 2.",
+       "block": null
+      },
+      {
+       "id": "quartermaster",
+       "name": "Quartermaster",
+       "icon": "chest",
+       "color": "#e8b54a",
+       "cost": 2,
+       "text": "+1 random Common item in the stash at the start.",
+       "drawback": null,
+       "owned": true,
+       "equipped": false,
+       "unlock": "Reach account level 13.",
+       "block": null
+      },
+      {
+       "id": "bounty-board",
+       "name": "Bounty Board",
+       "icon": "skull",
+       "color": "#e8b54a",
+       "cost": 2,
+       "text": "+40% gold from elites and bosses.",
+       "drawback": null,
+       "owned": true,
+       "equipped": true,
+       "unlock": "Clear Adventure 4.",
+       "block": null
+      },
+      {
+       "id": "loaded-dice",
+       "name": "Loaded Dice",
+       "icon": "reroll",
+       "color": "#e8b54a",
+       "cost": 1,
+       "text": "+2 free rerolls in each prep phase.",
+       "drawback": null,
+       "owned": true,
+       "equipped": false,
+       "unlock": "Reach account level 19.",
+       "block": null
+      },
+      {
+       "id": "treasury",
+       "name": "Treasury",
+       "icon": "coins",
+       "color": "#e8b54a",
+       "cost": 3,
+       "text": "+35 starting gold. +5% interest on unspent gold after each wave (at most 15).",
+       "drawback": null,
+       "owned": false,
+       "equipped": false,
+       "unlock": "Earn prestige star 2.",
+       "block": "Earn prestige star 2."
+      },
+      {
+       "id": "scavenger",
+       "name": "Scavenger",
+       "icon": "bag",
+       "color": "#e8b54a",
+       "cost": 1,
+       "text": "+60% item drop chance.",
+       "drawback": "+10% Armoury prices.",
+       "owned": true,
+       "equipped": true,
+       "unlock": "Owned from the start.",
+       "block": null
+      },
+      {
+       "id": "bargain-bin",
+       "name": "Bargain Bin",
+       "icon": "reroll",
+       "color": "#e8b54a",
+       "cost": 1,
+       "text": "-50% reroll prices.",
+       "drawback": "+5% Armoury prices.",
+       "owned": true,
+       "equipped": false,
+       "unlock": "Reach account level 6.",
+       "block": null
+      },
+      {
+       "id": "tax-collector",
+       "name": "Tax Collector",
+       "icon": "coins",
+       "color": "#e8b54a",
+       "cost": 1,
+       "text": "+12% gold for a cleared wave.",
+       "drawback": "+20% Train prices.",
+       "owned": true,
+       "equipped": false,
+       "unlock": "Reach account level 9.",
+       "block": null
+      },
+      {
+       "id": "smugglers-cache",
+       "name": "Smuggler's Cache",
+       "icon": "chest",
+       "color": "#e8b54a",
+       "cost": 1,
+       "text": "+2 random Common items in the stash at the start.",
+       "drawback": "-40 starting gold.",
+       "owned": true,
+       "equipped": false,
+       "unlock": "Clear Adventure 1.",
+       "block": null
+      },
+      {
+       "id": "muster-roll",
+       "name": "Muster Roll",
+       "icon": "flag",
+       "color": "#e8b54a",
+       "cost": 1,
+       "text": "-40% Command prices.",
+       "drawback": "+10% Tavern prices.",
+       "owned": true,
+       "equipped": false,
+       "unlock": "Reach account level 12.",
+       "block": null
+      },
+      {
+       "id": "prospector",
+       "name": "Prospector",
+       "icon": "coins",
+       "color": "#e8b54a",
+       "cost": 2,
+       "text": "+20% gold from every kill.",
+       "drawback": "-10% hero XP.",
+       "owned": true,
+       "equipped": false,
+       "unlock": "Clear Adventure 3.",
+       "block": null
+      },
+      {
+       "id": "golden-hoard",
+       "name": "Golden Hoard",
+       "icon": "bag",
+       "color": "#e8b54a",
+       "cost": 2,
+       "text": "+10% interest on unspent gold after each wave (at most 20).",
+       "drawback": "+50% reroll prices.",
+       "owned": true,
+       "equipped": false,
+       "unlock": "Reach account level 18.",
+       "block": null
+      },
+      {
+       "id": "fence",
+       "name": "Fence",
+       "icon": "sword",
+       "color": "#e8b54a",
+       "cost": 1,
+       "text": "-20% Armoury prices.",
+       "drawback": "-40% item drop chance.",
+       "owned": true,
+       "equipped": false,
+       "unlock": "Clear Adventure 5.",
+       "block": null
+      },
+      {
+       "id": "treasure-hunter",
+       "name": "Treasure Hunter",
+       "icon": "skull",
+       "color": "#e8b54a",
+       "cost": 1,
+       "text": "+75% gold from elites and bosses.",
+       "drawback": "+5% HP for elites and bosses.",
+       "owned": true,
+       "equipped": false,
+       "unlock": "Clear Adventure 6.",
+       "block": null
+      },
+      {
+       "id": "windfall",
+       "name": "Windfall",
+       "icon": "chest",
+       "color": "#e8b54a",
+       "cost": 2,
+       "text": "+100 starting gold.",
+       "drawback": "-25% gold for a cleared wave.",
+       "owned": true,
+       "equipped": false,
+       "unlock": "Reach account level 21.",
+       "block": null
+      },
+      {
+       "id": "royal-charter",
+       "name": "Royal Charter",
+       "icon": "crest",
+       "color": "#e8b54a",
+       "cost": 3,
+       "text": "-10% Tavern prices. -15% Command prices.",
+       "drawback": null,
+       "owned": false,
+       "equipped": false,
+       "unlock": "Earn prestige star 3.",
+       "block": "Earn prestige star 3."
+      }
+     ]
+    },
+    {
+     "id": "command",
+     "name": "Command",
+     "color": "#4fc3a1",
+     "runes": [
+      {
+       "id": "drillmaster",
+       "name": "Drillmaster",
+       "icon": "xp",
+       "color": "#4fc3a1",
+       "cost": 1,
+       "text": "+8% hero XP.",
+       "drawback": null,
+       "owned": true,
+       "equipped": true,
+       "unlock": "Owned from the start.",
+       "block": null
+      },
+      {
+       "id": "swift-builder",
+       "name": "Swift Builder",
+       "icon": "move",
+       "color": "#4fc3a1",
+       "cost": 1,
+       "text": "+25% Builder speed (walking and building).",
+       "drawback": null,
+       "owned": true,
+       "equipped": false,
+       "unlock": "Reach account level 2.",
+       "block": null
+      },
+      {
+       "id": "field-marshal",
+       "name": "Field Marshal",
+       "icon": "crest",
+       "color": "#4fc3a1",
+       "cost": 2,
+       "text": "+1 starting Command.",
+       "drawback": null,
+       "owned": true,
+       "equipped": false,
+       "unlock": "Reach account level 7.",
+       "block": null
+      },
+      {
+       "id": "drill-yard",
+       "name": "Drill Yard",
+       "icon": "scroll",
+       "color": "#4fc3a1",
+       "cost": 1,
+       "text": "-12% Train prices.",
+       "drawback": null,
+       "owned": true,
+       "equipped": false,
+       "unlock": "Reach account level 10.",
+       "block": null
+      },
+      {
+       "id": "vanguard",
+       "name": "Vanguard",
+       "icon": "blade",
+       "color": "#4fc3a1",
+       "cost": 2,
+       "text": "+6% attack damage.",
+       "drawback": null,
+       "owned": true,
+       "equipped": false,
+       "unlock": "Clear Adventure 3.",
+       "block": null
+      },
+      {
+       "id": "quickdraw",
+       "name": "Quickdraw",
+       "icon": "bolt",
+       "color": "#4fc3a1",
+       "cost": 2,
+       "text": "+6% attack speed.",
+       "drawback": null,
+       "owned": true,
+       "equipped": false,
+       "unlock": "Reach account level 14.",
+       "block": null
+      },
+      {
+       "id": "arcanum",
+       "name": "Arcanum",
+       "icon": "mana",
+       "color": "#4fc3a1",
+       "cost": 2,
+       "text": "+15% mana regeneration.",
+       "drawback": null,
+       "owned": true,
+       "equipped": false,
+       "unlock": "Reach account level 17.",
+       "block": null
+      },
+      {
+       "id": "keen-edge",
+       "name": "Keen Edge",
+       "icon": "crit",
+       "color": "#4fc3a1",
+       "cost": 2,
+       "text": "+5% critical chance.",
+       "drawback": null,
+       "owned": true,
+       "equipped": false,
+       "unlock": "Clear Adventure 6.",
+       "block": null
+      },
+      {
+       "id": "warlord",
+       "name": "Warlord",
+       "icon": "crest",
+       "color": "#4fc3a1",
+       "cost": 3,
+       "text": "+8% attack damage. +10% hero XP.",
+       "drawback": null,
+       "owned": false,
+       "equipped": false,
+       "unlock": "Earn prestige star 3.",
+       "block": "Earn prestige star 3."
+      },
+      {
+       "id": "forced-march",
+       "name": "Forced March",
+       "icon": "move",
+       "color": "#4fc3a1",
+       "cost": 1,
+       "text": "+50% Builder speed (walking and building).",
+       "drawback": "-5% attack speed.",
+       "owned": true,
+       "equipped": false,
+       "unlock": "Reach account level 3.",
+       "block": null
+      },
+      {
+       "id": "veteran-recruits",
+       "name": "Veteran Recruits",
+       "icon": "xp",
+       "color": "#4fc3a1",
+       "cost": 1,
+       "text": "+1 level for every hero hired at the Tavern.",
+       "drawback": "+15% Tavern prices.",
+       "owned": true,
+       "equipped": false,
+       "unlock": "Reach account level 6.",
+       "block": null
+      },
+      {
+       "id": "bloodlust",
+       "name": "Bloodlust",
+       "icon": "bolt",
+       "color": "#4fc3a1",
+       "cost": 1,
+       "text": "+12% attack speed.",
+       "drawback": "-0.3 range.",
+       "owned": true,
+       "equipped": false,
+       "unlock": "Reach account level 9.",
+       "block": null
+      },
+      {
+       "id": "killer-instinct",
+       "name": "Killer Instinct",
+       "icon": "crit",
+       "color": "#4fc3a1",
+       "cost": 1,
+       "text": "+12% critical chance.",
+       "drawback": "-4% attack damage.",
+       "owned": true,
+       "equipped": false,
+       "unlock": "Reach account level 12.",
+       "block": null
+      },
+      {
+       "id": "quick-study",
+       "name": "Quick Study",
+       "icon": "scroll",
+       "color": "#4fc3a1",
+       "cost": 1,
+       "text": "+20% hero XP.",
+       "drawback": "+25% Train prices.",
+       "owned": true,
+       "equipped": false,
+       "unlock": "Reach account level 15.",
+       "block": null
+      },
+      {
+       "id": "executioner",
+       "name": "Executioner",
+       "icon": "blade",
+       "color": "#4fc3a1",
+       "cost": 1,
+       "text": "+0.3 critical multiplier.",
+       "drawback": "-10% mana regeneration.",
+       "owned": true,
+       "equipped": false,
+       "unlock": "Reach account level 21.",
+       "block": null
+      },
+      {
+       "id": "field-engineer",
+       "name": "Field Engineer",
+       "icon": "gear",
+       "color": "#4fc3a1",
+       "cost": 1,
+       "text": "-60% prices to move a hero. +25% Builder speed.",
+       "drawback": null,
+       "owned": false,
+       "equipped": false,
+       "unlock": "Reach account level 24.",
+       "block": "Reach account level 24."
+      },
+      {
+       "id": "spellweaver",
+       "name": "Spellweaver",
+       "icon": "mana",
+       "color": "#4fc3a1",
+       "cost": 1,
+       "text": "+40% mana regeneration.",
+       "drawback": "-4% attack damage.",
+       "owned": true,
+       "equipped": false,
+       "unlock": "Clear Adventure 4.",
+       "block": null
+      },
+      {
+       "id": "drill-sergeant",
+       "name": "Drill Sergeant",
+       "icon": "crest",
+       "color": "#4fc3a1",
+       "cost": 1,
+       "text": "-30% Train prices.",
+       "drawback": "-8% hero XP.",
+       "owned": true,
+       "equipped": false,
+       "unlock": "Clear Adventure 5.",
+       "block": null
+      },
+      {
+       "id": "overcharge",
+       "name": "Overcharge",
+       "icon": "star",
+       "color": "#4fc3a1",
+       "cost": 2,
+       "text": "+25% ability power.",
+       "drawback": "-15% mana regeneration.",
+       "owned": true,
+       "equipped": false,
+       "unlock": "Clear Adventure 7.",
+       "block": null
+      }
+     ]
+    },
+    {
+     "id": "ward",
+     "name": "Ward",
+     "color": "#7fa2ff",
+     "runes": [
+      {
+       "id": "stone-ward",
+       "name": "Stone Ward",
+       "icon": "heart",
+       "color": "#7fa2ff",
+       "cost": 1,
+       "text": "+3 starting lives.",
+       "drawback": null,
+       "owned": true,
+       "equipped": true,
+       "unlock": "Owned from the start.",
+       "block": null
+      },
+      {
+       "id": "pact-broker",
+       "name": "Pact Broker",
+       "icon": "portal",
+       "color": "#7fa2ff",
+       "cost": 1,
+       "text": "+12% contract rewards.",
+       "drawback": null,
+       "owned": true,
+       "equipped": false,
+       "unlock": "Clear Adventure 1.",
+       "block": null
+      },
+      {
+       "id": "watchtower",
+       "name": "Watchtower",
+       "icon": "range",
+       "color": "#7fa2ff",
+       "cost": 2,
+       "text": "+0.25 range.",
+       "drawback": null,
+       "owned": true,
+       "equipped": false,
+       "unlock": "Reach account level 5.",
+       "block": null
+      },
+      {
+       "id": "bulwark",
+       "name": "Bulwark",
+       "icon": "shield",
+       "color": "#7fa2ff",
+       "cost": 2,
+       "text": "3 leaks cost no lives (the first, never a boss).",
+       "drawback": null,
+       "owned": true,
+       "equipped": false,
+       "unlock": "Reach account level 11.",
+       "block": null
+      },
+      {
+       "id": "mending",
+       "name": "Mending",
+       "icon": "check",
+       "color": "#7fa2ff",
+       "cost": 2,
+       "text": "+1 life after every fifth wave.",
+       "drawback": null,
+       "owned": true,
+       "equipped": false,
+       "unlock": "Clear Adventure 5.",
+       "block": null
+      },
+      {
+       "id": "concussion",
+       "name": "Concussion",
+       "icon": "anklet",
+       "color": "#7fa2ff",
+       "cost": 1,
+       "text": "+15% stun and knockback power.",
+       "drawback": null,
+       "owned": true,
+       "equipped": false,
+       "unlock": "Reach account level 16.",
+       "block": null
+      },
+      {
+       "id": "ward-battery",
+       "name": "Ward Battery",
+       "icon": "heart",
+       "color": "#7fa2ff",
+       "cost": 1,
+       "text": "+2 starting lives. 1 leak costs no lives (the first, never a boss).",
+       "drawback": null,
+       "owned": false,
+       "equipped": false,
+       "unlock": "Reach account level 22.",
+       "block": "Reach account level 22."
+      },
+      {
+       "id": "sentinel",
+       "name": "Sentinel",
+       "icon": "spyglass",
+       "color": "#7fa2ff",
+       "cost": 3,
+       "text": "+0.4 range.",
+       "drawback": null,
+       "owned": false,
+       "equipped": false,
+       "unlock": "Clear Adventure 8.",
+       "block": "Clear Adventure 8."
+      },
+      {
+       "id": "bastion",
+       "name": "Bastion",
+       "icon": "shield",
+       "color": "#7fa2ff",
+       "cost": 3,
+       "text": "+5 starting lives. 2 leaks cost no lives (the first, never a boss).",
+       "drawback": null,
+       "owned": true,
+       "equipped": false,
+       "unlock": "Earn prestige star 1.",
+       "block": null
+      },
+      {
+       "id": "last-stand",
+       "name": "Last Stand",
+       "icon": "heart",
+       "color": "#7fa2ff",
+       "cost": 1,
+       "text": "+8 starting lives.",
+       "drawback": "-5% gold from every kill.",
+       "owned": true,
+       "equipped": false,
+       "unlock": "Reach account level 8.",
+       "block": null
+      },
+      {
+       "id": "insurance",
+       "name": "Insurance",
+       "icon": "shield",
+       "color": "#7fa2ff",
+       "cost": 1,
+       "text": "2 leaks cost no lives (the first, never a boss).",
+       "drawback": "-20 starting gold.",
+       "owned": true,
+       "equipped": false,
+       "unlock": "Reach account level 9.",
+       "block": null
+      },
+      {
+       "id": "pathfinder",
+       "name": "Pathfinder",
+       "icon": "spyglass",
+       "color": "#7fa2ff",
+       "cost": 1,
+       "text": "+15% expedition success chance.",
+       "drawback": null,
+       "owned": true,
+       "equipped": false,
+       "unlock": "Reach account level 10.",
+       "block": null
+      },
+      {
+       "id": "sunder",
+       "name": "Sunder",
+       "icon": "gloves",
+       "color": "#7fa2ff",
+       "cost": 2,
+       "text": "-3 enemy armour.",
+       "drawback": "+5% enemy speed.",
+       "owned": true,
+       "equipped": false,
+       "unlock": "Reach account level 14.",
+       "block": null
+      },
+      {
+       "id": "fine-print",
+       "name": "Fine Print",
+       "icon": "portal",
+       "color": "#7fa2ff",
+       "cost": 1,
+       "text": "+30% contract rewards.",
+       "drawback": "+15% enemies in every contract.",
+       "owned": true,
+       "equipped": false,
+       "unlock": "Clear Adventure 1.",
+       "block": null
+      },
+      {
+       "id": "mire",
+       "name": "Mire",
+       "icon": "anklet",
+       "color": "#7fa2ff",
+       "cost": 2,
+       "text": "-8% enemy speed.",
+       "drawback": "+4% enemy HP.",
+       "owned": true,
+       "equipped": false,
+       "unlock": "Clear Adventure 2.",
+       "block": null
+      },
+      {
+       "id": "long-watch",
+       "name": "Long Watch",
+       "icon": "range",
+       "color": "#7fa2ff",
+       "cost": 1,
+       "text": "+0.4 range.",
+       "drawback": "-8% attack speed.",
+       "owned": true,
+       "equipped": false,
+       "unlock": "Clear Adventure 2.",
+       "block": null
+      },
+      {
+       "id": "giant-slayer",
+       "name": "Giant Slayer",
+       "icon": "skull",
+       "color": "#7fa2ff",
+       "cost": 1,
+       "text": "-20% HP for elites and bosses.",
+       "drawback": "+3% enemy speed.",
+       "owned": false,
+       "equipped": false,
+       "unlock": "Clear Adventure 8.",
+       "block": "Clear Adventure 8."
+      },
+      {
+       "id": "warding-glyphs",
+       "name": "Warding Glyphs",
+       "icon": "shield",
+       "color": "#7fa2ff",
+       "cost": 3,
+       "text": "-1 enemy armour. -4% enemy speed.",
+       "drawback": null,
+       "owned": false,
+       "equipped": false,
+       "unlock": "Earn prestige star 2.",
+       "block": "Earn prestige star 2."
+      }
+     ]
+    },
+    {
+     "id": "rift",
+     "name": "Pacts",
+     "color": "#e23fc6",
+     "runes": [
+      {
+       "id": "rift-bargain",
+       "name": "Rift Bargain",
+       "icon": "portal",
+       "color": "#e23fc6",
+       "cost": 0,
+       "text": "+60 starting gold.",
+       "drawback": "+8% enemy HP.",
+       "owned": false,
+       "equipped": false,
+       "unlock": "Clear Adventure 9.",
+       "block": "Clear Adventure 9."
+      },
+      {
+       "id": "greed-pact",
+       "name": "Greed Pact",
+       "icon": "coins",
+       "color": "#e23fc6",
+       "cost": 1,
+       "text": "+25% gold from every kill.",
+       "drawback": "+12% enemy HP.",
+       "owned": true,
+       "equipped": false,
+       "unlock": "Clear Adventure 7.",
+       "block": null
+      },
+      {
+       "id": "glass-edge",
+       "name": "Glass Edge",
+       "icon": "blade",
+       "color": "#e23fc6",
+       "cost": 1,
+       "text": "+15% attack damage.",
+       "drawback": "+20% Tavern prices.",
+       "owned": false,
+       "equipped": false,
+       "unlock": "Reach account level 23.",
+       "block": "Reach account level 23."
+      },
+      {
+       "id": "oath-of-haste",
+       "name": "Oath of Haste",
+       "icon": "bolt",
+       "color": "#e23fc6",
+       "cost": 1,
+       "text": "+15% attack speed.",
+       "drawback": "-35% Builder speed.",
+       "owned": false,
+       "equipped": false,
+       "unlock": "Earn prestige star 4.",
+       "block": "Earn prestige star 4."
+      },
+      {
+       "id": "martyr",
+       "name": "Martyr's Oath",
+       "icon": "star",
+       "color": "#e23fc6",
+       "cost": 1,
+       "text": "+25% attack damage.",
+       "drawback": "-10 starting lives.",
+       "owned": false,
+       "equipped": false,
+       "unlock": "Clear Adventure 10.",
+       "block": "Clear Adventure 10."
+      },
+      {
+       "id": "blood-pact",
+       "name": "Blood Pact",
+       "icon": "heart",
+       "color": "#e23fc6",
+       "cost": -1,
+       "text": "+1 capacity.",
+       "drawback": "-6 starting lives.",
+       "owned": true,
+       "equipped": false,
+       "unlock": "Reach account level 20.",
+       "block": null
+      },
+      {
+       "id": "hunger-pact",
+       "name": "Hunger Pact",
+       "icon": "xp",
+       "color": "#e23fc6",
+       "cost": -2,
+       "text": "+2 capacity.",
+       "drawback": "-20% hero XP. +20% Train prices.",
+       "owned": false,
+       "equipped": false,
+       "unlock": "Reach account level 25.",
+       "block": "Reach account level 25."
+      },
+      {
+       "id": "void-pact",
+       "name": "Void Pact",
+       "icon": "skull",
+       "color": "#e23fc6",
+       "cost": -3,
+       "text": "+3 capacity.",
+       "drawback": "+15% enemy HP.",
+       "owned": false,
+       "equipped": false,
+       "unlock": "Earn prestige star 5.",
+       "block": "Earn prestige star 5."
+      },
+      {
+       "id": "debt-pact",
+       "name": "Debt Pact",
+       "icon": "coins",
+       "color": "#e23fc6",
+       "cost": -1,
+       "text": "+1 capacity.",
+       "drawback": "-30 starting gold.",
+       "owned": true,
+       "equipped": true,
+       "unlock": "Owned from the start.",
+       "block": null
+      },
+      {
+       "id": "war-council",
+       "name": "War Council",
+       "icon": "crest",
+       "color": "#e23fc6",
+       "cost": 0,
+       "text": "+1 starting Command. -30% Command prices.",
+       "drawback": "-3 starting lives.",
+       "owned": true,
+       "equipped": false,
+       "unlock": "Reach account level 3.",
+       "block": null
+      },
+      {
+       "id": "iron-tide",
+       "name": "Iron Tide",
+       "icon": "shield",
+       "color": "#e23fc6",
+       "cost": -1,
+       "text": "+1 capacity.",
+       "drawback": "+1 enemy armour.",
+       "owned": true,
+       "equipped": false,
+       "unlock": "Reach account level 13.",
+       "block": null
+      },
+      {
+       "id": "quicksilver-pact",
+       "name": "Quicksilver Pact",
+       "icon": "bolt",
+       "color": "#e23fc6",
+       "cost": 1,
+       "text": "+15% attack speed.",
+       "drawback": "+30% Tavern prices.",
+       "owned": false,
+       "equipped": false,
+       "unlock": "Reach account level 26.",
+       "block": "Reach account level 26."
+      },
+      {
+       "id": "doomsayer",
+       "name": "Doomsayer",
+       "icon": "skull",
+       "color": "#e23fc6",
+       "cost": -2,
+       "text": "+2 capacity.",
+       "drawback": "+5% enemy speed.",
+       "owned": false,
+       "equipped": false,
+       "unlock": "Reach account level 28.",
+       "block": "Reach account level 28."
+      },
+      {
+       "id": "gamblers-pact",
+       "name": "Gambler's Pact",
+       "icon": "reroll",
+       "color": "#e23fc6",
+       "cost": -1,
+       "text": "+1 capacity.",
+       "drawback": "+15% Armoury prices. +15% reroll prices.",
+       "owned": true,
+       "equipped": false,
+       "unlock": "Clear Adventure 2.",
+       "block": null
+      },
+      {
+       "id": "lost-maps",
+       "name": "Lost Maps",
+       "icon": "portal",
+       "color": "#e23fc6",
+       "cost": -1,
+       "text": "+1 capacity.",
+       "drawback": "-20% expedition success chance. -5% contract rewards.",
+       "owned": true,
+       "equipped": false,
+       "unlock": "Clear Adventure 4.",
+       "block": null
+      },
+      {
+       "id": "exposed-flank",
+       "name": "Exposed Flank",
+       "icon": "skull",
+       "color": "#e23fc6",
+       "cost": -2,
+       "text": "+2 capacity.",
+       "drawback": "+20% HP for elites and bosses.",
+       "owned": true,
+       "equipped": false,
+       "unlock": "Clear Adventure 6.",
+       "block": null
+      },
+      {
+       "id": "blood-money",
+       "name": "Blood Money",
+       "icon": "heart",
+       "color": "#e23fc6",
+       "cost": 1,
+       "text": "+30% gold from every kill.",
+       "drawback": "-4 starting lives.",
+       "owned": false,
+       "equipped": false,
+       "unlock": "Clear Adventure 8.",
+       "block": "Clear Adventure 8."
+      },
+      {
+       "id": "frenzy-pact",
+       "name": "Frenzy Pact",
+       "icon": "star",
+       "color": "#e23fc6",
+       "cost": 1,
+       "text": "+20% attack damage. +5% attack speed.",
+       "drawback": "+15% enemy HP. +5% enemy speed.",
+       "owned": false,
+       "equipped": false,
+       "unlock": "Earn prestige star 4.",
+       "block": "Earn prestige star 4."
+      }
+     ]
+    }
+   ]
+  }
+ },
+ "raw": {
+  "level": 21,
+  "xp": 1260,
+  "highestCleared": 7,
+  "prestige": 1,
+  "unlockedHeroes": [
+   "brann",
+   "orrin",
+   "juno",
+   "kaede",
+   "lysa",
+   "hilde",
+   "ilyra",
+   "aurel",
+   "elowen"
+  ],
+  "runes": [
+   "war-chest",
+   "drillmaster",
+   "stone-ward",
+   "debt-pact",
+   "scavenger",
+   "haggler",
+   "interest",
+   "bounty-board"
+  ]
+ },
+ "heroes": [
+  {
+   "id": "brann",
+   "name": "Brann Ironvow",
+   "title": "Bulwark Knight",
+   "color": "#ff7a59",
+   "attribute": "str",
+   "attackType": "heavy",
+   "rarity": "common",
+   "figure": "hud:art/brann.webp",
+   "head": "hud:art/brann-head.webp"
+  },
+  {
+   "id": "orrin",
+   "name": "Orrin Vasht",
+   "title": "Storm Scribe",
+   "color": "#b48cff",
+   "attribute": "int",
+   "attackType": "arcane",
+   "rarity": "common",
+   "figure": "hud:art/orrin.webp",
+   "head": "hud:art/orrin-head.webp"
+  },
+  {
+   "id": "juno",
+   "name": "Juno Vale",
+   "title": "Gunslinger",
+   "color": "#f2c14e",
+   "attribute": "agi",
+   "attackType": "piercing",
+   "rarity": "uncommon",
+   "figure": "hud:art/juno.webp",
+   "head": "hud:art/juno-head.webp"
+  },
+  {
+   "id": "hilde",
+   "name": "Hilde Varr",
+   "title": "Rift Breaker",
+   "color": "#e05d8c",
+   "attribute": "str",
+   "attackType": "heavy",
+   "rarity": "uncommon",
+   "figure": "hud:art/hilde.webp",
+   "head": "hud:art/hilde-head.webp"
+  },
+  {
+   "id": "kaede",
+   "name": "Kaede Ashwind",
+   "title": "Blade Dancer",
+   "color": "#58e39a",
+   "attribute": "agi",
+   "attackType": "light",
+   "rarity": "rare",
+   "figure": "hud:art/kaede.webp",
+   "head": "hud:art/kaede-head.webp"
+  },
+  {
+   "id": "lysa",
+   "name": "Lysa Morrow",
+   "title": "Rift Witch",
+   "color": "#7aa2ff",
+   "attribute": "int",
+   "attackType": "arcane",
+   "rarity": "rare",
+   "figure": "hud:art/lysa.webp",
+   "head": "hud:art/lysa-head.webp"
+  },
+  {
+   "id": "ilyra",
+   "name": "Ilyra Venn",
+   "title": "Star Lancer",
+   "color": "#6fe9ff",
+   "attribute": "int",
+   "attackType": "celestial",
+   "rarity": "epic",
+   "figure": "hud:art/ilyra.webp",
+   "head": "hud:art/ilyra-head.webp"
+  },
+  {
+   "id": "aurel",
+   "name": "Aurel Kestrane",
+   "title": "Sunforged Templar",
+   "color": "#ffd66b",
+   "attribute": "str",
+   "attackType": "celestial",
+   "rarity": "legendary",
+   "figure": "hud:art/aurel.webp",
+   "head": "hud:art/aurel-head.webp"
+  },
+  {
+   "id": "elowen",
+   "name": "Elowen Thornveil",
+   "title": "Wildwood Ranger",
+   "color": "#8fd66a",
+   "attribute": "agi",
+   "attackType": "piercing",
+   "rarity": "rare",
+   "figure": "hud:art/elowen.webp",
+   "head": "hud:art/elowen-head.webp"
+  }
+ ],
+ "adventure": {
+  "maxTier": 10,
+  "hp": [
+   1,
+   1.2,
+   1.47,
+   1.55,
+   1.52,
+   1.49,
+   1.57,
+   1.62,
+   1.65,
+   1.68
+  ],
+  "countPerTier": 0.02,
+  "affixes": [
+   {
+    "id": "swift",
+    "name": "Swift",
+    "description": "Enemies move 8% faster."
+   },
+   {
+    "id": "plated",
+    "name": "Plated",
+    "description": "Enemies have 5 more armor."
+   },
+   {
+    "id": "frenzied",
+    "name": "Frenzied",
+    "description": "Enemies below half HP move 12% faster."
+   },
+   {
+    "id": "regenerating",
+    "name": "Regenerating",
+    "description": "Enemies regain 0.15% of their HP every second."
+   },
+   {
+    "id": "unyielding",
+    "name": "Unyielding",
+    "description": "Stuns, slows and knockbacks are 12% weaker."
+   }
+  ],
+  "waves": 25,
+  "eliteWaves": [
+   5,
+   15
+  ],
+  "bossWaves": [
+   10,
+   20
+  ],
+  "finalBossWave": 25,
+  "world": {
+   "name": "The Crossroads",
+   "field": "17 x 12",
+   "road": 43,
+   "heroGround": 104,
+   "buildings": 3
+  }
+ },
+ "runeSchools": [
+  {
+   "id": "coffers",
+   "name": "Coffers",
+   "color": "#e8b54a"
+  },
+  {
+   "id": "command",
+   "name": "Command",
+   "color": "#4fc3a1"
+  },
+  {
+   "id": "ward",
+   "name": "Ward",
+   "color": "#7fa2ff"
+  },
+  {
+   "id": "rift",
+   "name": "Pacts",
+   "color": "#e23fc6"
+  }
+ ],
+ "prestige": {
+  "needCleared": 5,
+  "maxStars": 5
+ },
+ "settings": {
+  "sound": [
+   {
+    "name": "Master",
+    "value": 80
+   },
+   {
+    "name": "Music",
+    "value": 100
+   },
+   {
+    "name": "Effects",
+    "value": 100
+   },
+   {
+    "name": "Voices",
+    "value": 100
+   }
+  ],
+  "toggles": [
+   {
+    "name": "Mute",
+    "key": "M",
+    "on": false
+   },
+   {
+    "name": "Frame rate",
+    "key": "F2",
+    "on": false
+   }
+  ],
+  "controls": [
+   [
+    "WASD, screen edge",
+    "Move the camera"
+   ],
+   [
+    "Wheel",
+    "Zoom"
+   ],
+   [
+    "Click",
+    "Select a hero or an enemy"
+   ],
+   [
+    "Right-click",
+    "Focus fire, send the Builder"
+   ],
+   [
+    "Space",
+    "Start the wave, pause"
+   ],
+   [
+    "1 2 3",
+    "Game speed"
+   ],
+   [
+    "T I P",
+    "Tavern, Armoury, Portal"
+   ],
+   [
+    "M",
+    "Mute"
+   ],
+   [
+    "F2",
+    "Frame rate"
+   ],
+   [
+    "Esc",
+    "Back, menu"
+   ]
+  ]
+ }
+}

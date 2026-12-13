@@ -1,0 +1,84 @@
+<!-- v05 Navigator's table, screen 02: Settings. F10 or the gear drops an instrument panel (brass-framed glass) from the
+     gear in the top-right corner. Sound: four brass slider tracks with knurled thumbs and a readout window each (Master
+     is being dragged to 80); Mute (M) and Frame rate (F2) as two toggle switches, both off; then the ten controls with
+     their key caps. The chart stays as it was; the loupe folds to a ring on stop 8 with its Begin tag, so a run can
+     still start from here (Enter). In a run the same panel drops from the in-run menu's gear over the battlefield. -->
+<style>
+.v5-set { right: 26px; top: 116px; width: 600px; height: 866px; padding: 4px 20px 18px; z-index: 8; }
+.v5-set::after { content: ''; position: absolute; right: 36px; top: -17px; width: 22px; height: 12px;
+  background: url(tex/v05-brass.webp) 0 0 / 256px; clip-path: polygon(50% 0, 100% 100%, 0 100%); }
+.v5-set .hd { height: 62px; display: flex; align-items: center; gap: 12px; }
+.v5-set .cap { height: 34px; display: flex; align-items: center; gap: 10px; color: var(--ink-2); font-weight: 600; }
+.v5-set .box { padding: 8px 16px; }
+.v5-sl { position: relative; height: 52px; display: grid; grid-template-columns: 100px 1fr 66px; align-items: center; gap: 18px; }
+.v5-sl .trk { position: relative; height: 14px; border-radius: 7px; background: url(tex/v05-steel.webp) 0 0 / 128px;
+  box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.95), 0 0 0 2px #8c6b33, 0 0 0 3px #150e04, 0 1px 0 3px rgba(255, 232, 186, 0.15); }
+.v5-sl .trk .fill { position: absolute; left: 2px; top: 3px; bottom: 3px; border-radius: 4px; box-shadow: 0 0 8px rgba(var(--accent-rgb), 0.7), inset 0 1px 0 rgba(255, 255, 255, 0.45); }
+.v5-sl .ticks { position: absolute; left: 0; right: 0; top: 18px; height: 8px; overflow: visible; }
+.v5-sl .th { position: absolute; top: 50%; width: 36px; height: 36px; margin: -18px 0 0 -18px; border-radius: 50%; background: url(tex/v05-knob.webp) 0 0 / 100%;
+  box-shadow: 3px 5px 6px rgba(0, 0, 0, 0.6); }
+.v5-sl.drag .th { box-shadow: 0 0 0 2px var(--accent-hi), 0 0 16px rgba(var(--accent-rgb), 0.9), 3px 5px 6px rgba(0, 0, 0, 0.6); }
+.v5-sl .ro { height: 40px; display: grid; place-items: center; }
+.v5-sl .bub { position: absolute; top: -40px; transform: translateX(-50%); height: 32px; padding: 0 10px; display: grid; place-items: center; z-index: 2; }
+.v5-tg { height: 52px; display: flex; align-items: center; gap: 12px; }
+.v5-sw { margin-left: auto; height: 40px; display: flex; align-items: center; gap: 16px; }
+.v5-sw .hs { position: relative; width: 66px; height: 38px; border-radius: 19px; }
+.v5-sw .lv { position: absolute; left: 50%; top: 50%; width: 22px; height: 22px; margin: -11px 0 0 -11px; border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, rgba(255, 250, 230, 0.9), rgba(255, 250, 230, 0) 45%), url(tex/v05-brass-face.webp) 0 0 / 64px;
+  box-shadow: 0 0 0 2px #4a3210, 0 0 0 3px rgba(255, 232, 180, 0.35), 2px 3px 4px rgba(0, 0, 0, 0.6); }
+.v5-sw .lv::before { content: ''; position: absolute; right: 9px; top: 6px; width: 30px; height: 10px; border-radius: 5px; transform-origin: 100% 50%;
+  background: linear-gradient(rgba(255, 255, 255, 0.75), rgba(150, 160, 168, 0.9) 45%, rgba(40, 46, 52, 1)), url(tex/v05-steel.webp); box-shadow: 2px 3px 3px rgba(0, 0, 0, 0.6); }
+.v5-sw .lv::after { content: ''; position: absolute; left: -24px; top: 3px; width: 16px; height: 16px; border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #ffffff, #b9c2c8 45%, #4a535a), url(tex/v05-steel.webp); box-shadow: 2px 3px 3px rgba(0, 0, 0, 0.6); }
+.v5-sw .o { width: 30px; font: 600 16px/1.25 var(--f-text); color: var(--ink-3); }
+.v5-sw .o.on { color: var(--accent); text-align: right; text-shadow: 0 0 8px rgba(var(--accent-rgb), 0.6); }
+.v5-ctl { display: flex; flex-direction: column; gap: 0; }
+.v5-cr { height: 34px; display: grid; grid-template-columns: 260px 1fr; align-items: center; }
+.v5-cr + .v5-cr { box-shadow: inset 0 1px 0 rgba(0, 0, 0, 0.55), inset 0 2px 0 rgba(255, 232, 186, 0.05); }
+.v5-cr .keys { display: flex; align-items: center; gap: 5px; color: var(--ink-2); white-space: nowrap; }
+.v5-cr .keys .kcap { min-width: 30px; }
+.v5-flag { position: absolute; z-index: 5; left: 846px; top: 196px; height: 64px; padding: 0 8px 0 18px; display: flex; align-items: center; gap: 14px; }
+.v5-flag .btn.primary { height: 50px; width: 168px; padding-left: 40px; }
+.v5-flag::after { content: ''; position: absolute; left: 50%; bottom: -15px; width: 20px; height: 10px; margin-left: -10px;
+  background: url(tex/v05-brass.webp) 0 0 / 256px; clip-path: polygon(0 0, 100% 0, 50% 100%); }
+</style>
+<script>window.V5 = { view: [1, 0, 0], sel: 8, open: 'settings' };</script>
+<!--#include data-->
+<div class="stage" data-skin="v05" data-open="settings">
+<!--#include v05-skin-->
+<!--#include v05-map-->
+
+  <span class="v5-ring" style="left:980px;top:360px"></span>
+  <div class="plate v5-flag" data-box="begin tag">
+    <span class="t-m">Adventure <span class="num">8</span></span>
+    <div class="btn primary"><span class="k">Enter</span>Begin</div>
+  </div>
+
+  <div class="plate abs v5-set" data-box="settings panel">
+    <div class="hd"><svg class="ic s28 c-acc"><use href="#i-gear"/></svg><span class="t-l">Settings</span><span class="kcap" style="margin-left:auto">F10</span><div class="btn sm sq"><svg class="ic"><use href="#clear"/></svg></div></div>
+    <div class="cap"><svg class="ic s20"><use href="#v5-sound"/></svg><span>Sound</span></div>
+    <div class="well box" id="sound"></div>
+    <div class="well box" style="margin-top:12px" id="toggles"></div>
+    <div class="cap" style="margin-top:12px"><svg class="ic s20"><use href="#v5-keys"/></svg><span>Controls</span></div>
+    <div class="well box v5-ctl" id="ctl"></div>
+  </div>
+  <svg class="cursor" style="left:1712px;top:232px" viewBox="0 0 18 24"><use href="#i-cursor"/></svg>
+  <div class="note" style="left:30px;top:944px"><b>1</b>In a run: the same panel, from the in-run menu's gear</div>
+</div>
+<script>
+(() => {
+  const S = D.settings;
+  const ticks = '<svg class="ticks" viewBox="0 0 100 8" preserveAspectRatio="none">' + Array.from({ length: 11 }, (_, i) => `<line x1="${i * 10}" x2="${i * 10}" y1="0" y2="${i % 5 ? 4 : 8}" stroke="rgba(255,232,186,0.35)" stroke-width="0.35" vector-effect="non-scaling-stroke"/>`).join('') + '</svg>';
+  document.getElementById('sound').innerHTML = S.sound.map((x, i) => `<div class="v5-sl${i === 0 ? ' drag' : ''}"><span class="b">${x.name}</span>
+    <div class="trk"><div class="fill" style="--c:var(--accent);width:calc(${x.value}% - 4px)"></div>${ticks}<span class="th" style="left:${x.value}%"></span>${i === 0 ? `<span class="well bub" style="left:${x.value}%"><span class="num bb">${x.value}</span></span>` : ''}</div>
+    <span class="well ro"><span class="num t-m">${x.value}</span></span></div>`).join('');
+  document.getElementById('toggles').innerHTML = S.toggles.map((t) => `<div class="v5-tg"><span class="b">${t.name}</span><span class="kcap">${t.key}</span>
+    <span class="v5-sw"><span class="o on">Off</span><span class="well hs"><span class="lv"></span></span><span class="o">On</span></span></div>`).join('');
+  const keys = (k) => {
+    if (k === 'WASD, screen edge') return '<span class="kcap">W</span><span class="kcap">A</span><span class="kcap">S</span><span class="kcap">D</span><span style="margin-left:4px">screen edge</span>';
+    if (/^[0-9A-Z]( [0-9A-Z])+$/.test(k)) return k.split(' ').map((c) => `<span class="kcap">${c}</span>`).join('');
+    return `<span class="kcap">${k}</span>`;
+  };
+  document.getElementById('ctl').innerHTML = S.controls.map(([k, what]) => `<div class="v5-cr"><span class="keys">${keys(k)}</span><span>${what}</span></div>`).join('');
+})();
+</script>

@@ -1,0 +1,112 @@
+<!-- v09 Watercolour atlas: the light skin. Overrides kit.css inside .stage[data-skin=v09]: cool white cold-press
+     paper (tex/v09-page, v09-sheet), deckled edges with their cast shadow drawn outside each sheet's box
+     (border-image tex/v09-rim, v09-rim-s), wells as pale washes (tex/v09-well), every coloured fill as a pigment
+     wash (tex/v09-wash under multiply), painted bands masked by a brush stroke (tex/v09-stroke), dark ink for text
+     and lines. Colours are chosen to read on white: ink tokens and the good, bad, warn, gold and xp inks are all
+     4.5:1 or better on the sheet. Its own icons are the v09-* symbols below. -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <!-- a ring drawn with a brush: thicker on the lower left, the stroke overshooting where it closed -->
+  <symbol id="v09-ring" viewBox="0 0 60 60"><path fill-rule="evenodd" d="M57.4 30.4a27.2 27.2 0 1 1-54.4 0a27.2 27.2 0 1 1 54.4 0zM55.2 29.6a24.8 24.4 0 1 0-49.6 0a24.8 24.4 0 1 0 49.6 0z"/><path d="M41.5 5.2c5.6 2.2 9.4 6 11.6 10.4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></symbol>
+  <symbol id="v09-ring-thin" viewBox="0 0 60 60"><path fill-rule="evenodd" d="M58.6 30.2a28.6 28.6 0 1 1-57.2 0a28.6 28.6 0 1 1 57.2 0zM57.4 29.8a27.4 27.2 0 1 0-54.8 0a27.4 27.2 0 1 0 54.8 0z"/></symbol>
+  <!-- an ink tick, one stroke of a pen: a blot where it starts, thin where it flicks off -->
+  <symbol id="v09-tick" viewBox="0 0 32 32"><path d="M3.2 17.4c2.4-1.6 4.4-.6 6.2 2.2l2 3.2C15.8 14 21.6 7.4 29.4 2.6c.6-.4 1.1.2.6.7C22.4 10 17.2 18.2 13.4 28.2c-.5 1.3-2.1 1.5-2.8.3L6 20.6c-.8-1.3-1.8-2.1-2.8-2.4-.5-.2-.5-.6 0-.8z"/></symbol>
+  <!-- the Ward: a small fort, drawn in ink -->
+  <symbol id="v09-fort" viewBox="0 0 48 40"><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" d="M5 37V14h4v-4h4v4h4v-4h4v4h6v-4h4v4h4v-4h4v4h4v23zM20 37v-9a4 4 0 0 1 8 0v9M11 22h4M33 22h4"/><path fill="currentColor" d="M3 36h42v3H3z"/></symbol>
+  <!-- the rift: a torn line -->
+  <symbol id="v09-tear" viewBox="0 0 40 80"><path d="M22 2l-6 18 9 6-11 16 8 6-10 30 4 1 13-31-8-6 11-17-8-7 4-15z"/></symbol>
+  <!-- a tree, a peak (with hatching on its shadow side), a compass -->
+  <symbol id="v09-tree" viewBox="0 0 20 24"><path fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" d="M10 22v-7M6.2 15.2C3 15 2 12.6 3.2 10.6 2.2 8 4.4 5.6 6.6 6.2 7.4 3.2 12.6 3 13.6 6c2.6-.6 4.6 2 3.4 4.4 1.4 2.4-.2 5-3.2 4.8-1 .8-2.4 1-3.8.6-1.2.6-2.8.4-3.8-.6z"/></symbol>
+  <symbol id="v09-peak" viewBox="0 0 40 28"><path fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" d="M2 26L17 3l6 9 3-4 12 18"/><path fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" d="M19 7l-2 7M21 10l-2.5 9M23 14l-3 11M26.5 12l-2.5 9M29 15l-3 10M32 19l-2 6"/></symbol>
+  <symbol id="v09-compass" viewBox="0 0 100 100"><g fill="none" stroke="currentColor" stroke-width="1.3"><circle cx="50" cy="50" r="30"/><circle cx="50" cy="50" r="26" stroke-width="0.8"/></g><path fill="currentColor" d="M50 4l5 40-5 6-5-6zM50 96l-5-40 5-6 5 6z" opacity="0.9"/><path fill="none" stroke="currentColor" stroke-width="1.2" d="M96 50l-40 5-6-5 6-5zM4 50l40-5 6 5-6 5z"/><path fill="none" stroke="currentColor" stroke-width="1" d="M50 4l-5 40 5 6M50 96l5-40-5-6"/></symbol>
+  <!-- paint: an icon laid on as a wash (uneven body, a wobbly edge, pigment pooled at the rim) -->
+  <filter id="v09-paint" x="-10%" y="-10%" width="120%" height="120%" color-interpolation-filters="sRGB">
+    <feTurbulence type="fractalNoise" baseFrequency="0.06" numOctaves="3" seed="2" result="n"/>
+    <feDisplacementMap in="SourceGraphic" in2="n" scale="3.5" xChannelSelector="R" yChannelSelector="G" result="d"/>
+    <feMorphology in="d" operator="erode" radius="1.3" result="er"/>
+    <feComposite in="d" in2="er" operator="out" result="edge"/>
+    <feColorMatrix in="n" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -1.6 1.35" result="na"/>
+    <feComposite in="d" in2="na" operator="in" result="body"/>
+    <feMerge><feMergeNode in="body"/><feMergeNode in="edge"/><feMergeNode in="edge"/></feMerge>
+  </filter>
+  <symbol id="v09-brush-x" viewBox="0 0 24 24"><path d="M5.4 4.2c.6-.5 1.3-.5 1.8.1L12 9.4l4.6-5c.6-.6 1.4-.6 1.9 0 .5.5.5 1.2 0 1.8L13.7 11l5 5.4c.5.6.5 1.4-.1 1.9-.5.5-1.3.5-1.8-.1L12 13.1l-4.8 5.2c-.5.6-1.3.6-1.8.1-.6-.5-.6-1.3-.1-1.9l4.9-5.4-4.9-5.1c-.5-.6-.5-1.3.1-1.8z"/></symbol>
+</svg>
+<style>
+.stage[data-skin=v09] {
+  --ink: #1e2a33; --ink-2: #485763; --ink-3: #66727d;
+  --accent: #1c8379; --accent-rgb: 28, 131, 121; --accent-hi: #11665e; --accent-lo: #74c7bb;
+  --gold: #8f660a; --xp: #6345ae; --good: #2c7632; --bad: #b2362a; --warn: #9f5506;
+  --str: #b4452f; --agi: #3f7b2e; --int: #2f63b0; --mana: #2f63b0;
+  --edge: #56636e; --edge-hi: rgba(30, 42, 51, 0.25); --shadow: #1e2a33;
+  --body: url(tex/v09-sheet.webp); --body-size: 320px; --well: url(tex/v09-well.webp); --face: url(tex/v09-sheet.webp); --strip: url(tex/v09-sheet.webp);
+  /* pigments: the wash colours (under multiply with v09-wash) and the inks that read on white */
+  --w-teal: #72c5b9; --w-sage: #b4cfa4; --w-ochre: #e8c682; --w-violet: #c6b3e6; --w-blue: #aec4ea; --w-grey: #d3d9de; --w-amber: #f2bc6c; --w-rose: #efb3da; --w-red: #f0a99f;
+  --i-coffers: #8a610b; --i-command: #1b765e; --i-ward: #3456b4; --i-rift: #a02287;
+  --w-coffers: #edc877; --w-command: #8fd5bf; --w-ward: #b3c6f3; --w-rift: #f0b1df;
+  --pen: #24323c;
+  color: var(--ink);
+}
+.stage[data-skin=v09] .dim { color: var(--ink-2); }
+.stage[data-skin=v09] .dim3 { color: var(--ink-3); }
+.stage[data-skin=v09] .sh { text-shadow: none; }
+.stage[data-skin=v09] .at-light { color: #1c74a4; } .stage[data-skin=v09] .at-heavy { color: #b0501a; } .stage[data-skin=v09] .at-piercing { color: #467a1a; }
+.stage[data-skin=v09] .at-arcane { color: #6a44b6; } .stage[data-skin=v09] .at-celestial { color: #8e6c0e; }
+
+/* The game's own portraits, in an ink frame. */
+.stage[data-skin=v09] .port.hd-brann { background: url(hud:art/brann-head.webp) 50% 20% / cover; }
+.stage[data-skin=v09] .port.hd-orrin { background: url(hud:art/orrin-head.webp) 50% 20% / cover; }
+.stage[data-skin=v09] .port.hd-juno { background: url(hud:art/juno-head.webp) 50% 20% / cover; }
+.stage[data-skin=v09] .port.hd-hilde { background: url(hud:art/hilde-head.webp) 50% 20% / cover; }
+.stage[data-skin=v09] .port.hd-kaede { background: url(hud:art/kaede-head.webp) 50% 20% / cover; }
+.stage[data-skin=v09] .port.hd-lysa { background: url(hud:art/lysa-head.webp) 50% 20% / cover; }
+.stage[data-skin=v09] .port.hd-ilyra { background: url(hud:art/ilyra-head.webp) 50% 20% / cover; }
+.stage[data-skin=v09] .port.hd-aurel { background: url(hud:art/aurel-head.webp) 50% 20% / cover; }
+.stage[data-skin=v09] .port.hd-elowen { background: url(hud:art/elowen-head.webp) 50% 20% / cover; }
+/* The page the map is painted on. */
+.v9-page { position: absolute; inset: 0; z-index: 0; background: url(tex/v09-page.webp) 0 0 / 512px; }
+/* A sheet: paper with a deckled edge and its shadow outside the box (the rim is a border-image, so the box,
+   and every layout check, stays the rectangle). */
+.stage[data-skin=v09] .plate { background: url(tex/v09-sheet.webp) 0 0 / 320px; border: 0 solid transparent; border-radius: 0;
+  border-image: url(tex/v09-rim.webp) 44 / 44px / 44px round; box-shadow: none; }
+.stage[data-skin=v09] .plate.sm, .stage[data-skin=v09] .tip { border-image: url(tex/v09-rim-s.webp) 22 / 22px / 22px round; }
+/* A well: a pale wash laid on the sheet, the pigment pooled at its edge. */
+.stage[data-skin=v09] .well { background: url(tex/v09-well.webp) 0 0 / 256px; border-radius: 3px;
+  box-shadow: inset 0 0 0 1px rgba(62, 92, 112, 0.2), inset 0 0 5px rgba(62, 92, 112, 0.1); }
+.stage[data-skin=v09] .groove { border-top: 1px solid rgba(30, 42, 51, 0.28); border-bottom: 0; }
+.stage[data-skin=v09] .vgroove { border-left: 1px solid rgba(30, 42, 51, 0.28); border-right: 0; }
+/* Colour is pigment: the wash multiplied over the colour, so it settles into the tooth. */
+.stage[data-skin=v09] .fill { background: url(tex/v09-wash.webp) 0 0 / 128px, var(--c, var(--w-teal)); background-blend-mode: multiply; }
+/* A button: a cut paper card, inked round its edge, lifted off the sheet. */
+.stage[data-skin=v09] .btn { background: url(tex/v09-sheet.webp) 0 0 / 320px; border: 1.5px solid #3a4853; border-radius: 4px; color: var(--ink);
+  box-shadow: 0 2px 0 rgba(30, 42, 51, 0.3), 0 4px 10px rgba(30, 42, 51, 0.14); }
+.stage[data-skin=v09] .btn.primary { color: #0b2724; border: 2px solid #164f49;
+  background: url(tex/v09-wash.webp) 0 0 / 128px, linear-gradient(#86d3c8, #5fbcaf); background-blend-mode: multiply;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.35), inset 0 -6px 10px rgba(22, 79, 73, 0.18), 0 3px 0 rgba(22, 79, 73, 0.45), 0 7px 16px rgba(22, 79, 73, 0.2); }
+.stage[data-skin=v09] .btn.on { border-color: var(--accent-hi); box-shadow: 0 0 0 2px rgba(var(--accent-rgb), 0.35), 0 2px 0 rgba(30, 42, 51, 0.3); }
+.stage[data-skin=v09] .btn.off { color: var(--ink-3); }
+.stage[data-skin=v09] .k { background: url(tex/v09-sheet.webp) 0 0 / 320px; color: var(--ink-2); box-shadow: inset 0 0 0 1px rgba(30, 42, 51, 0.45); }
+.stage[data-skin=v09] .btn.primary .k { background: url(tex/v09-sheet.webp) 0 0 / 320px; color: #164f49; box-shadow: inset 0 0 0 1px rgba(22, 79, 73, 0.6); }
+.stage[data-skin=v09] .kcap { background: url(tex/v09-sheet.webp) 0 0 / 320px; color: var(--ink-2); border-radius: 4px;
+  box-shadow: inset 0 0 0 1px rgba(30, 42, 51, 0.42), 0 1.5px 0 rgba(30, 42, 51, 0.3); }
+.stage[data-skin=v09] .chip { background: url(tex/v09-well.webp) 0 0 / 256px; box-shadow: inset 0 0 0 1px rgba(62, 92, 112, 0.24); color: var(--ink); }
+.stage[data-skin=v09] .bar { background: url(tex/v09-well.webp) 0 0 / 256px; box-shadow: inset 0 0 0 1px rgba(30, 42, 51, 0.32); }
+.stage[data-skin=v09] .bar > .fill { box-shadow: inset 0 0 0 1px rgba(30, 42, 51, 0.18); }
+.stage[data-skin=v09] .port { background: url(tex/v09-well.webp) 0 0 / 256px; border-radius: 3px; box-shadow: 0 0 0 1.5px #2b3843, 0 2px 4px rgba(30, 42, 51, 0.25); }
+.stage[data-skin=v09] .badge { background: url(tex/v09-sheet.webp) 0 0 / 320px; box-shadow: inset 0 0 0 1px rgba(30, 42, 51, 0.4); color: var(--ink); }
+.stage[data-skin=v09] .tip { background: url(tex/v09-sheet.webp) 0 0 / 320px; border: 0 solid transparent; border-radius: 0; box-shadow: none; }
+.stage[data-skin=v09] .tip .pointer { display: none; }
+.stage[data-skin=v09] .tip .sec { border-top: 1px solid rgba(30, 42, 51, 0.22); box-shadow: none; }
+.stage[data-skin=v09] .cursor { filter: drop-shadow(0 2px 2px rgba(30, 42, 51, 0.45)); }
+.stage[data-skin=v09] .ic.drop { filter: none; }
+.stage[data-skin=v09] .c-gold { color: var(--gold); }
+
+/* A painted band behind a title: the brush stroke as a mask over a wash. */
+.v9-band { position: relative; isolation: isolate; padding: 0 16px 0 12px; margin-left: -12px; }
+.v9-band::before { content: ''; position: absolute; left: 0; right: 0; top: 10%; bottom: 2%; z-index: -1;
+  background: url(tex/v09-wash.webp) 0 0 / 128px, var(--bc, var(--w-teal)); background-blend-mode: multiply; opacity: 0.85;
+  -webkit-mask: url(tex/v09-stroke.webp) 0 0 / 100% 100%; mask: url(tex/v09-stroke.webp) 0 0 / 100% 100%; }
+/* A pencil rule between sections. */
+.v9-rule { height: 1px; background: url(tex/v09-wash.webp) 0 0 / 128px, #a3abb2; background-blend-mode: multiply; }
+/* An ink figure: a number in a wash disc. */
+.v9-disc { display: grid; place-items: center; border-radius: 50%; flex: none; background: url(tex/v09-wash.webp) 0 0 / 128px, var(--wc, var(--w-grey)); background-blend-mode: multiply;
+  box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--wc, var(--w-grey)) 55%, #24323c), inset 0 0 6px color-mix(in srgb, var(--wc, var(--w-grey)) 70%, #24323c); color: var(--ink); }
+</style>
