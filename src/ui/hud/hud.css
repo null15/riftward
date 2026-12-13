@@ -109,7 +109,7 @@
 .hud .dock .wb-side.next { justify-content: flex-start; }
 .hud .dock .go { display: flex; gap: 6px; }
 .hud .dock .go .start { width: 176px; height: 40px; }
-.hud .dock .go .speed { width: 40px; height: 40px; }
+.hud .dock .go .speed, .hud .dock .go .pause { width: 40px; height: 40px; }
 .hud .dock .wb { display: flex; align-items: center; gap: 10px; height: 40px; padding: 0 12px 0 10px; border-radius: 4px; min-width: 0; overflow: hidden;
   background: url(./tex/v01-body.webp) 0 0 / 256px 256px; border: 1.5px solid var(--edge); box-shadow: 0 0 0 1px var(--shadow), 0 6px 16px rgba(0, 0, 0, 0.45); cursor: help; }
 .hud .dock .wb.later { gap: 6px; padding: 0 10px 0 8px; opacity: 0.88; }
@@ -121,8 +121,17 @@
 .hud .dock .wf-nm { margin-left: 2px; max-width: 110px; }
 .hud .dock .wb.later .wf .num { font-size: var(--fs-cap); }
 .hud .dock .nw-more { font: 600 var(--fs-cap)/1 var(--f); color: var(--ink-lo); }
-.hud .dock .wb-left { margin-left: 2px; padding-left: 10px; border-left: 1px solid rgba(255, 255, 255, 0.1); font-size: var(--fs-cap); color: var(--ink-lo); }
-.hud .dock .wb-left .num { font-weight: 700; color: #fff; }
+/* While the wave runs (round 5 mockup 08): a check for a kind that is all down, a health bar under an elite or boss on the road. */
+.hud .dock .wf-ico { position: relative; display: inline-grid; flex: none; }
+.hud .dock .wf-hp { position: absolute; left: 2px; right: 2px; bottom: -3px; height: 4px; border-radius: 2px; background: rgba(0, 0, 0, 0.7); box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.5); overflow: hidden; }
+.hud .dock .wf-hp > i { display: block; height: 100%; background: linear-gradient(#ff7b6b, #d8402f); transition: width 0.25s; }
+.hud .dock .wf.done .eicon { opacity: 0.4; filter: grayscale(0.7); }
+.hud .dock .wf.done .wf-nm { color: var(--ink-lo); }
+.hud .dock .wf-check { width: 14px; height: 14px; fill: var(--accent); }
+.hud .dock .go .pause .ico { width: 18px; height: 18px; }
+.hud .sq.on { border-color: var(--accent); background: linear-gradient(#2c5a53, #1c3d39); box-shadow: 0 0 0 1px var(--shadow), 0 0 10px rgba(var(--accent-rgb), 0.35); }
+.hud .sq.on .ico { fill: #d6fff7; }
+.hud .dock .go .speed:not(.on) .n { color: #c9d1d9; }
 /* Enemy icons (ask A45), rendered from each kind's field model. */
 .hud .eicon { flex: none; width: 30px; height: 30px; object-fit: contain; }
 .hud .wb.later .eicon { width: 26px; height: 26px; }

@@ -982,12 +982,26 @@ export function economyView(sim: Sim): EconomyView {
 }
 
 function waveView(sim: Sim, makeup: WaveMakeup): NextWaveView {
+  const s = sim.state;
+  // The running wave counts down each kind (round 5 mockup `08-combat`): on the road plus still in the rift.
+  const running = s.phase === 'combat' && makeup.wave === s.wave;
   return {
     wave: makeup.wave,
     kind: makeup.kind,
     enemies: makeup.enemies.map((e) => {
       const trait = e.trait === null ? undefined : sim.traitDefs.get(e.trait);
+      let left: number | null = null;
+      let hp: number | null = null;
+      if (running) {
+        const alive = s.enemies.filter((x) => x.defId === e.enemyId && x.hp > 0);
+        left = alive.length + s.spawns.slice(s.spawnCursor).filter((x) => x.enemyId === e.enemyId).length;
+        if (sim.enemyDefs.get(e.enemyId)!.kind !== 'regular' && alive.length > 0) {
+          hp = alive.reduce((n, x) => n + x.hp, 0) / alive.reduce((n, x) => n + x.maxHp, 0);
+        }
+      }
       return {
+        left,
+        hp,
         enemyId: e.enemyId,
         name: sim.enemyDefs.get(e.enemyId)!.name,
         armorType: e.armorType,

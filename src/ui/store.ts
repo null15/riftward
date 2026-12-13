@@ -766,6 +766,10 @@ export interface WaveEnemyView {
   count: number;
   /** How many of `count` signed portal contracts add. */
   fromContracts: number;
+  /** During the running wave: how many are on the road or still to come out of the rift. Null between waves. */
+  left: number | null;
+  /** During the running wave, for an elite or a boss on the road: the share of its health left, 0 to 1. */
+  hp: number | null;
 }
 
 export interface NextWaveView {
