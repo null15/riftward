@@ -20,6 +20,7 @@ import {
 } from 'three';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import { type GLTF, GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
+import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
 import { clone as cloneSkinned } from 'three/examples/jsm/utils/SkeletonUtils.js';
 import { HERO_HEIGHT } from './layout';
 
@@ -187,7 +188,8 @@ function heroPbrShader(material: MeshStandardMaterial, sketch: { value: number }
 }
 
 export function createHeroVisuals(renderer: WebGLRenderer): HeroVisuals {
-  const loader = new GLTFLoader();
+  // The build meshopt-compresses hero models (tools/models/compress.mjs); dev serves them raw. The decoder reads both.
+  const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
   const loading = new Map<string, Promise<LoadedModel | null>>();
   const owned = new Set<{ dispose(): void }>();
   let disposed = false;

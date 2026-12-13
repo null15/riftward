@@ -48,10 +48,23 @@ Consequences:
 - Download budget, measured 2026-12-13 on a production build (cold cache,
   gzip): 11.2 MB to the title and 14.4 MB to the first playable frame of
   Adventure 1. The JavaScript, every enemy model, the sound effects and the
-  title, prep and combat music load before play. Hero models (2.3 to 4.5 MB
-  each) load only when that hero first appears, and the boss music only when
-  it plays. The unpacked build is 42 MiB, under `size-warn`. Content that
-  would push it past 50 MiB earns that warning even if it streams in later.
+  title, prep and combat music load before play. Hero models load only when
+  that hero first appears, and the boss music only when it plays. Content
+  that would push the unpacked build past 50 MiB earns `size-warn` even if it
+  streams in later.
+- Hero models ship meshopt-compressed (EXT_meshopt_compression, 2026-12-13):
+  `node --run build` runs `tools/models/compress.mjs` on `dist/`, with
+  gltf-transform's `meshopt()` defaults at level "high". The eight heroes went
+  from 25.26 MB to 11.03 MB (0.88 to 2.20 MB each) and the unpacked build
+  from 43.2 MB to 29.0 MB (27.6 MiB). The owner compared originals and
+  compressed models side by side and approved them; every bone and prop of
+  every clip stays within 0.04% of the hero's height. The sources in
+  `public/models/` stay raw, because the rig tools parse GLB bytes and cannot
+  read meshopt. Quantization moves each mesh's decode offset onto its own
+  node, so code must anchor on empty nodes (`Blade`, `BladeGrip`,
+  `RevolverMuzzle`), never on a mesh node's origin. Enemy models stay raw
+  for now: their unrigged path bakes node transforms into the geometry and
+  has not been checked under quantization.
 - Account progression is a local save (`localStorage`). The published game origin
   is stable across releases, so saves survive updates.
 - Generated art, models and audio are produced at dev time by scripts in
