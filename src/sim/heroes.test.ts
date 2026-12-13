@@ -118,9 +118,9 @@ describe('pickTalent', () => {
       const hero = grantHero(sim, 'brann');
       if (!hero.offers[0]!.includes('brann.iron-oath')) continue;
       const before = hero.stats;
-      dispatch(sim, { type: 'pickTalent', heroUid: hero.uid, slot: 0, talentId: 'brann.iron-oath' }); // +8 Strength, +20% damage
+      dispatch(sim, { type: 'pickTalent', heroUid: hero.uid, slot: 0, talentId: 'brann.iron-oath' }); // +8 Strength, +10% damage, then more per kill
       expect(hero.stats.str).toBe(before.str + 8);
-      expect(hero.stats.damage).toBeCloseTo((before.damage + 8 * CONTENT.balance.attr.damagePerPrimary) * 1.2);
+      expect(hero.stats.damage).toBeCloseTo((before.damage + 8 * CONTENT.balance.attr.damagePerPrimary) * 1.1);
       levelTo(sim, hero, 2);
       expect(hero.stats.str).toBeCloseTo(before.str + 8 + def('brann').growth.str);
       return;

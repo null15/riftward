@@ -45,6 +45,9 @@ export const ATTACK_TYPE_NAMES: Record<AttackType, string> = {
  * the vocabulary cannot express it.
  *
  * Every pool has 6 regular talents (slots 1 to 3) and 4 ultimates (slot 4).
+ * Every talent changes what she does (DESIGN.md, "Talents"): a cast, a proc,
+ * an aura or growth through the run. A plain stat bonus may ride along with one
+ * of those but is never the whole talent; a test holds every pool to it.
  */
 export const HEROES: HeroDef[] = [
   {
@@ -61,7 +64,7 @@ export const HEROES: HeroDef[] = [
     talents: [
       active('brann.shield-slam', 'Shield Slam', cast(7, 25, 'first', [damage(TARGET, { ad: 1.6 }), stun(TARGET, 1)])),
       active('brann.ground-pound', 'Ground Pound', cast(9, 30, 'self', [damage(nova(1.8), { ad: 0.9 }), slow(nova(1.8), 0.3, 2.5)])),
-      passive('brann.iron-oath', 'Iron Oath', stats(add('str', 8), pct('damage', 0.2))),
+      passive('brann.iron-oath', 'Iron Oath', stats(add('str', 8), pct('damage', 0.1)), on('kill', [grow('str', 1, 12)], { every: 3 })),
       passive('brann.rallying-banner', 'Rallying Banner', aura(2.5, pct('attackSpeed', 0.12))),
       passive(
         'brann.concussive-blows',
@@ -153,11 +156,16 @@ export const HEROES: HeroDef[] = [
         cast(10, 30, 'cluster', [damage(circle(1.5), { ad: 0.8 }), slow(circle(1.5), 0.35, 3)]),
       ),
       passive('juno.ricochet', 'Ricochet', on('hit', [damage(chain(2, 2, 0.8, true), { ad: 0.6 })], { chance: 0.35 })),
-      passive('juno.steady-aim', 'Steady Aim', stats(add('range', 1), pct('damage', 0.15))),
+      passive('juno.steady-aim', 'Steady Aim', stats(add('range', 1)), on('hit', [damage(TARGET, { ad: 1 })], { every: 5 })),
       passive('juno.quickdraw', 'Quickdraw', on('kill', [buffSelf(4, [pct('attackSpeed', 0.12)], 4)])),
       passive('juno.bounty-hunter', 'Bounty Hunter', stats(add('critChance', 0.08)), on('kill', [gold(2)], { chance: 0.2 })),
       ultimate('juno.bullet-storm', 'Bullet Storm', cast(26, 60, 'self', [buffSelf(6, [pct('attackSpeed', 1.2)])])),
-      ultimate('juno.deadeye', 'Deadeye', stats(add('critChance', 0.25), add('critMultiplier', 0.75))),
+      ultimate(
+        'juno.deadeye',
+        'Deadeye',
+        stats(add('critChance', 0.2), add('critMultiplier', 0.5)),
+        on('crit', [damage(line(5, 0.6, true), { ad: 1 })]),
+      ),
       ultimate('juno.rift-rail', 'Rift Rail', cast(22, 60, 'strongest', [mark(TARGET, 0.25, 5), damage(TARGET, { ad: 6 })])),
       ultimate(
         'juno.overwatch',
@@ -232,7 +240,7 @@ export const HEROES: HeroDef[] = [
       ),
       passive('kaede.bleeding-edge', 'Bleeding Edge', on('crit', [burn(TARGET, { ad: 0.5 }, 3)])),
       passive('kaede.flow-state', 'Flow State', on('hit', [buffSelf(3, [pct('attackSpeed', 0.04)], 8)])),
-      passive('kaede.keen-edge', 'Keen Edge', stats(add('critChance', 0.12), add('critMultiplier', 0.4))),
+      passive('kaede.keen-edge', 'Keen Edge', stats(add('critChance', 0.1), add('critMultiplier', 0.35)), on('crit', [mana(4)])),
       passive('kaede.afterimage', 'Afterimage', on('hit', [damage(TARGET, { ad: 0.8 })], { every: 3 })),
       ultimate(
         'kaede.thousand-cuts',
@@ -285,7 +293,7 @@ export const HEROES: HeroDef[] = [
       ),
       passive('lysa.hex', 'Hex', on('hit', [mark(TARGET, 0.15, 4)])),
       passive('lysa.unstable-rift', 'Unstable Rift', on('kill', [damage(circle(1.4), { ap: 0.8 })])),
-      passive('lysa.arcane-focus', 'Arcane Focus', stats(pct('abilityPower', 0.25), add('manaRegen', 1))),
+      passive('lysa.arcane-focus', 'Arcane Focus', stats(pct('abilityPower', 0.2)), on('kill', [mana(6)])),
       passive('lysa.wide-rift', 'Wide Rift', stats(add('range', 0.6)), on('hit', [damage(circle(1.6, true), { ap: 0.3 })])),
       ultimate(
         'lysa.rift-collapse',
@@ -324,7 +332,7 @@ export const HEROES: HeroDef[] = [
       active('ilyra.blinding-flash', 'Blinding Flash', cast(12, 35, 'self', [stun(nova(2.5), 0.9), mark(nova(2.5), 0.15, 4)])),
       passive('ilyra.focused-lens', 'Focused Lens', stats(pct('abilityPower', 0.1)), on('hit', [damage(TARGET, { ap: 0.35 })])),
       passive('ilyra.searing-light', 'Searing Light', on('hit', [burn(line(4.5, 0.7), { ap: 0.25 }, 3)])),
-      passive('ilyra.astral-attunement', 'Astral Attunement', stats(add('int', 20), add('range', 0.5))),
+      passive('ilyra.astral-attunement', 'Astral Attunement', aura(3, add('int', 10)), stats(add('range', 0.5))),
       ultimate(
         'ilyra.supernova',
         'Supernova',
@@ -402,8 +410,8 @@ export const HEROES: HeroDef[] = [
       active('elowen.binding-shot', 'Binding Shot', cast(9, 30, 'strongest', [damage(TARGET, { ad: 1.8 }), stun(TARGET, 1.1)])),
       passive('elowen.hunters-mark', "Hunter's Mark", on('hit', [mark(TARGET, 0.1, 3)], { every: 3 })),
       passive('elowen.barbed-arrows', 'Barbed Arrows', stats(pct('damage', 0.1)), on('hit', [shred(TARGET, 4, 4)])),
-      passive('elowen.swift-quiver', 'Swift Quiver', stats(pct('attackSpeed', 0.15), add('agi', 6))),
-      passive('elowen.eagle-eye', 'Eagle Eye', stats(add('range', 0.8), add('critChance', 0.1))),
+      passive('elowen.swift-quiver', 'Swift Quiver', stats(add('agi', 6)), on('kill', [grow('agi', 1, 14)], { every: 2 })),
+      passive('elowen.eagle-eye', 'Eagle Eye', stats(add('range', 0.8), add('critChance', 0.08)), on('crit', [mark(TARGET, 0.12, 3)])),
       ultimate(
         'elowen.verdant-volley',
         'Verdant Volley',

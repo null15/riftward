@@ -690,6 +690,28 @@ Consequences:
 - **Talents:** each hero has an ability bar. Clicking an open slot offers 3
   hero-specific cards (passive or active). Later slots are locked behind hero
   level or other requirements. Full depth for the jam.
+  - **Every talent changes what she does** (DEFAULT, ask A53, "Hero talents
+    need rework to, UI and stuff", 2026-12-13). A talent is a cast, a proc
+    (on hit, on a critical hit, on a kill, on a cast, every Nth hit), an
+    aura that reaches the heroes beside her, or growth that builds through
+    the run. A plain stat bonus may ride with one of those but is never the
+    whole talent, ultimates included. Eight talents were stat lines only and
+    became mechanics, with the same ids (effect kits, impact cues and
+    stored picks are keyed by id): Iron Oath (every 3rd kill adds Strength
+    for the run), Steady Aim (every 5th shot hits again), Deadeye (a critical
+    shot pierces a line), Keen Edge (critical hits restore mana), Arcane
+    Focus (kills restore mana), Astral Attunement (an Intelligence aura),
+    Swift Quiver (every 2nd kill adds Agility for the run) and Eagle Eye
+    (critical hits mark). Offers are unchanged: 3 cards a slot, drawn from
+    the 6 regular talents for slots 1 to 3 and from the 4 ultimates for
+    slot 4. Iron Oath keeps +10% damage, Keen Edge +35% critical damage and
+    Arcane Focus +20% ability power, so the rework leaves the tier curve
+    where it was: with `--pool real`, 300 seeds, no runes, the sensible bot
+    wins 94, 76, 58, 45, 31 and 17% of Adventures 1, 2, 3, 5, 7 and 10
+    (95, 72, 64, 40, 27 and 15% before; every row inside the noise).
+    Brann (2 to 4% of the team's damage) and Orrin (3 to 5%) stay the
+    weakest damage dealers in the bot's hands; per-hero balance is still
+    untuned.
 - **Portal:** before a wave the player can open an interdimensional portal that
   adds extra enemies for extra rewards. Full depth for the jam.
 - **Base HP:** leaked enemies cost HP. At zero the run is lost.

@@ -135,7 +135,7 @@ gold (10, then 15 more per earlier move of hers). Economy systems (DESIGN.md
 for gold), item drops from regular enemies, and attack and armour types
 (each hero's attack type against each enemy's armour type picks a damage
 multiplier, `damageTable` in `src/data/balance.ts`). The HUD shows them: a
-Command badge on the top bar and a Command button at the Tavern (C), Train
+Command badge on the top bar and Command in the console (C), Train
 on the hero card (L), each hero's attack type in its colour on her card and
 Tavern offer, armour and wave-trait chips on the enemy card (the armour
 chip's hover is the damage table's column), the next three waves beside
@@ -161,7 +161,8 @@ merge odds, levelling, random waves) and again after ask A27 (Portal slot
 levels and attunement, expeditions, rolled item stats): 94% on Adventure 1,
 74% on 2, 64% on 3, 41% on 5, 27% on 7, 13% on 10, with no runes; checked
 again after asks A34 and A48 (300 seeds: 95, 72, 63, 40, 27 and 15%, inside
-the noise, not retuned). `--runes`
+the noise, not retuned) and after the talent rework of ask A53 (94, 76, 58,
+45, 31 and 17%). `--runes`
 measures a rune set (DESIGN.md 3.7, "Runes").
 `--hits` prints hits to kill per wave. Per-hero balance was never tuned. Keep the crowd-control limits in
 `src/data/balance.ts` (`stunCap`, `stunGrace`, `knockbackGap`): they prevent a
@@ -193,7 +194,9 @@ fall and bounce; enemies hop and slide back; cracks and scorch stay on the
 ground). Low-level effects (sparks, chunks, rings, ribbons, decals) and
 floating numbers are in `effects.ts` and `floaters.ts`. Enemies come out of a torn rift
 (`rift.ts`) and march on the Ward (`ward.ts`), which shows lives and reacts
-to leaks. No props or landmarks yet.
+to leaks. The big moments knock the camera (`shake` in `camera.ts`, ask
+A47: an ultimate, an elite or boss falling, a leak; off under reduced
+motion). No props or landmarks yet.
 
 Audio (`src/audio`, DESIGN.md section 5) mixes free CC0 sounds (the first
 pass, measured, then heard and liked by the owner on 2026-12-12) with an
@@ -234,25 +237,42 @@ Adventure), Runes, Progress, Prestige and Records, and Begin. Runes
 equipped under a capacity; 44 of the 75 are cards that pair a bonus with a
 drawback (ask A34); their perks (`RunPerks`, `src/sim/perks.ts`) reach
 the sim through `SimOptions.perks`; no runes give the same run as before.
-The talent pick breaks from the plate on purpose: slanted ink plates over a
-scrim with the hero's figure, keys 1 to 3 to pick (DESIGN.md, "Talent pick").
-Since the third playtest: Start wave, speed and the next wave sit in a dock
-under the wave title, the buildings in a bar on the bottom edge, a damage
-meter replaces the after-wave summary, F2 toggles an FPS readout, and the
-field shows mana bars, talent beacons, pads coloured by level and a marker
-for each move order (DESIGN.md section 2; `docs/ASKS.md` rows 29 to 53).
+Round 5 (fourth playtest, asks A34 to A53, `docs/mockups/hud5`; the owner
+reopened the mockup rounds and then gave full control, so the frames were
+built without a pick): one type system (Barlow and Barlow Condensed, five
+sizes, no tracking or forced capitals; `src/ui/hud/type.test.ts` enforces
+it). With nothing selected, the console (`Console.tsx`) sits bottom centre:
+the Builder and its orders, every hero as a chip, Command, the Tavern's
+three offers with Reroll and Lock, the stash (past eight items a "+N" badge
+pages through the rest), quick Merge and the Armoury; the Builder window,
+the Tavern window and the building bar are gone. Selecting a hero swaps it
+for her card (`HeroCard.tsx`: figure, talent slots, Train, Move, Bench,
+Sell, stats with what items and talents add, damage against each armour
+type, six item slots). The Armoury's window shows four offer cards; the
+Portal window's destination cards show the trait each favours and shuns.
+Under the wave title a dock holds Start wave and speed in prep, and pause,
+three speeds and the wave's packs (bosses and elites first, each counted
+down with a check at zero, an HP bar on a boss or elite) in combat.
+Tooltips carry a picture, rows with icons and coloured keywords. The talent
+pick is one graphite plate with her figure, three straight cards with the
+stats a talent changes as before and after on her (`statsWith`), and her
+talent path with Later (DESIGN.md, "Talent pick"). Every talent is a
+mechanic, not a stat line alone (ask A53; a test in
+`src/data/content.test.ts` holds every pool to it). The camp's Runes tab
+shows the equipped hand and the collection as cards, bonus in green and
+price in red. Since the third playtest the field also shows mana bars,
+talent beacons, pads coloured by level and a marker for each move order;
+a damage meter replaces the after-wave summary and F2 toggles an FPS
+readout (DESIGN.md section 2; `docs/ASKS.md` rows 29 to 81).
 History: the owner rejected flat UI, then the first three mockups
 (`docs/mockups/hud`), then gave notes on ten more (`docs/mockups/hud2`). The
-owner's rules now: a small general HUD with nothing selected; selecting a hero
-swaps it for her card; each building on the map (Tavern and so on) opens its
-own window; no rarity symbols (DESIGN.md, "HUD brief, round 3"). Of round
-3's three skins (`docs/mockups/hud3`) the owner picked B, slate. Round 4 is
-ten variations of it in `docs/mockups/hud4`, each in three states
-(`python3 docs/mockups/hud4/textures.py` bakes the textures,
-`python3 docs/mockups/hud4/build.py` writes every variant into `out/`; each
-page logs a layout check and its screen footprint to the console). The owner
-liked 01 (graphite) and 07 (gunmetal) and closed the mockup rounds: no new
-mockup rounds; 07's gunmetal skin is an extra if time allows.
+owner's rules: a small general HUD with nothing selected; selecting a hero
+swaps it for her card; no rarity symbols (DESIGN.md, "HUD brief, round 3").
+Of round 3's three skins (`docs/mockups/hud3`) the owner picked B, slate.
+Round 4 (`docs/mockups/hud4`) gave graphite (01), the skin in use. Round 5
+replaced the layout, the type and the windows of the Tavern and the
+Builder (asks A42, A43: "Remove the builder UI window", "Tavern should be at
+the bottom center").
 
 Selection and placing state live in `src/app/game.ts` and are pushed to the
 view with `select` and `setPlacing`; that bends rule 7 and is accepted for now.

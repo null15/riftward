@@ -100,6 +100,12 @@ describe('heroes', () => {
     }
   });
 
+  it('every talent changes what she does: none is a stat line alone (ask A53)', () => {
+    for (const h of heroes) {
+      for (const t of h.talents) expect(t.effects.some((e) => e.kind !== 'stat'), t.id).toBe(true);
+    }
+  });
+
   it('a hero can pay for every active at the level its slot unlocks, without items', () => {
     const ultimateLevel = balance.talentSlotLevels.at(-1)!;
     for (const h of heroes) {
