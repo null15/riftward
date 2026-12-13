@@ -1,0 +1,143 @@
+<!-- c05 "Launcher and pane": the shared look. The island behind, blurred and dimmed; the launcher plate on the left
+     (parts/c05-launcher.html); the pane plate on the right with its switch (parts/c05-panehead.html); the pieces every
+     pane uses (tables, toggles, meters, sliders). The stage's data-pane names the open pane. -->
+<!--#include c05-data-->
+<style>
+.c5-bg { filter: blur(7px) saturate(0.7) brightness(0.5); transform: scale(1.05); }
+.c5-scrim { position: absolute; inset: 0; z-index: 0; background: url(tex/grain.webp) 0 0 / 256px, #06090c; background-blend-mode: overlay; opacity: 0.5; }
+.stage > .plate, .stage > .abs { z-index: 1; }
+.stage > .tip { z-index: 30; }
+.stage > .cursor { z-index: 50; }
+.c5-cap { font: 600 16px/1.25 var(--f-text); color: var(--ink-3); white-space: nowrap; }
+.c5-lbl { color: var(--ink-2); white-space: nowrap; }
+.nw { white-space: nowrap; }
+
+/* ---------- the pane ---------- */
+.c5-p { left: 568px; top: 24px; right: 24px; bottom: 24px; }
+/* At 1024 x 640 the frame is 1728 wide (the HUD scales by height): the launcher keeps its 520, the pane narrows to
+   1136. A stage with .c5n shows that width; each frame's .c5n rules say what gives. */
+.stage.c5n { width: 1728px; }
+.stage.c5n .bg { width: 1728px; }
+.c5-ph { position: absolute; left: 20px; right: 20px; top: 14px; height: 56px; display: flex; align-items: center; gap: 16px; }
+.c5-seg { flex: 1; height: 56px; padding: 4px; display: flex; gap: 4px; }
+.c5-sg { position: relative; flex: 1; display: flex; align-items: center; justify-content: center; gap: 10px; border-radius: 4px; color: var(--ink-2); }
+.c5-sg .kcap { min-width: 26px; }
+.c5-sg .c5-free { color: var(--good); font-weight: 600; }
+.stage[data-pane=adventure] .c5-sg.adventure, .stage[data-pane=runes] .c5-sg.runes, .stage[data-pane=progress] .c5-sg.progress,
+.stage[data-pane=prestige] .c5-sg.prestige, .stage[data-pane=records] .c5-sg.records {
+  color: var(--ink); background: var(--face) 0 0 / 256px;
+  box-shadow: 0 0 0 1px var(--shadow), inset 0 0 0 1px var(--edge), inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 0 14px rgba(var(--accent-rgb), 0.25); }
+.stage[data-pane=adventure] .c5-sg.adventure::after, .stage[data-pane=runes] .c5-sg.runes::after, .stage[data-pane=progress] .c5-sg.progress::after,
+.stage[data-pane=prestige] .c5-sg.prestige::after, .stage[data-pane=records] .c5-sg.records::after {
+  content: ''; position: absolute; left: 14px; right: 14px; bottom: 3px; height: 3px; border-radius: 2px;
+  background: url(tex/grain.webp) 0 0 / 256px, var(--accent); background-blend-mode: overlay; box-shadow: 0 0 10px rgba(var(--accent-rgb), 0.7); }
+.stage[data-pane=settings] .c5-sg { color: var(--ink-3); }
+.c5-set { width: 176px; height: 56px; }
+.stage[data-pane=settings] .c5-set { border-color: var(--accent); box-shadow: 0 0 0 1px var(--shadow), inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 0 14px rgba(var(--accent-rgb), 0.45), inset 0 0 12px rgba(var(--accent-rgb), 0.25); }
+.c5-pg { position: absolute; left: 0; right: 0; top: 84px; }
+.c5-pb { position: absolute; left: 20px; right: 20px; top: 100px; bottom: 20px; }
+
+/* ---------- blocks inside a pane ---------- */
+.c5-bh { display: flex; align-items: center; gap: 12px; height: 36px; margin-bottom: 10px; }
+
+.c5-bh .end { margin-left: auto; display: flex; align-items: center; gap: 10px; }
+
+/* Tables: a header of captions over a well of rows; a row is a grid. */
+.c5-th { display: grid; align-items: center; height: 34px; padding: 0 16px; column-gap: 14px; }
+.c5-th > span { font: 600 16px/1.25 var(--f-text); color: var(--ink-3); white-space: nowrap; display: flex; align-items: center; gap: 4px; }
+.c5-th > span.on { color: var(--ink); }
+.c5-th > span.r, .c5-tr > .r { justify-content: flex-end; text-align: right; }
+.c5-th .ic { width: 16px; height: 16px; }
+.c5-tb { position: relative; overflow: hidden; }
+.c5-tr { position: relative; display: grid; align-items: center; padding: 0 16px; column-gap: 14px;
+  border-bottom: 1px solid rgba(0, 0, 0, 0.55); box-shadow: 0 1px 0 rgba(255, 255, 255, 0.04); }
+.c5-tr:last-child { border-bottom: 0; box-shadow: none; }
+.c5-tr > span { white-space: nowrap; }
+.c5-tr > .para { white-space: normal; }
+.c5-tr > .r { display: flex; }
+.c5-tr.on { background: linear-gradient(rgba(var(--accent-rgb), 0.09), rgba(var(--accent-rgb), 0.09)), var(--well) 0 0 / 256px; }
+.c5-tr.hov { background: linear-gradient(rgba(255, 255, 255, 0.07), rgba(255, 255, 255, 0.07)), var(--well) 0 0 / 256px;
+  box-shadow: inset 0 0 0 1px rgba(var(--accent-rgb), 0.6); }
+.c5-tr.sel { background: linear-gradient(rgba(var(--accent-rgb), 0.13), rgba(var(--accent-rgb), 0.13)), var(--well) 0 0 / 256px;
+  box-shadow: inset 0 0 0 1px rgba(var(--accent-rgb), 0.45); }
+.c5-tr.dimrow > * { opacity: 0.55; }
+
+/* School stripe at a row's left edge (its colour in --sc). */
+.c5-stripe::before { content: ''; position: absolute; left: 0; top: 6px; bottom: 6px; width: 4px; border-radius: 0 2px 2px 0;
+  background: url(tex/grain.webp) 0 0 / 256px, var(--sc); background-blend-mode: overlay; }
+
+/* Switch: off, on, and a locked row's lock. */
+.c5-sw { position: relative; display: block; width: 50px; height: 28px; border-radius: 14px; flex: none; background: var(--well) 0 0 / 256px;
+  box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.9), inset 0 0 0 1px rgba(0, 0, 0, 0.6), 0 1px 0 rgba(255, 255, 255, 0.08); }
+.c5-sw::after { content: ''; position: absolute; left: 4px; top: 4px; width: 20px; height: 20px; border-radius: 10px;
+  background: var(--face) 0 0 / 256px; box-shadow: 0 1px 2px rgba(0, 0, 0, 0.8), inset 0 1px 0 rgba(255, 255, 255, 0.25), 0 0 0 1px rgba(0, 0, 0, 0.5); }
+.c5-sw.on { background: url(tex/grain.webp) 0 0 / 256px, var(--accent-lo); background-blend-mode: overlay;
+  box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.55), 0 0 10px rgba(var(--accent-rgb), 0.35); }
+.c5-sw.on::after { left: 26px; background: url(tex/grain.webp) 0 0 / 256px, var(--accent-hi); background-blend-mode: overlay; }
+.c5-sw.hov { box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.9), 0 0 0 2px rgba(var(--accent-rgb), 0.85), 0 0 12px rgba(var(--accent-rgb), 0.5); }
+
+/* Capacity meter: one cell per point; a pact's cells sit after the base with a magenta frame. */
+.c5-meter { display: flex; gap: 4px; align-items: center; }
+.c5-meter > i { flex: 1; height: 14px; border-radius: 3px; background: var(--well) 0 0 / 256px;
+  box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.85), 0 1px 0 rgba(255, 255, 255, 0.07); }
+.c5-meter > i.f { background: url(tex/grain.webp) 0 0 / 256px, var(--c); background-blend-mode: overlay; box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35), 0 0 0 1px rgba(0, 0, 0, 0.5); }
+.c5-meter > i.pact { margin-left: 8px; box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.85), inset 0 0 0 2px #e23fc6, 0 0 8px rgba(226, 63, 198, 0.45); }
+.c5-meter > i.ghost { background: url(tex/grain.webp) 0 0 / 256px, repeating-linear-gradient(135deg, rgba(232, 181, 74, 0.85) 0 4px, rgba(232, 181, 74, 0.25) 4px 8px);
+  background-blend-mode: overlay; box-shadow: 0 0 0 1px rgba(232, 181, 74, 0.9), 0 0 10px rgba(232, 181, 74, 0.5); }
+
+/* Rune icon in its school colour. */
+.c5-ri { width: 26px; height: 26px; color: var(--sc); filter: drop-shadow(0 0 5px color-mix(in srgb, var(--sc) 55%, transparent)) drop-shadow(0 1px 1px #000); }
+
+/* Slider. */
+.c5-sl { position: relative; height: 10px; border-radius: 5px; background: var(--well) 0 0 / 256px; box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.9), 0 1px 0 rgba(255, 255, 255, 0.07); }
+.c5-sl > .fill { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 5px; box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35); }
+.c5-sl > b { position: absolute; top: 50%; width: 24px; height: 24px; margin: -12px 0 0 -12px; border-radius: 12px; background: var(--face) 0 0 / 256px;
+  box-shadow: 0 0 0 1px var(--shadow), inset 0 1px 0 rgba(255, 255, 255, 0.3), 0 2px 4px rgba(0, 0, 0, 0.6); }
+.c5-sl > b.drag { box-shadow: 0 0 0 1px var(--shadow), 0 0 0 3px rgba(var(--accent-rgb), 0.9), 0 0 16px rgba(var(--accent-rgb), 0.7); }
+
+/* Small hero head. */
+span.port { display: block; }
+.c5-head { width: 36px; height: 36px; }
+.c5-head > img { object-position: 50% 30%; }
+.c5-heads { display: flex; gap: 6px; }
+
+/* Affix pips. */
+.c5-pips { display: flex; gap: 6px; }
+.c5-pips > i { width: 16px; height: 16px; border-radius: 3px; transform: rotate(45deg); background: var(--well) 0 0 / 256px;
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.9), 0 0 0 1px rgba(255, 255, 255, 0.08); }
+.c5-pips > i.on { background: url(tex/grain.webp) 0 0 / 256px, var(--warn); background-blend-mode: overlay;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.4), 0 0 8px rgba(255, 178, 74, 0.55), 0 0 0 1px rgba(0, 0, 0, 0.6); }
+</style>
+<script>
+window.C5 = (() => {
+  const D = window.C5D;
+  const ROMAN = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X'];
+  const whole = new Intl.NumberFormat('en-US', { maximumFractionDigits: 0 });
+  const compact = new Intl.NumberFormat('en-US', { notation: 'compact', maximumFractionDigits: 1 });
+  const when = new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit', hour12: false, timeZone: 'America/Los_Angeles' });
+  const clock = (s) => `${Math.floor(s / 60)}:${String(Math.round(s % 60)).padStart(2, '0')}`;
+  const played = (s) => (s >= 3600 ? `${Math.floor(s / 3600)} h ${Math.floor((s % 3600) / 60)} m` : `${Math.floor(s / 60)} m`);
+  const ic = (id, cls = '') => `<svg class="ic ${cls}"><use href="#${id}"/></svg>`;
+  const school = {}; const runes = [];
+  for (const s of D.schools) { school[s.id] = s; for (const r of s.runes) runes.push({ ...r, school: s.id, color: s.color }); }
+  const rune = (id) => runes.find((r) => r.id === id);
+  const unlock = (u) => {
+    let m;
+    if (/start/.test(u)) return { kind: 'start', text: 'Start' };
+    if ((m = u.match(/level (\d+)/))) return { kind: 'level', text: `Level ${m[1]}`, n: +m[1] };
+    if ((m = u.match(/Adventure (\d+)/))) return { kind: 'clear', text: `Adventure ${m[1]}`, n: +m[1] };
+    if ((m = u.match(/star (\d+)/))) return { kind: 'star', text: `Star ${m[1]}`, n: +m[1] };
+    return { kind: 'other', text: u };
+  };
+  const trim = (t) => (t || '').replace(/\.$/, '');
+  const HEAD = {
+    brann: '<img src="hud:art/brann-head.webp" alt="">', orrin: '<img src="hud:art/orrin-head.webp" alt="">',
+    juno: '<img src="hud:art/juno-head.webp" alt="">', hilde: '<img src="hud:art/hilde-head.webp" alt="">',
+    kaede: '<img src="hud:art/kaede-head.webp" alt="">', lysa: '<img src="hud:art/lysa-head.webp" alt="">',
+    ilyra: '<img src="hud:art/ilyra-head.webp" alt="">', aurel: '<img src="hud:art/aurel-head.webp" alt="">',
+    elowen: '<img src="hud:art/elowen-head.webp" alt="">',
+  };
+  const head = (id, cls = 'c5-head') => `<span class="port ${cls}">${HEAD[id]}</span>`;
+  return { D, ROMAN, whole, compact, when, clock, played, ic, school, runes, rune, unlock, trim, head };
+})();
+</script>

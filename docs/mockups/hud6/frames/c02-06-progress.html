@@ -1,0 +1,114 @@
+<!-- c02 Home of tiles, frame 06: the Progress page (tile 3). The head carries the level, title and XP. Every level is a
+     small tile in one 9 x 3 grid (all 27 at once, no scrolling): what it gives (rune capacity, a rune in its school's
+     colour, a hero, a title), a check when reached, the XP still to earn when not; the next capacity and the next title
+     are tagged where they sit. Below, what each Adventure's first clear gives, and the heroes (all 9 unlocked). -->
+<!--#include c02-style-->
+<style>
+.c2-head .acct { margin-left: auto; display: flex; align-items: center; gap: 16px; }
+.c2-head .acct .emb { width: 60px; height: 60px; display: grid; place-items: center; border-radius: 6px; }
+.c2-head .acct .emb .t-xl { color: var(--xp); text-shadow: 0 0 14px rgba(198, 162, 255, 0.45); }
+.c2-head .acct .bar { width: 420px; height: 12px; border-radius: 6px; }
+
+.lv { left: 96px; top: 108px; width: 1728px; height: 548px; padding: 16px 20px 18px; display: flex; flex-direction: column; gap: 12px; }
+.lv .grid { display: grid; grid-template-columns: repeat(9, minmax(0, 1fr)); grid-template-rows: repeat(3, minmax(0, 1fr)); gap: 8px; flex: 1; }
+.lt { display: flex; flex-direction: column; gap: 2px; padding: 6px 10px 8px 12px; }
+.lt .top { display: flex; align-items: center; gap: 8px; height: 34px; flex: none; }
+.lt .top .st { margin-left: auto; display: flex; align-items: center; gap: 4px; }
+.lt .top .st .ic { width: 20px; height: 20px; color: var(--good); }
+.lt .rw { display: flex; align-items: center; gap: 7px; white-space: nowrap; min-height: 24px; line-height: 1.2; }
+.lt .rw .ic { width: 20px; height: 20px; }
+.lt .rw .c2-hd { width: 22px; height: 22px; }
+.lt.done .top .t-l { color: var(--ink-2); }
+.lt.now { box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.75), 0 0 0 2px var(--accent), 0 0 20px rgba(var(--accent-rgb), 0.45); }
+.lt.now .top .t-l { color: var(--accent-hi); }
+.lt.next { box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.75), 0 0 0 1px rgba(var(--accent-rgb), 0.45); }
+.lt.is-cap { box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.75), 0 0 0 2px var(--good), 0 0 16px rgba(143, 227, 111, 0.35); }
+.lt.is-ttl { box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.75), 0 0 0 2px var(--xp), 0 0 16px rgba(198, 162, 255, 0.35); }
+.nx { display: flex; align-items: center; gap: 8px; height: 32px; padding: 0 10px; border-radius: 4px; }
+.nx.is-cap { box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.75), 0 0 0 2px var(--good); }
+.nx.is-ttl { box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.75), 0 0 0 2px var(--xp); }
+.lt .para { line-height: 1.2; white-space: normal; }
+.legend { display: flex; align-items: center; gap: 18px; margin-left: auto; color: var(--ink-2); }
+.legend > span { display: flex; align-items: center; gap: 6px; }
+.legend .ic { width: 20px; height: 20px; }
+
+.cl { left: 96px; top: 672px; width: 1728px; height: 380px; padding: 16px 20px 18px; display: flex; flex-direction: column; gap: 12px; }
+.cl .grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); grid-template-rows: repeat(2, minmax(0, 1fr)); gap: 10px; flex: 1; }
+.ct { display: flex; flex-direction: column; gap: 6px; padding: 8px 14px 10px; }
+.ct .top { display: flex; align-items: center; gap: 10px; height: 34px; }
+.ct .top .st { margin-left: auto; display: flex; align-items: center; gap: 5px; font-weight: 600; }
+.ct .top .st .ic { width: 20px; height: 20px; }
+.ct.done .st { color: var(--good); } .ct.next .st { color: var(--accent); } .ct.locked .st { color: var(--ink-3); }
+.ct.next { box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.75), 0 0 0 1px rgba(var(--accent-rgb), 0.55); }
+.ct .flow { display: flex; flex-wrap: wrap; column-gap: 16px; row-gap: 2px; }
+.ct .flow .rw { display: flex; align-items: center; gap: 7px; white-space: nowrap; height: 25px; }
+.ct .flow .rw .ic { width: 20px; height: 20px; }
+.ct .flow .rw .c2-hd { width: 24px; height: 24px; }
+.ct.done .flow { opacity: 0.85; }
+</style>
+<div class="stage" data-skin="graphite">
+  <img class="bg c2-bg" src="art/world.jpg" alt="">
+  <div class="c2-scrim"></div>
+
+  <div class="c2-head" data-box="head">
+    <div class="btn c2-back"><span class="kcap">Esc</span><svg class="ic flip"><use href="#arrow"/></svg>Back</div>
+    <div class="ttl"><svg class="ic"><use href="#i-xp"/></svg><span class="t-xl sh">Progress</span></div>
+    <div class="acct">
+      <div class="well emb"><span class="t-xl num">21</span></div>
+      <div class="col" style="gap:6px">
+        <div class="row" style="gap:12px;align-items:baseline"><span class="t-l">Ward Marshal</span><span class="grow"></span><span class="t-m num">1,260</span><span class="dim">/ <span class="num">3,834</span> XP</span></div>
+        <div class="bar"><div class="fill" style="--c:var(--xp);width:32.9%"></div></div>
+      </div>
+      <div class="col" style="gap:0"><span class="dim">Total XP</span><span class="t-m num">19,930</span></div>
+    </div>
+  </div>
+
+  <div class="plate abs lv" data-box="levels">
+    <div class="row" style="gap:14px;height:36px">
+      <span class="t-l">Levels</span>
+      <span class="well nx is-cap"><span class="dim">Next capacity</span><span class="b">Level <span class="num">24</span></span></span>
+      <span class="well nx is-ttl"><span class="dim">Next title</span><span class="b">Level <span class="num">25</span></span></span>
+      <div class="legend">
+        <span><svg class="ic c-good"><use href="#up"/></svg>Capacity</span>
+        <span><svg class="ic" style="color:#e8b54a"><use href="#i-coins"/></svg>Rune</span>
+        <span><span class="c2-hd hd-hilde" style="width:22px;height:22px"></span>Hero</span>
+        <span><svg class="ic c-xp"><use href="#i-flag"/></svg>Title</span>
+      </div>
+    </div>
+    <div class="grid" id="levels"></div>
+  </div>
+
+  <div class="plate abs cl" data-box="clears">
+    <div class="row" style="gap:14px;height:36px">
+      <span class="t-l">First clears</span><span class="dim"><span class="num c-ink b">7</span> of <span class="num">10</span> done</span>
+      <span class="grow"></span>
+      <span class="row dim" style="gap:8px"><svg class="ic s24 c-good"><use href="#i-check"/></svg>Heroes <span class="num c-ink b">9</span> of <span class="num">9</span> unlocked</span>
+    </div>
+    <div class="grid" id="clears"></div>
+  </div>
+</div>
+<!--#include c02-data-->
+<!--#include c02-lib-->
+<script>
+(() => {
+  const reward = (r) => {
+    if (r.kind === 'capacity') return `<span class="rw c-good b">${ic('up')}${r.text}</span>`;
+    if (r.kind === 'hero') return `<span class="rw b"><span class="c2-hd hd-${r.heroId}"></span>${r.text}</span>`;
+    if (r.kind === 'title') return `<span class="rw c-xp b">${ic('i-flag')}${r.text}</span>`;
+    if (r.kind === 'prestige') return `<span class="rw c-gold b">${ic('i-star')}${r.text}</span>`;
+    return `<span class="rw">${ic('i-' + r.icon, '')}`.replace('class="ic "', `class="ic" style="color:${r.color}"`) + `${r.text}</span>`;
+  };
+  document.getElementById('levels').innerHTML = D.track.map((s) => {
+    const st = s.state === 'done' ? ic('i-check') : s.state === 'now' ? '<span class="chip acc" style="height:26px">You</span>'
+      : `<span class="dim"><span class="num c-ink">${F.whole(ahead(s.level))}</span> XP</span>`;
+    const rewards = s.rewards.length ? s.rewards.map((r) => r.kind === 'title' && r.text.length > 14 ? `<span class="rw c-xp b">${ic('i-flag')}<span class="para">${r.text}</span></span>` : reward(r)).join('') : '<span class="dim3">No reward</span>';
+    return `<div class="well lt ${s.state} ${s.level === D.runes.nextCapacity ? 'is-cap' : ''} ${s.level === D.nextTitle.level ? 'is-ttl' : ''}"><div class="top"><span class="t-l num">${s.level}</span><span class="st">${st}</span></div>${rewards}</div>`;
+  }).join('');
+  document.getElementById('clears').innerHTML = D.clears.map((c) => {
+    const state = c.done ? 'done' : c.tier === D.highestCleared + 1 ? 'next' : 'locked';
+    const st = state === 'done' ? ic('i-check') + 'Done' : state === 'next' ? 'Next' : ic('i-lock') + 'Locked';
+    return `<div class="well ct ${state}"><div class="top"><span class="t-m">Adventure <span class="num">${c.tier}</span></span><span class="st">${st}</span></div>
+      <div class="flow">${c.rewards.map(reward).join('')}</div></div>`;
+  }).join('');
+})();
+</script>

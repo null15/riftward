@@ -1,0 +1,130 @@
+<!-- c07-06 Progress. The line-up's plates turn into how each hero joined: five from the start, Hilde at level 2,
+     Ilyra, Aurel and Elowen from the first clears of I to III (no hero is left to join, so nothing says "next hero").
+     Under the line-up: the level track, all 27 levels as a ruler (capacity, titles, the hero marked) and the next
+     five levels as cards with their rewards and the XP still to go. Beside the stack: what each first clear gave or
+     gives, done ones in short (icons), the ones ahead by name. -->
+<style>
+.np .kv.jn { margin-top: 2px; }
+.np .kv.jn .v { display: inline-flex; align-items: center; gap: 6px; font-size: 23px; }
+.np .kv.jn .ic { width: 22px; height: 22px; }
+.ruler { position: relative; height: 112px; margin-top: 6px; }
+.ruler .brk { position: absolute; top: 100px; height: 10px; border: 2px solid var(--accent); border-top: 0; border-radius: 0 0 4px 4px; box-shadow: 0 4px 10px rgba(var(--accent-rgb), 0.35); }
+.zh .pg { display: flex; gap: 6px; }
+.zh .pg .btn { width: 40px; padding: 0; }
+.ruler .cells { position: absolute; left: 0; right: 0; top: 40px; display: grid; grid-template-columns: repeat(27, 1fr); gap: 3px; }
+.ruler .c { position: relative; height: 26px; border-radius: 3px; overflow: hidden; background: var(--well) 0 0 / 256px; box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.85), 0 1px 0 rgba(255, 255, 255, 0.06); }
+.ruler .c > i { position: absolute; left: 0; top: 0; bottom: 0; background: url(tex/grain.webp) 0 0 / 256px, var(--xp); background-blend-mode: overlay; opacity: 0.8; }
+.ruler .c.now { box-shadow: 0 0 0 2px var(--accent), 0 0 12px rgba(var(--accent-rgb), 0.6); }
+.ruler .c.now > i { background: url(tex/grain.webp) 0 0 / 256px, var(--accent); background-blend-mode: overlay; opacity: 1; }
+.ruler .mk { position: absolute; top: 6px; display: flex; gap: 2px; transform: translateX(-50%); }
+.ruler .mk .ic { width: 24px; height: 24px; }
+.ruler .mk .hd { width: 26px; height: 32px; margin-top: -6px; }
+.ruler .no { position: absolute; top: 74px; transform: translateX(-50%); font: 600 19px/1.3 var(--f-text); color: var(--ink-3); }
+.ruler .no.on { color: var(--accent-hi); }
+.lcards { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; margin-top: 6px; }
+.lc { height: 244px; padding: 8px 12px; display: flex; flex-direction: column; gap: 6px; }
+.lc .hdr { display: flex; align-items: baseline; justify-content: space-between; height: 52px; }
+.lc .hdr .t-xl { line-height: 1.15; }
+.lc .rw { display: flex; align-items: flex-start; gap: 8px; }
+.lc .rw .ic { width: 22px; height: 22px; margin-top: 1px; }
+.lc .rw .para { line-height: 1.25; }
+.lc .rl { display: flex; flex-direction: column; margin-top: -4px; }
+.lc .rl .para { line-height: 1.2; }
+.lc .lc-gap { height: 2px; }
+.lc.now { box-shadow: 0 0 0 2px var(--accent), 0 0 18px rgba(var(--accent-rgb), 0.35), inset 0 2px 5px rgba(0, 0, 0, 0.75); }
+.lc.later { opacity: 0.8; }
+.nx { display: inline-flex; align-items: center; gap: 8px; }
+.cl { padding: 12px 16px 12px; }
+.clr { display: flex; align-items: center; gap: 10px; height: 36px; padding: 0 10px; margin-top: 3px; }
+.clr .nu { width: 44px; font: 600 23px/1.2 var(--f-disp); flex: none; }
+.clr .st { width: 20px; height: 20px; flex: none; }
+.clr .rws { flex: 1; min-width: 0; display: flex; align-items: center; gap: 6px; white-space: nowrap; }
+.clr .rws .ic { width: 22px; height: 22px; }
+.clr .rws .hd { width: 26px; height: 30px; }
+.clr.done { opacity: 0.86; }
+.clr.next { box-shadow: 0 0 0 2px var(--accent), inset 0 2px 5px rgba(0, 0, 0, 0.75); }
+.clr.lock .nu { color: var(--ink-3); }
+</style>
+<div class="stage" data-tab="progress">
+  <img class="bg c7-bg" src="art/world.jpg" alt="">
+  <div class="c7-light"></div><div class="c7-vig"></div><div class="c7-shade"></div>
+<!--#include c07-base-->
+<!--#include c07-lineup-->
+  <div class="stk" data-box="stack"></div>
+
+  <div class="plate abs zl" data-box="track" style="padding:12px 20px 16px">
+    <div class="zh">
+      <span class="t-l">Level track</span>
+      <span class="row" style="margin-left:auto;gap:10px">
+        <span class="chip nx">${0}</span>
+      </span>
+    </div>
+    <div class="ruler" id="ruler"></div>
+    <div class="lcards" id="lcards"></div>
+  </div>
+
+  <div class="plate abs zs cl" data-box="clears">
+    <div class="row" style="height:40px;gap:10px"><span class="t-l">First clears</span><span class="dim" style="margin-left:auto"><span class="num c-ink b">7</span> / <span class="num">10</span></span></div>
+    <div id="clears"></div>
+  </div>
+</div>
+<script>
+(() => {
+  const { ROM, S, n, ic, plates, stack } = C7;
+  plates('joined');
+  stack('Progress', 8);
+  const RN = {};
+  D.runes.schools.forEach((s) => s.runes.forEach((r) => { RN[r.name] = r; }));
+  const sentences = (t) => t.split(/(?<=\.)\s+/).map((x) => x.replace(/\.$/, '').trim()).filter(Boolean);
+  const SC = { '#e8b54a': S.coffers, '#4fc3a1': S.command, '#7fa2ff': S.ward, '#e23fc6': S.rift };
+  /* Header: what comes next, in three chips. */
+  document.querySelector('.zh .row').innerHTML = `
+    <span class="pg"><span class="btn sm">${ic('arrow', 'flip')}</span><span class="btn sm">${ic('arrow')}</span></span>
+    <span class="chip">${ic('i-crest', 'c-acc')}<span class="dim">Capacity</span><span>Level <span class="num">${D.runes.nextCapacity}</span></span></span>
+    <span class="chip">${ic('i-flag', 'c-gold')}<span class="dim">Title</span><span>Level <span class="num">${D.nextTitle.level}</span></span></span>
+    <span class="chip">${ic('i-check', 'c-good')}<span class="dim">Heroes</span><span>All <span class="num">9</span> joined</span></span>`;
+  /* Ruler: 27 levels, reached ones filled, the current one lit, the next part filled by its XP. */
+  const T = D.track, L = T.length, x = (lv) => `${(lv - 0.5) / L * 100}%`;
+  let cells = '', marks = '', nos = '';
+  T.forEach((t) => {
+    const fill = t.level <= D.level ? 100 : t.level === D.level + 1 ? 100 * D.xp / D.xpNeeded : 0;
+    cells += `<div class="c${t.level === D.level ? ' now' : ''}"><i style="width:${fill.toFixed(0)}%"></i></div>`;
+    const m = [];
+    if (t.rewards.some((r) => r.kind === 'hero')) m.push(`<span class="hd h-${t.rewards.find((r) => r.kind === 'hero').heroId}"></span>`);
+    if (t.rewards.some((r) => r.kind === 'capacity')) m.push(ic('i-crest', 'c-acc'));
+    if (t.rewards.some((r) => r.kind === 'title')) m.push(ic('i-flag', 'c-gold'));
+    if (m.length) marks += `<span class="mk" style="left:${x(t.level)}">${m.join('')}</span>`;
+    nos += `<span class="no num${t.level === D.level ? ' on' : ''}" style="left:${x(t.level)}">${t.level}</span>`;
+  });
+  const brk = `<div class="brk" style="left:calc(${(D.level - 1) / L * 100}% + 1px);width:calc(${5 / L * 100}% - 4px)"></div>`;
+  document.getElementById('ruler').innerHTML = marks + `<div class="cells">${cells}</div>` + nos + brk;
+  document.querySelector('.pg .flip').style.transform = 'scaleX(-1)';
+  /* Cards: the current level and the four after it, with the XP still to go. */
+  let ahead = -D.xp;
+  const toGo = {};
+  T.forEach((t) => { if (t.level > D.level) { ahead += t.xp; toGo[t.level] = ahead; } });
+  const rw = (r) => {
+    if (r.kind === 'capacity') return `<div class="rw">${ic('i-crest', 'c-acc')}<span class="para">${r.text}</span></div>`;
+    if (r.kind === 'title') return `<div class="rw">${ic('i-flag', 'c-gold')}<span class="para c-gold">${r.text}</span></div>`;
+    const rn = RN[r.text], ahead = rn && !rn.owned;
+    const lines = ahead ? sentences(rn.text).map((t) => `<span class="para c-good">${t}</span>`).join('') + (rn.drawback ? sentences(rn.drawback).map((t) => `<span class="para c-bad">${t}</span>`).join('') : '') : '';
+    return `<div class="rw"><svg class="ic" style="color:${SC[r.color] || r.color}"><use href="#i-${r.icon}"/></svg><span class="para${ahead ? ' b' : ''}">${r.text}</span></div>${lines ? `<div class="rl">${lines}</div>` : ''}`;
+  };
+  document.getElementById('lcards').innerHTML = T.filter((t) => t.level >= D.level && t.level < D.level + 5).map((t) => {
+    const now = t.level === D.level;
+    const st = now ? '<span class="chip c-acc" style="height:30px">Now</span>' : `<span class="dim"><span class="num c-ink b">${n(toGo[t.level])}</span> XP</span>`;
+    return `<div class="well lc${now ? ' now' : t.level > D.level + 1 ? ' later' : ''}"><div class="hdr"><span class="t-xl num">${t.level}</span>${st}</div>${t.rewards.map(rw).join('')}</div>`;
+  }).join('');
+  /* First clears: done ones as icons, the ones ahead by name. */
+  document.getElementById('clears').innerHTML = D.clears.map((c) => {
+    const lad = D.ladder[c.tier - 1], state = c.done ? 'done' : lad.state === 'open' ? 'next' : 'lock';
+    const st = c.done ? ic('i-check', 'st c-good') : state === 'next' ? ic('i-play', 'st c-acc') : ic('i-lock', 'st dim3');
+    const body = c.done ? c.rewards.map((r) => {
+      if (r.kind === 'hero') return `<span class="hd h-${r.heroId}"></span><span class="b">${r.text.split(' ')[0]}</span>`;
+      if (r.kind === 'prestige') return `${ic('i-star', 'c-gold')}<span class="b c-gold">Prestige</span>`;
+      return `<svg class="ic" style="color:${r.color}"><use href="#i-${r.icon}"/></svg>`;
+    }).join('') : `<span class="b">${c.rewards.map((r) => `<span style="color:${r.color}">${r.text}</span>`).join('<span class="dim3">, </span>')}</span>`;
+    return `<div class="well clr ${state}"><span class="nu">${ROM[c.tier - 1]}</span>${st}<div class="rws">${body}</div></div>`;
+  }).join('');
+})();
+</script>

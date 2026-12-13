@@ -1,0 +1,126 @@
+<!-- c05 launcher: the fixed column on the left, the same on every frame. Top to bottom it is the whole decision to
+     start a run: the account in one line, the Adventure picker (I to X; the arrows move it from any pane), the chosen
+     Adventure's essentials (threat, affixes drawn, the record on it), the equipped hand in short with its capacity, and
+     Begin at the foot (Enter, from any pane). Data: data.json (level 21, Adventure 7 cleared, so VIII is open and chosen). -->
+<style>
+.c5-l { left: 24px; top: 24px; width: 520px; height: 1032px; padding: 20px; display: flex; flex-direction: column; }
+.c5-l > .groove { margin: 18px -20px; flex: none; }
+.c5-top { display: flex; align-items: center; gap: 12px; height: 56px; flex: none; }
+.c5-back { width: 116px; height: 56px; justify-content: flex-start; padding-left: 54px; }
+.c5-back .k { left: 8px; top: 50%; transform: translateY(-50%); height: 26px; min-width: 38px; }
+.c5-acct { flex: 1; height: 56px; display: flex; align-items: center; gap: 12px; padding: 0 14px 0 6px; }
+.c5-acct .lv { width: 44px; height: 44px; display: grid; place-items: center; border-radius: 4px; background: url(tex/grain.webp) 0 0 / 256px, #3b2f5c; background-blend-mode: overlay;
+  box-shadow: inset 0 0 0 1px rgba(198, 162, 255, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.2), 0 0 10px rgba(198, 162, 255, 0.25); }
+.c5-acct .bar { height: 8px; }
+.c5-acct .st { display: flex; align-items: center; gap: 4px; color: var(--gold); }
+.c5-acct .st .ic { width: 22px; height: 22px; filter: drop-shadow(0 0 5px rgba(244, 198, 92, 0.6)); }
+
+.c5-lh { display: flex; align-items: center; gap: 10px; height: 34px; margin-bottom: 12px; flex: none; }
+
+.c5-lh .end { margin-left: auto; display: flex; align-items: center; gap: 6px; }
+.c5-lh .kcap .ic { width: 16px; height: 16px; }
+
+.c5-tiers { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; flex: none; }
+.c5-tier { position: relative; height: 66px; border-radius: 4px; display: flex; align-items: center; justify-content: center;
+  background: var(--face) 0 0 / 256px; border: 1px solid var(--edge);
+  box-shadow: 0 0 0 1px var(--shadow), inset 0 1px 0 rgba(255, 255, 255, 0.12), inset 0 -2px 0 rgba(0, 0, 0, 0.28); }
+.c5-tier .t-l { margin-top: -8px; }
+.c5-tier .mk { position: absolute; right: 5px; top: 5px; width: 18px; height: 18px; }
+.c5-tier.done .mk { color: var(--good); }
+.c5-tier .tb { position: absolute; left: 9px; right: 9px; bottom: 8px; height: 5px; border-radius: 3px; background: var(--well) 0 0 / 256px; box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.9); }
+.c5-tier .tb > i { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 3px; background: url(tex/grain.webp) 0 0 / 256px, var(--c); background-blend-mode: overlay; }
+.c5-tier.done .tb > i { --c: #5f9c55; }
+.c5-tier.lock { background: var(--well) 0 0 / 256px; border-color: transparent; color: var(--ink-3);
+  box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.75), inset 0 0 0 1px rgba(0, 0, 0, 0.6), 0 1px 0 rgba(255, 255, 255, 0.06); }
+.c5-tier.lock .mk { color: var(--ink-3); }
+.c5-tier.sel { border-color: var(--accent-hi); background: url(tex/grain.webp) 0 0 / 256px, linear-gradient(#2a6e66, #173f3b); background-blend-mode: overlay;
+  box-shadow: 0 0 0 1px var(--shadow), inset 0 1px 0 rgba(255, 255, 255, 0.25), 0 0 18px rgba(var(--accent-rgb), 0.55), inset 0 0 14px rgba(var(--accent-rgb), 0.3); }
+.c5-tier.sel .tb > i { --c: var(--accent-hi); }
+
+.c5-dh { display: flex; align-items: center; gap: 12px; height: 52px; margin-bottom: 14px; flex: none; }
+
+.c5-dh .chip { margin-left: auto; color: var(--warn); }
+.c5-dsub { display: flex; align-items: center; gap: 8px; height: 26px; margin: 2px 0 14px; color: var(--ink-2); flex: none; }
+.c5-threat { display: grid; grid-template-columns: 1fr 1fr 0.8fr 1.3fr; height: 82px; flex: none; }
+.c5-threat > div { display: flex; flex-direction: column; justify-content: center; gap: 4px; padding: 0 14px; }
+.c5-threat > div + div { box-shadow: inset 1px 0 0 rgba(0, 0, 0, 0.65), inset 2px 0 0 rgba(255, 255, 255, 0.05); }
+
+.c5-threat .c5-pips { height: 30px; align-items: center; padding-left: 3px; gap: 9px; }
+.c5-rec { display: grid; grid-template-columns: repeat(4, 1fr); margin-top: 10px; height: 64px; flex: none; }
+.c5-rec > div { display: flex; flex-direction: column; justify-content: center; gap: 2px; padding: 0 14px; }
+.c5-rec > div + div { box-shadow: inset 1px 0 0 rgba(0, 0, 0, 0.65), inset 2px 0 0 rgba(255, 255, 255, 0.05); }
+
+.c5-hmeter { margin-bottom: 14px; flex: none; }
+.c5-hgrid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 8px; flex: none; }
+.c5-rc { position: relative; height: 46px; display: flex; align-items: center; gap: 10px; padding: 0 12px 0 14px; }
+.c5-rc .c5-ri { width: 24px; height: 24px; }
+.c5-rc .nm { flex: 1; font-weight: 600; white-space: nowrap; }
+.c5-rc .cs { color: var(--ink-2); font-weight: 600; }
+
+.c5-begin { margin-top: auto; height: 84px; flex: none; font: 600 44px/1 var(--f-disp); gap: 14px; }
+.c5-begin .k { left: 8px; top: 8px; height: 26px; padding: 0 7px; }
+.c5-begin .ic { width: 30px; height: 30px; }
+</style>
+<div class="plate abs c5-l" data-box="launcher">
+  <div class="c5-top">
+    <div class="btn c5-back"><span class="k">Esc</span><span>Title</span></div>
+    <div class="well c5-acct">
+      <span class="lv"><span class="t-m num">21</span></span>
+      <div class="col grow" style="gap:6px">
+        <span class="b nw">Ward Marshal</span>
+        <div class="bar"><div class="fill" style="--c:var(--xp);width:32.9%"></div></div>
+      </div>
+      <span class="st"><svg class="ic"><use href="#i-star"/></svg><span class="t-m num">1</span></span>
+    </div>
+  </div>
+  <div class="groove"></div>
+
+  <div class="c5-lh"><span class="t-l">Adventure</span><span class="dim">The Crossroads</span>
+    <span class="end"><span class="kcap"><svg class="ic" style="transform:rotate(180deg)"><use href="#arrow"/></svg></span><span class="kcap"><svg class="ic"><use href="#arrow"/></svg></span></span></div>
+  <div class="c5-tiers" id="c5-tiers"></div>
+
+  <div class="groove"></div>
+  <div class="c5-dh"><span class="t-xl">Adventure <span class="num">8</span></span><span class="chip">Uncleared</span></div>
+  <div class="well c5-threat">
+    <div><span class="c5-cap">Enemy HP</span><span class="t-l num">&times;1.62</span></div>
+    <div><span class="c5-cap">Enemies</span><span class="t-l num">+14%</span></div>
+    <div><span class="c5-cap">Waves</span><span class="t-l num">25</span></div>
+    <div><span class="c5-cap">Affixes drawn</span><span class="c5-pips"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i></span></div>
+  </div>
+  <div class="well c5-rec">
+    <div><span class="c5-cap">Runs</span><span class="t-m num">2</span></div>
+    <div><span class="c5-cap">Wins</span><span class="t-m num">0</span></div>
+    <div><span class="c5-cap">Best wave</span><span class="t-m num">20<span class="dim3"> / 25</span></span></div>
+    <div><span class="c5-cap">Fastest win</span><span class="t-m dim3">none</span></div>
+  </div>
+
+  <div class="groove"></div>
+  <div class="c5-lh"><span class="t-l">Runes</span><span class="dim"><span class="num c-ink bb">8</span> equipped</span>
+    <span class="end"><span class="c-good b"><span class="num">4</span> free</span></span></div>
+  <div class="c5-meter c5-hmeter" id="c5-hmeter"></div>
+  <div class="c5-hgrid" id="c5-hand"></div>
+
+  <div class="btn primary c5-begin"><span class="k">Enter</span>Begin<svg class="ic"><use href="#i-play"/></svg></div>
+</div>
+<script>
+(() => {
+  const { D, ROMAN, ic, rune } = window.C5;
+  const chosen = 8;
+  document.getElementById('c5-tiers').innerHTML = D.ladder.map((t) => {
+    const cls = t.state === 'cleared' ? 'done' : t.state === 'locked' ? 'lock' : 'open';
+    const mk = t.state === 'cleared' ? ic('i-check', 'mk') : t.state === 'locked' ? ic('i-lock', 'mk') : '';
+    const w = t.state === 'cleared' ? 100 : (100 * t.bestWave) / 25;
+    return `<div class="c5-tier ${cls}${t.tier === chosen ? ' sel' : ''}"><span class="t-l">${ROMAN[t.tier - 1]}</span>${mk}<span class="tb"><i style="width:${w}%"></i></span></div>`;
+  }).join('');
+  // The hand by school; the meter fills a cell per point of cost and adds the pact's cell after the base 12.
+  const order = ['coffers', 'command', 'ward', 'rift'];
+  const hand = D.runes.equipped.map(rune).sort((a, b) => order.indexOf(a.school) - order.indexOf(b.school));
+  document.getElementById('c5-hand').innerHTML = hand.map((r) => `<div class="well c5-rc c5-stripe" style="--sc:${r.color}">
+    ${ic('i-' + r.icon, 'c5-ri')}<span class="nm">${r.name}</span>${r.cost < 0 ? `<span class="num c-good b">+${-r.cost}</span>` : `<span class="num cs">${r.cost}</span>`}</div>`).join('');
+  const cells = [];
+  for (const r of hand) for (let i = 0; i < r.cost; i++) cells.push(`<i class="f" style="--c:${r.color}"></i>`);
+  while (cells.length < D.runes.capacity) cells.push('<i></i>');
+  for (const r of hand) for (let i = 0; i < -r.cost; i++) cells.push('<i class="pact"></i>');
+  document.getElementById('c5-hmeter').innerHTML = cells.join('');
+})();
+</script>

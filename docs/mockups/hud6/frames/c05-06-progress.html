@@ -1,0 +1,122 @@
+<!-- c05 frame 06, Progress: the account band (level, title, XP, and the next capacity, title and hero), the level
+     track as a table scrolled to the account's level (13 to 27 of 27; rewards as chips: capacity, a rune in its
+     school's colour, a hero, a title), and what each first clear gives, I to X, with VIII (the launcher's pick) marked.
+     The cursor rests on Ward Battery, the next level's rune, and its tooltip shows the rune. -->
+<style>
+.p5-band { height: 112px; display: flex; align-items: center; gap: 20px; padding: 0 20px 0 12px; margin-bottom: 20px; }
+.p5-lv { width: 88px; height: 88px; display: grid; place-items: center; border-radius: 6px; flex: none;
+  background: url(tex/grain.webp) 0 0 / 256px, linear-gradient(#4a3a75, #2c2348); background-blend-mode: overlay;
+  box-shadow: inset 0 0 0 1px rgba(198, 162, 255, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.25), 0 0 16px rgba(198, 162, 255, 0.3), 0 0 0 1px var(--shadow); }
+.p5-xp { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 8px; }
+.p5-xp .row { gap: 10px; align-items: baseline; }
+.p5-xp .bar { height: 12px; border-radius: 6px; }
+.p5-xp .bar > .fill { border-radius: 6px; }
+.p5-next { display: flex; flex-direction: column; justify-content: center; gap: 4px; padding-left: 20px; height: 80px; box-shadow: inset 1px 0 0 rgba(0, 0, 0, 0.65), inset 2px 0 0 rgba(255, 255, 255, 0.05); }
+.p5-next .v { display: flex; align-items: center; gap: 8px; white-space: nowrap; }
+.p5-next .v .ic { width: 22px; height: 22px; }
+.p5-main { display: flex; gap: 20px; }
+.p5-levels { width: 49.2%; flex: none; }
+.c5n .p5-tb .xp, .c5n .p5-th .xp { display: none; }
+.c5n .p5-g { grid-template-columns: 64px minmax(0, 1fr); }
+.c5n .p5-rw .chip { padding: 0 8px 0 6px; gap: 5px; }
+.c5n .p5-ctb .done .chip:not(.hero) > span { display: none; }
+.c5n .p5-ctb .done .chip:not(.hero) { padding: 0 6px; }
+.c5n .p5-xp .dim3 { display: none; }
+.p5-g { grid-template-columns: 64px 70px minmax(0, 1fr); }
+.p5-tb { height: 690px; padding-right: 14px; }
+.p5-tb .c5-tr { height: 46px; }
+.p5-tb .lvn { display: flex; align-items: center; gap: 8px; }
+.p5-tb .lvn .ic { width: 18px; height: 18px; color: var(--good); }
+.p5-tb .xp { color: var(--ink-3); }
+.p5-tb .done .rw { opacity: 0.72; }
+.p5-tb .later .lvn, .p5-tb .later .xp { color: var(--ink-3); }
+.p5-tb .now .lvn { color: var(--accent-hi); }
+.p5-tb .next .lvn { color: var(--xp); }
+.p5-tb .next { box-shadow: inset 3px 0 0 var(--xp); }
+.p5-rw { display: flex; flex-wrap: wrap; gap: 6px 8px; align-items: center; }
+.p5-rw .chip { height: 32px; padding: 0 10px 0 8px; font-weight: 600; }
+.p5-rw .chip .ic { width: 20px; height: 20px; }
+.p5-rw .chip.cap { color: var(--accent-hi); }
+.p5-rw .chip.ttl { color: var(--xp); }
+.p5-rw .chip.pres { color: var(--gold); }
+.p5-rw .chip .port { width: 24px; height: 24px; margin-left: -2px; }
+.p5-rw .chip.hov { box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.75), 0 0 0 2px rgba(var(--accent-rgb), 0.85), 0 0 12px rgba(var(--accent-rgb), 0.5); }
+.p5-scroll { position: absolute; right: 4px; top: 6px; bottom: 6px; width: 6px; border-radius: 3px; background: var(--well) 0 0 / 256px; box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.9); }
+.p5-scroll > i { position: absolute; left: 0; right: 0; border-radius: 3px; background: url(tex/grain.webp) 0 0 / 256px, #6d7884; background-blend-mode: overlay; }
+.p5-tag { display: inline-flex; align-items: center; height: 26px; padding: 0 8px; border-radius: 3px; font-weight: 600; white-space: nowrap;
+  background: url(tex/grain.webp) 0 0 / 256px, var(--c); background-blend-mode: overlay; color: #0a1614; box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35); }
+.p5-clears { flex: 1; min-width: 0; }
+.p5-cg { grid-template-columns: 84px minmax(0, 1fr); }
+.p5-ctb { height: 690px; }
+.p5-ctb .c5-tr { min-height: 60px; padding-top: 8px; padding-bottom: 8px; }
+.p5-ctb .tn { display: flex; align-items: center; gap: 8px; }
+.p5-ctb .tn .ic { width: 18px; height: 18px; color: var(--good); }
+.p5-ctb .lock .tn { color: var(--ink-3); }
+.p5-ctb .lock .tn .ic { color: var(--ink-3); }
+</style>
+<div class="stage" data-pane="progress">
+  <img class="bg c5-bg" src="art/world.jpg" alt="">
+  <div class="c5-scrim"></div>
+<!--#include c05-base-->
+<!--#include c05-launcher-->
+  <div class="plate abs c5-p" data-box="pane">
+<!--#include c05-panehead-->
+    <div class="c5-pb">
+      <div class="well p5-band">
+        <div class="p5-lv"><span class="t-xl num">21</span></div>
+        <div class="p5-xp">
+          <div class="row"><span class="t-l">Ward Marshal</span><span class="dim">Level <span class="num">21</span></span></div>
+          <div class="bar"><div class="fill" style="--c:var(--xp);width:32.9%"></div></div>
+          <div class="row"><span class="t-m num">1,260</span><span class="dim">/ <span class="num">3,834</span> XP to level <span class="num">22</span></span><span class="dim3" style="margin-left:auto"><span class="num">19,930</span> total</span></div>
+        </div>
+        <div class="p5-next" style="width:178px"><span class="c5-cap">Next capacity</span><span class="v"><span class="t-l num c-acc">13</span><span class="dim">at level <span class="num">24</span></span></span></div>
+        <div class="p5-next" style="width:310px"><span class="c5-cap">Next title</span><span class="v c-xp"><svg class="ic"><use href="#i-flag"/></svg><span class="t-m">Legend of the Ward</span><span class="dim">at <span class="num">25</span></span></span></div>
+        <div class="p5-next" style="width:170px"><span class="c5-cap">Heroes</span><span class="v"><span class="t-l num">9</span><span class="dim">of <span class="num">9</span> joined</span></span></div>
+      </div>
+      <div class="p5-main">
+        <div class="p5-levels">
+          <div class="c5-bh"><span class="t-l">Levels</span><span class="end"><span class="c5-cap">Showing</span><span class="num">13</span><span class="dim">to</span><span class="num">27</span><span class="dim">of</span><span class="num">27</span></span></div>
+          <div class="c5-th p5-g p5-th"><span>Level</span><span class="r xp">XP</span><span>Rewards</span></div>
+          <div class="well c5-tb p5-tb" id="p5-levels"><div class="p5-scroll"><i style="top:44.4%;height:55.6%"></i></div></div>
+        </div>
+        <div class="p5-clears">
+          <div class="c5-bh"><span class="t-l">First clears</span><span class="end"><span class="c5-cap">Cleared</span><span class="num">7</span><span class="dim">of</span><span class="num">10</span></span></div>
+          <div class="c5-th p5-cg"><span>Adventure</span><span>Gives once</span></div>
+          <div class="well c5-tb p5-ctb" id="p5-clears"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="tip" style="left:934px;top:738px;width:284px">
+    <div class="th" style="--sc:#7fa2ff"><svg class="ic c5-ri"><use href="#i-heart"/></svg><span class="t-m">Ward Battery</span><span class="dim" style="margin-left:auto">Cost <span class="num c-ink bb">1</span></span></div>
+    <div class="sec"><div class="ln c-good"><span>+2 starting lives</span></div><div class="ln c-good"><span>1 leak costs no lives</span></div><div class="ln dim"><span>The first, never a boss</span></div></div>
+    <div class="pointer" style="left:-8px;top:28px;transform:rotate(135deg)"></div>
+  </div>
+  <svg class="cursor" style="left:900px;top:782px" viewBox="0 0 18 24"><use href="#i-cursor"/></svg>
+</div>
+<script>
+(() => {
+  const { D, ROMAN, ic, head, whole, runes } = window.C5;
+  const rc = (r, hov) => {
+    if (r.kind === 'capacity') return `<span class="chip cap">${ic('i-crest')}<span class="num">+1</span><span>capacity</span></span>`;
+    if (r.kind === 'title') return `<span class="chip ttl">${ic('i-flag')}<span>${r.text}</span></span>`;
+    if (r.kind === 'hero') return `<span class="chip hero">${head(r.heroId, '')}<span>${r.text}</span></span>`;
+    if (r.kind === 'prestige') return `<span class="chip pres">${ic('i-star')}<span>Prestige</span></span>`;
+    return `<span class="chip${hov ? ' hov' : ''}" style="--sc:${r.color}">${ic('i-' + r.icon, 'c5-ri')}<span>${r.text}</span></span>`;
+  };
+  document.getElementById('p5-levels').insertAdjacentHTML('afterbegin', D.track.filter((t) => t.level >= 13).map((t) => {
+    const st = t.state === 'done' ? 'done' : t.state === 'now' ? 'now sel' : t.state === 'next' ? 'next' : 'later';
+    const mk = t.state === 'done' ? ic('i-check') : '';
+    const tag = '';
+    const rw = t.rewards.length ? t.rewards.map((r) => rc(r, r.text === 'Ward Battery')).join('') : '<span class="dim3">none</span>';
+    return `<div class="c5-tr p5-g ${st}"><span class="lvn t-m num">${t.level}${mk}</span><span class="r xp num">${whole.format(t.xp)}</span><span class="p5-rw rw">${rw}${tag}</span></div>`;
+  }).join(''));
+  document.getElementById('p5-clears').innerHTML = D.clears.map((c) => {
+    const lad = D.ladder[c.tier - 1];
+    const st = c.done ? 'done' : lad.state === 'locked' ? 'lock' : 'open';
+    const mk = c.done ? ic('i-check') : lad.state === 'locked' ? ic('i-lock') : '';
+    const tag = '';
+    return `<div class="c5-tr p5-cg ${st}${c.tier === 8 ? ' sel' : ''}"><span class="tn t-m">${ROMAN[c.tier - 1]}${mk}</span><span class="p5-rw${c.done ? ' rw' : ''}">${c.rewards.map((r) => rc(r)).join('')}${tag}</span></div>`;
+  }).join('');
+})();
+</script>

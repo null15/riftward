@@ -1,0 +1,80 @@
+<!-- c09 "Places": shared styles. The scene is the island (art/world.jpg) framed per place; panels sit beside the
+     building with a leader line; the strip of places runs along the bottom. -->
+<style>
+/* ---------- the scene ---------- */
+.c9-void { background: url(tex/c09-film.webp) 0 0 / 256px, #0b0e16; }
+/* The island framed for the place: the image's own rectangle (left, top, width, height set per frame), faded where it
+   ends so the island meets the dark under the strip. */
+.c9-world { position: absolute; z-index: -1; background: url(art/world.jpg) 0 0 / 100% 100% no-repeat;
+  filter: saturate(0.66) brightness(0.8) contrast(1.06) hue-rotate(6deg);
+  -webkit-mask-image: linear-gradient(to top, transparent 0, #000 var(--fade, 0px)); mask-image: linear-gradient(to top, transparent 0, #000 var(--fade, 0px)); }
+.c9-grade { background: url(tex/c09-film.webp) 0 0 / 256px,
+  linear-gradient(to top, rgba(6, 8, 11, 0.9) 0, rgba(6, 8, 11, 0.62) 120px, rgba(6, 8, 11, 0) 250px),
+  radial-gradient(circle at var(--fx) var(--fy), rgba(8, 11, 15, 0) 0, rgba(8, 11, 15, 0) var(--fr, 230px), rgba(8, 11, 15, 0.56) calc(var(--fr, 230px) + 400px), rgba(8, 11, 15, 0.82) calc(var(--fr, 230px) + 900px)); }
+.stage > .plate, .stage > .abs { z-index: 2; }
+.c9-lines { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; z-index: 1; pointer-events: none; }
+.c9-lines .sh { fill: none; stroke: rgba(0, 0, 0, 0.6); stroke-width: 4.5; stroke-linejoin: round; }
+.c9-lines .ld { fill: none; stroke: rgba(222, 234, 238, 0.9); stroke-width: 1.5; stroke-linejoin: round; }
+.c9-lines .halo { fill: rgba(70, 208, 189, 0.1); stroke: rgba(143, 240, 224, 0.5); stroke-width: 1.5; }
+.c9-lines .ring { fill: none; stroke: #8ff0e0; stroke-width: 2.5; }
+.c9-lines .core { fill: #eef1f4; }
+.c9-lines .tab { fill: #eef1f4; stroke: rgba(0, 0, 0, 0.7); stroke-width: 1; }
+
+/* the building's nameplate, as in a run */
+.c9-name { position: absolute; z-index: 3; display: flex; align-items: center; gap: 10px; height: 44px; padding: 0 14px 0 8px; }
+.c9-name .t-m { white-space: nowrap; }
+
+/* ---------- panels ---------- */
+.c9-p { padding: 18px 20px 20px; }
+.c9-ph { display: flex; align-items: center; gap: 12px; height: 52px; }
+.c9-cap { font: 600 16px/1.25 var(--f-text); color: var(--ink-3); white-space: nowrap; }
+.c9-row { display: flex; align-items: center; gap: 10px; }
+.c9-sp { margin-left: auto; }
+.c9-stat { display: flex; flex-direction: column; justify-content: center; gap: 2px; padding: 8px 12px; }
+.c9-stat .t-l, .c9-stat .t-m { white-space: nowrap; }
+
+/* ---------- the strip of places ---------- */
+.c9-strip { position: absolute; left: 180px; top: 932px; width: 1560px; height: 136px; z-index: 4;
+  display: flex; align-items: flex-end; gap: 12px; padding-bottom: 16px; }
+.c9-route { position: absolute; left: 150px; width: 1270px; top: 67px; height: 6px; border-radius: 3px; opacity: 0.8;
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.7), inset 0 1px 0 rgba(255, 255, 255, 0.12); }
+.c9-back { width: 100px; height: 100px; flex-direction: column; gap: 4px; padding-top: 14px; }
+.c9-back .ic { width: 26px; height: 26px; }
+.c9-qe { align-self: center; margin-top: 16px; display: flex; flex-direction: column; align-items: center; gap: 6px; color: var(--ink-3); }
+.c9-qe .ic { width: 18px; height: 18px; }
+.c9-tile { position: relative; width: 236px; height: 100px; border-radius: 6px; overflow: hidden; flex: none;
+  box-shadow: 0 0 0 1px var(--shadow), inset 0 0 0 1px var(--edge-hi), 0 6px 16px rgba(0, 0, 0, 0.6); }
+.c9-thumb { position: absolute; inset: 0; background: url(art/world.jpg) no-repeat; background-size: 1190px 670px;
+  filter: saturate(0.6) brightness(0.62) hue-rotate(6deg); }
+.c9-tscrim { position: absolute; inset: 0; background: url(tex/c09-film.webp) 0 0 / 256px,
+  linear-gradient(to top, rgba(7, 9, 12, 0.94) 0, rgba(7, 9, 12, 0.6) 55%, rgba(7, 9, 12, 0.12) 100%); }
+.c9-tile .kcap { position: absolute; left: 8px; top: 8px; }
+.c9-tile .chip { position: absolute; right: 8px; top: 8px; height: 30px; padding: 0 8px; }
+.c9-tlab { position: absolute; left: 12px; right: 10px; bottom: 8px; display: flex; flex-direction: column; line-height: 1.15; }
+.c9-tlab .t-m { color: var(--ink-2); }
+.c9-tlab .t-s { color: var(--ink-3); }
+.c9-tile.set { width: 132px; }
+.c9-tile.set .c9-thumb { background-size: 192px 108px; background-position: -30px -4px; filter: saturate(0.5) brightness(0.55); }
+.c9-tile.set .gear { position: absolute; left: 50%; top: 14px; width: 40px; height: 40px; margin-left: -20px; display: grid; place-items: center; border-radius: 20px; color: var(--ink-2); }
+.c9-tile.set .gear .ic { width: 24px; height: 24px; }
+.c9-tile.set .c9-tlab { align-items: center; left: 6px; right: 6px; }
+/* the place on screen: lifted, lit, its name bright */
+.stage[data-place=portal] .t-portal, .stage[data-place=armoury] .t-armoury, .stage[data-place=ward] .t-ward,
+.stage[data-place=rift] .t-rift, .stage[data-place=tavern] .t-tavern, .stage[data-place=settings] .t-settings {
+  transform: translateY(-12px); box-shadow: 0 0 0 2px var(--accent), 0 0 20px rgba(var(--accent-rgb), 0.45), 0 12px 24px rgba(0, 0, 0, 0.7); }
+.stage[data-place=portal] .t-portal .c9-thumb, .stage[data-place=armoury] .t-armoury .c9-thumb, .stage[data-place=ward] .t-ward .c9-thumb,
+.stage[data-place=rift] .t-rift .c9-thumb, .stage[data-place=tavern] .t-tavern .c9-thumb, .stage[data-place=settings] .t-settings .c9-thumb { filter: saturate(0.75) brightness(0.92) hue-rotate(6deg); }
+.stage[data-place=portal] .t-portal .t-m, .stage[data-place=armoury] .t-armoury .t-m, .stage[data-place=ward] .t-ward .t-m,
+.stage[data-place=rift] .t-rift .t-m, .stage[data-place=tavern] .t-tavern .t-m, .stage[data-place=settings] .t-settings .t-m { color: var(--ink); }
+.stage[data-place=portal] .t-portal .t-s, .stage[data-place=armoury] .t-armoury .t-s, .stage[data-place=ward] .t-ward .t-s,
+.stage[data-place=rift] .t-rift .t-s, .stage[data-place=tavern] .t-tavern .t-s, .stage[data-place=settings] .t-settings .t-s { color: var(--accent-hi); }
+.stage[data-place=settings] .t-settings .gear { color: var(--accent-hi); }
+
+/* hero heads (records, unlocks) */
+.hd { background-size: cover; background-position: 50% 20%; }
+.hd-brann { background-image: url(hud:art/brann-head.webp); } .hd-orrin { background-image: url(hud:art/orrin-head.webp); }
+.hd-juno { background-image: url(hud:art/juno-head.webp); } .hd-hilde { background-image: url(hud:art/hilde-head.webp); }
+.hd-kaede { background-image: url(hud:art/kaede-head.webp); } .hd-lysa { background-image: url(hud:art/lysa-head.webp); }
+.hd-ilyra { background-image: url(hud:art/ilyra-head.webp); } .hd-aurel { background-image: url(hud:art/aurel-head.webp); }
+.hd-elowen { background-image: url(hud:art/elowen-head.webp); }
+</style>

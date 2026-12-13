@@ -1,0 +1,256 @@
+<!-- c03 Campaign map: the realm drawn in SVG (relief from noise through one filter, rivers, coast lines), the route of
+     the ten Adventures, the node markers, and the camp's fixed chrome (world plate, account, gear, the four drawer
+     handles, keys, legend). A frame sets window.C3 before including this part:
+       view   [scale, x, y]  the map's camera: drawers move it so the route stays in the open part of the screen;
+       sel    the chosen Adventure;   open  the drawer that is out (runes, progress, prestige, records) or none;
+       hover  a node under the pointer;   preview  'prestige' draws the route as it would be after a prestige.
+     Map coordinates equal screen pixels at view [1, 0, 0]. Nodes and labels are HTML at true size; only the art scales. -->
+<style>
+.c3-sea { background: url(tex/grain.webp) 0 0 / 256px, radial-gradient(120% 90% at 50% 45%, #0d1820, #071017); background-blend-mode: overlay; }
+.c3-wrap { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; transform-origin: 0 0; z-index: 0; }
+.c3-wrap > svg { position: absolute; left: -900px; top: -700px; }
+.c3-shade { position: absolute; inset: 0; z-index: 0; pointer-events: none; }
+.c3-shade::before { content: ''; position: absolute; inset: 0; background: radial-gradient(90% 85% at 50% 50%, rgba(4, 8, 11, 0) 55%, rgba(4, 8, 11, 0.62) 100%); }
+.stage > .plate, .stage > .abs, .stage > .tip { z-index: 4; }
+
+/* ---------- nodes ---------- */
+.c3n { position: absolute; z-index: 3; width: 56px; height: 56px; margin: -28px 0 0 -28px; border-radius: 50%; display: grid; place-items: center;
+  background: var(--face) 0 0 / 256px; border: 1px solid var(--shadow);
+  box-shadow: inset 0 0 0 2px #6d7884, inset 0 0 0 6px rgba(0, 0, 0, 0.45), inset 0 3px 6px rgba(255, 255, 255, 0.1), 0 4px 10px rgba(0, 0, 0, 0.7), 0 0 0 4px rgba(4, 8, 11, 0.5); }
+.c3n .no { font: 700 23px/1.2 var(--f-text); }
+.c3n.cleared { box-shadow: inset 0 0 0 2px var(--accent), inset 0 0 0 6px rgba(0, 0, 0, 0.45), inset 0 3px 6px rgba(255, 255, 255, 0.1), 0 4px 10px rgba(0, 0, 0, 0.7), 0 0 0 4px rgba(4, 8, 11, 0.5), 0 0 16px rgba(var(--accent-rgb), 0.35); }
+.c3n.open { width: 72px; height: 72px; margin: -36px 0 0 -36px;
+  box-shadow: inset 0 0 0 3px var(--accent-hi), inset 0 0 0 7px rgba(0, 0, 0, 0.4), inset 0 0 18px rgba(var(--accent-rgb), 0.5), 0 4px 12px rgba(0, 0, 0, 0.7), 0 0 0 4px rgba(4, 8, 11, 0.55), 0 0 26px rgba(var(--accent-rgb), 0.6); }
+.c3n.open .no { font: 600 30px/1.2 var(--f-disp); color: var(--accent-hi); }
+.c3n.open::before { content: ''; position: absolute; inset: -16px; border-radius: 50%; border: 2px solid rgba(var(--accent-rgb), 0.45); box-shadow: 0 0 12px rgba(var(--accent-rgb), 0.3); }
+.c3n.open::after { content: ''; position: absolute; inset: -30px; border-radius: 50%; border: 1px solid rgba(var(--accent-rgb), 0.18); }
+.c3n.locked { box-shadow: inset 0 0 0 2px #46505a, inset 0 0 0 6px rgba(0, 0, 0, 0.5), 0 4px 10px rgba(0, 0, 0, 0.7), 0 0 0 4px rgba(4, 8, 11, 0.5); }
+.c3n.locked .no { color: var(--ink-3); }
+.c3n.hover { box-shadow: inset 0 0 0 2px #c9d3dc, inset 0 0 0 6px rgba(0, 0, 0, 0.45), 0 4px 10px rgba(0, 0, 0, 0.7), 0 0 0 4px rgba(4, 8, 11, 0.5), 0 0 14px rgba(200, 215, 230, 0.35); }
+.c3n .bd { position: absolute; right: -6px; bottom: -6px; width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; color: #062019;
+  box-shadow: 0 0 0 2px #0a1015, 0 2px 4px rgba(0, 0, 0, 0.6); }
+.c3n .bd .ic { width: 16px; height: 16px; }
+.c3n .bd.lk { color: var(--ink-2); background: var(--well) 0 0 / 256px; }
+.c3n .bd.rs { color: #2a1700; }
+.c3n.open .bd { right: -4px; bottom: -4px; }
+
+/* ---------- chrome ---------- */
+.c3-worldp { left: 24px; top: 20px; height: 84px; padding: 0 22px 0 18px; display: flex; align-items: center; gap: 18px; }
+.c3-worldp .vgroove { height: 52px; }
+.c3-facts { display: flex; gap: 16px; color: var(--ink-2); }
+.c3-facts b { color: var(--ink); font-weight: 700; }
+.c3-acct { right: 140px; top: 20px; height: 84px; padding: 0 20px 0 18px; display: flex; align-items: center; gap: 14px; }
+.c3-acct .lv { width: 56px; height: 56px; border-radius: 50%; display: grid; place-items: center; }
+.c3-acct .bar { width: 210px; height: 8px; }
+.c3-gear { right: 24px; top: 20px; width: 100px; height: 84px; display: flex; align-items: center; justify-content: center; }
+.c3-gear .btn { width: 84px; height: 56px; gap: 6px; padding: 0 8px; }
+.c3-gear .btn .kcap { flex: none; }
+.c3-gear .btn .ic { width: 26px; height: 26px; }
+.c3-h { position: absolute; z-index: 5; display: flex; align-items: center; }
+.c3-h.top { left: 50%; top: 0; transform: translateX(-50%); height: 58px; padding: 0 20px; gap: 12px; border-radius: 0 0 12px 12px; }
+.c3-h.bottom { left: 50%; bottom: 0; transform: translateX(-50%); height: 58px; padding: 0 20px; gap: 12px; border-radius: 12px 12px 0 0; }
+.c3-h.left { left: 0; top: 466px; width: 112px; height: 148px; flex-direction: column; justify-content: center; gap: 6px; border-radius: 0 12px 12px 0; }
+.c3-h.right { right: 0; top: 466px; width: 112px; height: 148px; flex-direction: column; justify-content: center; gap: 6px; border-radius: 12px 0 0 12px; }
+.c3-h .ic.big { width: 26px; height: 26px; }
+.c3-h .pst { display: inline-flex; gap: 2px; }
+.c3-h .pst .ic { width: 20px; height: 20px; color: rgba(150, 160, 170, 0.35); }
+.c3-h .pst .ic.on { color: var(--gold); filter: drop-shadow(0 0 4px rgba(244, 198, 92, 0.6)); }
+.c3-h .mini { display: inline-flex; gap: 3px; }
+.c3-h .mini .ic { width: 20px; height: 20px; }
+.c3-pull { position: absolute; border-radius: 2px; box-shadow: 0 1px 0 rgba(255, 255, 255, 0.08), inset 0 1px 2px rgba(0, 0, 0, 0.9); }
+.c3-h.top .c3-pull, .c3-h.bottom .c3-pull { left: 50%; width: 44px; height: 4px; margin-left: -22px; }
+.c3-h.top .c3-pull { bottom: 6px; } .c3-h.bottom .c3-pull { top: 6px; }
+.c3-h.left .c3-pull, .c3-h.right .c3-pull { top: 50%; width: 4px; height: 44px; margin-top: -22px; }
+.c3-h.left .c3-pull { right: 7px; } .c3-h.right .c3-pull { left: 7px; }
+.c3-keys { left: 24px; bottom: 20px; height: 52px; padding: 0 18px; display: flex; align-items: center; gap: 10px; color: var(--ink-2); }
+.c3-keys .kcap { margin-left: 8px; }
+.c3-keys .kcap:first-child { margin-left: 0; }
+.c3-legend { right: 24px; bottom: 20px; height: 52px; padding: 0 18px; display: flex; align-items: center; gap: 12px; color: var(--ink-2); }
+.c3-legend .mk { width: 18px; height: 18px; border-radius: 50%; border: 2px solid #46505a; box-shadow: inset 0 0 0 3px rgba(0, 0, 0, 0.6); }
+.c3-legend .mk.c { border-color: var(--accent); }
+.c3-legend .mk.o { border-color: var(--accent-hi); box-shadow: inset 0 0 0 3px rgba(0, 0, 0, 0.6), 0 0 8px rgba(var(--accent-rgb), 0.8); }
+.c3-legend b { color: var(--ink); font-weight: 700; margin-right: 10px; }
+/* The open drawer's handle is drawn by the drawer itself. */
+.stage[data-open=runes] .c3-h.bottom, .stage[data-open=progress] .c3-h.left, .stage[data-open=prestige] .c3-h.top, .stage[data-open=records] .c3-h.right { display: none; }
+.stage[data-open=runes] .c3-keys, .stage[data-open=runes] .c3-legend { display: none; }
+
+/* A drawer: a plate flush to its edge, a lip and a shadow cast on the map, a tab that closes it. */
+.c3-dr { position: absolute; z-index: 6; }
+.c3-dr.left { left: 0; top: 0; bottom: 0; border-radius: 0 10px 10px 0; box-shadow: inset 0 0 0 1px var(--edge-hi), 14px 0 40px rgba(0, 0, 0, 0.6), 2px 0 0 rgba(0, 0, 0, 0.6); }
+.c3-dr.right { right: 0; top: 0; bottom: 0; border-radius: 10px 0 0 10px; box-shadow: inset 0 0 0 1px var(--edge-hi), -14px 0 40px rgba(0, 0, 0, 0.6), -2px 0 0 rgba(0, 0, 0, 0.6); }
+.c3-dr.top { top: 0; border-radius: 0 0 10px 10px; box-shadow: inset 0 0 0 1px var(--edge-hi), 0 14px 40px rgba(0, 0, 0, 0.6), 0 2px 0 rgba(0, 0, 0, 0.6); }
+.c3-dr.bottom { bottom: 0; left: 0; right: 0; border-radius: 10px 10px 0 0; box-shadow: inset 0 0 0 1px var(--edge-hi), 0 -14px 40px rgba(0, 0, 0, 0.6), 0 -2px 0 rgba(0, 0, 0, 0.6); }
+.c3-tab { position: absolute; z-index: 7; display: flex; align-items: center; gap: 10px; }
+.c3-flag { position: absolute; z-index: 4; display: flex; align-items: center; gap: 12px; padding: 8px 8px 8px 16px; }
+.c3-flag .btn.primary { height: 48px; width: 176px; padding-left: 44px; font-size: 30px; }
+.c3-flag::before { content: ''; position: absolute; width: 14px; height: 14px; transform: rotate(45deg); background: var(--body) 0 0 / 256px; }
+.c3-flag.up::before { left: 40px; top: -8px; border-left: 1px solid var(--shadow); border-top: 1px solid var(--shadow); box-shadow: inset 1px 1px 0 var(--edge-hi); }
+</style>
+
+<div class="bg c3-sea"></div>
+<div class="c3-wrap" id="c3-wrap">
+<svg width="3720" height="2480" viewBox="-900 -700 3720 2480" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+<defs>
+  <filter id="c03-terrain" filterUnits="userSpaceOnUse" x="-900" y="-700" width="3720" height="2480" color-interpolation-filters="sRGB">
+    <feGaussianBlur in="SourceGraphic" stdDeviation="30" result="b0"/>
+    <feTurbulence type="fractalNoise" baseFrequency="0.007" numOctaves="4" seed="41" result="wob"/>
+    <feDisplacementMap in="b0" in2="wob" scale="110" xChannelSelector="R" yChannelSelector="G" result="base"/>
+    <feTurbulence type="fractalNoise" baseFrequency="0.0042" numOctaves="5" seed="23" result="nraw"/>
+    <feColorMatrix in="nraw" type="matrix" values="1 0 0 0 0  1 0 0 0 0  1 0 0 0 0  0 0 0 0 1" result="noise"/>
+    <feComposite in="base" in2="noise" operator="arithmetic" k1="0.18" k2="0.528" k3="0.3" k4="0.03" result="h"/>
+    <feTurbulence type="turbulence" baseFrequency="0.011" numOctaves="4" seed="5" result="draw"/>
+    <feColorMatrix in="draw" type="matrix" values="1 0 0 0 0  1 0 0 0 0  1 0 0 0 0  0 0 0 0 1" result="det"/>
+    <feTurbulence type="turbulence" baseFrequency="0.0048 0.0075" numOctaves="5" seed="9" result="rraw"/>
+    <feColorMatrix in="rraw" type="matrix" values="1 0 0 0 0  1 0 0 0 0  1 0 0 0 0  0 0 0 0 1" result="ridge"/>
+    <feComponentTransfer in="h" result="land"><feFuncR type="table" tableValues="0 0 0 0 0 0 0 0 0.3 0.5 0.6 0.7 0.8 0.9 1 1 1 1 1 1 1"/><feFuncG type="identity"/><feFuncB type="identity"/></feComponentTransfer>
+    <feComponentTransfer in="h" result="mtn"><feFuncR type="table" tableValues="0 0 0 0 0 0 0 0 0 0 0 0 0 0.15 0.4 0.75 1.1 1.4 1.7 2 2.2"/><feFuncG type="identity"/><feFuncB type="identity"/></feComponentTransfer>
+    <feComposite in="land" in2="det" operator="arithmetic" k1="0.16" k2="0" k3="0" k4="0" result="ld"/>
+    <feComposite in="mtn" in2="ridge" operator="arithmetic" k1="0.5" k2="0" k3="0" k4="0" result="md"/>
+    <feComposite in="h" in2="ld" operator="arithmetic" k1="0" k2="1" k3="1" k4="0" result="h1"/>
+    <feComposite in="h1" in2="md" operator="arithmetic" k1="0" k2="1" k3="1" k4="0" result="hl"/>
+    <feColorMatrix in="hl" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0.5 0 0 0 0" result="ha"/>
+    <feDiffuseLighting in="ha" surfaceScale="30" diffuseConstant="1.1" lighting-color="#ffffff" result="shade"><feDistantLight azimuth="225" elevation="38"/></feDiffuseLighting>
+    <feComponentTransfer in="h" result="tint">
+      <feFuncR type="table" tableValues="0.027 0.035 0.043 0.055 0.067 0.082 0.102 0.125 0.184 0.200 0.216 0.235 0.263 0.298 0.337 0.380 0.431 0.490 0.561 0.643 0.722"/>
+      <feFuncG type="table" tableValues="0.055 0.067 0.078 0.098 0.118 0.141 0.165 0.196 0.235 0.247 0.267 0.282 0.306 0.333 0.365 0.400 0.443 0.498 0.565 0.647 0.729"/>
+      <feFuncB type="table" tableValues="0.075 0.102 0.114 0.133 0.157 0.180 0.208 0.235 0.208 0.216 0.227 0.239 0.259 0.282 0.314 0.353 0.400 0.459 0.533 0.624 0.714"/>
+    </feComponentTransfer>
+    <feComposite in="tint" in2="shade" operator="arithmetic" k1="1.0" k2="0.3" k3="0" k4="0" result="lit0"/>
+    <feTurbulence type="fractalNoise" baseFrequency="0.0065" numOctaves="3" seed="77" result="fraw"/>
+    <feComponentTransfer in="fraw" result="fm0"><feFuncR type="table" tableValues="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0.8 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1"/><feFuncG type="table" tableValues="0"/><feFuncB type="table" tableValues="0"/><feFuncA type="table" tableValues="1 1"/></feComponentTransfer>
+    <feComponentTransfer in="h" result="low"><feFuncR type="table" tableValues="0 0 0 0 0 0 0 0 0.5 1 1 1 0.6 0 0 0 0 0 0 0 0"/><feFuncG type="identity"/><feFuncB type="identity"/></feComponentTransfer>
+    <feComposite in="fm0" in2="low" operator="arithmetic" k1="1" k2="0" k3="0" k4="0" result="fm1"/>
+    <feColorMatrix in="fm1" type="matrix" values="1 0 0 0 0  1 0 0 0 0  1 0 0 0 0  0 0 0 0 1" result="fm"/>
+    <feColorMatrix in="fm1" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  1 0 0 0 0" result="fmA"/>
+    <feComposite in="lit0" in2="fm" operator="arithmetic" k1="-0.2" k2="1" k3="0" k4="0" result="lit1"/>
+    <feTurbulence type="fractalNoise" baseFrequency="0.12" numOctaves="2" seed="3" result="speck"/>
+    <feColorMatrix in="speck" type="matrix" values="0 0 0 0 0.03  0 0 0 0 0.06  0 0 0 0 0.05  1.9 0 0 0 -0.98" result="sp0"/>
+    <feComposite in="sp0" in2="fmA" operator="in" result="sp"/>
+    <feComposite in="sp" in2="lit1" operator="over" result="lit"/>
+    <feGaussianBlur in="h" stdDeviation="4" result="hs"/>
+    <feComponentTransfer in="hs" result="bands"><feFuncR type="discrete" tableValues="0 0.04 0.08 0.12 0.16 0.2 0.24 0.28 0.32 0.36 0.4 0.44 0.48 0.52 0.56 0.6 0.64 0.68 0.72 0.76 0.8 0.84 0.88 0.92 0.96"/><feFuncG type="identity"/><feFuncB type="identity"/></feComponentTransfer>
+    <feConvolveMatrix in="bands" order="3" kernelMatrix="0 -1 0 -1 4 -1 0 -1 0" preserveAlpha="true" result="edges"/>
+    <feColorMatrix in="edges" type="matrix" values="0 0 0 0 0.03  0 0 0 0 0.04  0 0 0 0 0.04  4 0 0 0 0" result="lines"/>
+    <feComponentTransfer in="hs" result="coast"><feFuncR type="discrete" tableValues="0 0 0 0 0 0 0 0 1 1 1 1 1 1 1 1 1 1 1 1"/><feFuncG type="identity"/><feFuncB type="identity"/></feComponentTransfer>
+    <feConvolveMatrix in="coast" order="3" kernelMatrix="-1 -1 -1 -1 8 -1 -1 -1 -1" preserveAlpha="true" result="cedge"/>
+    <feColorMatrix in="cedge" type="matrix" values="0 0 0 0 0.62  0 0 0 0 0.72  0 0 0 0 0.70  0.3 0 0 0 0" result="cline"/>
+    <feComposite in="lines" in2="lit" operator="over" result="l2"/>
+    <feComposite in="cline" in2="l2" operator="over"/>
+  </filter>
+  <radialGradient id="c03-edge" cx="0.5" cy="0.5" r="0.5"><stop offset="0.62" stop-color="#fff"/><stop offset="1" stop-color="#000"/></radialGradient>
+  <mask id="c03-fade" maskUnits="userSpaceOnUse" x="-900" y="-700" width="3720" height="2480"><rect x="-900" y="-700" width="3720" height="2480" fill="url(#c03-edge)"/></mask>
+  <filter id="c03-glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="5"/></filter>
+  <filter id="c03-glow-big" x="-100%" y="-100%" width="300%" height="300%"><feGaussianBlur stdDeviation="22"/></filter>
+  <linearGradient id="c03-rift" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f3e6ff"/><stop offset="0.5" stop-color="#c58bff"/><stop offset="1" stop-color="#7d3cff"/></linearGradient>
+  <pattern id="c03-grat" width="160" height="160" patternUnits="userSpaceOnUse" x="0" y="0"><path d="M160 0H0V160" fill="none" stroke="#cfe2e8" stroke-width="1"/></pattern>
+</defs>
+<g mask="url(#c03-fade)">
+  <g filter="url(#c03-terrain)">
+    <rect x="-900" y="-700" width="3720" height="2480" fill="#000"/>
+    <path fill="#8c8c8c" d="M70 150 C120 80 230 50 380 50 C560 50 720 20 900 50 C1080 80 1200 20 1380 30 C1560 40 1700 50 1820 130 C1900 200 1890 330 1860 430 C1840 500 1830 560 1770 620 C1730 660 1760 720 1810 780 C1860 850 1860 930 1790 980 C1700 1030 1560 1010 1420 1010 C1260 1010 1130 990 980 1020 C820 1050 660 1010 500 1010 C360 1010 220 1020 130 970 C60 930 50 830 80 720 C100 640 70 560 50 460 C35 360 40 230 70 150 Z"/>
+    <ellipse cx="820" cy="170" rx="720" ry="150" fill="#d6d6d6"/>
+    <ellipse cx="400" cy="170" rx="280" ry="130" fill="#f5f5f5"/>
+    <ellipse cx="1380" cy="140" rx="320" ry="110" fill="#e2e2e2"/>
+    <ellipse cx="1620" cy="420" rx="170" ry="110" fill="#b4b4b4"/>
+    <ellipse cx="830" cy="610" rx="125" ry="66" transform="rotate(-10 830 610)" fill="#000"/>
+    <circle cx="1930" cy="980" r="46" fill="#7c7c7c"/>
+    <circle cx="20" cy="1060" r="40" fill="#7c7c7c"/>
+  </g>
+  <rect x="-900" y="-700" width="3720" height="2480" fill="url(#c03-grat)" opacity="0.045"/>
+  <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <path id="c03-r1" d="M1290 250 C1262 300 1300 340 1270 390 C1240 440 1196 452 1210 510 C1224 566 1278 590 1262 650 C1246 712 1206 736 1228 800 C1248 858 1300 866 1284 930 C1276 966 1262 990 1272 1036" stroke="#08131a" stroke-width="8" opacity="0.5"/>
+    <path d="M1290 250 C1262 300 1300 340 1270 390 C1240 440 1196 452 1210 510 C1224 566 1278 590 1262 650" stroke="#3d6b78" stroke-width="2.6"/>
+    <path d="M1262 650 C1246 712 1206 736 1228 800 C1248 858 1300 866 1284 930 C1276 966 1262 990 1272 1036" stroke="#3d6b78" stroke-width="4.2"/>
+    <path d="M1210 510 C1150 520 1120 480 1070 500 C1030 516 1010 470 970 470" stroke="#08131a" stroke-width="6" opacity="0.45"/>
+    <path d="M1210 510 C1150 520 1120 480 1070 500 C1030 516 1010 470 970 470" stroke="#3d6b78" stroke-width="2"/>
+    <path d="M790 672 C760 712 790 748 768 790 C748 830 714 846 724 896 C732 940 700 968 704 1034" stroke="#08131a" stroke-width="7" opacity="0.5"/>
+    <path d="M790 672 C760 712 790 748 768 790 C748 830 714 846 724 896 C732 940 700 968 704 1034" stroke="#3d6b78" stroke-width="3.4"/>
+  </g>
+  <g id="c03-ward" transform="translate(170 880)">
+    <circle r="30" fill="#46d0bd" opacity="0.18" filter="url(#c03-glow)"/>
+    <path d="M-16 -6 L-16 14 L16 14 L16 -6 L10 -6 L10 -12 L4 -12 L4 -6 L-4 -6 L-4 -12 L-10 -12 L-10 -6 Z" fill="#0a1218" stroke="#8ff0e0" stroke-width="2" stroke-linejoin="round"/>
+    <rect x="-4" y="3" width="8" height="11" fill="#8ff0e0" opacity="0.8"/>
+  </g>
+  <g id="c03-rift" transform="translate(330 250)">
+    <ellipse rx="90" ry="70" fill="#9b4dff" opacity="0.35" filter="url(#c03-glow-big)"/>
+    <path d="M-6 -46 L6 -22 L-2 -8 L12 10 L2 22 L8 46 L-8 20 L0 8 L-14 -10 L-2 -24 Z" fill="url(#c03-rift)" filter="url(#c03-glow)" opacity="0.9"/>
+    <path d="M-6 -46 L6 -22 L-2 -8 L12 10 L2 22 L8 46 L-8 20 L0 8 L-14 -10 L-2 -24 Z" fill="#fbf4ff" opacity="0.85" transform="scale(0.55)"/>
+  </g>
+  <g id="c03-route" fill="none" stroke-linecap="round" stroke-linejoin="round"></g>
+</g>
+</svg>
+</div>
+<div class="c3-shade"></div>
+<div id="c3-nodes"></div>
+
+<div class="plate abs c3-worldp" data-box="world">
+  <div class="btn"><span class="k">Esc</span><span style="padding-left:30px">Back</span></div>
+  <span class="vgroove"></span>
+  <div class="col" style="gap:2px">
+    <span class="t-l">The Crossroads</span>
+    <div class="c3-facts"><span>Field <b class="num">17 x 12</b></span><span>Road <b class="num">43</b></span><span>Hero ground <b class="num">104</b></span><span>Buildings <b class="num">3</b></span></div>
+  </div>
+</div>
+
+<div class="plate abs c3-acct" data-box="account">
+  <div class="well lv"><span class="t-m num">21</span></div>
+  <div class="col" style="gap:6px">
+    <div class="row" style="gap:12px"><span class="t-m">Ward Marshal</span><span class="dim" style="margin-left:auto"><span class="num c-ink b">1,260</span> / <span class="num">3,834</span> XP</span></div>
+    <div class="bar"><div class="fill" style="--c:var(--xp);width:32.9%"></div></div>
+  </div>
+</div>
+<div class="plate abs c3-gear" data-box="settings gear"><div class="btn" id="c3-gear"><svg class="ic"><use href="#i-gear"/></svg><span class="kcap">F10</span></div></div>
+
+<div class="plate c3-h top" data-box="prestige handle"><span class="kcap">4</span><span class="t-m">Prestige</span>
+  <span class="pst"><svg class="ic on"><use href="#i-star"/></svg><svg class="ic"><use href="#i-star"/></svg><svg class="ic"><use href="#i-star"/></svg><svg class="ic"><use href="#i-star"/></svg><svg class="ic"><use href="#i-star"/></svg></span>
+  <span class="dim"><span class="num c-ink bb">1</span> / <span class="num">5</span></span><span class="c3-pull"></span></div>
+<div class="plate c3-h left" data-box="progress handle"><span class="kcap">3</span><svg class="ic big c-xp"><use href="#up"/></svg><span class="b">Progress</span><span class="dim">Level <span class="num c-ink bb">21</span></span><span class="c3-pull"></span></div>
+<div class="plate c3-h right" data-box="records handle"><span class="kcap">5</span><svg class="ic big" style="color:#cfd8e0"><use href="#i-flag"/></svg><span class="b">Records</span><span class="dim"><span class="num c-ink bb">32</span> runs</span><span class="c3-pull"></span></div>
+<div class="plate c3-h bottom" data-box="runes handle"><span class="kcap">2</span><span class="t-m">Runes</span>
+  <span class="mini" id="c3-mini"></span>
+  <span class="dim"><span class="num c-ink bb">8</span> / <span class="num">12</span></span><span class="c3-pull"></span></div>
+
+<div class="plate abs c3-keys" data-box="keys"><span class="kcap">&larr; &rarr;</span>Adventure<span class="kcap">Enter</span>Begin</div>
+<div class="plate abs c3-legend" data-box="legend"><span class="mk c"></span>Cleared<b class="num">7</b><span class="mk o"></span>Open<b class="num">1</b><span class="mk"></span>Locked<b class="num">2</b></div>
+
+<script>
+(() => {
+  const C = Object.assign({ view: [1, 0, 0], sel: 8, open: null, hover: null, preview: null }, window.C3 || {});
+  const [s, tx, ty] = C.view;
+  // Ward, Adventures 1 to 10, the rift. Map coordinates.
+  const P = window.C3P = [[170, 880], [320, 850], [590, 890], [860, 850], [1130, 880], [1400, 830], [1640, 640], [1450, 420], [1170, 370], [880, 330], [590, 290], [330, 250]];
+  const scr = window.C3S = (i) => [P[i][0] * s + tx, P[i][1] * s + ty];
+  document.getElementById('c3-wrap').style.transform = `translate(${tx}px,${ty}px) scale(${s})`;
+  // Route: Catmull-Rom through the points, cut at the open Adventure.
+  const ctl = (i) => {
+    const p0 = P[Math.max(0, i - 1)], p1 = P[i], p2 = P[i + 1], p3 = P[Math.min(P.length - 1, i + 2)];
+    return [[p1[0] + (p2[0] - p0[0]) / 6, p1[1] + (p2[1] - p0[1]) / 6], [p2[0] - (p3[0] - p1[0]) / 6, p2[1] - (p3[1] - p1[1]) / 6], p2];
+  };
+  const path = (a, b) => { let d = `M${P[a][0]} ${P[a][1]}`; for (let i = a; i < b; i++) { const [c1, c2, e] = ctl(i); d += ` C${c1[0].toFixed(1)} ${c1[1].toFixed(1)} ${c2[0].toFixed(1)} ${c2[1].toFixed(1)} ${e[0]} ${e[1]}`; } return d; };
+  const lit = C.preview === 'prestige' ? 1 : 8;
+  const R = document.getElementById('c03-route');
+  R.innerHTML = `<path d="${path(0, 11)}" stroke="#03070a" stroke-width="12" opacity="0.5"/>
+    <path d="${path(lit, 11)}" stroke="#c4d0d6" stroke-width="3.5" stroke-dasharray="1 10" opacity="0.75"/>
+    <path d="${path(0, lit)}" stroke="#46d0bd" stroke-width="9" opacity="0.35" filter="url(#c03-glow)"/>
+    <path d="${path(0, lit)}" stroke="#7ee9d8" stroke-width="3.5"/>` +
+    (C.preview === 'prestige' ? `<path d="${path(1, 8)}" stroke="#ffb24a" stroke-width="3" stroke-dasharray="10 8" opacity="0.9"/>` : '');
+  // Nodes.
+  const L = D.account.ladder;
+  let html = '';
+  for (let i = 1; i <= 10; i++) {
+    let st = L[i - 1].state;
+    let badge = st === 'cleared' ? '<span class="bd fill" style="--c:var(--accent)"><svg class="ic"><use href="#i-check"/></svg></span>' : st === 'locked' ? '<span class="bd lk"><svg class="ic"><use href="#i-lock"/></svg></span>' : '';
+    if (C.preview === 'prestige') {
+      if (st === 'cleared' || st === 'open') badge = '<span class="bd rs fill" style="--c:var(--warn)"><svg class="ic"><use href="#i-reroll"/></svg></span>';
+      st = i === 1 ? 'open' : 'locked';
+    }
+    const [x, y] = scr(i);
+    html += `<div class="c3n ${st}${C.hover === i ? ' hover' : ''}" id="c3n-${i}" style="left:${x}px;top:${y}px"><span class="no num">${i}</span>${badge}</div>`;
+  }
+  document.getElementById('c3-nodes').innerHTML = html;
+  // The hand in short on the runes handle: one icon per equipped rune, in its school's colour.
+  const all = D.account.runes.schools.flatMap((sc) => sc.runes.map((r) => Object.assign({ school: sc.color }, r)));
+  window.C3R = all;
+  document.getElementById('c3-mini').innerHTML = D.account.runes.equipped.map((id) => { const r = all.find((x) => x.id === id); return `<svg class="ic" style="color:${r.school}"><use href="#i-${r.icon}"/></svg>`; }).join('');
+})();
+</script>

@@ -1,0 +1,25 @@
+<!-- c01 "One page", screen 08: the page scrolled to Records, the last section (Prestige's foot above it). Lifetime
+     numbers, a record per Adventure, a record per hero (sorted by damage), and the recent runs, newest first; the
+     page goes on under the launch bar to the twentieth run. The pointer is on a run's result: its tooltip gives the reason. -->
+<!--#include c01-style-->
+<!--#include c01-data-->
+<script>
+window.C01 = {
+  sec: 'records', anchor: 's-records', at: 70, inView: ['Lifetime', 'Adventures', 'Heroes', 'Recent runs'], hoverRun: 1,
+  after: (rel) => {
+    const r = rel(document.querySelector('#run-1 .res')), tip = document.getElementById('tip'), cur = document.getElementById('cur');
+    tip.style.left = r.l - 4 + 'px'; tip.style.top = r.t - tip.offsetHeight - 10 + 'px';
+    cur.style.left = r.l + r.w * 0.55 + 'px'; cur.style.top = r.t + r.h * 0.45 + 'px';
+  },
+};
+</script>
+<div class="stage" data-skin="graphite">
+<!--#include c01-page-->
+  <div class="tip" id="tip" style="width:380px">
+    <div class="pointer" style="bottom:-8px;left:56px"></div>
+    <div class="th"><span class="t-m c-bad">Defeat</span><span class="dim" style="margin-left:auto">Adventure <span class="num c-ink">8</span></span></div>
+    <div class="sec"><div class="ln"><span>A boss reached the citadel on wave <span class="num b">21</span></span></div></div>
+  </div>
+  <svg class="cursor" id="cur" viewBox="0 0 18 24"><use href="#i-cursor"/></svg>
+</div>
+<!--#include c01-scroll-->

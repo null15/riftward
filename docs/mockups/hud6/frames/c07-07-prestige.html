@@ -1,0 +1,91 @@
+<!-- c07-07 Prestige. The line-up says what a prestige never touches: every hero stays, her records with her. Under
+     it, the tier strip twice, now and after: VII cleared today, only I open after (Adventures restart at I), and the
+     rest that is kept. Beside the stack: the stars (1 of 5), the need (clear Adventure V, met), the gain (+1 star,
+     +2 rune capacity, the two runes that unlock at star 2) and the button, shown armed after the first press. -->
+<style>
+.np .kv .v .ic { width: 18px; height: 18px; vertical-align: -2px; }
+.rs { padding: 12px 20px 16px; }
+.srow { display: grid; grid-template-columns: 88px repeat(10, minmax(0, 1fr)); gap: 8px; align-items: center; }
+.srow .lb { color: var(--ink-2); font: 600 19px/1.3 var(--f-text); white-space: nowrap; }
+.mt { position: relative; height: 82px; border-radius: 5px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+  background: var(--face) 0 0 / 256px; border: 1px solid var(--edge); box-shadow: 0 0 0 1px var(--shadow), inset 0 1px 0 rgba(255, 255, 255, 0.12), inset 0 -2px 0 rgba(0, 0, 0, 0.3); }
+.mt .nu { font: 600 30px/1.1 var(--f-disp); }
+.mt .ic { width: 20px; height: 20px; }
+.mt.lock { background: var(--well) 0 0 / 256px; border-color: rgba(93, 104, 116, 0.5); }
+.mt.lock .nu { color: var(--ink-3); }
+.mt.lost { box-shadow: 0 0 0 1px var(--shadow), inset 0 0 0 2px rgba(255, 111, 99, 0.55); }
+.mt.open { border-color: var(--accent); }
+.arrows { display: grid; grid-template-columns: 88px repeat(10, minmax(0, 1fr)); gap: 8px; height: 30px; align-items: center; }
+.arrows .ic { justify-self: center; width: 22px; height: 22px; transform: rotate(90deg); }
+.keep { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 8px; }
+.keep .well { height: 92px; padding: 10px 14px; display: flex; align-items: center; gap: 12px; }
+.keep .well .ic { width: 28px; height: 28px; }
+.pp { padding: 12px 16px 16px; }
+.stars { display: flex; gap: 10px; margin-top: 8px; }
+.stars .sk { width: 76px; height: 76px; border-radius: 38px; display: grid; place-items: center; }
+.stars .sk .ic { width: 40px; height: 40px; color: rgba(160, 175, 190, 0.2); }
+.stars .sk.on .ic { color: var(--gold); filter: drop-shadow(0 0 10px rgba(244, 198, 92, 0.7)); }
+.stars .sk.next { box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.75), 0 0 0 2px rgba(244, 198, 92, 0.7), 0 0 16px rgba(244, 198, 92, 0.35); }
+.stars .sk.next .ic { color: rgba(244, 198, 92, 0.45); }
+.ln7 { display: flex; align-items: center; gap: 10px; height: 34px; }
+.pp .armed { margin-top: 14px; }
+.ln7 .ic { width: 22px; height: 22px; }
+.ln7 .v { margin-left: auto; font-weight: 700; white-space: nowrap; }
+.armed { height: 64px; margin-top: 12px; font: 600 30px/1.1 var(--f-disp); color: #1a1205; border-color: #ffd27a;
+  background: url(tex/grain.webp) 0 0 / 256px, linear-gradient(#ffd27a, var(--warn) 50%, #b86f12); background-blend-mode: overlay;
+  box-shadow: 0 0 0 1px var(--shadow), inset 0 1px 0 rgba(255, 255, 255, 0.45), 0 0 20px rgba(255, 178, 74, 0.45); }
+.armed .tick { position: absolute; right: 10px; top: 10px; display: flex; gap: 4px; }
+.armed .tick i { width: 10px; height: 10px; border-radius: 5px; background: url(tex/grain.webp) 0 0 / 256px, #1a1205; background-blend-mode: overlay; }
+.armed .tick i.off { background: url(tex/grain.webp) 0 0 / 256px, rgba(26, 18, 5, 0.25); background-blend-mode: overlay; }
+</style>
+<div class="stage" data-tab="prestige">
+  <img class="bg c7-bg" src="art/world.jpg" alt="">
+  <div class="c7-light"></div><div class="c7-vig"></div><div class="c7-shade"></div>
+<!--#include c07-base-->
+<!--#include c07-lineup-->
+  <div class="stk" data-box="stack"></div>
+
+  <div class="plate abs zl rs" data-box="resets">
+    <div class="zh"><span class="t-l c-bad">Resets</span><span class="dim">Adventures restart at I</span>
+      <span class="chip" style="margin-left:auto">${0}</span></div>
+    <div class="srow" id="now" style="margin-top:8px"></div>
+    <div class="arrows" id="arr"></div>
+    <div class="srow" id="after"></div>
+    <div class="row" style="gap:12px;margin-top:20px;height:30px"><span class="t-m c-good">Keeps</span><span class="chip">${0}</span></div>
+    <div class="keep">
+      <div class="well">${0}</div><div class="well">${0}</div><div class="well">${0}</div>
+    </div>
+  </div>
+
+  <div class="plate abs zs pp" data-box="prestige">
+    <div class="row" style="height:40px;gap:10px"><span class="t-l">Prestige</span>
+      <span class="row" style="margin-left:auto;gap:6px"><span class="t-m num">1</span><span class="dim">/ <span class="num">5</span></span></span></div>
+    <div class="stars" id="stars"></div>
+    <div class="groove" style="margin:14px 0 6px"></div>
+    <div class="ln7"><svg class="ic c-good"><use href="#i-check"/></svg><span class="dim">Needs</span><span class="v">Clear Adventure V</span></div>
+    <div class="ln7"><svg class="ic c-gold"><use href="#i-star"/></svg><span class="dim">Gain</span><span class="v">+1 star, <span class="num">2</span> of <span class="num">5</span></span></div>
+    <div class="ln7"><svg class="ic c-acc"><use href="#i-crest"/></svg><span class="dim">Capacity</span><span class="v"><span class="num">12</span> to <span class="num c-good">14</span></span></div>
+    <div class="ln7"><svg class="ic" style="color:#e8b54a"><use href="#i-coins"/></svg><span class="dim">Runes</span><span class="v"><span style="color:#e8b54a">Treasury</span>, <span style="color:#7fa2ff">Warding Glyphs</span></span></div>
+    <div class="btn armed">Press again to prestige<span class="tick"><i></i><i class="off"></i></span></div>
+    <div class="row dim" style="justify-content:center;gap:8px;margin-top:10px"><svg class="ic s20"><use href="#hourglass"/></svg><span>Disarms after <span class="num c-ink b">3</span> s</span></div>
+  </div>
+  <svg class="cursor" style="left:1418px;top:952px"><use href="#i-cursor"/></svg>
+</div>
+<script>
+(() => {
+  const { ROM, n, ic, plates, stack } = C7;
+  plates('kept');
+  stack('Prestige', 8);
+  document.querySelectorAll('.rs .chip')[1].innerHTML = `${ic('up', 'c-good')}<span>Heroes, all <span class="num">9</span></span>`;
+  document.querySelector('.zh .chip').innerHTML = `${ic('i-check', 'c-good')}<span class="dim">Cleared</span><span>I to VII</span>`;
+  const mt = (t, state, lost) => `<div class="mt ${state}${lost ? ' lost' : ''}"><span class="nu">${ROM[t - 1]}</span>${state === 'done' ? ic('i-check', 'c-good') : state === 'open' ? ic('i-play', 'c-acc') : ic('i-lock', 'dim3')}</div>`;
+  document.getElementById('now').innerHTML = '<span class="lb">Now</span>' + D.ladder.map((t) => mt(t.tier, t.state === 'cleared' ? 'done' : t.state)).join('');
+  document.getElementById('arr').innerHTML = '<span></span>' + D.ladder.map((t) => t.tier <= 8 && t.tier > 1 ? ic('arrow', 'c-bad') : '<span></span>').join('');
+  document.getElementById('after').innerHTML = '<span class="lb">After</span>' + D.ladder.map((t) => mt(t.tier, t.tier === 1 ? 'open' : 'lock', t.tier > 1 && t.tier <= 8)).join('');
+  const k = document.querySelectorAll('.keep .well');
+  k[0].innerHTML = `${ic('up', 'c-xp')}<div><div class="dim">Level and XP</div><div class="t-m">Level <span class="num">${D.level}</span>, <span class="num">${n(D.xp)}</span> XP</div></div>`;
+  k[1].innerHTML = `${ic('i-crest', 'c-acc')}<div><div class="dim">Runes</div><div class="t-m"><span class="num">${D.runes.owned}</span> owned, <span class="num">${D.runes.used}</span> in kit</div></div>`;
+  k[2].innerHTML = `${ic('i-scroll', 'c-gold')}<div><div class="dim">Records and history</div><div class="t-m"><span class="num">${D.stats.runs}</span> runs</div></div>`;
+  document.getElementById('stars').innerHTML = [1, 2, 3, 4, 5].map((s) => `<div class="well sk${s <= D.prestige.stars ? ' on' : s === D.prestige.stars + 1 ? ' next' : ''}">${ic('i-star')}</div>`).join('');
+})();
+</script>

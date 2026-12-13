@@ -1,0 +1,49 @@
+<!-- c07-03 Adventure. The camp opens here. The nine heroes stand in the line-up with their best level and MVP count;
+     the stack on the right is the menu (Adventure lit). Under the line-up: the world, the strip of tier plates I to X
+     (VIII chosen, arrows move it) and the chosen Adventure's 25 waves with the account's best wave on it. The dossier
+     sits beside the stack: threat and record. Begin, set apart at the foot of the stack, says what it starts. -->
+<style>
+.dos { padding: 14px 16px 16px; }
+.g2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.fact { height: 72px; padding: 8px 12px; display: flex; flex-direction: column; justify-content: center; }
+.fact .l { color: var(--ink-2); white-space: nowrap; }
+.fact .v { font: 600 30px/1.1 var(--f-disp); white-space: nowrap; }
+.fact.sm { height: 58px; flex-direction: row; align-items: center; justify-content: space-between; }
+.fact.sm .v { font: 700 23px/1.2 var(--f-text); }
+</style>
+<div class="stage" data-tab="adventure">
+  <img class="bg c7-bg" src="art/world.jpg" alt="">
+  <div class="c7-light"></div><div class="c7-vig"></div><div class="c7-shade"></div>
+<!--#include c07-base-->
+<!--#include c07-lineup-->
+  <div class="stk" data-box="stack"></div>
+
+<!--#include c07-ladder-->
+  <div class="plate abs zs dos" data-box="dossier">
+    <div class="row" style="gap:12px;height:52px">
+      <span class="t-xl">Adventure VIII</span>
+      <span class="chip c-acc" style="margin-left:auto">Open</span>
+    </div>
+    <div class="cap16" style="margin:8px 0 6px">Threat</div>
+    <div class="g2">
+      <div class="well fact"><span class="l">Enemy HP</span><span class="v num">×1.62</span></div>
+      <div class="well fact"><span class="l">Enemies</span><span class="v num">+14%</span></div>
+      <div class="well fact"><span class="l">Affixes, <span class="num">5</span> of <span class="num">5</span></span><span class="pip5" style="height:30px;align-items:center;padding-left:3px"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i></span></div>
+      <div class="well fact"><span class="l">Waves</span><span class="v num">25</span></div>
+    </div>
+    <div class="cap16" style="margin:14px 0 6px">Your record</div>
+    <div class="g2">
+      <div class="well fact sm"><span class="l">Runs</span><span class="v num">2</span></div>
+      <div class="well fact sm"><span class="l">Wins</span><span class="v num">0</span></div>
+      <div class="well fact sm"><span class="l">Best wave</span><span class="v num c-acc">20</span></div>
+      <div class="well fact sm"><span class="l">Fastest win</span><span class="v dim">None</span></div>
+    </div>
+  </div>
+</div>
+<script>
+(() => {
+  const { plates, stack } = C7;
+  plates('default');
+  stack('Adventure', 8);
+})();
+</script>

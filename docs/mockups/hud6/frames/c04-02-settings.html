@@ -1,0 +1,89 @@
+<!-- c04 "Launch wizard and profile", frame 02: Settings, a modal with its categories on the left (Sound, Display,
+     Controls). Shown as it opens from the in-run menu, over the battlefield; from the title and from the camp's top
+     bar it is the same modal. The categories are an index: the pane holds all three, the list jumps to one and lights
+     the one that has the focus. Here the focus is on Master, mid-drag. Every change saves at once. -->
+<!--#include c04-data-->
+<!--#include c04-base-->
+<style>
+.st-bg { filter: brightness(0.62) saturate(0.85); }
+.st-scrim { position: absolute; inset: 0; z-index: 0; background: url(tex/c04-veil.webp) 0 0 / 256px, radial-gradient(ellipse 60% 62% at 50% 50%, rgba(5, 7, 9, 0.7), rgba(5, 7, 9, 0.5)); }
+.paused { left: 50%; top: 24px; transform: translateX(-50%); height: 40px; padding: 0 16px; display: flex; align-items: center; gap: 10px; }
+.paused .ic { width: 22px; height: 22px; color: var(--warn); }
+.modal { left: 300px; top: 154px; width: 1320px; height: 772px; }
+.modal > .hd { height: 64px; padding: 0 14px 0 24px; }
+.modal > .hd .t-l { flex: 1; }
+.sn { position: absolute; left: 16px; top: 80px; bottom: 20px; width: 264px; padding: 12px; display: flex; flex-direction: column; gap: 6px; }
+.sn .it { position: relative; height: 80px; display: flex; align-items: center; gap: 14px; padding: 0 14px; border-radius: 4px; }
+.sn .it .ic { width: 30px; height: 30px; color: var(--ink-3); }
+.sn .it .col { gap: 0; }
+.sn .it .t-m { color: var(--ink-2); line-height: 1.2; }
+.sn .it.on { background: var(--face) 0 0 / 256px; box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.7), inset 0 1px 0 rgba(255, 255, 255, 0.1), inset 0 0 0 1px rgba(var(--accent-rgb), 0.5); }
+.sn .it.on::before { content: ''; position: absolute; left: 0; top: 12px; bottom: 12px; width: 4px; border-radius: 0 2px 2px 0; background: url(tex/grain.webp) 0 0 / 256px, var(--accent); background-blend-mode: overlay; box-shadow: 0 0 10px rgba(var(--accent-rgb), 0.7); }
+.sn .it.on .ic { color: var(--accent); }
+.sn .it.on .t-m { color: var(--ink); }
+.sn .keys { margin-top: auto; display: flex; flex-direction: column; gap: 10px; padding: 0 4px 4px; }
+.sn .keys .row { gap: 6px; }
+.sn .keys .dim { margin-left: 4px; }
+.pane { position: absolute; left: 296px; right: 20px; top: 80px; bottom: 20px; display: flex; flex-direction: column; gap: 14px; }
+.ss { padding: 6px 20px 16px; }
+.ss .ph { height: 50px; }
+.ss.disp { padding: 6px 20px 6px; }
+.ss .tg .ic { width: 22px; height: 22px; }
+.sl { height: 54px; display: flex; align-items: center; gap: 20px; padding: 0 14px; border-radius: 4px; }
+.sl .lab2 { width: 110px; font-weight: 600; }
+.sl .trk2 { position: relative; flex: 1; height: 10px; border-radius: 5px; background: var(--well) 0 0 / 256px; box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.9), 0 1px 0 rgba(255, 255, 255, 0.07); }
+.sl .trk2 .fill { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 5px; box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35); }
+.sl .trk2 .tick { position: absolute; top: 16px; width: 2px; height: 6px; margin-left: -1px; border-radius: 1px; background: url(tex/grain.webp) 0 0 / 256px, rgba(170, 186, 202, 0.35); background-blend-mode: overlay; }
+.sl .thumb2 { position: absolute; top: 50%; width: 26px; height: 26px; margin: -13px 0 0 -13px; border-radius: 13px;
+  background: var(--face) 0 0 / 256px; box-shadow: 0 0 0 1px var(--shadow), 0 0 0 3px var(--edge), inset 0 1px 0 rgba(255, 255, 255, 0.3), 0 2px 6px rgba(0, 0, 0, 0.6); }
+.sl .val { width: 54px; text-align: right; font: 700 23px/1.2 var(--f-text); }
+.sl.focus { background: var(--face) 0 0 / 256px; box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.7), inset 0 0 0 2px rgba(var(--accent-rgb), 0.7), 0 0 16px rgba(var(--accent-rgb), 0.25); }
+.sl.focus .thumb2 { box-shadow: 0 0 0 1px var(--shadow), 0 0 0 3px var(--accent), 0 0 16px rgba(var(--accent-rgb), 0.8), inset 0 1px 0 rgba(255, 255, 255, 0.3); }
+.sl .arr { display: flex; gap: 4px; }
+.sl .arr.off { opacity: 0; }
+.tg { display: flex; align-items: center; gap: 12px; }
+.sw { position: relative; width: 56px; height: 30px; border-radius: 15px; background: var(--well) 0 0 / 256px; box-shadow: inset 0 1px 4px rgba(0, 0, 0, 0.9), 0 1px 0 rgba(255, 255, 255, 0.07); }
+.sw .kn { position: absolute; left: 3px; top: 3px; width: 24px; height: 24px; border-radius: 12px; background: var(--face) 0 0 / 256px; box-shadow: 0 0 0 1px var(--shadow), inset 0 1px 0 rgba(255, 255, 255, 0.25); }
+.ctl { display: grid; grid-template-columns: 1fr 1fr; column-gap: 28px; }
+.cl { height: 44px; display: flex; align-items: center; gap: 12px; border-top: 1px solid rgba(0, 0, 0, 0.55); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04); }
+.cl .ks { width: 170px; display: flex; align-items: center; gap: 5px; flex: none; }
+.cl .ks .kcap { min-width: 28px; height: 28px; }
+.cl .ks .dim { margin-left: 4px; }
+</style>
+<div class="stage" data-skin="graphite" id="stage">
+  <img class="bg st-bg" src="art/world-combat.jpg" alt="">
+  <div class="st-scrim"></div>
+</div>
+<script>
+(() => {
+  const { ic, kc } = C4;
+  const set = D.settings;
+  const nav = [['c04-sound', 'Sound', 'Master 80, sound on', true], ['c04-display', 'Display', 'Frame rate off'], ['c04-keys', 'Controls', '10 keys and buttons']]
+    .map(([icon, name, sub, on]) => `<div class="it${on ? ' on' : ''}">${ic(icon)}<div class="col"><span class="t-m">${name}</span><span class="dim">${sub}</span></div></div>`).join('');
+  const slider = ({ name, value }, i) => `<div class="sl${i === 0 ? ' focus' : ''}"><span class="lab2">${name}</span>
+    <div class="trk2"><div class="fill" style="--c:var(--accent);width:${value}%"></div>${[0, 25, 50, 75, 100].map((t) => `<span class="tick" style="left:${t}%"></span>`).join('')}<span class="thumb2" style="left:${value}%"></span></div>
+    <span class="val num">${value}</span><span class="arr${i === 0 ? '' : ' off'}"><span class="kcap">${ic('up', 'l')}</span><span class="kcap">${ic('up', 'r')}</span></span></div>`;
+  const keyParts = (k) => {
+    if (k === 'WASD, screen edge') return '<span class="kcap">WASD</span><span class="dim">screen edge</span>';
+    if (/ /.test(k) && k.length <= 5) return k.split(' ').map((x) => `<span class="kcap">${x}</span>`).join('');
+    return `<span class="kcap">${k}</span>`;
+  };
+  const ctl = set.controls.map(([k, what]) => `<div class="cl"><span class="ks">${keyParts(k)}</span><span>${what}</span></div>`);
+  const half = Math.ceil(ctl.length / 2);
+  const pane = `<div class="pane">
+    <div class="well ss"><div class="ph"><span class="t-m">Sound</span><span class="end tg"><span>${ic('c04-mute', 'dim')}</span><span>Mute</span><span class="dim">Off</span><span class="sw"><span class="kn"></span></span><span class="kcap">M</span></span></div>
+      ${set.sound.map(slider).join('')}</div>
+    <div class="well ss disp"><div class="ph"><span class="t-m">Display</span><span class="dim" style="margin-left:40px">Frame rate readout</span><span class="end tg"><span class="dim">Off</span><span class="sw"><span class="kn"></span></span><span class="kcap">F2</span></span></div></div>
+    <div class="well ss"><div class="ph"><span class="t-m">Controls</span></div>
+      <div class="ctl"><div>${ctl.slice(0, half).join('')}</div><div>${ctl.slice(half).join('')}</div></div></div>
+  </div>`;
+  const modal = `<div class="plate win modal" data-box="settings">
+    <div class="hd strip"><span class="t-l">Settings</span><span class="kcap">Esc</span><span class="x">${ic('clear')}</span></div>
+    <div class="well sn">${nav}<div class="keys"><span class="row">${kc('up')}${kc('down')}<span class="dim">Move</span></span>
+      <span class="row"><span class="kcap">${ic('up', 'l')}</span><span class="kcap">${ic('up', 'r')}</span><span class="dim">Change</span></span></div></div>
+    ${pane}
+  </div>`;
+  const paused = `<div class="plate abs paused" data-box="paused">${ic('pause')}<span class="b">Paused</span></div>`;
+  document.getElementById('stage').insertAdjacentHTML('beforeend', paused + modal);
+})();
+</script>

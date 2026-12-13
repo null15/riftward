@@ -1,0 +1,182 @@
+<!-- c02 Home of tiles, frame 01: what Play opens. Large tiles, each a door to its own full-screen page (key caps 1 to 6).
+     Adventure is the largest and the only tile that acts in place: arrows pick the Adventure, Enter begins. The others
+     carry one live headline each: the hand as its sockets, the level and XP, the stars, the best numbers. The pointer
+     rests on Runes (lifted, its arrow lit). Account: level 21, one star, Adventure 7 cleared, Adventure 8 chosen. -->
+<!--#include c02-style-->
+<style>
+.adv { left: 96px; top: 112px; width: 852px; height: 924px; }
+.adv .map { position: relative; height: 488px; flex: none; overflow: hidden; border-radius: 5px; }
+.adv .map img { position: absolute; left: 0; top: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 40%; }
+.adv .map .shade { position: absolute; left: 0; right: 0; bottom: 0; height: 132px; background: var(--well) 0 0 / 256px; opacity: 0.88;
+  -webkit-mask-image: linear-gradient(transparent, #000 55%); mask-image: linear-gradient(transparent, #000 55%); }
+.adv .map::after { content: ''; position: absolute; inset: 0; border-radius: 5px; box-shadow: inset 0 2px 8px rgba(0, 0, 0, 0.8), inset 0 0 0 1px rgba(0, 0, 0, 0.7); pointer-events: none; }
+.adv .map .cap1 { position: absolute; left: 20px; bottom: 16px; display: flex; align-items: baseline; gap: 14px; }
+.adv .map .cap2 { position: absolute; right: 16px; bottom: 16px; display: flex; gap: 8px; }
+.adv .step { display: flex; align-items: center; gap: 16px; height: 56px; flex: none; }
+.adv .step .kcap { min-width: 40px; height: 40px; font-size: 16px; }
+.adv .ladder { display: grid; grid-template-columns: repeat(10, 1fr); gap: 6px; height: 54px; flex: none; }
+.adv .ladder .lc { position: relative; display: flex; align-items: center; justify-content: center; gap: 6px; border-radius: 4px; }
+.adv .ladder .lc .ic { width: 18px; height: 18px; }
+.adv .ladder .lc.cleared { color: var(--ink); }
+.adv .ladder .lc.cleared .ic { color: var(--good); }
+.adv .ladder .lc.locked { color: var(--ink-3); }
+.adv .ladder .lc.on { box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.75), 0 0 0 2px var(--accent), 0 0 16px rgba(var(--accent-rgb), 0.5); color: var(--accent-hi); }
+.adv .threat { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; height: 92px; flex: none; }
+.adv .begin { height: 84px; flex: none; margin-top: auto; font-size: 44px; }
+.adv .begin .kcap { position: absolute; right: 18px; top: 50%; transform: translateY(-50%); height: 32px; color: #dffcf6;
+  background: url(tex/grain.webp) 0 0 / 256px, rgba(4, 30, 26, 0.55); background-blend-mode: overlay; box-shadow: none; }
+
+.runes { left: 972px; top: 112px; width: 852px; height: 300px; }
+.runes .head { display: flex; align-items: baseline; gap: 10px; height: 52px; flex: none; }
+.runes .c2-rail { --cw: 52px; --sg: 5px; height: 64px; flex: none; }
+.runes .c2-sock { --gem: 40px; }
+.runes .names { color: var(--ink-2); }
+.runes .ruler { display: flex; gap: 5px; height: 22px; flex: none; margin-top: -8px; }
+.runes .ruler span { width: 52px; text-align: center; color: var(--ink-3); font: 600 19px/22px var(--f-text); }
+.runes .ruler span.pk { color: #e23fc6; }
+
+.prog { left: 972px; top: 436px; width: 852px; height: 220px; }
+.prog .body { display: flex; align-items: center; gap: 20px; flex: 1; }
+.prog .emb { width: 104px; height: 104px; display: grid; place-items: center; flex: none; border-radius: 8px; }
+.prog .emb .t-xl { color: var(--xp); text-shadow: 0 0 14px rgba(198, 162, 255, 0.45); }
+.prog .bar { height: 14px; border-radius: 7px; }
+.prog .bar > .fill { border-radius: 7px; }
+.prog .nxt { width: 236px; flex: none; align-self: stretch; padding: 12px 14px; display: flex; flex-direction: column; justify-content: center; gap: 4px; }
+
+.pres { left: 972px; top: 680px; width: 414px; height: 264px; }
+.pres .stars { display: flex; gap: 12px; }
+.pres .c2-star { width: 56px; height: 56px; }
+.recs { left: 1410px; top: 680px; width: 414px; height: 264px; }
+.recs .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; flex: 1; }
+.recs .c2-num { padding: 6px 14px; }
+
+.small { height: 68px; padding: 0 20px; flex-direction: row; align-items: center; gap: 12px; }
+.small .kcap { min-width: 30px; height: 30px; }
+.set { left: 972px; top: 968px; width: 414px; }
+.ttl-tile { left: 1410px; top: 968px; width: 414px; }
+.small .ic.big { width: 26px; height: 26px; color: var(--ink-2); }
+</style>
+<div class="stage" data-skin="graphite">
+  <img class="bg c2-bg" src="art/world.jpg" alt="">
+  <div class="c2-scrim"></div>
+
+  <div class="c2-head" data-box="head">
+    <span class="t-xl sh">Camp</span>
+    <div class="c2-keys">
+      <span><span class="kcap">←</span><span class="kcap">→</span>Adventure</span>
+      <span><span class="kcap">Enter</span>Begin</span>
+      <span><span class="kcap">1</span>to<span class="kcap">6</span>Open</span>
+      <span><span class="kcap">Esc</span>Title</span>
+    </div>
+  </div>
+
+  <!-- Adventure: the largest tile, the only one that acts in place. -->
+  <div class="plate c2-tile adv" data-box="adventure">
+    <div class="c2-th"><span class="kcap">1</span><span class="t-l nm">Adventure</span><span class="dim">Dossier</span><svg class="ic go"><use href="#arrow"/></svg></div>
+    <div class="well map">
+      <img src="art/world.jpg" alt="">
+      <div class="shade"></div>
+      <div class="cap1"><span class="t-l sh">The Crossroads</span><span class="dim sh">World 1 of 1</span></div>
+      <div class="cap2"><span class="chip"><svg class="ic"><use href="#i-flag"/></svg><span class="num">25</span> waves</span><span class="chip"><span class="num">17 x 12</span></span></div>
+    </div>
+    <div class="step">
+      <span class="kcap">←</span>
+      <span class="t-xl">Adventure <span class="num">8</span></span>
+      <span class="chip acc">Open</span>
+      <span class="grow"></span>
+      <span class="lab">Best wave</span><span class="t-l num">20</span><span class="dim t-m">/ <span class="num">25</span></span>
+      <span class="kcap">→</span>
+    </div>
+    <div class="ladder" id="ladder"></div>
+    <div class="threat">
+      <div class="well c2-num"><span class="lab">Enemy HP</span><span class="t-l num">×1.62</span></div>
+      <div class="well c2-num"><span class="lab">Enemies</span><span class="t-l num">+14%</span></div>
+      <div class="well c2-num"><span class="lab">Affixes</span><span class="t-l"><span class="num">5</span> <span class="dim t-m">of <span class="num">5</span></span></span></div>
+      <div class="well c2-num"><span class="lab">Waves</span><span class="t-l num">25</span></div>
+    </div>
+    <div class="btn primary begin">Begin<span class="kcap">Enter</span></div>
+  </div>
+
+  <!-- Runes: the hand, as the sockets it fills. -->
+  <div class="plate c2-tile runes hover" data-box="runes">
+    <div class="c2-th"><span class="kcap">2</span><span class="t-l nm">Runes</span><span class="dim"><span class="num">57</span> / <span class="num">75</span> owned</span><svg class="ic go"><use href="#arrow"/></svg></div>
+    <div class="head">
+      <span class="t-xl num">8</span><span class="t-l dim">/ <span class="num">12</span></span><span class="lab">capacity</span>
+      <span class="grow"></span>
+      <span class="t-m c-good"><span class="num">4</span> free</span>
+    </div>
+    <div class="c2-rail" id="rail"></div>
+    <div class="ruler" id="ruler"></div>
+    <span class="para names" id="names"></span>
+  </div>
+
+  <!-- Progress: level, title, XP and the next reward. -->
+  <div class="plate c2-tile prog" data-box="progress">
+    <div class="c2-th"><span class="kcap">3</span><span class="t-l nm">Progress</span><svg class="ic go"><use href="#arrow"/></svg></div>
+    <div class="body">
+      <div class="well emb"><span class="t-xl num">21</span></div>
+      <div class="grow col" style="gap:10px">
+        <div class="row" style="gap:12px;align-items:baseline"><span class="t-l">Ward Marshal</span><span class="grow"></span><span class="t-m num">1,260</span><span class="dim">/ <span class="num">3,834</span> XP</span></div>
+        <div class="bar"><div class="fill" style="--c:var(--xp);width:32.9%"></div></div>
+        <span class="dim"><span class="num">2,574</span> XP to level <span class="num">22</span></span>
+      </div>
+      <div class="well nxt">
+        <span class="cap">Level <span class="num">22</span> gives</span>
+        <div class="row" style="gap:8px"><svg class="ic s24" style="color:#7fa2ff"><use href="#i-heart"/></svg><span class="t-m">Ward Battery</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Prestige: the stars and whether it is open. -->
+  <div class="plate c2-tile pres" data-box="prestige">
+    <div class="c2-th"><span class="kcap">4</span><span class="t-l nm">Prestige</span><svg class="ic go"><use href="#arrow"/></svg></div>
+    <div class="stars" id="stars"></div>
+    <div class="row" style="gap:12px">
+      <span class="t-l"><span class="num">1</span> <span class="dim t-m">/ <span class="num">5</span></span></span>
+      <span class="grow"></span>
+      <span class="chip good"><svg class="ic"><use href="#i-check"/></svg>Ready</span>
+    </div>
+    <div class="well row" style="gap:10px;height:44px;padding:0 14px"><span class="cap">Star <span class="num">2</span></span><span class="c-good b">+2 capacity</span><span class="dim">Treasury</span></div>
+  </div>
+
+  <!-- Records: the best numbers. -->
+  <div class="plate c2-tile recs" data-box="records">
+    <div class="c2-th"><span class="kcap">5</span><span class="t-l nm">Records</span><svg class="ic go"><use href="#arrow"/></svg></div>
+    <div class="grid">
+      <div class="well c2-num"><span class="t-l num">32</span><span class="lab">runs, <span class="num">15</span> won</span></div>
+      <div class="well c2-num"><span class="t-l num">1,336</span><span class="lab">most kills</span></div>
+      <div class="well c2-num"><span class="t-l num">7</span><span class="lab">highest clear</span></div>
+      <div class="well c2-num"><span class="t-l num">16:05</span><span class="lab">fastest win</span></div>
+    </div>
+  </div>
+
+  <div class="plate c2-tile small set" data-box="settings">
+    <span class="kcap">6</span><svg class="ic big"><use href="#i-gear"/></svg><span class="t-m grow">Settings</span><span class="dim">Master <span class="num">80</span></span>
+  </div>
+  <div class="plate c2-tile small ttl-tile" data-box="title">
+    <span class="kcap">Esc</span><svg class="ic big flip"><use href="#arrow"/></svg><span class="t-m grow">Title</span>
+  </div>
+
+  <svg class="cursor" style="left:1500px;top:262px" viewBox="0 0 18 24"><use href="#i-cursor"/></svg>
+</div>
+<!--#include c02-data-->
+<!--#include c02-lib-->
+<script>
+(() => {
+  // Adventure ladder: 1 to 7 cleared, 8 open and chosen, 9 and 10 locked.
+  document.getElementById('ladder').innerHTML = D.ladder.map((t) =>
+    `<div class="well lc ${t.state} ${t.tier === 8 ? 'on' : ''}"><span class="t-m num">${t.tier}</span>${t.state === 'cleared' ? ic('i-check') : t.state === 'locked' ? ic('i-lock') : ''}</div>`).join('');
+  // The hand: each rune fills as many cells as it costs; free cells stay empty; the pact sits at the end and adds a cell.
+  const cells = HAND_TAKES.map((r) => `<div class="c2-sock full" style="--n:${r.cost};--sc:${SC[r.school].color}"><div class="gem">${ic('i-' + r.icon)}</div></div>`);
+  for (let i = 0; i < D.runes.free; i++) cells.push('<div class="c2-sock empty"></div>');
+  cells.push('<div class="vgroove" style="margin:0 3px"></div>');
+  for (const r of HAND_GIVES) cells.push(`<div class="c2-sock full pact" style="--n:1;--sc:${SC[r.school].color}"><div class="gem">${ic('i-' + r.icon)}</div></div>`);
+  document.getElementById('rail').innerHTML = cells.join('');
+  // Ruler: the 12 cells of capacity, then the cell the pact gives back (13th, in the pact's colour).
+  const ruler = Array.from({ length: D.runes.capacity }, (_, i) => `<span class="num">${i + 1}</span>`);
+  for (let i = D.runes.capacity; i < CELLS; i++) ruler.push('<span class="pk num">+1</span>');
+  document.getElementById('ruler').innerHTML = ruler.join('');
+  document.getElementById('names').textContent = [...HAND_TAKES, ...HAND_GIVES].map((r) => r.name).join(', ');
+  document.getElementById('stars').innerHTML = Array.from({ length: 5 }, (_, i) => `<div class="c2-star ${i < D.prestige.stars ? 'on' : i === D.prestige.stars ? 'next' : ''}">${ic('i-star')}</div>`).join('');
+})();
+</script>

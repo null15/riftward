@@ -1,0 +1,127 @@
+<!-- c06 Ward dial, screen 06: Progress. The bezel's Progress sector is under the pointer and the dial wears its
+     level ring: the 27 levels of the track round the outside, turned so level 21 (the account's) sits under the
+     pointer; done levels lit, a gold lip where a level adds rune capacity, a flag where it gives a title. The
+     track in words hugs the left side (every level's rewards, scrolled to the account's level, the XP each level
+     takes at the right); what each first clear of an Adventure gives hugs the right (heroes by face, runes in
+     their school's colour, the next three by name); what comes next runs along the foot, under the dial. The cursor rests on
+     level 24 on the ring: its segment lifts and its row in the track lights. -->
+<style>
+.trk { top: 72px; height: 618px; --cy: 320px; }
+.fcl { top: 72px; height: 618px; --cy: 320px; }
+.stage .c6-panel.l.trk .ph, .stage .c6-panel.l.trk .pb { padding-right: 144px; }
+.stage .c6-panel.r.fcl .ph, .stage .c6-panel.r.fcl .pb { padding-left: 144px; }
+.lst6 { position: relative; }
+.lrow { display: flex; align-items: center; gap: 8px; height: 42px; padding: 0 8px 0 0; border-radius: 4px; }
+.lrow + .lrow { box-shadow: inset 0 1px 0 rgba(0, 0, 0, 0.55), inset 0 2px 0 rgba(255, 255, 255, 0.04); }
+.lrow .ln { width: 40px; text-align: right; font: 700 23px/1.2 var(--f-text); flex: none; }
+.lrow .grow { flex: 1; }
+.lrow.done { color: var(--ink-2); }
+.lrow.done .ln { color: #c6a2ff; }
+.lrow.now { padding-left: 0; box-shadow: inset 0 0 0 1px rgba(var(--accent-rgb), 0.7), 0 0 14px rgba(var(--accent-rgb), 0.3);
+  background: url(tex/grain.webp) 0 0 / 256px, linear-gradient(90deg, rgba(70, 208, 189, 0.22), rgba(70, 208, 189, 0.06)); background-blend-mode: overlay; }
+.lrow.now .ln { color: var(--accent-hi); }
+.lrow.hov { box-shadow: inset 0 0 0 1px rgba(217, 228, 238, 0.6);
+  background: url(tex/grain.webp) 0 0 / 256px, rgba(255, 255, 255, 0.05); background-blend-mode: overlay; }
+.rw { display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; }
+.rw .ic { width: 20px; height: 20px; }
+.rw.cap { color: var(--gold); font-weight: 600; }
+.rw.ttl { color: var(--ink); font-weight: 600; }
+.rw.ttl .ic { color: #c6a2ff; }
+.lrow .xp { color: var(--ink-2); }
+.lrow .ok { width: 20px; height: 20px; color: #c6a2ff; }
+.trackv { position: absolute; left: -15px; top: 0; bottom: 0; width: 6px; border-radius: 3px; }
+.trackv .thumb { position: absolute; left: 0; right: 0; border-radius: 3px; }
+.frow { display: flex; align-items: center; gap: 8px; height: 50px; }
+.frow + .frow { box-shadow: inset 0 1px 0 rgba(0, 0, 0, 0.55), inset 0 2px 0 rgba(255, 255, 255, 0.04); }
+.frow .an { width: 36px; height: 34px; display: grid; place-items: center; flex: none; font: 700 19px/1.2 var(--f-text); }
+.frow .st { width: 20px; height: 20px; flex: none; }
+.frow.done .st { color: var(--accent); }
+.frow.locked { color: var(--ink-3); }
+.frow.locked .st { color: var(--ink-3); }
+.frow.open .an { box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.75), 0 0 0 2px var(--accent), 0 0 12px rgba(var(--accent-rgb), 0.5); color: var(--accent-hi); }
+.frow .port { width: 32px; height: 32px; }
+.frow .ri { display: inline-grid; place-items: center; width: 28px; height: 28px; border-radius: 14px; }
+.frow .ri .ic { width: 18px; height: 18px; }
+.frow .runes { display: flex; gap: 4px; }
+.frow .grow { flex: 1; }
+.nxt { left: 96px; width: 1728px; top: 712px; height: 242px; --cx: 864px; --cy: -320px; }
+.nxt .rh { position: absolute; top: 12px; display: flex; align-items: center; gap: 12px; height: 44px; }
+.nxt .cells { position: absolute; left: 20px; right: 20px; top: 88px; display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; }
+.nt6 { height: 134px; padding: 12px 16px; display: flex; flex-direction: column; justify-content: center; gap: 4px; }
+.nt6 .vrow { display: flex; align-items: baseline; gap: 8px; }
+.nt6 .heads { display: flex; gap: 3px; margin-top: 2px; }
+.nt6 .heads .port { width: 26px; height: 26px; }
+.nt6 .rws { display: flex; gap: 14px; }
+.nt6.star .t-l { color: var(--gold); }
+</style>
+<div class="stage" data-skin="graphite" data-sec="progress" data-lvhover="24">
+<!--#include c06-base-->
+<!--#include c06-dial-->
+
+  <div class="c6-wrap">
+    <div class="plate c6-panel l trk" data-box="level track"><i class="cut"></i>
+      <div class="ph"><svg class="ic"><use href="#i-xp"/></svg><span class="t-l grow">Levels</span><span class="dim"><span class="num c-ink bb">19930</span> XP</span></div>
+      <div class="pb"><div class="lst6"><div id="levels"></div><div class="well trackv"><div class="thumb fill" style="--c:#c6a2ff;top:55%;height:45%"></div></div></div></div>
+    </div>
+
+    <div class="plate c6-panel r fcl" data-box="first clears"><i class="cut"></i>
+      <div class="ph"><svg class="ic"><use href="#i-flag"/></svg><span class="t-l grow">First clears</span><span class="dim"><span class="num c-ink bb">7</span> of <span class="num">10</span></span></div>
+      <div class="pb">
+        <div class="frow done"><span class="well an">1</span><svg class="ic st"><use href="#i-check"/></svg><span class="port"><img src="hud:art/ilyra-head.webp" alt=""></span><span>Ilyra Venn</span><span class="grow"></span>
+          <span class="runes"><span class="well ri" style="color:#e8b54a"><svg class="ic"><use href="#i-chest"/></svg></span><span class="well ri" style="color:#7fa2ff"><svg class="ic"><use href="#i-portal"/></svg></span><span class="well ri" style="color:#7fa2ff"><svg class="ic"><use href="#i-portal"/></svg></span></span></div>
+        <div class="frow done"><span class="well an">2</span><svg class="ic st"><use href="#i-check"/></svg><span class="port"><img src="hud:art/aurel-head.webp" alt=""></span><span>Aurel Kestrane</span><span class="grow"></span>
+          <span class="runes"><span class="well ri" style="color:#e8b54a"><svg class="ic"><use href="#i-sword"/></svg></span><span class="well ri" style="color:#7fa2ff"><svg class="ic"><use href="#i-anklet"/></svg></span><span class="well ri" style="color:#7fa2ff"><svg class="ic"><use href="#i-range"/></svg></span><span class="well ri" style="color:#e23fc6"><svg class="ic"><use href="#i-reroll"/></svg></span></span></div>
+        <div class="frow done"><span class="well an">3</span><svg class="ic st"><use href="#i-check"/></svg><span class="port"><img src="hud:art/elowen-head.webp" alt=""></span><span>Elowen Thornveil</span><span class="grow"></span>
+          <span class="runes"><span class="well ri" style="color:#e8b54a"><svg class="ic"><use href="#i-coins"/></svg></span><span class="well ri" style="color:#4fc3a1"><svg class="ic"><use href="#i-blade"/></svg></span></span></div>
+        <div class="frow done"><span class="well an">4</span><svg class="ic st"><use href="#i-check"/></svg><span class="dim"><span class="num">3</span> runes</span><span class="grow"></span>
+          <span class="runes"><span class="well ri" style="color:#e8b54a"><svg class="ic"><use href="#i-skull"/></svg></span><span class="well ri" style="color:#4fc3a1"><svg class="ic"><use href="#i-mana"/></svg></span><span class="well ri" style="color:#e23fc6"><svg class="ic"><use href="#i-portal"/></svg></span></span></div>
+        <div class="frow done"><span class="well an">5</span><svg class="ic st"><use href="#i-check"/></svg><span class="rw" style="color:var(--gold)"><svg class="ic"><use href="#i-star"/></svg>Prestige</span><span class="grow"></span>
+          <span class="runes"><span class="well ri" style="color:#e8b54a"><svg class="ic"><use href="#i-sword"/></svg></span><span class="well ri" style="color:#4fc3a1"><svg class="ic"><use href="#i-crest"/></svg></span><span class="well ri" style="color:#7fa2ff"><svg class="ic"><use href="#i-check"/></svg></span></span></div>
+        <div class="frow done"><span class="well an">6</span><svg class="ic st"><use href="#i-check"/></svg><span class="dim"><span class="num">3</span> runes</span><span class="grow"></span>
+          <span class="runes"><span class="well ri" style="color:#e8b54a"><svg class="ic"><use href="#i-skull"/></svg></span><span class="well ri" style="color:#4fc3a1"><svg class="ic"><use href="#i-crit"/></svg></span><span class="well ri" style="color:#e23fc6"><svg class="ic"><use href="#i-skull"/></svg></span></span></div>
+        <div class="frow done"><span class="well an">7</span><svg class="ic st"><use href="#i-check"/></svg><span class="dim"><span class="num">2</span> runes</span><span class="grow"></span>
+          <span class="runes"><span class="well ri" style="color:#4fc3a1"><svg class="ic"><use href="#i-star"/></svg></span><span class="well ri" style="color:#e23fc6"><svg class="ic"><use href="#i-coins"/></svg></span></span></div>
+        <div class="frow open"><span class="well an">8</span>
+          <span class="rw"><svg class="ic" style="color:#7fa2ff"><use href="#i-spyglass"/></svg>Sentinel</span><span class="rw"><svg class="ic" style="color:#7fa2ff"><use href="#i-skull"/></svg>Giant Slayer</span><span class="rw"><svg class="ic" style="color:#e23fc6"><use href="#i-heart"/></svg>Blood Money</span></div>
+        <div class="frow locked"><span class="well an">9</span><svg class="ic st"><use href="#i-lock"/></svg><span class="rw"><svg class="ic" style="color:#a04d92"><use href="#i-portal"/></svg>Rift Bargain</span></div>
+        <div class="frow locked"><span class="well an">10</span><svg class="ic st"><use href="#i-lock"/></svg><span class="rw"><svg class="ic" style="color:#a04d92"><use href="#i-star"/></svg>Martyr's Oath</span></div>
+      </div>
+    </div>
+
+    <div class="plate c6-panel nxt" data-box="next"><i class="cut"></i>
+      <div class="rh" style="left:20px"><span class="t-l">Up next</span><span class="dim">on the track</span></div>
+      <div class="rh" style="right:20px"><span class="dim">Each level takes <span class="num c-ink bb">20</span>% more XP</span></div>
+      <div class="cells">
+        <div class="well nt6"><span class="dim">Next level</span><span class="vrow"><span class="t-l num c-xp">22</span><span class="dim"><span class="num c-ink bb">2574</span> XP to go</span></span>
+          <span class="rw"><svg class="ic" style="color:#7fa2ff"><use href="#i-heart"/></svg>Ward Battery</span></div>
+        <div class="well nt6"><span class="dim">Next capacity</span><span class="vrow"><span class="t-l num c-gold">13</span><span class="dim">at level <span class="num c-ink bb">24</span></span></span><span class="dim"><span class="num c-ink bb">12696</span> XP to go</span></div>
+        <div class="well nt6"><span class="dim">Next title</span><span class="t-m">Legend of the Ward</span><span class="dim">Level <span class="num c-ink bb">25</span>, <span class="num c-ink bb">19321</span> XP to go</span></div>
+        <div class="well nt6 star"><span class="dim">Next star</span><span class="vrow"><span class="t-l num">2</span><span class="c-good">Ready</span><span class="dim">Adventure <span class="num c-ink bb">7</span> cleared</span></span>
+          <span class="rws"><span class="rw"><svg class="ic" style="color:#e8b54a"><use href="#i-coins"/></svg>Treasury</span><span class="rw"><svg class="ic" style="color:#7fa2ff"><use href="#i-shield"/></svg>Warding Glyphs</span></span></div>
+        <div class="well nt6"><span class="dim">Next hero</span><span class="t-m">All <span class="num">9</span> joined</span>
+          <span class="heads"><span class="port"><img src="hud:art/brann-head.webp" alt=""></span><span class="port"><img src="hud:art/orrin-head.webp" alt=""></span><span class="port"><img src="hud:art/juno-head.webp" alt=""></span><span class="port"><img src="hud:art/hilde-head.webp" alt=""></span><span class="port"><img src="hud:art/kaede-head.webp" alt=""></span><span class="port"><img src="hud:art/lysa-head.webp" alt=""></span><span class="port"><img src="hud:art/ilyra-head.webp" alt=""></span><span class="port"><img src="hud:art/aurel-head.webp" alt=""></span><span class="port"><img src="hud:art/elowen-head.webp" alt=""></span></span></div>
+      </div>
+    </div>
+  </div>
+
+  <svg class="cursor" style="left:1190px;top:130px" viewBox="0 0 18 24"><use href="#i-cursor"/></svg>
+</div>
+<script>
+(() => {
+  // Levels 16 to 27 of the track (data.json), the list scrolled to the account's level.
+  const T = [[16, 1284, [['rune', 'Concussion', 'anklet', '#7fa2ff'], ['title', 'Riftbreaker']]], [17, 1541, [['rune', 'Arcanum', 'mana', '#4fc3a1']]],
+    [18, 1849, [['cap'], ['rune', 'Golden Hoard', 'bag', '#e8b54a']]], [19, 2219, [['rune', 'Loaded Dice', 'reroll', '#e8b54a']]],
+    [20, 2662, [['rune', 'Blood Pact', 'heart', '#e23fc6'], ['title', 'Ward Marshal']]], [21, 3195, [['cap'], ['rune', 'Windfall', 'chest', '#e8b54a'], ['rune', 'Executioner', 'blade', '#4fc3a1']]],
+    [22, 3834, [['rune', 'Ward Battery', 'heart', '#7fa2ff']]], [23, 4601, [['rune', 'Glass Edge', 'blade', '#e23fc6']]],
+    [24, 5521, [['cap'], ['rune', 'Field Engineer', 'gear', '#4fc3a1']]], [25, 6625, [['rune', 'Hunger Pact', 'xp', '#e23fc6'], ['title', 'Legend of the Ward']]],
+    [26, 7950, [['rune', 'Quicksilver Pact', 'bolt', '#e23fc6']]], [27, 9540, []]];
+  const rw = ([k, name, icon, color]) => k === 'cap' ? '<span class="rw cap"><svg class="ic"><use href="#i-crest"/></svg>+1 capacity</span>'
+    : k === 'title' ? `<span class="rw ttl"><svg class="ic"><use href="#i-flag"/></svg>${name}</span>`
+    : `<span class="rw"><svg class="ic" style="color:${color}"><use href="#i-${icon}"/></svg>${name}</span>`;
+  document.getElementById('levels').innerHTML = T.map(([L, xp, rews]) => {
+    const st = L < 21 ? 'done' : L === 21 ? 'now' : 'later';
+    const right = st === 'done' ? '<svg class="ic ok"><use href="#i-check"/></svg>' : st === 'now' ? '' : `<span class="xp num">${xp}</span>`;
+    return `<div class="lrow ${st}${L === 24 ? ' hov' : ''}"><span class="ln num">${L}</span>${rews.length ? rews.map(rw).join('') : '<span class="dim3">None</span>'}<span class="grow"></span>${right}</div>`;
+  }).join('');
+})();
+</script>

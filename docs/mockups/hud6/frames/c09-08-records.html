@@ -1,0 +1,124 @@
+<!-- c09 "Places", screen 08: Records at the Tavern. The view stands at the Tavern, where the tally is kept: lifetime
+     numbers along the top, a record per hero and the recent runs below, and a record per Adventure beside the door.
+     The latest win is opened in the run list (its five heroes and their damage). -->
+<!--#include c09-style-->
+<!--#include c09-data-->
+<style>
+.life { left: 96px; top: 40px; width: 1144px; }
+.tiles { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; margin-top: 4px; }
+.tiles .well { height: 78px; display: flex; align-items: flex-start; gap: 12px; padding: 2px 12px 0; }
+.tiles .ti { width: 26px; height: 26px; color: var(--ink-3); flex: none; margin-top: 22px; }
+.tiles .tv { display: flex; flex-direction: column; gap: 0; line-height: 1.15; white-space: nowrap; }
+.heroes { left: 96px; top: 312px; width: 580px; height: 600px; }
+.runs { left: 692px; top: 312px; width: 548px; height: 600px; }
+.cols { display: flex; align-items: center; height: 26px; padding: 0 10px 0 5px; }
+.hrow { height: 50px; display: flex; align-items: center; padding: 0 10px 0 5px; }
+.hrow .hh { width: 42px; height: 42px; border-radius: 4px; flex: none; box-shadow: 0 0 0 1px var(--shadow), inset 0 0 0 1px var(--edge-hi); }
+.c-nm { width: 170px; padding-left: 10px; white-space: nowrap; font-weight: 700; }
+.c-n { width: 52px; text-align: right; white-space: nowrap; }
+.c-w { width: 76px; text-align: right; white-space: nowrap; }
+.hrows, .rrows { position: relative; display: flex; flex-direction: column; gap: 4px; }
+.rrows { padding-right: 14px; }
+.rrows .scr { position: absolute; right: 0; top: 0; bottom: 0; width: 8px; border-radius: 4px; }
+.rrows .scr .thumb { position: absolute; left: 1px; right: 1px; top: 0; height: 35%; border-radius: 3px; }
+.rrow { height: 46px; display: flex; align-items: center; gap: 10px; padding: 0 10px 0 5px; }
+.rrow .rn { width: 40px; height: 40px; display: grid; place-items: center; flex: none; }
+.rrow .res { width: 124px; white-space: nowrap; }
+.rrow .tm { width: 56px; text-align: right; white-space: nowrap; }
+.rrow .xp { width: 64px; text-align: right; white-space: nowrap; }
+.rrow .hs { margin-left: auto; display: flex; gap: 3px; }
+.rrow .hs i { width: 24px; height: 24px; border-radius: 3px; box-shadow: 0 0 0 1px var(--shadow); }
+.rrow.won .res { color: var(--good); }
+.rrow.lost .res { color: var(--ink-2); }
+.open { padding: 8px 10px 10px 5px; box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.75), 0 0 0 2px var(--accent), 0 0 14px rgba(var(--accent-rgb), 0.3); }
+.open .rrow { padding: 0; }
+.dmg { display: flex; flex-direction: column; gap: 2px; margin-top: 6px; padding-left: 50px; }
+.dmg .dl { display: flex; align-items: center; gap: 10px; height: 26px; }
+.dmg .dl i { width: 26px; height: 26px; border-radius: 3px; flex: none; }
+.dmg .dl .bar { flex: 1; height: 8px; }
+.dmg .dl .v { width: 84px; text-align: right; white-space: nowrap; }
+.dmg .dl .nm { width: 76px; white-space: nowrap; }
+.advs { left: 1260px; top: 600px; width: 564px; height: 312px; }
+.atiles { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+.atiles .well { height: 104px; padding: 8px 10px; display: flex; flex-direction: column; gap: 0; line-height: 1.2; white-space: nowrap; }
+.atiles .t-l { line-height: 1.1; }
+</style>
+<div class="stage" data-skin="graphite" data-place="tavern" data-clear='[["Tavern", 1290, 150, 1640, 560]]'>
+  <div class="bg c9-void"></div>
+  <div class="c9-world" style="left:-1152px;top:0;width:3072px;height:1728px"></div>
+  <div class="bg c9-grade" style="--fx:1450px;--fy:360px;--fr:250px"></div>
+
+  <svg class="c9-lines" viewBox="0 0 1920 1080">
+    <path class="sh" d="M1240 170 H1290 L1378 372"/><path class="ld" d="M1240 170 H1290 L1378 372"/>
+    <path class="sh" d="M1640 600 V566 L1450 486"/><path class="ld" d="M1640 600 V566 L1450 486"/>
+    <circle class="halo" cx="1424" cy="470" r="30"/><circle class="ring" cx="1424" cy="470" r="28"/><circle class="core" cx="1424" cy="470" r="3"/>
+    <rect class="tab" x="1236" y="166" width="8" height="8"/><rect class="tab" x="1636" y="596" width="8" height="8"/>
+  </svg>
+  <div class="plate c9-name" style="left:1666px;top:300px"><span class="kcap">5</span><span class="t-m">Tavern</span></div>
+
+  <!-- lifetime -->
+  <div class="plate abs c9-p life" data-box="lifetime">
+    <div class="c9-ph"><span class="t-xl">Records</span><span class="dim" style="margin-left:6px">Level <b class="num c-ink">21</b> Ward Marshal</span></div>
+    <div class="tiles" id="tiles"></div>
+  </div>
+
+  <!-- per hero -->
+  <div class="plate abs c9-p heroes" data-box="heroes">
+    <div class="c9-ph"><span class="t-l">Heroes</span><span class="c9-sp dim">By MVPs</span></div>
+    <div class="cols c9-cap"><span style="width:42px"></span><span class="c-nm"></span><span class="c-n">Runs</span><span class="c-n">Wins</span><span class="c-w">Kills</span><span class="c-w">Damage</span><span class="c-n">MVPs</span></div>
+    <div class="hrows" id="heroes"></div>
+  </div>
+
+  <!-- recent runs -->
+  <div class="plate abs c9-p runs" data-box="runs">
+    <div class="c9-ph"><span class="t-l">Recent runs</span><span class="c9-sp dim">Last <b class="num c-ink">20</b></span></div>
+    <div class="rrows"><div id="runs" class="rrows" style="padding:0"></div><div class="well scr"><div class="thumb fill" style="--c:var(--ink-3)"></div></div></div>
+  </div>
+
+  <!-- per Adventure, by the door -->
+  <div class="plate abs c9-p advs" data-box="adventures">
+    <div class="c9-ph" style="height:44px"><span class="t-l">Adventures</span><span class="c9-sp c9-cap">Wins / runs, fastest win</span></div>
+    <div class="atiles" id="advs"></div>
+  </div>
+  <svg class="cursor" style="left:872px;top:552px" viewBox="0 0 18 24"><use href="#i-cursor"/></svg>
+
+<!--#include c09-strip-->
+</div>
+<script>
+(() => {
+  const fmt = (n) => n.toLocaleString('en-US');
+  const big = (n) => n >= 1e6 ? (n / 1e6).toFixed(2).replace(/0$/, '') + 'M' : fmt(n);
+  const clock = (s) => `${Math.floor(s / 60)}:${String(Math.round(s % 60)).padStart(2, '0')}`;
+  const S = D.stats;
+  const tiles = [
+    ['i-flag', 'Adventures', fmt(S.runs), `<b class="num c-ink">${S.wins}</b> won, ${Math.round(100 * S.wins / S.runs)}%`],
+    ['i-portal', 'Waves cleared', fmt(S.waves), `Best wave <b class="num c-ink">${S.bestWave}</b>`],
+    ['i-skull', 'Kills', fmt(S.kills), `Most in a run <b class="num c-ink">${fmt(S.bestKills)}</b>`],
+    ['i-sword', 'Damage', big(S.damage), ''],
+    ['i-coins', 'Gold earned', fmt(S.goldEarned), ''],
+    ['i-heart', 'Leaks', fmt(S.leaks), ''],
+    ['i-xp', 'Levels trained', fmt(S.levelsTrained), ''],
+    ['i-chest', 'Items', fmt(S.itemsDropped), `<b class="num c-ink">${S.itemsMerged}</b> merged`],
+    ['i-scroll', 'Contracts', fmt(S.contractsWon), `<b class="num c-ink">${S.contractsFailed}</b> failed`],
+    ['i-bolt', 'Time played', `${Math.floor(S.seconds / 3600)} h ${Math.floor(S.seconds % 3600 / 60)} m`, ''],
+  ];
+  document.getElementById('tiles').innerHTML = tiles.map(([ic, l, v, sub]) => `<div class="well"><svg class="ic ti"><use href="#${ic}"/></svg>
+    <span class="tv"><span class="c9-cap">${l}</span><span class="t-l num">${v}</span>${sub ? `<span class="dim">${sub}</span>` : ''}</span></div>`).join('');
+  const H = [...D.heroes].sort((a, b) => b.mvps - a.mvps || b.wins - a.wins);
+  document.getElementById('heroes').innerHTML = H.map((h) => `<div class="well hrow"><span class="hh hd hd-${h.heroId}"></span>
+    <span class="c-nm" style="color:${h.color}">${h.name}</span><span class="c-n num">${h.runs}</span><span class="c-n num">${h.wins}</span>
+    <span class="c-w num">${fmt(h.kills)}</span><span class="c-w num">${big(h.damage)}</span><span class="c-n num bb">${h.mvps}</span></div>`).join('');
+  const row = (r) => `<div class="well rrow ${r.won ? 'won' : 'lost'}"><span class="well rn t-m num">${r.tier}</span>
+    <span class="res">${r.won ? '<b>Won</b>' : `Lost, wave <b class="num c-ink">${r.waves + 1}</b>`}</span>
+    <span class="tm num dim">${clock(r.seconds)}</span><span class="xp"><b class="num c-xp">+${fmt(r.xp)}</b></span>
+    <span class="hs">${r.heroes.map((h) => `<i class="hd hd-${h.heroId}"></i>`).join('')}</span></div>`;
+  const hist = D.history.slice(0, 7);
+  const top = hist[3].heroes[0].damage;
+  document.getElementById('runs').innerHTML = hist.map((r, i) => i !== 3 ? row(r) : `<div class="well open">${row(r).replace('class="well rrow', 'class="rrow')}
+    <div class="dmg">${r.heroes.map((h) => `<div class="dl"><i class="hd hd-${h.heroId}"></i><span class="nm dim">Level <b class="num c-ink">${h.level}</b></span>
+      <span class="bar"><span class="fill" style="--c:var(--accent);width:${(100 * h.damage / top).toFixed(1)}%"></span></span><span class="v num">${fmt(h.damage)}</span></div>`).join('')}</div></div>`).join('');
+  document.getElementById('advs').innerHTML = D.ladder.filter((t) => t.runs > 0).map((t) => `<div class="well">
+    <span class="t-l num">${t.tier}</span><span><b class="num ${t.wins ? 'c-good' : 'c-ink'}">${t.wins}</b><span class="dim"> / </span><span class="num dim">${t.runs}</span></span>
+    <span class="dim">${t.fastestWin ? `<b class="num c-ink">${clock(t.fastestWin)}</b>` : `Best <b class="num c-ink">${t.bestWave}</b>`}</span></div>`).join('');
+})();
+</script>

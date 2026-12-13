@@ -1,0 +1,144 @@
+<!-- c02 Home of tiles, frame 08: the Records page (tile 5). Lifetime numbers as ten small tiles on top; below, three
+     tables side by side: a record per Adventure, a record per hero (her head, attack type; the best in each column in
+     the accent), and the recent runs, newest first (20 kept, 10 shown, the thumb shows where). The pointer rests on the
+     Adventure 7 win: its tooltip gives the reason and each hero's damage. -->
+<!--#include c02-style-->
+<style>
+.life { left: 96px; top: 108px; width: 1728px; height: 196px; padding: 16px 20px; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); grid-template-rows: 1fr 1fr; gap: 10px; }
+.lf { display: flex; align-items: center; gap: 14px; padding: 0 16px; }
+.lf > .ic { width: 30px; height: 30px; color: var(--gold); flex: none; }
+.lf .col { gap: 0; }
+.lf .sub { margin-left: auto; color: var(--ink-2); text-align: right; white-space: nowrap; }
+
+.tbl { top: 320px; height: 732px; padding: 16px 20px 18px; display: flex; flex-direction: column; gap: 8px; }
+.tbl .hd2 { display: flex; align-items: center; gap: 12px; height: 40px; flex: none; }
+.tbl .ch { display: grid; align-items: center; height: 28px; padding: 0 14px; color: var(--ink-3); flex: none; }
+.tbl .rows { display: flex; flex-direction: column; gap: 6px; }
+.tbl .r { display: grid; align-items: center; padding: 0 14px; }
+.tbl .r > span, .tbl .ch > span { white-space: nowrap; }
+.tbl .rt { text-align: right; justify-self: end; }
+.lead { color: var(--accent-hi); }
+
+.adv { left: 96px; width: 452px; }
+.adv .ch, .adv .r { grid-template-columns: 52px 1fr 1fr 1fr 74px; column-gap: 8px; }
+.adv .r { height: 56px; }
+.adv .r .no { width: 40px; height: 40px; display: grid; place-items: center; border-radius: 4px; }
+.adv .r.cleared .no { color: var(--good); box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.8), 0 0 0 1px rgba(143, 227, 111, 0.6); }
+.adv .r.open .no { color: var(--accent); box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.8), 0 0 0 1px rgba(var(--accent-rgb), 0.7); }
+.adv .r.locked { color: var(--ink-3); }
+
+.her { left: 564px; width: 640px; }
+.her .ch, .her .r { grid-template-columns: 44px 1fr 46px 46px 62px 74px 46px; column-gap: 10px; }
+.her .r { height: 62px; }
+.her .r .c2-hd { width: 44px; height: 44px; }
+.her .nm { display: flex; flex-direction: column; gap: 0; line-height: 1.15; }
+
+.runs { left: 1220px; width: 604px; }
+.runs .ch, .runs .r { grid-template-columns: 78px 1fr 64px 64px 58px 120px; column-gap: 8px; }
+.runs .r { height: 56px; position: relative; }
+.runs .r.won { box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.75), inset 3px 0 0 var(--good); }
+.runs .r.lost { box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.75), inset 3px 0 0 var(--bad); }
+.runs .r .res { font-weight: 600; }
+.runs .r.won .res { color: var(--good); } .runs .r.lost .res { color: var(--bad); }
+.runs .r .adv2 { display: flex; flex-direction: column; line-height: 1.15; }
+.runs .heads { display: flex; gap: 3px; justify-self: end; }
+.runs .heads .c2-hd { width: 21px; height: 21px; box-shadow: 0 0 0 1px var(--shadow); }
+.runs .heads .c2-hd.top { box-shadow: 0 0 0 1px var(--shadow), 0 0 0 2px var(--accent); }
+.runs .r.hover { box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.75), inset 3px 0 0 var(--good), 0 0 0 2px var(--accent), 0 0 16px rgba(var(--accent-rgb), 0.45); }
+.runs .body { position: relative; display: flex; gap: 10px; flex: 1; min-height: 0; }
+.runs .rows { flex: 1; min-width: 0; }
+.runs .track { width: 8px; border-radius: 4px; position: relative; flex: none; }
+.runs .thumb { position: absolute; left: 1px; right: 1px; top: 0; height: 50%; border-radius: 3px; --c: var(--ink-3); }
+
+.tip.runtip { left: 1424px; top: 674px; width: 384px; }
+.tip.runtip .pointer { left: 260px; top: -8px; transform: rotate(225deg); }
+.tip.runtip .ln .c2-hd { width: 26px; height: 26px; }
+</style>
+<div class="stage" data-skin="graphite">
+  <img class="bg c2-bg" src="art/world.jpg" alt="">
+  <div class="c2-scrim"></div>
+
+  <div class="c2-head" data-box="head">
+    <div class="btn c2-back"><span class="kcap">Esc</span><svg class="ic flip"><use href="#arrow"/></svg>Back</div>
+    <div class="ttl"><svg class="ic"><use href="#i-scroll"/></svg><span class="t-xl sh">Records</span></div>
+  </div>
+
+  <div class="plate abs life" data-box="lifetime" id="life"></div>
+
+  <div class="plate abs tbl adv" data-box="adventures">
+    <div class="hd2"><span class="t-l">Adventures</span><span class="dim"><span class="num c-ink b">7</span> cleared</span></div>
+    <div class="ch"><span></span><span class="rt">Runs</span><span class="rt">Wins</span><span class="rt">Best</span><span class="rt">Fastest</span></div>
+    <div class="rows" id="adv"></div>
+  </div>
+
+  <div class="plate abs tbl her" data-box="heroes">
+    <div class="hd2"><span class="t-l">Heroes</span><span class="dim">MVP: most damage in a run</span></div>
+    <div class="ch"><span></span><span></span><span class="rt">Runs</span><span class="rt">Wins</span><span class="rt">Kills</span><span class="rt">Damage</span><span class="rt">MVP</span></div>
+    <div class="rows" id="her"></div>
+  </div>
+
+  <div class="plate abs tbl runs" data-box="runs">
+    <div class="hd2"><span class="t-l">Recent runs</span><span class="dim"><span class="num c-ink b">10</span> of <span class="num">20</span></span></div>
+    <div class="ch"><span></span><span>Adventure</span><span class="rt">Waves</span><span class="rt">Kills</span><span class="rt">Time</span><span class="rt">Heroes</span></div>
+    <div class="body"><div class="rows" id="runs"></div><div class="well track"><div class="thumb fill"></div></div></div>
+  </div>
+
+  <div class="tip runtip" id="tip"></div>
+  <svg class="cursor" style="left:1676px;top:626px" viewBox="0 0 18 24"><use href="#i-cursor"/></svg>
+</div>
+<!--#include c02-data-->
+<!--#include c02-lib-->
+<script>
+(() => {
+  const s = D.stats;
+  const rate = Math.round((s.wins / s.runs) * 100);
+  const life = [
+    ['i-flag', 'Adventures', F.whole(s.runs), `${s.wins} won, ${rate}%`],
+    ['i-portal', 'Waves cleared', F.whole(s.waves), `best wave ${s.bestWave}`],
+    ['i-skull', 'Kills', F.whole(s.kills), `most in a run ${F.whole(s.bestKills)}`],
+    ['i-sword', 'Damage', F.compact(s.damage), ''],
+    ['i-coins', 'Gold earned', F.compact(s.goldEarned), ''],
+    ['i-heart', 'Leaks', F.whole(s.leaks), ''],
+    ['i-xp', 'Levels trained', F.whole(s.levelsTrained), ''],
+    ['i-chest', 'Items', F.whole(s.itemsDropped), `${s.itemsMerged} merged`],
+    ['i-scroll', 'Contracts', F.whole(s.contractsWon), `${s.contractsFailed} failed`],
+    ['i-bolt', 'Time played', F.played(s.seconds), ''],
+  ];
+  const numify = (t) => t.replace(/(\d[\d,.%]*)/g, '<span class="num c-ink b">$1</span>');
+  document.getElementById('life').innerHTML = life.map(([icon, label, value, sub]) =>
+    `<div class="well lf">${ic(icon)}<div class="col"><span class="lab">${label}</span><span class="t-l num">${value}</span></div>${sub ? `<span class="sub">${numify(sub)}</span>` : ''}</div>`).join('');
+
+  document.getElementById('adv').innerHTML = D.ladder.map((t) => `
+    <div class="well r ${t.state}"><span class="well no t-m num">${t.tier}</span>
+      ${t.runs ? `<span class="rt t-m num">${t.runs}</span><span class="rt t-m num">${t.wins}</span><span class="rt t-m num">${t.bestWave}</span><span class="rt num">${t.fastestWin ? F.clock(t.fastestWin) : '–'}</span>`
+        : `<span class="rt dim3" style="grid-column:2 / span 4">${t.state === 'locked' ? 'Locked' : 'Not played'}</span>`}</div>`).join('');
+
+  const H = D.heroes;
+  const max = (k) => Math.max(...H.map((h) => h[k]));
+  const cell = (h, k, txt) => `<span class="rt t-m num ${h[k] === max(k) ? 'lead' : ''}">${txt}</span>`;
+  document.getElementById('her').innerHTML = H.map((h) => `
+    <div class="well r"><span class="c2-hd hd-${h.heroId}"></span>
+      <span class="nm"><span class="b">${h.name}</span><span class="at-${h.attackType}">${h.attackName}</span></span>
+      ${cell(h, 'runs', h.runs)}${cell(h, 'wins', h.wins)}${cell(h, 'kills', F.compact(h.kills))}${cell(h, 'damage', F.compact(h.damage))}${cell(h, 'mvps', h.mvps)}</div>`).join('');
+
+  const when = new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit', hour12: false, timeZone: 'UTC' });
+  const runs = D.history.slice(0, 10);
+  document.getElementById('runs').innerHTML = runs.map((r, i) => {
+    const heads = [...r.heroes].sort((a, b) => b.damage - a.damage).map((h, j) => `<span class="c2-hd hd-${h.heroId} ${j === 0 ? 'top' : ''}"></span>`).join('');
+    return `<div class="well r ${r.won ? 'won' : 'lost'} ${i === 3 ? 'hover' : ''}"><span class="res">${r.won ? 'Victory' : 'Defeat'}</span>
+      <span class="adv2"><span class="b">Adventure <span class="num">${r.tier}</span></span><span class="dim">${when.format(r.at)}</span></span>
+      <span class="rt"><span class="num b">${r.waves}</span><span class="dim">/<span class="num">${r.totalWaves}</span></span></span>
+      <span class="rt num">${F.whole(r.kills)}</span><span class="rt num dim">${F.clock(r.seconds)}</span><span class="heads">${heads}</span></div>`;
+  }).join('');
+
+  const r = runs[3];
+  document.getElementById('tip').innerHTML = `<div class="pointer"></div>
+    <div class="th"><span class="t-l c-good">Victory</span><span class="dim" style="margin-left:auto">Adventure <span class="num c-ink b">${r.tier}</span></span></div>
+    <div class="sec"><div class="ln"><span>${r.reason.replace(/\.$/, '')}</span></div>
+      <div class="ln"><span class="dim">Gold</span><span class="v num">${F.whole(r.gold)}</span></div>
+      <div class="ln"><span class="dim">Leaks</span><span class="v num">${r.leaks}</span></div>
+      <div class="ln"><span class="dim">XP</span><span class="v num c-xp">+${F.whole(r.xp)}</span></div></div>
+    <div class="sec"><div class="cap">Damage</div>${[...r.heroes].sort((a, b) => b.damage - a.damage).map((h) =>
+      `<div class="ln"><span class="c2-hd hd-${h.heroId}"></span><span>${h.name}</span><span class="dim">level <span class="num">${h.level}</span></span><span class="v num">${F.whole(h.damage)}</span></div>`).join('')}</div>`;
+})();
+</script>

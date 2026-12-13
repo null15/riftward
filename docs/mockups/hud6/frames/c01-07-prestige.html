@@ -1,0 +1,20 @@
+<!-- c01 "One page", screen 07: the page scrolled to Prestige, with Progress's foot above and Records' head below.
+     The five stars as a row (earned, next, later), each with +2 capacity and the runes it unlocks; then what
+     prestige needs, gains, resets and keeps, and the button. It has been pressed once: armed, it asks for a second
+     press while the bar under it runs out (3 s). -->
+<!--#include c01-style-->
+<!--#include c01-data-->
+<script>
+window.C01 = {
+  sec: 'prestige', anchor: 's-prestige', at: 210, inView: ['Stars', 'Next star'], armed: true,
+  after: (rel) => {
+    const b = rel(document.getElementById('pbtn')), cur = document.getElementById('cur');
+    cur.style.left = b.l + b.w * 0.7 + 'px'; cur.style.top = b.t + b.h * 0.62 + 'px';
+  },
+};
+</script>
+<div class="stage" data-skin="graphite">
+<!--#include c01-page-->
+  <svg class="cursor" id="cur" viewBox="0 0 18 24"><use href="#i-cursor"/></svg>
+</div>
+<!--#include c01-scroll-->

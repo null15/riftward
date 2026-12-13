@@ -1,0 +1,177 @@
+<!-- c05 frame 03, Adventure: the pane holds what the launcher's essentials leave out. The world (the island and its
+     ground in numbers), how Adventure VIII's threat sits on the ladder of ten, the 25 waves with the elites, bosses and
+     final boss and the two runs on VIII drawn as lanes to where each fell, the affix pool (VIII draws all five), and
+     those two runs' heroes. The cursor rests on the wave 20 boss. -->
+<style>
+.a5-row { display: flex; gap: 20px; }
+.a5-world { width: 48.2%; flex: none; }
+.a5-map { width: 100%; height: 214px; display: block; }
+.a5-map > img { object-position: 50% 46%; }
+.a5-map .lbl { position: absolute; left: 12px; bottom: 10px; display: flex; gap: 8px; }
+.a5-ground { display: grid; grid-template-columns: 1fr 1fr 1.2fr 1fr; height: 72px; margin-top: 12px; }
+.a5-ground > div, .a5-cell { display: flex; flex-direction: column; justify-content: center; gap: 2px; padding: 0 16px; }
+.a5-ground > div + div { box-shadow: inset 1px 0 0 rgba(0, 0, 0, 0.65), inset 2px 0 0 rgba(255, 255, 255, 0.05); }
+.a5-threat { flex: 1; min-width: 0; }
+.a5-chart { height: 298px; padding: 14px 16px 10px; display: grid; grid-template-columns: 104px repeat(10, 1fr); grid-template-rows: 26px 1fr 30px 30px 36px; column-gap: 6px; }
+.a5-chart .rl { display: flex; align-items: center; font: 600 16px/1.25 var(--f-text); color: var(--ink-3); white-space: nowrap; }
+.a5-chart .v { display: flex; align-items: center; justify-content: center; white-space: nowrap; color: var(--ink-2); }
+.a5-chart .bc { position: relative; }
+.a5-chart .bc > i { position: absolute; left: 7px; right: 7px; bottom: 0; border-radius: 3px 3px 0 0;
+  background: url(tex/grain.webp) 0 0 / 256px, var(--c, #55606c); background-blend-mode: overlay; box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.3); }
+.a5-chart .bc.done > i { --c: #4d6a5c; }
+.a5-chart .bc.sel > i { --c: var(--accent); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.5), 0 0 14px rgba(var(--accent-rgb), 0.5); }
+.a5-chart .bc.lock > i { --c: #39414a; }
+.a5-chart .v.sel { color: var(--accent-hi); font-weight: 700; }
+.a5-chart .v.lock { color: var(--ink-3); }
+.a5-chart .tn { display: flex; align-items: center; justify-content: center; gap: 4px; border-radius: 4px; color: var(--ink-2); }
+.a5-chart .tn.sel { color: var(--ink); background: var(--face) 0 0 / 256px; box-shadow: 0 0 0 1px var(--shadow), inset 0 0 0 1px var(--accent); }
+.a5-chart .tn.lock { color: var(--ink-3); }
+.a5-chart .tn .ic { width: 16px; height: 16px; }
+.a5-chart .floor { grid-column: 2 / -1; grid-row: 2; align-self: end; height: 0; border-top: 1px solid rgba(255, 255, 255, 0.12); }
+.a5-chart .ax { display: flex; align-items: center; gap: 6px; }
+.a5-chart .ax .c5-pips > i { width: 12px; height: 12px; }
+
+.a5-waves { height: 232px; margin-top: 20px; }
+.a5-tl { height: 186px; padding: 12px 16px 0; display: grid; grid-template-columns: 112px repeat(25, 1fr); grid-template-rows: 28px 56px 28px 30px 30px; column-gap: 5px; }
+.a5-tl .mk { display: flex; align-items: center; justify-content: center; }
+.a5-tl .mk .ic { width: 24px; height: 24px; filter: drop-shadow(0 1px 1px #000); }
+.a5-tl .mk.elite { color: var(--warn); } .a5-tl .mk.boss { color: var(--bad); } .a5-tl .mk.final { color: #f07ad8; }
+.a5-tl .w { border-radius: 4px; background: var(--face) 0 0 / 256px; box-shadow: 0 0 0 1px var(--shadow), inset 0 1px 0 rgba(255, 255, 255, 0.08); }
+.a5-tl .w.lit { background: url(tex/grain.webp) 0 0 / 256px, linear-gradient(#2f7d72, #1b4a44); background-blend-mode: overlay; box-shadow: 0 0 0 1px var(--shadow), inset 0 1px 0 rgba(255, 255, 255, 0.2); }
+.a5-tl .w.elite { box-shadow: 0 0 0 1px var(--shadow), inset 0 0 0 2px var(--warn); }
+.a5-tl .w.boss { box-shadow: 0 0 0 1px var(--shadow), inset 0 0 0 2px var(--bad); }
+.a5-tl .w.final { box-shadow: 0 0 0 1px var(--shadow), inset 0 0 0 2px #f07ad8; }
+.a5-tl .w.hov { box-shadow: 0 0 0 1px var(--shadow), inset 0 0 0 2px var(--bad), 0 0 14px rgba(255, 111, 99, 0.65); }
+.a5-tl .wn { display: flex; align-items: center; justify-content: center; color: var(--ink-2); }
+.a5-tl .rl { display: flex; align-items: center; gap: 8px; white-space: nowrap; color: var(--ink-2); }
+.a5-tl .lane { position: relative; display: flex; align-items: center; }
+.a5-tl .lane > i { flex: 1; height: 8px; border-radius: 4px; background: url(tex/grain.webp) 0 0 / 256px, var(--c); background-blend-mode: overlay; box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.3); }
+.a5-tl .end { display: flex; align-items: center; justify-content: center; color: var(--bad); }
+.a5-tl .end .ic { width: 22px; height: 22px; }
+.a5-leg { display: flex; align-items: center; gap: 18px; }
+.a5-leg > span { display: flex; align-items: center; gap: 6px; color: var(--ink-2); white-space: nowrap; }
+.a5-leg .ic { width: 20px; height: 20px; }
+
+.a5-bottom { margin-top: 20px; }
+.a5-aff { width: 48.2%; flex: none; }
+.a5-ar .para { line-height: 1.1; }
+.c5n .a5-ar { grid-template-columns: 22px 146px minmax(0, 1fr); column-gap: 12px; }
+.c5n .a5-chart { grid-template-columns: 70px repeat(10, minmax(0, 1fr)); column-gap: 2px; padding: 14px 10px 10px 14px; }
+.c5n .a5-chart .rl.adv { visibility: hidden; }
+.c5n .a5-chart .wide { display: none; }
+.c5n .a5-run .st > span:nth-child(2) { display: none; }
+.c5n .a5-run .hh .port { width: 40px; height: 40px; }
+.c5n .a5-run .heads { gap: 4px; }
+.a5-alist { padding: 4px 0; }
+.a5-ar { display: grid; grid-template-columns: 22px 140px minmax(0, 1fr); align-items: center; column-gap: 12px; height: 46px; padding: 0 16px; }
+.a5-ar + .a5-ar { box-shadow: inset 0 1px 0 rgba(0, 0, 0, 0.55), inset 0 2px 0 rgba(255, 255, 255, 0.04); }
+.a5-ar .c5-pips > i { width: 14px; height: 14px; }
+.a5-runs { flex: 1; min-width: 0; }
+.a5-run { height: 108px; padding: 12px 16px; display: grid; grid-template-columns: 1fr auto; grid-template-rows: 30px 1fr; row-gap: 8px; }
+.a5-run + .a5-run { margin-top: 10px; }
+.a5-run .hd { display: flex; align-items: center; gap: 12px; white-space: nowrap; }
+.a5-run .st { display: flex; align-items: center; gap: 18px; white-space: nowrap; }
+.a5-run .st > span { display: flex; align-items: baseline; gap: 6px; }
+.a5-run .heads { grid-row: 1 / span 2; grid-column: 2; display: flex; gap: 6px; align-items: center; }
+.a5-run .hh { position: relative; }
+.a5-run .hh .port { width: 52px; height: 52px; }
+.a5-run .hh .lv { position: absolute; right: -2px; bottom: -6px; min-width: 26px; height: 24px; padding: 0 4px; border-radius: 3px; display: grid; place-items: center;
+  background: var(--well) 0 0 / 256px; box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.8); font: 700 19px/1.2 var(--f-text); }
+.a5-bad { color: var(--bad); }
+</style>
+<div class="stage" data-pane="adventure">
+  <img class="bg c5-bg" src="art/world.jpg" alt="">
+  <div class="c5-scrim"></div>
+<!--#include c05-base-->
+<!--#include c05-launcher-->
+  <div class="plate abs c5-p" data-box="pane">
+<!--#include c05-panehead-->
+    <div class="c5-pb">
+      <div class="a5-row">
+        <div class="a5-world">
+          <div class="c5-bh"><span class="t-l">The Crossroads</span><span class="c5-cap">World</span></div>
+          <div class="port a5-map"><img src="art/world.jpg" alt=""></div>
+          <div class="well a5-ground">
+            <div><span class="c5-cap">Field</span><span class="t-m num">17 x 12</span></div>
+            <div><span class="c5-cap">Road</span><span><span class="t-m num">43</span> <span class="dim">cells</span></span></div>
+            <div><span class="c5-cap">Hero ground</span><span><span class="t-m num">104</span> <span class="dim">cells</span></span></div>
+            <div><span class="c5-cap">Buildings</span><span class="t-m num">3</span></div>
+          </div>
+        </div>
+        <div class="a5-threat">
+          <div class="c5-bh"><span class="t-l">Threat by Adventure</span></div>
+          <div class="well a5-chart" id="a5-chart"></div>
+        </div>
+      </div>
+
+      <div class="a5-waves">
+        <div class="c5-bh"><span class="t-l">Waves</span>
+          <span class="a5-leg" style="margin-left:14px">
+            <span style="color:var(--warn)"><svg class="ic"><use href="#elite"/></svg><span class="c5-lbl">Elite</span></span>
+            <span style="color:var(--bad)"><svg class="ic"><use href="#i-skull"/></svg><span class="c5-lbl">Boss</span></span>
+            <span style="color:#f07ad8"><svg class="ic"><use href="#i-crest"/></svg><span class="c5-lbl">Final boss</span></span>
+          </span>
+          </div>
+        <div class="well a5-tl" id="a5-tl"></div>
+      </div>
+
+      <div class="a5-row a5-bottom">
+        <div class="a5-aff">
+          <div class="c5-bh"><span class="t-l">Affixes</span><span class="c5-cap">The pool, lit when VIII draws it</span></div>
+          <div class="well a5-alist" id="a5-aff"></div>
+        </div>
+        <div class="a5-runs">
+          <div class="c5-bh"><span class="t-l">Runs on VIII</span><span class="end"><span class="c5-cap">Newest first</span></span></div>
+          <div id="a5-runs"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="tip" style="left:446px;top:244px;width:286px">
+    <div class="th"><span class="t-m">Adventure IX</span><svg class="ic s20" style="margin-left:auto;color:var(--ink-3)"><use href="#i-lock"/></svg></div>
+    <div class="sec"><div class="ln"><span class="dim">Opens</span><span class="v">Clear Adventure <span class="num">8</span></span></div></div>
+    <div class="pointer" style="left:-8px;top:40px;transform:rotate(135deg)"></div>
+  </div>
+  <svg class="cursor" style="left:392px;top:290px" viewBox="0 0 18 24"><use href="#i-cursor"/></svg>
+</div>
+<script>
+(() => {
+  const { D, ROMAN, ic, head, when, clock, whole, compact } = window.C5;
+  const chosen = 8;
+  // Threat chart: enemy HP as bars (floor at x0.8), extra enemies and affixes drawn under each.
+  const L = D.ladder; const cls = (t) => (t.tier === chosen ? 'sel' : t.state === 'cleared' ? 'done' : t.state === 'locked' ? 'lock' : '');
+  let h = '<span class="rl"><span class="wide">Enemy&nbsp;</span>HP&nbsp;&times;</span>' + L.map((t) => `<span class="v num ${cls(t)}">${t.hp.toFixed(2)}</span>`).join('');
+  h += '<span class="rl"></span>' + L.map((t) => `<span class="bc ${cls(t)}"><i style="height:${Math.round(((t.hp - 0.8) / (1.7 - 0.8)) * 100)}%"></i></span>`).join('');
+  h += '<span class="rl">Enemies</span>' + L.map((t) => `<span class="v num ${cls(t)}">+${Math.round(t.enemies * 100)}%</span>`).join('');
+  h += '<span class="rl">Affixes</span>' + L.map((t) => `<span class="v num ${cls(t)}">${t.affixes}</span>`).join('');
+  h += '<span class="rl adv">Adventure</span>' + L.map((t) => `<span class="tn ${cls(t)}"><span class="b">${ROMAN[t.tier - 1]}</span>${t.state === 'cleared' ? ic('i-check', 'c-good') : t.state === 'locked' ? ic('i-lock') : ''}</span>`).join('');
+  document.getElementById('a5-chart').innerHTML = h;
+
+  // Timeline: marks, cells lit to the best wave, numbers, then a lane per run on VIII to the wave it fell on.
+  const A = D.adventure; const kind = (w) => (w === A.finalBossWave ? 'final' : A.bossWaves.includes(w) ? 'boss' : A.eliteWaves.includes(w) ? 'elite' : '');
+  const MI = { elite: 'elite', boss: 'i-skull', final: 'i-crest' };
+  const runs = D.history.map((r, i) => ({ ...r, no: D.stats.runs - i })).filter((r) => r.tier === chosen);
+  let t = '<span></span>';
+  for (let w = 1; w <= 25; w++) t += `<span class="mk ${kind(w)}">${kind(w) ? ic(MI[kind(w)]) : ''}</span>`;
+  t += '<span class="rl">Wave</span>';
+  for (let w = 1; w <= 25; w++) t += `<span class="w ${w <= 20 ? 'lit' : ''} ${kind(w)} "></span>`;
+  t += '<span></span>';
+  for (let w = 1; w <= 25; w++) t += `<span class="wn">${w === 1 || w % 5 === 0 ? `<span class="num">${w}</span>` : ''}</span>`;
+  for (const r of runs) {
+    const fell = r.waves + 1;
+    t += `<span class="rl">Run <span class="num c-ink">${r.no}</span></span>`;
+    t += `<span class="lane" style="grid-column:2 / span ${r.waves}"><i style="--c:${r.no === runs[0].no ? 'var(--accent)' : '#4f8f86'}"></i></span>`;
+    t += `<span class="end" style="grid-column:${fell + 1}">${ic('i-skull')}</span>`;
+    t += `<span style="grid-column:${fell + 2} / span 4;display:flex;align-items:center;white-space:nowrap" class="a5-bad">Fell on <span class="num" style="margin-left:5px">${fell}</span></span>`;
+  }
+  document.getElementById('a5-tl').innerHTML = t;
+
+  document.getElementById('a5-aff').innerHTML = A.affixes.map((a) => `<div class="a5-ar"><span class="c5-pips"><i class="on"></i></span><span class="t-m">${a.name}</span><span class="para dim">${a.description.replace(/\.$/, '')}</span></div>`).join('');
+
+  document.getElementById('a5-runs').innerHTML = runs.map((r) => `<div class="well a5-run">
+    <div class="hd"><span class="t-m">Run <span class="num">${r.no}</span></span><span class="dim">${when.format(r.at)}</span><span class="chip a5-bad">Defeat</span></div>
+    <div class="st"><span><span class="dim">Waves</span><span class="t-m num">${r.waves}</span></span><span><span class="dim">Kills</span><span class="t-m num">${whole.format(r.kills)}</span></span><span><span class="dim">Time</span><span class="t-m num">${clock(r.seconds)}</span></span></div>
+    <div class="heads">${[...r.heroes].sort((a, b) => b.damage - a.damage).map((x) => `<span class="hh">${head(x.heroId, '')}<span class="lv num">${x.level}</span></span>`).join('')}</div>
+  </div>`).join('');
+})();
+</script>

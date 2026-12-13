@@ -1,0 +1,34 @@
+<!-- c02: helpers every c02 frame uses. The number formats are the game's own (src/ui/hud/Account.tsx). -->
+<script>
+const F = {
+  whole: (n) => new Intl.NumberFormat('en-US', { maximumFractionDigits: 0 }).format(n),
+  compact: (n) => new Intl.NumberFormat('en-US', { notation: 'compact', maximumFractionDigits: 1 }).format(n),
+  clock: (s) => `${Math.floor(s / 60)}:${String(Math.round(s % 60)).padStart(2, '0')}`,
+  played: (s) => (s >= 3600 ? `${Math.floor(s / 3600)} h ${Math.floor((s % 3600) / 60)} m` : `${Math.floor(s / 60)} m`),
+};
+const SC = Object.fromEntries(D.schools.map((s) => [s.id, s]));
+const RUNE = Object.fromEntries(D.runes.all.map((r) => [r.id, r]));
+const RUNE_BY_NAME = Object.fromEntries(D.runes.all.map((r) => [r.name, r]));
+const HERO = Object.fromEntries(D.heroDefs.map((h) => [h.id, h]));
+const ic = (id, cls = '') => `<svg class="ic ${cls}"><use href="#${id}"/></svg>`;
+/** A rune's text as lines, one sentence each, without the closing full stops (as the game does). */
+const sentences = (t) => (t ? t.split(/(?<=\.)\s+/).map((x) => x.replace(/\.$/, '').trim()).filter(Boolean) : []);
+/** XP still to earn before reaching a level (the game's `ahead`). */
+const ahead = (L) => D.track.filter((s) => s.level > D.level && s.level <= L).reduce((a, s) => a + s.xp, 0) - D.xp;
+/** The hand in socket order: the runes that take capacity, then the pacts that give it. */
+const HAND = D.runes.equipped.map((id) => RUNE[id]);
+const HAND_TAKES = HAND.filter((r) => r.cost > 0);
+const HAND_GIVES = HAND.filter((r) => r.cost < 0);
+/** Socket cells: capacity plus what the pacts give back. */
+const CELLS = D.runes.capacity + HAND_GIVES.reduce((a, r) => a - r.cost, 0);
+/** One rune card (the Runes page and Prestige). */
+const runeCard = (r, extra = '') => {
+  const lock = !r.owned;
+  const cost = r.cost < 0 ? `<span class="cost num c-good">+${-r.cost}</span>` : `<span class="cost num">${r.cost}</span>`;
+  return `<div class="well c2-card${lock ? ' lock' : ''} ${extra}" style="--sc:${SC[r.school].color}">
+    <div class="hd"><div class="gem">${ic(lock ? 'i-lock' : 'i-' + r.icon)}</div><span class="t-m">${r.name}</span>${cost}</div>
+    <div class="lines">${sentences(r.text).map((t) => `<span class="para c-good">${t}</span>`).join('')}${sentences(r.drawback).map((t) => `<span class="para c-bad">${t}</span>`).join('')}</div>
+    ${lock ? `<div class="unl">${ic('i-lock')}<span>${r.unlock.replace(/\.$/, '')}</span></div>` : ''}
+  </div>`;
+};
+</script>

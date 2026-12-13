@@ -1,0 +1,92 @@
+<!-- c04 "Launch wizard and profile", frame 06: the Profile, opened from the account chip over the wizard, on
+     Progress. The next capacity, title and hero on top; then two lists side by side: every level and what it gives
+     (scrolled to the current level, the rows before it above), and what each Adventure's first clear gives. -->
+<!--#include c04-data-->
+<!--#include c04-base-->
+<!--#include c04-adv-->
+<!--#include c04-profile-->
+<style>
+.nx { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; height: 96px; }
+.nx .card { display: flex; align-items: center; gap: 16px; padding: 0 18px; }
+.nx .tile { width: 56px; height: 56px; border-radius: 6px; display: grid; place-items: center; flex: none;
+  background: var(--face) 0 0 / 256px; box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.7), inset 0 1px 0 rgba(255, 255, 255, 0.1); }
+.nx .tile .ic { width: 30px; height: 30px; }
+.nx .col { gap: 0; }
+.nx .t-l { line-height: 1.15; }
+.nx .heads { display: flex; gap: 4px; margin-top: 4px; }
+.nx .heads .head { width: 26px; height: 26px; }
+.cols2 { display: grid; grid-template-columns: 640px 1fr; gap: 16px; margin-top: 16px; height: 712px; }
+.lst { position: relative; padding: 4px 16px 16px; }
+.lst .ph { height: 48px; }
+.lst .ch { display: flex; align-items: center; gap: 12px; height: 26px; color: var(--ink-3); font: 600 16px/1.25 var(--f-text); padding: 0 12px 0 8px; }
+.lvl { display: flex; flex-direction: column; gap: 4px; margin-right: 18px; }
+.lr { position: relative; height: 47px; display: flex; align-items: center; gap: 12px; padding: 0 12px 0 6px; border-radius: 4px;
+  background: var(--face) 0 0 / 256px; box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.07); }
+.lr .lb { width: 38px; height: 36px; border-radius: 4px; display: grid; place-items: center; flex: none; background: var(--well) 0 0 / 256px; box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.85); }
+.lr .xp { width: 64px; text-align: right; color: var(--ink-3); flex: none; }
+.lr .rws { display: flex; gap: 6px; flex: 1; min-width: 0; }
+.lr .rw { height: 30px; }
+.lr .st { width: 22px; height: 22px; flex: none; }
+.lr.done { opacity: 0.78; }
+.lr.done .st { color: var(--good); }
+.lr.now { box-shadow: 0 0 0 2px var(--accent), 0 0 14px rgba(var(--accent-rgb), 0.4); }
+.lr.now .lb { background: url(tex/grain.webp) 0 0 / 256px, var(--accent); background-blend-mode: overlay; color: #06231e; }
+.lr.next .prog { position: absolute; left: 0; right: 0; bottom: 0; height: 4px; border-radius: 0 0 4px 4px; overflow: hidden; }
+.lr.next .prog .fill { position: absolute; left: 0; top: 0; bottom: 0; }
+.lr .tag { color: var(--accent-hi); font-weight: 600; flex: none; }
+.lr.later .lb .num { color: var(--ink-2); }
+.trk { position: absolute; right: 16px; top: 82px; bottom: 16px; width: 8px; border-radius: 4px; }
+.trk .thumb { position: absolute; left: 1px; right: 1px; border-radius: 3px; top: 52%; height: 46%; }
+.clr { display: flex; flex-direction: column; gap: 4px; }
+.cr { height: 58px; display: flex; align-items: center; gap: 14px; padding: 0 12px 0 6px; border-radius: 4px;
+  background: var(--face) 0 0 / 256px; box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.07); }
+.cr .ab { width: 92px; display: flex; align-items: center; gap: 8px; flex: none; }
+.cr .ab .lb { width: 38px; height: 36px; border-radius: 4px; display: grid; place-items: center; background: var(--well) 0 0 / 256px; box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.85); }
+.cr .ab .ic { width: 22px; height: 22px; }
+.cr .rws { flex: 1; min-width: 0; display: flex; flex-wrap: wrap; gap: 4px 6px; align-content: center; }
+.cr .rw { height: 26px; font-size: 19px; }
+.cr .rw .head { width: 20px; height: 20px; }
+.cr.done .ab .ic { color: var(--good); }
+.cr.open { box-shadow: 0 0 0 2px var(--accent), 0 0 14px rgba(var(--accent-rgb), 0.35); }
+.cr.open .ab .lb { background: url(tex/grain.webp) 0 0 / 256px, var(--accent); background-blend-mode: overlay; color: #06231e; }
+.cr.locked .ab .ic { color: var(--ink-3); }
+.cr.locked .rws { opacity: 0.7; }
+</style>
+<div class="stage" data-skin="graphite" id="stage">
+  <img class="bg c4-bg" src="art/world.jpg" alt="">
+  <div class="c4-scrim"></div>
+</div>
+<script>
+(() => {
+  const { A, ic, n, reward } = C4;
+  const capAt = A.track.find((t) => t.level > A.level && t.rewards.some((r) => r.kind === 'capacity'));
+  const nx = `<div class="nx">
+    <div class="well card"><span class="tile">${ic('i-crest', 'c-acc')}</span><div class="col"><span class="dim">Next capacity</span>
+      <span class="t-l"><span class="num">${A.runes.capacity + 1}</span> <span class="dim">at level</span> <span class="num">${capAt.level}</span></span></div></div>
+    <div class="well card"><span class="tile">${ic('i-flag', 'c-gold')}</span><div class="col"><span class="dim">Next title, level <span class="num c-ink">${A.nextTitle.level}</span></span>
+      <span class="t-l">${A.nextTitle.name}</span></div></div>
+    <div class="well card"><span class="tile">${ic('i-check', 'c-good')}</span><div class="col"><span class="dim">Heroes <span class="num c-ink bb">9</span> of <span class="num">9</span>, all joined</span>
+      <div class="heads">${D.heroes.map((h) => `<span class="head ${h.id}"></span>`).join('')}</div></div></div>
+  </div>`;
+  const rows = A.track.filter((t) => t.level >= 16).map((t) => {
+    const st = t.state === 'done' ? ic('i-check', 'st') : t.state === 'now' ? '' : t.state === 'next' ? `<span class="tag">${Math.round(100 * A.xp / A.xpNeeded)}%</span>` : '';
+    const rws = t.rewards.length ? t.rewards.map(reward).join('') : '<span class="dim">Nothing more</span>';
+    return `<div class="lr ${t.state}"><span class="lb"><span class="t-m num">${t.level}</span></span><span class="xp num">${n(t.xp)}</span>
+      <div class="rws">${rws}</div>${st}${t.state === 'next' ? `<div class="well prog"><div class="fill" style="--c:var(--xp);width:${(100 * A.xp / A.xpNeeded).toFixed(1)}%"></div></div>` : ''}</div>`;
+  }).join('');
+  const lv = `<div class="well lst"><div class="ph"><span class="t-m">Levels</span><span class="end dim">Levels <span class="num c-ink">1</span> to <span class="num c-ink">15</span> above</span></div>
+    <div class="ch"><span style="width:38px">Level</span><span style="width:64px;text-align:right">XP</span><span>Gives</span></div>
+    <div class="lvl">${rows}</div><div class="well trk"><div class="thumb fill" style="--c:var(--accent)"></div></div></div>`;
+  const clears = A.clears.map((c) => {
+    const state = A.ladder[c.tier - 1].state;
+    const icon = c.done ? ic('i-check') : state === 'locked' ? ic('i-lock') : '';
+    return `<div class="cr ${c.done ? 'done' : state}"><div class="ab"><span class="lb"><span class="t-m num">${c.tier}</span></span>${icon}</div>
+      <div class="rws">${c.rewards.map(reward).join('')}</div></div>`;
+  }).join('');
+  const cl = `<div class="well lst"><div class="ph"><span class="t-m">First clears</span><span class="end dim">Adventure, what its first clear gives</span></div>
+    <div class="clr">${clears}</div></div>`;
+  const body = nx + `<div class="cols2">${lv}${cl}</div>`;
+  const end = `<span class="chip"><span class="dim">Total XP</span><span class="num">${n(A.totalXp)}</span></span>`;
+  document.getElementById('stage').insertAdjacentHTML('beforeend', C4.profile('progress', 'Progress', end, body));
+})();
+</script>

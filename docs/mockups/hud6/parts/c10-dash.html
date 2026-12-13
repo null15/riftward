@@ -1,0 +1,138 @@
+<!-- c10: the dashboard. Five widgets on one grid (12 columns, 20 px gutters), each one working in place: the
+     Adventure picker with its threat, timeline and Begin; the equipped hand; a slice of the level track around the
+     account's level; the stars; the best numbers, the last runs and a chart of the last 20. A widget's number key or
+     its corner button expands it. The stage's data-hot names the widget under the pointer. -->
+<style>
+.d-adv { left: 40px; top: 88px; width: 910px; height: 470px; }
+.d-run { left: 970px; top: 88px; width: 910px; height: 470px; }
+.d-pro { left: 40px; top: 578px; width: 1375px; height: 220px; }
+.d-pre { left: 1435px; top: 578px; width: 445px; height: 220px; }
+.d-rec { left: 40px; top: 818px; width: 1840px; height: 222px; }
+.d-adv .wb, .d-run .wb { display: flex; flex-direction: column; gap: 14px; }
+.tiers { display: flex; gap: 6px; }
+.tiers .btn { flex: 1; height: 80px; flex-direction: column; gap: 0; padding: 0; }
+.tiers .btn .t-l { line-height: 1.05; }
+.tiers .btn .ic { width: 20px; height: 20px; }
+.tiers .btn.off { opacity: 0.55; }
+.threat { display: flex; gap: 12px; }
+.threat .tile { flex: 1; height: 96px; }
+.foot { display: flex; align-items: center; gap: 12px; height: 64px; margin-top: auto; }
+.foot .go { width: 300px; height: 64px; margin-left: auto; }
+.rec3 { display: flex; gap: 8px; align-items: center; }
+.hand { display: grid; grid-template-columns: repeat(6, 1fr); gap: 12px; }
+.schools { display: flex; gap: 10px; align-items: center; }
+.d-pro .wb { display: flex; gap: 20px; }
+.lvbadge { width: 72px; height: 72px; display: grid; place-items: center; flex: none; }
+.lvls { flex: 1; display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; }
+.lvc { padding: 8px 10px; display: flex; flex-direction: column; gap: 3px; }
+.lvc .top { display: flex; align-items: center; gap: 8px; height: 30px; }
+.lvc .rw { display: flex; align-items: center; gap: 6px; height: 24px; white-space: nowrap; }
+.lvc .rw .ic { width: 18px; height: 18px; }
+.lvc.now { box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.75), 0 0 0 2px var(--accent), 0 0 16px rgba(var(--accent-rgb), 0.35); }
+.lvc.done { opacity: 0.72; }
+.d-pre .wb { display: flex; flex-direction: column; gap: 10px; justify-content: center; padding-top: 12px; padding-bottom: 14px; }
+.d-rec .wb { display: flex; gap: 24px; }
+.best { display: grid; grid-template-columns: repeat(4, 172px); gap: 12px; }
+.best .tile { height: 130px; justify-content: flex-start; padding-top: 14px; }
+.runs { flex: 1; display: flex; flex-direction: column; gap: 6px; }
+.runrow { height: 39px; display: flex; align-items: center; gap: 12px; padding: 0 10px 0 6px; }
+.runrow .res { width: 64px; justify-content: center; }
+.runrow .port { width: 30px; height: 30px; }
+.runrow .heads { display: flex; gap: 4px; margin-left: auto; }
+.chart { width: 360px; display: flex; flex-direction: column; gap: 6px; }
+.chart .bars { flex: 1; display: flex; align-items: flex-end; gap: 5px; padding: 8px 10px 0; position: relative; }
+.chart .bars > i { flex: 1; border-radius: 2px 2px 0 0; }
+</style>
+<div class="plate abs wg d-adv" data-box="adventure widget" id="d-adv"></div>
+<div class="plate abs wg d-run" data-box="runes widget" id="d-run"></div>
+<div class="plate abs wg d-pro" data-box="progress widget" id="d-pro"></div>
+<div class="plate abs wg d-pre" data-box="prestige widget" id="d-pre"></div>
+<div class="plate abs wg d-rec" data-box="records widget" id="d-rec"></div>
+<script>
+(() => {
+  const st = document.querySelector('.stage');
+  const hot = st.dataset.hot;
+  const under = st.dataset.settings === 'on';
+  const wh = (key, name, sub, head) => `<div class="wh"><span class="kcap">${key}</span><span class="name">${name}</span>${sub ? `<span class="dim">${sub}</span>` : ''}
+    <span class="head">${head}<span class="btn sm sq xbtn${hot === name.toLowerCase() ? ' on' : ''}">${ic('c10-expand')}</span></span></div>`;
+  const set = (id, html, name) => { const el = document.getElementById(id); el.innerHTML = html; if (hot === name) el.classList.add('hot'); if (under) el.setAttribute('data-under', ''); };
+
+  // Adventure: the ten, the chosen one's threat, its 25 waves, the record, Begin.
+  const tiers = D.ladder.map((t) => {
+    const mark = t.state === 'cleared' ? icon('check', 'c-good') : t.state === 'locked' ? icon('lock', 'dim3') : '<span class="t-xs c-acc">Open</span>';
+    return `<div class="btn${t.tier === CHOSEN ? ' on' : ''}${t.state === 'locked' ? ' off' : ''}"><span class="t-l num">${t.tier}</span>${mark}</div>`;
+  }).join('');
+  set('d-adv', wh(1, 'Adventure', 'The Crossroads', `<span class="dim">Cleared</span><span class="t-m num">${D.highestCleared}</span><span class="dim">of 10</span>`) + `<div class="wb">
+    <div class="tiers">${tiers}</div>
+    <div class="threat">
+      <div class="well tile"><span class="lbl">Enemy HP</span><span class="v num c-str">×${T.hp.toFixed(2)}</span></div>
+      <div class="well tile"><span class="lbl">Enemies</span><span class="v num">+${Math.round(T.enemies * 100)}%</span></div>
+      <div class="well tile"><span class="lbl">Affixes</span><span class="row" style="gap:12px"><span class="v num c-warn">${T.affixes}</span>${pips(T.affixes)}</span></div>
+      <div class="well tile"><span class="lbl">Waves</span><span class="v num">${W.waves}</span></div>
+    </div>
+    <div><div class="row" style="height:26px"><span class="lbl">Waves</span><span class="row" style="margin-left:auto;gap:6px"><span class="lbl">Best</span><span class="num bb">${T.bestWave}</span></span></div>${timeline(T.bestWave)}</div>
+    <div class="foot">
+      <span class="rec3"><span class="lbl">Runs</span><span class="t-m num">${T.runs}</span></span><span class="vgroove" style="height:28px"></span>
+      <span class="rec3"><span class="lbl">Won</span><span class="t-m num">${T.wins}</span></span><span class="vgroove" style="height:28px"></span>
+      <span class="rec3"><span class="lbl">Fastest win</span><span class="t-m dim3">None</span></span>
+      <div class="btn primary go"><span class="k">Enter</span>Begin</div>
+    </div></div>`, 'adventure');
+
+  // Runes: capacity, the hand of 12 slots, what the collection holds per school.
+  const hand = D.runes.equipped.map((id) => RUNE[id]);
+  const tiles = hand.map((r) => `<div class="well ht" style="--sc:${SC[r.school]}"><span class="bar fill" style="--c:${SC[r.school]}"></span>
+      <span class="well costb">${r.cost < 0 ? `<span class="num bb c-good">+${-r.cost}</span>` : `<span class="num bb">${r.cost}</span>`}</span>
+      <span class="plate rdisc">${icon(r.icon)}</span><span class="bb">${r.name}</span></div>`).join('') +
+    Array.from({ length: D.runes.capacity - hand.length }, () => `<div class="well ht free">${ic('c10-plus')}<span class="b">Free</span></div>`).join('');
+  const schools = D.schools.map((s) => `<span class="chip"><i class="dia fill" style="--c:${s.color};width:12px;height:12px"></i><span style="color:${s.color}">${s.name}</span><span class="num">${s.runes.filter((r) => r.owned).length}</span><span class="dim">/</span><span class="num dim">${s.runes.length}</span></span>`).join('');
+  set('d-run', wh(2, 'Runes', 'Hand', `<span class="t-l num">${D.runes.used}</span><span class="dim">/</span><span class="t-m num dim">${D.runes.capacity}</span><span class="dim">capacity</span>`) + `<div class="wb">
+    <div class="row" style="gap:14px;height:40px"><div class="grow">${seg(D.runes.used, D.runes.capacity, 'var(--accent)')}</div><span class="chip c-good"><span class="num">+${D.runes.free}</span>free</span>
+      <span class="row" style="gap:6px"><span class="lbl">Next slot at level</span><span class="num bb">${D.runes.nextCapacity}</span></span></div>
+    <div class="hand">${tiles}</div>
+    <div class="schools">${schools}<span class="row" style="margin-left:auto;gap:6px"><span class="lbl">Owned</span><span class="t-m num">${D.runes.owned}</span><span class="dim">/</span><span class="t-m num dim">${D.runes.total}</span></span></div>
+    </div>`, 'runes');
+
+  // Progress: the level, XP, and the track from the level before to three ahead.
+  const KIND = { capacity: ['crest', 'var(--accent)'], title: ['flag', 'var(--gold)'], hero: ['crest', 'var(--ink)'] };
+  const rw = (r) => { const [i, c] = r.kind === 'rune' ? [r.icon, r.color] : KIND[r.kind]; return `<span class="rw"><svg class="ic" style="color:${c}"><use href="#i-${i}"/></svg><span${r.kind === 'title' ? ' class="c-gold b"' : ''}>${r.kind === 'capacity' ? '+1 capacity' : r.text}</span></span>`; };
+  const slice = D.track.filter((s) => s.level >= D.level - 1 && s.level <= D.level + 3).map((s) => `<div class="well lvc ${s.state}">
+      <div class="top"><span class="t-m num">${s.level}</span>${s.state === 'done' ? icon('check', 'c-good') : s.state === 'now' ? '<span class="chip c-acc" style="height:26px">You</span>' : `<span class="num dim" style="margin-left:auto">${N(ahead(s.level))}</span><span class="dim">XP</span>`}</div>
+      ${s.rewards.map(rw).join('')}</div>`).join('');
+  set('d-pro', wh(3, 'Progress', '', `<span class="dim">Total XP</span><span class="t-m num">${N(D.totalXp)}</span>`) + `<div class="wb">
+    <div class="row" style="gap:16px;width:300px;flex:none">
+      <div class="well lvbadge"><span class="t-xl num c-xp">${D.level}</span></div>
+      <div class="col" style="gap:6px;flex:1"><span class="t-m">${D.title}</span>
+        <div class="bar" style="height:10px"><div class="fill" style="--c:var(--xpc);width:${D.xp / D.xpNeeded * 100}%"></div></div>
+        <span class="row" style="gap:6px"><span class="num bb">${N(D.xp)}</span><span class="dim">/</span><span class="num dim">${N(D.xpNeeded)}</span><span class="dim">XP</span></span></div></div>
+    <div class="lvls">${slice}</div></div>`, 'progress');
+
+  // Prestige: the stars, ready or not, what the next star adds.
+  set('d-pre', wh(4, 'Prestige', '', `<span class="t-l num">${D.prestige.stars}</span><span class="dim">/</span><span class="t-m num dim">${D.prestige.maxStars}</span>`) + `<div class="wb">
+    <div class="row" style="gap:12px">${Array.from({ length: 5 }, (_, i) => `<span class="well star${i < D.prestige.stars ? ' on' : ''}">${icon('star')}</span>`).join('')}</div>
+    <div class="row" style="gap:10px"><span class="chip c-good">${icon('check')}Ready</span><span class="dim">Clear Adventure</span><span class="num bb">${D.prestige.needCleared}</span><span class="dim">done</span></div>
+    <div class="row" style="gap:8px"><span class="dim">Star</span><span class="num bb">${D.prestige.stars + 1}</span><span class="num bb c-good" style="margin-left:6px">+2</span><span class="dim">capacity</span><span class="num bb c-good" style="margin-left:6px">+2</span><span class="dim">runes</span></div></div>`, 'prestige');
+
+  // Records: best numbers, the last three runs, the last 20 as bars.
+  const s = D.stats, fastest = Math.min(...D.ladder.filter((t) => t.fastestWin > 0).map((t) => t.fastestWin));
+  const tile = (l, v, sub, c = '') => `<div class="well tile"><span class="lbl">${l}</span><span class="v num ${c}">${v}</span>${sub}</div>`;
+  const runs = D.history.slice(0, 3).map((h, i) => `<div class="well runrow">
+      <span class="chip res ${h.won ? 'c-good' : 'c-bad'}">${h.won ? 'Won' : 'Lost'}</span>
+      <span class="b" style="width:122px">Adventure <span class="num">${h.tier}</span></span>
+      <span class="row" style="gap:4px;width:84px"><span class="num bb">${h.waves}</span><span class="dim">/ 25</span></span>
+      <span class="row" style="gap:6px;width:92px">${icon('skull', 's20 dim')}<span class="num">${N(h.kills)}</span></span>
+      <span class="row" style="gap:6px;width:70px">${ic('hourglass', 's20 dim')}<span class="num">${clock(h.seconds)}</span></span>
+      <span class="heads">${h.heroes.map((x) => `<span class="port">${HEAD[x.heroId]}</span>`).join('')}</span></div>`).join('');
+  const bars = D.history.slice().reverse().map((h) => `<i class="fill" style="--c:${h.won ? 'var(--good)' : 'var(--ink-3)'};height:${h.waves / 25 * 100}%"></i>`).join('');
+  set('d-rec', wh(5, 'Records', '', `<span class="t-m num">${s.runs}</span><span class="dim">runs</span>`) + `<div class="wb">
+    <div class="best">
+      ${tile('Won', s.wins, `<span class="row" style="gap:5px"><span class="dim">of</span><span class="num">${s.runs}</span><span class="dim">runs</span></span>`, 'c-good')}
+      ${tile('Best wave', s.bestWave, `<span class="row" style="gap:5px"><span class="num">${N(s.waves)}</span><span class="dim">waves in all</span></span>`)}
+      ${tile('Most kills', N(s.bestKills), `<span class="row" style="gap:5px"><span class="num">${N(s.kills)}</span><span class="dim">in all</span></span>`)}
+      ${tile('Fastest win', clock(fastest), `<span class="row" style="gap:5px"><span class="dim">Adventure</span><span class="num">${D.ladder.find((t) => t.fastestWin === fastest).tier}</span></span>`)}
+    </div>
+    <div class="runs"><div class="row" style="height:24px"><span class="lbl">Last runs</span></div>${runs}</div>
+    <div class="chart"><div class="row" style="height:24px"><span class="lbl">Last 20, waves</span><span class="row" style="margin-left:auto;gap:12px"><span class="row" style="gap:5px"><i class="dia fill" style="--c:var(--good);width:11px;height:11px"></i><span class="dim">Won</span></span><span class="row" style="gap:5px"><i class="dia fill" style="--c:var(--ink-3);width:11px;height:11px"></i><span class="dim">Lost</span></span></span></div>
+      <div class="well bars">${bars}</div></div>
+    </div>`, 'records');
+})();
+</script>

@@ -1,0 +1,141 @@
+<!-- c03 Campaign map, screen 04: Runes. The Runes drawer is a tray that slides up from the bottom edge; the map stays
+     above it, panned so the chosen Adventure keeps its Begin flag. The tray's top row is the hand (capacity used, the
+     eight equipped runes, a drop zone); below it the collection, one school at a time from the index on the left,
+     owned first, a locked rune with its unlock. Keen Edge (2) is being dragged from the grid to the hand: its slot
+     waits as an outline, the drop zone glows and the capacity bar previews 10 / 12. -->
+<style>
+.c3-tray { top: 382px; padding: 16px 24px 20px; }
+.stage[data-open=runes] .c3-h.left, .stage[data-open=runes] .c3-h.right { top: 170px; }
+.c3-traytab { left: 50%; top: 324px; transform: translateX(-50%); height: 58px; padding: 0 20px; border-radius: 12px 12px 0 0; border-bottom: 0; }
+.c3-traytab::after { content: ''; position: absolute; left: 1px; right: 1px; bottom: -3px; height: 6px; background: var(--body) 0 0 / 512px; }
+.hand { position: relative; height: 128px; display: flex; gap: 8px; align-items: stretch; }
+.hcap { width: 244px; flex: none; padding: 10px 16px 12px; display: flex; flex-direction: column; justify-content: space-between; margin-right: 8px; }
+.hcap .cells { display: grid; grid-template-columns: repeat(12, 1fr); gap: 3px; }
+.hcap .cell { height: 14px; border-radius: 2px; }
+.hcap .cell.free { background: var(--well) 0 0 / 256px; box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.9), 0 1px 0 rgba(255, 255, 255, 0.07); }
+.hcap .cell.pre { box-shadow: 0 0 8px rgba(var(--accent-rgb), 0.8); }
+.hc { position: relative; width: 150px; flex: none; padding: 14px 8px 10px; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 6px; }
+.hc .sb, .rc .sb { position: absolute; left: 0; right: 0; top: 0; height: 4px; border-radius: 4px 4px 0 0; }
+.hc .cost { position: absolute; left: 6px; top: 10px; min-width: 30px; height: 30px; padding: 0 5px; display: grid; place-items: center; }
+.ri { width: 48px; height: 48px; border-radius: 50%; display: grid; place-items: center; flex: none; color: var(--sc); }
+.ri .ic { width: 26px; height: 26px; filter: drop-shadow(0 0 6px color-mix(in srgb, var(--sc) 55%, transparent)); }
+.hc .nm { font-weight: 700; white-space: nowrap; }
+.drop { position: relative; flex: 1; display: grid; place-items: center; border-radius: 6px; border: 2px dashed rgba(var(--accent-rgb), 0.85);
+  box-shadow: inset 0 0 24px rgba(var(--accent-rgb), 0.28), 0 0 16px rgba(var(--accent-rgb), 0.3); }
+.coll { position: relative; margin-top: 14px; padding-top: 14px; height: 520px; display: flex; gap: 20px; border-top: 1px solid rgba(0, 0, 0, 0.7); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06); }
+.sidx { width: 224px; flex: none; display: flex; flex-direction: column; gap: 10px; }
+.stab { position: relative; height: 116px; padding: 12px 14px 12px 18px; display: flex; flex-direction: column; justify-content: center; gap: 4px; }
+.stab .sb2 { position: absolute; left: 0; top: 10px; bottom: 10px; width: 4px; border-radius: 0 3px 3px 0; }
+.stab.on { box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.75), inset 0 0 0 1px rgba(0, 0, 0, 0.6), 0 0 0 2px var(--accent), 0 0 14px rgba(var(--accent-rgb), 0.4); }
+.stab .ic { width: 24px; height: 24px; }
+.grid { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.ghd { height: 44px; display: flex; align-items: center; gap: 12px; }
+.cards { position: relative; margin-top: 10px; flex: 1; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)) 8px; grid-template-rows: repeat(3, 1fr); gap: 10px 12px; }
+.rc { position: relative; padding: 14px 12px 10px; display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.rc .top { display: flex; align-items: center; gap: 10px; height: 40px; margin-bottom: 2px; }
+.rc .ri { width: 40px; height: 40px; }
+.rc .ri .ic { width: 22px; height: 22px; }
+.rc .nm { font-weight: 700; white-space: nowrap; flex: 1; min-width: 0; }
+.rc .cost { min-width: 32px; height: 32px; padding: 0 6px; display: grid; place-items: center; flex: none; }
+.rc .para { line-height: 1.22; }
+.rc.lock { opacity: 0.62; }
+.rc.lock .ri { color: var(--ink-3); }
+.rc .lk { margin-top: auto; display: flex; align-items: center; gap: 6px; color: var(--ink-2); font-weight: 600; }
+.rc.inh { opacity: 0.5; }
+.rc .inhand { margin-top: auto; align-self: flex-start; height: 28px; }
+.rc.hole { background: none; box-shadow: none; border: 2px dashed rgba(var(--accent-rgb), 0.5); border-radius: 4px; }
+.track { grid-column: 7; grid-row: 1 / 4; position: relative; border-radius: 4px; }
+.track .thumb { position: absolute; left: 1px; right: 1px; top: 0; height: 92%; border-radius: 3px; }
+.ghost { position: absolute; left: 1590px; top: 402px; width: 262px; height: 150px; z-index: 30; transform: rotate(-3deg);
+  box-shadow: 0 0 0 2px var(--accent), 0 18px 36px rgba(0, 0, 0, 0.75), 0 0 26px rgba(var(--accent-rgb), 0.45); }
+.c3-flag8 { left: 1076px; top: 140px; }
+.c3-flag8 .btn.primary { width: 176px; padding-left: 44px; }
+.c3-flag8::before { left: 70px; bottom: -8px; top: auto; border-right: 1px solid var(--shadow); border-bottom: 1px solid var(--shadow); }
+</style>
+<script>window.C3 = { view: [1, 0, -88], sel: 8, open: 'runes' };</script>
+<!--#include c03-data-->
+<div class="stage" data-skin="graphite" data-open="runes">
+<!--#include c03-map-->
+
+  <div class="plate c3-flag c3-flag8" data-box="begin flag">
+    <span class="t-m">Adventure <span class="num">8</span></span>
+    <div class="btn primary"><span class="k">Enter</span>Begin</div>
+  </div>
+
+  <div class="plate c3-tab c3-traytab" data-box="tray tab"><span class="kcap">2</span><span class="t-m">Runes</span><svg class="ic s24 dim"><use href="#arrow" transform="rotate(90 12 12)"/></svg><span class="kcap">Esc</span></div>
+  <div class="plate c3-dr bottom c3-tray" data-box="runes tray">
+    <div class="hand">
+      <div class="well hcap">
+        <div class="row" style="gap:10px"><span class="dim">Hand</span><span class="c-acc b" style="margin-left:auto">Keen Edge <span class="num">+2</span></span></div>
+        <div class="row" style="gap:8px;align-items:baseline"><span class="t-xl num">10</span><span class="t-l dim">/ <span class="num">12</span></span><span class="dim" style="margin-left:auto">was <span class="num c-ink b">8</span></span></div>
+        <div class="cells" id="cells"></div>
+      </div>
+      <div class="row" style="gap:8px" id="hand"></div>
+      <div class="drop" id="drop"><span class="t-s c-acc b" style="margin-top:84px">Drop to equip</span></div>
+    </div>
+    <div class="coll">
+      <div class="sidx" id="sidx"></div>
+      <div class="grid">
+        <div class="ghd">
+          <span class="t-l" style="color:#4fc3a1">Command</span>
+          <span class="dim"><span class="num c-ink bb">17</span> / <span class="num">19</span> owned</span>
+          <span class="chip" style="margin-left:12px"><span class="dim">Owned first</span></span>
+          <span class="chip"><span class="dim">Fits</span><span class="num">4</span><span class="dim">free</span></span>
+          <span class="row dim" style="margin-left:auto;gap:8px"><span class="kcap">Q</span><span class="kcap">E</span>School</span>
+        </div>
+        <div class="cards" id="cards"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="well rc ghost" id="ghost"></div>
+  <svg class="cursor" style="left:1722px;top:474px" viewBox="0 0 18 24"><use href="#i-cursor"/></svg>
+</div>
+<script>
+(() => {
+  const all = window.C3R, byId = (id) => all.find((r) => r.id === id);
+  const S = D.account.runes.schools;
+  const card = (r, extra = '') => {
+    const lock = !r.owned, inh = r.equipped;
+    const cost = r.cost < 0 ? `<span class="t-m num c-good">+${-r.cost}</span>` : `<span class="t-m num">${r.cost}</span>`;
+    const good = r.text.split('. ').filter(Boolean).map((t) => `<span class="para c-good">${t.replace(/\.$/, '')}</span>`).join('');
+    const bad = r.drawback ? r.drawback.split('. ').filter(Boolean).map((t) => `<span class="para c-bad">${t.replace(/\.$/, '')}</span>`).join('') : '';
+    return `<div class="well rc${lock ? ' lock' : ''}${inh ? ' inh' : ''}${extra}" style="--sc:${r.school}">
+      <span class="sb fill" style="--c:${r.school}"></span>
+      <div class="top"><span class="plate ri"><svg class="ic"><use href="#i-${lock ? 'lock' : r.icon}"/></svg></span><span class="nm">${r.name}</span><span class="well cost">${cost}</span></div>
+      ${good}${bad}
+      ${lock ? `<span class="lk"><svg class="ic s20"><use href="#i-lock"/></svg>${r.unlock.replace(/\.$/, '')}</span>` : ''}
+      ${inh ? '<span class="chip inhand c-acc"><svg class="ic"><use href="#i-check"/></svg>In hand</span>' : ''}
+    </div>`;
+  };
+  // The hand.
+  document.getElementById('hand').innerHTML = D.account.runes.equipped.map((id) => {
+    const r = byId(id);
+    const cost = r.cost < 0 ? `<span class="t-m num c-good">+${-r.cost}</span>` : `<span class="t-m num">${r.cost}</span>`;
+    return `<div class="well hc" style="--sc:${r.school}"><span class="sb fill" style="--c:${r.school}"></span><span class="well cost">${cost}</span>
+      <span class="plate ri"><svg class="ic"><use href="#i-${r.icon}"/></svg></span><span class="nm">${r.name}</span></div>`;
+  }).join('');
+  // Capacity: 8 used, Keen Edge previews 2 more, 2 stay free.
+  let cells = '';
+  for (let i = 0; i < 12; i++) cells += i < 8 ? '<span class="cell fill" style="--c:#c9d3dc"></span>' : i < 10 ? '<span class="cell pre fill" style="--c:var(--accent-hi)"></span>' : '<span class="cell free"></span>';
+  document.getElementById('cells').innerHTML = cells;
+  // School index.
+  const icon = { coffers: 'coins', command: 'crest', ward: 'shield', rift: 'portal' };
+  document.getElementById('sidx').innerHTML = S.map((sc) => {
+    const own = sc.runes.filter((r) => r.owned).length, inh = sc.runes.filter((r) => r.equipped).length;
+    return `<div class="well stab${sc.id === 'command' ? ' on' : ''}"><span class="sb2 fill" style="--c:${sc.color}"></span>
+      <div class="row" style="gap:10px;color:${sc.color}"><svg class="ic"><use href="#i-${icon[sc.id]}"/></svg><span class="t-m">${sc.name}</span></div>
+      <span class="dim"><span class="num c-ink bb">${own}</span> / <span class="num">${sc.runes.length}</span> owned</span>
+      <span class="dim"><span class="num c-ink bb">${inh}</span> in hand</span></div>`;
+  }).join('');
+  // Command, owned first; Keen Edge's slot is the hole it was dragged from.
+  const cmd = all.filter((r) => S.find((s) => s.id === 'command').runes.includes(r) || false);
+  const list = S.find((s) => s.id === 'command').runes.map((r) => Object.assign({ school: '#4fc3a1' }, r));
+  const ordered = [...list.filter((r) => r.owned), ...list.filter((r) => !r.owned)].slice(0, 18);
+  document.getElementById('cards').innerHTML = ordered.map((r) => r.id === 'keen-edge' ? '<div class="rc hole"></div>' : card(r)).join('') +
+    '<div class="well track"><div class="thumb fill" style="--c:#4fc3a1"></div></div>';
+  const ke = list.find((r) => r.id === 'keen-edge');
+  const g = document.getElementById('ghost');
+  g.outerHTML = card(ke, ' ghost');
+})();
+</script>

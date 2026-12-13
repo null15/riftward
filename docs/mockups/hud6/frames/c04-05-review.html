@@ -1,0 +1,141 @@
+<!-- c04 "Launch wizard and profile", frame 05: step 3, Review and Begin. What the run will be, in one look: the
+     Adventure (threat, the waves, the affixes every run draws, the record on it) and the hand, summed into what it
+     does to the run (each line names the runes behind it). Free capacity is flagged. Change jumps back to a step;
+     Enter begins. -->
+<!--#include c04-data-->
+<!--#include c04-base-->
+<style>
+.rv-adv { left: 40px; top: 108px; width: 760px; height: 864px; padding: 20px; display: flex; flex-direction: column; gap: 14px; }
+.rv-banner { position: relative; height: 190px; flex: none; border-radius: 4px; overflow: hidden; box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.7), 0 1px 0 rgba(255, 255, 255, 0.08); }
+.rv-banner .img { position: absolute; inset: 0; background: url(art/place-rift.jpg) 50% 0% / cover; transform: scaleX(-1); }
+.rv-banner .shade { position: absolute; inset: 0; background: url(tex/c04-veil.webp) 0 0 / 256px, linear-gradient(90deg, rgba(6, 9, 12, 0.92) 0%, rgba(6, 9, 12, 0.6) 45%, rgba(6, 9, 12, 0.1) 100%); }
+.rv-banner .bt { position: absolute; left: 22px; bottom: 16px; display: flex; flex-direction: column; }
+.rv-banner .bt .t-xl { line-height: 1.15; }
+.chg { position: absolute; right: 14px; top: 14px; padding: 0 16px 0 40px; }
+.chg .k { top: 50%; transform: translateY(-50%); left: 8px; }
+.tchips { display: flex; gap: 10px; flex: none; }
+.tchips .chip { height: 44px; padding: 0 12px; gap: 7px; font-weight: 500; }
+.tchips .chip .t-m { line-height: 1.2; }
+.sec { padding: 4px 18px 16px; flex: none; }
+.sec .ph { height: 46px; }
+.afl { display: flex; flex-direction: column; gap: 5px; }
+.rv-adv .wv .tl { margin-top: 40px; }
+.afl .af { height: 42px; display: flex; align-items: center; gap: 14px; padding: 0 14px; }
+.afl .af .t-m { width: 150px; }
+.afl .af .dim { color: var(--ink-2); }
+.rv-rec { display: flex; align-items: center; gap: 12px; margin-top: 12px; }
+.rv-rec .st { flex: 1; height: 64px; padding: 6px 14px; display: flex; flex-direction: column; justify-content: center; }
+.rv-rec .st .t-l { line-height: 1.1; }
+.rv-rec .last { flex: 1; height: 64px; display: flex; align-items: center; gap: 12px; padding: 0 14px; }
+.rv-rec .last .head { width: 34px; height: 34px; }
+.rv-rec .last .heads { display: flex; gap: 4px; margin-left: auto; }
+
+.rv-run { left: 824px; top: 108px; width: 1056px; height: 584px; padding: 14px 20px 20px; display: flex; flex-direction: column; }
+.rv-last { left: 824px; top: 708px; width: 1056px; height: 264px; padding: 14px 20px 20px; display: flex; flex-direction: column; }
+.rv-last .ph { height: 48px; }
+.rv-last .ph .chip { height: 36px; }
+.lh { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; margin-top: 10px; }
+.lh .h { height: 162px; padding: 10px 12px; display: flex; flex-direction: column; align-items: center; gap: 2px; }
+.lh .h .head { width: 64px; height: 64px; margin-bottom: 6px; }
+.lh .h .b { white-space: nowrap; }
+.lh .h .row { gap: 8px; }
+.lh .h.mvp { box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.75), inset 0 0 0 2px rgba(244, 198, 92, 0.75); }
+.rv-run .ph { height: 52px; }
+.rv-run .chg { position: relative; right: auto; top: auto; margin-left: 4px; }
+.capl { display: flex; align-items: center; gap: 16px; margin: 6px 0 16px; }
+.capl .cells { flex: 1; display: flex; gap: 5px; }
+.capl .cells .c { flex: 1; height: 16px; border-radius: 3px; background: var(--well) 0 0 / 256px; box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.9), 0 0 0 1px rgba(255, 255, 255, 0.06); }
+.capl .cells .c.on { background: url(tex/grain.webp) 0 0 / 256px, var(--accent); background-blend-mode: overlay; box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35), 0 0 0 1px rgba(0, 0, 0, 0.7); }
+.capl .cells .c.free { box-shadow: inset 0 0 0 1px rgba(255, 178, 74, 0.7), inset 0 1px 3px rgba(0, 0, 0, 0.9); }
+.toks { display: grid; grid-template-columns: repeat(8, 1fr); gap: 10px; flex: none; }
+.tok { position: relative; height: 124px; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 6px; padding: 10px 6px 12px; }
+.tok .med { position: absolute; left: 50%; top: 10px; transform: translateX(-50%); width: 64px; height: 64px; border-radius: 32px; display: grid; place-items: center;
+  background: url(tex/grain.webp) 0 0 / 256px, radial-gradient(circle at 50% 40%, color-mix(in srgb, var(--sc) 55%, #10161c), color-mix(in srgb, var(--sc) 12%, #0b0f13) 80%); background-blend-mode: overlay;
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--sc) 70%, #000), 0 0 0 3px rgba(0, 0, 0, 0.8), 0 0 14px color-mix(in srgb, var(--sc) 35%, transparent); }
+.tok .med .ic { width: 32px; height: 32px; color: color-mix(in srgb, var(--sc) 40%, #fff); filter: drop-shadow(0 1px 2px #000); }
+.tok .gem { position: absolute; left: 6px; top: 6px; width: 34px; height: 34px; border-radius: 17px; display: grid; place-items: center; background: var(--face) 0 0 / 256px; box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.8); }
+.tok .nm { font-weight: 700; white-space: nowrap; }
+.ledger { margin-top: 16px; flex: 1; display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.lg { padding: 4px 16px 14px; display: flex; flex-direction: column; }
+.lg .ph { height: 42px; }
+.lg .cat { margin: 8px 0 4px; color: var(--ink-3); font-weight: 600; }
+.lg .ln { display: flex; align-items: center; gap: 12px; height: 42px; border-top: 1px solid rgba(0, 0, 0, 0.55); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04); }
+.lg .ln .v { width: 76px; text-align: right; font: 700 23px/1.2 var(--f-text); flex: none; }
+.lg .ln .w { flex: 1; min-width: 0; }
+.lg .ln .src { display: flex; align-items: center; gap: 4px; }
+.lg .ln .src .ic { width: 20px; height: 20px; }
+</style>
+<div class="stage" data-skin="graphite" id="stage">
+  <img class="bg c4-bg" src="art/world.jpg" alt="">
+  <div class="c4-scrim"></div>
+</div>
+<script>
+(() => {
+  const { A, S, RUNES, ic, costHtml } = C4;
+  const t = A.ladder[7], ad = D.adventure;
+  const last = A.history.find((h) => h.tier === 8);
+  const adv = `<div class="plate abs rv-adv" data-box="review adventure">
+    <div class="rv-banner"><div class="img"></div><div class="shade"></div>
+      <div class="btn sm chg"><span class="k">1</span><span>Change</span></div>
+      <div class="bt"><span class="t-xl sh">Adventure 8</span><span class="t-m dim sh">${ad.world.name}</span></div></div>
+    <div class="tchips">
+      <span class="chip">${ic('i-heart', 'c-str')}<span class="t-m num">\u00d7${t.hp.toFixed(2)}</span><span class="dim">enemy HP</span></span>
+      <span class="chip">${ic('i-sword', 'c-bad')}<span class="t-m num">+${Math.round(t.enemies * 100)}%</span><span class="dim">enemies</span></span>
+      <span class="chip">${ic('i-flag', 'c-acc')}<span class="t-m num">${ad.waves}</span><span class="dim">waves</span></span>
+    </div>
+    <div class="well sec"><div class="ph"><span class="t-m">Affixes</span><span class="end dim"><span class="num c-ink bb">${t.affixes}</span> of <span class="num">${ad.affixes.length}</span> on every run</span></div>
+      <div class="afl">${ad.affixes.map((a, i) => `<div class="plate af"><span class="pip${i < t.affixes ? ' on' : ''}"></span><span class="t-m">${a.name}</span><span class="dim">${a.description.replace(/\.$/, '')}</span></div>`).join('')}</div></div>
+    <div class="well sec wv"><div class="ph"><span class="t-m">Your record here</span>
+      <span class="end legend dim"><span class="row">${ic('elite', 'c-warn')}<span>Elite</span></span><span class="row">${ic('i-skull', 'c-bad')}<span>Boss</span></span><span class="row">${ic('i-crest')}<span>Final</span></span></span></div>
+      ${C4.timeline(t.bestWave)}
+      <div class="rv-rec">
+        <div class="plate st"><span class="dim">Runs</span><span class="t-l num">${t.runs}</span></div>
+        <div class="plate st"><span class="dim">Wins</span><span class="t-l num">${t.wins}</span></div>
+        <div class="plate st"><span class="dim">Best wave</span><span class="t-l num">${t.bestWave}</span></div>
+        <div class="plate st"><span class="dim">Fastest win</span><span class="t-l">\u2013</span></div>
+      </div></div>
+  </div>`;
+
+  // The hand, and what it adds up to. Each line is the sum over the runes named beside it.
+  const hand = A.runes.equipped.map((id) => RUNES[id]);
+  const rank = { coffers: 0, command: 1, ward: 2, rift: 3 };
+  hand.sort((a, b) => rank[a.school] - rank[b.school]);
+  const tok = (r) => `<div class="well tok" style="--sc:${S[r.school]}"><span class="med">${ic('i-' + r.icon)}</span><span class="gem">${costHtml(r)}</span><span class="nm">${r.name}</span></div>`;
+  const cells = [];
+  for (let i = 0; i < A.runes.capacity; i++) cells.push(`<span class="c${i < A.runes.used ? ' on' : ' free'}"></span>`);
+  const src = (...ids) => `<span class="src dim">${ids.map((id) => `${ic('i-' + RUNES[id].icon)}`.replace('class="ic ', `style="color:${S[RUNES[id].school]}" class="ic `)).join('')}<span>${ids.map((id) => RUNES[id].name).join(', ')}</span></span>`;
+  const ln = (v, good, what, ...ids) => `<div class="ln"><span class="v ${good ? 'c-good' : 'c-bad'}">${C4.minus(v)}</span><span class="w">${what}</span>${src(...ids)}</div>`;
+  const run = `<div class="plate abs rv-run" data-box="review runes">
+    <div class="ph"><span class="t-l">Runes</span><span class="t-l num">${A.runes.used}</span><span class="t-m dim">/ <span class="num">${A.runes.capacity}</span> capacity</span>
+      <span class="chip c-warn">${ic('i-crest')}<span class="num">${A.runes.free}</span><span>free</span></span>
+      <span class="end"><div class="btn sm chg"><span class="k">2</span><span>Change</span></div></span></div>
+    <div class="capl"><div class="cells">${cells.join('')}</div></div>
+    <div class="toks">${hand.map(tok).join('')}</div>
+    <div class="ledger">
+      <div class="well lg"><div class="ph"><span class="t-m">At the start</span></div>
+        ${ln('-15', false, 'Starting gold', 'war-chest', 'debt-pact')}
+        ${ln('+3', true, 'Starting lives', 'stone-ward')}
+        ${ln('+1', true, 'Rune capacity', 'debt-pact')}
+        <div class="ph"><span class="t-m">Heroes</span></div>
+        ${ln('+8%', true, 'Hero XP', 'drillmaster')}
+      </div>
+      <div class="well lg"><div class="ph"><span class="t-m">Gold and shop</span></div>
+        ${ln('+5%', true, 'Interest, at most 10', 'interest')}
+        ${ln('+40%', true, 'Elite and boss gold', 'bounty-board')}
+        ${ln('+60%', true, 'Item drop chance', 'scavenger')}
+        ${ln('+10%', false, 'Armoury prices', 'scavenger')}
+        ${ln('+1', true, 'Free reroll each prep', 'haggler')}
+      </div>
+    </div>
+  </div>`;
+  const lastp = `<div class="plate abs rv-last" data-box="last run">
+    <div class="ph"><span class="t-m">Last run here</span><span class="c-bad">${last.reason.replace(/\.$/, '')}</span>
+      <span class="end"><span class="chip">${ic('c04-time', 'dim')}<span class="num">${C4.clock(last.seconds)}</span></span><span class="chip">${ic('i-skull', 'dim')}<span class="num">${C4.n(last.kills)}</span><span class="dim">kills</span></span>
+      <span class="chip">${ic('i-coins', 'c-gold')}<span class="num">${C4.n(last.gold)}</span><span class="dim">gold</span></span></span></div>
+    <div class="lh">${last.heroes.map((h, i) => `<div class="well h"><span class="head ${h.heroId}"></span><span class="b">${h.name}</span>
+      <div class="row"><span class="dim">Level</span><span class="num bb">${h.level}</span></div><div class="row">${ic('i-blade', 'dim')}<span class="num">${C4.n(h.damage)}</span></div></div>`).join('')}</div>
+  </div>`;
+  document.getElementById('stage').insertAdjacentHTML('beforeend', C4.top(3) + adv + run + lastp +
+    C4.foot(3, [[['1', '2', '3'], 'Step'], [['P'], 'Profile']]));
+})();
+</script>

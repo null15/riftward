@@ -1,0 +1,79 @@
+<!-- c04 Profile: the overlay the account chip opens (P), over the launch wizard, which stays where it was behind a
+     blur. The chip stays lit; the stepper and Settings dim. On its left the account in short (level, title, XP, stars)
+     and the section list (Progress, Prestige, Records; 1 2 3 or the arrows); the section fills the right. Escape
+     closes it back to the step the player was on. -->
+<style>
+.behind { position: absolute; inset: 0; z-index: 1; filter: blur(4px) brightness(0.8); }
+.pf-scrim { position: absolute; left: 0; top: 88px; width: 1920px; height: 992px; z-index: 2;
+  background: url(tex/c04-veil.webp) 0 0 / 256px, linear-gradient(rgba(4, 6, 8, 0.78), rgba(4, 6, 8, 0.86)); }
+.pf { left: 120px; top: 104px; width: 1680px; height: 952px; z-index: 4; padding: 0; overflow: visible; }
+.stage > .pf { z-index: 4; }
+.pf::after { content: ''; position: absolute; right: 76px; top: -9px; width: 16px; height: 16px; transform: rotate(45deg);
+  background: var(--body) 0 0 / var(--body-size); border-left: 1px solid var(--shadow); border-top: 1px solid var(--shadow); box-shadow: inset 1px 1px 0 var(--edge-hi); }
+.pf-nav { position: absolute; left: 16px; top: 16px; bottom: 16px; width: 300px; padding: 18px 16px 16px; display: flex; flex-direction: column; }
+.pf-id { display: flex; align-items: center; gap: 14px; }
+.pf-id .lvb { width: 76px; height: 76px; display: grid; place-items: center; border-radius: 6px; flex: none;
+  background: var(--face) 0 0 / 256px; box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.7), inset 0 1px 0 rgba(255, 255, 255, 0.12), 0 0 16px rgba(198, 162, 255, 0.22); }
+.pf-id .lvb .t-xl { color: var(--xp); line-height: 1.15; }
+.pf-id .col { gap: 2px; }
+.pf-id .stars { display: flex; gap: 3px; }
+.pf-id .stars .ic { width: 22px; height: 22px; color: rgba(150, 160, 170, 0.28); }
+.pf-id .stars .ic.on { color: var(--gold); filter: drop-shadow(0 0 5px rgba(244, 198, 92, 0.6)); }
+.pf-xp { margin-top: 16px; display: flex; flex-direction: column; gap: 6px; }
+.pf-xp .bar { height: 10px; }
+.pf-xp .row { justify-content: space-between; }
+.pf-nav .groove { margin: 18px 0 12px; }
+.pf-item { position: relative; height: 76px; display: flex; align-items: center; gap: 14px; padding: 0 14px; border-radius: 4px; margin-bottom: 6px; }
+.pf-item .ic { width: 28px; height: 28px; color: var(--ink-3); }
+.pf-item .col { gap: 0; }
+.pf-item .t-m { color: var(--ink-2); line-height: 1.2; }
+.pf-item .kcap { margin-left: auto; }
+.pf-item.on { background: var(--well) 0 0 / 256px; box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.75), inset 0 0 0 1px rgba(var(--accent-rgb), 0.5); }
+.pf-item.on::before { content: ''; position: absolute; left: 0; top: 10px; bottom: 10px; width: 4px; border-radius: 0 2px 2px 0;
+  background: url(tex/grain.webp) 0 0 / 256px, var(--accent); background-blend-mode: overlay; box-shadow: 0 0 10px rgba(var(--accent-rgb), 0.7); }
+.pf-item.on .ic { color: var(--accent); }
+.pf-item.on .t-m { color: var(--ink); }
+.pf-close { align-self: flex-start; padding: 0 18px 0 52px; }
+.pf-facts { margin-top: auto; margin-bottom: 16px; display: flex; flex-direction: column; }
+.pf-facts .fr { height: 40px; display: flex; align-items: center; gap: 10px; border-top: 1px solid rgba(0, 0, 0, 0.55); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04); }
+.pf-facts .fr .ic { width: 20px; height: 20px; color: var(--ink-3); }
+.pf-facts .fr .v { margin-left: auto; font-weight: 700; }
+.pf-body { position: absolute; left: 340px; right: 24px; top: 16px; bottom: 20px; }
+.pf-body > .ph { height: 60px; margin-bottom: 12px; }
+.pf-body > .ph .t-xl { line-height: 1.15; }
+</style>
+<script>
+Object.assign(C4, (() => {
+  const { A, ic, n } = C4;
+  const NAV = [
+    ['progress', 'up', 'Progress', `Level ${A.level}, next ${A.level + 1}`],
+    ['prestige', 'i-star', 'Prestige', `${A.prestige.stars} of ${A.prestige.maxStars} stars`],
+    ['records', 'i-flag', 'Records', `${A.stats.runs} runs, ${A.stats.wins} wins`],
+  ];
+  const profile = (section, title, end, body) => {
+    const stars = Array.from({ length: A.prestige.maxStars }, (_, i) => ic('i-star', i < A.prestige.stars ? 'on' : '')).join('');
+    const nav = NAV.map(([id, icon, name, sub], i) => `<div class="pf-item${id === section ? ' on' : ''}">${ic(icon)}
+      <div class="col"><span class="t-m">${name}</span><span class="dim">${sub}</span></div><span class="kcap">${i + 1}</span></div>`).join('');
+    const behind = `<div class="behind" data-skip-check>${C4.advList(8)}${C4.dossier(8)}${C4.foot(1, [[['up', 'down'], 'Adventure'], [['1', '2', '3'], 'Step'], [['P'], 'Profile']])}</div>`;
+    return behind + C4.top(1, { dim: true, open: true }) + `<div class="pf-scrim"></div>
+      <div class="plate abs pf" data-box="profile">
+        <div class="well pf-nav">
+          <div class="pf-id"><div class="lvb"><span class="t-xl num">${A.level}</span></div>
+            <div class="col"><span class="t-l">${A.title}</span><div class="stars">${stars}</div></div></div>
+          <div class="pf-xp"><div class="bar"><div class="fill" style="--c:var(--xp);width:${(100 * A.xp / A.xpNeeded).toFixed(1)}%"></div></div>
+            <div class="row"><span><span class="num bb">${n(A.xp)}</span><span class="dim"> / </span><span class="num dim">${n(A.xpNeeded)}</span><span class="dim"> XP</span></span><span class="dim">to <span class="num c-ink bb">${A.level + 1}</span></span></div></div>
+          <div class="groove"></div>
+          ${nav}
+          <div class="pf-facts">
+            <div class="fr">${ic('i-check')}<span class="dim">Cleared</span><span class="v">Adventure <span class="num">${A.highestCleared}</span></span></div>
+            <div class="fr">${ic('i-crest')}<span class="dim">Rune capacity</span><span class="v num">${A.runes.capacity}</span></div>
+            <div class="fr">${ic('i-coins')}<span class="dim">Runes owned</span><span class="v"><span class="num">${A.runes.owned}</span> <span class="dim">of</span> <span class="num">${A.runes.total}</span></span></div>
+          </div>
+          <div class="btn pf-close"><span class="k">Esc</span><span>Close</span></div>
+        </div>
+        <div class="pf-body"><div class="ph"><span class="t-xl">${title}</span><span class="end">${end}</span></div>${body}</div>
+      </div>`;
+  };
+  return { profile };
+})());
+</script>

@@ -1,0 +1,101 @@
+<!-- c04 "Launch wizard and profile", frame 07: the Profile on Prestige. On the left the five stars as a ladder, each
+     with what it gives (2 rune capacity, and the runes it unlocks, as cards). On the right the next star as an
+     action: what it needs (met), gains, resets and keeps. Prestige asks for a second press: shown armed, with the
+     three seconds it waits running out under it. -->
+<!--#include c04-data-->
+<!--#include c04-base-->
+<!--#include c04-adv-->
+<!--#include c04-profile-->
+<style>
+.pr { display: grid; grid-template-columns: 790px 1fr; gap: 16px; height: 840px; }
+.ladder { display: flex; flex-direction: column; gap: 10px; }
+.sr { height: 160px; display: flex; align-items: center; gap: 14px; padding: 0 14px 0 16px; }
+.sr .who { width: 150px; display: flex; flex-direction: column; align-items: flex-start; gap: 6px; flex: none; }
+.sr .med { width: 60px; height: 60px; border-radius: 30px; display: grid; place-items: center;
+  background: var(--face) 0 0 / 256px; box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.8), inset 0 1px 0 rgba(255, 255, 255, 0.1); }
+.sr .med .ic { width: 34px; height: 34px; color: rgba(150, 160, 170, 0.3); }
+.sr.taken .med { box-shadow: 0 0 0 2px var(--gold), 0 0 16px rgba(244, 198, 92, 0.45); }
+.sr.taken .med .ic { color: var(--gold); filter: drop-shadow(0 0 6px rgba(244, 198, 92, 0.7)); }
+.sr.next { box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.75), inset 0 0 0 2px var(--accent), 0 0 16px rgba(var(--accent-rgb), 0.3); }
+.sr.next .med { box-shadow: 0 0 0 2px var(--accent), 0 0 12px rgba(var(--accent-rgb), 0.5); }
+.sr.next .med .ic { color: var(--accent-hi); }
+.sr .who .row { gap: 10px; }
+.sr .who .t-l { line-height: 1.1; }
+.sr .cap { width: 104px; height: 132px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; flex: none; }
+.sr .cap .ic { width: 24px; height: 24px; color: var(--accent); }
+.sr .cap .t-l { color: var(--accent-hi); line-height: 1.1; }
+.sr .cards { flex: 1; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.mc { position: relative; height: 148px; padding: 9px 12px 8px; display: flex; flex-direction: column; gap: 1px; --sc: #888; }
+.mc::before { content: ''; position: absolute; left: 0; right: 0; top: 0; height: 4px; border-radius: 4px 4px 0 0; background: url(tex/grain.webp) 0 0 / 256px, var(--sc); background-blend-mode: overlay; }
+.mc .hd { display: flex; align-items: center; gap: 8px; margin-bottom: 3px; }
+.mc .hd .ic { width: 22px; height: 22px; color: var(--sc); }
+.mc .hd .cost { width: 30px; height: 30px; border-radius: 15px; background: var(--well) 0 0 / 256px; box-shadow: 0 0 0 1px var(--sc); flex: none; }
+.mc .hd .t-m { white-space: nowrap; line-height: 1.2; }
+.mc .para { line-height: 1.2; }
+.mc .own { position: absolute; right: 10px; top: 12px; color: var(--good); }
+.mc .own .ic { width: 20px; height: 20px; }
+.act { padding: 18px 20px 20px; display: flex; flex-direction: column; }
+.act .ph { height: 50px; }
+.act .need { margin-top: 6px; height: 68px; display: flex; align-items: center; gap: 14px; padding: 0 16px; }
+.act .need > .ic { width: 28px; height: 28px; color: var(--good); }
+.act .grp { margin-top: 18px; }
+.act .grp .gl { font-weight: 600; margin-bottom: 6px; }
+.act .li { height: 40px; display: flex; align-items: center; gap: 12px; border-top: 1px solid rgba(0, 0, 0, 0.55); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04); }
+.act .li .ic { width: 22px; height: 22px; }
+.act .li .v { margin-left: auto; display: flex; align-items: center; gap: 8px; }
+.act .keeps { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.act .keeps .chip { height: 40px; }
+.act .keeps .chip .ic { color: var(--good); }
+.arm { margin-top: auto; display: flex; flex-direction: column; gap: 8px; }
+.arm .btn { height: 66px; font: 600 30px/1.1 var(--f-disp); color: #1d1204; border-color: #ffd58f;
+  background: url(tex/grain.webp) 0 0 / 256px, linear-gradient(#ffd38a, var(--warn) 50%, #b8711c); background-blend-mode: overlay;
+  box-shadow: 0 0 0 1px var(--shadow), inset 0 1px 0 rgba(255, 255, 255, 0.45), 0 0 22px rgba(255, 178, 74, 0.45); }
+.arm .btn .ic { width: 28px; height: 28px; }
+.arm .row { gap: 10px; }
+.arm .bar { flex: 1; height: 8px; }
+</style>
+<div class="stage" data-skin="graphite" id="stage">
+  <img class="bg c4-bg" src="art/world.jpg" alt="">
+  <div class="c4-scrim"></div>
+</div>
+<script>
+(() => {
+  const { A, S, RUNES, ic, lines, costHtml } = C4;
+  const p = A.prestige, per = 2;
+  const byStar = {};
+  for (const r of Object.values(RUNES)) { const m = /prestige star (\d)/.exec(r.unlock); if (m) (byStar[m[1]] = byStar[m[1]] || []).push(r); }
+  const mc = (r) => `<div class="well mc" style="--sc:${S[r.school]}"><div class="hd">${costHtml(r).replace('class="cost', 'class="cost')}${ic('i-' + r.icon)}<span class="t-m">${r.name}</span></div>
+    ${lines(r.text).map((t) => `<span class="para c-good">${t}</span>`).join('')}${lines(r.drawback).map((t) => `<span class="para c-bad">${t}</span>`).join('')}
+    ${r.owned ? `<span class="own">${ic('i-check')}</span>` : ''}</div>`;
+  const rows = [1, 2, 3, 4, 5].map((k) => {
+    const st = k <= p.stars ? 'taken' : k === p.stars + 1 ? 'next' : 'later';
+    const chip = st === 'taken' ? `<span class="chip c-gold">${ic('i-check')}<span>Taken</span></span>` : st === 'next' ? '<span class="chip c-acc"><span>Next</span></span>' : '';
+    return `<div class="well sr ${st}"><div class="who"><div class="row"><span class="med">${ic('i-star')}</span><span class="t-l">Star <span class="num">${k}</span></span></div>${chip}</div>
+      <div class="plate cap">${ic('i-crest')}<span class="t-l num">+${per}</span><span class="dim">capacity</span></div>
+      <div class="cards">${(byStar[k] || []).map(mc).join('')}</div></div>`;
+  }).join('');
+  const nextRunes = (byStar[p.stars + 1] || []);
+  const act = `<div class="well act">
+    <div class="ph"><span class="t-l">Take star <span class="num">${p.stars + 1}</span></span><span class="end"><span class="chip c-good">${ic('i-check')}<span>Ready</span></span></span></div>
+    <div class="plate need">${ic('i-check')}<div class="col"><span class="t-m">Clear Adventure <span class="num">${p.needCleared}</span></span><span class="dim">Adventure <span class="num c-ink">${A.highestCleared}</span> cleared</span></div></div>
+    <div class="grp"><div class="gl c-good">Gain</div>
+      <div class="li">${ic('i-star', 'c-gold')}<span>Prestige star</span><span class="v"><span class="num bb">${p.stars + 1}</span><span class="dim">of</span><span class="num">${p.maxStars}</span></span></div>
+      <div class="li">${ic('i-crest', 'c-acc')}<span>Rune capacity</span><span class="v"><span class="num dim">${A.runes.capacity}</span>${ic('arrow', 'dim')}<span class="num bb c-good">${A.runes.capacity + per}</span></span></div>
+      ${nextRunes.map((r) => `<div class="li"><svg class="ic" style="color:${S[r.school]}"><use href="#i-${r.icon}"/></svg><span>${r.name}</span><span class="v dim">Rune unlocked</span></div>`).join('')}
+    </div>
+    <div class="grp"><div class="gl c-bad">Reset</div>
+      <div class="li">${ic('i-portal', 'c-bad')}<span>Adventures restart at <span class="num">1</span></span></div>
+      <div class="li">${ic('i-flag', 'c-bad')}<span>Cleared</span><span class="v"><span>Adventure <span class="num">${A.highestCleared}</span></span>${ic('arrow', 'dim')}<span class="c-bad">none</span></span></div>
+    </div>
+    <div class="grp"><div class="gl">Keep</div>
+      <div class="keeps"><span class="chip">${ic('i-check')}<span>Level and XP</span></span><span class="chip">${ic('i-check')}<span>Heroes</span></span>
+        <span class="chip">${ic('i-check')}<span>Runes</span></span><span class="chip">${ic('i-check')}<span>Records and history</span></span></div>
+    </div>
+    <div class="arm"><div class="btn">${ic('i-star')}<span>Press again to prestige</span></div>
+      <div class="row"><div class="bar"><div class="fill" style="--c:var(--warn);width:62%"></div></div><span class="dim">Disarms in</span><span class="num bb">2</span><span class="dim">s</span></div></div>
+  </div>`;
+  const end = `<span class="chip">${ic('i-star', 'c-gold')}<span class="num">${p.stars}</span><span class="dim">of</span><span class="num">${p.maxStars}</span><span class="dim">stars</span></span>`;
+  document.getElementById('stage').insertAdjacentHTML('beforeend', C4.profile('prestige', 'Prestige', end, `<div class="pr"><div class="ladder">${rows}</div>${act}</div>`) +
+    '<svg class="cursor" style="left:1712px;top:958px" viewBox="0 0 18 24"><use href="#i-cursor"/></svg>');
+})();
+</script>

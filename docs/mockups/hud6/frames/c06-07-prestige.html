@@ -1,0 +1,121 @@
+<!-- c06 Ward dial, screen 07: Prestige. The bezel's Prestige sector is under the pointer and the star ring
+     comes forward (larger sockets, its arc lit). What a prestige gains, resets and keeps hugs the dial's left side;
+     the five stars and what each one brings hug the right; the need, the Prestige key and what follows the press run along the foot.
+     Prestige asks for a second press: the cursor has pressed once, the key reads Press again, and the dial shows
+     what the press does: notches 2 to 8 dashed to lock, the ring to restart at 1, the second socket ready to fill.
+     The arming lapses after a few seconds; Escape disarms it. -->
+<style>
+.gk { top: 72px; height: 618px; --cy: 320px; }
+.sl6 { top: 72px; height: 618px; --cy: 320px; }
+.blk + .blk { margin-top: 28px; }
+.blk .bh { display: flex; align-items: center; gap: 10px; height: 36px; font-weight: 700; }
+.blk .bh .ic { width: 22px; height: 22px; }
+.blk .bh .grow { flex: 1; }
+.li { display: flex; align-items: center; gap: 10px; height: 56px; padding: 0 12px; }
+.li + .li { margin-top: 6px; }
+.li .ic { width: 22px; height: 22px; }
+.li .grow { flex: 1; }
+.keep { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.keep .li + .li { margin-top: 0; }
+.srow6 { display: flex; align-items: center; gap: 14px; height: 102px; }
+.srow6 + .srow6 { box-shadow: inset 0 1px 0 rgba(0, 0, 0, 0.55), inset 0 2px 0 rgba(255, 255, 255, 0.04); }
+.srow6 .so { width: 52px; height: 52px; border-radius: 50%; display: grid; place-items: center; flex: none;
+  background: url(tex/gr-well.webp) 0 0 / 256px; box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.85), 0 1px 0 rgba(255, 255, 255, 0.09), 0 0 0 1px rgba(0, 0, 0, 0.6); }
+.srow6 .so .ic { width: 30px; height: 30px; color: rgba(150, 165, 180, 0.3); }
+.srow6.on .so { box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.85), 0 0 0 1px rgba(244, 198, 92, 0.6), 0 0 14px rgba(244, 198, 92, 0.4); }
+.srow6.on .so .ic { color: var(--gold); filter: drop-shadow(0 0 6px rgba(244, 198, 92, 0.8)); }
+.srow6.nx .so { box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.85), 0 0 0 2px rgba(244, 198, 92, 0.9), 0 0 16px rgba(244, 198, 92, 0.5); }
+.srow6.nx .so .ic { color: rgba(244, 198, 92, 0.55); }
+.srow6 .bd6 { display: flex; flex-direction: column; gap: 6px; flex: 1; min-width: 0; }
+.srow6 .r1 { display: flex; align-items: center; gap: 10px; }
+.srow6 .r1 .grow { flex: 1; }
+.srow6 .r2 { display: flex; align-items: center; gap: 14px; }
+.rw { display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; }
+.rw .ic { width: 20px; height: 20px; }
+.srow6.later { color: var(--ink-2); }
+.pst { left: 96px; width: 1728px; top: 712px; height: 242px; --cx: 864px; --cy: -320px; padding: 0 20px;
+  display: grid; grid-template-columns: 1fr 600px 1fr; column-gap: 40px; align-items: center; }
+.pst .side { display: flex; flex-direction: column; gap: 8px; padding-top: 16px; }
+.pst .mid { display: flex; flex-direction: column; align-items: center; gap: 14px; padding-top: 44px; }
+.need { display: flex; align-items: center; gap: 12px; }
+.need .grow { flex: 1; }
+.segs { display: flex; gap: 4px; width: 150px; }
+.segs i { flex: 1; height: 10px; border-radius: 3px; }
+.lapse { display: flex; align-items: center; gap: 12px; width: 100%; }
+.lapse .bar { flex: 1; height: 8px; }
+.pbtn { width: 100%; height: 64px; font: 600 30px/1.1 var(--f-disp); color: #1d1204; border-color: #ffd28a;
+  background: url(tex/grain.webp) 0 0 / 256px, linear-gradient(#ffd28a, #ffb24a 45%, #c97a1c); background-blend-mode: overlay;
+  box-shadow: 0 0 0 1px var(--shadow), inset 0 1px 0 rgba(255, 255, 255, 0.45), 0 0 22px rgba(255, 178, 74, 0.45); }
+.pbtn .ic { width: 26px; height: 26px; }
+</style>
+<div class="stage" data-skin="graphite" data-sec="prestige" data-emph="stars" data-preview="reset">
+<!--#include c06-base-->
+<!--#include c06-dial-->
+
+  <div class="c6-wrap">
+    <div class="plate c6-panel l gk" data-box="gain reset keep"><i class="cut"></i>
+      <div class="ph"><svg class="ic" style="color:var(--gold)"><use href="#i-star"/></svg><span class="t-l grow">Prestige</span><span class="dim"><span class="num c-ink bb">1</span> of <span class="num">5</span> stars</span></div>
+      <div class="pb">
+        <div class="blk"><div class="bh c-good"><svg class="ic"><use href="#up"/></svg>Gain</div>
+          <div class="well li"><svg class="ic c-gold"><use href="#i-star"/></svg><span>Star</span><span class="grow"></span><span class="num bb">1</span><span class="dim">&rarr;</span><span class="num bb c-good">2</span></div>
+          <div class="well li"><svg class="ic c-acc"><use href="#i-crest"/></svg><span>Rune capacity</span><span class="grow"></span><span class="num bb">12</span><span class="dim">&rarr;</span><span class="num bb c-good">14</span></div>
+          <div class="well li"><svg class="ic" style="color:#e8b54a"><use href="#i-coins"/></svg><span>Treasury</span><svg class="ic" style="color:#7fa2ff;margin-left:10px"><use href="#i-shield"/></svg><span>Warding Glyphs</span><span class="grow"></span><span class="dim">Runes</span></div>
+        </div>
+        <div class="blk"><div class="bh c-bad"><svg class="ic"><use href="#i-reroll"/></svg>Reset</div>
+          <div class="well li"><svg class="ic c-warn"><use href="#i-flag"/></svg><span>Adventures restart at</span><span class="num bb c-warn">1</span><span class="grow"></span><span class="dim">now <span class="num c-ink bb">7</span> cleared</span></div>
+        </div>
+        <div class="blk"><div class="bh c-ink"><svg class="ic c-acc"><use href="#i-check"/></svg>Keep</div>
+          <div class="keep">
+            <div class="well li"><svg class="ic c-xp"><use href="#i-xp"/></svg><span>Level and XP</span></div>
+            <div class="well li"><span class="port" style="width:26px;height:26px"><img src="hud:art/juno-head.webp" alt=""></span><span>Heroes</span><span class="grow"></span><span class="num bb">9</span></div>
+            <div class="well li"><svg class="ic c-acc"><use href="#i-crest"/></svg><span>Runes</span></div>
+            <div class="well li"><svg class="ic dim"><use href="#i-scroll"/></svg><span>Records, history</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="plate c6-panel r sl6" data-box="stars"><i class="cut"></i>
+      <div class="ph"><svg class="ic" style="color:var(--gold)"><use href="#i-star"/></svg><span class="t-l grow">Stars</span><span class="dim">each <span class="c-good">+<span class="num">2</span> capacity</span></span></div>
+      <div class="pb">
+        <div class="srow6 on"><span class="so"><svg class="ic"><use href="#i-star"/></svg></span><div class="bd6">
+          <div class="r1"><span class="t-m">Star <span class="num">1</span></span><span class="grow"></span><span class="c-gold b">Earned</span></div>
+          <div class="r2"><span class="rw"><svg class="ic" style="color:#7fa2ff"><use href="#i-shield"/></svg>Bastion</span></div></div></div>
+        <div class="srow6 nx"><span class="so"><svg class="ic"><use href="#i-star"/></svg></span><div class="bd6">
+          <div class="r1"><span class="t-m">Star <span class="num">2</span></span><span class="grow"></span><span class="c-warn b">Next press</span></div>
+          <div class="r2"><span class="rw"><svg class="ic" style="color:#e8b54a"><use href="#i-coins"/></svg>Treasury</span><span class="rw"><svg class="ic" style="color:#7fa2ff"><use href="#i-shield"/></svg>Warding Glyphs</span></div></div></div>
+        <div class="srow6 later"><span class="so"><svg class="ic"><use href="#i-star"/></svg></span><div class="bd6">
+          <div class="r1"><span class="t-m">Star <span class="num">3</span></span></div>
+          <div class="r2"><span class="rw"><svg class="ic" style="color:#e8b54a"><use href="#i-crest"/></svg>Royal Charter</span><span class="rw"><svg class="ic" style="color:#4fc3a1"><use href="#i-crest"/></svg>Warlord</span></div></div></div>
+        <div class="srow6 later"><span class="so"><svg class="ic"><use href="#i-star"/></svg></span><div class="bd6">
+          <div class="r1"><span class="t-m">Star <span class="num">4</span></span></div>
+          <div class="r2"><span class="rw"><svg class="ic" style="color:#e23fc6"><use href="#i-bolt"/></svg>Oath of Haste</span><span class="rw"><svg class="ic" style="color:#e23fc6"><use href="#i-star"/></svg>Frenzy Pact</span></div></div></div>
+        <div class="srow6 later"><span class="so"><svg class="ic"><use href="#i-star"/></svg></span><div class="bd6">
+          <div class="r1"><span class="t-m">Star <span class="num">5</span></span></div>
+          <div class="r2"><span class="rw"><svg class="ic" style="color:#e23fc6"><use href="#i-skull"/></svg>Void Pact</span></div></div></div>
+      </div>
+    </div>
+
+    <div class="plate c6-panel pst" data-box="prestige key"><i class="cut"></i>
+      <div class="side">
+        <div class="blk"><div class="bh c-good"><svg class="ic"><use href="#i-check"/></svg>Needs</div></div>
+        <div class="well li need"><svg class="ic c-acc"><use href="#i-flag"/></svg><span>Clear Adventure <span class="num bb">5</span></span><span class="grow"></span>
+          <span class="segs"><i class="fill" style="--c:var(--good)"></i><i class="fill" style="--c:var(--good)"></i><i class="fill" style="--c:var(--good)"></i><i class="fill" style="--c:var(--good)"></i><i class="fill" style="--c:var(--good)"></i></span>
+          <span class="dim"><span class="num c-ink bb">7</span> cleared</span></div>
+        <div class="well li need"><svg class="ic c-good"><use href="#i-check"/></svg><span>Under the cap of <span class="num bb">5</span> stars</span><span class="grow"></span>
+          <span class="dim"><span class="num c-ink bb">1</span> held</span></div>
+      </div>
+      <div class="mid">
+        <div class="btn pbtn"><svg class="ic"><use href="#i-star"/></svg>Press again to prestige</div>
+        <div class="lapse"><span class="dim">Armed</span><span class="well bar"><span class="fill" style="width:62%;--c:var(--warn)"></span></span><span class="dim"><span class="num c-ink bb">2</span> s</span><span class="kcap">Esc</span><span class="dim">disarms</span></div>
+      </div>
+      <div class="side">
+        <div class="blk"><div class="bh c-warn"><svg class="ic"><use href="#i-reroll"/></svg>After the press</div></div>
+        <div class="well li"><svg class="ic c-warn"><use href="#i-flag"/></svg><span>Begin opens</span><span class="grow"></span><span class="t-m">Adventure <span class="num">1</span></span></div>
+        <div class="well li"><svg class="ic c-acc"><use href="#i-crest"/></svg><span>Hand</span><span class="grow"></span><span><span class="num bb">8</span> of <span class="num bb c-good">14</span></span><span class="c-good"><span class="num">6</span> free</span></div>
+      </div>
+    </div>
+  </div>
+
+  <svg class="cursor" style="left:1130px;top:810px" viewBox="0 0 18 24"><use href="#i-cursor"/></svg>
+</div>

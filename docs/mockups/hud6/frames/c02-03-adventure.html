@@ -1,0 +1,169 @@
+<!-- c02 Home of tiles, frame 03: the Adventure page (tile 1, the home tile's "Dossier" arrow). Top: the world and the
+     ten Adventures as tiles (left and right arrows move the choice, Enter begins). Bottom: the chosen one's dossier:
+     threat, the 25 waves with elites, bosses and the final boss and the best wave reached lit, the affixes as five pips
+     with as many lit as a run draws (with the pool they come from), the record, and Begin. Never which enemies come and
+     never what a clear unlocks (that is Progress). Adventure 8 is chosen, as on home; the pointer rests on Begin. -->
+<!--#include c02-style-->
+<style>
+.world { left: 96px; top: 108px; width: 560px; height: 408px; padding: 16px 20px 20px; display: flex; flex-direction: column; gap: 12px; }
+.world .map { position: relative; height: 236px; flex: none; overflow: hidden; border-radius: 5px; }
+.world .map img { position: absolute; left: 0; top: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 45%; }
+.world .map::after { content: ''; position: absolute; inset: 0; border-radius: 5px; box-shadow: inset 0 2px 8px rgba(0, 0, 0, 0.8), inset 0 0 0 1px rgba(0, 0, 0, 0.7); }
+.world .facts { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; flex: 1; }
+.world .facts .well { display: flex; align-items: center; justify-content: space-between; padding: 0 14px; }
+
+.ladder { left: 676px; top: 108px; width: 1148px; height: 408px; padding: 16px 20px 20px; display: flex; flex-direction: column; gap: 12px; }
+.ladder .grid { display: grid; grid-template-columns: repeat(5, 1fr); grid-template-rows: 1fr 1fr; gap: 12px; flex: 1; }
+.lt { position: relative; display: flex; flex-direction: column; padding: 10px 14px 12px; gap: 2px; }
+.lt .top { display: flex; align-items: center; gap: 10px; height: 52px; }
+.lt .st { margin-left: auto; display: flex; align-items: center; gap: 6px; font-weight: 600; }
+.lt .st .ic { width: 20px; height: 20px; }
+.lt.cleared .st { color: var(--good); }
+.lt.open .st { color: var(--accent); }
+.lt.locked { opacity: 0.55; }
+.lt.locked .st { color: var(--ink-3); }
+.lt .rowv { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+.lt.on { box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.75), 0 0 0 2px var(--accent), 0 0 22px rgba(var(--accent-rgb), 0.45); }
+.lt.on .t-xl { color: var(--accent-hi); }
+
+.dos { left: 96px; top: 532px; width: 1728px; height: 520px; padding: 18px 20px 20px; display: grid; grid-template-columns: 1fr 440px; column-gap: 24px; }
+.dos .main { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+.dos .side { display: flex; flex-direction: column; gap: 12px; }
+.dos .dh { display: flex; align-items: center; gap: 16px; height: 48px; }
+.dos .threat { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; height: 84px; }
+.sec-l { display: flex; align-items: center; gap: 12px; height: 26px; }
+.tl { position: relative; height: 92px; padding: 0 2px; }
+.tl .segs { position: absolute; left: 0; right: 0; top: 36px; display: grid; grid-template-columns: repeat(25, 1fr); gap: 4px; }
+.tl .seg { height: 16px; border-radius: 3px; }
+.tl .seg.off { background: var(--well) 0 0 / 256px; box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.85), 0 1px 0 rgba(255, 255, 255, 0.07); }
+.tl .seg.mk { height: 22px; margin-top: -3px; }
+.tl .marks, .tl .nums { position: absolute; left: 0; right: 0; display: grid; grid-template-columns: repeat(25, 1fr); gap: 4px; }
+.tl .marks { top: 0; height: 30px; }
+.tl .nums { top: 64px; height: 24px; }
+.tl .marks span, .tl .nums span { display: flex; justify-content: center; align-items: center; }
+.tl .marks .ic { width: 24px; height: 24px; }
+.tl .nums span { color: var(--ink-3); font: 600 19px/24px var(--f-text); }
+.mk-elite { color: var(--warn); } .mk-boss { color: var(--bad); } .mk-final { color: var(--xp); }
+.aff { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; flex: 1; }
+.aff .well { padding: 10px 12px; display: flex; flex-direction: column; gap: 4px; }
+.pips { display: flex; gap: 8px; margin: 0 4px; }
+.pips .pip { width: 16px; height: 16px; border-radius: 3px; transform: rotate(45deg); flex: none; }
+.pips .pip.live { box-shadow: 0 0 8px rgba(255, 178, 74, 0.7); }
+.pips .pip.off { background: var(--well) 0 0 / 256px; box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.85), 0 0 0 1px rgba(150, 165, 180, 0.3); }
+.aff .ic { width: 20px; height: 20px; color: var(--ink-3); }
+.aff .para { color: var(--ink-2); line-height: 1.22; }
+.dos .rec { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.dos .runs { display: flex; flex-direction: column; gap: 8px; }
+.dos .runs .well { height: 46px; display: flex; align-items: center; gap: 14px; padding: 0 14px; }
+.dos .runs .well .res { width: 64px; color: var(--bad); font-weight: 600; }
+.dos .runs .well .grow { text-align: right; }
+.dos .begin { height: 96px; margin-top: auto; font-size: 44px; box-shadow: 0 0 0 1px var(--shadow), inset 0 1px 0 rgba(255, 255, 255, 0.5), 0 0 30px rgba(var(--accent-rgb), 0.6); }
+.dos .begin > span { line-height: 1.3; }
+.dos .begin .sub { font: 600 23px/1 var(--f-text); color: #0b3a33; }
+.dos .begin .kcap { position: absolute; right: 16px; top: 14px; height: 30px; color: #dffcf6;
+  background: url(tex/grain.webp) 0 0 / 256px, rgba(4, 30, 26, 0.55); background-blend-mode: overlay; box-shadow: none; }
+</style>
+<div class="stage" data-skin="graphite">
+  <img class="bg c2-bg" src="art/world.jpg" alt="">
+  <div class="c2-scrim"></div>
+
+  <div class="c2-head" data-box="head">
+    <div class="btn c2-back"><span class="kcap">Esc</span><svg class="ic flip"><use href="#arrow"/></svg>Back</div>
+    <div class="ttl"><svg class="ic"><use href="#i-portal"/></svg><span class="t-xl sh">Adventure</span></div>
+    <div class="c2-keys">
+      <span><span class="kcap">←</span><span class="kcap">→</span>Adventure</span>
+      <span><span class="kcap">Enter</span>Begin</span>
+    </div>
+  </div>
+
+  <div class="plate abs world" data-box="world">
+    <div class="row" style="gap:12px;height:36px"><span class="t-l">The Crossroads</span><span class="grow"></span><span class="dim">World <span class="num">1</span> of <span class="num">1</span></span></div>
+    <div class="well map"><img src="art/world.jpg" alt=""></div>
+    <div class="facts">
+      <div class="well"><span class="lab">Field</span><span class="t-m num">17 x 12</span></div>
+      <div class="well"><span class="lab">Road</span><span class="t-m"><span class="num">43</span> cells</span></div>
+      <div class="well"><span class="lab">Hero ground</span><span class="t-m"><span class="num">104</span> cells</span></div>
+      <div class="well"><span class="lab">Buildings</span><span class="t-m num">3</span></div>
+    </div>
+  </div>
+
+  <div class="plate abs ladder" data-box="ladder">
+    <div class="row" style="gap:14px;height:36px"><span class="t-l">Adventures</span><span class="dim"><span class="num c-ink b">7</span> of <span class="num">10</span> cleared</span><span class="grow"></span><span class="dim row" style="gap:6px">Wins, runs and <svg class="ic s20"><use href="#hourglass"/></svg>fastest win</span></div>
+    <div class="grid" id="ladder"></div>
+  </div>
+
+  <div class="plate abs dos" data-box="dossier">
+    <div class="main">
+      <div class="dh">
+        <span class="t-xl">Adventure <span class="num">8</span></span>
+        <span class="chip acc">Open, not cleared</span>
+      </div>
+      <div class="threat">
+        <div class="well c2-num"><span class="lab">Enemy HP</span><span class="t-l num">×1.62</span></div>
+        <div class="well c2-num"><span class="lab">Enemies</span><span class="t-l num">+14%</span></div>
+        <div class="well c2-num"><span class="lab">Affixes drawn</span><span class="t-l"><span class="num">5</span> <span class="dim t-m">of <span class="num">5</span></span></span></div>
+        <div class="well c2-num"><span class="lab">Waves</span><span class="t-l num">25</span></div>
+      </div>
+      <div>
+        <div class="sec-l"><span class="t-m">Waves</span><span class="dim">Best <span class="num c-ink b">20</span> of <span class="num">25</span></span><span class="grow"></span>
+          <span class="row dim" style="gap:6px"><svg class="ic s20 mk-elite"><use href="#i-sword"/></svg>Elite</span>
+          <span class="row dim" style="gap:6px"><svg class="ic s20 mk-boss"><use href="#i-skull"/></svg>Boss</span>
+          <span class="row dim" style="gap:6px"><svg class="ic s20 mk-final"><use href="#i-crest"/></svg>Final boss</span></div>
+        <div class="tl" id="tl"></div>
+      </div>
+      <div class="col" style="gap:8px;flex:1">
+        <div class="sec-l"><span class="t-m">Affixes</span><span class="pips" id="pips"></span><span class="dim"><span class="num c-ink b">5</span> of <span class="num">5</span> drawn each run, from this pool</span></div>
+        <div class="aff" id="aff"></div>
+      </div>
+    </div>
+    <div class="side">
+      <div class="sec-l" style="height:48px"><span class="t-l">Your record</span></div>
+      <div class="rec">
+        <div class="well c2-num"><span class="lab">Runs</span><span class="t-l num">2</span></div>
+        <div class="well c2-num"><span class="lab">Wins</span><span class="t-l num">0</span></div>
+        <div class="well c2-num"><span class="lab">Best wave</span><span class="t-l"><span class="num">20</span> <span class="dim t-m">/ <span class="num">25</span></span></span></div>
+        <div class="well c2-num"><span class="lab">Fastest win</span><span class="t-l dim">–</span></div>
+      </div>
+      <div class="runs">
+        <div class="sec-l"><span class="t-m">Runs here</span><span class="dim">newest first</span></div>
+        <div class="well"><span class="res">Defeat</span><span><span class="num b">20</span><span class="dim"> / <span class="num">25</span> waves</span></span><span class="dim"><span class="num c-ink b">1,095</span> kills</span><span class="grow dim num">15:39</span></div>
+        <div class="well"><span class="res">Defeat</span><span><span class="num b">14</span><span class="dim"> / <span class="num">25</span> waves</span></span><span class="dim"><span class="num c-ink b">888</span> kills</span><span class="grow dim num">11:10</span></div>
+      </div>
+      <div class="btn primary begin"><span class="kcap">Enter</span><span>Begin</span><span class="sub">Adventure <span class="num">8</span></span></div>
+    </div>
+  </div>
+
+  <svg class="cursor" style="left:1420px;top:1004px" viewBox="0 0 18 24"><use href="#i-cursor"/></svg>
+</div>
+<!--#include c02-data-->
+<!--#include c02-lib-->
+<script>
+(() => {
+  const rec = (t) => t.runs === 0 ? '<span class="dim">Not played</span>'
+    : t.wins > 0 ? `<span class="dim"><span class="num c-ink b">${t.wins}</span> won of <span class="num">${t.runs}</span></span>`
+    : `<span class="dim">Best wave <span class="num c-ink b">${t.bestWave}</span></span>`;
+  document.getElementById('ladder').innerHTML = D.ladder.map((t) => `
+    <div class="well lt ${t.state} ${t.tier === 8 ? 'on' : ''}">
+      <div class="top"><span class="t-xl num">${t.tier}</span>
+        <span class="st">${t.state === 'cleared' ? ic('i-check') + 'Cleared' : t.state === 'open' ? 'Open' : ic('i-lock') + 'Locked'}</span></div>
+      <div class="rowv"><span class="lab">HP</span><span class="t-m num">×${t.hp.toFixed(2)}</span></div>
+      <div class="rowv">${t.state === 'locked' ? `<span class="dim">Clear <span class="num">${t.tier - 1}</span> first</span>` : rec(t)}${t.fastestWin ? `<span class="dim row" style="gap:5px">${ic('hourglass', 's20')}<span class="num">${F.clock(t.fastestWin)}</span></span>` : ''}</div>
+    </div>`).join('');
+  // The 25 waves: elites 5 and 15, bosses 10 and 20, the final boss 25; waves up to the best one reached are lit.
+  const A = D.adventure, best = 20;
+  const kind = (w) => A.eliteWaves.includes(w) ? 'elite' : A.bossWaves.includes(w) ? 'boss' : w === A.finalBossWave ? 'final' : '';
+  const icon = { elite: 'i-sword', boss: 'i-skull', final: 'i-crest' };
+  const colour = { elite: 'var(--warn)', boss: 'var(--bad)', final: 'var(--xp)', '': 'var(--accent)' };
+  const W = Array.from({ length: A.waves }, (_, i) => i + 1);
+  document.getElementById('tl').innerHTML =
+    `<div class="marks">${W.map((w) => `<span>${kind(w) ? ic(icon[kind(w)], 'mk-' + kind(w)) : ''}</span>`).join('')}</div>` +
+    `<div class="segs">${W.map((w) => w <= best ? `<div class="seg fill ${kind(w) ? 'mk' : ''}" style="--c:${colour[kind(w)]}"></div>` : `<div class="seg off ${kind(w) ? 'mk' : ''}"></div>`).join('')}</div>` +
+    `<div class="nums">${W.map((w) => `<span>${w === 1 || w % 5 === 0 ? `<span class="num">${w}</span>` : ''}</span>`).join('')}</div>`;
+  // Ask A38: as many pips lit as a run draws; which affixes is random per run, so the pips name none of them.
+  const drawn = D.ladder.find((t) => t.tier === 8).affixes;
+  document.getElementById('pips').innerHTML = A.affixes.map((_, i) => i < drawn ? '<span class="pip live fill" style="--c:var(--warn)"></span>' : '<span class="pip off"></span>').join('');
+  document.getElementById('aff').innerHTML = A.affixes.map((a, i) => `
+    <div class="well"><div class="row" style="gap:10px"><span class="t-m">${a.name}</span></div>
+    <span class="para">${a.description.replace(/\.$/, '')}</span></div>`).join('');
+})();
+</script>

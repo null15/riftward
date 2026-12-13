@@ -1,0 +1,117 @@
+<!-- c05 frame 04, Runes: the pane is one dense list. Each row switches a rune on or off in place (toggle, cost, icon,
+     name, bonus, drawback, unlock); the list itself holds the hand, sorted on first. The school filter and the search
+     narrow it ("gold" is typed: 16 of the 75 match, the matches marked). The capacity meter above previews what the
+     hovered row would take (Windfall, 2 of the 4 free). The launcher on the left shows the same hand in short. -->
+<style>
+.r5-top { display: flex; gap: 12px; height: 60px; margin-bottom: 12px; }
+.r5-cap { flex: 1; display: flex; align-items: center; gap: 18px; padding: 0 18px; }
+.r5-cap .grp { display: flex; align-items: baseline; gap: 8px; white-space: nowrap; }
+
+.r5-cap .c5-meter { flex: 1; }
+.r5-cap .c5-meter > i { height: 18px; }
+.r5-pact { display: flex; align-items: center; gap: 6px; color: #f07ad8; font-weight: 600; white-space: nowrap; }
+.r5-pact .ic { width: 20px; height: 20px; }
+.r5-prev { display: flex; align-items: center; gap: 8px; color: #e8b54a; font-weight: 600; white-space: nowrap; }
+.r5-prev .ic { width: 22px; height: 22px; }
+.r5-clear { height: 60px; width: 120px; }
+.r5-bar { display: flex; align-items: center; gap: 12px; height: 48px; margin-bottom: 10px; }
+.r5-filt { height: 48px; padding: 4px; display: flex; gap: 4px; }
+.r5-f { display: flex; align-items: center; gap: 8px; padding: 0 14px; border-radius: 4px; color: var(--ink-2); white-space: nowrap; }
+.r5-f .ic { width: 20px; height: 20px; color: var(--sc); }
+.r5-f .n { color: var(--ink-3); }
+.r5-f.on { color: var(--ink); background: var(--face) 0 0 / 256px; box-shadow: 0 0 0 1px var(--shadow), inset 0 0 0 1px var(--edge), inset 0 1px 0 rgba(255, 255, 255, 0.14); }
+.r5-f.on .n { color: var(--ink-2); }
+.r5-search { width: 330px; flex: none; height: 48px; margin-left: auto; display: flex; align-items: center; gap: 10px; padding: 0 6px 0 14px;
+  box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.75), 0 0 0 1px rgba(var(--accent-rgb), 0.75), 0 0 12px rgba(var(--accent-rgb), 0.3); }
+.r5-search > .ic { width: 22px; height: 22px; color: var(--ink-2); }
+.r5-search .q { display: flex; align-items: center; color: var(--ink); font-weight: 600; }
+.r5-search .caret { width: 2px; height: 24px; margin-left: 2px; border-radius: 1px; background: url(tex/grain.webp) 0 0 / 256px, var(--accent-hi); background-blend-mode: overlay; }
+.r5-search .x { width: 36px; height: 36px; }
+.r5-count { margin-left: auto; white-space: nowrap; color: var(--ink-3); }
+.r5-g { grid-template-columns: 50px 40px 28px 206px minmax(0, 1fr) 290px 134px; }
+.c5n .r5-g { grid-template-columns: 50px 40px 28px 190px minmax(0, 1fr) 220px 120px; }
+.c5n .r5-search { width: 286px; }
+.c5n .r5-f { padding: 0 10px; }
+.r5-tb .c5-tr { height: 46px; }
+.r5-tb .cost { justify-content: center; }
+.r5-tb .nm { font: 700 23px/1.1 var(--f-text); }
+.r5-tb .para { line-height: 1.1; }
+.r5-tb .ul { display: flex; align-items: center; gap: 6px; color: var(--ink-3); }
+.r5-tb .ul .ic { width: 18px; height: 18px; }
+.r5-tb .lockrow .ul { color: var(--warn); font-weight: 600; }
+.r5-tb .lockrow .nm, .r5-tb .lockrow .para, .r5-tb .lockrow .cost, .r5-tb .lockrow .c5-ri { opacity: 0.5; }
+.r5-tb .lk { width: 50px; display: grid; place-items: center; color: var(--ink-3); }
+.r5-tb .lk .ic { width: 20px; height: 20px; }
+.r5-tb mark { color: inherit; border-radius: 2px; background: linear-gradient(rgba(var(--accent-rgb), 0.2), rgba(var(--accent-rgb), 0.2)), var(--well) 0 0 / 256px; box-shadow: inset 0 -2px 0 rgba(var(--accent-rgb), 0.85); }
+.r5-th .ic { transform: rotate(90deg); color: var(--accent); }
+</style>
+<div class="stage" data-pane="runes">
+  <img class="bg c5-bg" src="art/world.jpg" alt="">
+  <div class="c5-scrim"></div>
+<!--#include c05-base-->
+<!--#include c05-launcher-->
+  <div class="plate abs c5-p" data-box="pane">
+<!--#include c05-panehead-->
+    <div class="c5-pb">
+      <div class="r5-top">
+        <div class="well r5-cap">
+          <span class="grp"><span class="c5-cap">Capacity</span><span class="t-l num">12</span></span>
+          <span class="r5-pact"><svg class="ic"><use href="#i-coins"/></svg><span class="num">+1</span><span>Debt Pact</span></span>
+          <div class="c5-meter" id="r5-meter"></div>
+          <span class="grp"><span class="c5-cap">Used</span><span class="t-l num">9</span></span>
+          <span class="grp"><span class="c5-cap">Free</span><span class="t-l num c-good">4</span></span>
+          <span class="r5-prev"><svg class="ic"><use href="#i-chest"/></svg><span>Windfall</span><span class="num">+2</span></span>
+        </div>
+        <div class="btn r5-clear"><svg class="ic"><use href="#clear"/></svg>Clear</div>
+      </div>
+      <div class="r5-bar">
+        <div class="well r5-filt" id="r5-filt"></div>
+        <div class="well r5-search"><svg class="ic"><use href="#i-spyglass"/></svg><span class="q">gold<span class="caret"></span></span><span class="r5-count"><span class="num c-ink bb">16</span> of <span class="num">75</span></span><div class="btn sm sq x"><svg class="ic"><use href="#clear"/></svg></div></div>
+      </div>
+      <div class="c5-th r5-g r5-th">
+        <span class="on">On<svg class="ic"><use href="#arrow"/></svg></span><span style="justify-content:center">Cost</span><span></span><span>Name</span><span>Bonus</span><span>Drawback</span><span>Unlock</span>
+      </div>
+      <div class="well c5-tb r5-tb" id="r5-rows"></div>
+    </div>
+  </div>
+  <svg class="cursor" style="left:617px;top:724px" viewBox="0 0 18 24"><use href="#i-cursor"/></svg>
+</div>
+<script>
+(() => {
+  const { D, ic, runes, unlock, trim, school } = window.C5;
+  const q = /gold/i;
+  const order = ['coffers', 'command', 'ward', 'rift'];
+  const SIC = { coffers: 'i-coins', command: 'i-crest', ward: 'i-shield', rift: 'i-portal' };
+  const state = (r) => (r.equipped ? 0 : r.owned ? 1 : 2);
+  const hits = runes.filter((r) => q.test(`${r.name} ${r.text} ${r.drawback || ''}`))
+    .sort((a, b) => state(a) - state(b) || order.indexOf(a.school) - order.indexOf(b.school));
+  const mark = (t) => trim(t).replace(/(gold)/gi, '<mark>$1</mark>');
+  const hover = 'windfall';
+  document.getElementById('r5-rows').innerHTML = hits.map((r) => {
+    const u = unlock(r.unlock);
+    const uic = { start: '', level: ic('up'), clear: ic('i-flag'), star: ic('i-star') }[u.kind] || '';
+    const sw = r.owned ? `<span class="c5-sw${r.equipped ? ' on' : ''}${r.id === hover ? ' hov' : ''}"></span>` : `<span class="lk">${ic('i-lock')}</span>`;
+    const cost = r.cost < 0 ? `<span class="num t-m c-good">+${-r.cost}</span>` : `<span class="num t-m${r.cost === 0 ? ' dim3' : ''}">${r.cost}</span>`;
+    const cls = ['c5-tr', 'r5-g', 'c5-stripe', r.equipped ? 'on' : '', r.owned ? '' : 'lockrow', r.id === hover ? 'hov' : ''].join(' ');
+    return `<div class="${cls}" style="--sc:${r.color}">
+      <span>${sw}</span><span class="r cost">${cost}</span><span>${ic('i-' + r.icon, 'c5-ri')}</span>
+      <span class="nm">${r.name.replace(/(gold)/i, '<mark>$1</mark>')}</span>
+      <span class="para c-good">${mark(r.text)}</span>
+      <span class="para c-bad">${r.drawback ? mark(r.drawback) : '<span class="dim3">none</span>'}</span>
+      <span class="ul">${uic}${r.owned || u.kind === 'start' ? '' : ''}<span>${u.text}</span></span></div>`;
+  }).join('');
+  // Filter: every school with owned / total; All is on.
+  const own = (s) => runes.filter((r) => r.school === s && r.owned).length;
+  const tot = (s) => runes.filter((r) => r.school === s).length;
+  document.getElementById('r5-filt').innerHTML = `<div class="r5-f on"><span>All</span><span class="n"><span class="num">${runes.filter((r) => r.owned).length}</span> / <span class="num">${runes.length}</span></span></div>` +
+    order.map((s) => `<div class="r5-f" style="--sc:${school[s].color}">${ic(SIC[s])}<span>${school[s].name}</span><span class="n"><span class="num">${own(s)}</span> / <span class="num">${tot(s)}</span></span></div>`).join('');
+  // Meter as in the launcher, with the hovered Windfall's 2 points shown as a preview in the first free cells.
+  const hand = D.runes.equipped.map((id) => runes.find((r) => r.id === id)).sort((a, b) => order.indexOf(a.school) - order.indexOf(b.school));
+  const cells = [];
+  for (const r of hand) for (let i = 0; i < r.cost; i++) cells.push(`<i class="f" style="--c:${r.color}"></i>`);
+  cells.push('<i class="ghost"></i>', '<i class="ghost"></i>');
+  while (cells.length < D.runes.capacity) cells.push('<i></i>');
+  cells.push('<i class="pact"></i>');
+  document.getElementById('r5-meter').innerHTML = cells.join('');
+})();
+</script>

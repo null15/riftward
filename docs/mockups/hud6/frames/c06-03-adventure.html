@@ -1,0 +1,111 @@
+<!-- c06 Ward dial, screen 03: Adventure. The bezel's Adventure sector is under the pointer; the notch ring is
+     turned to Adventure 8 (the arrows turn it, a drag turns it, a click on a notch turns it there). The dossier of
+     the notch under the pointer hugs the dial's left side; the account's record on it and the world hug the right;
+     the 25 waves run under the dial in a strip that hugs its foot, lit to the best wave reached. The cursor rests
+     on notch 9: the notch lifts, its lock reads Clear 8. Enter begins. -->
+<style>
+.dos { top: 72px; height: 604px; --cy: 320px; }
+.rec { top: 72px; height: 604px; --cy: 320px; }
+.tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.tile { height: 100px; padding: 10px 16px; display: flex; flex-direction: column; justify-content: center; gap: 2px; }
+.tile .t-l { line-height: 1.1; }
+.tile .row { gap: 8px; align-items: baseline; }
+.pips { display: flex; gap: 8px; }
+.pip { width: 22px; height: 22px; transform: rotate(45deg); border-radius: 3px; }
+.pip.on { box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.7), 0 0 10px rgba(255, 178, 74, 0.55); }
+.afx { display: flex; align-items: center; gap: 12px; height: 46px; }
+.afx + .afx { border-top: 1px solid rgba(0, 0, 0, 0.55); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05); }
+.afx .pip { width: 12px; height: 12px; margin: 0 5px; }
+.afx .nm { width: 128px; font-weight: 700; }
+.world { position: relative; height: 176px; border-radius: 4px; overflow: hidden; box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.7), 0 0 0 1px var(--edge), 0 0 0 2px var(--shadow); }
+.world img { position: absolute; left: 0; top: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 48%; filter: brightness(0.82) saturate(0.85); }
+.world .nm { position: absolute; left: 14px; bottom: 10px; }
+.wrows { display: grid; grid-template-columns: 1fr 1fr; column-gap: 24px; margin-top: 10px; }
+.wrows .wr { display: flex; align-items: center; height: 40px; border-bottom: 1px solid rgba(0, 0, 0, 0.55); box-shadow: 0 1px 0 rgba(255, 255, 255, 0.04); }
+.wrows .wr .grow { flex: 1; }
+.waves { left: 96px; width: 1728px; top: 694px; height: 242px; --cx: 864px; --cy: -302px; padding: 0 20px; }
+.waves .wh { position: absolute; top: 14px; display: flex; align-items: center; gap: 14px; height: 44px; }
+.waves .cells { position: absolute; left: 20px; right: 20px; top: 106px; display: grid; grid-template-columns: repeat(25, 1fr); gap: 5px; }
+.wc { position: relative; height: 112px; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; padding-bottom: 8px; }
+.wc .mk { position: absolute; top: 10px; left: 0; right: 0; display: flex; justify-content: center; }
+.wc .mk .ic { width: 26px; height: 26px; }
+.wc.hit { background: url(tex/grain.webp) 0 0 / 256px, linear-gradient(rgba(70, 208, 189, 0.05), rgba(70, 208, 189, 0.2)), url(tex/gr-well.webp) 0 0 / 256px; background-blend-mode: overlay, normal, normal; }
+.wc.hit::after { content: ''; position: absolute; left: 4px; right: 4px; bottom: 0; height: 4px; border-radius: 2px; background: url(tex/grain.webp) 0 0 / 64px, var(--accent); background-blend-mode: overlay; }
+.wc.best { box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.75), 0 0 0 2px var(--gold), 0 0 14px rgba(244, 198, 92, 0.45); }
+.wc.best::after { background: url(tex/grain.webp) 0 0 / 64px, var(--gold); background-blend-mode: overlay; }
+.wc .ws { position: absolute; top: 40px; left: 0; right: 0; text-align: center; }
+.c-elite { color: #ffb24a; } .c-boss { color: #ff8e7a; } .c-final { color: #ff6fae; }
+.leg { display: inline-flex; align-items: center; gap: 6px; }
+.leg .ic { width: 22px; height: 22px; }
+</style>
+<div class="stage" data-skin="graphite" data-sec="adventure" data-hover="9">
+<!--#include c06-base-->
+<!--#include c06-dial-->
+
+  <div class="c6-wrap">
+    <div class="plate c6-panel l dos" data-box="dossier"><i class="cut"></i>
+      <div class="ph"><svg class="ic"><use href="#i-flag"/></svg><span class="t-l">Adventure <span class="num">8</span></span><span class="grow"></span>
+        <span class="chip" style="color:var(--accent-hi)"><svg class="ic"><use href="#i-portal"/></svg>Open</span></div>
+      <div class="pb">
+        <div class="tiles">
+          <div class="well tile"><span class="dim">Enemy HP</span><span class="t-l num">&times;1.62</span></div>
+          <div class="well tile"><span class="dim">Extra enemies</span><span class="t-l num">+14%</span></div>
+          <div class="well tile"><span class="dim">Affixes drawn</span><span class="row"><span class="t-l num c-warn">5</span><span class="dim">of <span class="num">5</span></span></span></div>
+          <div class="well tile"><span class="dim">Waves</span><span class="t-l num">25</span></div>
+        </div>
+        <div class="c6-sub" style="margin-top:18px"><span class="b c-ink">Affixes</span><span class="grow"></span>
+          <span class="pips"><i class="pip on fill" style="--c:var(--warn)"></i><i class="pip on fill" style="--c:var(--warn)"></i><i class="pip on fill" style="--c:var(--warn)"></i><i class="pip on fill" style="--c:var(--warn)"></i><i class="pip on fill" style="--c:var(--warn)"></i></span></div>
+        <div style="margin-top:6px">
+          <div class="afx"><i class="pip fill" style="--c:var(--warn)"></i><span class="nm">Swift</span><span class="dim">+8% enemy speed</span></div>
+          <div class="afx"><i class="pip fill" style="--c:var(--warn)"></i><span class="nm">Plated</span><span class="dim">+5 enemy armour</span></div>
+          <div class="afx"><i class="pip fill" style="--c:var(--warn)"></i><span class="nm">Frenzied</span><span class="dim">+12% speed below half HP</span></div>
+          <div class="afx"><i class="pip fill" style="--c:var(--warn)"></i><span class="nm">Regenerating</span><span class="dim">0.15% HP back a second</span></div>
+          <div class="afx"><i class="pip fill" style="--c:var(--warn)"></i><span class="nm">Unyielding</span><span class="dim">Stun, slow, knockback &minus;12%</span></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="plate c6-panel r rec" data-box="record and world"><i class="cut"></i>
+      <div class="ph"><svg class="ic"><use href="#i-scroll"/></svg><span class="t-l grow">Your record</span><span class="dim">on <span class="num c-ink bb">8</span></span></div>
+      <div class="pb">
+        <div class="tiles">
+          <div class="well tile"><span class="dim">Runs</span><span class="t-l num">2</span></div>
+          <div class="well tile"><span class="dim">Wins</span><span class="t-l num">0</span></div>
+          <div class="well tile"><span class="dim">Best wave</span><span class="row"><span class="t-l num c-gold">20</span><span class="dim">of <span class="num">25</span></span></span></div>
+          <div class="well tile"><span class="dim">Fastest win</span><span class="t-l dim3">None yet</span></div>
+        </div>
+        <div class="c6-sub" style="margin-top:18px"><span class="b c-ink">World</span><span class="grow"></span><span class="dim"><span class="num c-ink bb">1</span> of <span class="num">1</span></span></div>
+        <div class="world"><img src="art/world.jpg" alt=""><span class="t-l nm sh">The Crossroads</span></div>
+        <div class="wrows">
+          <div class="wr"><span class="dim grow">Field</span><span class="num bb">17 &times; 12</span></div>
+          <div class="wr"><span class="dim grow">Road</span><span class="num bb">43</span><span class="dim">&nbsp;cells</span></div>
+          <div class="wr"><span class="dim grow">Hero ground</span><span class="num bb">104</span><span class="dim">&nbsp;cells</span></div>
+          <div class="wr"><span class="dim grow">Buildings</span><span class="num bb">3</span></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="plate c6-panel waves" data-box="waves"><i class="cut"></i>
+      <div class="wh" style="left:20px"><span class="t-l">Waves</span>
+        <span class="leg c-elite"><svg class="ic"><use href="#elite"/></svg><span class="c-ink">Elite</span><span class="dim"><span class="num">5</span>, <span class="num">15</span></span></span>
+        <span class="leg c-boss"><svg class="ic"><use href="#i-skull"/></svg><span class="c-ink">Boss</span><span class="dim"><span class="num">10</span>, <span class="num">20</span></span></span>
+        <span class="leg c-final"><svg class="ic"><use href="#i-skull"/></svg><span class="c-ink">Final boss</span><span class="dim num">25</span></span></div>
+      <div class="wh" style="right:20px"><span class="dim">Best reached</span><span class="t-l num c-gold">20</span><span class="dim">of <span class="num">25</span></span></div>
+      <div class="cells" id="cells"></div>
+    </div>
+  </div>
+
+  <svg class="cursor" style="left:1150px;top:222px" viewBox="0 0 18 24"><use href="#i-cursor"/></svg>
+</div>
+<script>
+(() => {
+  const mark = { 5: ['elite', 'c-elite'], 15: ['elite', 'c-elite'], 10: ['i-skull', 'c-boss'], 20: ['i-skull', 'c-boss'], 25: ['i-skull', 'c-final'] };
+  let h = '';
+  for (let w = 1; w <= 25; w++) {
+    const m = mark[w];
+    h += `<div class="well wc${w <= 20 ? ' hit' : ''}${w === 20 ? ' best' : ''}">${m ? `<span class="mk ${m[1]}"><svg class="ic drop"><use href="#${m[0]}"/></svg></span>` : ''}
+      ${w === 20 ? '<span class="ws t-xs c-gold">Best</span>' : ''}<span class="num bb${w > 20 ? ' dim3' : ''}">${w}</span></div>`;
+  }
+  document.getElementById('cells').innerHTML = h;
+})();
+</script>

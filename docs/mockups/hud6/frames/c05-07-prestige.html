@@ -1,0 +1,116 @@
+<!-- c05 frame 07, Prestige: the five stars as a track (each star's capacity and the runes it opens; star 1 earned,
+     star 2 next), what this prestige does as one table of now and after (gain, reset, keep in their colours, the
+     launcher's own Adventure included), and the need with the button. The button is armed: the first press turned it
+     into "Press again", which lapses after 3 seconds. -->
+<style>
+.s5-track { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; height: 252px; margin-bottom: 20px; }
+.s5-st { position: relative; padding: 14px 18px 14px; display: flex; flex-direction: column; align-items: center; gap: 10px; }
+.s5-st .sock { width: 70px; height: 70px; display: grid; place-items: center; border-radius: 35px; flex: none;
+  background: var(--well) 0 0 / 256px; box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.9), 0 0 0 1px rgba(255, 255, 255, 0.08); color: rgba(150, 160, 172, 0.3); }
+.s5-st .sock .ic { width: 40px; height: 40px; }
+.s5-st.earned .sock { color: var(--gold); box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.9), 0 0 0 2px rgba(244, 198, 92, 0.75), 0 0 22px rgba(244, 198, 92, 0.35); }
+.s5-st.earned .sock .ic { filter: drop-shadow(0 0 10px rgba(244, 198, 92, 0.8)); }
+.s5-st.next { box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.75), 0 0 0 1px rgba(var(--accent-rgb), 0.8), 0 0 16px rgba(var(--accent-rgb), 0.3); }
+.s5-st.next .sock { color: rgba(var(--accent-rgb), 0.55); box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.9), 0 0 0 2px rgba(var(--accent-rgb), 0.6); }
+.s5-st .nm { display: flex; align-items: center; gap: 10px; }
+.s5-st .state { position: absolute; right: 12px; top: 12px; }
+.s5-st .gain { display: flex; flex-direction: column; gap: 6px; align-self: stretch; margin-top: 2px; }
+.s5-st .gain .chip { justify-content: flex-start; }
+.s5-st .chip .c5-ri { width: 20px; height: 20px; }
+.s5-st.later .gain { opacity: 0.6; }
+.s5-tag { display: inline-flex; align-items: center; height: 26px; padding: 0 8px; border-radius: 3px; font-weight: 600; white-space: nowrap;
+  background: url(tex/grain.webp) 0 0 / 256px, var(--c); background-blend-mode: overlay; color: #0b1512; box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35); }
+.s5-row { display: flex; gap: 20px; }
+.s5-tbl { width: 60.5%; flex: none; }
+.c5n .s5-g { grid-template-columns: 34px 180px 1fr 24px 1fr 80px; }
+.s5-g { grid-template-columns: 34px 210px 1fr 30px 1fr 96px; }
+.s5-tb .c5-tr { height: 60px; }
+.s5-tb .c5-tr .ic.ri { width: 22px; height: 22px; color: var(--ink-3); }
+.s5-tb .ar { color: var(--ink-3); display: flex; justify-content: center; }
+.s5-tb .ar .ic { width: 18px; height: 18px; }
+.s5-tb .gainr .af { color: var(--good); }
+.s5-tb .reset .af { color: var(--bad); }
+.s5-tb .keep .af { color: var(--ink-2); }
+.s5-tb .kind { justify-content: flex-end; }
+.s5-side { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.s5-need { padding: 16px 18px; }
+.s5-need .segs { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; margin-top: 16px; }
+.s5-need .segs > span { height: 46px; border-radius: 4px; display: flex; align-items: center; justify-content: center; gap: 6px; font-weight: 700;
+  background: url(tex/grain.webp) 0 0 / 256px, #3a5e45; background-blend-mode: overlay; box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22), 0 0 0 1px var(--shadow); }
+.s5-need .segs > span.req { box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22), 0 0 0 1px var(--shadow), inset 0 0 0 2px var(--good); }
+.s5-need .segs > span.no { color: var(--ink-3); background: var(--face) 0 0 / 256px; box-shadow: 0 0 0 1px var(--shadow), inset 0 1px 0 rgba(255, 255, 255, 0.06); }
+.s5-need .segs .ic { width: 18px; height: 18px; color: var(--good); }
+.s5-need .cap5 { display: flex; align-items: center; gap: 8px; margin-top: 12px; }
+.s5-go { margin-top: 20px; flex: 1; padding: 22px 20px; display: flex; flex-direction: column; justify-content: center; gap: 16px; }
+.s5-btn { height: 92px; font: 600 44px/1 var(--f-disp); color: #1d1204; border-color: #ffd28a;
+  background: url(tex/grain.webp) 0 0 / 256px, linear-gradient(#ffcf7a, var(--warn) 50%, #b86d16); background-blend-mode: overlay;
+  box-shadow: 0 0 0 1px var(--shadow), inset 0 1px 0 rgba(255, 255, 255, 0.5), 0 0 24px rgba(255, 178, 74, 0.55); }
+.s5-btn .ic { width: 34px; height: 34px; }
+.s5-arm { height: 8px; }
+.s5-go .ln { display: flex; align-items: center; gap: 10px; white-space: nowrap; }
+.s5-go .ln .ic { width: 20px; height: 20px; }
+</style>
+<div class="stage" data-pane="prestige">
+  <img class="bg c5-bg" src="art/world.jpg" alt="">
+  <div class="c5-scrim"></div>
+<!--#include c05-base-->
+<!--#include c05-launcher-->
+  <div class="plate abs c5-p" data-box="pane">
+<!--#include c05-panehead-->
+    <div class="c5-pb">
+      <div class="c5-bh"><span class="t-l">Stars</span><span class="dim"><span class="num c-gold bb">1</span> of <span class="num">5</span></span>
+        <span class="end"><span class="c5-cap">Each star</span><span class="c-acc b"><span class="num">+2</span> rune capacity</span></span></div>
+      <div class="s5-track" id="s5-track"></div>
+      <div class="s5-row">
+        <div class="s5-tbl">
+          <div class="c5-bh"><span class="t-l">This prestige</span></div>
+          <div class="c5-th s5-g"><span></span><span>What</span><span>Now</span><span></span><span>After</span><span class="r"></span></div>
+          <div class="well c5-tb s5-tb" id="s5-tb"></div>
+        </div>
+        <div class="s5-side">
+          <div class="c5-bh"><span class="t-l">Needs</span><span class="end"><span class="c-good b">Met</span><svg class="ic s24 c-good"><use href="#i-check"/></svg></span></div>
+          <div class="well s5-need">
+            <div class="row" style="gap:10px"><span class="t-m">Clear Adventure <span class="num">5</span></span><span class="dim" style="margin-left:auto">Cleared to <span class="num c-ink b">7</span></span></div>
+            <div class="segs" id="s5-segs"></div>
+          </div>
+          <div class="well s5-go">
+            <div class="btn s5-btn"><svg class="ic"><use href="#i-star"/></svg>Press again to prestige</div>
+            <div class="bar s5-arm"><div class="fill" style="--c:var(--warn);width:62%"></div></div>
+            <div class="ln dim"><svg class="ic"><use href="#hourglass"/></svg><span>Lapses after <span class="num c-ink">3</span> s</span><span class="kcap" style="margin-left:auto">Esc</span><span>cancels</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <svg class="cursor" style="left:1843px;top:834px" viewBox="0 0 18 24"><use href="#i-cursor"/></svg>
+</div>
+<script>
+(() => {
+  const { D, ic, runes } = window.C5;
+  const at = (n) => runes.filter((r) => new RegExp(`star ${n}\\.`).test(r.unlock));
+  const stars = D.prestige.stars;
+  document.getElementById('s5-track').innerHTML = [1, 2, 3, 4, 5].map((n) => {
+    const cls = n <= stars ? 'earned' : n === stars + 1 ? 'next' : 'later';
+    const tag = n <= stars ? '<span class="s5-tag state" style="--c:var(--gold)">Earned</span>' : n === stars + 1 ? '<span class="s5-tag state" style="--c:var(--accent)">Next</span>' : '';
+    return `<div class="well s5-st ${cls}">${tag}<span class="sock">${ic('i-star')}</span>
+      <span class="nm"><span class="t-l">Star <span class="num">${n}</span></span></span>
+      <div class="gain">${at(n).map((r) => `<span class="chip" style="--sc:${r.color}">${ic('i-' + r.icon, 'c5-ri')}<span>${r.name}</span>${r.cost < 0 ? `<span class="c-good b" style="margin-left:auto"><span class="num">+${-r.cost}</span></span>` : `<span class="dim" style="margin-left:auto"><span class="num">${r.cost}</span></span>`}</span>`).join('')}</div></div>`;
+  }).join('');
+  document.getElementById('s5-segs').innerHTML = D.ladder.map((t) => `<span class="${t.tier <= 5 ? 'req' : ''}${t.state === 'cleared' ? '' : ' no'}">${['I','II','III','IV','V','VI','VII','VIII','IX','X'][t.tier - 1]}${t.state === 'cleared' ? ic('i-check') : ''}</span>`).join('');
+  const rows = [
+    ['gainr', 'i-star', 'Stars', '1', '2'],
+    ['gainr', 'i-crest', 'Rune capacity', '12', '14'],
+    ['gainr', 'i-chest', 'Runes owned', '57', '59'],
+    ['reset', 'i-flag', 'Adventures open', 'I to VIII', 'I'],
+    ['reset', 'i-portal', 'Launcher pick', 'VIII', 'I'],
+    ['keep', 'up', 'Level and XP', '21', '21'],
+    ['keep', 'i-heart', 'Heroes', '9', '9'],
+    ['keep', 'i-scroll', 'Records', '32 runs', '32 runs'],
+  ];
+  const KIND = { gainr: ['Gain', 'var(--good)'], reset: ['Reset', 'var(--bad)'], keep: ['Keep', '#8995a1'] };
+  const v = (t) => t.replace(/(\d+)/g, '<span class="num">$1</span>');
+  document.getElementById('s5-tb').innerHTML = rows.map(([k, i, what, now, after]) => `<div class="c5-tr s5-g ${k}">
+    <span>${ic(i, 'ri')}</span><span class="b">${what}</span><span class="t-m now">${v(now)}</span><span class="ar">${ic('arrow')}</span><span class="t-m af">${v(after)}</span>
+    <span class="r kind"><span class="s5-tag" style="--c:${KIND[k][1]}">${KIND[k][0]}</span></span></div>`).join('');
+})();
+</script>

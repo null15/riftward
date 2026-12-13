@@ -1,0 +1,164 @@
+<!-- c08 Spreads, Adventure. Left page: the world (The Crossroads, its ground in numbers; the pager turns worlds)
+     and the ten Adventures as rows: HP, the affixes drawn as pips, wins and the best (fastest win, or the best wave
+     when not cleared). Right page: the chosen Adventure's dossier: threat, the 25-wave timeline (elites 5 and 15,
+     bosses 10 and 20, the final boss 25, lit up to the best wave reached), the affixes it draws, the record on it,
+     and Begin. The pointer has just picked Adventure 8. No enemies are listed and no clear rewards (those live on Progress). -->
+<!--#include c08-style-->
+<style>
+.world { flex: none; height: 64px; display: flex; align-items: center; gap: 12px; padding: 0 16px; }
+.world .ic.big { width: 26px; height: 26px; color: var(--accent); }
+.world .gs { margin-left: auto; display: flex; gap: 18px; align-items: baseline; }
+.world .gs span { white-space: nowrap; }
+.arow { height: 66px; }
+.arow .nw { width: 48px; height: 48px; display: grid; place-items: center; flex: none; }
+.c-nm { width: 138px; flex: none; white-space: nowrap; }
+.c-hp { width: 88px; flex: none; white-space: nowrap; }
+.c-af { width: 88px; flex: none; }
+.c-won { width: 66px; flex: none; white-space: nowrap; }
+.c-best { flex: 1; display: flex; justify-content: flex-end; align-items: center; gap: 8px; white-space: nowrap; }
+.c-best .ic { width: 20px; height: 20px; }
+.apips { display: flex; gap: 4px; }
+.apips i { width: 14px; height: 14px; border-radius: 3px; transform: rotate(45deg); margin: 0 1px; }
+.apips i.on { --c: var(--bad); }
+.apips i.off { background: var(--well) 0 0 / 256px; box-shadow: inset 0 0 0 1px rgba(160, 175, 190, 0.28); }
+.arow.lock .apips i.on { opacity: 0.45; }
+.colh span { white-space: nowrap; }
+/* Right page */
+.threat { flex: none; display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+.threat .stat { height: 92px; }
+.track { flex: none; padding: 12px 14px 10px; display: flex; flex-direction: column; gap: 6px; }
+.track .rw { display: flex; gap: 4px; }
+.track .rw > * { flex: 1; min-width: 0; display: grid; place-items: center; }
+.track .mk .ic { width: 22px; height: 22px; }
+.track .cl i { width: 100%; height: 34px; border-radius: 3px; display: block; }
+.track .cl i.no { background: var(--well) 0 0 / 256px; box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.9), 0 0 0 1px rgba(255, 255, 255, 0.06); }
+.track .cl i.ring { box-shadow: inset 0 0 0 2px var(--rc); }
+.track .cl i.hov { outline: 2px solid #fff; outline-offset: 2px; }
+.track .nb span { white-space: nowrap; }
+.legend { display: flex; gap: 14px; align-items: center; }
+.legend span { display: flex; gap: 6px; align-items: center; white-space: nowrap; }
+.legend .ic { width: 20px; height: 20px; }
+.afx { flex: none; padding: 6px 16px; display: flex; flex-direction: column; }
+.afx .ar { height: 42px; display: flex; align-items: center; gap: 14px; }
+.afx .ar + .ar { border-top: 1px solid rgba(0, 0, 0, 0.7); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05); }
+.afx .ar .n { width: 150px; flex: none; font-weight: 700; white-space: nowrap; }
+.afx .ar .d { white-space: nowrap; }
+.rec { flex: none; display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+.rec .stat { height: 80px; }
+.runs { flex: none; padding: 2px 16px; }
+.runs .rr { height: 42px; display: flex; align-items: center; gap: 8px; white-space: nowrap; }
+.runs .rr + .rr { border-top: 1px solid rgba(0, 0, 0, 0.7); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05); }
+.runs .wv { width: 90px; margin-left: 10px; } .runs .rs { flex: 1; } .runs .tm { color: var(--ink-2); }
+.go { height: 60px; width: 320px; margin-left: auto; }
+.go .k { min-width: 52px; }
+</style>
+<div class="stage" data-skin="graphite">
+  <img class="bg" src="art/world.jpg" alt="">
+  <div class="plate abs book"></div>
+  <div class="spine"></div>
+
+  <div class="page l" data-box="list page">
+    <div class="ph"><span class="t-l">Adventures</span>
+      <div class="end"><span class="t-m num">7</span><span class="dim">/</span><span class="t-m num dim">10</span><span class="dim">cleared</span></div></div>
+    <div class="groove"></div>
+    <div class="well world" style="margin-top:14px">
+      <svg class="ic big"><use href="#i-portal"/></svg><span class="t-m" id="wname"></span>
+      <div class="gs" id="wground"></div></div>
+    <div class="colh" style="margin-top:10px"><span style="width:48px"></span><span class="c-nm"></span><span class="c-hp">Enemy HP</span><span class="c-af">Affixes</span><span class="c-won">Won</span><span class="c-best">Best</span></div>
+    <div class="well list" id="list"></div>
+    <div class="pf">
+      <span class="hint"><span class="kcap ar"><svg class="ic rot-u"><use href="#arrow"/></svg></span><span class="kcap ar"><svg class="ic rot-d"><use href="#arrow"/></svg></span>Adventure</span>
+      <div class="pager"><span class="dim">World</span><div class="btn sm sq dis"><svg class="ic rot-l"><use href="#arrow"/></svg></div>
+        <div class="count"><span class="t-m num">1</span><span class="dim">/</span><span class="t-m num dim">1</span></div>
+        <div class="btn sm sq dis"><svg class="ic"><use href="#arrow"/></svg></div></div>
+    </div>
+  </div>
+
+  <div class="page r linked" data-box="detail page" id="detail"></div>
+  <div class="tabs" id="tabs" data-box="section tabs"></div>
+  <svg class="cursor" id="cur" viewBox="0 0 18 24"><use href="#i-cursor"/></svg>
+</div>
+<!--#include c08-data-->
+<!--#include c08-js-->
+<script>
+(() => {
+  tabs('adventure');
+  const adv = D.adventure, w = adv.world, pick = 8, best = 20;
+  document.getElementById('wname').textContent = w.name;
+  document.getElementById('wground').innerHTML =
+    '<span><span class="num bb">' + w.field + '</span> <span class="dim">field</span></span>' +
+    '<span><span class="num bb">' + w.road + '</span> <span class="dim">road</span></span>' +
+    '<span><span class="num bb">' + w.heroGround + '</span> <span class="dim">hero ground</span></span>' +
+    '<span><span class="num bb">' + w.buildings + '</span> <span class="dim">buildings</span></span>';
+  const pips = (n, cls) => '<span class="apips">' + Array.from({ length: 5 }, (_, i) => '<i class="' + (i < n ? 'fill on' : 'off') + '"></i>').join('') + '</span>';
+  document.getElementById('list').innerHTML = A.ladder.map((l) => {
+    const lock = l.state === 'locked';
+    let won = '', bestCol = '';
+    if (l.state === 'cleared') {
+      won = '<span class="num bb">' + l.wins + '</span><span class="dim"> / </span><span class="num dim">' + l.runs + '</span>';
+      bestCol = '<svg class="ic c-good"><use href="#i-check"/></svg><span class="num">' + F.t(l.fastestWin) + '</span>';
+    } else if (l.state === 'open') {
+      won = '<span class="num bb">' + l.wins + '</span><span class="dim"> / </span><span class="num dim">' + l.runs + '</span>';
+      bestCol = '<span class="c-warn b">Wave</span><span class="num bb c-warn">' + l.bestWave + '</span>';
+    } else {
+      bestCol = '<svg class="ic"><use href="#i-lock"/></svg><span>Clear</span><span class="num">' + (l.tier - 1) + '</span><span>first</span>';
+    }
+    return '<div class="lrow arow' + (l.tier === pick ? ' sel' : '') + (lock ? ' lock' : '') + '">' +
+      '<div class="well nw"><span class="t-l num">' + l.tier + '</span></div>' +
+      '<span class="c-nm t-m">Adventure ' + l.tier + '</span>' +
+      '<span class="c-hp"><span class="t-m num">×' + l.hp.toFixed(2) + '</span></span>' +
+      '<span class="c-af">' + pips(l.affixes) + '</span>' +
+      '<span class="c-won">' + won + '</span>' +
+      '<span class="c-best">' + bestCol + '</span></div>';
+  }).join('');
+
+  const l = A.ladder[pick - 1];
+  const cells = [], marks = [], nums = [];
+  for (let wv = 1; wv <= adv.waves; wv++) {
+    const elite = adv.eliteWaves.includes(wv), boss = adv.bossWaves.includes(wv), fin = wv === adv.finalBossWave;
+    const col = fin ? 'var(--xp)' : boss ? 'var(--bad)' : elite ? 'var(--warn)' : 'var(--accent)';
+    const reached = wv <= l.bestWave;
+    const special = elite || boss || fin;
+    cells.push('<span class="cl"><i class="' + (reached ? 'fill' : special ? 'no ring' : 'no') + '' + '" style="--c:' + col + ';--rc:' + col + (reached && !special ? ';opacity:0.8' : '') + '"></i></span>');
+    marks.push('<span class="mk">' + (fin ? F.ic('i-crest', 'c-xp') : boss ? F.ic('i-skull', 'c-bad') : elite ? F.ic('elite', 'c-warn') : '') + '</span>');
+    nums.push('<span class="nb">' + (wv === 1 || wv % 5 === 0 ? '<span class="num' + (wv === best ? ' bb c-ink' : ' dim') + '">' + wv + '</span>' : '') + '</span>');
+  }
+  const stat = (lb, vl) => '<div class="well stat"><span class="lb">' + lb + '</span><span class="vl">' + vl + '</span></div>';
+  const runs8 = A.history.map((h, i) => Object.assign({ run: A.stats.runs - i }, h)).filter((h) => h.tier === pick);
+  document.getElementById('detail').innerHTML =
+    '<div class="ph"><span class="t-xl">Adventure ' + pick + '</span><span class="dim t-m">' + w.name + '</span><div class="end">' +
+      '<span class="chip warn-chip">' + F.ic('i-flag') + '<span>Not cleared</span></span></div></div>' +
+    '<div class="groove"></div>' +
+    '<div class="threat" style="margin-top:16px">' +
+      stat('Enemy HP', '<span class="t-l num">×' + l.hp.toFixed(2) + '</span>') +
+      stat('Extra enemies', '<span class="t-l num">+' + Math.round(l.enemies * 100) + '%</span>') +
+      stat('Affixes', '<span class="t-l num">' + l.affixes + '</span><span class="dim t-m">/</span><span class="t-m num dim">5</span>') +
+      stat('Waves', '<span class="t-l num">' + adv.waves + '</span>') + '</div>' +
+    '<div class="sect" style="margin-top:18px"><span class="t-l">Waves</span><span class="dim">best</span><span class="t-m num">' + l.bestWave + '</span>' +
+      '<span class="end legend"><span>' + F.ic('elite', 'c-warn') + 'Elite</span><span>' + F.ic('i-skull', 'c-bad') + 'Boss</span><span>' + F.ic('i-crest', 'c-xp') + 'Final boss</span></span></div>' +
+    '<div class="well track" style="margin-top:8px"><div class="rw">' + marks.join('') + '</div><div class="rw" id="cells">' + cells.join('') + '</div><div class="rw">' + nums.join('') + '</div></div>' +
+    '<div class="sect" style="margin-top:18px"><span class="t-l">Affixes</span><span class="t-m num">' + l.affixes + '</span><span class="dim">of 5 drawn</span>' +
+      '<span class="end">' + pips(l.affixes) + '</span></div>' +
+    '<div class="well afx" style="margin-top:8px">' + adv.affixes.map((a, i) => '<div class="ar">' + '<span class="apips"><i class="' + (i < l.affixes ? 'fill on' : 'off') + '"></i></span>' +
+      '<span class="n">' + a.name + '</span><span class="d dim">' + a.description + '</span></div>').join('') + '</div>' +
+    '<div class="sect" style="margin-top:18px"><span class="t-l">Your record</span></div>' +
+    '<div class="rec" style="margin-top:8px">' +
+      stat('Runs', '<span class="t-l num">' + l.runs + '</span>') +
+      stat('Wins', '<span class="t-l num">' + l.wins + '</span>') +
+      stat('Best wave', '<span class="t-l num c-warn">' + l.bestWave + '</span><span class="dim t-m">/</span><span class="t-m num dim">25</span>') +
+      stat('Fastest win', '<span class="t-l dim">None</span>') + '</div>' +
+    '<div class="well runs" style="margin-top:10px">' + runs8.map((h) => '<div class="rr"><span class="b">Run</span><span class="num bb">' + h.run + '</span>' +
+      '<span class="wv"><span class="num bb">' + h.waves + '</span><span class="dim"> / </span><span class="num dim">' + h.totalWaves + '</span></span>' +
+      '<span class="dim rs">' + h.reason + '</span><span class="num tm">' + F.t(h.seconds) + '</span></div>').join('') + '</div>' +
+    '<div class="pf" style="height:72px">' +
+      '<div class="btn primary go"><span class="k">Enter</span>Begin</div></div>';
+  // The last run on this Adventure, in the record's header.
+  bridge(document.querySelector('.lrow.sel'));
+  // The pointer on the chosen row (just clicked).
+  const st = document.querySelector('.stage').getBoundingClientRect();
+  const c = document.querySelector('.lrow.sel').getBoundingClientRect();
+  const cur = document.getElementById('cur');
+  cur.style.left = (c.left - st.left + 300) + 'px';
+  cur.style.top = (c.top - st.top + 30) + 'px';
+})();
+</script>

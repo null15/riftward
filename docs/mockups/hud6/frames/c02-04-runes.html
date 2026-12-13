@@ -1,0 +1,118 @@
+<!-- c02 Home of tiles, frame 04: the Runes page (tile 2). The hand is a row of sockets, one cell per point of capacity
+     (12, plus the cell Debt Pact gives back, in the pact's colour); a rune fills as many cells as it costs, the pacts sit
+     past the groove. The player picked the first empty socket (10): the list below opened, filtered to what fits the 4
+     free cells, owned runes not yet in the hand, by school (Coffers chosen), the locked ones last with their unlock. The
+     pointer rests on Windfall: its 2 cells light in the hand and the capacity shows what it would be. Enter equips,
+     Escape closes the list, a second Escape goes back home. -->
+<!--#include c02-style-->
+<style>
+.hand { left: 96px; top: 108px; width: 1728px; height: 236px; padding: 18px 20px; display: flex; flex-direction: column; }
+.hand .r1 { display: flex; align-items: center; gap: 16px; height: 40px; flex: none; }
+.hand .c2-rail { --cw: 112px; --sg: 8px; height: 116px; margin-top: 14px; flex: none; }
+.hand .c2-sock { --gem: 46px; }
+.hand .c2-sock .nm { font-weight: 600; white-space: nowrap; }
+.hand .c2-sock.ghost { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; }
+.hand .c2-sock.ghost .gem { opacity: 0.75; }
+.hand .c2-sock.ghost .nm { color: var(--accent-hi); }
+.hand .c2-sock.pick-n .no { position: absolute; left: 8px; top: 6px; }
+.hand .ruler { display: flex; gap: 8px; height: 24px; margin-top: 6px; flex: none; }
+.hand .ruler span { width: 112px; text-align: center; color: var(--ink-3); font: 600 19px/24px var(--f-text); }
+.hand .ruler span.on { color: var(--accent); }
+.hand .ruler span.pk { color: #e23fc6; }
+.hand .ruler span.gv { width: 120px; }
+.hand .ruler span.pt { color: var(--ink-3); }
+
+.notch { position: absolute; left: 1300px; top: 354px; width: 24px; height: 24px; transform: rotate(45deg); z-index: 2;
+  background: var(--body) 0 0 / var(--body-size); box-shadow: -1px -1px 0 var(--shadow), inset 1px 1px 0 var(--edge-hi), 0 0 0 0 transparent; }
+.notch-glow { position: absolute; left: 1311px; top: 344px; width: 2px; height: 14px; z-index: 2; background: url(tex/grain.webp) 0 0 / 256px, var(--accent); background-blend-mode: overlay; box-shadow: 0 0 8px rgba(var(--accent-rgb), 0.9); }
+
+.pick { left: 96px; top: 366px; width: 1728px; height: 688px; padding: 18px 20px; display: flex; flex-direction: column; }
+.pick .ra { display: flex; align-items: center; gap: 16px; height: 44px; flex: none; }
+.pick .rb { display: flex; align-items: center; gap: 10px; height: 44px; margin-top: 12px; flex: none; }
+.pick .rb .btn { gap: 10px; }
+.pick .rb .dot { width: 12px; height: 12px; border-radius: 3px; flex: none; }
+.pick .rb .btn .num { color: var(--ink-2); font-weight: 700; }
+.pick .rb .btn.on .num { color: var(--ink); }
+.pick .grid { display: grid; grid-template-columns: repeat(5, 1fr); grid-template-rows: repeat(3, minmax(0, 1fr)); gap: 12px; margin-top: 14px; flex: 1; min-height: 0; }
+.pick .c2-card .act { margin-top: auto; display: flex; align-items: center; gap: 8px; color: var(--accent-hi); font-weight: 600; }
+</style>
+<div class="stage" data-skin="graphite">
+  <img class="bg c2-bg" src="art/world.jpg" alt="">
+  <div class="c2-scrim"></div>
+
+  <div class="c2-head" data-box="head">
+    <div class="btn c2-back"><span class="kcap">Esc</span><svg class="ic flip"><use href="#arrow"/></svg>Back</div>
+    <div class="ttl"><svg class="ic"><use href="#i-crest"/></svg><span class="t-xl sh">Runes</span></div>
+    <div class="c2-keys"><span class="dim">Owned</span><span class="t-m num c-ink">57</span><span class="dim">/ <span class="num">75</span></span></div>
+  </div>
+
+  <div class="plate abs hand" data-box="hand">
+    <div class="r1">
+      <span class="t-l">Hand</span>
+      <span class="vals"><span class="t-m num">8</span><span class="dim">/ <span class="num">12</span> capacity</span></span>
+      <span class="c-good b"><span class="num">4</span> free</span>
+      <span class="chip on"><svg class="ic" style="color:var(--accent)"><use href="#arrow"/></svg><span class="num">10</span> / <span class="num">12</span> with Windfall</span>
+      <span class="grow"></span>
+      <span class="dim row" style="gap:6px"><svg class="ic s20 c-xp"><use href="#up"/></svg>Level <span class="num c-ink b">24</span> <span class="c-good b">+1</span></span>
+      <div class="btn sm"><svg class="ic"><use href="#clear"/></svg>Clear</div>
+    </div>
+    <div class="c2-rail" id="rail"></div>
+    <div class="ruler" id="ruler"></div>
+  </div>
+
+  <div class="notch-glow"></div>
+  <div class="notch"></div>
+
+  <div class="plate abs pick" data-box="picker">
+    <div class="ra">
+      <span class="chip on">Socket <span class="num">10</span></span>
+      <span class="t-l">Pick a rune</span>
+      <span class="chip on"><svg class="ic" style="color:var(--accent)"><use href="#i-check"/></svg>Fits <span class="num">4</span> free</span>
+      <span class="dim"><span class="num c-ink b">49</span> fit, <span class="num c-ink b">8</span> in hand, <span class="num c-ink b">18</span> locked</span>
+      <span class="grow"></span>
+      <span class="c2-keys" style="margin-left:0">
+        <span><span class="kcap">←</span><span class="kcap">→</span><span class="kcap">↑</span><span class="kcap">↓</span>Move</span>
+        <span><span class="kcap">Tab</span>School</span>
+        <span><span class="kcap">Enter</span>Equip</span>
+        <span><span class="kcap">Esc</span>Close</span>
+      </span>
+    </div>
+    <div class="rb" id="tabs"></div>
+    <div class="grid" id="grid"></div>
+  </div>
+
+  <svg class="cursor" style="left:1084px;top:1004px" viewBox="0 0 18 24"><use href="#i-cursor"/></svg>
+</div>
+<!--#include c02-data-->
+<!--#include c02-lib-->
+<script>
+(() => {
+  const hover = RUNE['windfall'];
+  // The hand: runes that take capacity, then the picked socket showing Windfall's 2 cells, the empty rest, the groove, the pact.
+  const cells = HAND_TAKES.map((r) => `<div class="c2-sock full" style="--n:${r.cost};--sc:${SC[r.school].color}"><div class="gem">${ic('i-' + r.icon)}</div><span class="nm">${r.name}</span></div>`);
+  cells.push(`<div class="c2-sock empty ghost" style="--n:${hover.cost};--sc:${SC[hover.school].color}"><div class="gem">${ic('i-' + hover.icon)}</div><span class="nm">${hover.name}</span></div>`);
+  for (let i = hover.cost; i < D.runes.free; i++) cells.push('<div class="c2-sock empty"></div>');
+  cells.push('<div class="vgroove"></div>');
+  for (const r of HAND_GIVES) cells.push(`<div class="c2-sock full pact" style="--n:1;--sc:${SC[r.school].color}"><div class="gem">${ic('i-' + r.icon)}</div><span class="nm">${r.name}</span></div>`);
+  document.getElementById('rail').innerHTML = cells.join('');
+  // Ruler: cells 1 to 12, then the 13th that Debt Pact gives back; under the pact, what it gives.
+  const used = HAND_TAKES.reduce((a, r) => a + r.cost, 0);
+  const ruler = Array.from({ length: D.runes.capacity }, (_, i) => `<span class="num ${i >= used && i < used + hover.cost ? 'on' : ''}">${i + 1}</span>`);
+  for (let i = D.runes.capacity; i < CELLS; i++) ruler.push('<span class="pk num">+1</span>');
+  ruler.push('<span style="width:2px"></span><span class="pt">Pact</span>');
+  document.getElementById('ruler').innerHTML = ruler.join('');
+
+  // Filter: owned, not in the hand, cost within the free cells. Counts per school.
+  const fits = (r) => r.owned && !r.equipped && r.cost <= D.runes.free;
+  const all = D.runes.all.filter(fits);
+  const tabs = [`<div class="btn sm">All <span class="num">${all.length}</span></div>`].concat(D.schools.map((s) =>
+    `<div class="btn sm ${s.id === 'coffers' ? 'on' : ''}"><span class="dot fill" style="--c:${s.color}"></span>${s.name} <span class="num">${D.runes.all.filter((r) => r.school === s.id && fits(r)).length}</span></div>`));
+  tabs.push('<span class="grow"></span><span class="chip on"><svg class="ic" style="color:var(--accent)"><use href="#i-check"/></svg>Show locked</span><span class="dim">Coffers: <span class="num c-ink b">13</span> fit, <span class="num c-ink b">2</span> locked</span>');
+  document.getElementById('tabs').innerHTML = tabs.join('');
+  const list = D.runes.all.filter((r) => r.school === 'coffers' && fits(r)).concat(D.runes.all.filter((r) => r.school === 'coffers' && !r.owned));
+  document.getElementById('grid').innerHTML = list.map((r) => {
+    if (r.id !== hover.id) return runeCard(r);
+    return runeCard(r, 'hover').replace(/<\/div>\s*$/, `<div class="act"><span class="kcap">Enter</span>Equip in socket <span class="num">10</span></div></div>`);
+  }).join('');
+})();
+</script>

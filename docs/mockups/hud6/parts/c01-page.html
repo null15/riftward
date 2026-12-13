@@ -1,0 +1,330 @@
+<!-- c01: the camp page. The rail (index), the page with its five sections, the scroll track and the launch bar.
+     Everything is built from D (parts/c01-data.html); window.C01 (set by the frame) says which section is open and
+     what the frame shows in a pressed or hovered state. parts/c01-scroll.html then scrolls the page. -->
+<img class="bg c01-bg" src="art/world.jpg" alt="">
+<div class="c01-scrim"></div>
+
+<div class="plate abs rail" data-box="index">
+  <div class="btn back"><span class="k">Esc</span><span>Back</span></div>
+  <div class="acct">
+    <div class="well lvl"><span class="t-xl num" id="r-lvl"></span></div>
+    <div class="col grow"><span class="t-l" id="r-title"></span><span class="stars"><svg class="ic"><use href="#i-star"/></svg><span class="num b" id="r-st"></span><span class="dim" id="r-stm"></span></span></div>
+  </div>
+  <nav class="idx" id="idx"></nav>
+  <div class="foot">
+    <div class="keys"><span class="kcap">PgUp</span><span class="kcap">PgDn</span><span>Scroll</span><span class="kcap" style="margin-left:10px">Home</span><span>Top</span></div>
+    <div class="btn" id="r-set"><svg class="ic"><use href="#i-gear"/></svg><span>Settings</span></div>
+  </div>
+</div>
+
+<div class="abs view"><div class="page" id="page">
+  <section class="psec" id="s-adventure">
+    <div class="shead"><span class="well snum t-l num">1</span><span class="t-xl">Adventure</span><span class="rule"></span></div>
+    <div class="plate ladder" id="ladder" data-b="ladder"></div>
+    <div class="advrow">
+      <div class="plate world" data-b="world">
+        <div class="port map"><img src="art/world.jpg" alt=""></div>
+        <div class="wn"><span class="t-l" id="w-name"></span><span class="chip dim" style="margin-left:auto">World</span></div>
+        <div class="facts" id="w-facts"></div>
+      </div>
+      <div class="plate dossier" id="dossier" data-b="dossier"></div>
+    </div>
+  </section>
+
+  <section class="psec" id="s-runes">
+    <div class="shead"><span class="well snum t-l num">2</span><span class="t-xl">Runes</span><span class="rule"></span>
+      <span class="filters" id="filters"></span></div>
+    <div class="plate hand" id="hand" data-b="hand"></div>
+    <div id="schools"></div>
+  </section>
+
+  <section class="psec" id="s-progress">
+    <div class="shead"><span class="well snum t-l num">3</span><span class="t-xl">Progress</span><span class="rule"></span>
+      <span class="hl"><span class="dim">Total</span><span class="t-m num" id="pr-tot"></span><span class="dim">XP</span></span></div>
+    <div class="plate pband" id="pband" data-b="level"></div>
+    <div class="plate ledger" id="ledger" data-b="levels"></div>
+    <div class="plate clears" id="clears" data-b="first clears"></div>
+  </section>
+
+  <section class="psec" id="s-prestige">
+    <div class="shead"><span class="well snum t-l num">4</span><span class="t-xl">Prestige</span><span class="rule"></span></div>
+    <div class="plate pres" id="pres" data-b="prestige"></div>
+  </section>
+
+  <section class="psec" id="s-records">
+    <div class="shead"><span class="well snum t-l num">5</span><span class="t-xl">Records</span><span class="rule"></span></div>
+    <div class="plate life" id="life" data-b="lifetime"></div>
+    <div class="recrow">
+      <div class="plate tbl advt" id="advt" data-b="adventure records"></div>
+      <div class="plate tbl herot" id="herot" data-b="hero records"></div>
+    </div>
+    <div class="plate tbl runs runt" id="runt" data-b="recent runs"></div>
+  </section>
+</div></div>
+<div class="well abs track" id="track"></div>
+
+<div class="plate abs launch" data-box="launch bar">
+  <div class="pick">
+    <span class="kcap"><svg class="ic" style="transform:scaleX(-1)"><use href="#arrow"/></svg></span>
+    <div class="adv"><span class="t-l" id="l-adv"></span><span class="dim" id="l-world"></span></div>
+    <span class="kcap"><svg class="ic"><use href="#arrow"/></svg></span>
+  </div>
+  <span class="vgroove"></span>
+  <div class="th" id="l-threat"></div>
+  <span class="vgroove"></span>
+  <div class="hm" id="l-hand"></div>
+  <div class="btn primary go"><span class="k">Enter</span>Begin</div>
+</div>
+
+<script>
+(() => {
+  const C = window.C01 = window.C01 || {};
+  const A = D.account, R = A.runes, ADV = D.adventure;
+  const $ = (id) => document.getElementById(id);
+  const ic = (id, cls = '') => `<svg class="ic ${cls}"><use href="#${id}"/></svg>`;
+  const whole = (n) => n.toLocaleString('en-US');
+  const compact = (n) => new Intl.NumberFormat('en-US', { notation: 'compact', maximumFractionDigits: 1 }).format(n);
+  const clock = (s) => `${Math.floor(s / 60)}:${String(Math.round(s % 60)).padStart(2, '0')}`;
+  const minus = (t) => t.replace(/(^|\s)-(\d)/g, '$1−$2');
+  const lines = (t) => minus(t).split(/(?<=\.)\s+/).map((s) => s.replace(/\.$/, '')).filter(Boolean);
+  const SCHOOL = {}; D.runeSchools.forEach((s) => (SCHOOL[s.id] = s));
+  const SICON = { coffers: 'i-coins', command: 'i-crest', ward: 'i-shield', rift: 'i-portal' };
+  const RUNE = {}; R.schools.forEach((s) => s.runes.forEach((r) => (RUNE[r.id] = { ...r, school: s.id })));
+  const HERO = {}; D.heroes.forEach((h) => (HERO[h.id] = h));
+  const chosen = C.adv || 8;
+  const hand = [...R.equipped, ...(C.handAdd ? [C.handAdd] : [])];
+  const used = hand.reduce((a, id) => a + RUNE[id].cost, 0);
+  const owned = R.schools.reduce((a, s) => a + s.runes.filter((r) => r.owned).length, 0);
+  window.C01.fmt = { whole, compact, clock, ic, RUNE, HERO, SCHOOL, SICON };
+
+  /* ---- rail ---- */
+  $('r-lvl').textContent = A.level; $('r-title').textContent = A.title;
+  $('r-st').textContent = A.prestige.stars; $('r-stm').textContent = `/ ${A.prestige.maxStars} stars`;
+  if (C.settings) $('r-set').classList.add('on');
+  const schoolOwned = (s) => `${s.runes.filter((r) => r.owned).length} / ${s.runes.length}`;
+  const SECS = [
+    ['adventure', 'Adventure', `<span class="num">${A.highestCleared}</span><span class="dim">/ <span class="num">${ADV.maxTier}</span></span>`,
+      [['Ladder', `${ADV.maxTier}`], ['World', ''], ['Dossier', `${chosen}`], ['Record', '']], `Chosen <span class="num">${chosen}</span>`],
+    ['runes', 'Runes', `<span class="num">${used}</span><span class="dim">/ <span class="num">${R.capacity}</span></span>`,
+      [['Hand', `${used} / ${R.capacity}`], ...R.schools.map((s) => [s.name, schoolOwned(s)])], `Owned <span class="num">${owned}</span> / <span class="num">${R.total}</span>`],
+    ['progress', 'Progress', `<span class="num">${Math.round((100 * A.xp) / A.xpNeeded)}%</span>`, [['Level', `${A.level}`], ['Levels', `${A.track.length}`], ['First clears', `${A.highestCleared} / ${ADV.maxTier}`]], `<span class="num">${whole(A.xpNeeded - A.xp)}</span> XP to level <span class="num">${A.level + 1}</span>`],
+    ['prestige', 'Prestige', `<span class="num">${A.prestige.stars}</span><span class="dim">/ <span class="num">${A.prestige.maxStars}</span></span>`,
+      [['Stars', `${A.prestige.stars} / ${A.prestige.maxStars}`], ['Next star', `${A.prestige.stars + 1}`]], `Star <span class="num">${A.prestige.stars + 1}</span> ready`],
+    ['records', 'Records', `<span class="num">${Math.round((100 * A.stats.wins) / A.stats.runs)}%</span>`, [['Lifetime', ''], ['Adventures', `${A.ladder.filter((t) => t.runs).length}`], ['Heroes', `${A.heroes.length}`], ['Recent runs', `${A.history.length}`]], `<span class="num">${A.stats.runs}</span> runs, <span class="num">${A.stats.wins}</span> won`],
+  ];
+  const BARS = { adventure: ['var(--good)', A.highestCleared / ADV.maxTier], runes: ['var(--accent)', used / R.capacity], progress: ['var(--xp)', A.xp / A.xpNeeded],
+    prestige: ['var(--gold)', A.prestige.stars / A.prestige.maxStars], records: ['var(--good)', A.stats.wins / A.stats.runs] };
+  $('idx').innerHTML = SECS.map(([id, name, v, subs, line], i) => {
+    const on = id === C.sec;
+    const sub = on ? `<div class="subs">${subs.map(([n, sv]) => `<div class="sa ${(C.inView || []).includes(n) ? 'at' : ''}"><span>${n}</span>${sv ? `<span class="v num">${sv}</span>` : ''}</div>`).join('')}</div>` : '';
+    return `<div class="ie ${on ? 'on' : ''}"><span class="kcap">${i + 1}</span><span class="t-m">${name}</span><span class="iv">${v}</span><span class="ln">${line}</span>
+      <div class="bar"><div class="fill" style="--c:${BARS[id][0]};width:${(100 * BARS[id][1]).toFixed(1)}%"></div></div></div>${sub}`;
+  }).join('');
+
+  /* ---- 1 Adventure ---- */
+  $('ladder').innerHTML = A.ladder.map((t) => {
+    const st = t.state === 'cleared' ? 'done' : t.state;
+    const col = t.state === 'cleared' ? 'var(--good)' : 'var(--accent)';
+    return `<div class="well tier ${st} ${t.tier === chosen ? 'sel' : ''} ${t.tier === C.hoverTier ? 'hov' : ''}" id="tier-${t.tier}">
+      <span class="n num">${t.tier}</span>${ic(t.state === 'cleared' ? 'i-check' : t.state === 'locked' ? 'i-lock' : 'i-flag', 'st')}
+      <div class="hp"><span class="dim">HP</span><span class="num b">×${t.hp.toFixed(2)}</span></div>
+      <div class="bar"><div class="fill" style="--c:${col};width:${(100 * t.bestWave) / ADV.waves}%"></div></div></div>`;
+  }).join('');
+  const W = ADV.world;
+  $('w-name').textContent = W.name;
+  $('w-facts').innerHTML = [['Field', W.field], ['Road', `${W.road} cells`], ['Hero ground', `${W.heroGround} cells`], ['Buildings', W.buildings]]
+    .map(([k, v]) => `<div class="fr"><span class="dim">${k}</span><span class="num b">${v}</span></div>`).join('');
+  const T = A.ladder[chosen - 1];
+  const drawn = Math.min(chosen - 1, ADV.affixes.length);
+  const segs = Array.from({ length: ADV.waves }, (_, i) => {
+    const w = i + 1, cls = [w <= T.bestWave ? 'lit' : '', ADV.eliteWaves.includes(w) ? 'e' : '', ADV.bossWaves.includes(w) || w === ADV.finalBossWave ? 'bs' : ''].join(' ');
+    return `<i class="${cls}"></i>`;
+  }).join('');
+  const mk = (w, icon, color) => `<span class="mk" style="left:${((w - 0.5) / ADV.waves) * 100}%;color:${color}">${ic(icon)}</span>`;
+  const marks = ADV.eliteWaves.map((w) => mk(w, 'elite', 'var(--warn)')).join('') + ADV.bossWaves.map((w) => mk(w, 'i-skull', 'var(--str)')).join('') + mk(ADV.finalBossWave, 'i-crest', 'var(--str)');
+  const nums = [1, 5, 10, 15, 20, 25].map((w) => `<span class="num ${w === T.bestWave ? 'c-acc bb' : 'dim'}" style="left:${((w - 0.5) / ADV.waves) * 100}%">${w}</span>`).join('');
+  $('dossier').innerHTML = `
+    <div class="dh"><span class="t-xl">Adventure <span class="num">${chosen}</span></span>
+      <span class="chip c-acc">${ic('i-flag')}Open</span><span class="chip dim">Not cleared</span>
+</div>
+    <div class="threat">
+      <div class="well"><span class="dim">Enemy HP</span><span class="v"><span class="t-l num">×${T.hp.toFixed(2)}</span></span></div>
+      <div class="well"><span class="dim">Extra enemies</span><span class="v"><span class="t-l num">+${Math.round(T.enemies * 100)}%</span></span></div>
+      <div class="well"><span class="dim">Affixes drawn</span><span class="v"><span class="t-l num">${drawn}</span><span class="dim">/ <span class="num">${ADV.affixes.length}</span></span></span></div>
+      <div class="well"><span class="dim">Waves</span><span class="v"><span class="t-l num">${ADV.waves}</span></span></div>
+    </div>
+    <div class="tl">
+      <div class="lbl"><span class="t-m">Waves</span><span class="r">
+        <span class="chip">${ic('elite', 'c-warn')}<span class="dim">Elite</span><span class="num">${ADV.eliteWaves.join(', ')}</span></span>
+        <span class="chip">${ic('i-skull', 'c-str')}<span class="dim">Boss</span><span class="num">${ADV.bossWaves.join(', ')}</span></span>
+        <span class="chip">${ic('i-crest', 'c-str')}<span class="dim">Final boss</span><span class="num">${ADV.finalBossWave}</span></span>
+        <span class="chip"><span class="dim">Your best</span><span class="num c-acc">${T.bestWave}</span></span></span></div>
+      <div class="marks">${marks}</div>
+      <div class="segs">${segs}</div>
+      <div class="nums">${nums}</div>
+    </div>
+    <div class="dlow">
+      <div class="aff"><div class="lbl"><span class="t-m">Affixes</span><span class="r"><span class="num b">${drawn}</span><span class="dim">of <span class="num">${ADV.affixes.length}</span> drawn</span></span></div>
+        ${ADV.affixes.map((a, i) => `<div class="ar"><span class="pip ${i < drawn ? 'on' : 'well'}"></span><span class="an b">${a.name}</span><span class="dim">${minus(a.description).replace(/\.$/, '')}</span></div>`).join('')}</div>
+      <div><div class="lbl"><span class="t-m">Your record</span></div>
+        <div class="rec">
+          <div class="well"><span class="dim">Runs</span><span class="t-l num">${T.runs}</span></div>
+          <div class="well"><span class="dim">Wins</span><span class="t-l num">${T.wins}</span></div>
+          <div class="well"><span class="dim">Best wave</span><span class="t-l num">${T.bestWave}<span class="dim t-m"> / ${ADV.waves}</span></span></div>
+          <div class="well"><span class="dim">Fastest win</span><span class="t-l num">${T.fastestWin ? clock(T.fastestWin) : '–'}</span></div>
+        </div></div>
+    </div>`;
+
+  /* ---- 2 Runes ---- */
+  const costHtml = (r, cls = '') => r.cost < 0 ? `<span class="well cost give ${cls} t-m num">+${-r.cost}</span>` : `<span class="well cost ${cls} t-m num">${r.cost}</span>`;
+  const handCard = (id, extra = '') => {
+    const r = RUNE[id], sc = SCHOOL[r.school].color;
+    return `<div class="well hc ${extra}" style="--sc:${sc}" id="hc-${id}"><div class="sbar fill" style="--c:${sc}"></div>
+      <span class="cost num b ${r.cost < 0 ? 'c-good' : ''}">${r.cost < 0 ? '+' + -r.cost : r.cost}</span>
+      <div class="plate ric">${ic('i-' + r.icon)}</div><span class="para">${r.name}</span></div>`;
+  };
+  const free = R.capacity - used;
+  $('hand').innerHTML = `
+    <div class="hcap">
+      <span class="t-l">Hand</span>
+      <div class="big"><span class="t-xl num">${used}</span><span class="t-l dim">/ <span class="num">${R.capacity}</span></span></div>
+      <div class="pips">${Array.from({ length: R.capacity }, (_, i) => `<i class="${i < R.used ? 'on' : i < used ? 'new' : ''}"></i>`).join('')}</div>
+      <div class="row" style="gap:6px"><span class="dim">Free</span><span class="num b">${free}</span><span class="dim" style="margin-left:auto">Level <span class="num c-ink">${R.nextCapacity}</span></span><span class="c-good b">+1</span></div>
+    </div>
+    <div class="hcards">${hand.map((id) => handCard(id, id === C.handAdd ? 'land' : '')).join('')}
+      <div class="hc free" id="hc-free"><span class="t-l num dim">${free}</span><span class="dim">free</span></div></div>`;
+  const locked = R.total - owned;
+  $('filters').innerHTML = `<span class="chip on">All<span class="num">${R.total}</span></span><span class="chip">Owned<span class="num">${owned}</span></span>
+    <span class="chip">In hand<span class="num">${hand.length}</span></span><span class="chip">Locked<span class="num">${locked}</span></span>
+    <span class="row dim" style="margin-left:14px;gap:8px">Sort<span class="chip c-ink">Owned first</span></span>`;
+  const card = (r, sc) => {
+    const inHand = hand.includes(r.id), lock = !r.owned;
+    const good = lines(r.text).map((t) => `<span class="para c-good">${t}</span>`).join('');
+    const bad = r.drawback ? lines(r.drawback).map((t) => `<span class="para c-bad">${t}</span>`).join('') : '';
+    const foot = lock ? `<span class="lk">${ic('i-lock')}${r.unlock.replace(/\.$/, '')}</span>` : '';
+    return `<div class="well rc ${lock ? 'lock' : ''} ${inHand ? 'eq' : ''} ${r.id === C.press ? 'press' : ''}" style="--sc:${sc}" id="rc-${r.id}">
+      <div class="sbar fill" style="--c:${sc}"></div>
+      <div class="rh"><div class="plate ric">${ic(lock ? 'i-lock' : 'i-' + r.icon)}</div><span class="nm">${r.name}</span>${inHand ? ic('i-check', 'ihk') : ''}${costHtml(r)}</div>
+      ${foot}${good}${bad}</div>`;
+  };
+  $('schools').innerHTML = R.schools.map((s) => {
+    const sorted = [...s.runes.filter((r) => r.owned), ...s.runes.filter((r) => !r.owned)];
+    const inH = s.runes.filter((r) => hand.includes(r.id)).length;
+    return `<div class="plate school" style="--sc:${s.color}" id="sch-${s.id}" data-b="${s.name}">
+      <div class="gh">${ic(SICON[s.id])}<span class="t-l">${s.name}</span>
+        <span class="r"><span>In hand</span><span class="num bb c-ink">${inH}</span><span style="margin-left:14px">Owned</span><span class="num bb c-ink">${s.runes.filter((r) => r.owned).length}</span><span>/ <span class="num">${s.runes.length}</span></span></span></div>
+      <div class="rgrid">${sorted.map((r) => card(r, s.color)).join('')}</div></div>`;
+  }).join('');
+
+  /* ---- 3 Progress ---- */
+  $('pr-tot').textContent = whole(A.totalXp);
+  const ahead = (lv) => A.track.filter((s) => s.level > A.level && s.level <= lv).reduce((a, s) => a + s.xp, 0) - A.xp;
+  const heads = D.heroes.map((h) => `<span class="hd hd-${h.id}"></span>`).join('');
+  $('pband').innerHTML = `
+    <div class="well lvl"><span class="t-xl num">${A.level}</span></div>
+    <div class="col"><span class="t-l">${A.title}</span>
+      <div class="bar xpb"><div class="fill" style="--c:var(--xp);width:${((100 * A.xp) / A.xpNeeded).toFixed(1)}%"></div></div>
+      <span class="dim"><span class="num c-ink b">${whole(A.xp)}</span> / <span class="num">${whole(A.xpNeeded)}</span> XP to level <span class="num c-ink b">${A.level + 1}</span></span></div>
+    <span class="vgroove"></span>
+    <div class="nx"><span class="dim">Next capacity</span><span class="t-m">Level <span class="num">${R.nextCapacity}</span></span><span class="dim"><span class="num">${whole(ahead(R.nextCapacity))}</span> XP</span></div>
+    <span class="vgroove"></span>
+    <div class="nx"><span class="dim">Next title</span><span class="t-m">${A.nextTitle.name}</span><span class="dim">Level <span class="num">${A.nextTitle.level}</span>, <span class="num">${whole(ahead(A.nextTitle.level))}</span> XP</span></div>
+    <span class="vgroove"></span>
+    <div class="nx"><span class="dim">Heroes <span class="num c-ink b">${D.heroes.length}</span> / <span class="num">${D.heroes.length}</span> joined</span><div class="heads">${heads}</div></div>`;
+  const rw = (r) => {
+    if (r.kind === 'capacity') return `<span class="chip rw cap">${ic('i-crest')}+1 capacity</span>`;
+    if (r.kind === 'hero') return `<span class="chip rw"><span class="hd hd-${r.heroId}"></span>${r.text}</span>`;
+    if (r.kind === 'title') return `<span class="chip rw title">${ic('i-flag')}${r.text}</span>`;
+    if (r.kind === 'prestige') return `<span class="chip rw">${ic('i-star', 'c-gold')}${r.text}</span>`;
+    return `<span class="chip rw" style="--sc:${r.color}"><svg class="ic" style="color:${r.color}"><use href="#i-${r.icon}"/></svg>${r.text}</span>`;
+  };
+  const lrow = (s) => {
+    const st = s.state === 'done' ? 'done' : s.state === 'now' ? 'now' : s.state === 'next' ? 'next' : 'later';
+    const x = st === 'now' ? `<span class="c-acc b">Now</span>` : st === 'next' ? `<span class="num c-ink b">${whole(A.xpNeeded - A.xp)}</span><span>to go</span>` : s.xp ? `<span class="num">${whole(s.xp)}</span>` : '';
+    return `<div class="lr ${st}" id="lv-${s.level}"><span class="well ln num b">${s.level}</span><span class="rws">${s.rewards.map(rw).join('')}</span><span class="x">${x}</span></div>`;
+  };
+  const half = Math.ceil(A.track.length / 2);
+  $('ledger').innerHTML = `<div class="lbl lh"><span class="t-m">Levels</span><span class="r"><span class="dim">XP for each level</span></span></div>
+    <div class="lcol">${A.track.slice(0, half).map(lrow).join('')}</div><div class="lcol">${A.track.slice(half).map(lrow).join('')}</div>`;
+  const cicon = (r) => r.kind === 'hero' ? `<span class="hd hd-${r.heroId}"></span>` : r.kind === 'prestige' ? ic('i-star', 'c-gold') : `<svg class="ic" style="color:${r.color}"><use href="#i-${r.icon}"/></svg>`;
+  $('clears').innerHTML = `<div class="lbl"><span class="t-m">First clears</span><span class="r"><span class="dim">Cleared</span><span class="num b">${A.highestCleared}</span><span class="dim">/ <span class="num">${ADV.maxTier}</span></span></span></div>
+    <div class="cgrid">${A.clears.map((c) => `<div class="well ct ${c.done ? 'done' : c.tier === A.highestCleared + 1 ? 'next' : 'lock'} ${c.tier === C.hoverClear ? 'hov' : ''}" id="ct-${c.tier}">
+      <div class="top"><span class="t-l num">${c.tier}</span>${ic(c.done ? 'i-check' : c.tier === A.highestCleared + 1 ? 'i-flag' : 'i-lock')}</div>
+      <div class="icons">${c.rewards.map(cicon).join('')}</div></div>`).join('')}</div>`;
+
+  /* ---- 4 Prestige ---- */
+  const P = A.prestige;
+  const byStar = (n) => Object.values(RUNE).filter((r) => r.unlock === `Earn prestige star ${n}.`);
+  const scol = (n) => {
+    const st = n <= P.stars ? 'got' : n === P.stars + 1 ? 'next' : 'later';
+    const tag = st === 'got' ? `<span class="chip tag c-gold">${ic('i-check')}Earned</span>` : st === 'next' ? `<span class="chip tag c-acc">Next</span>` : '';
+    return `<div class="well sc ${st}"><div class="top"><div class="plate sk">${ic('i-star')}</div><div class="col"><span class="t-m">Star <span class="num">${n}</span></span><span class="b c-acc">+2 capacity</span></div></div>${tag}
+      <div class="runes">${byStar(n).map((r) => `<span class="rr ${r.owned ? 'own' : ''}"><svg class="ic" style="color:${SCHOOL[r.school].color}"><use href="#i-${r.icon}"/></svg>${r.name}${r.owned ? ic('i-check', 'ok') : ''}</span>`).join('')}</div></div>`;
+  };
+  const next = byStar(P.stars + 1);
+  $('pres').innerHTML = `
+    <div class="lbl"><span class="t-m">Stars</span><span class="r"><span class="dim">Each star</span><span class="c-acc b">+2 capacity</span><span class="dim">and its runes</span></span></div>
+    <div class="sgrid">${Array.from({ length: P.maxStars }, (_, i) => scol(i + 1)).join('')}</div>
+    <div class="lbl" style="margin-top:16px"><span class="t-m">Prestige now</span><span class="r"><span class="chip c-good">${ic('i-check')}Ready</span></span></div>
+    <div class="prow">
+      <div class="well"><span class="hdr b">${ic('i-flag', 'c-good')}Needs</span><span class="it">Clear Adventure <span class="num b">${P.needCleared}</span></span>
+        <span class="segs5">${'<i></i>'.repeat(P.needCleared)}</span><span class="it dim">Cleared <span class="num c-ink b">${A.highestCleared}</span></span></div>
+      <div class="well"><span class="hdr b c-good">${ic('up')}Gain</span>
+        <span class="it">Stars <span class="num b">${P.stars}</span>${ic('arrow', 'dim3')}<span class="num b c-good">${P.stars + 1}</span></span>
+        <span class="it">Capacity <span class="num b">${R.capacity}</span>${ic('arrow', 'dim3')}<span class="num b c-good">${R.capacity + 2}</span></span>
+        ${next.map((r) => `<span class="it"><svg class="ic" style="color:${SCHOOL[r.school].color}"><use href="#i-${r.icon}"/></svg>${r.name}</span>`).join('')}</div>
+      <div class="well"><span class="hdr b c-bad">${ic('i-reroll')}Reset</span>
+        <span class="it">Cleared <span class="num b">${A.highestCleared}</span>${ic('arrow', 'dim3')}<span class="num b c-bad">0</span></span>
+        <span class="it">Adventures restart at <span class="num b">1</span></span></div>
+      <div class="well"><span class="hdr b c-acc">${ic('i-check')}Keep</span>
+        <span class="it">Level and XP</span><span class="it">Heroes</span><span class="it">Runes</span><span class="it">Records and history</span></div>
+      <div class="pgo"><div class="btn pbtn ${C.armed ? 'armed' : ''}" id="pbtn">${C.armed ? 'Press again to prestige' : `${ic('i-star')}Prestige`}</div>
+        ${C.armed ? `<div class="bar"><div class="fill" style="--c:var(--warn);width:64%"></div></div>` : ''}</div>
+    </div>`;
+
+  /* ---- 5 Records ---- */
+  const S = A.stats;
+  const played = (s) => `${Math.floor(s / 3600)} h ${Math.floor((s % 3600) / 60)} m`;
+  const tiles = [
+    ['i-flag', 'Runs', whole(S.runs), [`${S.wins}`, `won, ${Math.round((100 * S.wins) / S.runs)}%`]],
+    ['i-portal', 'Waves cleared', whole(S.waves), ['Best wave', `${S.bestWave}`]],
+    ['i-skull', 'Kills', whole(S.kills), ['Best run', whole(S.bestKills)]],
+    ['i-sword', 'Damage', compact(S.damage), []],
+    ['i-coins', 'Gold earned', compact(S.goldEarned), []],
+    ['i-heart', 'Leaks', whole(S.leaks), []],
+    ['i-xp', 'Levels trained', whole(S.levelsTrained), []],
+    ['i-chest', 'Items', whole(S.itemsDropped), [`${S.itemsMerged}`, 'merged']],
+    ['i-scroll', 'Contracts', whole(S.contractsWon), [`${S.contractsFailed}`, 'failed']],
+    ['hourglass', 'Time played', played(S.seconds), []],
+  ];
+  $('life').innerHTML = tiles.map(([i, l, v, sub]) => `<div class="well lt">${ic(i)}<span class="dim">${l}</span><div class="lv"><span class="t-l num">${v}</span>
+    ${sub.length ? `<div class="sub"><span class="num">${sub[0]}</span><span>${sub[1]}</span></div>` : ''}</div></div>`).join('');
+  const th = (cols) => `<div class="tr th">${cols.map((c) => c.startsWith('>') ? `<span class="cap sort">${c.slice(1)}<svg class="ic"><use href="#arrow"/></svg></span>` : `<span class="cap ${c.startsWith('|') ? 'rt' : ''}">${c.replace('|', '')}</span>`).join('')}</div>`;
+  $('advt').innerHTML = `<div class="lbl"><span class="t-m">Adventures</span><span class="r"><span class="dim">Played</span><span class="num b">${A.ladder.filter((t) => t.runs).length}</span><span class="dim">/ <span class="num">${ADV.maxTier}</span></span></span></div>
+    ${th(['Adventure', '|Runs', '|Wins', '|Best wave', '|Fastest win'])}
+    ${A.ladder.filter((t) => t.runs).map((t) => `<div class="tr"><span class="row" style="gap:8px"><span class="num b">${t.tier}</span>${t.state === 'cleared' ? ic('i-check', 'c-good') : t.state === 'locked' ? ic('i-lock', 'dim3') : ic('i-flag', 'c-acc')}</span>
+      <span class="num rt">${t.runs}</span><span class="num rt">${t.wins}</span><span class="num rt">${t.bestWave || '–'}</span><span class="num rt">${t.fastestWin ? clock(t.fastestWin) : '–'}</span></div>`).join('')}`;
+  const heroes = [...A.heroes].sort((a, b) => b.damage - a.damage);
+  $('herot').innerHTML = `<div class="lbl"><span class="t-m">Heroes</span><span class="r"><span class="dim">Joined</span><span class="num b">${heroes.length}</span><span class="dim">/ <span class="num">${D.heroes.length}</span></span></span></div>
+    ${th(['', 'Hero', 'Attack', '|Runs', '|Wins', '|Kills', '>Damage', '|Best level', '|MVP'])}
+    ${heroes.map((h) => `<div class="tr"><span class="hd hd-${h.heroId}"></span><span class="b">${h.name}</span><span class="at-${h.attackType} b">${h.attackName}</span>
+      <span class="num rt">${h.runs}</span><span class="num rt">${h.wins}</span><span class="num rt">${whole(h.kills)}</span><span class="num rt c-ink b">${compact(h.damage)}</span><span class="num rt">${h.bestLevel}</span><span class="num rt">${h.mvps}</span></div>`).join('')}`;
+  const when = new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit', hour12: false, timeZone: 'UTC' });
+  $('runt').innerHTML = `<div class="lbl"><span class="t-m">Recent runs</span><span class="r"><span class="dim">Newest first</span><span class="num b">${A.history.length}</span></span></div>
+    ${th(['Result', 'Adventure', 'When', '|Waves', '|Kills', '|Damage', '|Gold', '|Leaks', '|Time', '|XP', '|Heroes by damage'])}
+    ${A.history.map((r, i) => `<div class="tr ${i === C.hoverRun ? 'hov' : ''}" id="run-${i}"><span class="chip res ${r.won ? 'won' : 'lost'}">${ic(r.won ? 'i-check' : 'i-skull')}${r.won ? 'Victory' : 'Defeat'}</span>
+      <span class="num b">${r.tier}</span><span class="dim num">${when.format(r.at)}</span><span class="num rt">${r.waves}<span class="dim"> / ${r.totalWaves}</span></span>
+      <span class="num rt">${whole(r.kills)}</span><span class="num rt">${compact(r.damage)}</span><span class="num rt">${whole(r.gold)}</span><span class="num rt">${r.leaks}</span>
+      <span class="num rt">${clock(r.seconds)}</span><span class="num rt c-xp">+${whole(r.xp)}</span>
+      <span class="hh">${[...r.heroes].sort((a, b) => b.damage - a.damage).map((h) => `<span class="hm"><span class="hd hd-${h.heroId}"></span><span class="badge num">${h.level}</span></span>`).join('')}</span></div>`).join('')}`;
+
+  /* ---- launch bar ---- */
+  $('l-adv').innerHTML = `Adventure <span class="num">${chosen}</span>`;
+  $('l-world').textContent = W.name;
+  $('l-threat').innerHTML = `<span class="chip"><span class="dim">HP</span><span class="num">×${T.hp.toFixed(2)}</span></span>
+    <span class="chip"><span class="num">+${Math.round(T.enemies * 100)}%</span><span class="dim">enemies</span></span>
+    <span class="chip"><span class="apips">${'<i></i>'.repeat(drawn)}</span><span class="num">${drawn}</span><span class="dim">affixes</span></span>`;
+  $('l-hand').innerHTML = hand.map((id) => `<span class="plate mi ${id === C.handAdd ? 'new' : ''}" style="--sc:${SCHOOL[RUNE[id].school].color}">${ic('i-' + RUNE[id].icon)}</span>`).join('') +
+    `<span class="num b" style="margin-left:6px">${used}</span><span class="dim">/ <span class="num">${R.capacity}</span></span>`;
+})();
+</script>

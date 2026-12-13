@@ -1,0 +1,122 @@
+<!-- c06 Ward dial, screen 04: Runes. The bezel's Runes sector is under the pointer. The hand fans along a bottom
+     arc under the dial like held cards, sorted by school, with the free capacity as the last card. The collection
+     hugs the dial's sides: Coffers and Command at the left, Ward and Pacts at the right, each school a column of
+     cards that scrolls on its own (owned first, the hand left out, locked runes last with their unlock). Every card:
+     the cost in its corner (a pact that gives capacity shows +), the bonus in green, the price in red. The cursor
+     rests on Bulwark: it fits, so its card lifts and the free card previews the 2 it would take. A click puts a
+     rune in the hand; a click on a held card takes it back. -->
+<style>
+.col6 { top: 72px; height: 628px; --cy: 320px; }
+.schools { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.sch .sh6 { display: flex; align-items: center; gap: 8px; height: 36px; margin-bottom: 6px; }
+.sch .sh6 .ic { width: 22px; height: 22px; }
+.sch .sh6 .grow { flex: 1; }
+.sch .lst { display: grid; grid-template-columns: 1fr 6px; gap: 8px; }
+.sch .cards { display: flex; flex-direction: column; gap: 8px; }
+.sch .track { position: relative; border-radius: 3px; }
+.sch .thumb { position: absolute; left: 0; right: 0; border-radius: 3px; }
+.cc { position: relative; padding: 8px 10px 8px 12px; overflow: hidden; }
+.cc::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 3px; background: url(tex/grain.webp) 0 0 / 64px, var(--sc); background-blend-mode: overlay; }
+.cc .top { display: flex; align-items: center; gap: 8px; height: 30px; }
+.cc .top .ic { width: 22px; height: 22px; color: var(--sc); }
+.cc .cost { min-width: 30px; height: 28px; padding: 0 5px; display: grid; place-items: center; border-radius: 3px; background: var(--face) 0 0 / 256px; box-shadow: 0 0 0 1px var(--shadow), inset 0 1px 0 rgba(255, 255, 255, 0.12); font: 700 19px/1.2 var(--f-text); }
+.cc .nm { font-weight: 700; white-space: nowrap; }
+.cc .para { display: block; line-height: 1.26; margin-top: 2px; }
+.cc.lock { opacity: 0.62; }
+.cc.lock .top .ic { color: var(--ink-3); }
+.cc .lk { display: flex; align-items: center; gap: 6px; margin-top: 3px; color: var(--ink-2); font-weight: 600; }
+.cc .lk .ic { width: 18px; height: 18px; }
+.cc.hov { box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.6), 0 0 0 2px var(--accent), 0 0 16px rgba(var(--accent-rgb), 0.5); }
+.cc .fits { display: flex; align-items: center; gap: 6px; margin-top: 4px; color: var(--accent-hi); font-weight: 600; }
+.cc .fits .ic { width: 18px; height: 18px; }
+/* The hand. */
+.hand6 { left: 228px; top: 708px; width: 1464px; height: 258px; }
+.hc { position: absolute; width: 168px; height: 206px; padding: 10px 10px 10px; border-radius: 6px; display: flex; flex-direction: column; align-items: center; text-align: center; gap: 2px;
+  background: var(--face) 0 0 / 256px; border: 1px solid #07090b;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--sc) 30%, rgba(170, 186, 202, 0.25)), inset 0 1px 0 rgba(255, 255, 255, 0.16), 0 10px 22px rgba(0, 0, 0, 0.6), 0 2px 4px rgba(0, 0, 0, 0.6); }
+.hc .sbar { position: absolute; left: 0; right: 0; top: 0; height: 5px; border-radius: 5px 5px 0 0; }
+.hc .cost { position: absolute; left: 8px; top: 12px; min-width: 32px; height: 32px; padding: 0 5px; display: grid; place-items: center; }
+.hc .ricon { width: 50px; height: 50px; border-radius: 25px; margin: 6px 0 4px; display: grid; place-items: center; color: var(--sc); flex: none; }
+.hc .ricon .ic { width: 28px; height: 28px; filter: drop-shadow(0 0 6px color-mix(in srgb, var(--sc) 60%, transparent)); }
+.hc .nm { font: 700 19px/1.2 var(--f-text); white-space: nowrap; }
+.hc .para { line-height: 1.22; }
+.hc.free { background: url(tex/grain.webp) 0 0 / 128px, rgba(10, 14, 18, 0.35); background-blend-mode: overlay; border: 2px dashed rgba(143, 240, 224, 0.4); box-shadow: inset 0 0 24px rgba(var(--accent-rgb), 0.1); justify-content: center; gap: 6px; }
+.hc.free .big { display: flex; align-items: baseline; gap: 6px; }
+.hc.free .pp { display: grid; grid-template-columns: repeat(6, 16px); gap: 5px; margin: 4px 0; }
+.hc.free .pp i { width: 16px; height: 16px; border-radius: 3px; }
+.hc.free .pp i.e { background: url(tex/gr-well.webp) 0 0 / 256px; box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.85), 0 1px 0 rgba(255, 255, 255, 0.07); }
+.hc.free .pp i.pv { background: url(tex/gr-well.webp) 0 0 / 256px; box-shadow: inset 0 0 0 2px var(--accent), 0 0 8px rgba(var(--accent-rgb), 0.6); }
+</style>
+<div class="stage" data-skin="graphite" data-sec="runes">
+<!--#include c06-base-->
+<!--#include c06-dial-->
+
+  <div class="c6-wrap">
+    <div class="plate c6-panel l col6" data-box="collection left"><i class="cut"></i>
+      <div class="ph"><svg class="ic"><use href="#i-crest"/></svg><span class="t-l grow">Collection</span><span class="dim"><span class="num t-m c-ink">57</span> of <span class="num">75</span> owned</span></div>
+      <div class="pb"><div class="schools" id="left"></div></div>
+    </div>
+    <div class="plate c6-panel r col6" data-box="collection right"><i class="cut"></i>
+      <div class="ph"><span class="chip on" style="color:var(--accent-hi)"><svg class="ic"><use href="#i-check"/></svg>Owned first</span><span class="chip dim">Cost</span><span class="grow"></span><span class="dim"><span class="num c-ink bb">8</span> in the hand</span></div>
+      <div class="pb"><div class="schools" id="right"></div></div>
+    </div>
+  </div>
+
+  <div class="abs hand6" data-box="hand" id="hand"></div>
+  <svg class="cursor" style="left:1528px;top:432px" viewBox="0 0 18 24"><use href="#i-cursor"/></svg>
+</div>
+<script>
+(() => {
+  const S = { coffers: ['#e8b54a', 'i-coins', 'Coffers'], command: ['#4fc3a1', 'i-crest', 'Command'], ward: ['#7fa2ff', 'i-shield', 'Ward'], rift: ['#e23fc6', 'i-portal', 'Pacts'] };
+  const minus = (t) => t.replace(/(^|\s)-(\d)/g, '$1−$2');
+  const lines = (t) => minus(t).replace(/\.$/, '').split('. ');
+  // [name, icon, cost, text, drawback, unlock-if-locked] from data.json.
+  const cols = {
+    coffers: [18, 20, 0, 15, [['Recruiter', 'flag', 1, '-10% Tavern prices.'], ['Arms Dealer', 'sword', 1, '-12% Armoury prices.'],
+      ['Quartermaster', 'chest', 2, '+1 random Common item in the stash at the start.'], ['Loaded Dice', 'reroll', 1, '+2 free rerolls in each prep phase.'],
+      ['Bargain Bin', 'reroll', 1, '-50% reroll prices.', '+5% Armoury prices.']]],
+    command: [17, 19, 0, 18, [['Swift Builder', 'move', 1, '+25% Builder speed (walking and building).'], ['Field Marshal', 'crest', 2, '+1 starting Command.'],
+      ['Drill Yard', 'scroll', 1, '-12% Train prices.'], ['Vanguard', 'blade', 2, '+6% attack damage.'], ['Quickdraw', 'bolt', 2, '+6% attack speed.'], ['Arcanum', 'mana', 2, '+15% mana regeneration.']]],
+    ward: [14, 18, 0, 17, [['Pact Broker', 'portal', 1, '+12% contract rewards.'], ['Watchtower', 'range', 2, '+0.25 range.'],
+      ['Bulwark', 'shield', 2, '3 leaks cost no lives (the first, never a boss).', null, null, 'hov'], ['Mending', 'check', 2, '+1 life after every fifth wave.'],
+      ['Concussion', 'anklet', 1, '+15% stun and knockback power.']]],
+    rift: [8, 18, 6, 17, [['Exposed Flank', 'skull', -2, '+2 capacity.', '+20% HP for elites and bosses.'],
+      ['Rift Bargain', 'portal', 0, '+60 starting gold.', '+8% enemy HP.', 'Clear Adventure 9'], ['Glass Edge', 'blade', 1, '+15% attack damage.', '+20% Tavern prices.', 'Reach level 23'],
+      ['Oath of Haste', 'bolt', 1, '+15% attack speed.', '-35% Builder speed.', 'Earn prestige star 2']]],
+  };
+  cols.rift[4][3][5] = 'Earn prestige star 4';
+  const cost = (c) => (c < 0 ? `<span class="c-good num">+${-c}</span>` : `<span class="num">${c}</span>`);
+  const ccard = (school, [name, icon, c, text, bad, lock, st]) => `<div class="well cc${lock ? ' lock' : ''}${st ? ' ' + st : ''}" style="--sc:${S[school][0]}">
+      <div class="top"><span class="cost">${cost(c)}</span><svg class="ic"><use href="#i-${lock ? 'lock' : icon}"/></svg><span class="nm">${name}</span></div>
+      ${lines(text).map((l) => `<span class="para c-good">${l}</span>`).join('')}${bad ? lines(bad).map((l) => `<span class="para c-bad">${l}</span>`).join('') : ''}
+      ${lock ? `<span class="lk"><svg class="ic"><use href="#i-lock"/></svg>${lock.replace(/(\d+)/, '<span class="num">$1</span>')}</span>` : ''}
+      ${st === 'hov' ? '<span class="fits"><svg class="ic"><use href="#i-check"/></svg>Fits, takes <span class="num">2</span> of <span class="num">4</span></span>' : ''}</div>`;
+  const col = (school) => {
+    const [own, total, first, n, cards] = cols[school];
+    return `<div class="sch"><div class="sh6" style="color:${S[school][0]}"><svg class="ic"><use href="#${S[school][1]}"/></svg><span class="t-m">${S[school][2]}</span><span class="grow"></span>
+      <span class="num bb c-ink">${own}</span><span class="dim">/ <span class="num">${total}</span></span></div>
+      <div class="lst"><div class="cards">${cards.map((c) => ccard(school, c)).join('')}</div>
+      <div class="well track"><div class="thumb fill" style="--c:${S[school][0]};top:${(100 * first) / n}%;height:${(100 * cards.length) / n}%"></div></div></div></div>`;
+  };
+  document.getElementById('left').innerHTML = col('coffers') + col('command');
+  document.getElementById('right').innerHTML = col('ward') + col('rift');
+  // The hand, sorted by school: [name, school, icon, cost, text, drawback].
+  const hand = [['War Chest', 'coffers', 'coins', 1, '+15 starting gold.'], ['Scavenger', 'coffers', 'bag', 1, '+60% item drop chance.', '+10% Armoury prices.'],
+    ['Haggler', 'coffers', 'reroll', 1, '+1 free reroll in each prep phase.'], ['Interest', 'coffers', 'bag', 2, '+5% interest on unspent gold after each wave (at most 10).'],
+    ['Bounty Board', 'coffers', 'skull', 2, '+40% gold from elites and bosses.'], ['Drillmaster', 'command', 'xp', 1, '+8% hero XP.'],
+    ['Stone Ward', 'ward', 'heart', 1, '+3 starting lives.'], ['Debt Pact', 'rift', 'coins', -1, '+1 capacity.', '-30 starting gold.']];
+  const N = hand.length + 1, step = 160, cx = 732, base = 112;
+  let h = '';
+  const place = (i) => { const k = i - (N - 1) / 2; return `left:${cx + k * step - 84}px;top:${base + 2 * k * k - 103}px;transform:rotate(${(k * 1.6).toFixed(2)}deg)`; };
+  hand.forEach(([name, school, icon, c, text, bad], i) => {
+    h += `<div class="hc" style="--sc:${S[school][0]};${place(i)}"><i class="sbar fill" style="--c:${S[school][0]}"></i>
+      <span class="well cost t-m">${cost(c)}</span><span class="plate ricon"><svg class="ic"><use href="#i-${icon}"/></svg></span>
+      <span class="nm">${name}</span>${lines(text).map((l) => `<span class="para c-good">${l}</span>`).join('')}${bad ? lines(bad).map((l) => `<span class="para c-bad">${l}</span>`).join('') : ''}</div>`;
+  });
+  const pips = Array.from({ length: 12 }, (_, i) => `<i class="${i < 8 ? 'fill' : i < 10 ? 'pv' : 'e'}"${i < 8 ? ' style="--c:var(--accent-lo)"' : ''}></i>`).join('');
+  h += `<div class="hc free" style="${place(N - 1)}"><span class="big"><span class="t-xl num c-acc">4</span><span class="t-m">free</span></span>
+    <span class="dim"><span class="num c-ink bb">8</span> of <span class="num">12</span> used</span><span class="pp">${pips}</span>
+    <span class="dim">Level <span class="num c-ink bb">24</span> <span class="c-good">+1</span></span></div>`;
+  document.getElementById('hand').innerHTML = h;
+})();
+</script>

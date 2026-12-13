@@ -1,0 +1,201 @@
+<!-- c06 Ward dial: the camp's navigation, drawn from data by the script below (SVG for the shapes over a turned
+     graphite disc, HTML for every word and number so the type checks see them).
+     From the outside in:
+       bezel      the six sections as sectors; the open one is turned under the pointer at the top (Q and E turn it);
+       notch ring the ten Adventures; the chosen one under the pointer (the arrows turn it): cleared notches carry a
+                  full lip and a check, the open one is lit, locked ones are dark with a lock; the lip along each
+                  notch's inner edge is the best wave reached there (of 25);
+       star ring  the five prestige sockets set into the lower arc, as many lit as the account holds;
+       heart      the Ward: the account level, its title and the XP to the next level on a ring.
+     On Progress the dial grows a level ring outside the bezel: the 27 levels of the track, turned so the account's
+     level sits under the pointer, done levels lit in the XP colour, a gold lip on each that adds rune capacity, a
+     flag on each that gives a title, a seam where 27 meets 1.
+     Options on the stage: data-sec (the open section), data-hover (a notch under the cursor), data-lvhover (a
+     level under the cursor), data-emph (stars: the star ring lit for Prestige), data-preview (reset: while Prestige
+     is armed the dial shows what a press does: the notches that lock, the one the ring restarts at, the socket
+     that fills), data-ring (record: on Records each notch reads its wins of runs under its number). -->
+<style>
+.c6-dial { position: absolute; left: 600px; top: 32px; width: 720px; height: 720px; z-index: 1; }
+.c6-dial .body { position: absolute; left: 30px; top: 30px; width: 660px; height: 660px; border-radius: 50%;
+  background: url(tex/c06-dial.webp) -30px -30px / 720px;
+  box-shadow: 0 0 0 1px #07090b, 0 0 0 2px rgba(170, 186, 202, 0.22), 0 18px 40px rgba(0, 0, 0, 0.7), 0 0 70px rgba(var(--accent-rgb), 0.08); }
+.c6-dial svg.art { position: absolute; left: 0; top: 0; width: 720px; height: 720px; overflow: visible; }
+.c6-dial .lb { position: absolute; left: 0; top: 0; display: flex; align-items: center; gap: 7px; white-space: nowrap; transform-origin: 0 0; }
+.c6-dial .sec { color: var(--ink-2); font: 600 19px/1.2 var(--f-text); }
+.c6-dial .sec .ic { width: 20px; height: 20px; }
+.c6-dial .sec.on { color: var(--ink); font: 700 23px/1.2 var(--f-text); text-shadow: 0 0 12px rgba(var(--accent-rgb), 0.55); }
+.c6-dial .sec.on .ic { color: var(--accent-hi); width: 22px; height: 22px; }
+.c6-dial .nt { flex-direction: column; gap: 0; color: var(--ink); }
+.c6-dial .nt > .num { font: 700 23px/1.1 var(--f-text); }
+.c6-dial .nt .ic { width: 18px; height: 18px; }
+.c6-dial .nt.cleared .ic { color: var(--accent); }
+.c6-dial .nt.locked { color: var(--ink-3); }
+.c6-dial .nt .cap { display: flex; align-items: center; gap: 4px; font: 600 19px/1.15 var(--f-text); }
+.c6-dial .nt .cap .ic { width: 16px; height: 16px; }
+.c6-dial .nt .cap.sm { font-size: 16px; }
+.c6-dial .nt.open > .num { font: 600 30px/1.05 var(--f-disp); color: #f4fffd; text-shadow: 0 0 10px rgba(var(--accent-rgb), 0.9); }
+.c6-dial .nt.open .st { color: var(--accent-hi); font: 600 16px/1.2 var(--f-text); }
+.c6-dial .ks { gap: 4px; }
+.c6-dial .ks .kcap { min-width: 24px; height: 24px; }
+.c6-dial .heart { position: absolute; left: 220px; top: 228px; width: 280px; height: 210px; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
+.c6-dial .heart .lvl { display: flex; align-items: baseline; gap: 8px; }
+.c6-dial .heart .t-xl { font-size: 44px; line-height: 1.2; color: #f4fffd; text-shadow: 0 0 18px rgba(var(--accent-rgb), 0.45); }
+.c6-dial .heart .xp { display: flex; align-items: baseline; gap: 6px; margin-top: 4px; }
+.c6-dial .sock { position: absolute; width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center;
+  background: url(tex/gr-well.webp) 0 0 / 256px; box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.85), 0 1px 0 rgba(255, 255, 255, 0.09), 0 0 0 1px rgba(0, 0, 0, 0.6); }
+.c6-dial .sock .ic { width: 20px; height: 20px; color: rgba(150, 165, 180, 0.28); }
+.c6-dial .sock.on .ic { color: var(--gold); filter: drop-shadow(0 0 6px rgba(244, 198, 92, 0.8)); }
+.c6-dial .sock.on { box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.85), 0 0 0 1px rgba(244, 198, 92, 0.55), 0 0 12px rgba(244, 198, 92, 0.35); }
+.c6-dial .body2 { position: absolute; left: -12px; top: -12px; width: 744px; height: 744px; border-radius: 50%;
+  background: url(tex/c06-dial.webp) -12px -12px / 768px; filter: brightness(0.82);
+  box-shadow: 0 0 0 1px #07090b, 0 0 0 2px rgba(170, 186, 202, 0.22), 0 18px 40px rgba(0, 0, 0, 0.7), 0 0 60px rgba(198, 162, 255, 0.1); }
+.c6-dial .lv { gap: 3px; color: var(--ink-3); font: 600 19px/1.1 var(--f-text); }
+.c6-dial .lv .ic { width: 16px; height: 16px; }
+.c6-dial .lv.done { color: #d9c8ff; }
+.c6-dial .lv.done .ic { color: #c6a2ff; }
+.c6-dial .lv.now { color: #f4fffd; font: 700 23px/1.15 var(--f-text); text-shadow: 0 0 10px rgba(var(--accent-rgb), 0.9); }
+.c6-dial .lv.next { color: var(--ink); }
+.c6-dial .lv.hov { color: var(--ink); }
+.c6-dial .nt .wr { display: flex; align-items: baseline; gap: 3px; font: 600 19px/1.15 var(--f-text); color: var(--ink-2); }
+.c6-dial .nt .wr .w { color: var(--ink); font-weight: 700; }
+.c6-dial .nt.open .wr .w { color: #f4fffd; }
+.c6-dial .nt.warn .ic, .c6-dial .nt.warn .cap { color: var(--warn); }
+.c6-dial .nt.warn .num { color: #ffd9a6; }
+.c6-dial .sock.pv { box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.85), 0 0 0 2px rgba(244, 198, 92, 0.9), 0 0 16px rgba(244, 198, 92, 0.6); }
+.c6-dial .sock.pv .ic { color: rgba(244, 198, 92, 0.55); }
+</style>
+<div class="c6-dial" data-box="dial" data-under id="c6dial"></div>
+<script>
+(() => {
+  const D = document.getElementById('c6dial');
+  const opt = D.closest('.stage').dataset;
+  const sec = opt.sec || 'adventure', hover = +(opt.hover || 0), emph = opt.emph || '', lvhover = +(opt.lvhover || 0), reset = opt.preview === 'reset';
+  const prog = sec === 'progress', recmode = opt.ring === 'record';
+  const WR = { 1: [3, 4], 2: [3, 3], 3: [3, 8], 4: [2, 4], 5: [2, 4], 6: [1, 5], 7: [1, 2], 8: [0, 2] };
+  // The level track from data.json: levels that add rune capacity, levels that give a title.
+  const CAP = [3, 6, 9, 12, 15, 18, 21, 24], TITLE = [1, 3, 5, 8, 12, 16, 20, 25], LEVELS = 27;
+  const SECS = [['adventure', 'Adventure', 'i-flag'], ['runes', 'Runes', 'i-crest'], ['progress', 'Progress', 'i-xp'],
+    ['prestige', 'Prestige', 'i-star'], ['records', 'Records', 'i-scroll'], ['settings', 'Settings', 'i-gear']];
+  // The ladder from data.json: state and best wave per Adventure; the chosen one is 8.
+  const LADDER = [[1, 'cleared', 25], [2, 'cleared', 25], [3, 'cleared', 25], [4, 'cleared', 25], [5, 'cleared', 25], [6, 'cleared', 25],
+    [7, 'cleared', 25], [8, 'open', 20], [9, 'locked', 0], [10, 'locked', 0]];
+  const CHOSEN = 8, STARS = 1, LEVEL = 21, XP = 1260, XPN = 3834;
+  const C = 360, rad = (a) => (a * Math.PI) / 180;
+  const P = (r, a) => [C + r * Math.sin(rad(a)), C - r * Math.cos(rad(a))];
+  const f = (n) => n.toFixed(2);
+  const sector = (r0, r1, a0, a1) => {
+    const [x0, y0] = P(r1, a0), [x1, y1] = P(r1, a1), [x2, y2] = P(r0, a1), [x3, y3] = P(r0, a0), L = a1 - a0 > 180 ? 1 : 0;
+    return `M${f(x0)},${f(y0)}A${r1},${r1} 0 ${L} 1 ${f(x1)},${f(y1)}L${f(x2)},${f(y2)}A${r0},${r0} 0 ${L} 0 ${f(x3)},${f(y3)}Z`;
+  };
+  const arcPath = (r, a0, a1) => { const [x0, y0] = P(r, a0), [x1, y1] = P(r, a1); return `M${f(x0)},${f(y0)}A${r},${r} 0 ${a1 - a0 > 180 ? 1 : 0} 1 ${f(x1)},${f(y1)}`; };
+  const ai = SECS.findIndex((s) => s[0] === sec);
+  let svg = `<defs>
+    <radialGradient id="c6heart" cx="50%" cy="42%" r="60%"><stop offset="0" stop-color="#0d1a1c" stop-opacity="0.35"/><stop offset="0.75" stop-color="#05080a" stop-opacity="0.72"/><stop offset="1" stop-color="#020304" stop-opacity="0.85"/></radialGradient>
+    <radialGradient id="c6core" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#46d0bd" stop-opacity="0.22"/><stop offset="0.6" stop-color="#46d0bd" stop-opacity="0.06"/><stop offset="1" stop-color="#46d0bd" stop-opacity="0"/></radialGradient>
+    <linearGradient id="c6raise" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff" stop-opacity="0.07"/><stop offset="1" stop-color="#000000" stop-opacity="0.18"/></linearGradient>
+    <radialGradient id="c6on" cx="50%" cy="0%" r="100%"><stop offset="0" stop-color="#8ff0e0" stop-opacity="0.55"/><stop offset="0.6" stop-color="#46d0bd" stop-opacity="0.28"/><stop offset="1" stop-color="#1f7f72" stop-opacity="0.2"/></radialGradient>
+    <filter id="c6glow" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="6"/></filter>
+    <filter id="c6soft" x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur stdDeviation="2"/></filter>
+  </defs>`;
+  // Grooves between the rings: a dark cut with a lit lower lip.
+  const groove = (r) => `<circle cx="${C}" cy="${C}" r="${r}" fill="none" stroke="#020405" stroke-opacity="0.85" stroke-width="5"/>
+    <circle cx="${C}" cy="${C}" r="${r + 3}" fill="none" stroke="#ffffff" stroke-opacity="0.07" stroke-width="1"/>
+    <circle cx="${C}" cy="${C}" r="${r - 3}" fill="none" stroke="#000000" stroke-opacity="0.5" stroke-width="1"/>`;
+  // Bezel: six sectors.
+  SECS.forEach((s, i) => {
+    const mid = (((i - ai) * 60) % 360 + 360) % 360, a0 = mid - 29.2, a1 = mid + 29.2, on = i === ai;
+    svg += `<path d="${sector(274, 322, a0, a1)}" fill="url(#c6raise)" stroke="#000" stroke-opacity="0.65" stroke-width="1"/>`;
+    svg += `<path d="${arcPath(321, a0 + 0.4, a1 - 0.4)}" fill="none" stroke="#fff" stroke-opacity="0.1" stroke-width="1"/>`;
+    if (on) {
+      svg += `<path d="${sector(274, 322, a0, a1)}" fill="url(#c6on)"/>`;
+      svg += `<path d="${arcPath(318, a0 + 3, a1 - 3)}" fill="none" stroke="#8ff0e0" stroke-width="3" stroke-linecap="round" filter="url(#c6soft)"/>`;
+      svg += `<path d="${arcPath(318, a0 + 3, a1 - 3)}" fill="none" stroke="#c9fff6" stroke-width="1.5" stroke-linecap="round"/>`;
+    }
+  });
+  svg += groove(270);
+  // Notch ring: ten Adventures, 36 degrees each, the chosen one at the top.
+  for (const [n, state, best] of LADDER) {
+    const mid = (n - CHOSEN) * 36, a0 = mid - 17, a1 = mid + 17;
+    const fill = state === 'open' ? 'url(#c6on)' : state === 'cleared' ? 'rgba(70,208,189,0.10)' : 'rgba(0,0,0,0.38)';
+    if (state === 'open') svg += `<path d="${sector(200, 266, a0, a1)}" fill="#46d0bd" opacity="0.35" filter="url(#c6glow)"/>`;
+    svg += `<path d="${sector(200, 266, a0, a1)}" fill="${fill}" stroke="${state === 'open' ? '#8ff0e0' : '#000'}" stroke-opacity="${state === 'open' ? 0.9 : 0.6}" stroke-width="${state === 'open' ? 1.5 : 1}"/>`;
+    svg += `<path d="${sector(200, 266, a0, a1)}" fill="url(#c6raise)"/>`;
+    if (n === hover) svg += `<path d="${sector(200, 266, a0, a1)}" fill="#ffffff" fill-opacity="0.07" stroke="#d9e4ee" stroke-opacity="0.7" stroke-width="1.5"/>`;
+    if (reset && n > 1 && n <= 8) svg += `<path d="${sector(201, 265, a0 + 0.6, a1 - 0.6)}" fill="#ffb24a" fill-opacity="0.1" stroke="#ffb24a" stroke-opacity="0.75" stroke-width="1.5" stroke-dasharray="6 5"/>`;
+    if (reset && n === 1) svg += `<path d="${sector(200, 266, a0, a1)}" fill="#ffb24a" fill-opacity="0.16" stroke="#ffb24a" stroke-width="2"/>`;
+    // The best-wave lip along the inner edge: full when cleared.
+    svg += `<path d="${arcPath(206, a0 + 2, a1 - 2)}" fill="none" stroke="#000" stroke-opacity="0.55" stroke-width="6" stroke-linecap="round"/>`;
+    if (best) svg += `<path d="${arcPath(206, a0 + 2, a0 + 2 + (a1 - a0 - 4) * best / 25)}" fill="none" stroke="${state === 'open' ? '#f4c65c' : '#46d0bd'}" stroke-width="4" stroke-linecap="round"/>`;
+  }
+  // The seam where the ring wraps, between 10 and 1.
+  { const a = (10.5 - CHOSEN) * 36, [x0, y0] = P(198, a), [x1, y1] = P(268, a);
+    svg += `<line x1="${f(x0)}" y1="${f(y0)}" x2="${f(x1)}" y2="${f(y1)}" stroke="#020405" stroke-width="7"/><line x1="${f(x0)}" y1="${f(y0)}" x2="${f(x1)}" y2="${f(y1)}" stroke="#f4c65c" stroke-opacity="0.6" stroke-width="1.5"/>`; }
+  svg += groove(196);
+  // Star ring: a scale of fine ticks round the upper arc, the sockets in the lower arc.
+  for (let a = -120; a <= 120; a += 6) {
+    const long = a % 30 === 0, [x0, y0] = P(long ? 168 : 172, a), [x1, y1] = P(long ? 184 : 180, a);
+    svg += `<line x1="${f(x0)}" y1="${f(y0)}" x2="${f(x1)}" y2="${f(y1)}" stroke="${long ? '#8ff0e0' : '#aeb8c2'}" stroke-opacity="${long ? 0.4 : 0.2}" stroke-width="${long ? 2 : 1}"/>`;
+  }
+  if (emph === 'stars') svg += `<path d="${sector(152, 192, 124, 236)}" fill="#f4c65c" fill-opacity="0.07" stroke="#f4c65c" stroke-opacity="0.35"/>`;
+  svg += groove(150);
+  // Heart: the Ward.
+  svg += `<circle cx="${C}" cy="${C}" r="148" fill="url(#c6heart)"/><circle cx="${C}" cy="${C}" r="120" fill="url(#c6core)"/>`;
+  for (let a = 0; a < 360; a += 5) {
+    const long = a % 45 === 0, [x0, y0] = P(long ? 116 : 121, a), [x1, y1] = P(126, a);
+    svg += `<line x1="${f(x0)}" y1="${f(y0)}" x2="${f(x1)}" y2="${f(y1)}" stroke="#8ff0e0" stroke-opacity="${long ? 0.45 : 0.18}" stroke-width="${long ? 2 : 1}"/>`;
+  }
+  // XP ring round the heart.
+  const xa = (360 * XP) / XPN;
+  svg += `<circle cx="${C}" cy="${C}" r="138" fill="none" stroke="#000" stroke-opacity="0.6" stroke-width="8"/>`;
+  svg += `<path d="${arcPath(138, 0.01, xa)}" fill="none" stroke="#c6a2ff" stroke-width="5" stroke-linecap="round"/>`;
+  svg += `<path d="${arcPath(138, 0.01, xa)}" fill="none" stroke="#c6a2ff" stroke-width="7" stroke-opacity="0.4" filter="url(#c6soft)"/>`;
+  // Progress: the level ring outside the bezel, r 336 to 366.
+  const LS = 360 / LEVELS;
+  if (prog) {
+    for (let L = 1; L <= LEVELS; L++) {
+      const mid = (L - LEVEL) * LS, a0 = mid - LS / 2 + 0.7, a1 = mid + LS / 2 - 0.7;
+      const st = L < LEVEL ? 'done' : L === LEVEL ? 'now' : 'later';
+      const fill = st === 'done' ? 'rgba(198,162,255,0.2)' : st === 'now' ? 'url(#c6on)' : L === LEVEL + 1 ? 'rgba(255,255,255,0.06)' : 'rgba(0,0,0,0.4)';
+      if (st === 'now') svg += `<path d="${sector(334, 368, a0, a1)}" fill="#46d0bd" opacity="0.4" filter="url(#c6glow)"/>`;
+      svg += `<path d="${sector(334, 368, a0, a1)}" fill="${fill}" stroke="${st === 'now' ? '#8ff0e0' : '#000'}" stroke-opacity="${st === 'now' ? 0.9 : 0.6}" stroke-width="${st === 'now' ? 1.5 : 1}"/>`;
+      svg += `<path d="${sector(334, 368, a0, a1)}" fill="url(#c6raise)"/>`;
+      if (L === lvhover) svg += `<path d="${sector(334, 368, a0, a1)}" fill="#ffffff" fill-opacity="0.08" stroke="#d9e4ee" stroke-opacity="0.8" stroke-width="1.5"/>`;
+      if (CAP.includes(L)) svg += `<path d="${arcPath(364, a0 + 1.2, a1 - 1.2)}" fill="none" stroke="#f4c65c" stroke-opacity="${st === 'later' && L !== lvhover ? 0.55 : 1}" stroke-width="3" stroke-linecap="round"/>`;
+    }
+    { const a = (LEVELS + 0.5 - LEVEL) * LS, [x0, y0] = P(332, a), [x1, y1] = P(370, a);
+      svg += `<line x1="${f(x0)}" y1="${f(y0)}" x2="${f(x1)}" y2="${f(y1)}" stroke="#020405" stroke-width="6"/><line x1="${f(x0)}" y1="${f(y0)}" x2="${f(x1)}" y2="${f(y1)}" stroke="#f4c65c" stroke-opacity="0.6" stroke-width="1.5"/>`; }
+    svg += `<circle cx="${C}" cy="${C}" r="330" fill="none" stroke="#020405" stroke-opacity="0.9" stroke-width="4"/>`;
+  }
+  // Pointer: fixed above the dial, the reading line of every ring.
+  svg += prog ? `<path d="M348,-30 L372,-30 L360,-11 Z" fill="#8ff0e0" filter="url(#c6soft)" opacity="0.8"/><path d="M350,-28 L370,-28 L360,-13 Z" fill="#c9fff6"/>`
+    : `<path d="M347,4 L373,4 L360,26 Z" fill="#8ff0e0" filter="url(#c6soft)" opacity="0.8"/><path d="M349,6 L371,6 L360,24 Z" fill="#c9fff6"/>`;
+  let html = `${prog ? '<div class="body2"></div>' : ''}<div class="body"></div><svg class="art" viewBox="0 0 720 720">${svg}</svg>`;
+  const lb = (r, a, cls, inner, rot) => {
+    const [x, y] = P(r, a);
+    return `<div class="lb ${cls}" style="transform:translate(${f(x)}px,${f(y)}px) rotate(${rot || 0}deg) translate(-50%,-50%)">${inner}</div>`;
+  };
+  SECS.forEach((s, i) => {
+    const mid = (((i - ai) * 60) % 360 + 360) % 360, rot = mid > 90 && mid < 270 ? mid - 180 : mid;
+    html += lb(i === ai ? 297 : 298, mid, 'sec' + (i === ai ? ' on' : ''), `<svg class="ic"><use href="#${s[2]}"/></svg><span>${s[1]}</span>`, rot);
+  });
+  html += lb(297, -27, 'ks', '<span class="kcap">Q</span>', -27) + lb(297, 27, 'ks', '<span class="kcap">E</span>', 27);
+  for (const [n, state] of LADDER) {
+    const mid = (n - CHOSEN) * 36;
+    if (reset && n <= 8) { html += lb(234, mid, 'nt warn', `<span class="num">${n}</span>${n === 1 ? '<span class="cap sm">Restart</span>' : '<svg class="ic"><use href="#i-lock"/></svg>'}`); continue; }
+    if (recmode && WR[n]) { html += lb(234, mid, `nt ${state}`, `<span class="num">${n}</span><span class="wr"><span class="num w">${WR[n][0]}</span>/<span class="num">${WR[n][1]}</span></span>`); continue; }
+    const icon = state === 'cleared' ? '<svg class="ic"><use href="#i-check"/></svg>' : state === 'locked' ? `<span class="cap"><svg class="ic"><use href="#i-lock"/></svg>Clear <span class="num">${n - 1}</span></span>` : '<span class="st">Open</span>';
+    html += lb(state === 'open' ? 236 : 234, mid, `nt ${state}`, `<span class="num">${n}</span>${icon}`);
+  }
+  if (prog) for (let L = 1; L <= LEVELS; L++) {
+    const st = L < LEVEL ? 'done' : L === LEVEL ? 'now' : L === LEVEL + 1 ? 'next' : 'later';
+    html += lb(351, (L - LEVEL) * LS, `lv ${st}${L === lvhover ? ' hov' : ''}`, `<span class="num">${L}</span>${TITLE.includes(L) && st !== 'now' ? '<svg class="ic"><use href="#i-flag"/></svg>' : ''}`);
+  }
+  for (let i = 0; i < 5; i++) {
+    const a = 224 - i * 22, [x, y] = P(172, a), s = emph === 'stars' ? 40 : 34;
+    html += `<div class="sock${i < STARS ? ' on' : ''}${reset && i === STARS ? ' pv' : ''}" style="left:${f(x - s / 2)}px;top:${f(y - s / 2)}px"><svg class="ic"><use href="#i-star"/></svg></div>`;
+  }
+  html += `<div class="heart"><span class="dim">Level</span><span class="t-xl num">${LEVEL}</span><span class="t-m" style="margin-top:4px">Ward Marshal</span>
+    <span class="xp"><span class="num c-xp bb">${XP}</span><span class="dim">/ <span class="num">${XPN}</span> XP</span></span></div>`;
+  D.innerHTML = html;
+})();
+</script>

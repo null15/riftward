@@ -1,0 +1,127 @@
+<!-- c07-04 Runes. Runes (2) slides the kit out of the stack, over the line-up's right edge: capacity on top (8 of 12
+     points, one cell given by Debt Pact), the eight equipped runes as slots by school, and a free slot. The band under
+     the line-up becomes the collection: one school at a time (Q and E step the tabs), owned first, cost in the corner
+     (+ when a pact gives capacity), bonus in green, price in red, a locked card's unlock. Shown: the pointer rests on
+     Greed Pact, so the free slot and the meter preview it (9 of 12); a click equips it. -->
+<style>
+.kit { position: absolute; left: 1068px; top: 24px; width: 420px; height: 1032px; padding: 14px 16px 16px; z-index: 2;
+  box-shadow: inset 0 0 0 1px var(--edge-hi), inset 0 1px 0 rgba(255, 255, 255, 0.1), -26px 0 40px rgba(0, 0, 0, 0.7), -4px 0 8px rgba(0, 0, 0, 0.6); }
+.kit .tab { position: absolute; left: -22px; top: 470px; width: 22px; height: 92px; border-radius: 6px 0 0 6px; display: grid; place-items: center; color: var(--ink-3);
+  background: var(--body) 0 0 / var(--body-size); box-shadow: inset 1px 0 0 var(--edge-hi), -6px 0 10px rgba(0, 0, 0, 0.5); }
+.kit .tab .ic { width: 18px; height: 18px; }
+.meter { display: grid; grid-template-columns: repeat(13, 1fr); gap: 4px; margin: 10px 0 6px; }
+.meter i { height: 16px; border-radius: 3px; background: var(--well) 0 0 / 256px; box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.85), 0 1px 0 rgba(255, 255, 255, 0.07); }
+.meter i.on { background: url(tex/grain.webp) 0 0 / 256px, var(--sc); background-blend-mode: overlay; box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35); }
+.meter i.ghost { box-shadow: inset 0 0 0 2px var(--sc), 0 0 10px color-mix(in srgb, var(--sc) 60%, transparent); }
+.meter i.given { box-shadow: inset 0 0 0 2px #e23fc6, 0 0 8px rgba(226, 63, 198, 0.4); }
+.ks { position: relative; display: flex; align-items: flex-start; gap: 12px; padding: 8px 10px 8px 12px; margin-top: 8px; }
+.ks .ri, .rc .ri { width: 44px; height: 44px; border-radius: 22px; flex: none; display: grid; place-items: center; color: var(--sc); }
+.ks .ri .ic, .rc .ri .ic { width: 24px; height: 24px; filter: drop-shadow(0 0 6px color-mix(in srgb, var(--sc) 55%, transparent)); }
+.ks .bd { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.ks .nm, .rc .nm { font: 700 23px/1.2 var(--f-text); white-space: nowrap; }
+.ks .nr { display: flex; align-items: center; gap: 8px; }
+.ks .nr .nm { flex: 1; min-width: 0; }
+.ks .co { height: 28px; }
+.ks .para, .rc .para { line-height: 1.25; }
+.ks .co, .rc .co { min-width: 34px; height: 32px; padding: 0 6px; display: grid; place-items: center; flex: none; font: 700 19px/1.2 var(--f-text); }
+.ks::before { content: ''; position: absolute; left: 0; top: 6px; bottom: 6px; width: 3px; border-radius: 2px; background: url(tex/grain.webp) 0 0 / 256px, var(--sc); background-blend-mode: overlay; }
+.ks.free { margin-top: 10px; border-radius: 4px; border: 2px dashed color-mix(in srgb, var(--sc) 75%, transparent); background: var(--well) 0 0 / 256px; box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.75), 0 0 16px color-mix(in srgb, var(--sc) 30%, transparent); }
+.ks.free > * { opacity: 0.72; }
+.ks.free::before { display: none; }
+.ks.free .ri { opacity: 0.85; }
+.coll { padding: 12px 20px 16px; }
+.tabs7 { display: flex; gap: 8px; }
+.tabs7 .btn { height: 44px; padding: 0 14px; gap: 8px; }
+.tabs7 .btn .ic { width: 20px; height: 20px; color: var(--sc); }
+.tabs7 .btn.on { border-color: var(--sc); box-shadow: 0 0 0 1px var(--shadow), inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 0 14px color-mix(in srgb, var(--sc) 45%, transparent), inset 0 0 12px color-mix(in srgb, var(--sc) 25%, transparent); }
+.cards { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)) 8px; gap: 10px; margin-top: 12px; }
+.rc { position: relative; height: 176px; padding: 12px 10px 10px 12px; display: flex; gap: 12px; }
+.rc .lc { display: flex; flex-direction: column; align-items: center; gap: 10px; flex: none; }
+.rc .tx { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.rc .nm { margin-bottom: 2px; }
+.rc::before { content: ''; position: absolute; left: 0; right: 0; top: 0; height: 3px; border-radius: 4px 4px 0 0; background: url(tex/grain.webp) 0 0 / 256px, var(--sc); background-blend-mode: overlay; }
+.rc.lock { opacity: 0.66; }
+.rc.lock .ri { color: var(--ink-3); }
+.rc .lk { margin-top: auto; display: flex; align-items: center; gap: 6px; color: var(--ink-2); font: 600 19px/1.3 var(--f-text); white-space: nowrap; }
+.rc .lk .ic { width: 18px; height: 18px; }
+.rc.inkit { opacity: 0.72; }
+.rc.inkit .lk { color: var(--accent); }
+.rc.hov { transform: translateY(-4px); box-shadow: 0 0 0 2px var(--sc), 0 0 22px color-mix(in srgb, var(--sc) 50%, transparent), 0 10px 20px rgba(0, 0, 0, 0.6), inset 0 2px 5px rgba(0, 0, 0, 0.6); }
+.rc .hint { margin-top: auto; display: flex; align-items: center; gap: 6px; color: var(--ink); font: 600 19px/1.3 var(--f-text); white-space: nowrap; }
+.scr { grid-column: 5; grid-row: 1 / span 2; position: relative; width: 8px; border-radius: 4px; }
+.scr .th { position: absolute; left: 1px; right: 1px; top: 2px; height: 47%; border-radius: 3px; }
+</style>
+<div class="stage" data-tab="runes">
+  <img class="bg c7-bg" src="art/world.jpg" alt="">
+  <div class="c7-light"></div><div class="c7-vig"></div><div class="c7-shade"></div>
+<!--#include c07-base-->
+<!--#include c07-lineup-->
+  <div class="stk" data-box="stack"></div>
+
+  <div class="plate kit" data-box="kit" id="kit"></div>
+
+  <div class="plate abs zl coll" data-box="collection" style="width:1016px">
+    <div class="zh">
+      <span class="t-l">Collection</span>
+      <div class="tabs7" id="tabs"></div>
+      <span class="row" style="margin-left:auto;gap:6px"><span class="kcap">Q</span><span class="kcap">E</span></span>
+    </div>
+    <div class="cards" id="cards"></div>
+  </div>
+  <svg class="cursor" style="left:246px;top:752px"><use href="#i-cursor"/></svg>
+</div>
+<script>
+(() => {
+  const { S, ic, plates, stack } = C7;
+  plates('default');
+  stack('Runes', 8);
+  const R = D.runes, all = {};
+  R.schools.forEach((s) => s.runes.forEach((r) => { all[r.id] = { ...r, school: s.id }; }));
+  const sentences = (t) => t.split(/(?<=\.)\s+/).map((x) => x.replace(/\.$/, '').trim()).filter(Boolean);
+  const cost = (c) => c < 0 ? `<span class="c-good">+${-c}</span>` : `<span class="num">${c}</span>`;
+  /* The kit: equipped runes grouped by school, then the free slot previewing the hovered rune. */
+  const order = ['coffers', 'command', 'ward', 'rift'];
+  const eq = R.equipped.map((id) => all[id]).sort((a, b) => order.indexOf(a.school) - order.indexOf(b.school));
+  const hov = all['greed-pact'];
+  const cells = [];
+  eq.filter((r) => r.cost > 0).forEach((r) => { for (let k = 0; k < r.cost; k++) cells.push(`<i class="on" style="--sc:${S[r.school]}"></i>`); });
+  cells.push(`<i class="ghost" style="--sc:${S.rift}"></i>`);
+  while (cells.length < 12) cells.push('<i></i>');
+  cells.push(`<i class="given"></i>`);
+  const slot = (r, free) => `<div class="${free ? 'ks free' : 'well ks'}" style="--sc:${S[r.school]}">
+      <div class="plate ri">${ic('i-' + r.icon)}</div>
+      <div class="bd"><div class="nr"><span class="nm">${r.name}</span><div class="well co">${cost(r.cost)}</div></div>
+        ${sentences(r.text).map((t) => `<span class="para c-good">${t}</span>`).join('')}
+        ${r.drawback ? sentences(r.drawback).map((t) => `<span class="para c-bad">${t}</span>`).join('') : ''}</div></div>`;
+  document.getElementById('kit').innerHTML = `
+    <div class="tab">${ic('grip')}</div>
+    <div class="row" style="height:40px;gap:10px"><span class="t-l">Kit</span>
+      <div class="btn sm" style="margin-left:auto">${ic('clear')}Clear</div></div>
+    <div class="row" style="gap:10px;align-items:baseline;margin-top:10px"><span class="t-xl num">${R.used}</span><span class="t-l dim">/ <span class="num">${R.capacity}</span></span>
+      <span class="dim">capacity</span><span class="t-m num c-good" style="margin-left:auto">${R.free}</span><span class="dim">free</span></div>
+    <div class="meter">${cells.join('')}</div>
+    <div class="row dim" style="gap:8px;justify-content:space-between"><span>Debt Pact gives <span class="num c-ink b">1</span></span><span>Next at level <span class="num c-ink b">${R.nextCapacity}</span></span></div>
+    ${eq.map((r) => slot(r)).join('')}
+    ${slot(hov, true)}`;
+  /* The collection: school tabs with owned counts; Pacts open, owned first, then the nearest unlocks. */
+  document.getElementById('tabs').innerHTML = R.schools.map((s) => {
+    const own = s.runes.filter((r) => r.owned).length;
+    const icon = { coffers: 'i-coins', command: 'i-crest', ward: 'i-shield', rift: 'i-portal' }[s.id];
+    return `<div class="btn${s.id === 'rift' ? ' on' : ''}" style="--sc:${S[s.id]}">${ic(icon)}<span>${s.name}</span><span class="dim"><span class="num c-ink">${own}</span> / <span class="num">${s.runes.length}</span></span></div>`;
+  }).join('');
+  /* As the live pane: the equipped ones are in the kit, not here; owned first. 8 of 17 shown, the thumb shows the rest. */
+  const rest = R.schools.find((s) => s.id === 'rift').runes.filter((r) => !r.equipped);
+  const pacts = [...rest.filter((r) => r.owned), ...rest.filter((r) => !r.owned)].slice(0, 8).map((r) => all[r.id]);
+  document.getElementById('cards').innerHTML = pacts.map((r) => {
+    const lock = !r.owned, inkit = r.equipped, h = r.id === 'greed-pact';
+    const foot = lock ? `<span class="lk">${ic('i-lock')}${r.unlock.replace(/\.$/, '').replace('Reach account level', 'Level').replace(/Clear Adventure (\d+)/, (m, t) => 'Clear ' + C7.ROM[t - 1])}</span>`
+      : inkit ? `<span class="lk">${ic('i-check')}In the kit</span>` : h ? `<span class="hint"><span class="kcap" style="height:24px">Click</span>Equip</span>` : '';
+    return `<div class="well rc${lock ? ' lock' : ''}${inkit ? ' inkit' : ''}${h ? ' hov' : ''}" style="--sc:${S[r.school]}">
+      <div class="lc"><div class="plate ri">${ic('i-' + (lock ? 'lock' : r.icon))}</div><div class="well co">${cost(r.cost)}</div></div>
+      <div class="tx"><span class="nm">${r.name}</span>
+      ${sentences(r.text).map((t) => `<span class="para c-good">${t}</span>`).join('')}
+      ${r.drawback ? sentences(r.drawback).map((t) => `<span class="para c-bad">${t}</span>`).join('') : ''}
+      ${foot}</div></div>`;
+  }).join('') + `<div class="well scr"><div class="th fill" style="--c:${S.rift}"></div></div>`;
+})();
+</script>

@@ -1,0 +1,100 @@
+<!-- c05 frame 02, Settings: the gear at the end of the pane switch puts a two-column form in the pane while the
+     launcher stays (Enter still begins). Left: sound (four levels, Mute with M), display (the frame-rate readout with
+     F2) and the camp's own keys; right: the keys in a run. Esc closes it back to the pane it replaced. The cursor drags
+     Master. In a run the same form opens from the in-run menu over the dimmed battlefield (notes/c05.md). -->
+<style>
+.stage[data-pane=settings] .c5-back .k { visibility: hidden; }
+.stage[data-pane=settings] .c5-back { padding-left: 16px; justify-content: center; color: var(--ink-2); }
+.g5-cols { display: flex; gap: 20px; height: 100%; }
+.g5-col { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.g5-head { display: flex; align-items: center; gap: 12px; height: 36px; margin-bottom: 10px; }
+.g5-head .end { margin-left: auto; display: flex; align-items: center; gap: 10px; }
+.g5-sl { display: grid; grid-template-columns: 34px 124px minmax(0, 1fr) 72px; align-items: center; column-gap: 16px; height: 74px; padding: 0 20px; }
+.g5-sl + .g5-sl, .g5-tg + .g5-tg, .g5-sl + .g5-tg { box-shadow: inset 0 1px 0 rgba(0, 0, 0, 0.55), inset 0 2px 0 rgba(255, 255, 255, 0.04); }
+.g5-sl .ic, .g5-tg .ic.lead { width: 26px; height: 26px; color: var(--ink-2); }
+.g5-sl .c5-sl { height: 12px; }
+.g5-sl .val { height: 42px; display: grid; place-items: center; }
+.g5-sl.drag .val { box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.75), 0 0 0 1px rgba(var(--accent-rgb), 0.8); }
+.g5-sl.muted .c5-sl > .fill { opacity: 0.35; }
+.g5-tg { display: grid; grid-template-columns: 34px 1fr auto auto; align-items: center; column-gap: 16px; height: 70px; padding: 0 20px; }
+.g5-tg .kcap { min-width: 40px; height: 32px; font-size: 16px; }
+.g5-keys { display: flex; flex-direction: column; }
+.g5-keys .row5 { flex: 1; display: grid; grid-template-columns: 34px minmax(0, 1fr) auto; align-items: center; column-gap: 16px; padding: 0 20px; }
+.g5-keys .row5 + .row5 { box-shadow: inset 0 1px 0 rgba(0, 0, 0, 0.55), inset 0 2px 0 rgba(255, 255, 255, 0.04); }
+.g5-keys .row5 > .ic { width: 24px; height: 24px; color: var(--ink-3); }
+.g5-keys .caps { display: flex; align-items: center; gap: 5px; white-space: nowrap; }
+.g5-keys .kcap { min-width: 32px; height: 34px; padding: 0 8px; font-size: 16px; color: var(--ink); }
+.g5-keys .act { font-weight: 600; white-space: nowrap; }
+.g5-keys .kcap, .g5-tg .kcap { height: 36px; min-width: 36px; color: var(--ink); background: var(--face) 0 0 / 256px;
+  box-shadow: 0 0 0 1px var(--shadow), inset 0 0 0 1px rgba(170, 186, 202, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.14), inset 0 -3px 0 rgba(0, 0, 0, 0.32); }
+.g5-keys .kcap .ic { width: 18px; height: 18px; }
+.g5-keys .or { color: var(--ink-3); }
+
+.g5-close { height: 40px; padding: 0 14px 0 50px; }
+.g5-close .k { left: 7px; top: 50%; transform: translateY(-50%); height: 26px; min-width: 36px; }
+.g5-bubble { position: absolute; z-index: 30; padding: 4px 10px; border-radius: 4px; background: var(--well) 0 0 / 256px; border: 1px solid var(--shadow);
+  box-shadow: inset 0 0 0 1px rgba(var(--accent-rgb), 0.7), 0 6px 14px rgba(0, 0, 0, 0.6); font: 700 23px/1.25 var(--f-text); }
+</style>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <symbol id="c5-spk" viewBox="0 0 24 24"><path d="M3 9h4l6-5v16l-6-5H3z"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+  <symbol id="c5-mute" viewBox="0 0 24 24"><path d="M3 9h4l6-5v16l-6-5H3z"/><path d="M16 9l6 6M22 9l-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+  <symbol id="c5-note" viewBox="0 0 24 24"><path d="M9 4l11-2v13.5a3 3 0 1 1-2-2.8V6.2l-7 1.3v10a3 3 0 1 1-2-2.8z"/></symbol>
+  <symbol id="c5-voice" viewBox="0 0 24 24"><path d="M4 4h16a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-8l-5 4v-4H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z"/></symbol>
+</defs></svg>
+<div class="stage" data-pane="settings">
+  <img class="bg c5-bg" src="art/world.jpg" alt="">
+  <div class="c5-scrim"></div>
+<!--#include c05-base-->
+<!--#include c05-launcher-->
+  <div class="plate abs c5-p" data-box="pane">
+<!--#include c05-panehead-->
+    <div class="c5-pb">
+      <div class="g5-cols">
+        <div class="g5-col">
+          <div class="g5-head"><span class="t-l">Sound</span></div>
+          <div class="well" id="g5-sound"></div>
+          <div class="g5-head" style="margin-top:20px"><span class="t-l">Display</span></div>
+          <div class="well">
+            <div class="g5-tg"><svg class="ic lead"><use href="#hourglass"/></svg><span class="t-m">Frame rate readout</span><span class="kcap">F2</span><span class="c5-sw"></span></div>
+          </div>
+          <div class="g5-head" style="margin-top:20px"><span class="t-l">In the camp</span></div>
+          <div class="well g5-keys g5-camp" id="g5-camp" style="flex:1"></div>
+        </div>
+        <div class="g5-col">
+          <div class="g5-head"><span class="t-l">In a run</span><span class="end"><div class="btn g5-close"><span class="k">Esc</span>Back to Records</div></span></div>
+          <div class="well g5-keys g5-run" id="g5-run" style="flex:1"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <svg class="cursor" style="left:1047px;top:206px" viewBox="0 0 18 24"><use href="#i-cursor"/></svg>
+</div>
+<script>
+(() => {
+  const { D, ic } = window.C5;
+  const SIC = { Master: 'c5-spk', Music: 'c5-note', Effects: 'i-bolt', Voices: 'c5-voice' };
+  document.getElementById('g5-sound').innerHTML = D.settings.sound.map((s) => `<div class="g5-sl${s.name === 'Master' ? ' drag' : ''}">
+    ${ic(SIC[s.name] || 'i-gear')}<span class="t-m">${s.name}</span>
+    <div class="c5-sl"><div class="fill" style="--c:var(--accent);width:${s.value}%"></div><b class="${s.name === 'Master' ? 'drag' : ''}" style="left:${s.value}%"></b></div>
+    <span class="well val"><span class="t-m num">${s.value}</span></span></div>`).join('') +
+    `<div class="g5-tg"><svg class="ic lead"><use href="#c5-mute"/></svg><span class="t-m">Mute</span><span class="kcap">M</span><span class="c5-sw"></span></div>`;
+  const cap = (k) => `<span class="kcap">${k}</span>`;
+  const keys = (txt) => {
+    if (txt === 'WASD, screen edge') return `${cap('W')}${cap('A')}${cap('S')}${cap('D')}<span class="or">or screen edge</span>`;
+    if (txt === '1 2 3') return `${cap('1')}${cap('2')}${cap('3')}`;
+    if (txt === 'T I P') return `${cap('T')}${cap('I')}${cap('P')}`;
+    return cap(txt);
+  };
+  const RIC = ['i-move', 'i-spyglass', 'i-cursor', 'focus', 'i-play', 'fast', 'i-flag', 'c5-mute', 'hourglass', 'arrow'];
+  document.getElementById('g5-run').innerHTML = D.settings.controls.map(([k, what], i) => `<div class="row5">${ic(RIC[i])}<span class="act">${what}</span><span class="caps">${keys(k)}</span></div>`).join('');
+  const L = `<svg class="ic" style="transform:rotate(180deg)"><use href="#arrow"/></svg>`, R = `<svg class="ic"><use href="#arrow"/></svg>`;
+  const camp = [
+    ['i-play', cap('Enter'), 'Begin'],
+    ['i-flag', `${cap(L)}${cap(R)}`, 'Pick the Adventure'],
+    ['i-menu', `${cap('1')}<span class="or">to</span>${cap('5')}`, 'Open a pane'],
+    ['i-reroll', `${cap('Q')}${cap('E')}`, 'Previous, next pane'],
+    ['arrow', cap('Esc'), 'Close Settings, then the title'],
+  ];
+  document.getElementById('g5-camp').innerHTML = camp.map(([i, k, what]) => `<div class="row5">${ic(i)}<span class="act">${what}</span><span class="caps">${k}</span></div>`).join('');
+})();
+</script>

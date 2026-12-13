@@ -1,0 +1,107 @@
+<!-- c06 Ward dial, screen 08: Records. The bezel's Records sector is under the pointer, and the notch ring reads
+     each Adventure's record: wins of runs under each number, the best wave as the lip along each notch's inner
+     edge (full when cleared); turning the ring to an Adventure filters the runs at the foot to it. Lifetime numbers
+     and the fastest win on each cleared Adventure hug the dial's left side; the heroes, by MVP, hug its right; the
+     recent runs run along the foot, newest first, each with its five heroes (the run's MVP ringed in gold). The
+     cursor rests on a run: it lifts; a click opens its summary. -->
+<style>
+.lif { top: 72px; height: 628px; --cy: 320px; }
+.hro { top: 72px; height: 628px; --cy: 320px; }
+.lt { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.lt .well { height: 64px; padding: 6px 14px; display: flex; flex-direction: column; justify-content: center; }
+.lt .vl { display: flex; align-items: baseline; gap: 8px; }
+.lt .vl .ic { width: 20px; height: 20px; align-self: center; }
+.fast { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+.fc { height: 48px; display: flex; align-items: center; gap: 10px; padding: 0 10px; }
+.fc .tb { width: 30px; height: 28px; border-radius: 3px; display: grid; place-items: center; font: 700 19px/1.2 var(--f-text); flex: none;
+  background: var(--face) 0 0 / 256px; box-shadow: 0 0 0 1px var(--shadow), inset 0 1px 0 rgba(255, 255, 255, 0.12); }
+.legend { display: flex; align-items: center; gap: 10px; height: 44px; margin-top: 14px; padding: 0 12px; color: var(--ink-2); }
+.legend .lip { width: 34px; height: 5px; border-radius: 3px; }
+.legend .grow { flex: 1; }
+.fc.best { box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.75), 0 0 0 1px rgba(244, 198, 92, 0.6); }
+.hhead { display: flex; align-items: center; gap: 8px; height: 30px; color: var(--ink-3); }
+.hrow { display: flex; align-items: center; gap: 8px; height: 54px; padding-right: 6px; border-radius: 4px; }
+.hrow + .hrow { box-shadow: inset 0 1px 0 rgba(0, 0, 0, 0.55), inset 0 2px 0 rgba(255, 255, 255, 0.04); }
+.hrow .port { width: 42px; height: 42px; }
+.hrow .hn { flex: 1; min-width: 0; padding-left: 4px; }
+.hrow .v, .hhead .v { width: 40px; text-align: right; flex: none; }
+.hrow .v.w, .hhead .v.w { width: 70px; }
+.hrow .v, .hhead .v { margin-left: 10px; }
+.hrow.hov { box-shadow: inset 0 0 0 1px rgba(217, 228, 238, 0.55); background: url(tex/grain.webp) 0 0 / 256px, rgba(255, 255, 255, 0.05); background-blend-mode: overlay; }
+.runs6 { left: 96px; width: 1728px; top: 718px; height: 236px; --cx: 864px; --cy: -326px; }
+.runs6 .rh { position: absolute; top: 12px; display: flex; align-items: center; gap: 12px; height: 44px; }
+.runs6 .cards { position: absolute; left: 20px; right: 20px; top: 76px; display: grid; grid-template-columns: repeat(7, 1fr); gap: 12px; }
+.run { height: 142px; padding: 10px 12px; display: flex; flex-direction: column; gap: 4px; }
+.run .r1 { display: flex; align-items: center; gap: 8px; height: 30px; }
+.run .tb { width: 30px; height: 28px; border-radius: 3px; display: grid; place-items: center; font: 700 19px/1.2 var(--f-text);
+  background: var(--face) 0 0 / 256px; box-shadow: 0 0 0 1px var(--shadow), inset 0 1px 0 rgba(255, 255, 255, 0.12); }
+.run .res { font-weight: 700; }
+.run .res.won { color: var(--good); } .run .res.lost { color: var(--bad); }
+.run .grow { flex: 1; }
+.run .r3 { display: flex; align-items: center; gap: 14px; }
+.run .st { display: flex; align-items: center; gap: 5px; }
+.run .st .ic { width: 18px; height: 18px; color: var(--ink-3); }
+.run .hs { display: flex; gap: 3px; margin-top: 2px; }
+.run .hs .port { width: 30px; height: 30px; }
+.run .hs .port.mvp { box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.7), 0 0 0 2px var(--gold), 0 0 8px rgba(244, 198, 92, 0.5); }
+.run.hov { transform: translateY(-6px); box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.6), 0 0 0 2px var(--accent), 0 0 16px rgba(var(--accent-rgb), 0.45), 0 8px 16px rgba(0, 0, 0, 0.6); }
+</style>
+<div class="stage" data-skin="graphite" data-sec="records" data-ring="record">
+<!--#include c06-base-->
+<!--#include c06-dial-->
+
+  <div class="c6-wrap">
+    <div class="plate c6-panel l lif" data-box="lifetime"><i class="cut"></i>
+      <div class="ph"><svg class="ic"><use href="#i-scroll"/></svg><span class="t-l grow">Lifetime</span><span class="dim"><span class="num c-ink bb">7</span> h <span class="num c-ink bb">33</span> m played</span></div>
+      <div class="pb">
+        <div class="lt">
+          <div class="well"><span class="dim">Runs</span><span class="vl"><span class="t-m num">32</span><span class="dim"><span class="num c-good">15</span> won</span></span></div>
+          <div class="well"><span class="dim">Waves cleared</span><span class="vl"><span class="t-m num">626</span><span class="dim">best <span class="num">25</span></span></span></div>
+          <div class="well"><span class="dim">Kills</span><span class="vl"><span class="t-m num">28,433</span><span class="dim">best <span class="num">1,336</span></span></span></div>
+          <div class="well"><span class="dim">Damage</span><span class="vl"><span class="t-m num">14.46M</span></span></div>
+          <div class="well"><span class="dim">Gold earned</span><span class="vl"><svg class="ic c-gold"><use href="#i-coins"/></svg><span class="t-m num">58,220</span></span></div>
+          <div class="well"><span class="dim">Leaks</span><span class="vl"><svg class="ic c-bad"><use href="#i-heart"/></svg><span class="t-m num">373</span></span></div>
+          <div class="well"><span class="dim">Items dropped</span><span class="vl"><span class="t-m num">288</span><span class="dim"><span class="num">129</span> merged</span></span></div>
+          <div class="well"><span class="dim">Contracts won</span><span class="vl"><span class="t-m num">154</span><span class="dim"><span class="num">30</span> failed</span></span></div>
+          <div class="well"><span class="dim">Levels trained</span><span class="vl"><span class="t-m num">120</span></span></div>
+          <div class="well"><span class="dim">Highest cleared</span><span class="vl"><span class="t-m">Adventure <span class="num">7</span></span></span></div>
+        </div>
+        <div class="c6-sub" style="margin-top:14px"><span class="b c-ink">Fastest win</span><span class="dim">on each Adventure</span><span class="grow"></span><span class="dim">minutes</span></div>
+        <div class="fast" id="fast"><div class="well fc best"><span class="tb num">1</span><span class="num t-m c-gold">16:05</span></div><div class="well fc"><span class="tb num">2</span><span class="num t-m">17:21</span></div><div class="well fc"><span class="tb num">3</span><span class="num t-m">16:12</span></div><div class="well fc"><span class="tb num">4</span><span class="num t-m">17:28</span></div><div class="well fc"><span class="tb num">5</span><span class="num t-m">18:07</span></div><div class="well fc"><span class="tb num">6</span><span class="num t-m">16:07</span></div><div class="well fc"><span class="tb num">7</span><span class="num t-m">18:29</span></div></div>
+        <div class="well legend"><span class="b c-ink">On the ring</span><span class="grow"></span><span class="num bb c-ink">1</span>/<span class="num">2</span><span>wins of runs</span><span class="lip fill" style="--c:var(--accent);margin-left:8px"></span><span>best wave</span></div>
+      </div>
+    </div>
+
+    <div class="plate c6-panel r hro" data-box="heroes"><i class="cut"></i>
+      <div class="ph"><svg class="ic"><use href="#a-agi"/></svg><span class="t-l grow">Heroes</span><span class="chip c-gold"><svg class="ic"><use href="#i-star"/></svg>By MVP</span></div>
+      <div class="pb">
+        <div class="hhead"><span style="width:50px"></span><span class="hn" style="flex:1">Hero</span><span class="v">Runs</span><span class="v">Wins</span><span class="v w">Kills</span><span class="v">MVP</span></div>
+<div class="hrow"><span class="port"><img src="hud:art/brann-head.webp" alt=""></span><span class="hn"><span class="b">Brann Ironvow</span></span><span class="v num">23</span><span class="v num">11</span><span class="v w num">6,431</span><span class="v num c-gold bb">7</span></div>
+<div class="hrow hov"><span class="port"><img src="hud:art/orrin-head.webp" alt=""></span><span class="hn"><span class="b">Orrin Vasht</span></span><span class="v num">25</span><span class="v num">13</span><span class="v w num">5,980</span><span class="v num c-gold bb">6</span></div>
+<div class="hrow"><span class="port"><img src="hud:art/kaede-head.webp" alt=""></span><span class="hn"><span class="b">Kaede Ashwind</span></span><span class="v num">24</span><span class="v num">12</span><span class="v w num">6,774</span><span class="v num c-gold bb">5</span></div>
+<div class="hrow"><span class="port"><img src="hud:art/juno-head.webp" alt=""></span><span class="hn"><span class="b">Juno Vale</span></span><span class="v num">26</span><span class="v num">13</span><span class="v w num">6,161</span><span class="v num c-gold bb">4</span></div>
+<div class="hrow"><span class="port"><img src="hud:art/ilyra-head.webp" alt=""></span><span class="hn"><span class="b">Ilyra Venn</span></span><span class="v num">18</span><span class="v num">8</span><span class="v w num">3,893</span><span class="v num c-gold bb">3</span></div>
+<div class="hrow"><span class="port"><img src="hud:art/hilde-head.webp" alt=""></span><span class="hn"><span class="b">Hilde Varr</span></span><span class="v num">19</span><span class="v num">10</span><span class="v w num">3,659</span><span class="v num c-gold bb">2</span></div>
+<div class="hrow"><span class="port"><img src="hud:art/lysa-head.webp" alt=""></span><span class="hn"><span class="b">Lysa Morrow</span></span><span class="v num">22</span><span class="v num">11</span><span class="v w num">4,811</span><span class="v num c-gold bb">2</span></div>
+<div class="hrow"><span class="port"><img src="hud:art/elowen-head.webp" alt=""></span><span class="hn"><span class="b">Elowen Thornveil</span></span><span class="v num">16</span><span class="v num">5</span><span class="v w num">3,713</span><span class="v num c-gold bb">2</span></div>
+<div class="hrow"><span class="port"><img src="hud:art/aurel-head.webp" alt=""></span><span class="hn"><span class="b">Aurel Kestrane</span></span><span class="v num">17</span><span class="v num">7</span><span class="v w num">3,721</span><span class="v num c-gold bb">1</span></div>
+      </div>
+    </div>
+
+    <div class="plate c6-panel runs6" data-box="recent runs"><i class="cut"></i>
+      <div class="rh" style="left:20px"><span class="t-l">Recent runs</span><span class="dim"><span class="num c-ink bb">7</span> of <span class="num">32</span></span></div>
+      <div class="rh" style="right:20px"><span class="chip on" style="color:var(--accent-hi)">All Adventures</span><span class="chip dim">Adventure <span class="num">8</span> only</span><span class="kcap">&larr;</span><span class="kcap">&rarr;</span></div>
+      <div class="cards">
+<div class="well run"><div class="r1"><span class="tb num">7</span><span class="res lost">Lost</span><span class="grow"></span><span class="dim num">2:49</span></div><div class="r2 dim">Fell on wave <span class="num">5</span></div><div class="r3"><span class="st"><svg class="ic"><use href="#i-skull"/></svg><span class="num">222</span></span><span class="st"><svg class="ic c-gold"><use href="#i-coins"/></svg><span class="num">448</span></span></div><div class="hs"><span class="port mvp"><img src="hud:art/orrin-head.webp" alt=""></span><span class="port"><img src="hud:art/kaede-head.webp" alt=""></span><span class="port"><img src="hud:art/elowen-head.webp" alt=""></span><span class="port"><img src="hud:art/ilyra-head.webp" alt=""></span><span class="port"><img src="hud:art/hilde-head.webp" alt=""></span></div></div>
+<div class="well run hov"><div class="r1"><span class="tb num">8</span><span class="res lost">Lost</span><span class="grow"></span><span class="dim num">15:39</span></div><div class="r2 dim">Boss through on <span class="num">21</span></div><div class="r3"><span class="st"><svg class="ic"><use href="#i-skull"/></svg><span class="num">1,095</span></span><span class="st"><svg class="ic c-gold"><use href="#i-coins"/></svg><span class="num">2,360</span></span></div><div class="hs"><span class="port mvp"><img src="hud:art/orrin-head.webp" alt=""></span><span class="port"><img src="hud:art/elowen-head.webp" alt=""></span><span class="port"><img src="hud:art/ilyra-head.webp" alt=""></span><span class="port"><img src="hud:art/hilde-head.webp" alt=""></span><span class="port"><img src="hud:art/brann-head.webp" alt=""></span></div></div>
+<div class="well run"><div class="r1"><span class="tb num">8</span><span class="res lost">Lost</span><span class="grow"></span><span class="dim num">11:10</span></div><div class="r2 dim">Fell on wave <span class="num">15</span></div><div class="r3"><span class="st"><svg class="ic"><use href="#i-skull"/></svg><span class="num">888</span></span><span class="st"><svg class="ic c-gold"><use href="#i-coins"/></svg><span class="num">1,652</span></span></div><div class="hs"><span class="port mvp"><img src="hud:art/orrin-head.webp" alt=""></span><span class="port"><img src="hud:art/brann-head.webp" alt=""></span><span class="port"><img src="hud:art/ilyra-head.webp" alt=""></span><span class="port"><img src="hud:art/juno-head.webp" alt=""></span><span class="port"><img src="hud:art/kaede-head.webp" alt=""></span></div></div>
+<div class="well run"><div class="r1"><span class="tb num">7</span><span class="res won">Won</span><span class="grow"></span><span class="dim num">18:29</span></div><div class="r2 dim">All <span class="num">25</span> held</div><div class="r3"><span class="st"><svg class="ic"><use href="#i-skull"/></svg><span class="num">1,336</span></span><span class="st"><svg class="ic c-gold"><use href="#i-coins"/></svg><span class="num">2,800</span></span></div><div class="hs"><span class="port mvp"><img src="hud:art/juno-head.webp" alt=""></span><span class="port"><img src="hud:art/orrin-head.webp" alt=""></span><span class="port"><img src="hud:art/lysa-head.webp" alt=""></span><span class="port"><img src="hud:art/brann-head.webp" alt=""></span><span class="port"><img src="hud:art/elowen-head.webp" alt=""></span></div></div>
+<div class="well run"><div class="r1"><span class="tb num">6</span><span class="res won">Won</span><span class="grow"></span><span class="dim num">16:07</span></div><div class="r2 dim">All <span class="num">25</span> held</div><div class="r3"><span class="st"><svg class="ic"><use href="#i-skull"/></svg><span class="num">1,196</span></span><span class="st"><svg class="ic c-gold"><use href="#i-coins"/></svg><span class="num">2,650</span></span></div><div class="hs"><span class="port mvp"><img src="hud:art/aurel-head.webp" alt=""></span><span class="port"><img src="hud:art/kaede-head.webp" alt=""></span><span class="port"><img src="hud:art/juno-head.webp" alt=""></span><span class="port"><img src="hud:art/lysa-head.webp" alt=""></span><span class="port"><img src="hud:art/hilde-head.webp" alt=""></span></div></div>
+<div class="well run"><div class="r1"><span class="tb num">6</span><span class="res lost">Lost</span><span class="grow"></span><span class="dim num">12:45</span></div><div class="r2 dim">Fell on wave <span class="num">18</span></div><div class="r3"><span class="st"><svg class="ic"><use href="#i-skull"/></svg><span class="num">947</span></span><span class="st"><svg class="ic c-gold"><use href="#i-coins"/></svg><span class="num">1,802</span></span></div><div class="hs"><span class="port mvp"><img src="hud:art/elowen-head.webp" alt=""></span><span class="port"><img src="hud:art/kaede-head.webp" alt=""></span><span class="port"><img src="hud:art/lysa-head.webp" alt=""></span><span class="port"><img src="hud:art/aurel-head.webp" alt=""></span><span class="port"><img src="hud:art/juno-head.webp" alt=""></span></div></div>
+<div class="well run"><div class="r1"><span class="tb num">6</span><span class="res lost">Lost</span><span class="grow"></span><span class="dim num">4:59</span></div><div class="r2 dim">Fell on wave <span class="num">8</span></div><div class="r3"><span class="st"><svg class="ic"><use href="#i-skull"/></svg><span class="num">380</span></span><span class="st"><svg class="ic c-gold"><use href="#i-coins"/></svg><span class="num">742</span></span></div><div class="hs"><span class="port mvp"><img src="hud:art/juno-head.webp" alt=""></span><span class="port"><img src="hud:art/lysa-head.webp" alt=""></span><span class="port"><img src="hud:art/elowen-head.webp" alt=""></span><span class="port"><img src="hud:art/kaede-head.webp" alt=""></span><span class="port"><img src="hud:art/brann-head.webp" alt=""></span></div></div>
+      </div>
+    </div>
+  </div>
+
+  <svg class="cursor" style="left:548px;top:900px" viewBox="0 0 18 24"><use href="#i-cursor"/></svg>
+</div>

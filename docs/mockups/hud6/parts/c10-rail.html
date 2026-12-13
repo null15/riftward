@@ -1,0 +1,45 @@
+<!-- c10: the rail. When a widget is expanded the other four fold into this column of mini widgets, in the
+     dashboard's order, each still live (the hand count, the level and XP, the stars, the last runs) and each one
+     click (or its number key) from being the expanded one. The Adventure mini always sits at the foot with Begin,
+     so Begin is in the same corner on every expanded screen; when Adventure itself is expanded the rail has no
+     Begin, the widget has. -->
+<div class="rail" id="c10-rail"></div>
+<script>
+(() => {
+  const open = document.querySelector('.stage').dataset.open;
+  const head = (key, name, v) => `<div class="mh"><span class="kcap">${key}</span><span class="t-m">${name}</span><span class="v">${v}</span>
+    <span class="btn sm sq">${ic('c10-expand')}</span></div>`;
+  const hand = D.runes.equipped.map((id) => RUNE[id]);
+  const next = D.track.find((s) => s.state === 'next');
+  const nr = next.rewards[0];
+  const last = D.history.slice(0, 12).reverse();
+  const M = {
+    runes: () => `<div class="plate mini" data-box="mini runes">${head(2, 'Runes', `<span class="t-l num">${D.runes.used}</span><span class="dim">/</span><span class="t-m num dim">${D.runes.capacity}</span>`)}
+      <div class="mb">${seg(D.runes.used, D.runes.capacity)}
+        <div class="ricons">${hand.map((r) => `<span class="slot" style="--sc:${SC[r.school]}">${icon(r.icon)}</span>`).join('')}</div>
+        <div class="row" style="gap:10px"><span class="chip c-good"><span class="num">+${D.runes.free}</span>free</span><span class="dim">Owned</span><span class="num bb">${D.runes.owned}</span></div></div></div>`,
+    progress: () => `<div class="plate mini" data-box="mini progress">${head(3, 'Progress', `<span class="dim">Level</span><span class="t-l num">${D.level}</span>`)}
+      <div class="mb"><span class="t-m">${D.title}</span>
+        <div class="bar" style="height:12px"><div class="fill" style="--c:var(--xpc);width:${D.xp / D.xpNeeded * 100}%"></div></div>
+        <div class="row" style="gap:6px"><span class="num bb">${N(D.xp)}</span><span class="dim">/</span><span class="num dim">${N(D.xpNeeded)}</span><span class="dim">XP</span></div>
+        <div class="row" style="gap:8px"><span class="dim">Next</span><span class="num bb">${next.level}</span><span style="color:${nr.color}">${icon(nr.icon, 's20')}</span><span class="b">${nr.text}</span></div></div></div>`,
+    prestige: () => `<div class="plate mini" data-box="mini prestige">${head(4, 'Prestige', `<span class="t-l num">${D.prestige.stars}</span><span class="dim">/</span><span class="t-m num dim">${D.prestige.maxStars}</span>`)}
+      <div class="mb"><div class="row" style="gap:8px">${Array.from({ length: 5 }, (_, i) => `<span class="well star${i < D.prestige.stars ? ' on' : ''}">${icon('star')}</span>`).join('')}</div>
+        <div class="row" style="gap:10px"><span class="chip c-good">${icon('check')}Ready</span><span class="num bb c-good">+2</span><span class="dim">capacity</span></div></div></div>`,
+    records: () => `<div class="plate mini" data-box="mini records">${head(5, 'Records', `<span class="t-l num">${D.stats.runs}</span><span class="dim">runs</span>`)}
+      <div class="mb"><div class="spark">${last.map((h) => `<i class="fill" style="--c:${h.won ? 'var(--good)' : 'var(--ink-3)'};height:${h.waves / 25 * 100}%"></i>`).join('')}</div>
+        <div class="row" style="gap:8px"><span class="num bb c-good">${D.stats.wins}</span><span class="dim">won</span><span class="dim" style="margin-left:6px">Best wave</span><span class="num bb">${D.stats.bestWave}</span></div></div></div>`,
+    adventure: () => `<div class="plate mini adv" data-box="mini adventure">${head(1, 'Adventure', `${up}${down}`)}
+      <div class="mb" style="justify-content:flex-start;gap:12px">
+        <div class="row" style="gap:10px;align-items:baseline"><span class="t-xl">Adventure <span class="num">${CHOSEN}</span></span></div>
+        <div class="row" style="gap:18px"><span class="row" style="gap:6px">${icon('heart', 's20 c-str')}<span class="num bb">×${T.hp.toFixed(2)}</span></span>
+          <span class="row" style="gap:6px">${icon('skull', 's20 dim')}<span class="num bb">+${Math.round(T.enemies * 100)}%</span></span>
+          <span class="row" style="gap:6px">${icon('flag', 's20 dim')}<span class="num bb">${W.waves}</span></span></div>
+        <div class="row" style="gap:12px">${pips(T.affixes)}<span class="row" style="gap:6px;margin-left:auto"><span class="dim">Best</span><span class="num bb">${T.bestWave}</span></span></div>
+        <div class="btn primary" style="height:68px;margin-top:auto"><span class="k">Enter</span>Begin</div>
+      </div></div>`,
+  };
+  const order = ['runes', 'progress', 'prestige', 'records', 'adventure'].filter((k) => k !== open);
+  document.getElementById('c10-rail').innerHTML = order.map((k) => M[k]()).join('');
+})();
+</script>

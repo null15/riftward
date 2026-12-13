@@ -1,0 +1,15 @@
+<!-- c04 "Launch wizard and profile", frame 03: Play opens the launch at step 1, Adventure. The stepper on top keeps
+     the choices of the last run (Runes 8 / 12), so Enter three times starts a repeat run. The ten Adventures are a
+     radio list (arrows move it), the dossier of the chosen one fills the right. -->
+<!--#include c04-data-->
+<!--#include c04-base-->
+<!--#include c04-adv-->
+<div class="stage" data-skin="graphite" id="stage">
+  <img class="bg c4-bg" src="art/world.jpg" alt="">
+  <div class="c4-scrim"></div>
+</div>
+<script>
+document.getElementById('stage').insertAdjacentHTML('beforeend',
+  C4.top(1) + C4.advList(8) + C4.dossier(8) +
+  C4.foot(1, [[['up', 'down'], 'Adventure'], [['1', '2', '3'], 'Step'], [['P'], 'Profile']]));
+</script>

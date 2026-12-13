@@ -1,0 +1,94 @@
+<!-- c10 Dashboard, frame 08: the Records widget expanded (key 5). Lifetime numbers on top; then the record per
+     Adventure, per hero (by damage) and the recent runs: the last 20 as bars (waves reached, wins in green) over the
+     list. Run 29, the clear of Adventure 7, is picked: its bar lights and its row opens on the five heroes and the
+     damage each dealt. -->
+<style>
+.rc-body { display: flex; flex-direction: column; gap: 16px; height: 100%; }
+.life { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; }
+.life .tile { height: 92px; padding: 10px 16px; display: grid; grid-template-columns: 36px 1fr; grid-template-rows: auto auto; column-gap: 12px; align-content: center; }
+.life .tile > .ic { grid-row: 1 / span 2; align-self: center; width: 30px; height: 30px; color: var(--ink-2); }
+.life .tile .vv { display: flex; align-items: baseline; gap: 8px; }
+.life .tile .vv .t-l { line-height: 1.1; }
+.panels { display: flex; gap: 16px; flex: 1; min-height: 0; }
+.pn { padding: 12px 14px 14px; display: flex; flex-direction: column; gap: 6px; }
+.pn .ph { display: flex; align-items: center; gap: 10px; height: 32px; }
+.tbl-h, .tr { display: grid; align-items: center; padding: 0 10px; column-gap: 8px; }
+.tbl-h { height: 28px; color: var(--ink-3); }
+.tbl-h > span { font: 600 16px/1.25 var(--f-text); }
+.tr { height: 44px; border-bottom: 1px solid rgba(0, 0, 0, 0.7); box-shadow: 0 1px 0 rgba(255, 255, 255, 0.05); }
+.tr:last-child { border-bottom: 0; box-shadow: none; }
+.tr > .r, .tbl-h > .r { text-align: right; }
+.adv .tbl-h, .adv .tr { grid-template-columns: 90px 1fr 1fr 1fr 1fr; }
+.adv .tr.lock { opacity: 0.5; }
+.hero .tbl-h, .hero .tr { grid-template-columns: 34px 150px 1fr 1fr 1fr 1fr 1fr; }
+.hero .tr { height: 49px; }
+.hero .port { width: 34px; height: 34px; }
+.runs-p .bars { height: 118px; display: flex; align-items: flex-end; gap: 5px; padding: 10px 10px 0; }
+.runs-p .bars > i { flex: 1; border-radius: 2px 2px 0 0; }
+.runs-p .bars > i.sel { box-shadow: 0 0 0 2px var(--accent), 0 0 10px rgba(var(--accent-rgb), 0.6); }
+.rrow { height: 52px; display: flex; align-items: center; gap: 10px; padding: 0 10px 0 8px; }
+.rrow .res { width: 64px; justify-content: center; }
+.rrow .heads { display: flex; gap: 3px; margin-left: auto; }
+.rrow .port { width: 28px; height: 28px; }
+.ropen { padding: 0 0 10px; box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.75), 0 0 0 2px var(--accent), 0 0 16px rgba(var(--accent-rgb), 0.35); }
+.ropen .rrow { padding-right: 10px; }
+.hd { display: flex; align-items: center; gap: 10px; height: 30px; padding: 0 12px 0 10px; }
+.hd .port { width: 26px; height: 26px; }
+.hd .bar { flex: 1; height: 8px; }
+.hd .num { width: 76px; text-align: right; }
+</style>
+<div class="stage" data-skin="graphite" data-open="records">
+  <img class="bg" src="art/world.jpg" alt="">
+  <div class="c10-scrim"></div>
+<!--#include c10-shell-->
+<!--#include c10-top-->
+  <div class="plate abs wg xw" data-box="records expanded" id="x"></div>
+<!--#include c10-rail-->
+  <svg class="cursor" style="left:1392px;top:768px"><use href="#i-cursor"/></svg>
+</div>
+<script>
+(() => {
+  const s = D.stats, SEL = 3;
+  const t = (ico, l, v, sub = '') => `<div class="well tile">${icon(ico)}<span class="lbl">${l}</span><span class="vv"><span class="t-l num">${v}</span>${sub}</span></div>`;
+  const hm = (sec) => `${Math.floor(sec / 3600)}<span class="dim"> h </span>${Math.floor(sec % 3600 / 60)}<span class="dim"> m</span>`;
+  const life = [
+    t('flag', 'Runs', s.runs, `<span class="num c-good bb">${s.wins}</span><span class="dim">won,</span><span class="num">${Math.round(s.wins / s.runs * 100)}%</span>`),
+    t('portal', 'Waves cleared', N(s.waves), `<span class="dim">best</span><span class="num bb">${s.bestWave}</span>`),
+    t('skull', 'Kills', N(s.kills), `<span class="dim">best run</span><span class="num bb">${N(s.bestKills)}</span>`),
+    t('sword', 'Damage', compact(s.damage)),
+    t('coins', 'Gold earned', compact(s.goldEarned)),
+    t('heart', 'Leaks', N(s.leaks)),
+    t('xp', 'Levels trained', N(s.levelsTrained)),
+    t('chest', 'Items dropped', N(s.itemsDropped), `<span class="num bb">${s.itemsMerged}</span><span class="dim">merged</span>`),
+    t('scroll', 'Contracts won', N(s.contractsWon), `<span class="num bb c-bad">${s.contractsFailed}</span><span class="dim">failed</span>`),
+    `<div class="well tile">${ic('hourglass', '')}<span class="lbl">Time played</span><span class="vv"><span class="t-l num">${hm(s.seconds)}</span></span></div>`,
+  ].join('');
+  const advRows = D.ladder.map((a) => `<div class="tr${a.state === 'locked' ? ' lock' : ''}">
+      <span class="row" style="gap:10px"><span class="t-m num" style="width:28px">${a.tier}</span>${a.state === 'cleared' ? icon('check', 's20 c-good') : a.state === 'locked' ? icon('lock', 's20 dim3') : icon('play', 's20 c-acc')}</span>
+      <span class="num r">${a.runs || '<span class="dim3">None</span>'}</span><span class="num r ${a.wins ? 'c-good' : ''}">${a.runs ? a.wins : ''}</span>
+      <span class="num r">${a.bestWave || ''}</span><span class="num r">${a.fastestWin ? clock(a.fastestWin) : ''}</span></div>`).join('');
+  const heroes = D.heroes.slice().sort((a, b) => b.damage - a.damage);
+  const heroRows = heroes.map((h) => `<div class="tr"><span class="port">${HEAD[h.heroId]}</span><span class="b" style="color:${h.color}">${h.name}</span>
+      <span class="num r">${h.runs}</span><span class="num r c-good">${h.wins}</span><span class="num r">${N(h.kills)}</span><span class="num r bb">${compact(h.damage)}</span><span class="num r">${h.mvps}</span></div>`).join('');
+  const hist = D.history, n = D.stats.runs;
+  const bars = hist.map((h, i) => ({ h, i })).reverse().map(({ h, i }) => `<i class="fill${i === SEL ? ' sel' : ''}" style="--c:${h.won ? 'var(--good)' : 'var(--ink-3)'};height:${h.waves / 25 * 100}%"></i>`).join('');
+  const rrow = (h, i) => `<div class="rrow"><span class="chip res ${h.won ? 'c-good' : 'c-bad'}">${h.won ? 'Won' : 'Lost'}</span>
+      ${i === SEL ? `<span class="row" style="gap:6px"><span class="dim">Run</span><span class="num bb">${n - i}</span></span>` : ''}
+      <span class="row" style="gap:6px">${icon('flag', 's20 dim')}<span class="num bb">${h.tier}</span></span>
+      <span class="row" style="gap:5px;white-space:nowrap">${icon('portal', 's20 dim')}<span class="num bb">${h.waves}</span><span class="dim">/ 25</span></span>
+      ${i === SEL ? `<span class="row" style="gap:6px;margin-left:auto">${ic('hourglass', 's20 dim')}<span class="num">${clock(h.seconds)}</span></span>` : `<span class="heads">${h.heroes.map((x) => `<span class="port">${HEAD[x.heroId]}</span>`).join('')}</span>`}</div>`;
+  const top = hist[SEL].heroes[0].damage;
+  const list = hist.slice(0, 5).map((h, i) => i === SEL ? `<div class="well ropen">${rrow(h, i)}${h.heroes.map((x) => `<div class="hd"><span class="port">${HEAD[x.heroId]}</span><span class="b" style="width:150px;color:${HERO[x.heroId].color}">${HERO[x.heroId].name}</span><span class="num dim" style="width:auto">L${x.level}</span><div class="bar"><div class="fill" style="--c:${HERO[x.heroId].color};width:${x.damage / top * 100}%"></div></div><span class="num bb">${N(x.damage)}</span></div>`).join('')}</div>`
+    : `<div class="well">${rrow(h, i)}</div>`).join('');
+  document.getElementById('x').innerHTML = xhead(5, 'Records', '', '') + `<div class="wb"><div class="rc-body">
+    <div class="life">${life}</div>
+    <div class="panels">
+      <div class="well pn adv" style="width:410px"><div class="ph"><span class="t-m">By Adventure</span></div>
+        <div class="tbl-h"><span>Adventure</span><span class="r">Runs</span><span class="r">Won</span><span class="r">Best</span><span class="r">Fastest</span></div>${advRows}</div>
+      <div class="well pn hero" style="width:576px"><div class="ph"><span class="t-m">By hero</span><span class="dim" style="margin-left:auto">By damage</span></div>
+        <div class="tbl-h"><span></span><span>Hero</span><span class="r">Runs</span><span class="r">Won</span><span class="r">Kills</span><span class="r">Damage</span><span class="r">MVP</span></div>${heroRows}</div>
+      <div class="well pn runs-p" style="flex:1;min-width:0"><div class="ph"><span class="t-m">Recent runs</span><span class="row" style="margin-left:auto;gap:6px"><span class="dim">Last</span><span class="num bb">20</span></span></div>
+        <div class="well bars">${bars}</div>${list}</div>
+    </div></div></div>`;
+})();
+</script>

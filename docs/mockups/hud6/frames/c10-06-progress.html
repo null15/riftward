@@ -1,0 +1,118 @@
+<!-- c10 Dashboard, frame 06: the Progress widget expanded (key 3). The level, title and XP on top; all 27 levels as
+     one strip with what kind of reward each gives (rune capacity, title, hero), the part shown below framed on it;
+     the level list itself, the account's level marked, each level's rewards as chips; on the right what each first
+     clear of an Adventure gives (the next one named in full) and the next capacity, title and hero. The pointer is
+     on Field Engineer at level 24, which shows its rune. -->
+<style>
+.p-body { display: flex; gap: 24px; height: 100%; }
+.p-left { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 14px; }
+.p-right { width: 456px; flex: none; display: flex; flex-direction: column; gap: 12px; }
+.band { height: 112px; padding: 0 20px 0 12px; display: flex; align-items: center; gap: 18px; }
+.band .lvbadge { width: 88px; height: 88px; display: grid; place-items: center; }
+.band .fact { display: flex; flex-direction: column; gap: 2px; padding-left: 20px; }
+.strip { padding: 10px 16px 10px; display: grid; grid-template-columns: 92px 1fr; row-gap: 2px; position: relative; }
+.strip .lane { position: relative; height: 24px; }
+.strip .lane > * { position: absolute; top: 0; transform: translateX(-50%); }
+.strip .lane .ic { width: 20px; height: 20px; top: 2px; }
+.strip .lane .num { font-size: 19px; }
+.strip .segs { display: flex; gap: 3px; height: 14px; margin: 4px 0 6px; }
+.strip .segs > i { flex: 1; border-radius: 2px; }
+.strip .segs > i.off { background: var(--well) 0 0 / 256px; box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.9), 0 0 0 1px rgba(255, 255, 255, 0.05); }
+.strip .win { position: absolute; top: 4px; bottom: 4px; border: 2px solid rgba(var(--accent-rgb), 0.75); border-radius: 6px; box-shadow: 0 0 12px rgba(var(--accent-rgb), 0.3); }
+.strip .ll { display: flex; align-items: center; height: 24px; color: var(--ink-2); }
+.lhead { display: grid; grid-template-columns: 64px 96px 150px 1fr; align-items: center; height: 26px; padding: 0 14px; }
+.lrows { display: flex; flex-direction: column; gap: 6px; }
+.lrow { height: 42px; display: grid; grid-template-columns: 64px 96px 150px 1fr; align-items: center; padding: 0 14px; }
+.lrow .rws { display: flex; gap: 8px; }
+.lrow .chip .ic { width: 20px; height: 20px; }
+.lrow.done { opacity: 0.7; }
+.lrow.now { box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.75), 0 0 0 2px var(--accent), 0 0 16px rgba(var(--accent-rgb), 0.4); }
+.lrow .port { width: 24px; height: 24px; }
+.chip.hot { box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.75), 0 0 0 2px var(--accent), 0 0 12px rgba(var(--accent-rgb), 0.5); }
+.crow { height: 50px; display: flex; align-items: center; gap: 10px; padding: 0 12px; }
+.crow .no { width: 26px; text-align: center; }
+.crow .ics { display: flex; gap: 5px; align-items: center; }
+.crow .ics .slot { width: 30px; height: 30px; display: grid; place-items: center; color: var(--sc); }
+.crow .ics .slot .ic { width: 20px; height: 20px; }
+.crow .port { width: 30px; height: 30px; }
+.crow.next { height: 76px; align-items: flex-start; padding-top: 10px; box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.75), 0 0 0 1px rgba(var(--accent-rgb), 0.6); }
+.crow.lock { opacity: 0.6; }
+.nx { height: 74px; display: flex; align-items: center; gap: 14px; padding: 0 16px; }
+.nx .ico { width: 44px; height: 44px; display: grid; place-items: center; flex: none; }
+.nx .ico .ic { width: 26px; height: 26px; }
+.tip.fe { left: 760px; top: 812px; width: 290px; }
+.tip.fe .pointer { left: -8px; top: 70px; transform: rotate(135deg); }
+</style>
+<div class="stage" data-skin="graphite" data-open="progress">
+  <img class="bg" src="art/world.jpg" alt="">
+  <div class="c10-scrim"></div>
+<!--#include c10-shell-->
+<!--#include c10-top-->
+  <div class="plate abs wg xw" data-box="progress expanded" id="x"></div>
+<!--#include c10-rail-->
+  <div class="tip fe" id="tip"></div>
+  <svg class="cursor" style="left:726px;top:902px"><use href="#i-cursor"/></svg>
+</div>
+<script>
+(() => {
+  const FROM = 16, TO = 26, HOVER = 'Field Engineer';
+  const KIND = { capacity: ['crest', 'var(--accent)'], title: ['flag', 'var(--gold)'] };
+  const chip = (r) => {
+    if (r.kind === 'hero') return `<span class="chip"><span class="port">${HEAD[r.heroId]}</span>${r.text}</span>`;
+    const [i, c] = r.kind === 'rune' ? [r.icon, r.color] : KIND[r.kind];
+    return `<span class="chip${r.text === HOVER ? ' hot' : ''}"><svg class="ic" style="color:${c}"><use href="#i-${i}"/></svg><span${r.kind === 'title' ? ' class="c-gold"' : r.kind === 'capacity' ? ' class="c-acc"' : ''}>${r.text}</span></span>`;
+  };
+  const rows = D.track.filter((s) => s.level >= FROM && s.level <= TO).map((s) => `<div class="well lrow ${s.state}">
+      <span class="t-m num">${s.level}</span>
+      <span>${s.state === 'done' ? icon('check', 's24 c-good') : s.state === 'now' ? '<span class="chip c-acc">You</span>' : '<span class="dim">Later</span>'}</span>
+      <span class="row" style="gap:6px">${s.state === 'done' || s.state === 'now' ? '<span class="dim3">Reached</span>' : `<span class="num bb">${N(ahead(s.level))}</span><span class="dim">XP</span>`}</span>
+      <span class="rws">${s.rewards.map(chip).join('')}</span></div>`).join('');
+  // The strip: every level, lit up to the account's; one lane per reward kind.
+  const n = D.track.length, at = (l) => `left:${(l - 0.5) / n * 100}%`;
+  const segs = D.track.map((s) => s.state === 'done' ? '<i class="fill" style="--c:var(--xpc)"></i>' : s.state === 'now' ? '<i class="fill" style="--c:var(--accent)"></i>' : '<i class="off"></i>').join('');
+  const lane = (kind, draw) => D.track.filter((s) => s.rewards.some((r) => r.kind === kind)).map((s) => draw(s)).join('');
+  const nums = [1, 5, 10, 15, 20, 21, 25, 27].map((l) => `<span class="num ${l === D.level ? 'c-acc bb' : 'dim'}" style="${at(l)}">${l}</span>`).join('');
+  const strip = `<div class="well strip">
+      <span class="ll">Level</span><div class="lane">${nums}</div>
+      <span></span><div class="segs">${segs}</div>
+      <span class="ll">${icon('crest', 's20 c-acc')}<span style="margin-left:8px">Capacity</span></span><div class="lane">${lane('capacity', (s) => `<svg class="ic c-acc" style="${at(s.level)}"><use href="#i-crest"/></svg>`)}</div>
+      <span class="ll">${icon('flag', 's20 c-gold')}<span style="margin-left:8px">Title</span></span><div class="lane">${lane('title', (s) => `<svg class="ic c-gold" style="${at(s.level)}"><use href="#i-flag"/></svg>`)}</div>
+      <span class="ll">${icon('xp', 's20 c-xp')}<span style="margin-left:8px">Hero</span></span><div class="lane">${lane('hero', (s) => `<span class="port" style="${at(s.level)};width:24px;height:24px">${HEAD.hilde}</span>`)}</div>
+      <div class="win" style="left:calc(108px + (100% - 124px) * ${(FROM - 1) / n});width:calc((100% - 124px) * ${(TO - FROM + 1) / n})"></div>
+    </div>`;
+  // First clears: done ones as icons, the next one named in full.
+  const clears = D.clears.map((c) => {
+    const st = c.done ? icon('check', 's20 c-good') : c.tier === CHOSEN ? icon('play', 's20 c-acc') : icon('lock', 's20 dim3');
+    const hero = c.rewards.find((r) => r.kind === 'hero'), runes = c.rewards.filter((r) => r.kind === 'rune'), pres = c.rewards.find((r) => r.kind === 'prestige');
+    const ics = (hero ? `<span class="port">${HEAD[hero.heroId]}</span>` : '') + runes.map((r) => `<span class="slot" style="--sc:${r.color}">${icon(r.icon)}</span>`).join('') + (pres ? `<span class="slot" style="--sc:var(--gold)">${icon('star')}</span>` : '');
+    if (c.tier === CHOSEN) return `<div class="well crow next"><span class="t-m num no">${c.tier}</span>${st}<div class="col" style="gap:4px"><div class="ics">${ics}</div><span class="b">${runes.map((r) => r.text).join(', ')}</span></div></div>`;
+    const label = hero ? hero.text : runes.length === 1 ? runes[0].text : `<span class="num">${runes.length}</span> runes${pres ? ', prestige' : ''}`;
+    return `<div class="well crow${c.done ? '' : ' lock'}"><span class="t-m num no">${c.tier}</span>${st}<div class="ics">${ics}</div><span class="${c.done ? 'dim' : ''}" style="margin-left:auto">${label}</span></div>`;
+  }).join('');
+  const nt = D.nextTitle, cap = D.runes.nextCapacity;
+  document.getElementById('x').innerHTML = xhead(3, 'Progress', '', `<span class="dim">Total XP</span><span class="t-m num" style="margin-right:10px">${N(D.totalXp)}</span>`) + `<div class="wb"><div class="p-body">
+    <div class="p-left">
+      <div class="well band"><div class="plate lvbadge"><span class="t-xl num c-xp">${D.level}</span></div>
+        <div class="col" style="gap:8px;width:520px"><div class="row" style="gap:12px;align-items:baseline"><span class="t-l">${D.title}</span><span class="dim">Title</span></div>
+          <div class="bar" style="height:12px"><div class="fill" style="--c:var(--xpc);width:${D.xp / D.xpNeeded * 100}%"></div></div>
+          <span class="row" style="gap:6px"><span class="num bb">${N(D.xp)}</span><span class="dim">/</span><span class="num dim">${N(D.xpNeeded)}</span><span class="dim">XP to level</span><span class="num bb">${D.level + 1}</span></span></div>
+        <div class="fact" style="margin-left:auto"><span class="lbl">Rune capacity</span><span class="t-l num">${D.runes.capacity}</span></div>
+        <div class="fact"><span class="lbl">Runes owned</span><span class="row" style="gap:5px;align-items:baseline"><span class="t-l num">${D.runes.owned}</span><span class="dim">/</span><span class="num dim">${D.runes.total}</span></span></div>
+      </div>
+      ${strip}
+      <div class="lhead"><span class="lbl">Level</span><span></span><span class="lbl">XP to go</span><span class="lbl">Rewards</span></div>
+      <div class="lrows">${rows}</div>
+    </div>
+    <div class="p-right">
+      <div class="row" style="height:26px;padding:0 4px"><span class="t-m">First clears</span><span class="row" style="margin-left:auto;gap:6px"><span class="num bb">${D.highestCleared}</span><span class="dim">of 10</span></span></div>
+      ${clears}
+      <div class="row" style="height:26px;padding:0 4px;margin-top:6px"><span class="t-m">Next</span></div>
+      <div class="well nx"><span class="plate ico c-acc">${icon('crest')}</span><div class="col"><span class="lbl">Capacity <span class="num c-ink bb">${D.runes.capacity + 1}</span></span><span class="row" style="gap:6px"><span class="dim">Level</span><span class="num bb">${cap}</span><span class="num dim" style="margin-left:6px">${N(ahead(cap))}</span><span class="dim">XP</span></span></div></div>
+      <div class="well nx"><span class="plate ico c-gold">${icon('flag')}</span><div class="col"><span class="b c-gold">${nt.name}</span><span class="row" style="gap:6px"><span class="dim">Level</span><span class="num bb">${nt.level}</span><span class="num dim" style="margin-left:6px">${N(ahead(nt.level))}</span><span class="dim">XP</span></span></div></div>
+      <div class="well nx"><span class="plate ico c-xp">${icon('check')}</span><div class="col"><span class="b">Heroes</span><span class="row" style="gap:6px"><span class="dim">All</span><span class="num bb">${D.heroes.length}</span><span class="dim">unlocked</span></span></div></div>
+    </div></div></div>`;
+  const fe = RUNE['field-engineer'];
+  document.getElementById('tip').innerHTML = `<div class="th"><span class="plate rdisc" style="--sc:${SC[fe.school]}">${icon(fe.icon)}</span><div class="col"><span class="t-m">${fe.name}</span><span class="dim">Command, costs <span class="num">${fe.cost}</span></span></div></div>
+    <div class="sec">${fe.text.split(/(?<=\.)\s+/).map((t) => `<div class="ln c-good">${t.replace(/\.$/, '')}</div>`).join('')}</div><div class="pointer"></div>`;
+})();
+</script>

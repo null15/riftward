@@ -1,0 +1,133 @@
+<!-- c08 Spreads, Runes. Left page: the collection as a compact list, one school at a time (four school tabs with
+     owned counts), twelve runes a page with a pager; each row has the cost, the icon in the school's colour, the
+     name, one line (the bonus in green and the drawback in red, or how a locked rune unlocks) and the equipped
+     mark. Right page: the chosen rune large (cost, bonus, drawback, unlock), Equip with what it does to the
+     capacity, and the hand under it with the capacity it uses. The pointer is on Equip. -->
+<!--#include c08-style-->
+<style>
+.schools { flex: none; display: flex; gap: 8px; height: 48px; }
+.schools .btn { flex: 1 1 auto; justify-content: flex-start; gap: 6px; padding: 0 10px; }
+.schools .btn .ic { color: var(--sc); }
+.schools .btn .ct { margin-left: auto; padding-left: 2px; display: flex; gap: 3px; align-items: baseline; }
+.rrow { height: 58px; gap: 12px; }
+.rrow .disc { width: 40px; height: 40px; }
+.rrow .txt { display: flex; flex-direction: column; min-width: 0; flex: 1; }
+.rrow .l1 { display: flex; align-items: center; gap: 8px; white-space: nowrap; }
+.rrow .l2 { display: flex; align-items: center; gap: 10px; white-space: nowrap; }
+.rrow .eq { margin-left: auto; display: flex; align-items: center; gap: 6px; color: var(--accent); font-weight: 600; }
+.rrow .eq .ic { width: 20px; height: 20px; }
+.rrow.lock .disc, .rrow.lock .cost { opacity: 0.55; }
+.rrow.lock .l2 .ic { width: 18px; height: 18px; }
+/* Right page */
+.feat { flex: none; display: flex; gap: 28px; padding: 20px 28px; height: 268px; align-items: center; }
+.medal { width: 208px; height: 208px; border-radius: 104px; display: grid; place-items: center; flex: none; color: var(--sc); position: relative; }
+.medal .ic { width: 100px; height: 100px; filter: drop-shadow(0 0 18px color-mix(in srgb, var(--sc) 70%, transparent)) drop-shadow(0 2px 2px #000); }
+.medal::after { content: ''; position: absolute; inset: 10px; border-radius: 50%; box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--sc) 55%, transparent), inset 0 0 24px color-mix(in srgb, var(--sc) 25%, transparent); }
+.eff { display: flex; flex-direction: column; gap: 14px; flex: 1; min-width: 0; }
+.eff .er { display: flex; align-items: baseline; gap: 14px; }
+.eff .er .lb { width: 96px; flex: none; color: var(--ink-2); }
+.act { flex: none; display: flex; align-items: center; gap: 16px; height: 64px; }
+.act .btn.primary { width: 260px; height: 60px; }
+.act .k { min-width: 52px; }
+.capnow { display: flex; align-items: baseline; gap: 8px; }
+.capnow .ic { width: 22px; height: 22px; color: var(--ink-2); align-self: center; }
+.pips { flex: none; display: grid; grid-template-columns: repeat(12, 1fr); gap: 5px; height: 14px; }
+.pips i { border-radius: 3px; }
+.pips i.free { background: var(--well) 0 0 / 256px; box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.85), 0 1px 0 rgba(255, 255, 255, 0.07); }
+.pips i.pre { background: var(--well) 0 0 / 256px; box-shadow: inset 0 0 0 2px var(--accent), 0 0 10px rgba(var(--accent-rgb), 0.6); }
+.hand { flex: none; display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; }
+.hcard { position: relative; height: 140px; padding: 12px 8px 10px; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 6px; }
+.hcard .sb { position: absolute; left: 0; right: 0; top: 0; height: 4px; border-radius: 4px 4px 0 0; }
+.hcard .disc { width: 52px; height: 52px; border-radius: 26px; margin-bottom: 4px; }
+.hcard .disc .ic { width: 28px; height: 28px; }
+.hcard .nm { font-weight: 600; white-space: nowrap; }
+.hcard .cn { position: absolute; left: 8px; top: 10px; }
+.hcard.ghost { box-shadow: inset 0 0 0 2px rgba(var(--accent-rgb), 0.75), 0 0 14px rgba(var(--accent-rgb), 0.35); }
+.hcard.ghost .nm { color: var(--accent-hi); }
+.hcard.ghost > * { opacity: 0.85; }
+.hcard.empty .ic.gh { width: 28px; height: 28px; color: rgba(160, 175, 190, 0.22); margin-bottom: 26px; }
+</style>
+<div class="stage" data-skin="graphite">
+  <img class="bg" src="art/world.jpg" alt="">
+  <div class="plate abs book"></div>
+  <div class="spine"></div>
+
+  <div class="page l" data-box="list page">
+    <div class="ph"><span class="t-l">Collection</span>
+      <div class="end"><span class="t-m num">57</span><span class="dim">/</span><span class="t-m num dim">75</span><span class="dim">owned</span></div></div>
+    <div class="groove"></div>
+    <div class="schools" id="schools" style="margin-top:14px"></div>
+    <div class="well list" id="list" style="margin-top:12px"></div>
+    <div class="pf">
+      <span class="hint"><span class="kcap ar"><svg class="ic rot-u"><use href="#arrow"/></svg></span><span class="kcap ar"><svg class="ic rot-d"><use href="#arrow"/></svg></span>Pick</span>
+      <span class="hint"><span class="kcap">Tab</span>School</span>
+      <div class="pager"><div class="btn sm sq dis"><svg class="ic rot-l"><use href="#arrow"/></svg></div>
+        <div class="count"><span class="t-m num">1</span><span class="dim">/</span><span class="t-m num dim">2</span></div>
+        <div class="btn sm sq"><svg class="ic"><use href="#arrow"/></svg></div></div>
+    </div>
+  </div>
+
+  <div class="page r linked" data-box="detail page" id="detail"></div>
+  <div class="tabs" id="tabs" data-box="section tabs"></div>
+  <svg class="cursor" style="left:1100px;top:478px" viewBox="0 0 18 24"><use href="#i-cursor"/></svg>
+</div>
+<!--#include c08-data-->
+<!--#include c08-js-->
+<script>
+(() => {
+  tabs('runes');
+  const pick = 'Bargain Bin', school = 'coffers';
+  const sch = A.runes.schools;
+  document.getElementById('schools').innerHTML = sch.map((s) => {
+    const own = s.runes.filter((r) => r.owned).length;
+    return '<div class="btn' + (s.id === school ? ' on' : '') + '" style="--sc:' + s.color + '">' + F.ic(SCHOOL[s.id].icon) + '<span>' + s.name + '</span>' +
+      '<span class="ct"><span class="num bb">' + own + '</span><span class="dim">/</span><span class="num dim">' + s.runes.length + '</span></span></div>';
+  }).join('');
+  const costHtml = (c) => c < 0 ? '<span class="t-m num c-good">+' + (-c) + '</span>' : '<span class="t-m num">' + c + '</span>';
+  const rows = sch.find((s) => s.id === school).runes.slice(0, 12);
+  document.getElementById('list').innerHTML = rows.map((r) => {
+    const sc = SCHOOL[school].color;
+    const line = r.owned
+      ? '<span class="c-good">' + r.text + '</span>' + (r.drawback ? '<span class="c-bad">' + r.drawback + '</span>' : '')
+      : F.ic('i-lock') + '<span class="dim">' + r.unlock + '</span>';
+    const mark = r.equipped ? '<span class="eq">' + F.ic('i-check') + 'Equipped</span>' : '';
+    return '<div class="lrow rrow' + (r.name === pick ? ' sel' : '') + (r.owned ? '' : ' lock') + '" style="--sc:' + sc + '">' +
+      '<div class="well cost">' + costHtml(r.cost) + '</div>' +
+      '<div class="plate disc">' + F.ic(r.owned ? 'i-' + r.icon : 'i-lock') + '</div>' +
+      '<div class="txt"><div class="l1"><span class="t-m">' + r.name + '</span>' + mark + '</div><div class="l2">' + line + '</div></div></div>';
+  }).join('');
+
+  const r = RUNE(pick), sc = SCHOOL[r.school];
+  const hand = A.runes.equipped.map((id) => RUNES.find((x) => x.id === id));
+  const used = A.runes.used, cap = A.runes.capacity;
+  const pips = [];
+  for (let i = 0; i < cap; i++) pips.push(i < used ? '<i class="fill"></i>' : i < used + r.cost ? '<i class="pre"></i>' : '<i class="free"></i>');
+  const card = (h) => '<div class="well hcard"><div class="sb fill" style="--c:' + SCHOOL[h.school].color + '"></div>' +
+    '<span class="cn">' + (h.cost < 0 ? '<span class="num bb c-good">+' + (-h.cost) + '</span>' : '<span class="num bb">' + h.cost + '</span>') + '</span>' +
+    '<div class="plate disc" style="--sc:' + SCHOOL[h.school].color + '">' + F.ic('i-' + h.icon) + '</div><span class="nm">' + h.name + '</span></div>';
+  document.getElementById('detail').innerHTML =
+    '<div class="ph"><span class="t-xl">' + r.name + '</span><div class="end">' +
+      '<span class="chip" style="color:' + sc.color + '">' + F.ic(sc.icon) + '<span>' + sc.name + '</span></span>' +
+      '<span class="chip ok-chip">' + F.ic('i-check') + '<span>Owned</span></span></div></div>' +
+    '<div class="groove"></div>' +
+    '<div class="well feat" style="--sc:' + sc.color + ';margin-top:16px">' +
+      '<div class="plate medal">' + F.ic('i-' + r.icon) + '</div>' +
+      '<div class="eff">' +
+        '<div class="er"><span class="lb">Cost</span><span class="t-xl num">' + r.cost + '</span><span class="dim">capacity</span></div>' +
+        '<div class="er"><span class="lb">Bonus</span><span class="t-l c-good">' + r.text.replace(/\.$/, '') + '</span></div>' +
+        '<div class="er"><span class="lb">Drawback</span><span class="t-l c-bad">' + r.drawback.replace(/\.$/, '') + '</span></div>' +
+        '<div class="er"><span class="lb">Unlock</span><span class="dim">' + r.unlock + '</span></div>' +
+      '</div></div>' +
+    '<div class="act" style="margin-top:20px"><div class="btn primary on"><span class="k">Space</span><span style="padding-left:40px">Equip</span></div>' +
+      '<div class="capnow"><span class="dim">Capacity</span><span class="t-l num">' + used + '</span>' + F.ic('arrow') + '<span class="t-l num c-acc">' + (used + r.cost) + '</span><span class="t-m dim">/</span><span class="t-l num dim">' + cap + '</span></div></div>' +
+    '<div class="groove" style="margin-top:22px"></div>' +
+    '<div class="sect" style="margin-top:16px"><span class="t-l">Hand</span><span class="dim">' + F.num(hand.length) + ' runes</span>' +
+      '<span class="end"><span class="t-m num c-ink">' + A.runes.free + '</span><span>free</span></span></div>' +
+    '<div class="pips" style="margin-top:10px">' + pips.join('') + '</div>' +
+    '<div class="hand" style="margin-top:16px">' + hand.map(card).join('') +
+      '<div class="well hcard ghost"><span class="cn"><span class="num bb">' + r.cost + '</span></span><div class="plate disc" style="--sc:' + sc.color + '">' + F.ic('i-' + r.icon) + '</div><span class="nm">' + r.name + '</span></div>' +
+      '<div class="well hcard empty">' + F.ic('i-crest', 'gh') + '</div></div>' +
+    '<div class="pf"><div class="btn sm" style="margin-left:auto">' + F.ic('clear') + '<span>Clear hand</span></div></div>';
+  bridge(document.querySelector('.lrow.sel'));
+})();
+</script>

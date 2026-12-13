@@ -1,0 +1,69 @@
+<!-- c03 Campaign map, screen 02: Settings. Settings is a panel that unfolds from the gear in the top right corner
+     (F10), over the map; the map and the chosen Adventure's Begin flag stay in view to its left. Sound first (the four
+     levels, Mute M, the frame-rate readout F2), the controls under it. Master is being dragged. In a run the same panel
+     unfolds from the gear of the in-run menu, in the same corner, over the battlefield. -->
+<style>
+.c3-set { right: 24px; top: 116px; width: 600px; height: 816px; padding: 0 22px 20px; z-index: 8; }
+.c3-set::before { content: ''; position: absolute; right: 38px; top: -9px; width: 18px; height: 18px; transform: rotate(45deg); background: var(--body) 0 0 / 512px;
+  border-left: 1px solid var(--shadow); border-top: 1px solid var(--shadow); box-shadow: inset 1px 1px 0 var(--edge-hi); }
+.c3-set .hd { height: 64px; display: flex; align-items: center; gap: 12px; }
+.c3-set .sec { margin-top: 6px; }
+.c3-set .cap { height: 32px; display: flex; align-items: center; gap: 10px; color: var(--ink-2); }
+.c3-set .box { padding: 6px 16px; }
+.sl { height: 44px; display: grid; grid-template-columns: 112px 1fr 56px; align-items: center; gap: 16px; }
+.sl .bar { height: 10px; overflow: visible; }
+.sl .thumb { position: absolute; top: 50%; width: 24px; height: 24px; margin: -12px 0 0 -12px; border-radius: 50%; background: var(--face) 0 0 / 256px;
+  box-shadow: 0 0 0 1px var(--shadow), inset 0 1px 0 rgba(255, 255, 255, 0.25), 0 2px 4px rgba(0, 0, 0, 0.6); }
+.sl.drag .thumb { box-shadow: 0 0 0 1px var(--shadow), 0 0 0 3px rgba(var(--accent-rgb), 0.9), 0 0 14px rgba(var(--accent-rgb), 0.7); }
+.sl .v { text-align: right; }
+.tg { height: 44px; display: flex; align-items: center; gap: 12px; }
+.sw { position: relative; width: 56px; height: 28px; border-radius: 14px; margin-left: auto; }
+.sw .knob { position: absolute; left: 3px; top: 3px; width: 22px; height: 22px; border-radius: 50%; background: var(--face) 0 0 / 256px; box-shadow: 0 0 0 1px var(--shadow), inset 0 1px 0 rgba(255, 255, 255, 0.2); }
+.ctl { display: flex; flex-direction: column; gap: 2px; }
+.cr { height: 32px; display: grid; grid-template-columns: 268px 1fr; align-items: center; }
+.cr .keys { display: flex; align-items: center; gap: 5px; color: var(--ink-2); white-space: nowrap; }
+.cr .keys .kcap { min-width: 30px; }
+.vbub { position: absolute; left: 0; top: -44px; transform: translateX(-50%); height: 32px; padding: 0 10px; display: grid; place-items: center; }
+.c3-flag8 { left: 870px; top: 226px; }
+.stage[data-open=settings] .c3-h.right { display: none; }
+.c3-flag8::before { left: 292px; bottom: -8px; top: auto; border-right: 1px solid var(--shadow); border-bottom: 1px solid var(--shadow); }
+.c3-gear .btn.on { color: var(--accent-hi); }
+.stage .note { z-index: 40; }
+</style>
+<script>window.C3 = { view: [1, 0, 0], sel: 8 };</script>
+<!--#include c03-data-->
+<div class="stage" data-skin="graphite" data-open="settings">
+<!--#include c03-map-->
+
+  <div class="plate c3-flag c3-flag8" data-box="begin flag">
+    <span class="t-m">Adventure <span class="num">8</span></span>
+    <div class="btn primary"><span class="k">Enter</span>Begin</div>
+  </div>
+
+  <div class="plate abs c3-set" data-box="settings panel">
+    <div class="hd"><svg class="ic s28 c-acc"><use href="#i-gear"/></svg><span class="t-l">Settings</span><span class="kcap" style="margin-left:auto">F10</span><div class="btn sm sq"><svg class="ic"><use href="#clear"/></svg></div></div>
+    <div class="cap"><span>Sound</span></div>
+    <div class="well box" id="sound"></div>
+    <div class="well box" style="margin-top:10px" id="toggles"></div>
+    <div class="cap" style="margin-top:12px"><span>Controls</span></div>
+    <div class="well box ctl" id="ctl"></div>
+  </div>
+  <svg class="cursor" style="left:1690px;top:250px" viewBox="0 0 18 24"><use href="#i-cursor"/></svg>
+  <div class="note" style="left:24px;top:952px"><b>1</b>In a run: the same panel, from the in-run menu's gear</div>
+</div>
+<script>
+(() => {
+  const S = D.settings;
+  document.getElementById('c3-gear').classList.add('on');
+  document.getElementById('sound').innerHTML = S.sound.map((x, i) => `<div class="sl${i === 0 ? ' drag' : ''}"><span class="b">${x.name}</span>
+    <div class="bar"><div class="fill" style="width:${x.value}%"></div><span class="thumb" style="left:${x.value}%"></span>${i === 0 ? `<span class="well vbub" style="left:${x.value}%"><span class="num bb">${x.value}</span></span>` : ''}</div>
+    <span class="v num t-m">${x.value}</span></div>`).join('');
+  document.getElementById('toggles').innerHTML = S.toggles.map((t) => `<div class="tg"><span class="b">${t.name}</span><span class="kcap">${t.key}</span><span class="dim" style="margin-left:12px">${t.on ? 'On' : 'Off'}</span><span class="well sw"><span class="knob"></span></span></div>`).join('');
+  const keys = (k) => {
+    if (k === 'WASD, screen edge') return '<span class="kcap">W</span><span class="kcap">A</span><span class="kcap">S</span><span class="kcap">D</span><span style="margin-left:4px">screen edge</span>';
+    if (/^[0-9A-Z]( [0-9A-Z])+$/.test(k)) return k.split(' ').map((c) => `<span class="kcap">${c}</span>`).join('');
+    return `<span class="kcap">${k}</span>`;
+  };
+  document.getElementById('ctl').innerHTML = S.controls.map(([k, what]) => `<div class="cr"><span class="keys">${keys(k)}</span><span>${what}</span></div>`).join('');
+})();
+</script>

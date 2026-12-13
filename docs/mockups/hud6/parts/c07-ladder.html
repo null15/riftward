@@ -1,0 +1,78 @@
+<!-- c07 ladder: the band under the line-up on the Adventure screen (and behind Settings): the world, the strip of
+     tier plates I to X (the chosen one raised; arrows move it) and the chosen Adventure's 25 waves, filled to the
+     account's best wave on it. -->
+<style>
+.tiers { display: grid; grid-template-columns: repeat(10, 1fr); gap: 8px; margin-top: 10px; }
+.tier { position: relative; height: 168px; padding: 10px 8px 10px; border-radius: 5px; display: flex; flex-direction: column; align-items: center; gap: 8px;
+  background: var(--face) 0 0 / 256px; border: 1px solid var(--edge);
+  box-shadow: 0 0 0 1px var(--shadow), inset 0 1px 0 rgba(255, 255, 255, 0.12), inset 0 -2px 0 rgba(0, 0, 0, 0.3); }
+.tier .nu { font: 600 30px/1.1 var(--f-disp); }
+.tier .st { position: absolute; right: 6px; top: 6px; width: 20px; height: 20px; }
+.tier .pip5 { gap: 4px; margin-top: 2px; }
+.tier .pip5 i { width: 9px; height: 9px; }
+.tier .hp { font: 600 19px/1.3 var(--f-text); color: var(--ink-2); }
+.tier .bw { width: 100%; height: 8px; margin-top: auto; }
+.tier .rw { font: 600 19px/1.2 var(--f-text); }
+.tier.done .nu { color: var(--ink); }
+.tier.lock { background: var(--well) 0 0 / 256px; border-color: rgba(93, 104, 116, 0.5); }
+.tier.lock .nu, .tier.lock .hp, .tier.lock .rw { color: var(--ink-3); }
+.tier.sel { border-color: var(--accent-hi); transform: translateY(-6px);
+  background: url(tex/grain.webp) 0 0 / 256px, linear-gradient(180deg, rgba(var(--accent-rgb), 0.3), rgba(var(--accent-rgb), 0.08)), var(--face) 0 0 / 256px;
+  background-blend-mode: overlay, normal, normal;
+  box-shadow: 0 0 0 1px var(--shadow), 0 0 0 3px rgba(var(--accent-rgb), 0.5), 0 0 22px rgba(var(--accent-rgb), 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.2); }
+.tier.sel .nu { color: var(--accent-hi); }
+.tl { position: relative; margin-top: 22px; height: 168px; }
+.tl .cells { position: absolute; left: 0; right: 0; top: 84px; display: grid; grid-template-columns: repeat(25, 1fr); gap: 4px; }
+.tl .cell { height: 34px; border-radius: 3px; background: var(--well) 0 0 / 256px; box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.85), 0 1px 0 rgba(255, 255, 255, 0.06); }
+.tl .cell.held { background: url(tex/grain.webp) 0 0 / 256px, rgba(var(--accent-rgb), 0.55); background-blend-mode: overlay; box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25); }
+.tl .cell.elite { box-shadow: inset 0 0 0 2px var(--warn); }
+.tl .cell.boss { box-shadow: inset 0 0 0 2px var(--bad); }
+.tl .cell.final { box-shadow: inset 0 0 0 2px #c79bff, 0 0 10px rgba(199, 155, 255, 0.5); }
+.tl .mk { position: absolute; top: 48px; width: 28px; height: 28px; transform: translateX(-50%); }
+.tl .no { position: absolute; top: 126px; transform: translateX(-50%); font: 600 19px/1.3 var(--f-text); color: var(--ink-2); }
+.tl .best { position: absolute; top: 104px; transform: translateX(-100%); display: flex; align-items: center; gap: 6px; color: var(--accent-hi); font: 600 19px/1.3 var(--f-text); white-space: nowrap; }
+.tl .best::after { content: ''; width: 2px; height: 26px; margin-top: -30px; background: url(tex/grain.webp) 0 0 / 256px, var(--accent-hi); background-blend-mode: overlay; }
+.legend { display: flex; gap: 18px; margin-left: auto; color: var(--ink-2); }
+.legend span { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+</style>
+  <div class="plate abs zl" data-box="ladder" style="padding:12px 20px 16px">
+    <div class="zh">
+      <span class="cap16">World</span><span class="t-l">The Crossroads</span>
+      <span class="chip"><span class="dim">Field</span><span class="num">17 x 12</span></span>
+      <span class="chip"><span class="dim">Road</span><span class="num">43</span></span>
+      <span class="chip"><span class="dim">Hero ground</span><span class="num">104</span></span>
+      <span class="legend"><span><span class="pip5"><i class="on"></i></span>Affix</span><span><span class="bar" style="width:34px;height:8px"><span class="fill" style="width:70%;--c:var(--accent)"></span></span>Best wave</span></span>
+    </div>
+    <div class="tiers" id="tiers"></div>
+    <div class="tl" id="tl"></div>
+  </div>
+
+<script>
+(() => {
+  const { ROM, ic } = C7;
+  const chosen = 8;
+  document.getElementById('tiers').innerHTML = D.ladder.map((t) => {
+    const cls = t.state === 'cleared' ? 'done' : t.state === 'locked' ? 'lock' : 'open';
+    const st = t.state === 'cleared' ? ic('i-check', 'st c-good') : t.state === 'locked' ? ic('i-lock', 'st dim3') : ic('i-play', 'st c-acc');
+    const pips = [0, 1, 2, 3, 4].map((k) => `<i class="${k < t.affixes ? 'on' : ''}"></i>`).join('');
+    const bw = t.bestWave ? `<div class="bar bw"><div class="fill" style="width:${4 * t.bestWave}%;--c:${t.state === 'cleared' ? 'var(--good)' : 'var(--accent)'}"></div></div>` : '<div class="bar bw"></div>';
+    const rw = t.runs ? `<span class="rw"><span class="num">${t.wins}</span><span class="dim3"> / </span><span class="num dim">${t.runs}</span></span>` : '<span class="rw">None</span>';
+    return `<div class="tier ${cls}${t.tier === chosen ? ' sel' : ''}">${st}<span class="nu">${ROM[t.tier - 1]}</span>
+      <span class="pip5">${pips}</span><span class="hp num">×${t.hp.toFixed(2)}</span>${rw}${bw}</div>`;
+  }).join('');
+  const lad = D.ladder[chosen - 1];
+  const x = (w) => `calc(${(w - 0.5) / 25 * 100}% + ${0}px)`;
+  let cells = '';
+  for (let w = 1; w <= 25; w++) {
+    const k = w === 25 ? ' final' : [10, 20].includes(w) ? ' boss' : [5, 15].includes(w) ? ' elite' : '';
+    cells += `<div class="cell${w <= lad.bestWave ? ' held' : ''}${k}"></div>`;
+  }
+  const mk = [[5, 'elite', 'c-warn'], [15, 'elite', 'c-warn'], [10, 'i-skull', 'c-bad'], [20, 'i-skull', 'c-bad'], [25, 'i-crest', 'at-arcane']]
+    .map(([w, i, c]) => `<svg class="ic mk drop ${c}" style="left:${x(w)}"><use href="#${i}"/></svg>`).join('');
+  const nos = [1, 5, 10, 15, 20, 25].map((w) => `<span class="no num" style="left:${x(w)}">${w}</span>`).join('');
+  document.getElementById('tl').innerHTML = `
+    <div class="row" style="gap:16px;height:30px"><span class="t-m">Waves</span>
+      <span class="legend" style="margin-left:16px"><span>${ic('elite', 'c-warn s20')}Elite</span><span>${ic('i-skull', 'c-bad s20')}Boss</span><span>${ic('i-crest', 'at-arcane s20')}Final boss</span></span></div>
+    ${mk}<div class="cells">${cells}</div>${nos}`;
+})();
+</script>

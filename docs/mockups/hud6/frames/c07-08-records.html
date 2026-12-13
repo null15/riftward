@@ -1,0 +1,102 @@
+<!-- c07-08 Records. Records start from a hero: every plate in the line-up shows her wins and kills, and a click (or
+     Q and E) picks one; here Juno. Under the line-up: her numbers, then the recent runs she was in (17 of the last
+     20), her level and damage in each, MVP when she topped it; at the foot, the account's record on each Adventure.
+     Beside the stack, the lifetime totals. -->
+<style>
+.rcz { padding: 12px 20px 14px; }
+.hh { display: flex; align-items: center; gap: 12px; height: 56px; }
+.hh .hd { width: 46px; height: 54px; }
+.hh .st { display: flex; align-items: baseline; gap: 6px; white-space: nowrap; }
+.hh .st .v { font: 700 23px/1.2 var(--f-text); }
+.runs { margin-top: 10px; }
+.runs .th, .runs .tr { display: grid; grid-template-columns: 52px 84px 150px 90px 84px 60px 132px 1fr; align-items: center; gap: 8px; padding: 0 12px; }
+.runs .th { height: 28px; color: var(--ink-3); font: 600 16px/1.25 var(--f-text); }
+.runs .th span, .runs .tr > span { white-space: nowrap; }
+.runs .tr { height: 42px; margin-top: 4px; }
+.runs .r { text-align: right; }
+.runs .nu { font: 600 23px/1.2 var(--f-disp); }
+.runs .team { display: flex; gap: 4px; justify-content: flex-end; }
+.runs .team .hd { width: 30px; height: 36px; }
+.runs .team .hd.me { box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.7), 0 0 0 2px var(--accent), 0 0 8px rgba(var(--accent-rgb), 0.6); }
+.res { display: inline-flex; align-items: center; gap: 6px; }
+.res .ic { width: 20px; height: 20px; }
+.mvp { display: inline-flex; align-items: center; gap: 4px; height: 26px; padding: 0 8px; border-radius: 4px; color: #2a1d05; font: 700 16px/1.2 var(--f-text);
+  background: url(tex/grain.webp) 0 0 / 256px, var(--gold); background-blend-mode: overlay; }
+.adv { display: grid; grid-template-columns: 96px repeat(10, minmax(0, 1fr)); gap: 6px; margin-top: 12px; align-items: stretch; }
+.adv .lb { display: flex; flex-direction: column; justify-content: center; gap: 0; color: var(--ink-3); font: 600 16px/1.25 var(--f-text); white-space: nowrap; }
+.adv .w { height: 118px; padding: 6px 4px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0; }
+.adv .w .nu { font: 600 23px/1.2 var(--f-disp); }
+.adv .w .b2 { font: 600 19px/1.3 var(--f-text); white-space: nowrap; }
+.adv .lb span { height: 24.7px; display: flex; align-items: center; }
+.adv .lb span:first-child { height: 27.6px; }
+.adv .w .ic { width: 24px; height: 24px; margin-top: 8px; }
+.adv .w.lock { opacity: 0.5; }
+.life { padding: 12px 16px 14px; }
+.lg { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 10px; margin-top: 6px; }
+.lg .c { height: 44px; padding: 0 12px; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.lg .c .l { color: var(--ink-2); white-space: nowrap; }
+.lg .c .v { font: 700 23px/1.2 var(--f-text); white-space: nowrap; }
+.lg .c.wide { grid-column: span 2; }
+</style>
+<div class="stage" data-tab="records">
+  <img class="bg c7-bg" src="art/world.jpg" alt="">
+  <div class="c7-light"></div><div class="c7-vig"></div><div class="c7-shade"></div>
+<!--#include c07-base-->
+<!--#include c07-lineup-->
+  <div class="stk" data-box="stack"></div>
+
+  <div class="plate abs zl rcz" data-box="hero record">
+    <div class="hh" id="hh"></div>
+    <div class="runs" id="runs"></div>
+    <div class="adv" id="adv"></div>
+  </div>
+
+  <div class="plate abs zs life" data-box="lifetime">
+    <div class="row" style="height:40px;gap:10px"><span class="t-l">Lifetime</span><span class="dim" style="margin-left:auto">All heroes</span></div>
+    <div class="lg" id="lg"></div>
+  </div>
+  <svg class="cursor" style="left:452px;top:300px"><use href="#i-cursor"/></svg>
+</div>
+<script>
+(() => {
+  const { ROM, n, clock, ic, plates, stack } = C7;
+  plates('records', { pick: 'juno' });
+  stack('Records', 8);
+  const h = D.heroes.find((x) => x.id === 'juno');
+  document.getElementById('hh').innerHTML = `
+    <span class="hd h-juno"></span>
+    <div class="col" style="gap:0"><span class="t-l">${h.name}</span></div>
+    <span class="chip at-piercing">${ic('at-piercing')}${h.atName}</span><span class="row" style="gap:4px"><span class="kcap">Q</span><span class="kcap">E</span></span>
+    <span class="row" style="margin-left:auto;gap:22px">
+      <span class="st"><span class="dim">Damage</span><span class="v num">${n(h.damage)}</span></span>
+      <span class="st"><span class="dim">Best level</span><span class="v num">${h.best}</span></span>
+      <span class="st"><span class="dim">MVP</span><span class="v num c-gold">${h.mvps}</span></span>
+      <span class="st"><span class="dim">Won</span><span class="v num">${Math.round(100 * h.wins / h.runs)}%</span></span>
+    </span>`;
+  /* Her runs, newest first: the run's number counts back from 32. */
+  const mine = D.history.map((r, i) => ({ ...r, no: D.stats.runs - i })).filter((r) => r.heroes.some((x) => x.heroId === 'juno'));
+  const rows = mine.slice(0, 4).map((r) => {
+    const me = r.heroes.find((x) => x.heroId === 'juno'), top = r.heroes[0].heroId === 'juno';
+    const res = r.won ? `<span class="res c-good">${ic('i-check')}Held</span>` : `<span class="res c-bad">${ic('i-heart')}Fell, wave <span class="num">${r.waves + 1}</span></span>`;
+    return `<div class="well tr"><span class="num dim">${r.no}</span><span class="nu">${ROM[r.tier - 1]}</span>${res}
+      <span class="r"><span class="num">${n(r.kills)}</span></span><span class="r"><span class="num">${C7.clock(r.seconds)}</span></span>
+      <span class="r"><span class="num">${me.level}</span></span><span class="r">${top ? `<span class="mvp" style="margin-right:6px">MVP</span>` : ''}<span class="num b${top ? ' c-gold' : ''}">${n(me.damage)}</span></span>
+      <span class="team">${r.heroes.map((x) => `<span class="hd h-${x.heroId}${x.heroId === 'juno' ? ' me' : ''}"></span>`).join('')}</span></div>`;
+  }).join('');
+  document.getElementById('runs').innerHTML = `
+    <div class="th"><span>Run</span><span>Adventure</span><span>Result</span><span class="r">Kills</span><span class="r">Time</span><span class="r">Level</span><span class="r">Her damage</span><span class="r">Team, by damage</span></div>
+    ${rows}`;
+  /* The account's record on each Adventure: wins of runs, fastest win. */
+  document.getElementById('adv').innerHTML = `<div class="lb"><span>Adventure</span><span>Wins / runs</span><span>Best wave</span><span>Fastest win</span></div>` +
+    D.ladder.map((t) => t.state === 'locked' ? `<div class="well w lock"><span class="nu">${ROM[t.tier - 1]}</span>${ic('i-lock', 'dim3')}</div>` : `<div class="well w"><span class="nu">${ROM[t.tier - 1]}</span>
+      <span class="b2">${t.runs ? `<span class="num">${t.wins}</span><span class="dim"> / </span><span class="num dim">${t.runs}</span>` : '<span class="dim">None</span>'}</span>
+      <span class="b2">${t.runs ? `<span class="num">${t.bestWave}</span>` : '<span class="dim">None</span>'}</span>
+      <span class="b2">${t.fastestWin ? `<span class="num">${clock(t.fastestWin)}</span>` : '<span class="dim">None</span>'}</span></div>`).join('');
+  const s = D.stats, hrs = Math.floor(s.seconds / 3600), mins = Math.floor(s.seconds % 3600 / 60);
+  const cells = [['Runs', s.runs], ['Wins', s.wins], ['Waves', s.waves], ['Best wave', s.bestWave], ['Kills', s.kills], ['Most in a run', s.bestKills],
+    ['Damage', s.damage], ['Gold', s.goldEarned], ['Leaks', s.leaks], ['Levels trained', s.levelsTrained], ['Items dropped', s.itemsDropped], ['Merged', s.itemsMerged],
+    ['Contracts won', s.contractsWon], ['Failed', s.contractsFailed]];
+  document.getElementById('lg').innerHTML = cells.map(([l, v]) => `<div class="well c"><span class="l">${l}</span><span class="v num">${n(v)}</span></div>`).join('') +
+    `<div class="well c wide"><span class="l">Time played</span><span class="v"><span class="num">${hrs}</span> h <span class="num">${mins}</span> m</span></div>`;
+})();
+</script>

@@ -1,0 +1,102 @@
+<!-- c02 Home of tiles, frame 07: the Prestige page (tile 4). Five star tiles across the top: each star's +2 rune
+     capacity and the runes it unlocks (from the runes' "Earn prestige star N" unlocks); star 1 earned, star 2 next.
+     Below: what prestige needs (clear Adventure 5: done, 7 cleared), what it resets, what it keeps, with this account's
+     numbers, and the button. It asks for a second press within 3 seconds: shown armed, the pointer on it. -->
+<!--#include c02-style-->
+<style>
+.stars { left: 96px; top: 108px; width: 1728px; height: 570px; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 16px; }
+.st { position: relative; padding: 16px 18px 18px; display: flex; flex-direction: column; gap: 12px; }
+.st .top { display: flex; align-items: center; gap: 14px; height: 72px; flex: none; }
+.st .c2-star { width: 72px; height: 72px; flex: none; }
+.st .state { font-weight: 600; }
+.st.earned .state { color: var(--gold); }
+.st.next { box-shadow: inset 0 0 0 1px rgba(var(--accent-rgb), 0.85), inset 0 1px 0 rgba(255, 255, 255, 0.12), 0 0 0 1px var(--shadow), 0 0 28px rgba(var(--accent-rgb), 0.3), 0 8px 22px rgba(0, 0, 0, 0.55); }
+.st.next .state { color: var(--accent); }
+.st.later .state { color: var(--ink-3); }
+.st .capl { display: flex; align-items: center; gap: 8px; height: 44px; padding: 0 14px; flex: none; }
+.st .cards { display: flex; flex-direction: column; gap: 10px; }
+.st .foot { margin-top: auto; display: flex; align-items: center; gap: 10px; height: 56px; padding: 0 14px; flex: none; }
+.st .foot .t-l { margin-left: auto; }
+.st.next .foot .t-l { color: var(--good); }
+
+.reset, .keep, .act { top: 694px; height: 358px; padding: 16px 20px 20px; display: flex; flex-direction: column; gap: 12px; }
+.reset { left: 96px; width: 560px; } .keep { left: 672px; width: 560px; } .act { left: 1248px; width: 576px; }
+.hd2 { display: flex; align-items: center; gap: 10px; height: 40px; flex: none; }
+.hd2 .ic { width: 28px; height: 28px; }
+.line { display: flex; align-items: center; gap: 12px; height: 50px; padding: 0 14px; flex: none; }
+.line .ic { width: 24px; height: 24px; color: var(--good); }
+.line .v { margin-left: auto; }
+.reset .line { height: 46px; }
+.reset .line .ic { color: var(--ink-3); width: 20px; height: 20px; }
+.reset .line .to { width: 64px; text-align: right; }
+.reset .line.bad { box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.75), inset 3px 0 0 var(--bad); }
+.reset .line.good { box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.75), inset 3px 0 0 var(--good); }
+.keep .line { height: 46px; }
+.c2-star.big { width: 92px; height: 92px; flex: none; }
+.armed { height: 96px; margin-top: auto; flex-direction: column; gap: 0; overflow: hidden; font: 600 30px/1.2 var(--f-disp); color: var(--ink); flex: none;
+  border-color: var(--warn); box-shadow: 0 0 0 1px var(--shadow), inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 0 22px rgba(255, 178, 74, 0.45), inset 0 0 18px rgba(255, 178, 74, 0.18); }
+.armed .drain { position: absolute; left: 0; bottom: 0; height: 6px; width: 62%; --c: var(--warn); }
+.armed .sub { font: 500 19px/1.3 var(--f-text); color: var(--ink-2); }
+</style>
+<div class="stage" data-skin="graphite">
+  <img class="bg c2-bg" src="art/world.jpg" alt="">
+  <div class="c2-scrim"></div>
+
+  <div class="c2-head" data-box="head">
+    <div class="btn c2-back"><span class="kcap">Esc</span><svg class="ic flip"><use href="#arrow"/></svg>Back</div>
+    <div class="ttl"><svg class="ic"><use href="#i-star"/></svg><span class="t-xl sh">Prestige</span></div>
+  </div>
+
+  <div class="abs stars" data-box="stars" id="stars"></div>
+
+  <div class="plate abs reset" data-box="changes">
+    <div class="hd2"><svg class="ic c-bad"><use href="#i-reroll"/></svg><span class="t-l">Resets and gains</span><span class="grow"></span><span class="dim">Now</span><span class="dim" style="width:96px;text-align:right">After</span></div>
+    <div class="well line bad"><span>Adventures cleared</span><span class="v t-m num">7</span><svg class="ic s20"><use href="#arrow"/></svg><span class="to t-m num c-bad">0</span></div>
+    <div class="well line bad"><span>Open Adventure</span><span class="v t-m num">8</span><svg class="ic s20"><use href="#arrow"/></svg><span class="to t-m num c-bad">1</span></div>
+    <div class="well line good"><span>Prestige stars</span><span class="v t-m num">1</span><svg class="ic s20"><use href="#arrow"/></svg><span class="to t-m num c-gold">2</span></div>
+    <div class="well line good"><span>Rune capacity</span><span class="v t-m num">12</span><svg class="ic s20"><use href="#arrow"/></svg><span class="to t-m num c-good">14</span></div>
+    <div class="well line good"><span>Runes owned</span><span class="v t-m num">57</span><svg class="ic s20"><use href="#arrow"/></svg><span class="to t-m num c-good">59</span></div>
+  </div>
+
+  <div class="plate abs keep" data-box="keeps">
+    <div class="hd2"><svg class="ic c-good"><use href="#i-shield"/></svg><span class="t-l">Keeps</span></div>
+    <div class="well line"><svg class="ic"><use href="#i-xp"/></svg><span>Level and XP</span><span class="v"><span class="b">Level <span class="num">21</span></span><span class="dim">, <span class="num">19,930</span> XP</span></span></div>
+    <div class="well line"><svg class="ic"><use href="#i-flag"/></svg><span>Heroes</span><span class="v"><span class="num b">9</span> <span class="dim">of</span> <span class="num">9</span></span></div>
+    <div class="well line"><svg class="ic"><use href="#i-crest"/></svg><span>Runes and the hand</span><span class="v"><span class="num b">8</span> <span class="dim">in hand</span></span></div>
+    <div class="well line"><svg class="ic"><use href="#i-scroll"/></svg><span>Records and history</span><span class="v"><span class="num b">32</span> <span class="dim">runs</span></span></div>
+    <div class="well line"><svg class="ic"><use href="#i-portal"/></svg><span>Runes a clear unlocked</span><span class="v"><span class="dim">up to Adventure</span> <span class="num b">7</span></span></div>
+  </div>
+
+  <div class="plate abs act" data-box="action">
+    <div class="hd2"><span class="t-l">Take star <span class="num">2</span></span></div>
+    <div class="well line"><svg class="ic"><use href="#i-check"/></svg><span>Needs: clear Adventure <span class="num">5</span></span><span class="v c-good b">Done, <span class="num">7</span> cleared</span></div>
+    <div class="row" style="gap:18px;flex:1">
+      <div class="c2-star next big"><svg class="ic"><use href="#i-star"/></svg></div>
+      <div class="col" style="gap:2px"><span class="t-l">Star <span class="num">2</span> of <span class="num">5</span></span><span class="dim">Asks twice, <span class="num">3</span> s apart at most</span></div>
+    </div>
+    <div class="btn armed"><span>Press again to prestige</span><span class="sub">Adventures restart at <span class="num">1</span></span><div class="drain fill"></div></div>
+  </div>
+
+  <svg class="cursor" style="left:1740px;top:984px" viewBox="0 0 18 24"><use href="#i-cursor"/></svg>
+</div>
+<!--#include c02-data-->
+<!--#include c02-lib-->
+<script>
+(() => {
+  const n = D.prestige.stars;
+  const tiles = [];
+  for (let k = 1; k <= D.prestige.maxStars; k++) {
+    const runes = D.runes.all.filter((r) => r.unlock === `Earn prestige star ${k}.`);
+    const state = k <= n ? 'earned' : k === n + 1 ? 'next' : 'later';
+    const label = state === 'earned' ? 'Earned' : state === 'next' ? 'Next' : 'Later';
+    tiles.push(`<div class="plate st ${state}">
+      <div class="top"><div class="c2-star ${state === 'earned' ? 'on' : state === 'next' ? 'next' : ''}">${ic('i-star')}</div>
+        <div class="col"><span class="t-l">Star <span class="num">${k}</span></span><span class="state">${label}</span></div></div>
+      <div class="well capl"><svg class="ic s20 c-good"><use href="#up"/></svg><span class="t-m c-good">+2 rune capacity</span></div>
+      <div class="cards">${runes.map((r) => runeCard({ ...r, owned: true })).join('')}</div>
+      <div class="well foot"><span class="dim">${state === 'earned' ? 'Capacity now' : 'Capacity at level 21'}</span><span class="t-l num">${10 + 2 * Math.max(k, n)}</span></div>
+    </div>`);
+  }
+  document.getElementById('stars').innerHTML = tiles.join('');
+})();
+</script>

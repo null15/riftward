@@ -776,6 +776,11 @@ keeps the sound without the wipe.
 Effects and Voices sliders, Mute (M) and the frame-rate readout (F2), and the
 controls. Opened from the in-run menu it returns to that menu.
 
+**Redesign under way (OPEN, ask A54, 2026-12-13):** the owner asked for a complete overhaul of
+Settings and the camp's five tabs, with no Kaede key art behind them. Ten concepts that each work
+differently are in `docs/mockups/hud6` (README there) for the owner to pick from; until then the camp
+below stands.
+
 **The camp** (`src/ui/hud/Hub.tsx`, ask A31) is what Play opens, before any
 run: five tabs over the dimmed key art, the account chip (level diamond,
 title, XP bar, stars) at the top right, and a footer with the chosen

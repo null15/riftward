@@ -1,0 +1,146 @@
+<!-- c10 Dashboard: what every frame shares. The backdrop (the island, blurred and dimmed), the widget chrome (a
+     title strip with the widget's key, its name, its live headline and the expand or fold button), the rail of mini
+     widgets and the helpers that draw a rune, a timeline, the affix pips and a hero's head from the data part. -->
+<!--#include c10-data-->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="c10-expand" viewBox="0 0 24 24"><path d="M3 3h8v2.6H7.4l4.3 4.3-1.8 1.8-4.3-4.3V11H3zM21 21h-8v-2.6h3.6l-4.3-4.3 1.8-1.8 4.3 4.3V13H21z"/></symbol>
+  <symbol id="c10-fold" viewBox="0 0 24 24"><path d="M11 11H3V8.4h3.6L2.3 4.1l1.8-1.8 4.3 4.3V3H11zM13 13h8v2.6h-3.6l4.3 4.3-1.8 1.8-4.3-4.3V21H13z"/></symbol>
+  <symbol id="c10-grid" viewBox="0 0 24 24"><path d="M2 2h9v11H2zM13 2h9v6h-9zM13 10h9v12h-9zM2 15h9v7H2z"/></symbol>
+  <symbol id="c10-down" viewBox="0 0 24 24"><path d="M12 20l8-9h-5.2V4H9.2v7H4z"/></symbol>
+  <symbol id="c10-chev" viewBox="0 0 24 24"><path d="M8.6 4.6L10.4 2.8 19.6 12l-9.2 9.2-1.8-1.8 7.4-7.4z"/></symbol>
+  <symbol id="c10-plus" viewBox="0 0 24 24"><path d="M10.6 3h2.8v7.6H21v2.8h-7.6V21h-2.8v-7.6H3v-2.8h7.6z"/></symbol>
+</svg>
+<style>
+.stage { --gap: 20px; --xpc: var(--xp); --threat: var(--warn); }
+.stage > img.bg { filter: blur(9px) brightness(0.62) saturate(0.7); transform: scale(1.04); }
+.c10-scrim { position: absolute; inset: 0; z-index: 0; background: url(tex/grain.webp) 0 0 / 256px, #080b0f; background-blend-mode: overlay; opacity: 0.58; }
+.stage > .plate, .stage > .abs { z-index: 1; }
+
+/* ---------- top strip ---------- */
+.c10-top { left: 0; top: 0; width: 1920px; height: 72px; border-radius: 0; border-width: 0 0 1px; padding: 0 20px 0 24px; display: flex; align-items: center; gap: 18px; }
+.c10-top .crumb { display: flex; align-items: center; gap: 10px; }
+.c10-top .crumb .ic { width: 26px; height: 26px; }
+.c10-top .crumb .sep { width: 20px; height: 20px; color: var(--ink-3); }
+.c10-top .keys { margin-left: auto; display: flex; align-items: center; gap: 22px; color: var(--ink-2); }
+.c10-top .keys > span { display: flex; align-items: center; gap: 6px; }
+.kcap .ic { width: 16px; height: 16px; }
+.achip { height: 56px; padding: 0 14px 0 6px; gap: 12px; justify-content: flex-start; }
+.achip .lv { width: 44px; height: 44px; display: grid; place-items: center; }
+.achip .bar { width: 150px; height: 8px; }
+.achip .gear { width: 26px; height: 26px; color: var(--ink-2); }
+.achip.on .gear { color: var(--accent-hi); }
+
+/* ---------- widget chrome ---------- */
+.wg { display: flex; flex-direction: column; }
+.wg > .wh { flex: none; height: 56px; display: flex; align-items: center; gap: 12px; padding: 0 8px 0 14px; border-radius: 5px 5px 0 0;
+  background: var(--strip) 0 0 / 512px 100%; box-shadow: inset 0 -1px 0 rgba(0, 0, 0, 0.75), 0 1px 0 rgba(255, 255, 255, 0.06); }
+.wg > .wh .name { font: 600 30px/1.15 var(--f-disp); }
+.wg > .wh .head { margin-left: auto; display: flex; align-items: center; gap: 10px; }
+.wg > .wh .xbtn .ic { width: 20px; height: 20px; }
+.wg > .wb { flex: 1; min-height: 0; position: relative; padding: 16px 20px 20px; }
+.wg.hot { box-shadow: inset 0 0 0 1px rgba(var(--accent-rgb), 0.7), 0 0 0 2px var(--accent), 0 0 30px rgba(var(--accent-rgb), 0.35), 0 8px 22px rgba(0, 0, 0, 0.55); }
+.wg.hot > .wh .name { color: var(--accent-hi); }
+.wg.big > .wh { height: 64px; }
+.lbl { color: var(--ink-2); }
+.cap { color: var(--ink-3); font: 600 16px/1.25 var(--f-text); }
+
+/* ---------- an expanded widget: the same chrome, grown over the grid; Fold (Esc) where Expand was ---------- */
+.xw { left: 40px; top: 88px; width: 1520px; height: 952px; }
+.xw > .wh { height: 64px; padding-left: 16px; }
+.xw > .wh .name { font: 600 44px/52px var(--f-disp); }
+.xw > .wb { padding: 16px 20px 18px; }
+.fold { padding: 0 14px 0 40px; }
+.fold .ic { width: 20px; height: 20px; }
+
+/* ---------- small parts ---------- */
+.dia { width: 14px; height: 14px; transform: rotate(45deg); border-radius: 2px; flex: none; }
+.dia.off { background: var(--well) 0 0 / 256px; box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.9), 0 0 0 1px rgba(255, 255, 255, 0.06); }
+.pips { display: flex; gap: 10px; align-items: center; padding: 0 3px; }
+.seg { display: flex; gap: 4px; }
+.seg > i { flex: 1; height: 12px; border-radius: 2px; }
+.seg > i.off { background: var(--well) 0 0 / 256px; box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.9), 0 1px 0 rgba(255, 255, 255, 0.06); }
+.tile { padding: 10px 14px; display: flex; flex-direction: column; justify-content: center; gap: 2px; }
+.tile .v { font: 600 30px/1.15 var(--f-disp); }
+.rdisc { width: 40px; height: 40px; border-radius: 20px; display: grid; place-items: center; color: var(--sc); flex: none; }
+.rdisc .ic { width: 24px; height: 24px; filter: drop-shadow(0 0 6px color-mix(in srgb, var(--sc) 55%, transparent)); }
+.costb { min-width: 30px; height: 28px; padding: 0 6px; display: grid; place-items: center; }
+.star { width: 44px; height: 44px; border-radius: 22px; display: grid; place-items: center; flex: none; }
+.star .ic { width: 26px; height: 26px; color: rgba(150, 162, 175, 0.28); }
+.star.on .ic { color: var(--gold); filter: drop-shadow(0 0 8px rgba(244, 198, 92, 0.8)); }
+.star.on { box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.75), 0 0 0 1px rgba(244, 198, 92, 0.6), 0 0 14px rgba(244, 198, 92, 0.3); }
+
+/* ---------- a rune in the hand: cost, icon, name, its school's colour along the top ---------- */
+.ht { position: relative; height: 120px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; }
+.ht .costb { position: absolute; left: 6px; top: 6px; min-width: 30px; height: 28px; }
+.ht .rdisc { width: 48px; height: 48px; border-radius: 24px; }
+.ht .rdisc .ic { width: 28px; height: 28px; }
+.ht.free { color: var(--ink-3); }
+.ht.free .ic { width: 26px; height: 26px; color: rgba(160, 175, 190, 0.3); }
+.ht .bar { position: absolute; left: 0; right: 0; top: 0; height: 4px; border-radius: 4px 4px 0 0; }
+
+/* ---------- the timeline: 25 waves, elites, bosses, the final boss, the best wave reached ---------- */
+.tl { position: relative; height: 74px; }
+.tl .marks { position: absolute; left: 0; right: 0; top: 0; height: 26px; }
+.tl .marks .ic { position: absolute; top: 0; width: 24px; height: 24px; transform: translateX(-50%); filter: drop-shadow(0 1px 1px #000); }
+.tl .seg { position: absolute; left: 0; right: 0; top: 28px; gap: 3px; }
+.tl .seg > i { height: 14px; }
+.tl .nums { position: absolute; left: 0; right: 0; top: 46px; height: 26px; }
+.tl .nums span { position: absolute; transform: translateX(-50%); color: var(--ink-2); }
+
+/* ---------- the rail of mini widgets ---------- */
+.rail { position: absolute; left: 1580px; top: 88px; width: 300px; height: 952px; z-index: 1; display: flex; flex-direction: column; gap: 16px; }
+.mini { position: relative; flex: 1 1 0; min-height: 0; display: flex; flex-direction: column; }
+.mini.adv { flex: 0 0 304px; }
+.mini > .mh { flex: none; height: 48px; display: flex; align-items: center; gap: 10px; padding: 0 6px 0 12px; border-radius: 5px 5px 0 0;
+  background: var(--strip) 0 0 / 512px 100%; box-shadow: inset 0 -1px 0 rgba(0, 0, 0, 0.75), 0 1px 0 rgba(255, 255, 255, 0.06); }
+.mini > .mh .v { margin-left: auto; display: flex; align-items: baseline; gap: 6px; }
+.mini > .mh .btn { color: var(--ink-2); }
+.mini > .mb { flex: 1; min-height: 0; padding: 12px 14px 14px; display: flex; flex-direction: column; gap: 10px; justify-content: center; }
+.mini .ricons { display: flex; gap: 4px; }
+.mini .ricons .slot { width: 30px; height: 30px; display: grid; place-items: center; color: var(--sc); }
+.mini .ricons .slot .ic { width: 20px; height: 20px; }
+.spark { display: flex; align-items: flex-end; gap: 4px; height: 44px; }
+.spark > i { flex: 1; border-radius: 2px 2px 0 0; }
+</style>
+<script>
+const SC = Object.fromEntries(D.schools.map((s) => [s.id, s.color]));
+const RUNE = {};
+for (const s of D.schools) for (const r of s.runes) RUNE[r.id] = Object.assign({ school: s.id }, r);
+const HERO = Object.fromEntries(D.heroes.map((h) => [h.heroId, h]));
+const HEAD = {
+  brann: '<img src="hud:art/brann-head.webp" alt="">', orrin: '<img src="hud:art/orrin-head.webp" alt="">',
+  juno: '<img src="hud:art/juno-head.webp" alt="">', hilde: '<img src="hud:art/hilde-head.webp" alt="">',
+  kaede: '<img src="hud:art/kaede-head.webp" alt="">', lysa: '<img src="hud:art/lysa-head.webp" alt="">',
+  ilyra: '<img src="hud:art/ilyra-head.webp" alt="">', aurel: '<img src="hud:art/aurel-head.webp" alt="">',
+  elowen: '<img src="hud:art/elowen-head.webp" alt="">',
+};
+const N = (n) => n.toLocaleString('en-US');
+const compact = (n) => n >= 1e6 ? (n / 1e6).toFixed(n >= 1e7 ? 1 : 2) + 'M' : n >= 1e3 ? (n / 1e3).toFixed(1) + 'K' : String(n);
+const clock = (s) => Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
+const ic = (name, cls = '') => `<svg class="ic ${cls}"><use href="#${name}"/></svg>`;
+const icon = (name, cls = '') => ic('i-' + name, cls);
+const kc = (k) => `<span class="kcap">${k}</span>`;
+const up = `<span class="kcap">${ic('up')}</span>`, down = `<span class="kcap">${ic('c10-down')}</span>`;
+const CHOSEN = D.tiers[D.tiers.length - 1];               // the game opens on the highest open Adventure: 8
+const T = D.ladder.find((t) => t.tier === CHOSEN);
+const W = D.adventure;
+/** The header of an expanded widget: its key, its name, the live headline, and Fold (Esc) where Expand was. */
+const xhead = (key, name, sub, head) => `<div class="wh"><span class="kcap">${key}</span><span class="name">${name}</span>${sub ? `<span class="t-m dim">${sub}</span>` : ''}
+  <span class="head">${head}<span class="btn fold"><span class="k">Esc</span>${ic('c10-fold')}Fold</span></span></div>`;
+/** XP from now to reaching a level (Account.tsx ahead()). */
+const ahead = (level) => D.track.filter((s) => s.level > D.level && s.level <= level).reduce((a, s) => a + s.xp, 0) - D.xp;
+const pips = (lit, n = 5) => `<span class="pips">${Array.from({ length: n }, (_, i) => i < lit ? '<i class="dia fill" style="--c:var(--threat)"></i>' : '<i class="dia off"></i>').join('')}</span>`;
+const seg = (lit, n, c = 'var(--accent)', h) => `<span class="seg"${h ? ` style="height:${h}px"` : ''}>${Array.from({ length: n }, (_, i) => i < lit ? `<i class="fill" style="--c:${c}"></i>` : '<i class="off"></i>').join('')}</span>`;
+/** 25 waves: elites at 5 and 15, bosses at 10 and 20, the final boss at 25; the waves up to the best reached are lit. */
+function timeline(best) {
+  const at = (w) => `left:calc(${(w - 0.5) / W.waves * 100}% )`;
+  const mk = (w, id, c) => `<svg class="ic" style="${at(w)};color:${c}"><use href="#${id}"/></svg>`;
+  const marks = W.eliteWaves.map((w) => mk(w, 'elite', 'var(--warn)')).join('') + W.bossWaves.map((w) => mk(w, 'i-skull', 'var(--str)')).join('') + mk(W.finalBossWave, 'i-skull', 'var(--bad)');
+  const segs = Array.from({ length: W.waves }, (_, i) => {
+    const w = i + 1, key = W.eliteWaves.includes(w) ? 'var(--warn)' : W.bossWaves.includes(w) || w === W.finalBossWave ? 'var(--str)' : null;
+    return w <= best ? `<i class="fill" style="--c:${key || 'var(--accent)'}"></i>` : `<i class="off"${key ? ` style="box-shadow:inset 0 0 0 1px ${key}, inset 0 1px 2px #000"` : ''}></i>`;
+  }).join('');
+  const nums = [1, 5, 10, 15, 20, 25].map((w) => `<span class="num b" style="${at(w)}">${w}</span>`).join('');
+  return `<div class="tl"><div class="marks">${marks}</div><div class="seg">${segs}</div><div class="nums">${nums}</div></div>`;
+}
+</script>

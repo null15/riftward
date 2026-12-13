@@ -1,0 +1,145 @@
+<!-- c09 "Places", screen 03: Adventure at the Portal. The view stands at the Portal; the ten Adventures sit to its
+     left (the chosen row's leader runs into the Portal), the chosen one's dossier and Begin to its right. Arrows pick,
+     Enter begins. The pointer rests on an affix name and its tooltip shows what it does. -->
+<!--#include c09-style-->
+<!--#include c09-data-->
+<style>
+.lad { left: 96px; top: 40px; width: 560px; }
+.wld { display: flex; gap: 14px; padding: 10px; margin: 10px 0 14px; }
+.wld .mini { width: 128px; height: 72px; flex: none; border-radius: 3px; background: url(art/world.jpg) -4px -1px / 136px 77px no-repeat; filter: saturate(0.7) brightness(0.85);
+  box-shadow: 0 0 0 1px var(--shadow), inset 0 0 0 1px var(--edge-hi); }
+.wld .facts { display: grid; grid-template-columns: auto auto; column-gap: 22px; row-gap: 6px; align-content: center; }
+.wld .facts span { font-size: 23px; }
+.wld .facts span { white-space: nowrap; }
+.tiers { display: flex; flex-direction: column; gap: 6px; }
+.trow { position: relative; height: 54px; display: flex; align-items: center; gap: 12px; padding: 0 12px 0 5px; }
+.trow .no { width: 44px; height: 44px; display: grid; place-items: center; flex: none; }
+.trow .nm { width: 146px; flex: none; }
+.trow .hp { width: 58px; flex: none; color: var(--ink-3); }
+.trow .pips { display: flex; gap: 3px; }
+.trow .pips i { width: 12px; height: 8px; border-radius: 2px; }
+.trow .pips i.off { background: var(--well) 0 0 / 256px; box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.9), 0 1px 0 rgba(255, 255, 255, 0.07); }
+.trow .st { margin-left: auto; display: flex; align-items: center; gap: 6px; white-space: nowrap; }
+.trow .st .ic { width: 20px; height: 20px; }
+.trow.cleared .st { color: var(--ink-3); }
+.trow.cleared .st .ic { color: var(--good); }
+.trow.locked { opacity: 0.55; }
+.trow.locked .st { color: var(--ink-3); }
+.trow.on { box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.75), 0 0 0 2px var(--accent), 0 0 16px rgba(var(--accent-rgb), 0.35); }
+.trow.on .no { color: #071512; background: url(tex/grain.webp) 0 0 / 256px, linear-gradient(var(--accent-hi), var(--accent) 50%, var(--accent-lo)); background-blend-mode: overlay; }
+.hint { margin-top: 14px; display: flex; align-items: center; gap: 8px; color: var(--ink-3); }
+.hint .kcap .ic { width: 16px; height: 16px; }
+
+.dos { left: 1304px; top: 40px; width: 520px; }
+.threat { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 8px; }
+.threat .c9-stat { height: 78px; }
+.sec { margin-top: 18px; }
+.sec .c9-row { height: 26px; }
+.tline { position: relative; display: grid; grid-template-columns: repeat(25, 1fr); column-gap: 3px; margin-top: 6px; }
+.tline .mk { grid-row: 1; height: 26px; display: grid; place-items: center; }
+.tline .mk .ic { width: 20px; height: 20px; }
+.tline .cl { grid-row: 2; height: 22px; border-radius: 3px; }
+.tline .cl.off { background: var(--well) 0 0 / 256px; box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.85), 0 1px 0 rgba(255, 255, 255, 0.07); }
+.tline .wn { grid-row: 3; position: relative; height: 26px; }
+.tline .wn span { position: absolute; left: 50%; top: 2px; transform: translateX(-50%); color: var(--ink-3); }
+.apips { display: flex; gap: 4px; }
+.apips i { width: 26px; height: 10px; border-radius: 3px; }
+.anames { margin-top: 8px; display: flex; gap: 6px; flex-wrap: nowrap; }
+.anames .chip { padding: 0 9px; color: var(--ink-2); }
+.anames .chip.hov { color: var(--ink); box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.75), 0 0 0 1px var(--accent); }
+.rec { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 8px; }
+.rec .c9-stat { height: 70px; }
+.begin { margin-top: 22px; width: 100%; height: 76px; justify-content: space-between; padding: 0 22px 0 26px; }
+.begin .sub { font: 700 23px/1.2 var(--f-text); color: #0c2a25; }
+.adesc { margin-top: 8px; height: 30px; display: flex; align-items: center; gap: 8px; color: var(--ink-2); white-space: nowrap; }
+</style>
+<div class="stage" data-skin="graphite" data-place="portal" data-clear='[["Portal", 790, 524, 1130, 924]]'>
+  <div class="bg c9-void"></div>
+  <div class="c9-world" style="left:-1024px;top:-808px;width:3072px;height:1728px;--fade:150px"></div>
+  <div class="bg c9-grade" style="--fx:960px;--fy:620px;--fr:240px"></div>
+
+  <svg class="c9-lines" viewBox="0 0 1920 1080">
+    <path class="sh" d="M656 685 H716 L912 596"/><path class="ld" d="M656 685 H716 L912 596"/>
+    <path class="sh" d="M1304 590 H1250 L1010 584"/><path class="ld" d="M1304 590 H1250 L1010 584"/>
+    <circle class="halo" cx="960" cy="584" r="50"/><circle class="ring" cx="960" cy="584" r="48"/>
+    <rect class="tab" x="652" y="681" width="8" height="8"/><rect class="tab" x="1300" y="586" width="8" height="8"/>
+  </svg>
+  <div class="plate c9-name" style="left:874px;top:408px"><span class="kcap">1</span><span class="t-m">Portal</span></div>
+
+  <!-- the ten Adventures -->
+  <div class="plate abs c9-p lad" data-box="adventures">
+    <div class="c9-ph"><span class="t-xl">The Crossroads</span><span class="c9-sp c9-cap">World</span></div>
+    <div class="well wld">
+      <div class="mini"></div>
+      <div class="col" style="gap:4px;justify-content:center">
+        <div class="facts">
+          <span class="dim">Field <b class="num c-ink">17 x 12</b></span><span class="dim">Road <b class="num c-ink">43</b> cells</span>
+          <span class="dim">Hero ground <b class="num c-ink">104</b></span><span class="dim">Buildings <b class="num c-ink">3</b></span>
+        </div>
+      </div>
+    </div>
+    <div class="tiers" id="tiers"></div>
+    <div class="hint"><span class="kcap"><svg class="ic"><use href="#up"/></svg></span><span class="kcap"><svg class="ic" style="transform:scaleY(-1)"><use href="#up"/></svg></span><span>Choose</span></div>
+  </div>
+
+  <!-- the chosen Adventure at the Portal -->
+  <div class="plate abs c9-p dos" data-box="dossier">
+    <div class="c9-ph"><span class="t-xl">Adventure 8</span><span class="chip c9-sp"><svg class="ic c-warn"><use href="#i-flag"/></svg><span class="c-warn">Uncleared</span></span></div>
+    <div class="threat">
+      <div class="well c9-stat"><span class="c9-cap">Enemy HP</span><span class="t-l num">×1.62</span></div>
+      <div class="well c9-stat"><span class="c9-cap">Enemies</span><span class="t-l num">+14%</span></div>
+      <div class="well c9-stat"><span class="c9-cap">Affixes</span><span class="t-l"><span class="num">5</span><span class="dim t-m"> / </span><span class="num dim t-m">5</span></span></div>
+      <div class="well c9-stat"><span class="c9-cap">Waves</span><span class="t-l num">25</span></div>
+    </div>
+    <div class="sec">
+      <div class="c9-row"><span class="c9-cap">Waves</span><span class="c9-sp dim">Best wave <b class="num c-ink">20</b></span></div>
+      <div class="tline" id="tline"></div>
+    </div>
+    <div class="sec">
+      <div class="c9-row"><span class="c9-cap">Affixes</span><span class="c9-sp row" style="gap:10px"><span class="apips" id="apips"></span><span class="dim"><b class="num c-ink">5</b> of 5 drawn</span></span></div>
+      <div class="anames"><span class="chip">Swift</span><span class="chip">Plated</span><span class="chip">Frenzied</span><span class="chip hov">Regenerating</span><span class="chip">Unyielding</span></div>
+      <div class="adesc"><svg class="ic s20 c-acc"><use href="#arrow"/></svg><span>Enemies regain <b class="num c-ink">0.15%</b> of their HP every second.</span></div>
+    </div>
+    <div class="sec">
+      <div class="c9-row"><span class="c9-cap">Your record</span></div>
+      <div class="rec">
+        <div class="well c9-stat"><span class="c9-cap">Runs</span><span class="t-m num">2</span></div>
+        <div class="well c9-stat"><span class="c9-cap">Wins</span><span class="t-m num">0</span></div>
+        <div class="well c9-stat"><span class="c9-cap">Best wave</span><span class="t-m num">20</span></div>
+        <div class="well c9-stat"><span class="c9-cap">Fastest win</span><span class="t-m dim3">None</span></div>
+      </div>
+    </div>
+    <div class="btn primary begin"><span class="k">Enter</span><span class="t-xl" style="padding-left:44px">Begin</span><span class="sub">Adventure 8</span></div>
+  </div>
+
+  <svg class="cursor" style="left:1682px;top:398px" viewBox="0 0 18 24"><use href="#i-cursor"/></svg>
+
+<!--#include c09-strip-->
+</div>
+<script>
+(() => {
+  const L = D.ladder, chosen = 8;
+  const pips = (n, c) => Array.from({ length: 5 }, (_, i) => i < n ? `<i class="fill" style="--c:${c}"></i>` : '<i class="off"></i>').join('');
+  document.getElementById('tiers').innerHTML = L.map((t) => {
+    const st = t.state === 'cleared' ? '<svg class="ic"><use href="#i-check"/></svg><span>Cleared</span>'
+      : t.state === 'open' ? `<span class="dim">Best wave</span><b class="num">${t.bestWave}</b>`
+      : `<svg class="ic"><use href="#i-lock"/></svg><span>Clear ${t.tier - 1}</span>`;
+    return `<div class="well trow ${t.state}${t.tier === chosen ? ' on' : ''}">
+      <span class="well no t-l num">${t.tier}</span>
+      <span class="nm t-m">Adventure ${t.tier}</span>
+      <span class="hp num">×${t.hp.toFixed(2)}</span>
+      <span class="pips">${pips(t.affixes, t.tier === chosen ? 'var(--accent)' : 'var(--ink-2)')}</span>
+      <span class="st">${st}</span></div>`;
+  }).join('');
+  const marks = { 5: ['i-sword', 'var(--warn)'], 15: ['i-sword', 'var(--warn)'], 10: ['i-skull', 'var(--bad)'], 20: ['i-skull', 'var(--bad)'], 25: ['i-crest', 'var(--xp)'] };
+  const best = 20; let h = '';
+  for (let w = 1; w <= 25; w++) {
+    const m = marks[w];
+    h += `<span class="mk" style="grid-column:${w}">${m ? `<svg class="ic" style="color:${m[1]}"><use href="#${m[0]}"/></svg>` : ''}</span>`;
+    h += w <= best ? `<span class="cl fill" style="grid-column:${w};--c:${m ? m[1] : 'var(--accent)'}"></span>` : `<span class="cl off" style="grid-column:${w}${m ? `;box-shadow:inset 0 0 0 2px ${m[1]}` : ''}"></span>`;
+    h += `<span class="wn" style="grid-column:${w}">${[1, 5, 10, 15, 20, 25].includes(w) ? `<span class="num">${w}</span>` : ''}</span>`;
+  }
+  document.getElementById('tline').innerHTML = h;
+  document.getElementById('apips').innerHTML = Array.from({ length: 5 }, () => '<i class="fill" style="--c:var(--accent)"></i>').join('');
+})();
+</script>

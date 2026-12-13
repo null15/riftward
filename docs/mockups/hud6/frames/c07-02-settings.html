@@ -1,0 +1,76 @@
+<!-- c07-02 Settings. Settings (6) turns the stack itself into the list, in place: the account head becomes the title,
+     the six large buttons become six rows on the same grid (four volumes, Mute with M, the frame rate with F2), and
+     the launch block becomes Controls, whose list opens beside the stack where the dossier was, and Back (Esc).
+     The camp behind dims and waits. In a run the same column opens at the right edge over the battlefield.
+     Shown: Master being dragged, 80. -->
+<style>
+.zl, .lu, .esc7 { filter: brightness(0.42) saturate(0.55); }
+.set7 .head { position: absolute; left: 0; top: 0; width: 380px; height: 124px; padding: 14px 18px 14px 22px; display: flex; align-items: center; gap: 12px; }
+.set7 .head .ic { width: 34px; height: 34px; color: var(--accent-hi); }
+.sr { position: absolute; left: 0; width: 380px; height: 92px; padding: 12px 20px 0 22px; border-radius: 4px;
+  background: var(--face) 0 0 / 256px; border: 1px solid var(--edge);
+  box-shadow: 0 0 0 1px var(--shadow), inset 0 1px 0 rgba(255, 255, 255, 0.14), inset 0 -2px 0 rgba(0, 0, 0, 0.28); }
+.sr .top { display: flex; align-items: center; gap: 10px; height: 36px; }
+.sr .lb { font: 600 30px/1.15 var(--f-disp); }
+.sr .v { margin-left: auto; font: 700 23px/1.2 var(--f-text); }
+.sl { position: relative; height: 12px; margin-top: 14px; border-radius: 6px; background: var(--well) 0 0 / 256px; box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.9), 0 1px 0 rgba(255, 255, 255, 0.07); }
+.sl .fill { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 6px; box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35); }
+.sl .th { position: absolute; top: 50%; width: 18px; height: 30px; transform: translate(-50%, -50%); border-radius: 4px;
+  background: var(--face) 0 0 / 256px; border: 1px solid var(--edge-hi); box-shadow: 0 0 0 1px var(--shadow), inset 0 1px 0 rgba(255, 255, 255, 0.3), 0 2px 4px rgba(0, 0, 0, 0.6); }
+.sr.drag { border-color: var(--accent); box-shadow: 0 0 0 1px var(--shadow), inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 0 14px rgba(var(--accent-rgb), 0.4); }
+.sr.drag .th { border-color: var(--accent-hi); box-shadow: 0 0 0 1px var(--shadow), 0 0 0 4px rgba(var(--accent-rgb), 0.35), 0 0 14px rgba(var(--accent-rgb), 0.7); }
+.sr.drag .v { color: var(--accent-hi); }
+.sr.tg { display: flex; align-items: center; gap: 12px; padding-top: 0; }
+.tog { position: relative; width: 64px; height: 32px; margin-left: auto; border-radius: 16px; background: var(--well) 0 0 / 256px; box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.9), 0 1px 0 rgba(255, 255, 255, 0.07); }
+.tog i { position: absolute; left: 4px; top: 4px; width: 24px; height: 24px; border-radius: 12px; background: var(--face) 0 0 / 256px; box-shadow: 0 0 0 1px var(--shadow), inset 0 1px 0 rgba(255, 255, 255, 0.3); }
+.tog + .st { width: 36px; color: var(--ink-3); font: 600 19px/1.3 var(--f-text); }
+.ctl { padding: 12px 16px 14px; }
+.cr { display: grid; grid-template-columns: 172px 1fr; align-items: center; gap: 12px; height: 36px; padding: 0 10px; }
+.cr:nth-child(odd) { background: var(--well) 0 0 / 256px; border-radius: 4px; box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.6); }
+.cr .keys { display: flex; align-items: center; gap: 4px; white-space: nowrap; color: var(--ink-2); }
+.cr .keys .kcap { color: var(--ink); }
+.cr .a { white-space: nowrap; }
+.tipv { position: absolute; z-index: 6; padding: 4px 10px; border-radius: 4px; font: 700 23px/1.2 var(--f-text); color: #071512;
+  background: url(tex/grain.webp) 0 0 / 256px, var(--accent-hi); background-blend-mode: overlay; box-shadow: 0 4px 10px rgba(0, 0, 0, 0.6); }
+</style>
+<div class="stage" data-tab="settings">
+  <img class="bg c7-bg" src="art/world.jpg" alt="">
+  <div class="c7-light"></div><div class="c7-vig"></div><div class="c7-shade"></div>
+<!--#include c07-base-->
+<!--#include c07-lineup-->
+<!--#include c07-ladder-->
+  <div class="stk set7" data-box="settings list" id="set"></div>
+
+  <div class="plate abs zs ctl" data-box="controls">
+    <div class="row" style="height:40px;gap:10px"><span class="t-l">Controls</span><span class="dim" style="margin-left:auto">In a run</span></div>
+    <div id="ctl" style="margin-top:4px"></div>
+  </div>
+  <svg class="cursor" style="left:1798px;top:224px"><use href="#i-cursor"/></svg>
+</div>
+<script>
+(() => {
+  const { ic, plates } = C7;
+  plates('default');
+  const S = D.settings;
+  const rows = S.sound.map((s, k) => `
+    <div class="sr${k === 0 ? ' drag' : ''}" style="top:${140 + k * 102}px">
+      <div class="top"><span class="lb">${s.name}</span><span class="v num">${s.value}</span></div>
+      <div class="sl"><div class="fill" style="width:${s.value}%;--c:var(--accent)"></div><div class="th" style="left:${s.value}%"></div></div>
+    </div>`).join('') + S.toggles.map((t, k) => `
+    <div class="sr tg" style="top:${140 + (4 + k) * 102}px"><span class="lb">${t.name}</span><span class="kcap">${t.key}</span>
+      <div class="tog"><i></i></div><span class="st">Off</span></div>`).join('');
+  document.getElementById('set').innerHTML = `
+    <div class="plate head">${ic('i-gear')}<span class="t-xl">Settings</span><span class="kcap" style="margin-left:auto">6</span></div>
+    ${rows}
+    <div class="btn sb on" style="top:766px">${ic('i-menu')}<span class="lb">Controls</span><span class="vl"><b class="num">${S.controls.length}</b> keys</span></div>
+    <div class="btn sb" style="top:940px">${ic('arrow')}<span class="lb">Back</span><span class="vl"><span class="kcap">Esc</span></span></div>`;
+  document.querySelector('#set .sb:last-child .ic').style.transform = 'scaleX(-1)';
+  /* Each control's keys as caps: single keys split on spaces, a key and a phrase on the comma. */
+  const caps = (k) => {
+    const [a, rest] = k.split(', ');
+    const keys = /^(\S )+\S$/.test(a) ? a.split(' ') : [a];
+    return keys.map((x) => `<span class="kcap">${x}</span>`).join('') + (rest ? `<span>${rest}</span>` : '');
+  };
+  document.getElementById('ctl').innerHTML = S.controls.map(([k, a]) => `<div class="cr"><span class="keys">${caps(k)}</span><span class="a">${a}</span></div>`).join('');
+})();
+</script>

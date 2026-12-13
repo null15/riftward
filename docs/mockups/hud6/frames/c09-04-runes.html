@@ -1,0 +1,115 @@
+<!-- c09 "Places", screen 04: Runes at the Armoury. The view stands at the Armoury; the equipped hand hangs on the
+     rack above it (one hook per point of capacity, Debt Pact adds the thirteenth), the collection stands on four shelves
+     beside it, one per school, each paged on its own (owned first, the hand left out). A click moves a card between
+     shelf and rack. The pointer rests on Quickdraw: the card lifts and the rack shows the two hooks it would take. -->
+<!--#include c09-style-->
+<!--#include c09-data-->
+<style>
+.hand { left: 96px; top: 40px; width: 548px; }
+.rail { position: relative; margin: 6px 0 0; height: 30px; display: flex; align-items: center; gap: 6px; padding: 0 10px; border-radius: 4px; }
+.hook { position: relative; flex: 1; height: 14px; border-radius: 3px; }
+.hook.free { background: var(--well) 0 0 / 256px; box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.9), 0 1px 0 rgba(255, 255, 255, 0.08); }
+.hook.ghost { background: var(--well) 0 0 / 256px; box-shadow: inset 0 0 0 2px var(--sc), 0 0 8px color-mix(in srgb, var(--sc) 60%, transparent); }
+.hook.pact::after { content: ''; position: absolute; inset: -4px; border-radius: 5px; border: 1px dashed #e23fc6; }
+.capline { display: flex; align-items: center; gap: 10px; height: 30px; margin-top: 6px; }
+.hcards { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 8px; }
+.rc { position: relative; padding: 8px 12px 9px 14px; display: flex; flex-direction: column; gap: 2px; }
+.rc::before { content: ''; position: absolute; left: 0; top: 6px; bottom: 6px; width: 3px; border-radius: 2px; background: url(tex/grain.webp) 0 0 / 256px, var(--sc); background-blend-mode: overlay; }
+.rc .top { display: flex; align-items: center; gap: 8px; height: 30px; margin-bottom: 2px; }
+.rc .ri { width: 30px; height: 30px; border-radius: 15px; display: grid; place-items: center; color: var(--sc); flex: none; }
+.rc .ri .ic { width: 20px; height: 20px; filter: drop-shadow(0 0 5px color-mix(in srgb, var(--sc) 60%, transparent)); }
+.rc .nm { font-weight: 700; white-space: nowrap; }
+.rc .cost { margin-left: auto; min-width: 32px; height: 28px; padding: 0 6px; display: grid; place-items: center; }
+.rc .para { line-height: 1.22; }
+.rc .lk { margin-top: auto; padding-top: 4px; display: flex; align-items: center; gap: 6px; color: var(--ink-2); font-weight: 600; white-space: nowrap; }
+.rc .lk .ic { width: 18px; height: 18px; color: var(--ink-3); }
+.rc.lock .ri { color: var(--ink-3); }
+.rc.lock .ri .ic { filter: none; }
+.rc.lock .nm { color: var(--ink-2); }
+.rc.lock .para { opacity: 0.6; }
+
+.shelves { left: 668px; top: 40px; width: 1156px; padding: 14px 20px 12px; }
+.shelf { display: flex; gap: 14px; }
+.shelf + .shelf { margin-top: 10px; }
+.slab { width: 140px; flex: none; display: flex; flex-direction: column; gap: 4px; padding-top: 6px; }
+.slab .sn { display: flex; align-items: center; gap: 8px; }
+.slab .sn .ic { width: 24px; height: 24px; }
+.slab .pg { margin-top: auto; margin-bottom: 18px; display: flex; align-items: center; gap: 6px; }
+.slab .pg .btn { width: 34px; height: 34px; padding: 0; }
+.slab .pg .btn .ic { width: 18px; height: 18px; }
+.sbody { flex: 1; min-width: 0; }
+.scards { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; align-items: stretch; }
+.scards .rc { min-height: 166px; }
+.ledge { height: 10px; margin: 4px -6px 0; border-radius: 2px; box-shadow: 0 0 0 1px var(--shadow), inset 0 1px 0 rgba(255, 255, 255, 0.16), 0 6px 10px rgba(0, 0, 0, 0.55); }
+.rc.hov { transform: translateY(-6px); box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.75), 0 0 0 2px var(--accent), 0 0 18px rgba(var(--accent-rgb), 0.45), 0 10px 18px rgba(0, 0, 0, 0.6); }
+.rc .eq { position: absolute; right: 10px; bottom: 10px; height: 30px; padding: 0 10px; color: var(--accent-hi); }
+</style>
+<div class="stage" data-skin="graphite" data-place="armoury" data-clear='[["Armoury", 130, 650, 520, 930]]'>
+  <div class="bg c9-void"></div>
+  <div class="c9-world" style="left:-120px;top:-358px;width:2496px;height:1404px;--fade:90px"></div>
+  <div class="bg c9-grade" style="--fx:330px;--fy:760px;--fr:230px"></div>
+
+  <svg class="c9-lines" viewBox="0 0 1920 1080">
+    <path class="sh" d="M380 616 V650 L432 712"/><path class="ld" d="M380 616 V650 L432 712"/>
+    <path class="sh" d="M668 760 H610 L466 730"/><path class="ld" d="M668 760 H610 L466 730"/>
+    <circle class="halo" cx="446" cy="724" r="24"/><circle class="ring" cx="446" cy="724" r="22"/><circle class="core" cx="446" cy="724" r="3"/>
+    <rect class="tab" x="376" y="612" width="8" height="8"/><rect class="tab" x="664" y="756" width="8" height="8"/>
+  </svg>
+  <div class="plate c9-name" style="left:494px;top:842px"><span class="kcap">2</span><span class="t-m">Armoury</span></div>
+
+  <!-- the rack: the equipped hand -->
+  <div class="plate abs c9-p hand" data-box="hand">
+    <div class="c9-ph"><span class="t-xl">Runes</span><span class="dim"><b class="num c-ink">57</b> / 75 owned</span><span class="c9-sp c-good b"><b class="num">4</b> free</span><span class="t-l"><span class="num">8</span><span class="dim"> / </span><span class="num dim">12</span></span></div>
+    <div class="well rail" id="rail"></div>
+    <div class="capline">
+      <span class="dim">Quickdraw takes <b class="num c-ink">2</b></span>
+      <span class="c9-sp dim">Capacity <b class="c-good">+1</b> at level <b class="num c-ink">24</b></span>
+    </div>
+    <div class="hcards" id="hand"></div>
+  </div>
+
+  <!-- the shelves: the collection by school -->
+  <div class="plate abs shelves" data-box="collection" id="shelves"></div>
+
+  <svg class="cursor" style="left:1004px;top:326px" viewBox="0 0 18 24"><use href="#i-cursor"/></svg>
+<!--#include c09-strip-->
+</div>
+<script>
+(() => {
+  const R = D.runes, byId = {};
+  for (const [sid, s] of Object.entries(R)) for (const r of s.runes) byId[r.id] = { ...r, sid, sc: s.color };
+  const icon = { coffers: 'i-coins', command: 'i-crest', ward: 'i-shield', rift: 'i-portal' };
+  const lines = (t, cls) => t ? `<span class="para ${cls}">${t.replace(/-(\d)/g, '−$1')}</span>` : '';
+  const card = (r, extra = '') => {
+    const cost = r.cost < 0 ? `<span class="t-m num c-good">+${-r.cost}</span>` : `<span class="t-m num">${r.cost}</span>`;
+    const lock = !r.owned;
+    return `<div class="well rc${lock ? ' lock' : ''}${extra}" style="--sc:${r.sc}">
+      <div class="top"><span class="plate ri"><svg class="ic"><use href="#i-${lock ? 'lock' : r.icon}"/></svg></span><span class="nm">${r.name}</span><span class="well cost">${cost}</span></div>
+      ${lines(r.text, 'c-good')}${lines(r.drawback, 'c-bad')}
+      ${lock ? `<span class="lk t-s"><svg class="ic"><use href="#i-lock"/></svg>${r.unlock.replace(/\.$/, '')}</span>` : ''}
+      ${extra.includes('hov') ? '<span class="chip eq"><svg class="ic"><use href="#i-play"/></svg>Rack it</span>' : ''}
+    </div>`;
+  };
+  // the rack: hooks in the order the runes were racked, the thirteenth from Debt Pact
+  const hand = D.cap.equipped.map((id) => byId[id]);
+  const hooks = [];
+  for (const r of hand) for (let i = 0; i < r.cost; i++) hooks.push(`<span class="hook fill" style="--c:${r.sc}"></span>`);
+  hooks.push(`<span class="hook ghost" style="--sc:${R.command.color}"></span>`, `<span class="hook ghost" style="--sc:${R.command.color}"></span>`);
+  hooks.push('<span class="hook free"></span>', '<span class="hook free pact"></span>');
+  document.getElementById('rail').innerHTML = hooks.join('');
+  document.getElementById('hand').innerHTML = hand.map((r) => card(r)).join('');
+  // the shelves: owned first, the hand left out, four to a page
+  const shelf = (sid, page, hov) => {
+    const s = R[sid], rest = s.runes.filter((r) => !r.equipped);
+    const order = [...rest.filter((r) => r.owned), ...rest.filter((r) => !r.owned)];
+    const pages = Math.ceil(order.length / 4), own = s.runes.filter((r) => r.owned).length;
+    const shown = order.slice((page - 1) * 4, page * 4).map((r) => card(byId[r.id], r.id === hov ? ' hov' : ''));
+    return `<div class="shelf"><div class="slab" style="color:${s.color}">
+        <span class="sn"><svg class="ic"><use href="#${icon[sid]}"/></svg><span class="t-m">${s.name}</span></span>
+        <span class="dim"><b class="num c-ink">${own}</b> / ${s.runes.length} owned</span>
+        <span class="pg"><span class="btn sm"><svg class="ic" style="transform:scaleX(-1)"><use href="#arrow"/></svg></span><span class="dim"><b class="num c-ink">${page}</b> / ${pages}</span><span class="btn sm"><svg class="ic"><use href="#arrow"/></svg></span></span>
+      </div><div class="sbody"><div class="scards">${shown.join('')}</div><div class="ledge strip"></div></div></div>`;
+  };
+  document.getElementById('shelves').innerHTML = shelf('coffers', 2) + shelf('command', 2, 'quickdraw') + shelf('ward', 4) + shelf('rift', 1);
+})();
+</script>

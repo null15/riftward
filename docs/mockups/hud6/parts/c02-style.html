@@ -1,0 +1,101 @@
+<!-- c02 Home of tiles: the look every c02 frame shares (backdrop, page head, tiles, sockets, rune cards, hero heads). -->
+<style>
+/* One backdrop for the whole camp: the island from above, blurred and dimmed. */
+.c2-bg { filter: blur(10px) brightness(0.55) saturate(0.7); transform: scale(1.06); }
+.c2-bg.combat { filter: blur(2px) brightness(0.6) saturate(0.85); transform: none; }
+.c2-scrim { position: absolute; inset: 0; z-index: 0; pointer-events: none;
+  background: url(tex/grain.webp) 0 0 / 256px, radial-gradient(ellipse 75% 70% at 50% 45%, #10151a, #05070a); background-blend-mode: overlay; opacity: 0.55; }
+.c2-scrim.light { opacity: 0.35; }
+.stage > .plate, .stage > .abs { z-index: 1; }
+.flip { transform: scaleX(-1); }
+
+/* Page head: Back (Escape) and the page's name; nothing else navigates. */
+.c2-head { position: absolute; left: 96px; right: 96px; top: 28px; height: 60px; display: flex; align-items: center; gap: 20px; }
+.c2-head .ttl { display: flex; align-items: center; gap: 14px; }
+.c2-head .ttl .ic { width: 34px; height: 34px; color: var(--accent); filter: drop-shadow(0 0 8px rgba(var(--accent-rgb), 0.45)); }
+.c2-back { height: 52px; padding: 0 18px 0 10px; gap: 10px; }
+.c2-back .kcap { height: 30px; }
+.c2-crumb { display: flex; align-items: center; gap: 10px; color: var(--ink-3); }
+.c2-crumb .ic { width: 18px; height: 18px; }
+.c2-keys { margin-left: auto; display: flex; align-items: center; gap: 18px; color: var(--ink-2); }
+.c2-keys > span { display: flex; align-items: center; gap: 6px; }
+
+/* A tile: a door with a key, a name and one headline. */
+.c2-tile { position: absolute; padding: 16px 20px 20px; display: flex; flex-direction: column; gap: 14px; }
+.c2-th { display: flex; align-items: center; gap: 12px; height: 40px; flex: none; }
+.c2-th .kcap { min-width: 30px; height: 30px; font-size: 16px; }
+.c2-th .nm { flex: 1; }
+.c2-th .go { width: 26px; height: 26px; color: var(--ink-3); }
+.c2-tile.hover { transform: translateY(-3px);
+  box-shadow: inset 0 0 0 1px rgba(var(--accent-rgb), 0.85), inset 0 1px 0 rgba(255, 255, 255, 0.12), 0 0 0 1px var(--shadow), 0 0 30px rgba(var(--accent-rgb), 0.32), 0 16px 32px rgba(0, 0, 0, 0.6); }
+.c2-tile.hover .c2-th .go { color: var(--accent); }
+.c2-tile.hover .c2-th .kcap { color: var(--accent-hi); }
+
+/* Labels and values. */
+.lab { color: var(--ink-2); }
+.cap { color: var(--ink-3); }
+.vals { display: flex; align-items: baseline; gap: 8px; }
+
+/* Sockets: the hand is a row of capacity cells; a rune fills as many cells as it costs. */
+.c2-rail { display: flex; gap: var(--sg, 6px); align-items: stretch; }
+.c2-sock { position: relative; flex: none; width: calc(var(--n, 1) * var(--cw) + (var(--n, 1) - 1) * var(--sg, 6px)); border-radius: 5px; }
+.c2-sock.full { --c: var(--sc); background: var(--face) 0 0 / 256px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px;
+  box-shadow: 0 0 0 1px var(--shadow), inset 0 0 0 1px color-mix(in srgb, var(--sc) 55%, transparent), inset 0 1px 0 rgba(255, 255, 255, 0.12), inset 0 -18px 26px -18px color-mix(in srgb, var(--sc) 45%, transparent); }
+.c2-sock.full::before { content: ''; position: absolute; left: 6px; right: 6px; top: 0; height: 3px; border-radius: 0 0 2px 2px;
+  background: url(tex/grain.webp) 0 0 / 256px, var(--sc); background-blend-mode: overlay; }
+.c2-sock .gem { display: grid; place-items: center; width: var(--gem, 40px); height: var(--gem, 40px); border-radius: 50%; color: var(--sc);
+  background: var(--well) 0 0 / 256px; box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.85), 0 0 0 1px color-mix(in srgb, var(--sc) 50%, transparent), 0 0 12px color-mix(in srgb, var(--sc) 30%, transparent); }
+.c2-sock .gem .ic { width: calc(var(--gem, 40px) * 0.55); height: calc(var(--gem, 40px) * 0.55); filter: drop-shadow(0 0 5px color-mix(in srgb, var(--sc) 70%, transparent)); }
+.c2-sock.empty { background: var(--well) 0 0 / 256px; box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.85), inset 0 0 0 1px rgba(0, 0, 0, 0.6), 0 1px 0 rgba(255, 255, 255, 0.07); }
+.c2-sock.empty::after { content: ''; position: absolute; inset: 7px; border-radius: 4px; border: 1px dashed rgba(160, 175, 190, 0.22); }
+.c2-sock.pick { box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.85), 0 0 0 2px var(--accent), 0 0 18px rgba(var(--accent-rgb), 0.6); }
+.c2-sock.pick::after { border-color: rgba(var(--accent-rgb), 0.55); }
+.c2-sock.ghost { box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.85), 0 0 0 2px var(--accent), 0 0 18px rgba(var(--accent-rgb), 0.6), inset 0 0 0 200px color-mix(in srgb, var(--sc) 12%, transparent); }
+.c2-sock.ghost::after { border-color: color-mix(in srgb, var(--sc) 70%, transparent); }
+.c2-sock.pact { --sc: #e23fc6; }
+
+/* Rune card: cost, icon, name, the bonus in the good colour, the price in the bad one, a locked rune's unlock. */
+.c2-card { position: relative; display: flex; flex-direction: column; padding: 12px 14px 12px 18px; }
+.c2-card::before { content: ''; position: absolute; left: 0; top: 10px; bottom: 10px; width: 4px; border-radius: 0 2px 2px 0;
+  background: url(tex/grain.webp) 0 0 / 256px, var(--sc); background-blend-mode: overlay; }
+.c2-card .gem { flex: none; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; color: var(--sc);
+  background: var(--face) 0 0 / 256px; box-shadow: 0 0 0 1px var(--shadow), inset 0 1px 0 rgba(255, 255, 255, 0.12), 0 0 0 2px color-mix(in srgb, var(--sc) 35%, transparent); }
+.c2-card .gem .ic { width: 24px; height: 24px; filter: drop-shadow(0 0 6px color-mix(in srgb, var(--sc) 60%, transparent)); }
+.c2-card .hd { display: flex; align-items: center; gap: 12px; min-height: 40px; }
+.c2-card .hd .t-m { white-space: nowrap; }
+.c2-card .cost { margin-left: auto; min-width: 32px; height: 30px; padding: 0 7px; display: grid; place-items: center; border-radius: 4px; font: 700 19px/1 var(--f-text);
+  background: var(--well) 0 0 / 256px; box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.8), 0 1px 0 rgba(255, 255, 255, 0.07); }
+.c2-card .lines { display: flex; flex-direction: column; gap: 0; margin-top: 6px; }
+.c2-card .para { line-height: 1.22; }
+.c2-card.lock { opacity: 0.62; }
+.c2-card.lock .gem { color: var(--ink-3); box-shadow: 0 0 0 1px var(--shadow), inset 0 1px 0 rgba(255, 255, 255, 0.08); }
+.c2-card.lock::before { background: url(tex/grain.webp) 0 0 / 256px, #59626c; background-blend-mode: overlay; }
+.c2-card .unl { display: flex; align-items: center; gap: 6px; margin-top: 4px; color: var(--warn); font-weight: 600; }
+.c2-card .unl .ic { width: 18px; height: 18px; }
+.c2-card.hover { box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.75), 0 0 0 2px var(--accent), 0 0 22px rgba(var(--accent-rgb), 0.45); }
+
+/* Hero heads, small (records, unlocks). */
+.c2-hd { position: relative; flex: none; border-radius: 4px; overflow: hidden; background: center 20% / cover no-repeat;
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.7), 0 0 0 1px var(--edge), 0 0 0 2px var(--shadow); }
+.hd-brann { background-image: url(hud:art/brann-head.webp); } .hd-orrin { background-image: url(hud:art/orrin-head.webp); }
+.hd-juno { background-image: url(hud:art/juno-head.webp); } .hd-hilde { background-image: url(hud:art/hilde-head.webp); }
+.hd-kaede { background-image: url(hud:art/kaede-head.webp); } .hd-lysa { background-image: url(hud:art/lysa-head.webp); }
+.hd-ilyra { background-image: url(hud:art/ilyra-head.webp); } .hd-aurel { background-image: url(hud:art/aurel-head.webp); }
+.hd-elowen { background-image: url(hud:art/elowen-head.webp); }
+
+/* Prestige star sockets (content, not decoration). */
+.c2-star { display: grid; place-items: center; border-radius: 50%; background: var(--well) 0 0 / 256px;
+  box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.85), 0 1px 0 rgba(255, 255, 255, 0.08); color: rgba(150, 162, 175, 0.3); }
+.c2-star .ic { width: 58%; height: 58%; }
+.c2-star.on { color: var(--gold); box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.85), 0 0 0 1px rgba(244, 198, 92, 0.6), 0 0 16px rgba(244, 198, 92, 0.35); }
+.c2-star.on .ic { filter: drop-shadow(0 0 6px rgba(244, 198, 92, 0.8)); }
+.c2-star.next { color: rgba(150, 162, 175, 0.34); box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.85), 0 0 0 1px rgba(244, 198, 92, 0.5); }
+
+/* Number cell: a well holding a label and a value. */
+.c2-num { display: flex; flex-direction: column; justify-content: center; gap: 2px; padding: 10px 14px; }
+.c2-num .t-l, .c2-num .t-xl { white-space: nowrap; }
+
+/* State chips. */
+.chip.good { color: var(--good); } .chip.acc { color: var(--accent); } .chip.bad { color: var(--bad); }
+.chip.on { box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.75), 0 0 0 1px rgba(var(--accent-rgb), 0.8), 0 0 10px rgba(var(--accent-rgb), 0.3); color: var(--ink); }
+</style>

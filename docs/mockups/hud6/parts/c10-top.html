@@ -1,0 +1,25 @@
+<!-- c10: the top strip. Back (Esc), where you are (Camp, or Camp and the expanded widget), the keys that matter
+     here, and the account chip: level, title, XP and stars; a click on it drops the Settings popover. -->
+<div class="plate abs c10-top" data-box="top strip" id="c10-top"></div>
+<script>
+(() => {
+  const open = document.querySelector('.stage').dataset.open || '';
+  const NAMES = { adventure: 'Adventure', runes: 'Runes', progress: 'Progress', prestige: 'Prestige', records: 'Records' };
+  const settings = document.querySelector('.stage').dataset.settings === 'on';
+  const keys = open
+    ? `<span>${kc('Q')}${kc('E')}Next widget</span><span>${kc('1–5')}Any widget</span>`
+    : `<span>${kc('1–5')}Expand</span><span>${up}${down}Adventure</span>`;
+  const share = D.xp / D.xpNeeded * 100;
+  document.getElementById('c10-top').innerHTML = `
+    ${open ? `<div class="btn"><svg class="ic s20" style="transform:rotate(180deg)"><use href="#c10-chev"/></svg><span>Title</span></div>` : '<div class="btn"><span class="k">Esc</span><span style="padding-left:34px">Title</span></div>'}
+    <div class="crumb">${ic('c10-grid', 'c-acc')}<span class="t-l">Camp</span>${open ? `${ic('c10-chev', 'sep')}<span class="t-l">${NAMES[open]}</span>` : ''}</div>
+    <div class="keys t-s">${keys}</div>
+    <div class="btn achip${settings ? ' on' : ''}">
+      <div class="well lv"><span class="t-m num">${D.level}</span></div>
+      <div class="col" style="gap:6px;align-items:flex-start"><span class="b">${D.title}</span><div class="bar"><div class="fill" style="--c:var(--xpc);width:${share}%"></div></div></div>
+      <span class="row" style="gap:4px">${icon('star', 's24 drop c-gold')}<span class="num bb">${D.prestige.stars}</span></span>
+      <span class="vgroove" style="height:32px"></span>
+      ${icon('gear', 'gear')}
+    </div>`;
+})();
+</script>

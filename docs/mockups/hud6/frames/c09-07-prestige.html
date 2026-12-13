@@ -1,0 +1,95 @@
+<!-- c09 "Places", screen 07: Prestige at the rift. The view stands at the torn rift; one panel beside it holds the
+     five stars (what each brings, the next one tied to the rift by its leader), what prestige needs, what it resets and
+     keeps, and the button. The button asks twice: the still shows it armed after the first press. -->
+<!--#include c09-style-->
+<!--#include c09-data-->
+<style>
+.pp { left: 1040px; top: 40px; width: 784px; }
+.srows { display: flex; flex-direction: column; gap: 6px; margin-top: 6px; }
+.srow { height: 68px; display: flex; align-items: center; gap: 14px; padding: 0 14px 0 8px; }
+.srow .sg { width: 52px; height: 52px; display: grid; place-items: center; flex: none; border-radius: 26px; }
+.srow .sg .ic { width: 30px; height: 30px; color: rgba(140, 150, 160, 0.3); }
+.srow.on .sg .ic { color: var(--gold); filter: drop-shadow(0 0 8px rgba(244, 198, 92, 0.8)); }
+.srow .sl { width: 76px; flex: none; }
+.srow .cap { width: 132px; flex: none; white-space: nowrap; }
+.srow .rr { display: flex; gap: 6px; flex: 1; min-width: 0; }
+.srow .rr .chip .ic { width: 20px; height: 20px; }
+.srow .ss { margin-left: auto; white-space: nowrap; display: flex; align-items: center; gap: 6px; }
+.srow.on .ss { color: var(--good); }
+.srow.later { opacity: 0.66; }
+.srow.next { box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.75), 0 0 0 2px var(--gold), 0 0 18px rgba(244, 198, 92, 0.3); }
+.srow.next .sg .ic { color: rgba(244, 198, 92, 0.55); }
+.need { margin-top: 18px; height: 64px; display: flex; align-items: center; gap: 14px; padding: 0 16px; }
+.need .bar { width: 220px; height: 12px; }
+.rk { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px; }
+.rk .well { padding: 12px 16px 14px; }
+.rk .li { display: flex; align-items: center; gap: 10px; height: 32px; }
+.rk .li .ic { width: 18px; height: 18px; }
+.go { margin-top: 18px; height: 84px; display: flex; align-items: center; gap: 16px; }
+.arm { flex: 1; height: 76px; font: 600 30px/1.1 var(--f-disp); color: #2a1503; border-color: #ffd28a;
+  background: url(tex/grain.webp) 0 0 / 256px, linear-gradient(#ffd28a, var(--warn) 50%, #b86a12); background-blend-mode: overlay;
+  box-shadow: 0 0 0 1px var(--shadow), inset 0 1px 0 rgba(255, 255, 255, 0.45), 0 0 22px rgba(255, 178, 74, 0.45); }
+.arm .tmr { position: absolute; left: 10px; right: 10px; bottom: 7px; height: 5px; border-radius: 3px; overflow: hidden;
+  background: url(tex/grain.webp) 0 0 / 256px, rgba(60, 30, 4, 0.45); background-blend-mode: overlay; }
+.arm .tmr i { position: absolute; left: 0; top: 0; bottom: 0; width: 64%; border-radius: 3px; background: url(tex/grain.webp) 0 0 / 256px, #fff3d6; background-blend-mode: overlay; }
+</style>
+<div class="stage" data-skin="graphite" data-place="rift" data-clear='[["rift", 360, 30, 700, 400]]'>
+  <div class="bg c9-void"></div>
+  <div class="c9-world" style="left:-260px;top:0;width:3264px;height:1836px"></div>
+  <div class="bg c9-grade" style="--fx:500px;--fy:220px;--fr:280px"></div>
+
+  <svg class="c9-lines" viewBox="0 0 1920 1080">
+    <path class="sh" id="sl" d="M1040 0 H980 L610 220"/><path class="ld" id="ll" d="M1040 0 H980 L610 220"/>
+    <circle class="halo" cx="505" cy="236" r="40"/><circle class="ring" cx="505" cy="236" r="38"/><circle class="core" cx="505" cy="236" r="3"/>
+    <rect class="tab" id="tl" x="1036" y="0" width="8" height="8"/>
+  </svg>
+  <div class="plate c9-name" style="left:452px;top:404px"><span class="kcap">4</span><span class="t-m">Rift</span></div>
+
+  <div class="plate abs c9-p pp" data-box="prestige">
+    <div class="c9-ph"><span class="t-xl">Prestige</span><span class="c9-sp t-l"><svg class="ic s28 c-gold"><use href="#i-star"/></svg> <span class="num">1</span><span class="dim"> / </span><span class="num dim">5</span></span></div>
+    <div class="srows" id="stars"></div>
+    <div class="well need">
+      <svg class="ic s28 c-good"><use href="#i-check"/></svg>
+      <span class="col"><span class="c9-cap">Needs</span><span class="t-m">Clear Adventure <span class="num">5</span></span></span>
+      <span class="c9-sp row" style="gap:12px"><span class="bar"><span class="fill" style="--c:var(--good);width:100%"></span></span><span class="dim">Adventure <b class="num c-ink">7</b> cleared</span></span>
+    </div>
+    <div class="rk">
+      <div class="well"><div class="c9-cap" style="color:var(--bad)">Resets</div>
+        <div class="li"><svg class="ic c-bad"><use href="#i-reroll"/></svg>Adventures restart at <b class="num">1</b></div>
+        <div class="li dim"><svg class="ic"><use href="#i-portal"/></svg>Open Adventures <b class="num c-ink">8</b><svg class="ic c-bad"><use href="#arrow"/></svg><b class="num c-ink">1</b></div></div>
+      <div class="well"><div class="c9-cap" style="color:var(--good)">Keeps</div>
+        <div class="row" style="flex-wrap:wrap;column-gap:22px">
+          <div class="li"><svg class="ic c-good"><use href="#i-check"/></svg>Level and XP</div>
+          <div class="li"><svg class="ic c-good"><use href="#i-check"/></svg>Heroes</div>
+          <div class="li"><svg class="ic c-good"><use href="#i-check"/></svg>Runes</div>
+          <div class="li"><svg class="ic c-good"><use href="#i-check"/></svg>Records and history</div>
+        </div></div>
+    </div>
+    <div class="go">
+      <div class="btn arm">Press again to prestige<span class="tmr"><i></i></span></div>
+    </div>
+  </div>
+  <svg class="cursor" style="left:1566px;top:748px" viewBox="0 0 18 24"><use href="#i-cursor"/></svg>
+
+<!--#include c09-strip-->
+</div>
+<script>
+(() => {
+  const R = D.runes, star = {};
+  for (const s of Object.values(R)) for (const r of s.runes) { const m = /prestige star (\d)/.exec(r.unlock); if (m) (star[m[1]] ||= []).push({ ...r, sc: s.color }); }
+  document.getElementById('stars').innerHTML = [1, 2, 3, 4, 5].map((n) => {
+    const st = n <= D.prestige.stars ? 'on' : n === D.prestige.stars + 1 ? 'next' : 'later';
+    const runes = (star[n] || []).map((r) => `<span class="chip"><svg class="ic" style="color:${r.sc}"><use href="#i-${r.icon}"/></svg><span>${r.name}</span></span>`).join('');
+    const ss = st === 'on' ? '<svg class="ic s20"><use href="#i-check"/></svg>Earned' : st === 'next' ? '<span class="c-gold b">Next</span>' : '';
+    return `<div class="well srow ${st}"><span class="plate sg"><svg class="ic"><use href="#i-star"/></svg></span>
+      <span class="sl t-m">Star <span class="num">${n}</span></span>
+      <span class="cap dim"><b class="c-good">+2</b> capacity</span>
+      <span class="rr">${runes}</span><span class="ss">${ss}</span></div>`;
+  }).join('');
+  const s = document.querySelector('.stage').getBoundingClientRect(), row = document.querySelector('.srow.next').getBoundingClientRect();
+  const y = Math.round(row.top + row.height / 2 - s.top);
+  for (const id of ['sl', 'll']) document.getElementById(id).setAttribute('d', `M1040 ${y} H543`);
+  for (const c of document.querySelectorAll('.c9-lines circle[cx="505"]')) c.setAttribute('cy', y);
+  const t = document.getElementById('tl'); t.setAttribute('y', y - 4);
+})();
+</script>

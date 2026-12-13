@@ -1,0 +1,56 @@
+<!-- c06 Ward dial: what every frame shares. The Ward close view (the game's own island) blurred and dimmed under a
+     scrim that keeps the centre lit; the two panels that hug the dial's sides (a concave inner edge on the dial's
+     circle); and the foot: Back and the keys at the left, the chosen Adventure and Begin at the right.
+     Geometry: the dial's centre is (960, 392) on every frame; the panels' inner edge is the circle r 352 round it,
+     22 px off the dial's rim (r 392 on Progress, where the dial wears its level ring). A left panel is x 96 to
+     696, a right one 1224 to 1824; their words keep to a 478 px column outside the circle (432 on Progress), so the
+     data stays in straight lines. -->
+<style>
+.c6-bg { filter: blur(5px) brightness(0.36) saturate(0.6); transform: scale(1.04); }
+.c6-scrim { position: absolute; inset: 0; z-index: 0;
+  background: url(tex/grain.webp) 0 0 / 256px, radial-gradient(circle at 960px 392px, rgba(8, 12, 16, 0.25) 0, rgba(8, 12, 16, 0.62) 520px, rgba(5, 7, 10, 0.9) 1100px);
+  background-blend-mode: overlay; }
+.stage > .abs, .stage > .plate, .stage > .c6-wrap { z-index: 1; }
+/* A panel that hugs the dial: the plate is cut by the dial's circle (r 352 round the dial's centre); a ring drawn on
+   that circle gives the cut edge the same dark line and steel hairline as the straight ones. */
+.c6-wrap { position: absolute; inset: 0; pointer-events: none; filter: drop-shadow(0 10px 18px rgba(0, 0, 0, 0.55)) drop-shadow(0 2px 3px rgba(0, 0, 0, 0.5)); }
+.c6-panel { position: absolute; box-shadow: inset 0 0 0 1px var(--edge-hi), inset 0 1px 0 rgba(255, 255, 255, 0.1); overflow: hidden;
+  -webkit-mask: radial-gradient(circle at var(--cx) var(--cy), transparent var(--hug), #000 calc(var(--hug) + 0.6px)); mask: radial-gradient(circle at var(--cx) var(--cy), transparent var(--hug), #000 calc(var(--hug) + 0.6px)); }
+.stage { --hug: 352px; }
+.stage[data-sec=progress] { --hug: 392px; }
+.c6-panel > .cut { position: absolute; left: calc(var(--cx) - var(--hug)); top: calc(var(--cy) - var(--hug)); width: calc(2 * var(--hug)); height: calc(2 * var(--hug)); border-radius: 50%; pointer-events: none;
+  box-shadow: 0 0 0 1px #07090b, 0 0 0 2.5px rgba(196, 210, 224, 0.5), 0 0 0 4px rgba(var(--accent-rgb), 0.12), 0 0 22px 3px rgba(0, 0, 0, 0.5); }
+.c6-panel.l { left: 96px; width: 600px; --cx: 864px; }
+.c6-panel.r { left: 1224px; width: 600px; --cx: -264px; }
+.c6-panel.l .ph, .c6-panel.l .pb { padding-left: 20px; padding-right: 102px; }
+.c6-panel.r .ph, .c6-panel.r .pb { padding-left: 102px; padding-right: 20px; }
+.c6-panel.foot { left: 652px; width: 616px; --cx: 308px; }
+.c6-panel .ph { display: flex; align-items: center; gap: 12px; height: 60px; }
+.c6-panel .ph .ic { width: 26px; height: 26px; color: var(--accent); }
+.c6-panel .ph .grow { flex: 1; }
+.c6-panel .pb { padding-bottom: 20px; }
+.c6-sub { display: flex; align-items: center; gap: 10px; height: 36px; color: var(--ink-2); }
+.c6-sub .ic { width: 20px; height: 20px; }
+.c6-sub .grow { flex: 1; }
+/* The foot. */
+.c6-keys { left: 96px; top: 972px; height: 76px; padding: 0 18px 0 14px; display: flex; align-items: center; gap: 22px; }
+.c6-keys .kh { display: flex; align-items: center; gap: 6px; color: var(--ink-2); }
+.c6-keys .kh .kcap + span { margin-left: 4px; }
+.c6-go { right: 96px; top: 972px; height: 76px; padding: 0 14px 0 22px; display: flex; align-items: center; gap: 18px; }
+.c6-go .btn.primary { width: 250px; height: 54px; }
+.c6-go .btn.primary .k { top: 4px; left: 4px; }
+</style>
+  <img class="bg c6-bg" src="art/place-ward.jpg" alt="">
+  <div class="c6-scrim"></div>
+  <div class="plate abs c6-keys" data-box="keys">
+    <div class="btn sm"><span class="k">Esc</span><span style="padding-left:34px">Back</span></div>
+    <span class="kh"><span class="kcap">&larr;</span><span class="kcap">&rarr;</span><span>Adventure</span></span>
+    <span class="kh"><span class="kcap">Q</span><span class="kcap">E</span><span>Section</span></span>
+  </div>
+  <div class="plate abs c6-go" data-box="begin">
+    <span class="col" style="gap:0">
+      <span class="t-l">Adventure <span class="num">8</span></span>
+      <span class="dim">The Crossroads, <span class="num">25</span> waves</span>
+    </span>
+    <div class="btn primary"><span class="k">Enter</span>Begin</div>
+  </div>

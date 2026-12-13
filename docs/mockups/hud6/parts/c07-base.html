@@ -1,0 +1,154 @@
+<!-- c07 Roster lobby: what every frame shares. The backdrop (the island, blurred and dimmed), the line-up of nine
+     heroes on one rail of name plates (top left), the stack of large buttons (right edge), and the lower band under
+     the line-up: a wide zone on the left and a side zone butted against the stack. Only the band, the plates' text
+     and the panel at the line-up's right edge change between screens. -->
+<!--#include c07-data-->
+<style>
+.c7-bg { filter: blur(16px) brightness(0.55) saturate(0.55) hue-rotate(-20deg); transform: scale(1.1); }
+.c7-shade, .c7-vig, .c7-light { position: absolute; inset: 0; z-index: 0; pointer-events: none; background: url(tex/grain.webp) 0 0 / 256px, #05070a; background-blend-mode: overlay; }
+.c7-shade { -webkit-mask-image: linear-gradient(180deg, rgba(0, 0, 0, 0.5) 0%, rgba(0, 0, 0, 0.05) 20%, rgba(0, 0, 0, 0.1) 36%, rgba(0, 0, 0, 0.82) 47%, rgba(0, 0, 0, 0.95) 56%, rgba(0, 0, 0, 0.97) 100%);
+  mask-image: linear-gradient(180deg, rgba(0, 0, 0, 0.5) 0%, rgba(0, 0, 0, 0.05) 20%, rgba(0, 0, 0, 0.1) 36%, rgba(0, 0, 0, 0.82) 47%, rgba(0, 0, 0, 0.95) 56%, rgba(0, 0, 0, 0.97) 100%); }
+.c7-vig { -webkit-mask-image: radial-gradient(ellipse 62% 60% at 40% 30%, rgba(0, 0, 0, 0) 40%, rgba(0, 0, 0, 0.75) 100%); mask-image: radial-gradient(ellipse 62% 60% at 40% 30%, rgba(0, 0, 0, 0) 40%, rgba(0, 0, 0, 0.75) 100%); }
+.c7-light { background: url(tex/grain.webp) 0 0 / 256px, #7fb9c4; opacity: 0.12;
+  -webkit-mask-image: radial-gradient(ellipse 40% 34% at 39% 30%, #000, rgba(0, 0, 0, 0) 100%); mask-image: radial-gradient(ellipse 40% 34% at 39% 30%, #000, rgba(0, 0, 0, 0) 100%); }
+.stage > .abs, .stage > .plate { z-index: 2; }
+
+/* ---------- the line-up ---------- */
+.lu { position: absolute; left: 32px; top: 24px; width: 1456px; height: 556px; z-index: 1; clip-path: inset(-60px 0 -60px -60px); }
+.hr { position: absolute; top: 0; width: 161.78px; height: 556px; }
+.hr .pad { position: absolute; left: 50%; top: 420px; width: 220px; height: 70px; transform: translateX(-50%); opacity: 0.7;
+  background: url(tex/grain.webp) 0 0 / 256px, var(--hc); background-blend-mode: overlay;
+  -webkit-mask-image: radial-gradient(closest-side, #000, rgba(0, 0, 0, 0)); mask-image: radial-gradient(closest-side, #000, rgba(0, 0, 0, 0)); }
+.hr .aura { position: absolute; left: 50%; top: 40px; width: 300px; height: 460px; transform: translateX(-50%); pointer-events: none; opacity: 0.38;
+  background: url(tex/grain.webp) 0 0 / 256px, var(--hc); background-blend-mode: overlay;
+  -webkit-mask-image: radial-gradient(ellipse 50% 50% at 50% 55%, #000, rgba(0, 0, 0, 0) 72%); mask-image: radial-gradient(ellipse 50% 50% at 50% 55%, #000, rgba(0, 0, 0, 0) 72%); }
+.hr.dim .aura { opacity: 0.08; }
+.hr .fig { position: absolute; left: 50%; bottom: 82px; height: 430px; transform: translateX(-50%);
+  -webkit-mask-image: linear-gradient(180deg, #000 88%, rgba(0, 0, 0, 0) 100%); mask-image: linear-gradient(180deg, #000 88%, rgba(0, 0, 0, 0) 100%);
+  filter: drop-shadow(0 8px 12px rgba(0, 0, 0, 0.55)) drop-shadow(0 0 1px rgba(0, 0, 0, 0.9)); }
+.hr .np { position: absolute; left: 3px; right: 3px; top: 456px; height: 100px; padding: 10px 10px 8px; overflow: hidden; }
+.hr .np::before { content: ''; position: absolute; left: 0; right: 0; top: 0; height: 4px; border-radius: 6px 6px 0 0;
+  background: url(tex/grain.webp) 0 0 / 256px, var(--hc); background-blend-mode: overlay; }
+.np .nm { display: block; font: 700 23px/1.25 var(--f-text); white-space: nowrap; }
+.np .kv { display: flex; align-items: baseline; justify-content: space-between; height: 26px; }
+.np .kv .l { color: var(--ink-2); font: 500 19px/1.3 var(--f-text); white-space: nowrap; }
+.np .kv .v { font: 700 23px/1.1 var(--f-text); white-space: nowrap; }
+.np .kv .v.s { font: 700 19px/1.3 var(--f-text); }
+.np .kv .ic { width: 20px; height: 20px; vertical-align: -3px; }
+.hr[data-h=brann] .fig { margin-left: 44px; }
+.hr[data-h=elowen] .fig { margin-left: -24px; }
+.hr.dim .fig { filter: brightness(0.42) saturate(0.45) drop-shadow(0 8px 12px rgba(0, 0, 0, 0.55)); }
+.hr.dim .pad { opacity: 0.2; }
+.hr.dim .np { opacity: 0.62; }
+.hr.pick .fig { filter: drop-shadow(0 0 1.5px var(--accent-hi)) drop-shadow(0 0 14px rgba(var(--accent-rgb), 0.55)) drop-shadow(0 8px 12px rgba(0, 0, 0, 0.55)); }
+.hr.pick .pad { opacity: 1; }
+.hr.pick .np { box-shadow: 0 0 0 2px var(--accent), 0 0 18px rgba(var(--accent-rgb), 0.5), inset 0 0 0 1px var(--edge-hi), 0 8px 22px rgba(0, 0, 0, 0.55); }
+.hr.pick .np::after { content: ''; position: absolute; left: 50%; bottom: -1px; width: 18px; height: 9px; transform: translateX(-50%);
+  background: url(tex/grain.webp) 0 0 / 256px, var(--accent); background-blend-mode: overlay; clip-path: polygon(0 100%, 50% 0, 100% 100%); }
+
+/* ---------- the stack ---------- */
+.stk { position: absolute; left: 1508px; top: 24px; width: 380px; height: 1032px; z-index: 3; }
+.acct { position: absolute; left: 0; top: 0; width: 380px; height: 124px; padding: 14px 16px; display: flex; gap: 14px; align-items: center; }
+.lvl { width: 84px; height: 92px; flex: none; display: grid; place-items: center; border-radius: 6px; position: relative; }
+.lvl .t-xl { line-height: 1.15; }
+.lvl .cap { position: absolute; bottom: 6px; left: 0; right: 0; text-align: center; color: var(--ink-2); font: 600 16px/1.2 var(--f-text); }
+.acct .xpbar { height: 10px; margin: 6px 0 4px; }
+.sb { position: absolute; left: 0; width: 380px; height: 92px; justify-content: flex-start; gap: 14px; padding: 0 18px 0 22px; }
+.sb .ic { width: 30px; height: 30px; color: var(--ink-2); }
+.sb .lb { font: 600 30px/1.15 var(--f-disp); }
+.sb .vl { margin-left: auto; display: flex; align-items: baseline; gap: 6px; color: var(--ink-2); font: 500 19px/1.3 var(--f-text); }
+.sb .vl b { color: var(--ink); font: 700 23px/1.2 var(--f-text); }
+.sb .k { top: 6px; left: 6px; }
+.sb.on { background: url(tex/grain.webp) 0 0 / 256px, linear-gradient(90deg, rgba(var(--accent-rgb), 0.26), rgba(var(--accent-rgb), 0.06) 60%), var(--face) 0 0 / 256px; background-blend-mode: overlay, normal, normal; }
+.sb.on .ic { color: var(--accent-hi); }
+.sb.on::after { content: ''; position: absolute; left: -15px; top: 50%; width: 14px; height: 26px; transform: translateY(-50%);
+  background: url(tex/grain.webp) 0 0 / 256px, var(--accent); background-blend-mode: overlay; clip-path: polygon(100% 0, 0 50%, 100% 100%); }
+.launch { position: absolute; left: 0; top: 766px; width: 380px; height: 266px; padding: 12px; }
+.pick7 { height: 92px; padding: 10px 12px; display: flex; align-items: center; gap: 12px; }
+.pick7 .mid { flex: 1; min-width: 0; text-align: center; }
+.pick7 .kcap { min-width: 40px; height: 40px; font-size: 19px; }
+.begin { margin-top: 12px; height: 136px; }
+.begin .t-xl { line-height: 1.15; }
+.begin .sub { font: 600 19px/1.3 var(--f-text); color: #0b2622; }
+
+/* ---------- the lower band ---------- */
+.zl { position: absolute; left: 32px; top: 600px; width: 976px; height: 456px; }
+.zs { position: absolute; left: 1028px; top: 600px; width: 460px; height: 456px; }
+.zh { display: flex; align-items: center; gap: 12px; height: 44px; }
+.zh .t-l { white-space: nowrap; }
+.cap16 { color: var(--ink-3); font: 600 16px/1.25 var(--f-text); white-space: nowrap; }
+.hd { flex: none; border-radius: 4px; background-size: cover; background-position: 50% 12%;
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.7), 0 0 0 1px var(--edge), 0 0 0 2px var(--shadow); }
+.hd.h-brann { background-image: url(hud:art/brann-head.webp); } .hd.h-orrin { background-image: url(hud:art/orrin-head.webp); }
+.hd.h-juno { background-image: url(hud:art/juno-head.webp); } .hd.h-kaede { background-image: url(hud:art/kaede-head.webp); }
+.hd.h-lysa { background-image: url(hud:art/lysa-head.webp); } .hd.h-hilde { background-image: url(hud:art/hilde-head.webp); }
+.hd.h-ilyra { background-image: url(hud:art/ilyra-head.webp); } .hd.h-aurel { background-image: url(hud:art/aurel-head.webp); }
+.hd.h-elowen { background-image: url(hud:art/elowen-head.webp); }
+.pip5 { display: inline-flex; gap: 5px; }
+.pip5 i { width: 14px; height: 14px; transform: rotate(45deg); border-radius: 2px; background: var(--well) 0 0 / 256px; box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.9), 0 0 0 1px rgba(255, 255, 255, 0.08); }
+.pip5 i.on { background: url(tex/grain.webp) 0 0 / 256px, var(--warn); background-blend-mode: overlay; box-shadow: 0 0 8px rgba(255, 178, 74, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.4); }
+.esc7 { position: absolute; left: 32px; top: 24px; height: 40px; z-index: 4; }
+.roster7 { position: absolute; top: 24px; z-index: 4; }
+</style>
+<script>
+window.C7 = (() => {
+  const ROM = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X'];
+  const S = { coffers: '#e8b54a', command: '#4fc3a1', ward: '#7fa2ff', rift: '#e23fc6' };
+  const n = (v) => v.toLocaleString('en-US');
+  const clock = (s) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+  const ic = (id, cls = '') => `<svg class="ic ${cls}"><use href="#${id}"/></svg>`;
+  /* Plates: mode picks what each hero's plate says. */
+  function plates(mode, opts = {}) {
+    D.heroes.forEach((h, i) => {
+      const el = document.querySelector(`.hr[data-h="${h.id}"]`);
+      el.style.setProperty('--hc', h.color);
+      if (opts.pick && opts.pick !== h.id) el.classList.add('dim');
+      if (opts.pick === h.id) el.classList.add('pick');
+      if (opts.dim) el.classList.add('dim');
+      let rows = '';
+      if (mode === 'default') rows = `<div class="kv"><span class="l">Best level</span><span class="v num">${h.best}</span></div>
+        <div class="kv"><span class="l">MVP</span><span class="v num">${h.mvps}</span></div>`;
+      if (mode === 'joined') {
+        const j = h.joined, icon = j === 'Start' ? 'i-flag' : j.startsWith('Level') ? 'up' : 'i-portal';
+        rows = `<div class="kv"><span class="l">Joined</span><span class="v s c-good">${ic('i-check')}</span></div>
+        <div class="kv jn"><span class="v s">${ic(icon, j === 'Start' ? 'dim' : j.startsWith('Level') ? 'c-xp' : 'c-acc')} ${j}</span></div>`;
+      }
+      if (mode === 'records') rows = `<div class="kv"><span class="l">Wins</span><span class="v s"><span class="num">${h.wins}</span><span class="dim"> / </span><span class="num">${h.runs}</span></span></div>
+        <div class="kv"><span class="l">Kills</span><span class="v s num">${n(h.kills)}</span></div>`;
+      if (mode === 'kept') rows = `<div class="kv"><span class="l">After</span><span class="v s c-good">${ic('i-check')} Kept</span></div>
+        <div class="kv"><span class="l">Best level</span><span class="v num">${h.best}</span></div>`;
+      el.querySelector('.np').innerHTML = `<span class="nm">${h.first}</span>${rows}`;
+    });
+  }
+  /* The stack: the account, six large buttons, the chosen Adventure and Begin. */
+  const BTN = [['Adventure', 'i-portal'], ['Runes', 'i-crest'], ['Progress', 'up'], ['Prestige', 'i-star'], ['Records', 'i-scroll'], ['Settings', 'i-gear']];
+  function stack(active, chosen = 8) {
+    const r = D.runes, lad = D.ladder[chosen - 1];
+    const val = {
+      Adventure: `<b>${ROM[chosen - 1]}</b>`,
+      Runes: `<b class="num">${r.used}</b>/ <span class="num">${r.capacity}</span>`,
+      Progress: `Level <b class="num">${D.level}</b>`,
+      Prestige: `<b class="num">${D.prestige.stars}</b>/ <span class="num">${D.prestige.maxStars}</span>`,
+      Records: `<b class="num">${D.stats.runs}</b> runs`,
+      Settings: '',
+    };
+    const el = document.querySelector('.stk');
+    el.innerHTML = `
+      <div class="plate acct">
+        <div class="well lvl"><span class="t-xl num">${D.level}</span></div>
+        <div class="grow">
+          <div class="row" style="justify-content:space-between"><span class="t-l">${D.title}</span><span class="row" style="gap:4px">${ic('i-star', 'c-gold s24')}<span class="t-m num">${D.prestige.stars}</span></span></div>
+          <div class="bar xpbar"><div class="fill" style="--c:var(--xp);width:${(100 * D.xp / D.xpNeeded).toFixed(1)}%"></div></div>
+          <div class="row dim" style="gap:6px"><span class="num c-ink b">${n(D.xp)}</span>/ <span class="num">${n(D.xpNeeded)}</span> XP</div>
+        </div>
+      </div>
+      ${BTN.map(([b, i], k) => `<div class="btn sb${b === active ? ' on' : ''}" style="top:${140 + k * 102}px"><span class="k">${k + 1}</span>${ic(i)}<span class="lb">${b}</span><span class="vl">${val[b]}</span></div>`).join('')}
+      <div class="plate launch"><div class="well pick7"><span class="kcap">${ic('arrow', 's20')}</span>
+        <div class="mid"><div class="t-l">Adventure ${ROM[chosen - 1]}</div><div class="dim">The Crossroads, <span class="num">25</span> waves</div></div>
+        <span class="kcap">${ic('arrow', 's20')}</span></div>
+      <div class="btn primary begin"><span class="k">Enter</span><span class="t-xl">Begin</span></div></div>`;
+    el.querySelectorAll('.pick7 .kcap')[0].querySelector('svg').style.transform = 'scaleX(-1)';
+  }
+  return { ROM, S, n, clock, ic, plates, stack };
+})();
+</script>

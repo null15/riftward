@@ -1,0 +1,34 @@
+<!-- c01 "One page", screen 04: the page scrolled deep into Runes, down to Pacts, the last school.
+     The hand is the section's sticky bar: it stays pinned at the top of the view while the collection scrolls under
+     it (Ward's last row slides beneath it), until Progress pushes it off. It shows capacity and pips, the equipped
+     runes as cards and the free room. A click on Greed Pact, far below the hand, has just dropped it in: the card is
+     pressed, its copy flies up to the slot, the ninth pip lights, the index and the launch bar show 9 / 12. A second
+     click takes it out. -->
+<!--#include c01-style-->
+<!--#include c01-data-->
+<script>
+window.C01 = {
+  sec: 'runes', anchor: 'sch-rift', at: 262, pin: 'hand', inView: ['Hand', 'Pacts'], handAdd: 'greed-pact', press: 'greed-pact',
+  after: (rel) => {
+    const src = document.getElementById('rc-greed-pact'), dst = document.getElementById('hc-greed-pact');
+    const s = rel(src), d = rel(dst), stage = document.querySelector('.stage');
+    const g = dst.cloneNode(true); g.removeAttribute('id'); g.classList.remove('land'); g.classList.add('ghost');
+    const gx = d.l - 14, gy = d.b - 38;
+    Object.assign(g.style, { left: gx + 'px', top: gy + 'px', width: d.w + 'px', height: d.h + 'px' });
+    stage.appendChild(g);
+    const sx = s.l + s.w * 0.5, sy = s.t + 6, ex = gx + d.w * 0.5, ey = gy + d.h - 4;
+    const svg = document.getElementById('trail');
+    svg.setAttribute('viewBox', '0 0 1920 1080');
+    svg.innerHTML = `<path d="M${sx} ${sy} C ${sx} ${sy - 120}, ${ex + 10} ${ey + 120}, ${ex} ${ey}" fill="none" stroke="#46d0bd" stroke-width="3" stroke-dasharray="2 9" stroke-linecap="round" opacity="0.9"/>
+      <circle cx="${sx}" cy="${sy}" r="5" fill="#8ff0e0"/>`;
+    const cur = document.getElementById('cur');
+    cur.style.left = s.l + s.w * 0.74 + 'px'; cur.style.top = s.t + s.h * 0.66 + 'px';
+  },
+};
+</script>
+<div class="stage" data-skin="graphite">
+<!--#include c01-page-->
+  <svg class="trail" id="trail" style="left:0;top:0;width:1920px;height:1080px"></svg>
+  <svg class="cursor" id="cur" viewBox="0 0 18 24"><use href="#i-cursor"/></svg>
+</div>
+<!--#include c01-scroll-->

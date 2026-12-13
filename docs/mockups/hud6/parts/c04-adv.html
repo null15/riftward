@@ -1,0 +1,120 @@
+<!-- c04 step 1, Adventure: the world and the ten Adventures as a radio list on the left, the chosen one's dossier on
+     the right (threat, the 25 waves, the affixes drawn, the account's record on it). Also drawn, blurred, behind the
+     Profile frames. -->
+<style>
+.c4-list { left: 40px; top: 108px; width: 560px; height: 864px; padding: 16px; display: flex; flex-direction: column; }
+.world { display: flex; gap: 16px; height: 132px; }
+.world .port { width: 216px; height: 132px; }
+.world .port img { object-position: 50% 50%; }
+.world .wf { flex: 1; display: flex; flex-direction: column; justify-content: space-between; padding: 2px 0; }
+.world .fact { display: flex; justify-content: space-between; height: 24px; align-items: center; }
+.world .fact b { font-weight: 700; }
+.c4-list .groove { margin: 14px 0 4px; }
+.c4-list .ph { height: 48px; }
+.alist { display: flex; flex-direction: column; gap: 7px; }
+.arow { position: relative; height: 56px; display: flex; align-items: center; gap: 14px; padding: 0 16px 0 6px; }
+.arow .no { width: 44px; height: 44px; display: grid; place-items: center; border-radius: 4px;
+  background: var(--face) 0 0 / 256px; box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.7), inset 0 1px 0 rgba(255, 255, 255, 0.1); }
+.arow .nm { width: 150px; }
+.arow .hp { width: 92px; display: flex; align-items: center; gap: 6px; color: var(--ink-2); }
+.arow .hp .ic { width: 18px; height: 18px; color: var(--str); }
+.arow .st { margin-left: auto; display: flex; align-items: center; gap: 8px; }
+.arow .st .ic { width: 20px; height: 20px; }
+.arow.cleared .st { color: var(--ink-2); } .arow.cleared .st .ic { color: var(--good); }
+.arow.open .st { color: var(--accent-hi); }
+.arow.locked { opacity: 0.55; } .arow.locked .st .ic { color: var(--ink-3); }
+.arow.sel { box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.75), inset 0 0 0 2px var(--accent), 0 0 16px rgba(var(--accent-rgb), 0.35); }
+.arow.sel .no { background: url(tex/grain.webp) 0 0 / 256px, var(--accent); background-blend-mode: overlay; color: #06231e; }
+.arow.sel::after { content: ''; position: absolute; right: -27px; top: 50%; width: 14px; height: 14px; transform: translateY(-50%) rotate(45deg);
+  background: url(tex/grain.webp) 0 0 / 256px, var(--accent); background-blend-mode: overlay; box-shadow: 0 0 10px rgba(var(--accent-rgb), 0.7); }
+
+.c4-dos { left: 624px; top: 108px; width: 1256px; height: 864px; padding: 20px; display: flex; flex-direction: column; gap: 14px; }
+.banner { position: relative; height: 196px; flex: none; border-radius: 4px; overflow: hidden;
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.7), 0 1px 0 rgba(255, 255, 255, 0.08); }
+.banner .img { position: absolute; inset: 0; background: url(art/place-rift.jpg) 50% 0% / cover; transform: scaleX(-1); }
+.banner .shade { position: absolute; inset: 0; background: url(tex/c04-veil.webp) 0 0 / 256px, linear-gradient(90deg, rgba(6, 9, 12, 0.9) 0%, rgba(6, 9, 12, 0.6) 38%, rgba(6, 9, 12, 0.08) 100%); }
+.banner .bt { position: absolute; left: 24px; bottom: 18px; display: flex; flex-direction: column; gap: 2px; }
+.banner .bt .t-xl { line-height: 1.15; }
+.banner .chips { position: absolute; right: 16px; top: 16px; display: flex; gap: 8px; }
+.threat { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; flex: none; }
+.threat .tile { height: 100px; padding: 12px 18px; display: flex; flex-direction: column; justify-content: space-between; }
+.threat .tile .row { gap: 8px; color: var(--ink-2); }
+.threat .tile .row .ic { width: 22px; height: 22px; }
+.threat .tile .v { display: flex; align-items: baseline; gap: 8px; }
+.threat .tile .t-xl { line-height: 1.2; }
+.blk { padding: 0 18px 16px; flex: none; }
+.blk .ph { height: 48px; }
+.wv .tl { margin-top: 38px; }
+.afx { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; }
+.afx .af { padding: 10px 14px 12px; display: flex; flex-direction: column; gap: 4px; min-height: 92px; }
+.afx .af .row { gap: 10px; }
+.afx .af .para { color: var(--ink-2); line-height: 1.25; }
+.rec { display: flex; align-items: center; gap: 12px; }
+.rec .st { width: 128px; height: 64px; padding: 6px 14px; display: flex; flex-direction: column; justify-content: center; }
+.rec .st .t-l { line-height: 1.1; }
+.rec .last { flex: 1; height: 64px; display: flex; align-items: center; gap: 14px; padding: 0 16px; }
+.rec .last .col { gap: 0; }
+.rec .last .heads { margin-left: auto; }
+.swatch { width: 22px; height: 14px; border-radius: 3px; background: url(tex/grain.webp) 0 0 / 256px, rgba(var(--accent-rgb), 0.55); background-blend-mode: overlay; box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.6); }
+.rec .last .head { width: 36px; height: 36px; }
+.rec .last .heads { display: flex; gap: 5px; }
+</style>
+<script>
+Object.assign(C4, (() => {
+  const { A, ic, n, clock } = C4;
+  const list = (sel) => {
+    const w = D.adventure.world;
+    const rows = A.ladder.map((t) => {
+      const st = t.state === 'cleared' ? `${ic('i-check')}<span class="num">${clock(t.fastestWin)}</span>`
+        : t.state === 'open' ? `<span>Best wave</span><span class="num bb">${t.bestWave}</span>`
+        : `${ic('i-lock')}<span>Clear Adventure ${t.tier - 1}</span>`;
+      return `<div class="well arow ${t.state}${t.tier === sel ? ' sel' : ''}"><span class="no"><span class="t-l num">${t.tier}</span></span>
+        <span class="t-m nm">Adventure ${t.tier}</span><span class="hp">${ic('i-heart')}<span class="num">×${t.hp.toFixed(2)}</span></span>
+        <span class="st">${st}</span></div>`;
+    }).join('');
+    return `<div class="plate abs c4-list" data-box="adventures">
+      <div class="world"><div class="port"><img src="art/world.jpg" alt=""></div>
+        <div class="wf"><span class="t-m">${w.name}</span>
+          <div class="fact"><span class="dim">Field</span><b class="num">${w.field.replace(' x ', ' × ')}</b></div>
+          <div class="fact"><span class="dim">Road</span><b><span class="num">${w.road}</span> cells</b></div>
+          <div class="fact"><span class="dim">Hero ground</span><b><span class="num">${w.heroGround}</span> cells</b></div></div></div>
+      <div class="groove"></div>
+      <div class="ph"><span class="t-l">Adventures</span><span class="end dim"><span class="num c-ink bb">${A.highestCleared}</span><span>of</span><span class="num">10</span><span>cleared</span></span></div>
+      <div class="alist">${rows}</div></div>`;
+  };
+  const dossier = (tier) => {
+    const t = A.ladder[tier - 1], ad = D.adventure;
+    const lastRun = A.history.find((h) => h.tier === tier);
+    const afx = ad.affixes.map((a, i) => `<div class="well af"><div class="row"><span class="pip${i < t.affixes ? ' on' : ''}"></span><span class="t-m">${a.name}</span></div>
+      <span class="para">${a.description.replace(/\.$/, '')}</span></div>`).join('');
+    const pips = ad.affixes.map((a, i) => `<span class="pip${i < t.affixes ? ' on' : ''}"></span>`).join('');
+    return `<div class="plate abs c4-dos" data-box="dossier">
+      <div class="banner"><div class="img"></div><div class="shade"></div>
+        <div class="chips"><span class="chip c-warn">${ic('i-flag')}<span>Not cleared</span></span><span class="chip"><span class="num">${t.runs}</span><span class="dim">runs</span></span></div>
+        <div class="bt"><span class="t-xl sh">Adventure ${tier}</span><span class="t-m dim sh">${ad.world.name}</span></div></div>
+      <div class="threat">
+        <div class="well tile"><div class="row">${ic('i-heart', 'c-str')}<span>Enemy HP</span></div><div class="v"><span class="t-xl num">×${t.hp.toFixed(2)}</span></div></div>
+        <div class="well tile"><div class="row">${ic('i-sword', 'c-bad')}<span>Enemies</span></div><div class="v"><span class="t-xl num">+${Math.round(t.enemies * 100)}%</span></div></div>
+        <div class="well tile"><div class="row">${ic('elite', 'c-warn')}<span>Affixes drawn</span></div><div class="v"><span class="t-xl num">${t.affixes}</span><span class="t-l dim">of <span class="num">${ad.affixes.length}</span></span></div></div>
+        <div class="well tile"><div class="row">${ic('i-flag', 'c-acc')}<span>Waves</span></div><div class="v"><span class="t-xl num">${ad.waves}</span></div></div>
+      </div>
+      <div class="well blk wv"><div class="ph"><span class="t-m">Waves</span>
+        <span class="end legend"><span class="row">${ic('elite', 'c-warn')}<span>Elite</span></span><span class="row">${ic('i-skull', 'c-bad')}<span>Boss</span></span>
+        <span class="row">${ic('i-crest')}<span>Final boss</span></span><span class="row"><span class="swatch"></span><span>Best wave</span><span class="num c-ink bb">${t.bestWave}</span></span></span></div>
+        ${C4.timeline(t.bestWave)}</div>
+      <div class="well blk"><div class="ph"><span class="t-m">Affixes</span><span class="end dim">Lit: drawn on every run</span></div>
+        <div class="afx">${afx}</div></div>
+      <div class="well blk"><div class="ph"><span class="t-m">Your record</span></div>
+        <div class="rec">
+          <div class="plate st"><span class="dim">Runs</span><span class="t-l num">${t.runs}</span></div>
+          <div class="plate st"><span class="dim">Wins</span><span class="t-l num">${t.wins}</span></div>
+          <div class="plate st"><span class="dim">Best wave</span><span class="t-l num">${t.bestWave}</span></div>
+          <div class="plate st"><span class="dim">Fastest win</span><span class="t-l">${t.fastestWin ? clock(t.fastestWin) : '–'}</span></div>
+          ${lastRun ? `<div class="plate last"><div class="col"><span class="dim">Last run, wave <span class="num c-ink bb">${lastRun.waves}</span></span><span class="c-bad">${lastRun.reason.replace(/\.$/, '')}</span></div>
+            <div class="heads">${lastRun.heroes.map((h) => `<span class="head ${h.heroId}"></span>`).join('')}</div></div>` : ''}
+        </div></div>
+    </div>`;
+  };
+  return { advList: list, dossier };
+})());
+</script>

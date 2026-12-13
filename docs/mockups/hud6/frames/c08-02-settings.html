@@ -1,0 +1,80 @@
+<!-- c08 Spreads, Settings, opened from the in-run menu over the paused battlefield (from the title it is the same
+     spread over the island). Left page: sound (Master, Music, Effects, Voices, Mute) and display (frame rate);
+     the focused row is lit and the arrows move it. Right page: the controls. The tab strip holds Settings alone and
+     the way back to the menu. -->
+<!--#include c08-style-->
+<style>
+.stage .bg { filter: blur(3px) brightness(0.38) saturate(0.8); transform: scale(1.01); }
+.srow2 { height: 116px; flex-direction: column; align-items: stretch; justify-content: center; gap: 12px; padding: 0 20px 0 18px; }
+.srow2 .top { display: flex; align-items: baseline; gap: 10px; }
+.srow2 .top .v { margin-left: auto; }
+.slide { position: relative; height: 28px; display: flex; align-items: center; }
+.slide .bar { flex: 1; height: 12px; border-radius: 6px; margin: 0 11px; }
+.slide .bar .fill { border-radius: 6px; }
+.slide .thumb { position: absolute; top: -2px; width: 22px; height: 32px; margin-left: -11px; border-radius: 4px; }
+.lrow.sel .slide .thumb { box-shadow: 0 0 0 1px var(--shadow), 0 0 0 3px rgba(var(--accent-rgb), 0.9), 0 0 12px rgba(var(--accent-rgb), 0.7); }
+.trow { height: 92px; gap: 16px; padding: 0 20px 0 18px; }
+.sw { width: 64px; height: 32px; border-radius: 16px; position: relative; flex: none; }
+.sw .knob { position: absolute; left: 4px; top: 4px; width: 24px; height: 24px; border-radius: 12px; }
+.trow .st { width: 40px; color: var(--ink-2); }
+.trow .kcap { margin-left: auto; }
+.ctl { padding: 4px 0; }
+.crow2 { height: 80px; gap: 18px; padding: 0 20px; }
+.crow2 .keys { width: 270px; flex: none; display: flex; align-items: center; gap: 6px; white-space: nowrap; }
+.crow2 .keys .kcap { height: 32px; min-width: 32px; font: 600 19px/1.2 var(--f-text); color: var(--ink); padding: 0 8px; }
+.crow2 .keys .ms { color: var(--accent); font-weight: 600; }
+.crow2 .what { white-space: nowrap; }
+</style>
+<div class="stage" data-skin="graphite">
+  <img class="bg" src="art/world-combat.jpg" alt="">
+  <div class="plate abs book"></div>
+  <div class="spine"></div>
+
+  <div class="page l" data-box="sound page">
+    <div class="ph"><span class="t-l">Sound</span></div>
+    <div class="groove"></div>
+    <div class="well list" id="sound" style="margin-top:14px"></div>
+    <div class="sect" style="margin-top:18px"><span class="t-l">Display</span></div>
+    <div class="well list" id="display" style="margin-top:8px"></div>
+    <div class="pf">
+      <span class="hint"><span class="kcap ar"><svg class="ic rot-u"><use href="#arrow"/></svg></span><span class="kcap ar"><svg class="ic rot-d"><use href="#arrow"/></svg></span>Pick</span>
+      <span class="hint"><span class="kcap ar"><svg class="ic rot-l"><use href="#arrow"/></svg></span><span class="kcap ar"><svg class="ic"><use href="#arrow"/></svg></span>Adjust</span>
+    </div>
+  </div>
+
+  <div class="page r" data-box="controls page">
+    <div class="ph"><span class="t-l">Controls</span></div>
+    <div class="groove"></div>
+    <div class="well list ctl" id="controls" style="margin-top:14px"></div>
+  </div>
+  <div class="tabs" id="tabs" data-box="tabs"></div>
+  <svg class="cursor" id="cur" viewBox="0 0 18 24"><use href="#i-cursor"/></svg>
+</div>
+<!--#include c08-data-->
+<!--#include c08-js-->
+<script>
+(() => {
+  tabs('settings-run');
+  const S = D.settings;
+  const mute = S.toggles.find((t) => t.name === 'Mute');
+  document.getElementById('sound').innerHTML = S.sound.map((s, i) =>
+    '<div class="lrow srow2' + (i === 0 ? ' sel' : '') + '"><div class="top"><span class="t-m">' + s.name + '</span><span class="v t-l num">' + s.value + '</span></div>' +
+    '<div class="slide"><div class="bar"><div class="fill" style="width:' + s.value + '%"></div></div><div class="plate thumb" style="left:calc(11px + (100% - 22px) * ' + (s.value / 100) + ')"></div></div></div>').join('') +
+    toggle(mute);
+  document.getElementById('display').innerHTML = toggle(S.toggles.find((t) => t.name === 'Frame rate'));
+  function toggle(t) {
+    return '<div class="lrow trow"><span class="t-m grow">' + t.name + '</span><span class="st">' + (t.on ? 'On' : 'Off') + '</span>' +
+      '<div class="well sw"><div class="plate knob"' + (t.on ? ' style="left:36px"' : '') + '></div></div><span class="kcap">' + t.key + '</span></div>';
+  }
+  const keys = (k) => {
+    if (/^[A-Z0-9]( [A-Z0-9])+$/.test(k)) return k.split(' ').map((x) => '<span class="kcap">' + x + '</span>').join('');
+    return k.split(', ').map((p) => /^(Wheel|Click|Right-click|screen edge)$/.test(p) ? '<span class="ms">' + p.charAt(0).toUpperCase() + p.slice(1) + '</span>' : '<span class="kcap">' + p + '</span>').join('<span class="dim">or</span>');
+  };
+  document.getElementById('controls').innerHTML = S.controls.map(([k, what]) =>
+    '<div class="lrow crow2"><span class="keys">' + keys(k) + '</span><span class="what t-m">' + what + '</span></div>').join('');
+  const st = document.querySelector('.stage').getBoundingClientRect(), c = document.querySelector('.lrow.sel .thumb').getBoundingClientRect();
+  const cur = document.getElementById('cur');
+  cur.style.left = (c.left - st.left + 8) + 'px';
+  cur.style.top = (c.top - st.top + 14) + 'px';
+})();
+</script>

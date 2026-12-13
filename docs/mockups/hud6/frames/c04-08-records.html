@@ -1,0 +1,120 @@
+<!-- c04 "Launch wizard and profile", frame 08: the Profile on Records. Lifetime numbers on top, then three lists:
+     a record per Adventure, a record per hero (by MVPs), the recent runs (newest first, scrolling to all 32). The
+     second run is open: a click unfolds a run in place (why it ended, its numbers, the five heroes with their level
+     and damage). -->
+<!--#include c04-data-->
+<!--#include c04-base-->
+<!--#include c04-adv-->
+<!--#include c04-profile-->
+<style>
+.life { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; }
+.lt { height: 78px; display: flex; align-items: center; gap: 14px; padding: 0 14px; }
+.lt .tile { width: 44px; height: 44px; border-radius: 6px; display: grid; place-items: center; flex: none;
+  background: var(--face) 0 0 / 256px; box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.7), inset 0 1px 0 rgba(255, 255, 255, 0.1); }
+.lt .tile .ic { width: 24px; height: 24px; }
+.lt .col { gap: 0; min-width: 0; }
+.lt .t-l { line-height: 1.12; }
+.lt .row { gap: 6px; }
+.rc3 { display: grid; grid-template-columns: 372px 1fr 424px; gap: 14px; margin-top: 14px; height: 648px; }
+.tb { position: relative; padding: 4px 16px 14px; }
+.tb .ph { height: 46px; }
+.tb .ch { display: flex; align-items: center; height: 26px; color: var(--ink-3); font: 600 16px/1.25 var(--f-text); padding: 0 10px 0 6px; }
+.tb .rows { display: flex; flex-direction: column; gap: 4px; }
+.tr { height: 52px; display: flex; align-items: center; padding: 0 10px 0 6px; border-radius: 4px;
+  background: var(--face) 0 0 / 256px; box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.07); }
+.tr .c, .tb .ch .c { text-align: right; flex: none; }
+.tr .lb { width: 38px; height: 38px; border-radius: 4px; display: grid; place-items: center; background: var(--well) 0 0 / 256px; box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.85); flex: none; }
+.tr .si { width: 20px; height: 20px; margin-left: 8px; flex: none; }
+.tr.cleared .si { color: var(--good); } .tr.locked { opacity: 0.55; } .tr.locked .si { color: var(--ink-3); }
+.tr.open .lb { background: url(tex/grain.webp) 0 0 / 256px, var(--accent); background-blend-mode: overlay; color: #06231e; }
+.hr2 { height: 58px; }
+.hr2 .head { width: 40px; height: 40px; }
+.hr2 .nm { width: 156px; margin-left: 10px; display: flex; flex-direction: column; gap: 0; flex: none; }
+.hr2 .nm .b { white-space: nowrap; line-height: 1.2; }
+.hr2 .nm .at { line-height: 1.2; }
+.ru { height: 52px; gap: 10px; }
+.ru .res { width: 40px; height: 40px; border-radius: 4px; display: grid; place-items: center; flex: none; }
+.ru .res .ic { width: 22px; height: 22px; }
+.ru .res { background: var(--well) 0 0 / 256px; }
+.ru .res.won { color: var(--good); box-shadow: inset 0 0 0 2px rgba(143, 227, 111, 0.75), inset 0 1px 4px rgba(0, 0, 0, 0.8); }
+.ru .res.lost { color: var(--bad); box-shadow: inset 0 0 0 2px rgba(255, 111, 99, 0.7), inset 0 1px 4px rgba(0, 0, 0, 0.8); }
+.ru.open { height: auto; flex-wrap: wrap; align-items: flex-start; padding: 6px 8px 12px 6px; row-gap: 8px; box-shadow: 0 0 0 2px var(--accent), 0 0 14px rgba(var(--accent-rgb), 0.35); }
+.ru.open .top { width: 100%; display: flex; align-items: center; gap: 10px; }
+.ru.open .why { width: 100%; padding-left: 4px; color: var(--bad); white-space: nowrap; }
+.ru.open .nums { width: 100%; margin-left: 4px; display: grid; grid-template-columns: 1fr 1fr; column-gap: 16px; padding: 6px 10px; }
+.ru.open .nums .ln { display: flex; height: 26px; align-items: center; }
+.ru.open .nums .ln .v { margin-left: auto; font-weight: 700; }
+.ru.open .hs { width: 100%; margin-left: 4px; display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; }
+.ru.open .hs .h { display: flex; flex-direction: column; align-items: center; gap: 2px; }
+.ru.open .hs .port { width: 40px; height: 40px; background: none; }
+.ru.open .hs .port .head { position: absolute; inset: 0; width: 100%; height: 100%; box-shadow: none; }
+.ru.open .hs .port .badge { min-width: 22px; height: 22px; padding: 0 3px; font-size: 19px; right: -1px; bottom: -1px; }
+.ru .col { gap: 0; flex: 1; min-width: 0; }
+.ru .col .b { line-height: 1.2; }
+.ru .col .dim { line-height: 1.2; }
+.ru .heads { display: flex; gap: 3px; flex: none; }
+.ru .heads .head { width: 25px; height: 25px; }
+.ru.hov { box-shadow: 0 0 0 2px #e9f3f7, 0 0 14px rgba(var(--accent-rgb), 0.35); }
+.runs .rows { margin-right: 12px; }
+.trk { position: absolute; right: 14px; top: 58px; bottom: 14px; width: 8px; border-radius: 4px; }
+.trk .thumb { position: absolute; left: 1px; right: 1px; top: 0; height: 31%; border-radius: 3px; }
+</style>
+<div class="stage" data-skin="graphite" id="stage">
+  <img class="bg c4-bg" src="art/world.jpg" alt="">
+  <div class="c4-scrim"></div>
+</div>
+<script>
+(() => {
+  const { A, ic, n, clock } = C4;
+  const st = A.stats;
+  const tile = (icon, cls, v, label, sub = '') => `<div class="well lt"><span class="tile">${ic(icon, cls)}</span><div class="col"><span class="t-l num">${v}</span>
+    <div class="row"><span class="dim">${label}</span>${sub}</div></div></div>`;
+  const life = `<div class="life">
+    ${tile('i-flag', 'c-acc', st.runs, 'Runs,', `<span class="num">${st.wins}</span><span class="dim">won</span>`)}
+    ${tile('i-portal', 'c-acc', n(st.waves), 'Waves, best', `<span class="num">${st.bestWave}</span>`)}
+    ${tile('i-skull', 'c-bad', n(st.kills), 'Kills, best run', `<span class="num">${n(st.bestKills)}</span>`)}
+    ${tile('i-blade', 'c-str', n(st.damage), 'Damage')}
+    ${tile('i-coins', 'c-gold', n(st.goldEarned), 'Gold earned')}
+    ${tile('i-heart', 'c-bad', n(st.leaks), 'Leaks')}
+    ${tile('i-chest', 'c-gold', n(st.itemsDropped), 'Items,', `<span class="num">${st.itemsMerged}</span><span class="dim">merged</span>`)}
+    ${tile('i-scroll', 'c-int', n(st.contractsWon), 'Contracts,', `<span class="num">${st.contractsFailed}</span><span class="dim">failed</span>`)}
+    ${tile('up', 'c-xp', n(st.levelsTrained), 'Levels trained')}
+    ${tile('c04-time', 'dim', `${Math.floor(st.seconds / 3600)} h ${Math.floor((st.seconds % 3600) / 60)} m`, 'Played')}
+  </div>`;
+  const W = [84, 50, 50, 62, 74];
+  const adv = `<div class="well tb"><div class="ph"><span class="t-m">Adventures</span></div>
+    <div class="ch"><span style="width:${W[0]}px">Adventure</span>${['Runs', 'Wins', 'Best', 'Fastest'].map((h, i) => `<span class="c" style="width:${W[i + 1]}px">${h}</span>`).join('')}</div>
+    <div class="rows">${A.ladder.map((t) => `<div class="tr ${t.state}"><span class="lb"><span class="t-m num">${t.tier}</span></span>${t.state === 'cleared' ? ic('i-check', 'si') : t.state === 'locked' ? ic('i-lock', 'si') : '<span class="si"></span>'}
+      <span class="c num" style="width:${W[1]}px">${t.runs}</span><span class="c num" style="width:${W[2]}px">${t.wins}</span><span class="c num" style="width:${W[3]}px">${t.bestWave || '–'}</span>
+      <span class="c ${t.fastestWin ? 'num' : 'dim'}" style="width:${W[4]}px">${t.fastestWin ? clock(t.fastestWin) : '–'}</span></div>`).join('')}</div></div>`;
+  const HW = [52, 52, 76, 52];
+  const heroes = [...A.heroes].sort((a, b) => b.mvps - a.mvps || b.damage - a.damage);
+  const at = { light: 'at-light', heavy: 'at-heavy', piercing: 'at-piercing', arcane: 'at-arcane', celestial: 'at-celestial' };
+  const hr = `<div class="well tb"><div class="ph"><span class="t-m">Heroes</span><span class="end"><span class="chip"><span class="dim">By MVPs</span></span></span></div>
+    <div class="ch"><span style="width:208px">Hero</span>${['Runs', 'Wins', 'Kills', 'MVP'].map((h, i) => `<span class="c" style="width:${HW[i]}px">${h}</span>`).join('')}</div>
+    <div class="rows">${heroes.map((h) => `<div class="tr hr2"><span class="head ${h.heroId}"></span><span class="nm"><span class="b">${h.name}</span><span class="at ${at[h.attackType]}">${h.attackName}</span></span>
+      <span class="c num" style="width:${HW[0]}px">${h.runs}</span><span class="c num" style="width:${HW[1]}px">${h.wins}</span><span class="c num" style="width:${HW[2]}px">${n(h.kills)}</span><span class="c num bb c-gold" style="width:${HW[3]}px">${h.mvps}</span></div>`).join('')}</div></div>`;
+  const OPEN = 1;
+  const row = (r, i) => {
+    const head = `<span class="res ${r.won ? 'won' : 'lost'}">${ic(r.won ? 'i-check' : 'i-skull')}</span>
+      <div class="col"><span class="b">Adventure <span class="num">${r.tier}</span></span><span class="dim">${r.won ? 'Won' : 'Wave <span class="num">' + r.waves + '</span>'}, <span class="num">${clock(r.seconds)}</span></span></div>`;
+    if (i !== OPEN) return `<div class="tr ru">${head}<div class="heads">${r.heroes.map((h) => `<span class="head ${h.heroId}"></span>`).join('')}</div></div>`;
+    return `<div class="tr ru open"><div class="top">${head}${ic('up', 'dim')}</div>
+      <span class="why">${r.reason.replace(/\.$/, '')}</span>
+      <div class="well nums">
+        <div class="ln"><span class="dim">Kills</span><span class="v num">${n(r.kills)}</span></div>
+        <div class="ln"><span class="dim">Gold</span><span class="v num c-gold">${n(r.gold)}</span></div>
+        <div class="ln"><span class="dim">Damage</span><span class="v num">${n(r.damage)}</span></div>
+        <div class="ln"><span class="dim">XP</span><span class="v num c-xp">+${n(r.xp)}</span></div>
+      </div>
+      <div class="hs">${r.heroes.map((h) => `<div class="h"><span class="port"><span class="head ${h.heroId}"></span><span class="badge num">${h.level}</span></span><span class="num">${n(h.damage)}</span></div>`).join('')}</div>
+    </div>`;
+  };
+  const runs = `<div class="well tb runs"><div class="ph"><span class="t-m">Recent runs</span><span class="end dim"><span class="num c-ink">${A.stats.runs}</span> in all</span></div>
+    <div class="rows">${A.history.slice(0, 7).map(row).join('')}</div>
+    <div class="well trk"><div class="thumb fill" style="--c:var(--accent)"></div></div></div>`;
+  const body = life + `<div class="rc3">${adv}${hr}${runs}</div>`;
+  document.getElementById('stage').insertAdjacentHTML('beforeend', C4.profile('records', 'Records', '', body) +
+    '<svg class="cursor" style="left:1600px;top:478px" viewBox="0 0 18 24"><use href="#i-cursor"/></svg>');
+})();
+</script>

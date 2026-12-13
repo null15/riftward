@@ -1,0 +1,126 @@
+<!-- c09 "Places", screen 06: Progress at the Ward. The view stands at the Ward, which carries the account's level
+     as its plaque (title, XP, what comes next). The level track runs beside it with today's row tied to the Ward; the
+     first clears of the ten Adventures stand further left, the next one in full, the done ones in short. -->
+<!--#include c09-style-->
+<!--#include c09-data-->
+<style>
+.plq { left: 1180px; top: 40px; width: 644px; }
+.plq .lvl { width: 96px; height: 96px; display: grid; place-items: center; flex: none; }
+.plq .lvl .t-xl { font-size: 44px; color: var(--xp); }
+.plq .xpb { height: 14px; border-radius: 7px; margin-top: 14px; }
+.plq .xpb > .fill { border-radius: 7px; }
+.nexts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 14px; }
+.nexts .c9-stat { height: 84px; padding: 8px 12px; }
+.trk { left: 600px; top: 40px; width: 560px; }
+.trows { position: relative; display: flex; flex-direction: column; gap: 4px; padding-right: 16px; }
+.lrow { height: 46px; display: flex; align-items: center; gap: 10px; padding: 0 10px 0 4px; }
+.lrow .ln { width: 38px; height: 38px; display: grid; place-items: center; flex: none; }
+.lrow .rws { display: flex; gap: 6px; flex: 1; min-width: 0; }
+.lrow .xp { width: 66px; text-align: right; color: var(--ink-3); flex: none; white-space: nowrap; }
+.lrow.done .ln { color: var(--ink-2); }
+.lrow.done .rws { opacity: 0.62; }
+.lrow.now { box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.75), 0 0 0 2px var(--xp), 0 0 16px rgba(198, 162, 255, 0.35); }
+.lrow.now .ln { color: #1a0f2c; background: url(tex/grain.webp) 0 0 / 256px, linear-gradient(#e2d2ff, var(--xp) 50%, #7f5fc0); background-blend-mode: overlay; }
+.lrow.later { opacity: 0.8; }
+.lrow.later .ln { color: var(--ink-3); }
+.rw { height: 32px; padding: 0 9px 0 6px; gap: 6px; }
+.rw .ic { width: 20px; height: 20px; }
+.rw .hh { width: 24px; height: 24px; border-radius: 3px; flex: none; }
+.scr { position: absolute; right: 0; top: 0; bottom: 0; width: 8px; border-radius: 4px; }
+.scr .thumb { position: absolute; left: 1px; right: 1px; border-radius: 3px; }
+.clr { left: 96px; top: 40px; width: 488px; }
+.crow { height: 50px; display: flex; align-items: center; gap: 10px; padding: 0 10px 0 4px; }
+.crow .cn { width: 40px; height: 40px; display: grid; place-items: center; flex: none; }
+.crow .cr { display: flex; align-items: center; gap: 6px; flex: 1; min-width: 0; }
+.crow .ci { width: 30px; height: 30px; border-radius: 15px; display: grid; place-items: center; flex: none; }
+.crow .ci .ic { width: 18px; height: 18px; }
+.crow .hh { width: 32px; height: 32px; border-radius: 4px; flex: none; }
+.crow .ok { margin-left: auto; color: var(--good); }
+.crow.done .cn { color: var(--ink-2); }
+.crow.next { height: 92px; align-items: flex-start; padding-top: 6px; box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.75), 0 0 0 2px var(--accent), 0 0 16px rgba(var(--accent-rgb), 0.3); }
+.crow.next .cn { color: #071512; background: url(tex/grain.webp) 0 0 / 256px, linear-gradient(var(--accent-hi), var(--accent) 50%, var(--accent-lo)); background-blend-mode: overlay; }
+.crow.next .cr { flex-wrap: wrap; row-gap: 6px; }
+.crow.later { opacity: 0.75; }
+</style>
+<div class="stage" data-skin="graphite" data-place="ward" data-clear='[["Ward", 1190, 352, 1824, 700]]'>
+  <div class="bg c9-void"></div>
+  <div class="c9-world" style="left:-1264px;top:-638px;width:3264px;height:1836px"></div>
+  <div class="bg c9-grade" style="--fx:1520px;--fy:540px;--fr:260px"></div>
+
+  <svg class="c9-lines" viewBox="0 0 1920 1080">
+    <path class="sh" d="M1500 336 V380 L1680 486"/><path class="ld" d="M1500 336 V380 L1680 486"/>
+    <path class="sh" id="s21" d="M1160 0 H1204 L1290 590"/><path class="ld" id="l21" d="M1160 0 H1204 L1290 590"/>
+    <circle class="halo" cx="1700" cy="498" r="26"/><circle class="ring" cx="1700" cy="498" r="24"/><circle class="core" cx="1700" cy="498" r="3"/>
+    <circle class="halo" cx="1312" cy="603" r="44"/><circle class="ring" cx="1312" cy="603" r="42"/>
+    <rect class="tab" x="1496" y="332" width="8" height="8"/><rect class="tab" id="t21" x="1156" y="0" width="8" height="8"/>
+  </svg>
+  <div class="plate c9-name" style="left:1532px;top:700px"><span class="kcap">3</span><span class="t-m">Ward</span></div>
+
+  <!-- the Ward's plaque: the account -->
+  <div class="plate abs c9-p plq" data-box="level">
+    <div class="row" style="gap:18px">
+      <div class="well lvl"><span class="t-xl num">21</span></div>
+      <div class="col" style="gap:2px">
+        <span class="c9-cap">Level</span>
+        <span class="t-xl">Ward Marshal</span>
+      </div>
+      <div class="col c9-sp" style="gap:2px;align-items:flex-end"><span class="c9-cap">Total XP</span><span class="t-l num">19,930</span></div>
+    </div>
+    <div class="bar xpb"><div class="fill" style="--c:var(--xp);width:32.9%"></div></div>
+    <div class="c9-row" style="height:30px;margin-top:6px"><span><b class="num">1,260</b><span class="dim"> / </span><span class="num dim">3,834</span><span class="dim"> XP to level </span><b class="num">22</b></span><span class="c9-sp dim"><b class="num c-ink">2,574</b> to go</span></div>
+    <div class="nexts">
+      <div class="well c9-stat"><span class="c9-cap">Next capacity</span><span class="t-m"><span class="c-good">+1</span> at level <span class="num">24</span></span><span class="dim"><b class="num c-ink">12,696</b> XP</span></div>
+      <div class="well c9-stat"><span class="c9-cap">Next title</span><span class="t-m c-gold">Legend of the Ward</span><span class="dim">Level <b class="num c-ink">25</b>, <b class="num c-ink">19,321</b> XP</span></div>
+      <div class="well c9-stat"><span class="c9-cap">Heroes</span><span class="t-m"><span class="num">9</span><span class="dim"> / </span><span class="num dim">9</span></span><span class="dim">Every hero joined</span></div>
+    </div>
+  </div>
+
+  <!-- the level track -->
+  <div class="plate abs c9-p trk" data-box="track">
+    <div class="c9-ph"><span class="t-l">Levels</span><span class="c9-sp dim"><b class="num c-ink">14</b> to <b class="num c-ink">26</b> of 27</span></div>
+    <div class="trows" id="track"><div class="well scr"><div class="thumb fill" style="--c:var(--xp);top:48%;height:48%"></div></div></div>
+  </div>
+
+  <!-- first clears -->
+  <div class="plate abs c9-p clr" data-box="first clears">
+    <div class="c9-ph"><span class="t-l">First clears</span><span class="c9-sp dim"><b class="num c-ink">7</b> / 10</span></div>
+    <div class="col" style="gap:4px" id="clears"></div>
+  </div>
+
+<!--#include c09-strip-->
+</div>
+<script>
+(() => {
+  const fmt = (n) => n.toLocaleString('en-US');
+  const R = D.runes, rc = {};
+  for (const s of Object.values(R)) for (const r of s.runes) rc[r.name] = s.color;
+  const chip = (w) => {
+    if (w.kind === 'capacity') return `<span class="chip rw"><svg class="ic c-good"><use href="#up"/></svg><span><span class="c-good">+1</span> capacity</span></span>`;
+    if (w.kind === 'rune') return `<span class="chip rw"><svg class="ic" style="color:${w.color}"><use href="#i-${w.icon}"/></svg><span>${w.text}</span></span>`;
+    if (w.kind === 'hero') return `<span class="chip rw"><span class="hh hd hd-${w.heroId}"></span><span>${w.text}</span></span>`;
+    if (w.kind === 'title') return `<span class="chip rw"><svg class="ic c-gold"><use href="#i-flag"/></svg><span class="c-gold">${w.text}</span></span>`;
+    if (w.kind === 'prestige') return `<span class="chip rw"><svg class="ic c-gold"><use href="#i-star"/></svg><span>Prestige</span></span>`;
+    return '';
+  };
+  const rows = D.track.filter((t) => t.level >= 14 && t.level <= 26).map((t) => {
+    const xp = t.state === 'next' ? `<span class="xp"><b class="num c-ink">${fmt(t.xp)}</b></span>` : `<span class="xp num">${fmt(t.xp)}</span>`;
+    return `<div class="well lrow ${t.state}"><span class="well ln t-m num">${t.level}</span><span class="rws">${t.rewards.map(chip).join('')}</span>${xp}</div>`;
+  });
+  const el = document.getElementById('track');
+  el.insertAdjacentHTML('afterbegin', rows.join(''));
+  // the Ward's line starts at today's row
+  const s = el.closest('.stage').getBoundingClientRect(), now = el.querySelector('.lrow.now').getBoundingClientRect();
+  const y = Math.round(now.top + now.height / 2 - s.top), x = Math.round(el.closest('.plate').getBoundingClientRect().right - s.left);
+  for (const id of ['l21', 's21']) document.getElementById(id).setAttribute('d', `M${x} ${y} H${x + 40} L1272 596`);
+  const t = document.getElementById('t21'); t.setAttribute('x', x - 4); t.setAttribute('y', y - 4);
+  // first clears: done ones in short (icons), the next one in full
+  document.getElementById('clears').innerHTML = D.clears.map((c) => {
+    const state = c.done ? 'done' : c.tier === 8 ? 'next' : 'later';
+    const short = (w) => w.kind === 'hero' ? `<span class="hh hd hd-${w.heroId}"></span>`
+      : w.kind === 'rune' ? `<span class="plate ci" style="color:${w.color}"><svg class="ic"><use href="#i-${w.icon}"/></svg></span>`
+      : `<span class="plate ci c-gold"><svg class="ic"><use href="#i-star"/></svg></span>`;
+    const body = state === 'done' ? c.rewards.map(short).join('') + '<svg class="ic s24 ok"><use href="#i-check"/></svg>' : c.rewards.map(chip).join('');
+    return `<div class="well crow ${state}"><span class="well cn t-m num">${c.tier}</span><span class="cr">${body}</span></div>`;
+  }).join('');
+})();
+</script>

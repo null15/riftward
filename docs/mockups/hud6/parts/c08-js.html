@@ -1,0 +1,59 @@
+<!-- c08: helpers every frame shares (number formats, icons, the section tabs, the bridge). Needs c08-data first. -->
+<script>
+const A = D.account;
+const F = {
+  n: (v) => Number(v).toLocaleString('en-US'),
+  t: (s) => Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'),
+  ic: (id, cls) => '<svg class="ic' + (cls ? ' ' + cls : '') + '"><use href="#' + id + '"/></svg>',
+  num: (v, cls) => '<span class="num' + (cls ? ' ' + cls : '') + '">' + v + '</span>',
+};
+const SCHOOL = {};
+for (const s of D.runeSchools) SCHOOL[s.id] = { name: s.name, color: s.color, icon: { coffers: 'i-coins', command: 'i-crest', ward: 'i-shield', rift: 'i-portal' }[s.id] };
+const RUNES = [];
+for (const s of A.runes.schools) for (const r of s.runes) RUNES.push(Object.assign({ school: s.id }, r));
+const RUNE = (name) => RUNES.find((r) => r.name === name);
+const HERO = (id) => D.heroes.find((h) => h.id === id);
+const head = (id, size) => '<span class="port" style="width:' + size + 'px;height:' + size + 'px"><i class="hh hh-' + id + '"></i></span>';
+
+/* The section tabs. A closed tab is also its section's headline: the chosen Adventure, the capacity used, the
+   level and its XP, the stars, the runs. The open tab shows its name only (its spread says the rest).
+   `open` is the open section; 'settings-run' is Settings opened in a run. */
+function tabs(open) {
+  const el = document.getElementById('tabs');
+  const tops = { adventure: 0, runes: 118, progress: 236, prestige: 354, records: 472, settings: 860, 'settings-run': 0 };
+  const seam = '<div class="seam" style="top:' + (tops[open] + 1) + 'px;height:' + (open.startsWith('settings') ? 62 : 106) + 'px"></div>';
+  const tab = (id, key, icon, name, top, value, extra) =>
+    '<div class="tab' + (open === id ? ' on' : '') + (id.startsWith('settings') ? ' set' : '') + '" style="top:' + top + 'px">' +
+    '<div class="tn">' + F.ic(icon) + '<span class="t-m">' + name + '</span>' + (key ? '<span class="kcap">' + key + '</span>' : '') + '</div>' +
+    (value && open !== id ? '<div class="tv">' + value + '</div>' + (extra || '') : '') + '</div>';
+  if (open === 'settings-run') {
+    el.innerHTML = tab('settings-run', '', 'i-gear', 'Settings', 0, '') +
+      '<div class="btn back"><span class="k">Esc</span><span style="padding-left:34px">Menu</span></div>' + seam;
+    return;
+  }
+  const r = A.runes, xpPct = (100 * A.xp / A.xpNeeded).toFixed(1);
+  const stars = Array.from({ length: A.prestige.maxStars }, (_, i) => F.ic('i-star', i < A.prestige.stars ? 'c-gold' : 'off')).join('');
+  el.innerHTML =
+    tab('adventure', '1', 'i-flag', 'Adventure', 0, '<span class="dim">Adventure</span>' + F.num(8, 'bb'),
+      '<div class="tbar"><div class="segs">' + A.ladder.map((l) => '<i class="' + (l.state === 'cleared' ? 'fill' : l.state === 'open' ? 'fill open' : '') + '"></i>').join('') + '</div></div>') +
+    tab('runes', '2', 'i-crest', 'Runes', 118, F.num(r.used, 'bb') + '<span class="dim">/</span>' + F.num(r.capacity, 'dim') + '<span class="dim">used</span>',
+      '<div class="tbar"><div class="bar"><div class="fill" style="width:' + (100 * r.used / r.capacity) + '%"></div></div></div>') +
+    tab('progress', '3', 'up', 'Progress', 236, '<span class="dim">Level</span>' + F.num(A.level, 'bb') + '<span class="c-xp b" style="margin-left:auto">' + F.num(Math.round(xpPct)) + '%</span>',
+      '<div class="tbar"><div class="bar"><div class="fill" style="--c:var(--xp);width:' + xpPct + '%"></div></div></div>') +
+    tab('prestige', '4', 'i-star', 'Prestige', 354, F.num(A.prestige.stars, 'bb') + '<span class="dim">/</span>' + F.num(A.prestige.maxStars, 'dim') + '<span class="dim">stars</span>',
+      '<div class="tbar"><span class="pstars">' + stars + '</span></div>') +
+    tab('records', '5', 'i-scroll', 'Records', 472, F.num(A.stats.runs, 'bb') + '<span class="dim">runs</span>' + F.num(A.stats.wins, 'bb c-good') + '<span class="dim">won</span>', '') +
+    tab('settings', '', 'i-gear', 'Settings', 860, '') +
+    '<div class="btn back"><span class="k">Esc</span><span style="padding-left:34px">Title</span></div>' + seam;
+}
+
+/* Lays the bridge over the spine at the chosen row's height. */
+function bridge(row) {
+  const st = document.querySelector('.stage').getBoundingClientRect(), r = row.getBoundingClientRect();
+  const b = document.createElement('div');
+  b.className = 'bridge';
+  b.style.top = (r.top - st.top + 8) + 'px';
+  b.style.height = (r.height - 16) + 'px';
+  document.querySelector('.stage').appendChild(b);
+}
+</script>

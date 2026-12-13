@@ -1,0 +1,167 @@
+<!-- c08 Spreads, Progress. Left page: the account (level 21, Ward Marshal, XP), the next capacity, title and hero,
+     and the level track as a list, nine levels a page (page 3 of 3 holds the current level): each row has the level,
+     its rewards as icons and names, and its XP (done, now, to go, later). Right page: the chosen level (24, clicked)
+     with its rewards in full, then what each first clear of an Adventure gives, cleared or not. -->
+<!--#include c08-style-->
+<style>
+.acc { flex: none; height: 100px; display: flex; align-items: center; gap: 18px; padding: 0 18px; }
+.acc .lvw { width: 72px; height: 72px; display: grid; place-items: center; flex: none; }
+.acc .bar { height: 10px; }
+.nexts { flex: none; display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.nexts .well { height: 76px; padding: 10px 14px; display: flex; flex-direction: column; justify-content: center; gap: 4px; }
+.nexts .l1 { display: flex; align-items: center; gap: 6px; color: var(--ink-2); white-space: nowrap; }
+.nexts .l1 .ic { width: 20px; height: 20px; }
+.nexts .l1 .r { margin-left: auto; }
+.nexts .l2 { display: flex; align-items: baseline; gap: 6px; white-space: nowrap; }
+.prow { height: 61px; }
+.prow .lw { width: 48px; height: 48px; display: grid; place-items: center; flex: none; }
+.prow .icons { width: 124px; flex: none; display: flex; gap: 4px; align-items: center; }
+.ri { width: 28px; height: 28px; border-radius: 14px; display: grid; place-items: center; flex: none; }
+.ri .ic { width: 18px; height: 18px; }
+.ri.port { border-radius: 4px; }
+.prow .names { flex: 1; min-width: 0; white-space: nowrap; }
+.prow .xp { width: 132px; flex: none; display: flex; justify-content: flex-end; align-items: center; gap: 8px; white-space: nowrap; }
+.prow .xp .ic { width: 20px; height: 20px; }
+.prow.done { color: var(--ink-2); }
+.prow.later .lw, .prow.later .icons { opacity: 0.7; }
+.chip.now { height: 28px; color: var(--accent); box-shadow: inset 0 0 0 1px rgba(var(--accent-rgb), 0.6); }
+/* Right page */
+.rwds { flex: none; display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.rwd { height: 204px; padding: 16px 18px; display: flex; flex-direction: column; gap: 8px; }
+.rwd .top { display: flex; align-items: center; gap: 14px; }
+.rwd .big { width: 64px; height: 64px; border-radius: 32px; display: grid; place-items: center; flex: none; color: var(--sc); }
+.rwd .big .ic { width: 34px; height: 34px; filter: drop-shadow(0 0 10px color-mix(in srgb, var(--sc) 65%, transparent)); }
+.rwd .para { line-height: 1.3; }
+.rwd .ln { display: flex; align-items: baseline; gap: 8px; white-space: nowrap; }
+.rwd .ln .ic { width: 22px; height: 22px; align-self: center; color: var(--ink-2); }
+.cpips { display: flex; gap: 4px; height: 12px; }
+.cpips i { flex: 1; border-radius: 3px; }
+.cpips i.fill { --c: #5b6b78; }
+.cpips i.nw { background: url(tex/grain.webp) 0 0 / 256px, var(--accent); background-blend-mode: overlay; box-shadow: 0 0 10px rgba(var(--accent-rgb), 0.7); }
+.clears { flex: none; padding: 4px 14px; display: flex; flex-direction: column; }
+.crow { height: 50px; display: flex; align-items: center; gap: 12px; white-space: nowrap; }
+.crow + .crow { border-top: 1px solid rgba(0, 0, 0, 0.7); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05); }
+.crow .aw { width: 36px; height: 34px; display: grid; place-items: center; flex: none; }
+.crow .st { width: 74px; flex: none; display: flex; align-items: center; gap: 6px; }
+.crow .st .ic { width: 20px; height: 20px; }
+.crow .icons { width: 150px; flex: none; display: flex; gap: 4px; }
+.crow .ri { width: 26px; height: 26px; border-radius: 13px; } .crow .ri.port { border-radius: 4px; }
+.crow.todo { color: var(--ink-2); }
+.crow.todo .icons { opacity: 0.75; }
+</style>
+<div class="stage" data-skin="graphite">
+  <img class="bg" src="art/world.jpg" alt="">
+  <div class="plate abs book"></div>
+  <div class="spine"></div>
+
+  <div class="page l" data-box="list page">
+    <div class="ph"><span class="t-l">Levels</span>
+      <div class="end"><span class="dim">Total XP</span><span class="t-m num" id="totxp"></span></div></div>
+    <div class="groove"></div>
+    <div class="well acc" id="acc" style="margin-top:14px"></div>
+    <div class="nexts" id="nexts" style="margin-top:10px"></div>
+    <div class="colh" style="margin-top:10px"><span style="width:48px"></span><span style="width:124px">Rewards</span><span class="grow"></span><span>XP</span></div>
+    <div class="well list" id="list"></div>
+    <div class="pf">
+      <span class="hint"><span class="kcap ar"><svg class="ic rot-u"><use href="#arrow"/></svg></span><span class="kcap ar"><svg class="ic rot-d"><use href="#arrow"/></svg></span>Level</span>
+      <div class="pager"><div class="btn sm sq"><svg class="ic rot-l"><use href="#arrow"/></svg></div>
+        <div class="count"><span class="t-m num">3</span><span class="dim">/</span><span class="t-m num dim">3</span></div>
+        <div class="btn sm sq dis"><svg class="ic"><use href="#arrow"/></svg></div></div>
+    </div>
+  </div>
+
+  <div class="page r linked" data-box="detail page" id="detail"></div>
+  <div class="tabs" id="tabs" data-box="section tabs"></div>
+  <svg class="cursor" id="cur" viewBox="0 0 18 24"><use href="#i-cursor"/></svg>
+</div>
+<!--#include c08-data-->
+<!--#include c08-js-->
+<script>
+(() => {
+  tabs('progress');
+  const pick = 24, track = A.track, xpPct = 100 * A.xp / A.xpNeeded;
+  document.getElementById('totxp').textContent = F.n(A.totalXp);
+  document.getElementById('acc').innerHTML =
+    '<div class="plate lvw"><span class="t-xl num">' + A.level + '</span></div>' +
+    '<div class="col grow" style="gap:8px"><div class="row" style="gap:12px"><span class="t-l">' + A.title + '</span>' +
+      '<span class="row" style="margin-left:auto;gap:6px;align-items:baseline"><span class="t-m num c-xp">' + F.n(A.xp) + '</span><span class="dim">/</span><span class="num dim">' + F.n(A.xpNeeded) + '</span><span class="dim">XP</span></span></div>' +
+      '<div class="bar"><div class="fill" style="--c:var(--xp);width:' + xpPct.toFixed(1) + '%"></div></div></div>';
+  // Next capacity, title and hero, from the track.
+  const after = track.filter((t) => t.level > A.level);
+  const nCap = after.find((t) => t.rewards.some((r) => r.kind === 'capacity'));
+  const nTitle = after.find((t) => t.rewards.some((r) => r.kind === 'title'));
+  const nHero = after.find((t) => t.rewards.some((r) => r.kind === 'hero'));
+  const heroesIn = A.heroes.filter((h) => h.unlocked).length;
+  document.getElementById('nexts').innerHTML =
+    '<div class="well"><div class="l1">' + F.ic('i-crest', 'c-acc') + '<span>Next capacity</span></div>' +
+      '<div class="l2"><span class="t-m">Level</span><span class="t-m num">' + nCap.level + '</span></div></div>' +
+    '<div class="well"><div class="l1">' + F.ic('i-flag') + '<span>Next title</span><span class="r">Level <span class="num c-ink b">' + nTitle.level + '</span></span></div>' +
+      '<div class="l2"><span class="t-m">' + nTitle.rewards.find((r) => r.kind === 'title').text + '</span></div></div>' +
+    '<div class="well"><div class="l1">' + F.ic('who') + '<span>Heroes</span><span class="r">' + (nHero ? 'Level ' + nHero.level : 'All joined') + '</span></div>' +
+      '<div class="l2"><span class="t-m num">' + heroesIn + '</span><span class="dim">/</span><span class="t-m num dim">' + D.heroes.length + '</span><span class="dim">joined</span></div></div>';
+  const icon = (r) => {
+    if (r.kind === 'capacity') return '<span class="plate ri" style="color:var(--accent)">' + F.ic('i-crest') + '</span>';
+    if (r.kind === 'rune') return '<span class="plate ri" style="color:' + r.color + '">' + F.ic('i-' + r.icon) + '</span>';
+    if (r.kind === 'hero') return '<span class="port ri"><i class="hh hh-' + r.heroId + '"></i></span>';
+    if (r.kind === 'title') return '<span class="plate ri">' + F.ic('i-flag') + '</span>';
+    return '<span class="plate ri" style="color:var(--gold)">' + F.ic('i-star') + '</span>';
+  };
+  const label = (r) => r.kind === 'capacity' ? '+1 capacity' : r.text;
+  // XP still to go before each later level.
+  let toGo = A.xpNeeded - A.xp; const need = {};
+  for (const t of after) { need[t.level] = toGo; toGo += (track.find((x) => x.level === t.level + 1) || { xp: 0 }).xp; }
+  const page = track.filter((t) => t.level >= 19 && t.level <= 27);
+  document.getElementById('list').innerHTML = page.map((t) => {
+    let xp;
+    if (t.state === 'done') xp = '<span class="num">' + F.n(t.xp) + '</span>' + F.ic('i-check', 'c-good');
+    else if (t.state === 'now') xp = '<span class="num">' + F.n(t.xp) + '</span><span class="chip now">Now</span>';
+    else if (t.state === 'next') xp = '<span class="num bb c-warn">' + F.n(need[t.level]) + '</span><span class="c-warn">to go</span>';
+    else xp = '<span class="num dim">' + F.n(t.xp) + '</span>';
+    const names = t.rewards.length ? t.rewards.map((r) => '<span class="' + (r.kind === 'capacity' ? 'c-acc b' : r.kind === 'title' ? 'b' : '') + '">' + label(r) + '</span>').join('<span class="dim">, </span>') : '<span class="dim3">No reward</span>';
+    return '<div class="lrow prow ' + t.state + (t.level === pick ? ' sel' : '') + '">' +
+      '<div class="' + (t.state === 'now' ? 'plate' : 'well') + ' lw"><span class="t-m num' + (t.state === 'now' ? ' c-acc' : '') + '">' + t.level + '</span></div>' +
+      '<span class="icons">' + t.rewards.map(icon).join('') + '</span>' +
+      '<span class="names">' + names + '</span><span class="xp">' + xp + '</span></div>';
+  }).join('');
+
+  // Right page: the chosen level, then the first clears.
+  const t = track.find((x) => x.level === pick);
+  const card = (r) => {
+    if (r.kind === 'capacity') return '<div class="well rwd" style="--sc:var(--accent)"><div class="top"><span class="plate big">' + F.ic('i-crest') + '</span>' +
+      '<span class="t-l">+1 rune capacity</span></div>' +
+      '<div class="ln" style="margin-top:10px"><span class="dim">Capacity</span><span class="t-l num">' + A.runes.capacity + '</span>' + F.ic('arrow') + '<span class="t-l num c-acc">' + (A.runes.capacity + 1) + '</span></div>' +
+      '<div class="cpips" style="margin-top:auto">' + Array.from({ length: A.runes.capacity + 1 }, (_, i) => '<i class="' + (i < A.runes.capacity ? 'fill' : 'nw') + '"></i>').join('') + '</div></div>';
+    const rn = RUNE(r.text), sc = SCHOOL[rn.school];
+    return '<div class="well rwd" style="--sc:' + sc.color + '"><div class="top"><span class="plate big">' + F.ic('i-' + rn.icon) + '</span>' +
+      '<div class="col" style="gap:2px"><span class="t-l">' + rn.name + '</span><span class="row" style="gap:6px;color:' + sc.color + '">' + F.ic(sc.icon) + '<span class="b">' + sc.name + '</span><span class="dim" style="margin-left:6px">Cost</span><span class="num bb c-ink">' + rn.cost + '</span></span></div></div>' +
+      '<span class="para c-good" style="margin-top:4px">' + rn.text + '</span>' + (rn.drawback ? '<span class="para c-bad">' + rn.drawback + '</span>' : '') + '</div>';
+  };
+  const clearIcon = (r) => icon(r);
+  const clearText = (c) => {
+    const hero = c.rewards.find((r) => r.kind === 'hero'), runes = c.rewards.filter((r) => r.kind === 'rune'), pr = c.rewards.find((r) => r.kind === 'prestige');
+    const parts = [];
+    if (hero) parts.push('<span class="b c-ink">' + hero.text + '</span>', '<span class="num">' + runes.length + '</span> runes');
+    else parts.push(...runes.map((r) => r.text));
+    if (pr) parts.push('<span class="c-gold b">Prestige</span>');
+    return parts.join('<span class="dim">, </span>');
+  };
+  const nextClear = A.clears.find((c) => !c.done).tier;
+  document.getElementById('detail').innerHTML =
+    '<div class="ph"><span class="t-xl">Level ' + pick + '</span><div class="end">' +
+      '<span class="chip">' + F.ic('up', 'c-xp') + '<span class="num">' + F.n(need[pick]) + '</span><span class="dim">XP to go</span></span></div></div>' +
+    '<div class="groove"></div>' +
+    '<div class="sect" style="margin-top:12px"><span class="t-l">Rewards</span><span class="t-m num dim">' + t.rewards.length + '</span></div>' +
+    '<div class="rwds" style="margin-top:8px">' + t.rewards.map(card).join('') + '</div>' +
+    '<div class="sect" style="margin-top:20px"><span class="t-l">First clears</span><span class="t-m num">' + A.highestCleared + '</span><span class="dim">/</span><span class="t-m num dim">10</span>' +
+      '<span class="end">Each Adventure, once</span></div>' +
+    '<div class="well clears" style="margin-top:8px">' + A.clears.map((c) =>
+      '<div class="crow' + (c.done ? '' : ' todo') + '"><span class="well aw"><span class="num bb">' + c.tier + '</span></span>' +
+      '<span class="st">' + (c.done ? F.ic('i-check', 'c-good') + '<span class="c-good b">Done</span>' : c.tier === nextClear ? F.ic('i-flag', 'c-warn') + '<span class="c-warn b">Next</span>' : F.ic('i-lock') + '<span>Later</span>') + '</span>' +
+      '<span class="icons">' + c.rewards.map(clearIcon).join('') + '</span><span>' + clearText(c) + '</span></div>').join('') + '</div>';
+  bridge(document.querySelector('.lrow.sel'));
+  const st = document.querySelector('.stage').getBoundingClientRect(), c = document.querySelector('.lrow.sel').getBoundingClientRect();
+  const cur = document.getElementById('cur');
+  cur.style.left = (c.left - st.left + 330) + 'px';
+  cur.style.top = (c.top - st.top + 28) + 'px';
+})();
+</script>

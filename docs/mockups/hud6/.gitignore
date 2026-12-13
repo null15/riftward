@@ -1,0 +1,3 @@
+# Built pages and renders: python3 docs/mockups/hud6/build.py makes them again (renders/all.jpg is kept).
+out/
+renders/*.png

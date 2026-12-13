@@ -1,0 +1,149 @@
+<!-- c08 Spreads, Records. A band across the spread holds the lifetime totals. Left page: a switch between Runs,
+     Adventures and Heroes (the record per Adventure and per hero are the same spread with another list), here the
+     run history, ten a page, newest first. Right page: the chosen run in detail: why it ended, its numbers, its
+     record on that Adventure, and its five heroes with their damage. The pointer rests on Juno Vale: her tooltip
+     is her lifetime record. -->
+<!--#include c08-style-->
+<style>
+.page { top: 196px; height: 824px; }
+.spine { top: 192px; height: 832px; }
+.band { position: absolute; left: 120px; top: 60px; width: 1480px; height: 116px; display: flex; align-items: stretch; padding: 0 6px; }
+.band .bs { flex: 1 1 auto; display: flex; flex-direction: column; justify-content: center; gap: 0; padding: 0 14px; white-space: nowrap; }
+.band .bs + .bs { border-left: 1px solid rgba(0, 0, 0, 0.75); box-shadow: inset 1px 0 0 rgba(255, 255, 255, 0.05); }
+.band .lb { display: flex; align-items: center; gap: 6px; color: var(--ink-2); }
+.band .lb .ic { width: 18px; height: 18px; }
+.band .vl { display: flex; align-items: baseline; gap: 4px; }
+.band .sub { color: var(--ink-2); display: flex; gap: 5px; align-items: baseline; }
+.seg { display: flex; gap: 6px; }
+.seg .btn { height: 44px; }
+.hrow { height: 61px; }
+.hrow .rw { width: 48px; height: 44px; display: grid; place-items: center; flex: none; }
+.k-adv { width: 132px; flex: none; white-space: nowrap; }
+.k-wv { width: 160px; flex: none; display: flex; align-items: center; gap: 10px; white-space: nowrap; }
+.k-wv .bar { width: 64px; height: 8px; flex: none; }
+.k-kl { width: 66px; flex: none; text-align: right; white-space: nowrap; }
+.k-tm { width: 66px; flex: none; text-align: right; white-space: nowrap; }
+.k-rs { flex: 1; display: flex; justify-content: flex-end; }
+.k-rs .chip { height: 30px; }
+/* Right page */
+.why { flex: none; height: 64px; display: flex; align-items: center; gap: 12px; padding: 0 18px; }
+.why .ic { width: 26px; height: 26px; }
+.nums { flex: none; display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+.nums .stat { height: 80px; }
+.onadv { flex: none; height: 56px; display: flex; align-items: center; gap: 10px; padding: 0 18px; white-space: nowrap; }
+.onadv .gap { width: 18px; }
+.heroes { flex: none; padding: 4px 14px; display: flex; flex-direction: column; }
+.hr { height: 58px; display: flex; align-items: center; gap: 14px; white-space: nowrap; position: relative; }
+.hr + .hr { border-top: 1px solid rgba(0, 0, 0, 0.7); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05); }
+.hr .nm { width: 178px; flex: none; }
+.hr .lv { width: 82px; flex: none; color: var(--ink-2); }
+.hr .bar { flex: 1; height: 10px; }
+.hr .dmg { width: 92px; flex: none; text-align: right; }
+.hr .pc { width: 48px; flex: none; text-align: right; color: var(--ink-2); }
+.hr.hov { background: var(--face) 0 0 / 256px; border-radius: 4px; margin: 0 -8px; padding: 0 8px; box-shadow: 0 0 0 1px var(--shadow), inset 0 1px 0 rgba(255, 255, 255, 0.1); }
+.tip .pointer.r { right: -8px; transform: rotate(-45deg); }
+.tip .kv2 { display: grid; grid-template-columns: 1fr 1fr; column-gap: 20px; }
+.tip .kv2 .ln { white-space: nowrap; gap: 6px; }
+</style>
+<div class="stage" data-skin="graphite">
+  <img class="bg" src="art/world.jpg" alt="">
+  <div class="plate abs book"></div>
+  <div class="well band" id="band" data-box="lifetime band"></div>
+  <div class="spine"></div>
+
+  <div class="page l" data-box="list page">
+    <div class="ph"><div class="seg"><div class="btn sm on">Runs</div><div class="btn sm">Adventures</div><div class="btn sm">Heroes</div></div>
+      <div class="end"><span class="dim">Last</span><span class="t-m num">20</span><span class="dim">of</span><span class="t-m num dim" id="nruns"></span></div></div>
+    <div class="groove"></div>
+    <div class="colh" style="margin-top:8px"><span style="width:48px">Run</span><span class="k-adv">Adventure</span><span class="k-wv">Waves</span><span class="k-kl">Kills</span><span class="k-tm">Time</span><span class="k-rs"></span></div>
+    <div class="well list" id="list"></div>
+    <div class="pf">
+      <span class="hint"><span class="kcap ar"><svg class="ic rot-u"><use href="#arrow"/></svg></span><span class="kcap ar"><svg class="ic rot-d"><use href="#arrow"/></svg></span>Run</span>
+      <span class="hint"><span class="kcap">Tab</span>List</span>
+      <div class="pager"><div class="btn sm sq dis"><svg class="ic rot-l"><use href="#arrow"/></svg></div>
+        <div class="count"><span class="t-m num">1</span><span class="dim">/</span><span class="t-m num dim">2</span></div>
+        <div class="btn sm sq"><svg class="ic"><use href="#arrow"/></svg></div></div>
+    </div>
+  </div>
+
+  <div class="page r linked" data-box="detail page" id="detail"></div>
+  <div class="tabs" id="tabs" data-box="section tabs"></div>
+  <div class="tip" id="tip" style="width:340px"></div>
+  <svg class="cursor" id="cur" viewBox="0 0 18 24"><use href="#i-cursor"/></svg>
+</div>
+<!--#include c08-data-->
+<!--#include c08-js-->
+<script>
+(() => {
+  tabs('records');
+  const S = A.stats, runs = A.history.map((h, i) => Object.assign({ run: S.runs - i }, h)), pick = 29, hov = 'juno';
+  document.getElementById('nruns').textContent = S.runs;
+  const hrs = Math.floor(S.seconds / 3600), mins = Math.round((S.seconds % 3600) / 60);
+  const compact = new Intl.NumberFormat('en-US', { notation: 'compact', maximumFractionDigits: 1 });
+  const tile = (icon, lb, vl, sub) => '<div class="bs"><span class="lb">' + F.ic(icon) + lb + '</span><span class="vl">' + vl + '</span>' + (sub ? '<span class="sub">' + sub + '</span>' : '<span class="sub">&nbsp;</span>') + '</div>';
+  document.getElementById('band').innerHTML =
+    tile('i-flag', 'Runs', '<span class="t-l num">' + S.runs + '</span>', '<span class="num c-good b">' + S.wins + '</span>won<span class="num">' + Math.round(100 * S.wins / S.runs) + '%</span>') +
+    tile('i-portal', 'Waves', '<span class="t-l num">' + F.n(S.waves) + '</span>', 'Best<span class="num">' + S.bestWave + '</span>') +
+    tile('i-skull', 'Kills', '<span class="t-l num">' + F.n(S.kills) + '</span>', 'Most<span class="num">' + F.n(S.bestKills) + '</span>') +
+    tile('i-sword', 'Damage', '<span class="t-l num">' + compact.format(S.damage) + '</span>') +
+    tile('i-coins', 'Gold earned', '<span class="t-l num c-gold">' + compact.format(S.goldEarned) + '</span>') +
+    tile('i-heart', 'Leaks', '<span class="t-l num">' + F.n(S.leaks) + '</span>') +
+    tile('i-xp', 'Levels trained', '<span class="t-l num">' + F.n(S.levelsTrained) + '</span>') +
+    tile('i-chest', 'Items', '<span class="t-l num">' + F.n(S.itemsDropped) + '</span>', '<span class="num">' + S.itemsMerged + '</span>merged') +
+    tile('i-scroll', 'Contracts', '<span class="t-l num">' + F.n(S.contractsWon) + '</span>', '<span class="num">' + S.contractsFailed + '</span>failed') +
+    tile('hourglass', 'Time played', '<span class="t-l num">' + hrs + '</span><span class="dim">h</span><span class="t-l num">' + mins + '</span><span class="dim">m</span>');
+  document.getElementById('list').innerHTML = runs.slice(0, 10).map((h) =>
+    '<div class="lrow hrow' + (h.run === pick ? ' sel' : '') + '"><div class="well rw"><span class="t-m num">' + h.run + '</span></div>' +
+    '<span class="k-adv t-m">Adventure <span class="num">' + h.tier + '</span></span>' +
+    '<span class="k-wv"><span><span class="num bb">' + h.waves + '</span><span class="dim"> / </span><span class="num dim">' + h.totalWaves + '</span></span>' +
+      '<span class="bar"><span class="fill" style="--c:' + (h.won ? 'var(--good)' : 'var(--bad)') + ';width:' + (100 * h.waves / h.totalWaves) + '%"></span></span></span>' +
+    '<span class="k-kl num">' + F.n(h.kills) + '</span><span class="k-tm num">' + F.t(h.seconds) + '</span>' +
+    '<span class="k-rs">' + (h.won ? '<span class="chip ok-chip">' + F.ic('i-check') + '<span>Won</span></span>' : '<span class="chip bad-chip">' + F.ic('clear') + '<span>Lost</span></span>') + '</span></div>').join('');
+
+  const r = runs.find((h) => h.run === pick), l = A.ladder[r.tier - 1];
+  const stat = (lb, vl) => '<div class="well stat"><span class="lb">' + lb + '</span><span class="vl">' + vl + '</span></div>';
+  const top = Math.max(...r.heroes.map((h) => h.damage));
+  document.getElementById('detail').innerHTML =
+    '<div class="ph"><span class="t-xl">Run ' + r.run + '</span><span class="t-m dim">Adventure ' + r.tier + '</span><div class="end">' +
+      '<span class="chip ok-chip">' + F.ic('i-check') + '<span>Won</span></span></div></div>' +
+    '<div class="groove"></div>' +
+    '<div class="well why" style="margin-top:14px">' + F.ic('i-flag', 'c-good') + '<span class="t-l c-good">' + r.reason + '</span></div>' +
+    '<div class="nums" style="margin-top:12px">' +
+      stat('Waves', '<span class="t-l num">' + r.waves + '</span><span class="dim t-m">/</span><span class="t-m num dim">' + r.totalWaves + '</span>') +
+      stat('Kills', '<span class="t-l num">' + F.n(r.kills) + '</span>' + (r.kills === S.bestKills ? '<span class="c-gold b">Most</span>' : '')) +
+      stat('Damage', '<span class="t-l num">' + F.n(r.damage) + '</span>') +
+      stat('Time', '<span class="t-l num">' + F.t(r.seconds) + '</span>') +
+      stat('Gold', '<span class="t-l num c-gold">' + F.n(r.gold) + '</span>') +
+      stat('Leaks', '<span class="t-l num">' + r.leaks + '</span>') +
+      stat('Account XP', '<span class="t-l num c-xp">+' + F.n(r.xp) + '</span>') +
+      stat('Stars', '<span class="t-l num">' + r.stars + '</span>' + F.ic('i-star', 'c-gold')) + '</div>' +
+    '<div class="well onadv" style="margin-top:12px"><span class="b">On Adventure <span class="num">' + r.tier + '</span></span><span class="gap"></span>' +
+      '<span class="dim">Won</span><span class="num bb">' + l.wins + '</span><span class="dim">/</span><span class="num dim">' + l.runs + '</span><span class="gap"></span>' +
+      '<span class="dim">Fastest win</span><span class="num bb">' + F.t(l.fastestWin) + '</span>' + (l.fastestWin === r.seconds ? '<span class="c-gold b">this run</span>' : '') + '</div>' +
+    '<div class="sect" style="margin-top:14px"><span class="t-l">Heroes</span><span class="end">Damage</span></div>' +
+    '<div class="well heroes" style="margin-top:6px">' + r.heroes.map((h) => {
+      const hero = HERO(h.heroId);
+      return '<div class="hr' + (h.heroId === hov ? ' hov' : '') + '" data-h="' + h.heroId + '">' + head(h.heroId, 44) + '<span class="nm t-m">' + h.name + '</span>' +
+        '<span class="lv">Level <span class="num c-ink b">' + h.level + '</span></span>' +
+        '<span class="bar"><span class="fill" style="--c:' + hero.color + ';width:' + (100 * h.damage / top).toFixed(1) + '%"></span></span>' +
+        '<span class="dmg num b">' + F.n(h.damage) + '</span><span class="pc num">' + Math.round(100 * h.damage / r.damage) + '%</span></div>';
+    }).join('') + '</div>';
+  bridge(document.querySelector('.lrow.sel'));
+  // Hover on a hero: her lifetime record.
+  const st = document.querySelector('.stage').getBoundingClientRect(), c = document.querySelector('.hr.hov').getBoundingClientRect();
+  const hv = A.heroes.find((h) => h.heroId === hov);
+  const tip = document.getElementById('tip');
+  const kv = (icon, lb, v) => '<div class="ln">' + F.ic(icon) + '<span>' + lb + '</span><span class="v num">' + v + '</span></div>';
+  tip.innerHTML = '<div class="th">' + head(hov, 44) + '<div class="col"><span class="t-m">' + hv.name + '</span><span class="dim">Lifetime</span></div></div>' +
+    '<div class="sec kv2">' +
+    kv('i-flag', 'Runs', hv.runs) + kv('i-check', 'Won', hv.wins) +
+    kv('i-skull', 'Kills', F.n(hv.kills)) + kv('elite', 'MVP', hv.mvps) +
+    kv('i-sword', 'Damage', compact.format(hv.damage)) + kv('up', 'Best level', hv.bestLevel) + '</div>' +
+    '<div class="pointer r" style="top:26px"></div>';
+  tip.style.left = (c.left - st.left - 356) + 'px';
+  tip.style.top = (c.top - st.top - 12) + 'px';
+  const cur = document.getElementById('cur');
+  cur.style.left = (c.left - st.left + 120) + 'px';
+  cur.style.top = (c.top - st.top + 30) + 'px';
+})();
+</script>

@@ -1,0 +1,89 @@
+<!-- c08 Spreads: the shared layout. Every section is one spread on a single plate: the list page on the left, the
+     chosen item on the right page, a recessed spine between them, and the section tabs standing out of the spread's
+     right edge. The selected row on the left page reaches across the spine to the right page (the bridge).
+     Geometry, 1920 x 1080 (all of it inside the centre 1728 px, so 1024 x 640 keeps every pixel):
+       plate 96..1624, left page 120..828, spine 844..876, right page 892..1600, tabs 1624..1824. -->
+<style>
+.stage .bg { object-fit: cover; filter: blur(9px) brightness(0.32) saturate(0.7); transform: scale(1.05); }
+.book { left: 96px; top: 36px; width: 1528px; height: 1008px; border-radius: 8px 0 8px 8px; }
+.spine { position: absolute; left: 844px; top: 56px; width: 32px; height: 968px; border-radius: 6px;
+  background: var(--well) 0 0 / 256px;
+  box-shadow: inset 12px 0 14px -8px rgba(0, 0, 0, 0.9), inset -12px 0 14px -8px rgba(0, 0, 0, 0.9), inset 0 0 0 1px rgba(0, 0, 0, 0.6), 0 1px 0 rgba(255, 255, 255, 0.07); }
+.spine::after { content: ''; position: absolute; left: 15px; top: 10px; bottom: 10px; border-left: 1px solid rgba(0, 0, 0, 0.8); border-right: 1px solid rgba(255, 255, 255, 0.05); }
+.page { position: absolute; top: 60px; width: 708px; height: 960px; display: flex; flex-direction: column; }
+.page.l { left: 120px; } .page.r { left: 892px; }
+/* Page head: the list's name and count on the left page, the chosen item's name on the right page. */
+.ph { flex: none; height: 64px; display: flex; align-items: center; gap: 12px; }
+.ph .t-l, .ph .t-xl { white-space: nowrap; }
+.ph .end { margin-left: auto; display: flex; align-items: center; gap: 10px; }
+.page > .groove { flex: none; }
+/* Page foot (the folio): keys at the outer corner, the pager or the page's action at the inner side. */
+.pf { flex: none; height: 56px; margin-top: auto; display: flex; align-items: center; gap: 10px; padding-top: 8px; }
+.pf .hint { display: flex; align-items: center; gap: 6px; color: var(--ink-2); margin-right: 10px; }
+.kcap .ic { width: 16px; height: 16px; }
+.kcap.ar .ic { width: 18px; height: 18px; }
+.rot-l { transform: rotate(180deg); } .rot-u { transform: rotate(-90deg); } .rot-d { transform: rotate(90deg); }
+.pager { margin-left: auto; display: flex; align-items: center; gap: 10px; }
+.pager .btn.sq .ic { width: 20px; height: 20px; }
+.pager .count { display: flex; align-items: baseline; gap: 6px; min-width: 96px; justify-content: center; }
+.btn.dis { color: var(--ink-3); opacity: 0.55; }
+/* List: one well holding the rows; the chosen row is raised and lit, the bridge carries it over the spine. */
+.list { position: relative; padding: 6px; display: flex; flex-direction: column; gap: 4px; }
+.lrow { position: relative; display: flex; align-items: center; gap: 14px; padding: 0 14px 0 10px; border-radius: 4px; flex: none; }
+.lrow + .lrow::before { content: ''; position: absolute; left: 10px; right: 10px; top: -3px; border-top: 1px solid rgba(0, 0, 0, 0.75); border-bottom: 1px solid rgba(255, 255, 255, 0.05); }
+.lrow.sel::before, .lrow.sel + .lrow::before, .lrow.hov::before, .lrow.hov + .lrow::before { display: none; }
+.lrow.sel { background: var(--face) 0 0 / 256px; box-shadow: 0 0 0 1px var(--shadow), inset 0 0 0 1px rgba(var(--accent-rgb), 0.85), inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 0 16px rgba(var(--accent-rgb), 0.3); }
+.lrow.sel::after { content: ''; position: absolute; left: 0; top: 6px; bottom: 6px; width: 4px; border-radius: 0 2px 2px 0; background: url(tex/grain.webp) 0 0 / 256px, var(--accent); background-blend-mode: overlay; }
+.lrow.hov { background: var(--face) 0 0 / 256px; box-shadow: 0 0 0 1px var(--shadow), inset 0 1px 0 rgba(255, 255, 255, 0.1); }
+.lrow.lock { color: var(--ink-3); }
+.colh { display: flex; align-items: center; gap: 14px; padding: 0 20px 0 16px; height: 28px; color: var(--ink-3); flex: none; }
+/* The bridge: the chosen row's light carried over the spine, pointing at the right page. */
+.bridge { position: absolute; left: 828px; width: 64px; z-index: 3; clip-path: polygon(0 0, 74% 0, 100% 50%, 74% 100%, 0 100%);
+  background: url(tex/grain.webp) 0 0 / 256px, linear-gradient(90deg, var(--accent-lo), var(--accent) 60%, var(--accent-hi)); background-blend-mode: overlay;
+  filter: drop-shadow(0 0 6px rgba(var(--accent-rgb), 0.6)); }
+.page.r.linked::before { content: ''; position: absolute; left: -8px; top: 64px; bottom: 56px; width: 2px; border-left: 2px solid rgba(var(--accent-rgb), 0.35); }
+/* Section tabs on the spread's right edge. The open one is the spread's own material and stands further out. */
+.tabs { position: absolute; left: 1624px; top: 36px; width: 200px; height: 1008px; }
+.tab { position: absolute; left: 0; width: 184px; height: 108px; padding: 10px 16px 10px 16px; border-radius: 0 8px 8px 0; display: flex; flex-direction: column; justify-content: center; gap: 6px;
+  background: var(--well) 0 0 / 256px; color: var(--ink-2);
+  box-shadow: inset 10px 0 12px -8px rgba(0, 0, 0, 0.95), inset 0 0 0 1px rgba(0, 0, 0, 0.7), inset 0 1px 0 rgba(255, 255, 255, 0.05), 0 3px 8px rgba(0, 0, 0, 0.5); }
+.tab .tn { display: flex; align-items: center; gap: 8px; color: var(--ink); white-space: nowrap; }
+.tab .tn .ic { width: 22px; height: 22px; color: var(--ink-2); }
+.tab .tn .kcap { min-width: 24px; height: 24px; padding: 0 4px; margin-left: auto; }
+.tab .tv { display: flex; align-items: baseline; gap: 6px; white-space: nowrap; padding-left: 30px; }
+.tab .tbar { padding-left: 30px; height: 14px; display: flex; align-items: center; }
+.tab .tbar .bar { flex: 1; height: 8px; }
+.tab .segs { flex: 1; display: flex; gap: 3px; }
+.tab .segs i { flex: 1; height: 8px; border-radius: 2px; background: var(--well) 0 0 / 256px; box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.9); }
+.tab .segs i.fill { background: url(tex/grain.webp) 0 0 / 256px, var(--good); background-blend-mode: overlay; box-shadow: none; }
+.tab .segs i.fill.open { background: url(tex/grain.webp) 0 0 / 256px, var(--warn); background-blend-mode: overlay; }
+.tab .pstars { display: flex; gap: 4px; }
+.tab .pstars .ic { width: 20px; height: 20px; filter: drop-shadow(0 1px 1px #000); }
+.tab .pstars .ic.off { color: rgba(150, 160, 172, 0.3); filter: none; }
+.tab.set { height: 64px; }
+.tab.set .tn { padding-left: 0; }
+.seam { position: absolute; left: -6px; width: 8px; z-index: 2; background: var(--body) 0 0 / var(--body-size); }
+.tab.on { width: 200px; background: var(--body) 0 0 / var(--body-size); color: var(--ink);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1), inset -1px 0 0 var(--edge-hi), inset 0 -1px 0 var(--edge-hi), inset 0 1px 0 var(--edge-hi), 6px 6px 14px rgba(0, 0, 0, 0.5); border: 1px solid var(--shadow); border-left: 0; }
+.tab.on .tn .ic { color: var(--accent); }
+.tab.on::after { content: ''; position: absolute; right: 8px; top: 14px; bottom: 14px; width: 4px; border-radius: 2px;
+  background: url(tex/grain.webp) 0 0 / 256px, var(--accent); background-blend-mode: overlay; box-shadow: 0 0 10px rgba(var(--accent-rgb), 0.7); }
+.tabs .back { position: absolute; left: 16px; bottom: 0; width: 184px; }
+.tabs .back .k { left: 4px; top: 4px; }
+/* Small parts used on several spreads. */
+.disc { width: 40px; height: 40px; border-radius: 20px; display: grid; place-items: center; flex: none; color: var(--sc, var(--ink)); }
+.disc .ic { width: 22px; height: 22px; filter: drop-shadow(0 0 5px color-mix(in srgb, var(--sc, #fff) 55%, transparent)); }
+.cost { width: 40px; height: 40px; display: grid; place-items: center; flex: none; }
+.stat { padding: 10px 14px; display: flex; flex-direction: column; justify-content: center; gap: 2px; min-width: 0; }
+.stat .lb { color: var(--ink-2); white-space: nowrap; }
+.stat .vl { display: flex; align-items: baseline; gap: 6px; white-space: nowrap; }
+.sect { display: flex; align-items: center; gap: 10px; height: 36px; flex: none; }
+.sect .end { margin-left: auto; display: flex; align-items: center; gap: 8px; color: var(--ink-2); }
+.hh { display: block; width: 100%; height: 100%; background-size: cover; background-position: 50% 22%; }
+.hh-brann { background-image: url(hud:art/brann-head.webp); } .hh-orrin { background-image: url(hud:art/orrin-head.webp); }
+.hh-juno { background-image: url(hud:art/juno-head.webp); } .hh-hilde { background-image: url(hud:art/hilde-head.webp); }
+.hh-kaede { background-image: url(hud:art/kaede-head.webp); } .hh-lysa { background-image: url(hud:art/lysa-head.webp); }
+.hh-ilyra { background-image: url(hud:art/ilyra-head.webp); } .hh-aurel { background-image: url(hud:art/aurel-head.webp); }
+.hh-elowen { background-image: url(hud:art/elowen-head.webp); }
+.ok-chip { color: var(--good); } .warn-chip { color: var(--warn); } .bad-chip { color: var(--bad); }
+</style>

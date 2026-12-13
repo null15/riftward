@@ -1,0 +1,64 @@
+<!-- c09 "Places", screen 02: Settings. It is not a place: it rises from the last tile of the strip over whichever
+     place is on screen (here the Portal, whose panels step aside), and Escape drops it back. In a run the same sheet opens
+     from the in-run menu over the battlefield, without the strip. The pointer drags Master. -->
+<!--#include c09-style-->
+<style>
+.setp { left: 1096px; top: 290px; width: 728px; }
+.setp .pt { position: absolute; left: 570px; bottom: -9px; width: 16px; height: 16px; transform: rotate(45deg); background: var(--body) 0 0 / var(--body-size);
+  border-right: 1px solid var(--shadow); border-bottom: 1px solid var(--shadow); box-shadow: 3px 3px 0 -2px var(--edge-hi); }
+.sl4 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 6px; }
+.sld { height: 70px; padding: 8px 14px 0; }
+.sld .c9-row { height: 28px; }
+.trk2 { position: relative; height: 10px; margin-top: 10px; margin-right: 13px; }
+.trk2 .knob { position: absolute; top: -8px; width: 26px; height: 26px; margin-left: -13px; border-radius: 13px; background: var(--face) 0 0 / 256px;
+  border: 1px solid #9aa6b2; box-shadow: 0 0 0 1px var(--shadow), inset 0 1px 0 rgba(255, 255, 255, 0.3), 0 2px 4px rgba(0, 0, 0, 0.6); }
+.sld.drag { box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.75), 0 0 0 2px var(--accent), 0 0 14px rgba(var(--accent-rgb), 0.3); }
+.sld.drag .knob { box-shadow: 0 0 0 2px var(--accent-hi), 0 0 12px rgba(var(--accent-rgb), 0.7), 0 2px 4px rgba(0, 0, 0, 0.6); }
+.tg2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
+.tg { height: 56px; display: flex; align-items: center; gap: 12px; padding: 0 14px; }
+.sw { position: relative; width: 56px; height: 30px; border-radius: 15px; margin-left: auto; flex: none; }
+.sw .kn { position: absolute; left: 4px; top: 4px; width: 22px; height: 22px; border-radius: 11px; }
+.ctl { display: grid; grid-template-columns: 1fr 1fr; column-gap: 8px; row-gap: 6px; margin-top: 6px; }
+.ctl .well { height: 40px; display: flex; align-items: center; gap: 10px; padding: 0 12px; white-space: nowrap; }
+.ctl .keys { display: flex; gap: 4px; flex: none; }
+.ctl .kcap { height: 28px; min-width: 30px; }
+.secn { margin-top: 18px; display: flex; align-items: center; gap: 10px; height: 26px; }
+.stage[data-place=settings] .t-portal::after { content: ''; position: absolute; inset: 0; border-radius: 6px; box-shadow: inset 0 0 0 2px rgba(var(--accent-rgb), 0.6); }
+.stage[data-place=settings] .t-portal .c9-thumb { filter: saturate(0.7) brightness(0.8) hue-rotate(6deg); }
+.dim-all { background: radial-gradient(circle at 1460px 620px, rgba(6, 8, 11, 0.5), rgba(6, 8, 11, 0.2) 760px); }
+</style>
+<div class="stage" data-skin="graphite" data-place="settings">
+  <div class="bg c9-void"></div>
+  <div class="c9-world" style="left:-1024px;top:-808px;width:3072px;height:1728px;--fade:150px"></div>
+  <div class="bg c9-grade" style="--fx:960px;--fy:620px;--fr:240px"></div>
+  <div class="bg dim-all"></div>
+  <div class="plate c9-name" style="left:874px;top:408px"><span class="kcap">1</span><span class="t-m">Portal</span></div>
+
+  <div class="plate abs c9-p setp" data-box="settings">
+    <div class="c9-ph"><span class="t-xl">Settings</span><span class="c9-sp row" style="gap:8px"><span class="kcap">Esc</span><span class="btn sq sm x"><svg class="ic"><use href="#clear"/></svg></span></span></div>
+    <div class="secn"><span class="c9-cap">Sound</span></div>
+    <div class="sl4" id="sound"></div>
+    <div class="tg2">
+      <div class="well tg"><span class="t-m">Mute</span><span class="kcap">M</span><span class="well sw"><span class="plate kn"></span></span></div>
+      <div class="well tg"><span class="t-m">Frame rate</span><span class="kcap">F2</span><span class="well sw"><span class="plate kn"></span></span></div>
+    </div>
+    <div class="secn"><span class="c9-cap">Controls</span></div>
+    <div class="ctl" id="ctl"></div>
+    <div class="pt"></div>
+  </div>
+  <svg class="cursor" style="left:1376px;top:456px" viewBox="0 0 18 24"><use href="#i-cursor"/></svg>
+
+<!--#include c09-strip-->
+</div>
+<script>
+(() => {
+  const snd = [['Master', 80], ['Music', 100], ['Effects', 100], ['Voices', 100]];
+  document.getElementById('sound').innerHTML = snd.map(([n, v], i) => `<div class="well sld${i === 0 ? ' drag' : ''}">
+    <div class="c9-row"><span class="t-m">${n}</span><span class="c9-sp t-m num${i === 0 ? ' c-acc' : ''}">${v}</span></div>
+    <div class="trk2"><div class="bar"><div class="fill" style="width:${v}%"></div></div><span class="knob" style="left:${v}%"></span></div></div>`).join('');
+  const ctl = [['WASD', 'Move the camera', 'edge'], ['Wheel', 'Zoom'], ['Click', 'Select a hero or an enemy'], ['Right-click', 'Focus fire, send the Builder'],
+    ['Space', 'Start the wave, pause'], ['1|2|3', 'Game speed'], ['T|I|P', 'Tavern, Armoury, Portal'], ['M', 'Mute'], ['F2', 'Frame rate'], ['Esc', 'Back, menu']];
+  document.getElementById('ctl').innerHTML = ctl.map(([k, a, extra]) => `<div class="well"><span class="keys">${k.split('|').map((x) => `<span class="kcap">${x}</span>`).join('')}</span>
+    ${extra ? '<span class="dim3">screen edge</span>' : ''}<span class="c9-sp dim">${a}</span></div>`).join('');
+})();
+</script>

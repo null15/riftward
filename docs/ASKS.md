@@ -9,6 +9,12 @@ Rows 29 to 53 use the ids A01 to A25 in commit messages and DESIGN.md, and
 rows 54 on continue from A26. "On
 main" means committed but not yet seen in the deployed build.
 
+## Round 2026-12-13, UI review (screenshots of every screen)
+
+| # | Owner's note | Reading | State |
+| --- | --- | --- | --- |
+| 82 (A54) | "03 camp adventure need complete overhaul new same with 04 and 06 and 02 and 07 and 08. Dont use kaede bf here, something else. Give me TEN mockups, send zip and I check. All mockups must have varying UX not a simple texture or color swap." | Settings and the camp's Adventure, Runes, Progress, Prestige and Records are redone. First, ten mockup concepts, each showing all six screens and each working differently (navigation, starting a run, putting on runes, where Settings lives), not a reskin. The backdrop is no longer the Kaede key art. Delivered as a zip for the owner to pick from. | in progress: round 6 in `docs/mockups/hud6` (README lists the ten concepts) |
+
 ## Round 2026-12-12, late notes (fourth playtest, seven screenshots)
 
 | # | Owner's note | Reading | State |

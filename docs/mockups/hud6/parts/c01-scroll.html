@@ -1,0 +1,32 @@
+<!-- c01: scrolls the page so that C01.anchor sits C01.at px below the top of the view, draws the scroll track (a
+     stop per section, the thumb the size of the view), pins C01.pin (a sticky block) to the top of the view, names
+     every block that is wholly in view as a data-box for the layout check, then runs the frame's C01.after (cursor, tooltip, ghost). -->
+<script>
+document.fonts.ready.then(() => {
+  const C = window.C01 || {};
+  const stage = document.querySelector('.stage'), page = document.getElementById('page'), view = page.parentElement;
+  const S = stage.getBoundingClientRect();
+  const top = (el) => el.getBoundingClientRect().top - page.getBoundingClientRect().top;
+  const y = C.anchor ? Math.max(0, top(document.getElementById(C.anchor)) - (C.at || 0)) : 0;
+  page.style.top = -y + 'px';
+  const H = page.offsetHeight, VH = view.clientHeight, track = document.getElementById('track'), TH = track.clientHeight;
+  track.innerHTML = [...page.querySelectorAll(':scope > .psec')].map((s) => `<i class="stop" style="top:${(top(s) / H) * TH - 1}px"></i>`).join('') +
+    `<div class="thumb fill" style="top:${(y / H) * TH}px;height:${(VH / H) * TH}px"></div>`;
+  const V = view.getBoundingClientRect();
+  let vTop = V.top + 30;
+  if (C.pin) {
+    // A sticky block: it leaves a placeholder of its own size in the page and sits at the top of the view.
+    const h = document.getElementById(C.pin), hr = h.getBoundingClientRect(), cs = getComputedStyle(h);
+    const ph = document.createElement('div'); ph.style.cssText = `height:${hr.height}px;margin:${cs.margin}`;
+    h.replaceWith(ph); stage.appendChild(h); h.classList.add('abs', 'pinned'); view.classList.add('pinned');
+    Object.assign(h.style, { left: V.left - S.left + page.offsetLeft + 'px', top: '14px', width: hr.width + 'px' });
+    h.dataset.box = h.dataset.b; vTop = h.getBoundingClientRect().bottom + 8;
+  }
+  for (const el of page.querySelectorAll('[data-b]')) {
+    const r = el.getBoundingClientRect();
+    if (r.top >= vTop && r.bottom <= V.bottom - 4) el.dataset.box = el.dataset.b;
+  }
+  const rel = (el) => { const r = el.getBoundingClientRect(); return { l: r.left - S.left, t: r.top - S.top, r: r.right - S.left, b: r.bottom - S.top, w: r.width, h: r.height }; };
+  if (C.after) C.after(rel);
+});
+</script>
