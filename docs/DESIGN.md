@@ -620,6 +620,22 @@ Consequences:
   (gold); the kind is a coloured pill (Passive green, Active blue, Ultimate
   gold); the rules text colours its numbers. The parts come from
   `effectParts` in `src/app/describe.ts`, not from parsing the text.
+  Fourth playtest (ask A53, "Hero talents need rework to, UI and stuff",
+  round 5 mockup `07-talent`): the slanted ink plates are gone. Her figure
+  stands on the left of one graphite plate over a dim scrim. The header
+  names her, her main attribute in its colour with its icon, her class, and
+  a gilt "Level 4 talent" (or "Ultimate") badge. Three straight cards
+  follow, each with its key (1 to 3), a field in her colour patterned by
+  kind under the kind's mark, its name, the kind's pill and when it acts,
+  then the stats it changes as before and after on her (green after, an
+  arrow between: "Strength 24 → 32"), worked out by the sim's `statsWith`
+  from her real stats, so derived numbers move too (Damage follows
+  Strength); a buff's numbers are what it gives while it lasts, with its
+  seconds as a chip. A plain stat bonus shows only as rows; other effects
+  keep their sentence. Chips at the foot give mana, cooldown and chance.
+  Her talent path runs along the bottom: a node per slot with its level,
+  the one being picked gilt with "?", picked ones with their kind's mark,
+  later ones locked, "Ultimate" by the last, and Later (Esc) at the end.
 - **Tooltips (owner, 2026-12-12, ask A15: "Improve tooltips so it looks
   cleaner ... like newlines, colors"):** one look for every tooltip
   (`Tooltip` in `src/ui/hud/kit.tsx`): the title with a value at its right

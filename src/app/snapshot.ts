@@ -23,6 +23,7 @@ import {
   nextRarity,
   portalSlots,
   portalUnlocks,
+  statsWith,
   strongAgainst,
   trainPrice,
   upcomingWaves,
@@ -34,9 +35,12 @@ import {
   type Attribute,
   type ContractState,
   type HeroState,
+  type HeroStats,
   type ItemInstance,
   type Rarity,
   type Sim,
+  type StatKey,
+  type TalentDef,
   type WaveMakeup,
 } from '@/sim';
 import type {
@@ -64,6 +68,7 @@ import type {
   MeterRow,
   MeterView,
   TalentPickView,
+  TalentStatView,
   TalentSlotView,
   ClearStepView,
   TierStepView,
@@ -456,6 +461,49 @@ function stashView(sim: Sim, view: ViewState): StashView {
   };
 }
 
+/** The stats a talent card can show, in its reading order, with a label, an icon and a format. */
+const STAT_ROWS: { key: StatKey; label: string; icon: string; format: (x: number) => string }[] = [
+  { key: 'str', label: 'Strength', icon: 'a-str', format: (x) => String(Math.round(x)) },
+  { key: 'agi', label: 'Agility', icon: 'a-agi', format: (x) => String(Math.round(x)) },
+  { key: 'int', label: 'Intelligence', icon: 'a-int', format: (x) => String(Math.round(x)) },
+  { key: 'damage', label: 'Damage', icon: 'sword', format: (x) => String(Math.round(x)) },
+  { key: 'attackSpeed', label: 'Attack speed', icon: 'bolt', format: (x) => x.toFixed(2) },
+  { key: 'range', label: 'Range', icon: 'range', format: (x) => num(Math.round(x * 10) / 10) },
+  { key: 'critChance', label: 'Crit chance', icon: 'crit', format: (x) => `${Math.round(x * 100)}%` },
+  { key: 'critMultiplier', label: 'Crit damage', icon: 'crit', format: (x) => `×${num(Math.round(x * 100) / 100)}` },
+  { key: 'abilityPower', label: 'Spell power', icon: 'mana', format: (x) => String(Math.round(x)) },
+  { key: 'stunPower', label: 'Stun power', icon: 'skull', format: (x) => `×${num(Math.round(x * 100) / 100)}` },
+  { key: 'maxMana', label: 'Mana', icon: 'mana', format: (x) => String(Math.round(x)) },
+  { key: 'manaRegen', label: 'Mana regen', icon: 'mana', format: (x) => `${num(Math.round(x * 10) / 10)}/s` },
+];
+
+/** The stats that differ between two sets, as card rows; the stats a talent names come first, at most `max`. */
+function statRows(from: HeroStats, to: HeroStats, named: ReadonlySet<StatKey>, seconds: number | null, max: number): TalentStatView[] {
+  const rows = STAT_ROWS.filter((r) => r.format(from[r.key]) !== r.format(to[r.key]));
+  rows.sort((a, b) => Number(named.has(b.key)) - Number(named.has(a.key)));
+  return rows.slice(0, max).map((r) => ({ label: r.label, icon: r.icon, before: r.format(from[r.key]), after: r.format(to[r.key]), seconds }));
+}
+
+/**
+ * A talent's numbers on her (round 5 mockup `07-talent`): her stats now and with the talent's always-on bonuses,
+ * then what its buffs add while they last. Computed by the sim's `statsWith`; nothing changes.
+ */
+function talentStats(sim: Sim, hero: HeroState, talent: TalentDef): TalentStatView[] {
+  const own = talent.effects.flatMap((e) => (e.kind === 'stat' || (e.kind === 'aura' && e.self !== false) ? e.mods : []));
+  const buffs = talent.effects.flatMap((e) =>
+    e.kind === 'active' || e.kind === 'trigger' ? e.actions.flatMap((a) => (a.do === 'buff' ? [a] : [])) : [],
+  );
+  const now = hero.stats;
+  const withOwn = own.length > 0 ? statsWith(sim, hero, own) : now;
+  const rows = statRows(now, withOwn, new Set(own.map((m) => m.stat)), null, 4);
+  for (const buff of buffs) {
+    if (rows.length >= 4) break;
+    const lasting = statsWith(sim, hero, [...own, ...buff.mods]);
+    rows.push(...statRows(withOwn, lasting, new Set(buff.mods.map((m) => m.stat)), buff.seconds, 4 - rows.length));
+  }
+  return rows;
+}
+
 function talentPickView(sim: Sim, view: ViewState): TalentPickView | null {
   const s = sim.state;
   if (s.phase === 'won' || s.phase === 'lost') return null;
@@ -474,27 +522,45 @@ function talentPickView(sim: Sim, view: ViewState): TalentPickView | null {
     color: def.visual.color,
     heroName: def.name,
     heroLevel: hero.level,
+    primary: def.primary,
+    title: def.title,
     slot,
     ultimate: slot === sim.content.balance.talentSlotLevels.length - 1,
     cards: hero.offers[slot]!.map((id) => {
-      const def = sim.talentDefs.get(id)!;
+      const talent = sim.talentDefs.get(id)!;
       // The main effect is the first that is not a plain stat, so a talent that adds a stat and acts on hit
       // stamps "On hit".
-      const parts = def.effects.map(effectParts);
+      const parts = talent.effects.map(effectParts);
       const main = parts.find((p) => p.when !== 'Always on') ?? parts[0]!;
+      const stats = talentStats(sim, hero, talent);
+      // A plain stat bonus reads from its rows; its sentence stays only when the rows could not show it.
+      const text = parts.flatMap((p, i) =>
+        talent.effects[i]!.kind === 'stat' && stats.length > 0 ? [] : [p === main || p.when === main.when ? p.text : `${p.when}: ${p.text}`],
+      );
       return {
         id,
-        name: def.name,
-        kind: def.kind,
-        lines: talentLines(def),
+        name: talent.name,
+        kind: talent.kind,
+        lines: talentLines(talent),
         when: main.when,
         mana: main.mana ?? null,
         cooldown: main.cooldown ?? null,
         chance: main.chance ?? null,
-        text: parts.map((p) => (p === main || p.when === main.when ? p.text : `${p.when}: ${p.text}`)),
+        text,
+        stats,
       };
     }),
     more: waiting.length - 1,
+    path: sim.content.balance.talentSlotLevels.map((level, i) => {
+      const picked = hero.talents[i] ? sim.talentDefs.get(hero.talents[i]!)! : null;
+      return {
+        level,
+        state: picked ? 'picked' : i === slot ? 'now' : hero.offers[i] ? 'waiting' : 'locked',
+        ultimate: i === sim.content.balance.talentSlotLevels.length - 1,
+        name: picked?.name ?? null,
+        kind: picked?.kind ?? null,
+      };
+    }),
   };
 }
 

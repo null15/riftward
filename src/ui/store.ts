@@ -257,11 +257,36 @@ export interface TalentPickView {
   color: string;
   heroName: string;
   heroLevel: number;
+  /** Her main attribute and class, under her name. */
+  primary: Attribute;
+  title: string;
   slot: number;
   ultimate: boolean;
   cards: TalentCardView[];
   /** Other offers waiting after this one. */
   more: number;
+  /** Her talent slots in order, for the path along the bottom: what each holds or when it opens. */
+  path: TalentPathView[];
+}
+
+/** One slot on the talent path: picked (with its talent), the one being picked now, or still to come. */
+export interface TalentPathView {
+  level: number;
+  state: 'picked' | 'now' | 'waiting' | 'locked';
+  ultimate: boolean;
+  name: string | null;
+  kind: TalentKind | null;
+}
+
+/** A stat a talent changes, as she has it now and as she would with the talent (or while its buff lasts). */
+export interface TalentStatView {
+  label: string;
+  /** An `Icon` name. */
+  icon: string;
+  before: string;
+  after: string;
+  /** Seconds, when the change lasts only while a buff does. */
+  seconds: number | null;
 }
 
 /** One talent card of a pick, in parts (ask A10): when it acts and what it costs, then what it does. */
@@ -277,8 +302,11 @@ export interface TalentCardView {
   mana: number | null;
   cooldown: number | null;
   chance: number | null;
-  /** What each effect does; an effect that acts at another moment than the main one keeps its lead-in. */
+  /** What each effect does; an effect that acts at another moment than the main one keeps its lead-in. A plain stat
+   * bonus is left out: `stats` shows it. */
   text: string[];
+  /** The stats it changes, before and after (round 5 mockup `07-talent`). */
+  stats: TalentStatView[];
 }
 
 export interface ContractView {

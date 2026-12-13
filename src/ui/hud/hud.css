@@ -333,104 +333,110 @@
 .hud .stash .slot { width: 44px; height: 44px; }
 .hud .stash .none { font-size: var(--fs-cap); padding: 4px 6px 6px; }
 
-/* Talent pick: three cards in a strip along the bottom, so the hero and her range stay in view. */
 /*
- * Talent pick (Moments.tsx): an ink scrim rises from the bottom; on it the hero's figure stands in its own column and
- * three slanted plates deal in beside her. Each plate is the window material with an ink rim, a hard offset shadow and
- * a line of the hero's colour along the top; its art field is the hero's colour patterned by kind (halftone dots for a
- * passive, speed lines for an active, gold rays for an ultimate) with the talent's number stamped across it in ink.
- * The plates are skewed, their contents set upright again. Motion is transform and opacity only, done by 280 ms.
+ * Talent pick (Moments.tsx, ask A53, round 5 mockup 07-talent): a dim scrim over the field, her figure on the left
+ * and one graphite plate beside her: a header (name, main attribute, class, which talent), three straight cards and
+ * her talent path. A card's top rim and field take her colour (gold on an ultimate); the field is patterned by kind
+ * (halftone dots for a passive, speed lines for an active, gold rays for an ultimate) under the kind's mark. Motion
+ * is transform and opacity only, done by 280 ms.
  */
-.hud .pick { position: absolute; inset: 0; pointer-events: none; }
-.hud .pick .scrim { position: absolute; left: 0; right: 0; bottom: 0; height: 440px;
-  background: linear-gradient(rgba(5, 7, 9, 0), rgba(5, 7, 9, 0.5) 40%, rgba(5, 7, 9, 0.82));
-  animation: pick-fade 200ms ease-out both; }
-.hud .pick .stage { position: absolute; left: 50%; bottom: 18px; width: min(1080px, calc(100% - 48px)); translate: -50% 0; }
-.hud .pick.with-art .stage { padding-left: 196px; }
-.hud .pick .fig { position: absolute; left: -12px; bottom: -18px; height: 352px; width: auto; max-width: 240px; object-fit: contain; object-position: 50% 100%;
-  filter: drop-shadow(4px 0 0 #07090b) drop-shadow(0 8px 16px rgba(0, 0, 0, 0.6));
-  animation: pick-fig 260ms cubic-bezier(0.2, 0.8, 0.2, 1) both; }
-.hud .pick .head { position: relative; display: flex; align-items: flex-end; gap: 12px; margin: 0 10px 12px 4px; }
-.hud .pick .head::before { content: ''; position: absolute; left: -18px; right: 30%; bottom: -4px; height: 22px; transform: skewX(-24deg);
-  background: linear-gradient(90deg, color-mix(in srgb, var(--hc) 55%, transparent), transparent); }
-.hud .pick .head > * { position: relative; }
-.hud .pick .tag { display: flex; align-items: center; gap: 8px; font: 700 var(--fs-cap)/1.2 var(--f);
-  color: var(--gold); text-shadow: 0 1px 2px #000; }
-.hud .pick .who { margin-top: 2px; font: 600 var(--fs-title)/1.05 var(--fc); color: var(--ink-hi);
-  text-shadow: 0 2px 0 #07090b, 3px 3px 0 color-mix(in srgb, var(--hc) 80%, #000); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.hud .pick .more { margin-bottom: 4px; padding: 3px 9px; border-radius: 2px; font: 600 var(--fs-cap)/1.2 var(--f); color: var(--ink);
-  background: rgba(7, 9, 11, 0.7); box-shadow: inset 0 0 0 1px var(--edge-lo); white-space: nowrap; }
-.hud .pick .x { margin-bottom: 2px; background: rgba(7, 9, 11, 0.7); box-shadow: inset 0 0 0 1px var(--edge-lo); }
-.hud .pick .cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; padding: 0 10px 8px; }
-.hud .pick .tcard { position: relative; display: block; min-width: 0; border-radius: 2px; overflow: hidden;
-  background: url(./tex/v01-body.webp) 0 0 / 256px 256px;
-  box-shadow: 0 0 0 2px #07090b, 6px 7px 0 2px rgba(0, 0, 0, 0.55);
-  transform: skewX(-5deg); transition: translate 140ms ease-out, box-shadow 140ms ease-out;
-  animation: pick-card 200ms cubic-bezier(0.2, 0.8, 0.2, 1) both; animation-delay: calc(var(--i) * 40ms); }
-.hud .pick .tcard:hover, .hud .pick .tcard:focus-visible { translate: 0 -8px;
-  box-shadow: 0 0 0 2px var(--hc), 8px 12px 0 2px rgba(0, 0, 0, 0.5); }
-.hud .pick .tcard:focus-visible { outline: none; }
-/* The top rim sits above the field (an inset shadow would paint under it): her colour, gold on an ultimate. */
-.hud .pick .tcard::after { content: ''; position: absolute; inset: 0 0 auto; height: 3px; background: var(--hc); z-index: 1; pointer-events: none; }
-.hud .pick .tcard.k-ultimate::after { background: var(--gold); }
-.hud .pick .tcard.k-ultimate:hover, .hud .pick .tcard.k-ultimate:focus-visible {
-  box-shadow: 0 0 0 2px var(--gold), 8px 12px 0 2px rgba(0, 0, 0, 0.5); }
-.hud .pick .tcard .in { display: flex; flex-direction: column; height: 100%; transform: skewX(5deg); margin: 0 -14px; }
-.hud .pick .field { position: relative; display: block; height: 96px; overflow: hidden;
-  background: linear-gradient(120deg, color-mix(in srgb, var(--hc) 62%, #0b0e12), color-mix(in srgb, var(--hc) 16%, #07090c) 85%);
-  box-shadow: inset 0 -3px 0 #07090b; }
+.hud .pick { position: absolute; inset: 0; pointer-events: none; z-index: 20; }
+.hud .pick .scrim { position: absolute; inset: 0; background: rgba(5, 7, 9, 0.55); animation: pick-fade 200ms ease-out both; }
+.hud .pick .stage { position: absolute; left: 50%; top: 50%; width: min(1180px, calc(100% - 32px)); translate: -50% -48%; }
+.hud .pick.with-art .stage { padding-left: 250px; }
+.hud .pick .fig { position: absolute; left: -10px; bottom: -60px; height: min(640px, 92vh); width: auto; max-width: 330px; object-fit: contain; object-position: 50% 100%;
+  filter: drop-shadow(0 8px 16px rgba(0, 0, 0, 0.6)); animation: pick-fig 260ms cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+.hud .pk-plate { position: relative; display: flex; flex-direction: column; gap: 14px; padding: 16px 18px 14px; animation: pick-card 220ms cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+.hud .pk-head { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.hud .pick .who { font: 600 var(--fs-title)/1 var(--fc); color: var(--ink-hi); white-space: nowrap; }
+.hud .pk-attr { display: inline-flex; align-items: center; gap: 6px; font: 700 var(--fs-value)/1 var(--f); }
+.hud .pk-attr .ico { width: 18px; height: 18px; }
+.hud .pk-cls { min-width: 0; font: 600 var(--fs-value)/1 var(--f); color: var(--ink-lo); }
+.hud .pk-head .grow { flex: 1; }
+.hud .pick .more { padding: 5px 9px; border-radius: 3px; font: 600 var(--fs-cap)/1.2 var(--f); color: var(--ink); background: rgba(7, 9, 11, 0.6); box-shadow: inset 0 0 0 1px var(--edge-lo); white-space: nowrap; }
+.hud .pk-badge { display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 12px; border-radius: 3px; white-space: nowrap;
+  font: 700 var(--fs-body)/1 var(--f); color: var(--gold); background: rgba(8, 11, 14, 0.7); box-shadow: inset 0 0 0 1px rgba(236, 196, 106, 0.45); }
+.hud .pk-badge .ico { width: 14px; height: 14px; }
+.hud .pick .cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.hud .pick .tcard { position: relative; display: flex; flex-direction: column; gap: 8px; min-width: 0; padding: 12px 14px 14px; border-radius: 4px; text-align: left;
+  background: rgba(8, 11, 14, 0.55); box-shadow: inset 0 0 0 1px var(--edge-lo), inset 0 3px 0 var(--hc);
+  transition: translate 140ms ease-out, box-shadow 140ms ease-out; animation: pick-up 220ms cubic-bezier(0.2, 0.8, 0.2, 1) both; animation-delay: calc(var(--i) * 40ms); }
+.hud .pick .tcard.k-ultimate { box-shadow: inset 0 0 0 1px var(--edge-lo), inset 0 3px 0 var(--gold); }
+.hud .pick .tcard:hover, .hud .pick .tcard:focus-visible { outline: none; translate: 0 -4px;
+  background: linear-gradient(180deg, rgba(var(--accent-rgb), 0.12), rgba(var(--accent-rgb), 0.02) 60%), rgba(8, 11, 14, 0.55);
+  box-shadow: inset 0 0 0 1.5px var(--accent), inset 0 3px 0 var(--hc), 0 0 16px rgba(var(--accent-rgb), 0.3); }
+.hud .pick .field { position: relative; display: grid; place-items: center; height: 104px; border-radius: 3px; overflow: hidden;
+  background: radial-gradient(ellipse at 50% 55%, color-mix(in srgb, var(--hc) 45%, #10151a), #0b0f13 75%); box-shadow: inset 0 0 0 1px var(--edge-lo); }
+.hud .pick .k-ultimate .field { background: radial-gradient(ellipse at 50% 55%, rgba(236, 196, 106, 0.4), #0b0f13 75%); }
 .hud .pick .pattern { position: absolute; inset: 0; }
-.hud .pick .k-passive .pattern { background: radial-gradient(circle, rgba(255, 255, 255, 0.3) 1.2px, transparent 1.7px) 0 0 / 7px 7px;
-  -webkit-mask-image: linear-gradient(110deg, #000 15%, transparent 80%); mask-image: linear-gradient(110deg, #000 15%, transparent 80%); }
-.hud .pick .k-active .pattern { background: repeating-linear-gradient(100deg, rgba(255, 255, 255, 0.16) 0 2px, transparent 2px 12px);
-  -webkit-mask-image: radial-gradient(ellipse at 85% 80%, #000, transparent 75%); mask-image: radial-gradient(ellipse at 85% 80%, #000, transparent 75%); }
-.hud .pick .k-ultimate .pattern { background: repeating-conic-gradient(from 0deg at 82% 115%, rgba(236, 196, 106, 0.34) 0 5deg, transparent 5deg 13deg); }
-/* Ask A10: the field says when the talent acts, in ink, and chips give its mana, cooldown and chance. */
-.hud .pick .when { position: absolute; right: 26px; bottom: 8px; max-width: calc(100% - 60px); text-align: right;
-  font: 600 var(--fs-head)/1 var(--fc); color: #fff;
-  -webkit-text-stroke: 7px #07090b; paint-order: stroke fill; text-shadow: 4px 4px 0 color-mix(in srgb, var(--hc) 85%, #000); rotate: -3deg; }
-.hud .pick .k-ultimate .when { color: #ffe6a6; }
-.hud .pick .when.long { font-size: var(--fs-head); font-family: var(--fc); font-weight: 600; }
-.hud .pick .chips { position: absolute; left: 54px; top: 10px; right: 20px; display: flex; flex-wrap: wrap; gap: 5px; }
-.hud .pick .chip { width: auto; min-width: 0; display: inline-flex; flex: none; align-items: center; gap: 4px; height: 22px; padding: 0 8px; border-radius: 2px; white-space: nowrap;
-  font: 700 var(--fs-cap)/1 var(--f); color: #fff; background: rgba(7, 9, 11, 0.8); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.16); }
-.hud .pick .chip .ico { width: 12px; height: 12px; }
-.hud .pick .chip.c-mana { color: #9cc8ff; box-shadow: inset 0 0 0 1px rgba(100, 170, 255, 0.55); }
-.hud .pick .chip.c-mana .ico { fill: #64aaff; }
-.hud .pick .chip.c-cd { color: #e6ebf0; }
-.hud .pick .chip.c-cd .ico { fill: #c4ccd4; }
-.hud .pick .chip.c-chance { color: var(--gold); box-shadow: inset 0 0 0 1px rgba(236, 196, 106, 0.5); }
-.hud .pick .key { position: absolute; left: 24px; top: 10px; min-width: 22px; height: 22px; padding: 0 6px; border-radius: 2px;
-  font: 700 var(--fs-cap)/22px var(--f); text-align: center; color: var(--ink-hi); background: rgba(7, 9, 11, 0.75); box-shadow: inset 0 0 0 1px var(--edge-lo); }
-.hud .pick .txt { display: flex; flex-direction: column; gap: 3px; padding: 10px 28px 14px; }
+.hud .pick .k-passive .pattern { background: radial-gradient(circle, rgba(255, 255, 255, 0.22) 1.1px, transparent 1.6px) 0 0 / 7px 7px;
+  -webkit-mask-image: radial-gradient(ellipse at 50% 50%, #000, transparent 75%); mask-image: radial-gradient(ellipse at 50% 50%, #000, transparent 75%); }
+.hud .pick .k-active .pattern { background: repeating-linear-gradient(100deg, rgba(255, 255, 255, 0.12) 0 2px, transparent 2px 12px);
+  -webkit-mask-image: radial-gradient(ellipse at 50% 50%, #000, transparent 75%); mask-image: radial-gradient(ellipse at 50% 50%, #000, transparent 75%); }
+.hud .pick .k-ultimate .pattern { background: repeating-conic-gradient(from 0deg at 50% 50%, rgba(236, 196, 106, 0.22) 0 5deg, transparent 5deg 13deg); }
+.hud .pick .mark { position: relative; width: 48px; height: 48px; fill: #fff; color: #fff; filter: drop-shadow(0 0 10px color-mix(in srgb, var(--hc) 80%, transparent)) drop-shadow(0 2px 2px #000); }
+.hud .pick .k-ultimate .mark { fill: #ffe6a6; color: #ffe6a6; filter: drop-shadow(0 0 10px rgba(236, 196, 106, 0.8)) drop-shadow(0 2px 2px #000); }
+.hud .pick .key { position: absolute; left: 6px; top: 6px; min-width: 24px; height: 24px; padding: 0 6px; border-radius: 3px;
+  font: 700 var(--fs-body)/24px var(--f); text-align: center; color: var(--ink-hi); background: rgba(7, 9, 11, 0.8); box-shadow: inset 0 0 0 1px var(--edge); }
+.hud .pick .nm { font: 600 var(--fs-head)/1.1 var(--fc); color: var(--ink-hi); }
+.hud .pk-when { display: flex; align-items: center; gap: 8px; min-width: 0; font: 600 var(--fs-body)/1 var(--f); color: var(--ink-lo); }
 /* The kind as a coloured pill: passive green, active blue, ultimate gold (ask A10, "more color"). */
-.hud .pick .kind { display: inline-flex; align-self: flex-start; align-items: center; gap: 5px; height: 20px; padding: 0 8px; border-radius: 2px;
-  font: 700 var(--fs-cap)/1 var(--f); color: #8be6a3; background: rgba(76, 200, 120, 0.14);
-  box-shadow: inset 0 0 0 1px rgba(110, 220, 150, 0.45); }
-.hud .pick .kind .ico { width: 12px; height: 12px; fill: currentColor; }
+.hud .pick .kind { flex: none; display: inline-flex; align-items: center; height: 22px; padding: 0 8px; border-radius: 3px;
+  font: 700 var(--fs-cap)/1 var(--f); color: #8be6a3; background: rgba(76, 200, 120, 0.14); box-shadow: inset 0 0 0 1px rgba(110, 220, 150, 0.45); }
 .hud .pick .k-active .kind { color: #9cc8ff; background: rgba(80, 150, 255, 0.14); box-shadow: inset 0 0 0 1px rgba(110, 170, 255, 0.5); }
 .hud .pick .k-ultimate .kind { color: var(--gold); background: rgba(236, 196, 106, 0.14); box-shadow: inset 0 0 0 1px rgba(236, 196, 106, 0.55); }
+.hud .pk-stats { display: flex; flex-direction: column; gap: 5px; padding-top: 2px; }
+.hud .pk-st { display: grid; grid-template-columns: 16px minmax(0, 1fr) auto; align-items: center; gap: 8px; font: 600 var(--fs-body)/1.2 var(--f); color: var(--ink); }
+.hud .pk-st > .ico { width: 15px; height: 15px; color: var(--ink-lo); fill: var(--ink-lo); }
+.hud .pk-ba { display: inline-flex; align-items: center; gap: 5px; color: var(--ink-lo); font: 600 var(--fs-body)/1 var(--f); }
+.hud .pk-ba .to { width: 11px; height: 11px; fill: var(--ink-lo); color: var(--ink-lo); }
+.hud .pk-ba b { font-weight: 700; color: #7fe39a; }
+.hud .pick .lines { display: flex; flex-direction: column; gap: 3px; font: 600 var(--fs-body)/1.35 var(--f); color: var(--ink); }
 .hud .pick .lines .t-num { font-weight: 700; color: var(--gold); }
 .hud .pick .lines .t-lead { font-weight: 700; color: var(--ink-hi); }
-.hud .pick .nm { font: 700 var(--fs-value)/1.2 var(--f); color: var(--ink-hi); }
-.hud .pick .lines { font: 600 var(--fs-body)/1.35 var(--f); color: var(--ink); }
 .hud .pick .line { display: block; }
-.hud .pick .line + .line { margin-top: 3px; }
+.hud .pick .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: auto; }
+.hud .pick .chips:empty { display: none; }
+.hud .pick .chip { display: inline-flex; align-items: center; gap: 4px; height: 24px; padding: 0 8px; border-radius: 3px; white-space: nowrap;
+  font: 700 var(--fs-cap)/1 var(--f); color: var(--ink-hi); background: rgba(7, 9, 11, 0.7); box-shadow: inset 0 0 0 1px var(--edge-lo); }
+.hud .pick .chip .ico { width: 12px; height: 12px; }
+.hud .pick .chip.c-mana { color: #9cc8ff; } .hud .pick .chip.c-mana .ico { fill: #64aaff; color: #64aaff; }
+.hud .pick .chip.c-chance { color: var(--gold); }
+.hud .pick .chip.c-dur { color: #7fe39a; } .hud .pick .chip.c-dur .ico { fill: #7fe39a; color: #7fe39a; }
+/* Her talent path: a node per slot with its level, lines between, the one being picked gilt, Later at the end. */
+.hud .pk-path { display: flex; align-items: center; gap: 0; padding: 10px 14px; border-radius: 4px; background: rgba(8, 11, 14, 0.45); box-shadow: inset 0 0 0 1px var(--edge-lo); }
+.hud .pk-node { display: flex; align-items: center; flex: 1; min-width: 0; }
+.hud .pk-node:first-child { flex: none; }
+.hud .pk-line { flex: 1; height: 3px; margin: 0 10px; border-radius: 2px; background: rgba(255, 255, 255, 0.1); }
+.hud .pk-line.on { background: linear-gradient(90deg, rgba(var(--accent-rgb), 0.9), rgba(var(--accent-rgb), 0.5)); }
+.hud .pk-dot { position: relative; flex: none; display: grid; place-items: center; width: 42px; height: 42px; border-radius: 4px;
+  font: 700 var(--fs-head)/1 var(--fc); color: var(--gold); background: rgba(7, 9, 11, 0.7); box-shadow: inset 0 0 0 1px var(--edge-lo); }
+.hud .pk-dot .ico { width: 18px; height: 18px; fill: var(--ink-lo); color: var(--ink-lo); }
+.hud .pk-dot .lv { position: absolute; left: -4px; top: -8px; padding: 0 3px; border-radius: 2px; font: 700 var(--fs-cap)/1.2 var(--f); color: var(--ink-hi); background: #0b0e12; }
+.hud .pk-node.picked .pk-dot { box-shadow: inset 0 0 0 1px rgba(var(--accent-rgb), 0.7); }
+.hud .pk-node.picked .pk-dot .ico { fill: var(--accent); color: var(--accent); }
+.hud .pk-node.now .pk-dot { box-shadow: inset 0 0 0 2px var(--gold), 0 0 10px rgba(236, 196, 106, 0.35); }
+.hud .pk-node.waiting .pk-dot .ico { fill: var(--gold); color: var(--gold); }
+.hud .pk-ult { margin-left: 10px; font: 700 var(--fs-body)/1 var(--f); color: var(--gold); white-space: nowrap; }
+.hud .pk-later { flex: none; margin-left: 18px; height: 36px; gap: 8px; padding: 0 12px 0 8px; }
+.hud .pk-later .k { position: static; padding: 3px 5px; border-radius: 2px; background: rgba(255, 255, 255, 0.08); box-shadow: inset 0 0 0 1px var(--edge-lo); }
 @keyframes pick-fade { from { opacity: 0; } to { opacity: 1; } }
 @keyframes pick-fig { from { transform: translateX(-36px); opacity: 0; } to { transform: none; opacity: 1; } }
-@keyframes pick-card { from { transform: translateY(40px) skewX(-5deg); opacity: 0; } to { transform: skewX(-5deg); opacity: 1; } }
+@keyframes pick-card { from { transform: translateY(16px); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes pick-up { from { transform: translateY(20px); opacity: 0; } to { transform: none; opacity: 1; } }
+/* Narrow windows: the figure would cover the cards, so it steps back behind the plate's left edge. */
+@media (max-width: 1300px) {
+  .hud .pick.with-art .stage { padding-left: 150px; }
+  .hud .pick .fig { max-width: 240px; left: -40px; }
+}
 @media (max-height: 720px) {
-  .hud .pick .fig { height: 300px; max-width: 206px; }
-  .hud .pick.with-art .stage { padding-left: 168px; }
-  .hud .pick .field { height: 70px; }
-  .hud .pick .when { font-size: var(--fs-head); font-family: var(--fc); font-weight: 600; }
-  .hud .pick .when.long { font-size: var(--fs-value); }
-  .hud .pick .chips { top: 6px; }
-  .hud .pick .who { font-size: var(--fs-head); font-family: var(--fc); font-weight: 600; }
-  .hud .pick .lines { font-size: var(--fs-cap); }
+  .hud .pick .field { height: 64px; }
+  .hud .pick .mark { width: 34px; height: 34px; }
+  .hud .pick .who { font-size: var(--fs-head); }
+  .hud .pk-plate { gap: 10px; padding: 12px 14px 10px; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .hud .pick .scrim, .hud .pick .fig, .hud .pick .tcard { animation: none; transition: none; }
+  .hud .pick .scrim, .hud .pick .fig, .hud .pick .tcard, .hud .pk-plate { animation: none; transition: none; }
 }
 
 /*

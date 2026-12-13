@@ -4,7 +4,7 @@ import { movePrice } from './economy';
 import { tileKey } from './map';
 import { sample } from './rng';
 import { deriveHeroStats, xpToNext } from './stats';
-import type { CommandResult, Effect, HeroState, StatModifier } from './types';
+import type { CommandResult, Effect, HeroState, HeroStats, StatModifier } from './types';
 
 // ---------- effects a hero carries ----------
 
@@ -71,6 +71,14 @@ export function collectModifiers(sim: Sim, hero: HeroState): StatModifier[] {
   for (const key in hero.grown) mods.push(hero.grown[key]!);
   for (const m of sim.perks.heroMods) mods.push(m);
   return mods;
+}
+
+/**
+ * The hero's stats with `extra` modifiers on top of everything that applies to her now. Changes nothing: the
+ * talent pick shows a talent's numbers before and after with it (round 5 mockup `07-talent`).
+ */
+export function statsWith(sim: Sim, hero: HeroState, extra: readonly StatModifier[]): HeroStats {
+  return deriveHeroStats(sim.heroDefs.get(hero.defId)!, hero.level, sim.content.balance, [...collectModifiers(sim, hero), ...extra]);
 }
 
 /** Recomputes one hero's stats. The only caller of deriveHeroStats during a run. */
