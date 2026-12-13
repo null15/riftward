@@ -1348,24 +1348,31 @@ rules in `src/sim/expeditions.ts`, numbers in `BALANCE.expedition`.
   (in its rarity's colour, or "came back empty-handed") and the gold rise
   over the Portal; a crossed attunement threshold names itself there too
   ("Unlocked: Quickened Portal", `src/render/battlefield.ts`).
-- HUD (`src/ui/hud/Buildings.tsx`): the Portal window opens on the
-  attunement track, labelled "Contracts played" since ask A49 (the word
-  attunement stays in code only; the run's uses on a line to 20, each threshold a node,
-  a star for a perk and the Portal sigil for a destination, lit once
-  reached, with "Next at N" beside the count), then two tabs. Contracts are
-  the five slots as before, each with its level ("Lv 3", gilt once used).
-  Expeditions are the four destinations as cards (tier, name, waves away,
+- HUD (`src/ui/hud/Buildings.tsx`, round 5 mockup `05-portal`, asks A48 to
+  A50): the Portal is one window with no tabs, centred over the field above
+  the console (in a window under 760 CSS px tall it covers the console
+  instead). At the top, "Contracts done N" (the word attunement stays in
+  code only) over a track of every threshold: a round node per unlock with
+  its own icon (an hourglass for Quicker rest, a chest for Pact spoils,
+  coins for Rift tithe, each destination's sigil), its count and a short
+  name; reached nodes lit, the next one gilt, the line filled to the
+  count. Then the five contract slots as cards, easy on the left: skulls
+  for difficulty in the slot's colour, the contract's name, its enemy's
+  icon with the count, the reward, and Sign (gilt "Signed" once signed). A
+  resting slot is hatched with the wave it returns. Then the four
+  destinations as cards (sigil, name, a short line, and waves away,
   recommended level, gold, XP and a chest in the likeliest rarity's
-  colour; the tooltip has the full odds and the chance rule). A locked card
-  names the contracts it needs; a card with a hero there shows her, the wave she is
-  back for and her chance, and Recall while she can still be called back. A
-  click on a free card opens a small popup under it (ask A48): every hero
-  at home in a row, best chance first, with her portrait, her name,
-  "Success" and the chance, green from 75%, gilt from 60%, red below; a
-  click on a row sends her, Escape or the cross closes it. The tab
-  carries "N away" and a "free" badge while a destination is free between waves. An
-  away hero stays at the foot of the hero column, faded under the Portal's
-  sigil, with the waves left where the level usually is.
+  colour; the tooltip has the full odds). A locked card is faded with a
+  lock and the count it needs; a card with a hero there shows her
+  portrait, "Back W5", her chance and Recall while she can still be called
+  back, at the same height as the others. A click on a free card opens
+  the send panel (ask A48) beside the window on that card's side (inside
+  it, over the other half of the destinations, below 1400 CSS px): every
+  hero at home, best chance first, each a row with her portrait (dimmed on
+  the bench), her first name, a bar and her chance, green from 75%, gilt
+  from 60%, red below; a click sends her, Escape or the cross closes it.
+  An away hero stays at the foot of the hero column, faded under the
+  Portal's sigil, with the waves left where the level usually is.
 - Balance bot: the sensible policy sends every hero Command keeps on the bench,
   to the deepest open destination where her chance is at least 60% (else the
   nearest open one), and with five heroes on the field and two clean waves the

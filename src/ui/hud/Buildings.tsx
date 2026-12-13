@@ -2,7 +2,7 @@ import { useEffect, useState, type CSSProperties } from 'react';
 import { BUILDINGS, type BuildingId } from '@/data/buildings';
 import { useActions, useSection } from '@/ui/context';
 import type { ExpeditionView, PortalSlotView, TipLine } from '@/ui/store';
-import { Coin, Icon, ItemPic, Portrait, Window, clearTip, itemTip, rarityClass, rarityFrame, rarityName, tipProps } from './kit';
+import { Coin, EnemyIcon, Icon, ItemPic, Portrait, clearTip, itemTip, rarityClass, rarityFrame, rarityName, tipProps } from './kit';
 
 
 function useBuilding(id: BuildingId) {
@@ -123,47 +123,48 @@ export function Armoury() {
 const DIFFICULTY = ['#7fd17f', '#c6d66a', '#e8b54a', '#ef8a4a', '#ec4f5a'] as const;
 
 const REWARD_ICON = { gold: 'coins', xp: 'xp', item: 'chest' } as const;
+/** Each unlock's icon and short name on the track (round 5 mockup `05-portal`). */
+const UNLOCK_ICON: Record<string, string> = { quickened: 'hourglass', spoils: 'spoils', tithe: 'coins', outskirts: 'd-outskirts', archive: 'd-archive', wastes: 'd-wastes', heart: 'd-heart' };
+const UNLOCK_SHORT: Record<string, string> = { quickened: 'Quicker rest', spoils: 'Pact spoils', tithe: 'Rift tithe', outskirts: 'Outskirts', archive: 'Archive', wastes: 'Wastes', heart: 'Heart' };
+const pct = (share: number): string => `${Math.round(share * 100)}%`;
+const capital = (text: string): string => text.charAt(0).toUpperCase() + text.slice(1);
+/** A chance of success in the colour of how safe it is: green at the recommended level or above, red near the floor. */
+const chanceTone = (chance: number): string => (chance >= 0.75 ? 'good' : chance >= 0.6 ? 'fair' : 'poor');
 
+function Skulls({ difficulty, dim }: { difficulty: number; dim?: boolean }) {
+  return (
+    <span className={`po-skulls ${dim ? 'dim' : ''}`} aria-label={`Difficulty ${difficulty} of 5`}>
+      {DIFFICULTY.map((_, i) => (
+        <Icon key={i} name="skull" className={i < difficulty ? 'lit' : ''} />
+      ))}
+    </span>
+  );
+}
+
+/** One Portal slot: its contract (skulls, level, name, the enemies it adds, the reward, Sign) or its rest. */
 function PortalSlot({ slot, open }: { slot: PortalSlotView; open: boolean }) {
   const { send } = useActions();
   const style = { '--dc': DIFFICULTY[Math.min(DIFFICULTY.length, Math.max(1, slot.difficulty)) - 1]! } as CSSProperties;
   // A contract shows the level it was offered at; a resting slot its own (one higher once its wave started).
   const shown = slot.contract?.level ?? slot.level;
-  const skulls = (
-    <div className="pdiff" aria-label={`Difficulty ${slot.difficulty} of 5`}>
-      {DIFFICULTY.map((_, i) => (
-        <Icon key={i} name="skull" className={i < slot.difficulty ? 'lit' : ''} />
-      ))}
-      <span className={`plv num ${shown > 1 ? 'up' : ''}`}>Lv {shown}</span>
-    </div>
-  );
   // Ask A27: "each portal used +1 level on that meaning harder but better stuff".
   const level: TipLine = { label: 'Slot level', value: shown >= slot.maxLevel ? `${shown} (max)` : `${shown} of ${slot.maxLevel}` };
   const rest: TipLine = { label: 'Rests after use', value: `${slot.cooldown} waves` };
   const c = slot.contract;
   if (!c) {
     return (
-      <div
-        className="pslot rest"
-        style={style}
-        {...tipProps({ title: 'Resting', lines: [{ label: 'New contract', value: `Wave ${slot.readyWave}` }, level] })}
-      >
-        {skulls}
-        <div className="prest">
-          <span className="sub small">Back for</span>
-          <span className="n num">Wave {slot.readyWave}</span>
-        </div>
+      <div className="po-slot rest" style={style} {...tipProps({ title: 'Resting', lines: [{ label: 'New contract', value: `Wave ${slot.readyWave}` }, level] })}>
+        <Skulls difficulty={slot.difficulty} dim />
+        <Icon name="hourglass" className="po-hg" />
+        <span className="po-back num">Wave {slot.readyWave}</span>
       </div>
     );
   }
   const kind = c.enemyKind !== 'regular' ? ` (${c.enemyKind})` : '';
   return (
-    <button
-      type="button"
-      className={`pslot ${c.accepted ? 'on' : ''} ${c.leaked ? 'lost' : ''}`}
+    <div
+      className={`po-slot ${c.accepted ? 'on' : ''} ${c.leaked ? 'lost' : ''}`}
       style={style}
-      disabled={!open}
-      onClick={() => send({ type: 'setContract', contractId: c.id, accepted: !c.accepted })}
       {...tipProps({
         title: c.name,
         lines: [
@@ -174,79 +175,76 @@ function PortalSlot({ slot, open }: { slot: PortalSlotView; open: boolean }) {
         ],
       })}
     >
-      {skulls}
-      <span className="pname">{c.name}</span>
-      <span className="pfoe sub small">
-        <span className="num">{c.count}</span> × {c.enemyName}
+      <div className="po-top">
+        <Skulls difficulty={slot.difficulty} />
+        {shown > 1 && (
+          <span className="po-lv num">
+            <Icon name="up" />
+            {shown}
+          </span>
+        )}
+      </div>
+      <span className="po-name ell">{c.name}</span>
+      <span className="po-foe">
+        <EnemyIcon enemyId={c.enemyId} name={c.enemyName} pact />
+        <span className="num">{c.count}</span>
+        <span className="ell">{c.enemyName}</span>
       </span>
-      <span className={`prew ${c.rewardRarity ? rarityClass(c.rewardRarity) : c.rewardKind === 'gold' ? 'gold-t' : 'xp-t'}`}>
+      <span className={`po-rew ${c.rewardRarity ? rarityClass(c.rewardRarity) : c.rewardKind === 'gold' ? 'gold-t' : 'xp-t'}`}>
         <Icon name={REWARD_ICON[c.rewardKind]} />
         <span className="ell">{c.rewardShort}</span>
       </span>
-      <span className={`seal ${c.leaked ? 'lost' : c.accepted ? 'on' : ''}`}>{c.leaked ? 'Broken' : c.accepted ? 'Signed' : 'Sign'}</span>
-    </button>
+      <button
+        type="button"
+        className={`btn po-sign ${c.accepted ? 'on' : ''} ${c.leaked ? 'lost' : ''}`}
+        disabled={!open || c.leaked}
+        onClick={() => send({ type: 'setContract', contractId: c.id, accepted: !c.accepted })}
+      >
+        {c.leaked ? 'Broken' : c.accepted ? 'Signed' : 'Sign'}
+      </button>
+    </div>
   );
 }
 
-const UNLOCK_ICON = { perk: 'star', expedition: 'portal' } as const;
-const ROMAN = ['I', 'II', 'III', 'IV'] as const;
-const pct = (share: number): string => `${Math.round(share * 100)}%`;
-const capital = (text: string): string => text.charAt(0).toUpperCase() + text.slice(1);
-/** A chance of success in the colour of how safe it is: green at the recommended level or above, red near the floor. */
-const chanceTone = (chance: number): string => (chance >= 0.75 ? 'good' : chance >= 0.6 ? 'fair' : 'poor');
-
 /**
  * The Portal's unlock track (ask A27: "certain thresholds unlock some stuff"). The sim calls it attunement; the
- * owner could not tell what that meant (ask A49), so the HUD says what it counts: contracts played this run, with
- * what each mark unlocks.
+ * owner could not tell what that meant (ask A49), so the HUD says what it counts: contracts done this run, with
+ * what each mark unlocks. Nodes stand evenly spaced; the line fills to the last one reached and part way on.
  */
-function Attunement() {
+function Track() {
   const contracts = useSection('contracts');
   const { attunement, unlocks } = contracts;
-  const end = Math.max(1, ...unlocks.map((u) => u.attunement));
-  const next = unlocks.find((u) => !u.reached);
-  const at = (n: number) => ({ '--at': Math.min(1, n / end) }) as CSSProperties;
+  const reached = unlocks.filter((u) => u.reached).length;
+  const next = unlocks[reached];
+  const prev = reached > 0 ? unlocks[reached - 1]!.attunement : 0;
+  const part = next ? Math.max(0, Math.min(1, (attunement - prev) / Math.max(1, next.attunement - prev))) : 0;
+  // From the first node's centre to the last one's: each node owns an equal column.
+  const n = Math.max(1, unlocks.length);
+  const fill = reached === 0 ? part * 0.5 : Math.min(n - 1, reached - 1 + part);
+  const style = { '--n': n, '--fill': fill } as CSSProperties;
   return (
-    <div className="attune">
-      <div
-        className="at-hd"
-        {...tipProps({
-          title: 'Contracts played',
-          lines: ['Each contract you play this run counts. Each mark on the track unlocks something until the run ends.'],
-        })}
-      >
-        <Icon name="portal" />
-        <span className="cap">Contracts played</span>
-        <span className="at-n num">{attunement}</span>
-        <span className="grow" />
-        <span className="sub small ell">
-          {next ? (
-            <>
-              Next at <span className="num">{next.attunement}</span>: {next.name}
-            </>
-          ) : (
-            'All unlocked'
-          )}
-        </span>
+    <div className="po-track-wrap">
+      <div className="po-done" {...tipProps({ title: 'Contracts done', lines: ['Each contract whose wave starts counts. Each mark on the track unlocks something until the run ends.'] })}>
+        Contracts done <span className="num">{attunement}</span>
       </div>
-      <div className="at-track">
-        <i className="at-fill" style={at(attunement)} />
-        {unlocks.map((u) => (
+      <div className="po-track well" style={style}>
+        <i className="po-line" />
+        <i className="po-fill" />
+        {unlocks.map((u, i) => (
           <span
             key={u.id}
-            className={`at-node ${u.kind} ${u.reached ? 'on' : ''}`}
-            style={at(u.attunement)}
+            className={`po-node ${u.kind} ${u.reached ? 'on' : i === reached ? 'next' : ''}`}
             {...tipProps({
               title: u.name,
               sub: u.kind === 'perk' ? 'Portal perk' : 'Expedition',
-              lines: [
-                ...(u.kind === 'perk' ? [u.text] : []),
-                u.reached ? { label: 'Unlocked', value: 'this run', tone: 'good' as const } : { label: 'Unlocks at', value: `${u.attunement} contracts` },
-              ],
+              lines: [u.text, u.reached ? { label: 'Unlocked', value: 'this run', tone: 'good' as const } : { label: 'Unlocks at', value: `${u.attunement} contracts` }],
             })}
           >
-            <Icon name={UNLOCK_ICON[u.kind]} />
-            <span className="num">{u.attunement}</span>
+            <span className="po-dot">
+              <Icon name={UNLOCK_ICON[u.id] ?? (u.kind === 'perk' ? 'star' : 'portal')} />
+              <span className="po-at num">{u.attunement}</span>
+            </span>
+            <span className="po-nm ell">{UNLOCK_SHORT[u.id] ?? u.name}</span>
           </span>
         ))}
       </div>
@@ -256,84 +254,82 @@ function Attunement() {
 
 function expeditionTip(e: ExpeditionView) {
   const lines: TipLine[] = [
+    e.text,
     { label: 'Away', value: `${e.waves} ${e.waves === 1 ? 'wave' : 'waves'}` },
-    { label: 'Level', value: `${e.level}` },
+    { label: 'Recommended level', value: `${e.level}` },
     { label: 'Success', value: `${e.gold} gold, ${e.xp} XP, an item`, tone: 'good' },
     { label: 'Item', value: e.items.map((i) => `${pct(i.chance)} ${rarityName(i.rarity)}`).join(', ') },
     { label: 'Failure', value: `${pct(e.failShare)} of the gold and XP`, tone: 'bad' },
   ];
   if (!e.unlocked) lines.push({ label: 'Unlocks at', value: `${e.attunement} contracts` });
-  return { title: e.name, sub: `Tier ${ROMAN[e.tier - 1] ?? e.tier}`, lines };
+  return { title: e.name, lines };
 }
 
-/** One destination: what it pays and how long, and either its lock, the hero there, or Send. */
+/** One destination: what it pays and how long, and either its lock, the hero there, or a click to send one. */
 function ExpeditionCard({ e, open, onPick }: { e: ExpeditionView; open: boolean; onPick: () => void }) {
   const roster = useSection('roster');
   const { send } = useActions();
   const away = e.away ? roster.away.find((a) => a.uid === e.away!.uid) : undefined;
   const best = e.items.reduce((top, i) => (i.chance > top.chance ? i : top), e.items[0]!);
-  const body = (
-    <>
-      <div className="xt">
-        <span className="xtier">{ROMAN[e.tier - 1] ?? e.tier}</span>
-        <span className="xn">{e.name}</span>
-      </div>
-      <div className="xfacts sub small">
-        <span>
-          <span className="num">{e.waves}</span> {e.waves === 1 ? 'wave' : 'waves'}
+  const head = (
+    <div className="po-xhd">
+      <Icon name={UNLOCK_ICON[e.id] ?? 'portal'} />
+      <span className="po-xn ell">{e.name}</span>
+      {!e.unlocked && (
+        <span className="po-xlock num">
+          <Icon name="lock" />
+          {e.attunement}
         </span>
-        <span>
-          Lv <span className="num">{e.level}</span>
-        </span>
-      </div>
-      <div className="xrew">
-        <span className="gold-t">
-          <Icon name="coins" />
-          <span className="num">{e.gold}</span>
-        </span>
-        <span className="xp-t">
-          <Icon name="xp" />
-          <span className="num">{e.xp}</span>
-        </span>
-        <span className={rarityClass(best.rarity)}>
-          <Icon name="chest" />
-        </span>
-      </div>
-    </>
+      )}
+    </div>
+  );
+  const facts = (
+    <div className="po-xfacts num">
+      <span>
+        <Icon name="hourglass" />
+        {e.waves}
+      </span>
+      <span>
+        <Icon name="up" />
+        {e.level}
+      </span>
+      <span className="gold-t">
+        <Icon name="coins" />
+        {e.gold}
+      </span>
+      <span className="xp-t">
+        <Icon name="xp" />
+        {e.xp}
+      </span>
+      <span className={rarityClass(best.rarity)}>
+        <Icon name="chest" />
+      </span>
+    </div>
   );
   if (!e.unlocked) {
     return (
-      <div className="xcard locked" {...tipProps(expeditionTip(e))}>
-        {body}
-        <span className="xfoot xlock">
-          <Icon name="lock" />
-          <span className="num">{e.attunement}</span> contracts
-        </span>
+      <div className="po-x locked" {...tipProps(expeditionTip(e))}>
+        {head}
+        <div className="po-xtext ell">{e.text}</div>
+        {facts}
       </div>
     );
   }
   if (e.away) {
     const there = e.away;
     return (
-      <div className="xcard away" {...tipProps(expeditionTip(e))}>
-        {body}
-        <div className="xfoot xaway">
-          <div className="xwho">
-            <Portrait heroId={there.heroId} className="chip" />
-            <div className="grow">
-              <div className="nm ell">{there.name}</div>
-              <div className="sub small xwhen">
-                <span>
-                  Back wave <span className="num">{there.returnWave}</span>
-                </span>
-                <span className={`xc num ${chanceTone(there.chance)}`}>{pct(there.chance)}</span>
-              </div>
-            </div>
-          </div>
+      <div className="po-x away" {...tipProps(expeditionTip(e))}>
+        {head}
+        <div className="po-xwho">
+          <Portrait heroId={there.heroId} className="chip" />
+          <span className="sub small">
+            Back <span className="num">W{there.returnWave}</span>
+          </span>
+          <span className={`xc num ${chanceTone(there.chance)}`}>{pct(there.chance)}</span>
           {away?.canRecall && (
             <button
               type="button"
-              className="btn small xrecall"
+              className="btn small po-recall"
               onClick={() => {
                 clearTip();
                 send({ type: 'recallExpedition', heroUid: there.uid });
@@ -344,22 +340,25 @@ function ExpeditionCard({ e, open, onPick }: { e: ExpeditionView; open: boolean;
             </button>
           )}
         </div>
+        {facts}
       </div>
     );
   }
   return (
-    <button type="button" className={`xcard ${open ? 'on' : ''}`} aria-expanded={open} onClick={onPick} {...tipProps(open ? null : expeditionTip(e))}>
-      {body}
-      <span className={`xfoot seal ${open ? 'on' : ''}`}>Send a hero</span>
+    <button type="button" className={`po-x ${open ? 'on' : ''}`} aria-expanded={open} onClick={onPick} {...tipProps(open ? null : { ...expeditionTip(e), lines: [...expeditionTip(e).lines, { hint: 'Click to pick a hero.' }] })}>
+      {head}
+      <div className="po-xtext ell">{e.text}</div>
+      {facts}
     </button>
   );
 }
 
 /**
- * The heroes who could go to one destination (ask A48): a small popup over the destinations, best chance first,
- * each hero with "Success 75%". A click sends her.
+ * The heroes who could go to one destination (ask A48: "Success: 75% [hero icon small], 50% [hero 2 icon
+ * small]"): a small panel beside the window, best chance first, each hero with a bar and her chance. A click
+ * sends her.
  */
-function ExpeditionPopup({ e, index, count, onClose }: { e: ExpeditionView; index: number; count: number; onClose: () => void }) {
+function SendPanel({ e, half, onClose }: { e: ExpeditionView; half: 'first' | 'last'; onClose: () => void }) {
   const roster = useSection('roster');
   const { send } = useActions();
   useEffect(() => {
@@ -373,42 +372,47 @@ function ExpeditionPopup({ e, index, count, onClose }: { e: ExpeditionView; inde
   }, [onClose]);
   const heroes = [...e.chances].sort((a, b) => b.chance - a.chance);
   const note = e.blocker ? `${capital(e.blocker)}.` : heroes.length <= 1 ? 'Keep one hero home: hire another first.' : null;
-  // Anchored under its card, kept inside the window.
-  const style = { '--xi': index, '--xn': count, '--notch': index >= count - 1 ? '75%' : '25%' } as CSSProperties;
   return (
-    <div className="xpop" style={style} role="dialog" aria-label={`Send a hero to ${e.name}`}>
-      <div className="xpop-hd">
-        <span className="ink ell">{e.name}</span>
+    <div className={`plate po-send ${half}`} role="dialog" aria-label={`Send a hero to ${e.name}`}>
+      <div className="po-shd">
+        <Icon name={UNLOCK_ICON[e.id] ?? 'portal'} />
+        <span className="cap">Send</span>
         <span className="grow" />
-        <span className="sub small">
-          Back wave <span className="num">{e.returnWave}</span>
-        </span>
+        <span className="sub small">Success</span>
         <button type="button" className="x" aria-label="Close" onClick={onClose} />
+      </div>
+      <div className="po-ssub sub small ell">
+        {e.name}, back wave <span className="num">{e.returnWave}</span>
       </div>
       {note ? (
         <p className="closed">{note}</p>
       ) : (
-        <div className="xpop-list">
+        <div className="po-slist">
           {heroes.map((h) => {
             const hero = roster.heroes.find((r) => r.uid === h.uid);
             return (
               <button
                 key={h.uid}
                 type="button"
-                className="xrow"
+                className={`po-srow ${chanceTone(h.chance)}`}
+                aria-label={`Send ${h.name}, ${pct(h.chance)} success`}
                 onClick={() => {
                   clearTip();
                   onClose();
                   send({ type: 'sendExpedition', heroUid: h.uid, expeditionId: e.id });
                 }}
+                {...tipProps({ title: h.name, sub: `Level ${h.level}${hero?.onField ? '' : ', on the bench'}`, lines: [{ label: 'Success', value: pct(h.chance), tone: h.chance >= 0.75 ? 'good' : h.chance < 0.6 ? 'bad' : 'gold' }, { hint: 'Click to send her.' }] })}
               >
                 <Portrait heroId={hero?.heroId ?? ''} className={`chip ${hero?.onField ? '' : 'bench'}`}>
                   <span className="lv num">{h.level}</span>
                 </Portrait>
-                <span className="nm ell">{h.name}</span>
-                <span className="grow" />
-                <span className="sub small">Success</span>
-                <span className={`xc num ${chanceTone(h.chance)}`}>{pct(h.chance)}</span>
+                <span className="po-sbar">
+                  <span className="po-sname ell">{h.name.split(' ')[0]}</span>
+                  <span className="po-bar">
+                    <i style={{ width: pct(h.chance) }} />
+                  </span>
+                </span>
+                <span className="xc num">{pct(h.chance)}</span>
               </button>
             );
           })}
@@ -419,76 +423,43 @@ function ExpeditionPopup({ e, index, count, onClose }: { e: ExpeditionView; inde
 }
 
 /**
- * Expeditions (ask A27: "heroes can be sent on adventure to collect but unavailable to defend for whatever long
- * adventure is"): the destinations; a click on a free one opens its heroes (ask A48).
+ * The Portal (round 5 mockup `05-portal`): one window over the field with the track of what contracts unlock,
+ * the five contract slots, and the four expedition destinations (ask A27); a click on a free destination opens
+ * the send panel beside it (ask A48). No tabs: everything the Portal does is on one page.
  */
-function Expeditions() {
-  const contracts = useSection('contracts');
-  const [picked, setPicked] = useState<string | null>(null);
-  const list = contracts.expeditions;
-  const index = list.findIndex((e) => e.id === picked && e.unlocked && !e.away);
-  const open = index >= 0 ? list[index]! : null;
-  const note = list.some((e) => e.unlocked) ? null : `The first destination opens after ${Math.min(...list.map((e) => e.attunement))} contract.`;
-  return (
-    <div className="xwrap">
-      <div className="xlist">
-        {list.map((e) => (
-          <ExpeditionCard key={e.id} e={e} open={open?.id === e.id} onPick={() => setPicked(open?.id === e.id ? null : e.id)} />
-        ))}
-      </div>
-      {open && <ExpeditionPopup e={open} index={index} count={list.length} onClose={() => setPicked(null)} />}
-      {note && <p className="closed">{note}</p>}
-    </div>
-  );
-}
-
-/** The window's last tab, kept while it is closed. */
-let portalTab: 'contracts' | 'expeditions' = 'contracts';
-
-/** The Portal: contracts that add enemies to the next wave for a reward, and expeditions (ask A27). */
 export function Portal() {
   const contracts = useSection('contracts');
   const { def, close } = useBuilding('portal');
-  const [tab, setTabState] = useState(portalTab);
-  const setTab = (next: typeof tab) => {
-    portalTab = next;
-    setTabState(next);
-  };
-  const away = contracts.expeditions.filter((e) => e.away).length;
-  const waiting = contracts.open && contracts.expeditions.some((e) => e.unlocked && !e.away && !e.blocker);
+  const [picked, setPicked] = useState<string | null>(null);
+  const list = contracts.expeditions;
+  const open = list.find((e) => e.id === picked && e.unlocked && !e.away) ?? null;
   return (
-    <Window className="win portal" title={def.name} hotkey={def.key} onClose={close}>
-      <Attunement />
-      <div className="ptabs" role="tablist" aria-label="Portal">
-        <button type="button" role="tab" aria-selected={tab === 'contracts'} className={`ptab ${tab === 'contracts' ? 'on' : ''}`} onClick={() => setTab('contracts')}>
-          Contracts
-          <span className="sub num">
-            {contracts.accepted}/{contracts.max}
-          </span>
-        </button>
-        <button type="button" role="tab" aria-selected={tab === 'expeditions'} className={`ptab ${tab === 'expeditions' ? 'on' : ''}`} onClick={() => setTab('expeditions')}>
-          Expeditions
-          {away > 0 && (
-            <span className="sub num">
-              {away} away
-            </span>
-          )}
-          {waiting && <span className="badge">free</span>}
-        </button>
+    <section className="plate pe win portal" aria-label={def.name}>
+      <div className="hd">
+        <span className="k wide">{def.key}</span>
+        <span className="cap">{def.name}</span>
+        <span className="grow" />
+        <span className="sub small">
+          Signed <span className="num">{contracts.accepted}</span>
+        </span>
+        <button type="button" className="x" aria-label="Close" onClick={close} />
       </div>
-      {tab === 'contracts' ? (
-        <>
-          <div className="pslots">
-            {contracts.slots.map((p) => (
-              <PortalSlot key={p.slot} slot={p} open={contracts.open} />
-            ))}
-          </div>
-          {!contracts.open && <p className="closed">Contracts are signed between waves.</p>}
-        </>
-      ) : (
-        <Expeditions />
-      )}
-    </Window>
+      <div className="body">
+        <Track />
+        <div className="po-slots">
+          {contracts.slots.map((p) => (
+            <PortalSlot key={p.slot} slot={p} open={contracts.open} />
+          ))}
+        </div>
+        {!contracts.open && <p className="closed">Contracts are signed between waves.</p>}
+        <div className="po-xs">
+          {list.map((e) => (
+            <ExpeditionCard key={e.id} e={e} open={open?.id === e.id} onPick={() => setPicked(open?.id === e.id ? null : e.id)} />
+          ))}
+        </div>
+      </div>
+      {open && <SendPanel e={open} half={list.indexOf(open) < list.length / 2 ? 'first' : 'last'} onClose={() => setPicked(null)} />}
+    </section>
   );
 }
 

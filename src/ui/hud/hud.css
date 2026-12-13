@@ -269,114 +269,19 @@
 .hud .lock .ico { width: 16px; height: 16px; }
 .hud .lock:hover { color: #d7dde3; background: rgba(255, 255, 255, 0.07); }
 .hud .lock.on { color: var(--gold); }
-.hud .seal { font: 700 var(--fs-cap)/1 var(--f); padding: 4px 6px; border-radius: 3px; border: 1px solid var(--edge-lo); color: var(--ink-lo); }
-.hud .seal.on { color: #1a1206; background: var(--gold); border-color: var(--gold); }
-.hud .seal.lost { color: var(--bad); border-color: var(--bad); }
 
 /* Portal: five slots, easiest on the left (ask A18). Each card wears its difficulty's colour (--dc) on its top edge and skulls. */
-.hud .win.portal { width: 616px; }
-.hud .pslots { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; }
-.hud .pslot { position: relative; display: flex; flex-direction: column; align-items: stretch; gap: 6px; min-height: 184px; padding: 10px 8px 8px; border-radius: 3px;
-  background: rgba(8, 11, 14, 0.42); box-shadow: inset 0 0 0 1px var(--edge-lo), inset 0 3px 0 var(--dc); text-align: left; }
-.hud button.pslot:hover:not(:disabled) { background: linear-gradient(180deg, rgba(255, 255, 255, 0.07), rgba(0, 0, 0, 0.1)), rgba(8, 11, 14, 0.42); }
-.hud .pslot.on { background: linear-gradient(180deg, rgba(232, 137, 200, 0.22), rgba(232, 137, 200, 0.04) 70%), rgba(8, 11, 14, 0.42);
-  box-shadow: inset 0 0 0 1px #e889c8, inset 0 3px 0 var(--dc), 0 0 10px rgba(232, 137, 200, 0.35); }
-.hud .pslot.lost { box-shadow: inset 0 0 0 1px var(--bad), inset 0 3px 0 var(--dc); }
-.hud .pdiff { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 1px; }
-.hud .pdiff .ico { width: 13px; height: 13px; fill: rgba(255, 255, 255, 0.14); }
-.hud .pdiff .ico.lit { fill: var(--dc); filter: drop-shadow(0 0 3px rgba(0, 0, 0, 0.8)); }
-.hud .pname { font: 700 var(--fs-body)/1.2 var(--f); color: var(--ink-hi); min-height: 36px; }
-.hud .pfoe { line-height: 1.25; }
-.hud .pfoe .num { font-weight: 700; color: #fff; }
-.hud .prew { display: flex; align-items: center; gap: 5px; min-width: 0; font: 700 var(--fs-cap)/1.2 var(--f); }
-.hud .prew .ico { width: 14px; height: 14px; fill: currentColor; }
-.hud .prew.gold-t { color: var(--gold); } .hud .prew.xp-t { color: #8fcfff; }
-.hud .pslot .seal { margin-top: auto; text-align: center; }
-.hud .pslot.rest { justify-content: flex-start; opacity: 0.72; background: repeating-linear-gradient(135deg, rgba(255, 255, 255, 0.025) 0 6px, transparent 6px 12px), rgba(8, 11, 14, 0.5); }
-.hud .pslot.rest .pdiff .ico.lit { fill: rgba(255, 255, 255, 0.3); }
-.hud .prest { margin: auto 0; display: flex; flex-direction: column; align-items: center; gap: 2px; text-align: center; }
 /* Slot level (ask A27): beside the skulls, gilt once the slot has been used. */
-.hud .pdiff .plv { margin-left: auto; font: 700 var(--fs-cap)/1 var(--f); color: var(--ink-lo); }
-.hud .pdiff .plv.up { color: #ecc46a; }
 
 /* Attunement (ask A27): the run's contract uses on a track; each threshold a node, lit once reached. */
-.hud .attune { margin: 0 0 8px; padding: 8px 10px 6px; border-radius: 3px; background: rgba(8, 11, 14, 0.42); box-shadow: inset 0 0 0 1px var(--edge-lo); }
-.hud .at-hd { display: flex; align-items: center; gap: 8px; min-width: 0; }
-.hud .at-hd > .ico { width: 16px; height: 16px; fill: #e889c8; flex: none; }
-.hud .at-hd .cap { font: 700 var(--fs-cap)/1 var(--f); color: var(--ink-lo); }
-.hud .at-hd .at-n { font: 700 var(--fs-value)/1 var(--f); color: #fff; }
-.hud .at-hd .sub { min-width: 0; }
-.hud .at-track { position: relative; height: 36px; margin: 4px 12px 0; }
-.hud .at-track::before, .hud .at-fill { content: ''; position: absolute; left: 0; top: 11px; height: 3px; border-radius: 2px; }
-.hud .at-track::before { right: 0; background: rgba(255, 255, 255, 0.1); }
-.hud .at-fill { width: calc(var(--at) * 100%); background: linear-gradient(90deg, #8a3d77, #e889c8); box-shadow: 0 0 8px rgba(232, 137, 200, 0.5); }
-.hud .at-node { position: absolute; top: 0; left: calc(var(--at) * 100%); transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; gap: 2px; }
-.hud .at-node .ico { width: 24px; height: 24px; padding: 4px; border-radius: 50%; background: #14181c; box-shadow: 0 0 0 1px var(--edge-lo); fill: var(--ink-lo); }
-.hud .at-node .num { font: 700 var(--fs-cap)/1 var(--f); color: var(--ink-lo); }
-.hud .at-node.on .ico { fill: #fff; background: #6a2d5c; box-shadow: 0 0 0 1px #e889c8, 0 0 8px rgba(232, 137, 200, 0.6); }
-.hud .at-node.on.perk .ico { fill: #1a1206; background: #ecc46a; box-shadow: 0 0 0 1px #ffe7a8, 0 0 8px rgba(236, 196, 106, 0.6); }
-.hud .at-node.on .num { color: var(--ink-hi); }
 
 /* The Portal's two tabs: contracts and expeditions. */
-.hud .ptabs { display: flex; gap: 4px; margin: 0 0 8px; border-bottom: 1px solid var(--edge-lo); }
-.hud .ptab { position: relative; display: flex; align-items: center; gap: 8px; padding: 6px 12px 8px; font: 700 var(--fs-cap)/1 var(--f); color: var(--ink-lo); }
-.hud .ptab:hover { color: var(--ink-hi); }
-.hud .ptab.on { color: #fff; box-shadow: inset 0 -2px 0 #e889c8; }
-.hud .ptab .sub { font-weight: 700; }
 /* A small count or word in a pill marks a tab that wants attention (ask A40: no dots). */
-.hud .ptab .badge, .hud .htab .badge { padding: 2px 6px; border-radius: 9px; font: 700 var(--fs-cap)/1 var(--f); color: #15191d; }
-.hud .ptab .badge { background: #e889c8; box-shadow: 0 0 8px rgba(232, 137, 200, 0.6); }
+.hud .htab .badge { padding: 2px 6px; border-radius: 9px; font: 700 var(--fs-cap)/1 var(--f); color: #15191d; }
 
 /* Expeditions (ask A27): four destination cards; a click on a free one opens its heroes in a popup (ask A48). */
-.hud .xlist { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
-.hud .xcard { position: relative; display: flex; flex-direction: column; align-items: stretch; gap: 6px; min-height: 128px; padding: 10px 8px 8px; border-radius: 3px; text-align: left;
-  background: rgba(8, 11, 14, 0.42); box-shadow: inset 0 0 0 1px var(--edge-lo); }
-.hud button.xcard:hover { background: linear-gradient(180deg, rgba(255, 255, 255, 0.07), rgba(0, 0, 0, 0.1)), rgba(8, 11, 14, 0.42); }
-.hud .xcard.on { background: linear-gradient(180deg, rgba(232, 137, 200, 0.2), rgba(232, 137, 200, 0.04) 70%), rgba(8, 11, 14, 0.42);
-  box-shadow: inset 0 0 0 1px #e889c8, 0 0 10px rgba(232, 137, 200, 0.3); }
-.hud .xcard.locked { opacity: 0.6; background: repeating-linear-gradient(135deg, rgba(255, 255, 255, 0.025) 0 6px, transparent 6px 12px), rgba(8, 11, 14, 0.5); }
-.hud .xcard.away { box-shadow: inset 0 0 0 1px rgba(232, 137, 200, 0.55); }
-.hud .xt { display: flex; align-items: baseline; gap: 6px; min-width: 0; }
-.hud .xt .xtier { line-height: 1.2; }
-.hud .xtier { font: 700 var(--fs-cap)/1 var(--f); color: #e889c8; flex: none; }
-.hud .xn { font: 700 var(--fs-body)/1.2 var(--f); color: var(--ink-hi); min-height: 34px; }
-.hud .xfacts { display: flex; gap: 10px; }
-.hud .xfacts .num { font-weight: 700; color: #fff; }
-.hud .xrew { display: flex; align-items: center; gap: 8px; font: 700 var(--fs-cap)/1 var(--f); }
-.hud .xrew > span { display: flex; align-items: center; gap: 3px; }
-.hud .xrew .ico { width: 14px; height: 14px; fill: currentColor; }
-.hud .xrew .gold-t { color: var(--gold); } .hud .xrew .xp-t { color: #8fcfff; }
-.hud .xfoot { margin-top: auto; }
-.hud .xcard .seal { text-align: center; }
-.hud .xlock { display: flex; align-items: center; justify-content: center; gap: 4px; font: 700 var(--fs-cap)/1 var(--f); color: var(--ink-lo); }
-.hud .xlock .ico { width: 12px; height: 12px; fill: currentColor; }
-.hud .xaway { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
-.hud .xwho { display: flex; align-items: center; gap: 6px; min-width: 0; }
-.hud .xwho .grow { min-width: 0; }
-.hud .xaway .chip { width: 30px; height: 30px; flex: none; }
-.hud .xrecall { justify-content: center; }
-.hud .xaway .nm { font: 600 var(--fs-cap)/1.1 var(--f); color: var(--ink-hi); }
 .hud .btn.small { height: 24px; padding: 0 8px; font-size: var(--fs-cap); }
-.hud .xc.good { color: #7fe39a; } .hud .xc.fair { color: #ecc46a; } .hud .xc.poor { color: var(--bad); }
-.hud .xwhen { display: flex; gap: 8px; }
-.hud .xwhen .xc { font-weight: 700; }
 /* The popup opens under its card, as wide as two cards and kept inside the window, with a notch under the card. */
-.hud .xpop { position: relative; margin: 12px 0 0 min(calc((100% + 6px) / var(--xn) * var(--xi)), calc(50% + 3px)); width: calc(50% - 3px);
-  padding: 8px; border-radius: 4px; background: url(./tex/v01-body.webp) 0 0 / 256px 256px;
-  box-shadow: inset 0 0 0 1px #e889c8, 0 12px 28px rgba(0, 0, 0, 0.7); }
-.hud .xpop::before { content: ''; position: absolute; top: -7px; width: 12px; height: 12px; transform: rotate(45deg);
-  left: calc(var(--notch) - 6px); background: #1b2025; box-shadow: -1px -1px 0 #e889c8; }
-.hud .xpop-hd { display: flex; align-items: center; gap: 8px; padding: 0 0 6px 4px; font: 700 var(--fs-body)/1.2 var(--f); }
-.hud .xpop-hd .ink { color: var(--ink-hi); min-width: 0; }
-.hud .xpop .x { width: 22px; height: 22px; }
-.hud .xpop .x::before, .hud .xpop .x::after { left: 10px; top: 3px; height: 16px; }
-.hud .xpop-list { display: flex; flex-direction: column; gap: 4px; }
-.hud .xrow { display: flex; align-items: center; gap: 8px; padding: 4px 8px 4px 4px; border-radius: 3px; background: rgba(8, 11, 14, 0.45);
-  box-shadow: inset 0 0 0 1px var(--edge-lo); text-align: left; }
-.hud .xrow:hover { background: linear-gradient(90deg, rgba(232, 137, 200, 0.18), rgba(232, 137, 200, 0.03)), rgba(8, 11, 14, 0.45); box-shadow: inset 0 0 0 1px #e889c8; }
-.hud .xrow .chip { width: 32px; height: 32px; flex: none; }
-.hud .xrow .nm { font: 700 var(--fs-body)/1.2 var(--f); color: var(--ink-hi); min-width: 0; }
-.hud .xrow .xc { font: 700 var(--fs-body)/1 var(--f); min-width: 38px; text-align: right; }
 .hud .afx-t { color: #7fe39a; }
 
 /* A hero away on an expedition, at the end of the hero column: faded, the Portal's sigil, waves left at the foot. */
@@ -1283,3 +1188,106 @@
 .hud .ar-price .ico { width: 14px; height: 14px; }
 .hud .ar-card .lock { position: absolute; right: 4px; bottom: 4px; opacity: 0; transition: opacity 120ms; }
 .hud .ar-card:hover .lock, .hud .ar-card .lock.on, .hud .ar-card .lock:focus-visible { opacity: 1; }
+
+/* The Portal (round 5 mockup 05-portal): one window over the field above the console, with the track of what
+   contracts done unlock, the five contract slots and the four destinations; the send panel stands beside it. */
+.hud .win.portal { left: 50%; right: auto; top: auto; bottom: calc(var(--console-h) + 14px); transform: translateX(-50%); width: min(900px, calc(100% - 24px)); }
+.hud .win.portal > .hd .grow { flex: 1; }
+.hud .win.portal > .body { padding: 50px 14px 14px; display: flex; flex-direction: column; gap: 10px; }
+.hud .po-done { font: 600 var(--fs-body)/1.2 var(--f); color: var(--ink-hi); }
+.hud .po-done .num { color: var(--accent); font-weight: 700; margin-left: 4px; }
+.hud .po-track-wrap { display: flex; flex-direction: column; gap: 6px; }
+.hud .po-track { position: relative; display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); padding: 8px 0 6px; }
+.hud .po-line, .hud .po-fill { position: absolute; top: 25px; left: calc(50% / var(--n)); height: 4px; border-radius: 2px; }
+.hud .po-line { right: calc(50% / var(--n)); background: rgba(255, 255, 255, 0.08); }
+.hud .po-fill { width: calc((100% - 100% / var(--n)) * var(--fill) / max(1, var(--n) - 1)); background: linear-gradient(90deg, var(--accent-deep), var(--accent)); box-shadow: 0 0 8px rgba(var(--accent-rgb), 0.45); }
+.hud .po-node { position: relative; display: flex; flex-direction: column; align-items: center; gap: 4px; min-width: 0; }
+.hud .po-dot { position: relative; width: 38px; height: 38px; display: grid; place-items: center; border-radius: 50%; background: #14181c; box-shadow: 0 0 0 1.5px var(--edge-lo); }
+.hud .po-dot .ico { width: 20px; height: 20px; color: #7d8894; }
+.hud .po-at { position: absolute; right: -10px; bottom: -4px; font: 700 var(--fs-cap)/1 var(--f); color: var(--ink-lo); text-shadow: 0 1px 2px #000; }
+.hud .po-nm { max-width: 100%; font: 600 var(--fs-cap)/1.2 var(--f); color: var(--ink-lo); }
+.hud .po-node.on .po-dot { background: #12302c; box-shadow: 0 0 0 1.5px var(--accent), 0 0 10px rgba(var(--accent-rgb), 0.5); }
+.hud .po-node.on .po-dot .ico { color: #d6fff7; }
+.hud .po-node.on .po-at, .hud .po-node.on .po-nm { color: var(--ink-hi); }
+.hud .po-node.next .po-dot { box-shadow: 0 0 0 1.5px var(--gold), 0 0 10px rgba(236, 196, 106, 0.45); }
+.hud .po-node.next .po-dot .ico, .hud .po-node.next .po-nm, .hud .po-node.next .po-at { color: var(--gold); }
+.hud .po-slots { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; }
+.hud .po-slot { display: flex; flex-direction: column; gap: 6px; min-width: 0; padding: 10px; border-radius: 4px; background: rgba(8, 11, 14, 0.45); box-shadow: inset 0 0 0 1px var(--edge-lo), inset 0 3px 0 var(--dc); }
+.hud .po-slot.on { background: linear-gradient(180deg, rgba(var(--accent-rgb), 0.16), rgba(var(--accent-rgb), 0.03) 70%), rgba(8, 11, 14, 0.45); box-shadow: inset 0 0 0 1px var(--accent), inset 0 3px 0 var(--dc); }
+.hud .po-slot.lost { box-shadow: inset 0 0 0 1px var(--bad), inset 0 3px 0 var(--dc); }
+.hud .po-slot.rest { align-items: center; justify-content: center; background: repeating-linear-gradient(135deg, rgba(255, 255, 255, 0.025) 0 6px, transparent 6px 12px), rgba(8, 11, 14, 0.45); }
+.hud .po-top { display: flex; align-items: center; gap: 6px; }
+.hud .po-skulls { display: flex; gap: 2px; flex: 1; }
+.hud .po-skulls .ico { width: 14px; height: 14px; color: rgba(255, 255, 255, 0.14); }
+.hud .po-skulls .ico.lit { color: var(--dc); filter: drop-shadow(0 0 3px rgba(0, 0, 0, 0.8)); }
+.hud .po-skulls.dim { flex: none; }
+.hud .po-skulls.dim .ico.lit { color: rgba(255, 255, 255, 0.45); }
+.hud .po-lv { display: flex; align-items: center; gap: 2px; font: 700 var(--fs-cap)/1 var(--f); color: #8be6a3; }
+.hud .po-lv .ico { width: 12px; height: 12px; }
+.hud .po-name { font: 700 var(--fs-body)/1.2 var(--f); color: var(--ink-hi); }
+.hud .po-foe { display: flex; align-items: center; gap: 5px; min-width: 0; font: 600 var(--fs-cap)/1.2 var(--f); color: var(--ink); }
+.hud .po-foe .eicon { width: 24px; height: 24px; flex: none; }
+.hud .po-foe .num { font: 700 var(--fs-body)/1 var(--f); color: #ff9ed8; }
+.hud .po-rew { display: flex; align-items: center; gap: 5px; min-width: 0; font: 700 var(--fs-body)/1.2 var(--f); }
+.hud .po-rew .ico { width: 15px; height: 15px; }
+.hud .po-rew.gold-t { color: var(--gold); } .hud .po-rew.xp-t { color: #b9a8ff; }
+.hud .po-sign { margin-top: auto; height: 32px; justify-content: center; }
+.hud .po-sign.on { color: #1a1206; background: linear-gradient(#f2d488, #d9ad4e); border-color: #ffe7a8; }
+.hud .po-sign.lost { color: var(--bad); }
+.hud .po-hg { width: 26px; height: 26px; color: var(--ink-lo); margin-top: 8px; }
+.hud .po-back { font: 700 var(--fs-value)/1.2 var(--f); color: var(--ink-hi); }
+.hud .po-xs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+.hud .po-x { display: flex; flex-direction: column; gap: 6px; min-width: 0; padding: 10px; border-radius: 4px; text-align: left; background: rgba(8, 11, 14, 0.45); box-shadow: inset 0 0 0 1px var(--edge-lo); }
+.hud button.po-x:hover { background: linear-gradient(180deg, rgba(255, 255, 255, 0.06), rgba(0, 0, 0, 0.1)), rgba(8, 11, 14, 0.45); box-shadow: inset 0 0 0 1px #aab4bf; }
+.hud .po-x.on { box-shadow: inset 0 0 0 1.5px var(--accent), 0 0 12px rgba(var(--accent-rgb), 0.35); }
+.hud .po-x.away { box-shadow: inset 0 0 0 1px rgba(232, 137, 200, 0.55); }
+.hud .po-x.locked { opacity: 0.55; }
+.hud .po-xhd { display: flex; align-items: center; gap: 6px; min-width: 0; }
+.hud .po-xhd > .ico { width: 18px; height: 18px; color: var(--accent); flex: none; }
+.hud .po-x.locked .po-xhd > .ico { color: var(--ink-lo); }
+.hud .po-xn { flex: 1; font: 700 var(--fs-body)/1.2 var(--f); color: var(--ink-hi); }
+.hud .po-xlock { display: flex; align-items: center; gap: 3px; font: 700 var(--fs-cap)/1 var(--f); color: var(--ink-lo); }
+.hud .po-xlock .ico { width: 12px; height: 12px; }
+.hud .po-xtext { font: 500 var(--fs-cap)/1.3 var(--f); color: var(--ink-lo); }
+.hud .po-xfacts { display: flex; align-items: center; gap: 10px; font: 700 var(--fs-cap)/1 var(--f); color: var(--ink); }
+.hud .po-xfacts > span { display: flex; align-items: center; gap: 3px; }
+.hud .po-xfacts .ico { width: 13px; height: 13px; color: #8d98a4; }
+.hud .po-xfacts .gold-t, .hud .po-xfacts .gold-t .ico { color: var(--gold); }
+.hud .po-xfacts .xp-t, .hud .po-xfacts .xp-t .ico { color: #b9a8ff; }
+.hud .po-xfacts [class^='r-'] .ico, .hud .po-xfacts [class*=' r-'] .ico { color: currentColor; }
+/* The hero away takes the description's line, so the card keeps its height: the portrait and Recall overhang it. */
+.hud .po-xwho { display: flex; align-items: center; gap: 6px; min-width: 0; height: 17px; }
+.hud .po-xwho .chip { width: 26px; height: 26px; margin: -5px 0; flex: none; }
+.hud .po-xwho .sub { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 600 var(--fs-cap)/1.2 var(--f); }
+.hud .po-xwho .po-recall { height: 22px; margin: -3px 0 -3px auto; padding: 0 8px; }
+.hud .po-recall { margin-left: auto; }
+.hud .xc { font-weight: 700; } .hud .xc.good { color: #7fe39a; } .hud .xc.fair { color: #ecc46a; } .hud .xc.poor { color: var(--bad); }
+.hud .po-send { position: absolute; bottom: 0; width: 240px; padding: 10px; display: flex; flex-direction: column; gap: 6px; }
+/* Beside the window, on the side of the destination it is for. */
+.hud .po-send.first { right: calc(100% + 10px); }
+.hud .po-send.last { left: calc(100% + 10px); }
+.hud .po-shd { display: flex; align-items: center; gap: 6px; }
+.hud .po-shd > .ico { width: 18px; height: 18px; color: var(--accent); }
+.hud .po-shd .cap { font: 600 var(--fs-head)/1 var(--fc); }
+.hud .po-send .x { width: 22px; height: 22px; }
+.hud .po-send .x::before, .hud .po-send .x::after { left: 10px; top: 3px; height: 16px; }
+.hud .po-slist { display: flex; flex-direction: column; gap: 4px; }
+.hud .po-srow { display: flex; align-items: center; gap: 8px; padding: 4px 8px 4px 4px; border-radius: 3px; background: rgba(8, 11, 14, 0.45); box-shadow: inset 0 0 0 1px var(--edge-lo); }
+.hud .po-srow:hover { box-shadow: inset 0 0 0 1px var(--accent); background: linear-gradient(90deg, rgba(var(--accent-rgb), 0.16), rgba(var(--accent-rgb), 0.03)), rgba(8, 11, 14, 0.45); }
+.hud .po-srow .chip { width: 32px; height: 32px; flex: none; }
+.hud .po-sbar { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+.hud .po-sname { font: 600 var(--fs-cap)/1 var(--f); color: var(--ink); text-align: left; }
+.hud .po-bar { height: 6px; border-radius: 3px; background: rgba(255, 255, 255, 0.08); overflow: hidden; }
+.hud .po-bar > i { display: block; height: 100%; border-radius: 3px; background: #c3ccd5; }
+.hud .po-srow.good .po-bar > i { background: #7fe39a; } .hud .po-srow.poor .po-bar > i { background: var(--bad); } .hud .po-srow.fair .po-bar > i { background: #ecc46a; }
+.hud .po-srow .xc { font: 700 var(--fs-body)/1 var(--f); min-width: 40px; text-align: right; }
+/* Narrow windows: no room beside the window, so the send panel stands over the destinations' row. */
+@media (max-width: 1400px) {
+  .hud .po-send { bottom: 14px; }
+  .hud .po-send.first { right: 14px; }
+  .hud .po-send.last { left: 14px; }
+}
+/* Short windows: the Portal covers the console instead of squeezing between it and the top band. */
+@media (max-height: 760px) {
+  .hud .win.portal { bottom: 8px; z-index: 3; }
+}

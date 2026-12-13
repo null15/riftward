@@ -287,6 +287,8 @@ export interface ContractView {
   slot: number;
   difficulty: number;
   name: string;
+  /** The enemy kind it adds, for its icon. */
+  enemyId: string;
   enemyName: string;
   enemyKind: 'regular' | 'elite' | 'boss';
   count: number;

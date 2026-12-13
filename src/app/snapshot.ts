@@ -508,6 +508,7 @@ function contractsView(sim: Sim): ContractsView {
       slot: c.slot,
       difficulty: c.difficulty,
       name: names.get(c.defId) ?? c.defId,
+      enemyId: c.enemyId,
       enemyName: enemy?.name ?? c.enemyId,
       enemyKind: enemy?.kind ?? 'regular',
       count: c.count,
