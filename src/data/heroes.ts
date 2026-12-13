@@ -240,7 +240,7 @@ export const HEROES: HeroDef[] = [
       ),
       passive('kaede.bleeding-edge', 'Bleeding Edge', on('crit', [burn(TARGET, { ad: 0.5 }, 3)])),
       passive('kaede.flow-state', 'Flow State', on('hit', [buffSelf(3, [pct('attackSpeed', 0.04)], 8)])),
-      passive('kaede.keen-edge', 'Keen Edge', stats(add('critChance', 0.1), add('critMultiplier', 0.35)), on('crit', [mana(4)])),
+      passive('kaede.keen-edge', 'Keen Edge', stats(add('critChance', 0.1), add('critMultiplier', 0.35)), on('crit', [shred(TARGET, 3, 3)])),
       passive('kaede.afterimage', 'Afterimage', on('hit', [damage(TARGET, { ad: 0.8 })], { every: 3 })),
       ultimate(
         'kaede.thousand-cuts',

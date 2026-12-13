@@ -235,6 +235,11 @@ function RuneCard({ r, hand = false }: { r: RuneView; hand?: boolean }) {
 
 type RuneFilter = 'all' | string;
 
+/** Free capacity up to this shows one empty card per point; more shows one card with the count, so a big capacity never pushes the hand off its row. */
+const EMPTY_CARDS = 3;
+/** Past this many cards the hand shows small cards (cost, icon, name; the rest in the tooltip) in two rows, so it fits 1024 wide. */
+const HAND_FULL = 5;
+
 /**
  * The runes (asks A31 and A34, round 5 mockup `09-runes`): the equipped set as a hand of cards with the capacity
  * beside it, then the collection as cards, filtered by school, the owned ones first. A click puts a rune on or
@@ -249,6 +254,7 @@ export function RunesPane({ account }: { account: AccountView }) {
   const shown = (filter === 'all' ? all : (v.schools.find((s) => s.id === filter)?.runes ?? [])).filter((r) => !r.equipped);
   const collection = [...shown.filter((r) => r.owned), ...shown.filter((r) => !r.owned)];
   const used = Math.max(0, v.used);
+  const free = Math.max(0, v.capacity - used);
   return (
     <div className="pane runes">
       <section className="rhand" aria-label="Equipped">
@@ -268,15 +274,23 @@ export function RunesPane({ account }: { account: AccountView }) {
             Clear
           </button>
         </div>
-        <div className="rh-cards">
+        <div className={`rh-cards ${equipped.length + Math.min(free, EMPTY_CARDS) > HAND_FULL ? 'compact' : ''}`}>
           {equipped.map((r) => (
             <RuneCard key={r.id} r={r} hand />
           ))}
-          {Array.from({ length: Math.max(equipped.length === 0 ? 1 : 0, v.capacity - used) }, (_, i) => (
-            <span key={`e${i}`} className="rcard empty" aria-hidden="true">
-              {equipped.length === 0 && i === 0 && <span className="sub small">Click a rune below to equip it</span>}
+          {free <= EMPTY_CARDS ? (
+            Array.from({ length: Math.max(equipped.length === 0 ? 1 : 0, free) }, (_, i) => (
+              <span key={`e${i}`} className="rcard empty" aria-hidden="true">
+                {equipped.length === 0 && i === 0 && <span className="sub small">Click a rune below to equip it</span>}
+              </span>
+            ))
+          ) : (
+            <span className="rcard empty many">
+              <span className="rc-free num">{free}</span>
+              <span className="sub small">capacity free</span>
+              {equipped.length === 0 && <span className="sub small">Click a rune below to equip it</span>}
             </span>
-          ))}
+          )}
         </div>
       </section>
       <section className="rcoll" aria-label="Collection">

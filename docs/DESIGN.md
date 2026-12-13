@@ -699,7 +699,7 @@ Consequences:
     became mechanics, with the same ids (effect kits, impact cues and
     stored picks are keyed by id): Iron Oath (every 3rd kill adds Strength
     for the run), Steady Aim (every 5th shot hits again), Deadeye (a critical
-    shot pierces a line), Keen Edge (critical hits restore mana), Arcane
+    shot pierces a line), Keen Edge (critical hits cut armour), Arcane
     Focus (kills restore mana), Astral Attunement (an Intelligence aura),
     Swift Quiver (every 2nd kill adds Agility for the run) and Eagle Eye
     (critical hits mark). Offers are unchanged: 3 cards a slot, drawn from
@@ -707,8 +707,9 @@ Consequences:
     slot 4. Iron Oath keeps +10% damage, Keen Edge +35% critical damage and
     Arcane Focus +20% ability power, so the rework leaves the tier curve
     where it was: with `--pool real`, 300 seeds, no runes, the sensible bot
-    wins 94, 76, 58, 45, 31 and 17% of Adventures 1, 2, 3, 5, 7 and 10
-    (95, 72, 64, 40, 27 and 15% before; every row inside the noise).
+    wins 94, 73, 59, 42, 29 and 14% of Adventures 1, 2, 3, 5, 7 and 10
+    (95, 72, 64, 40, 27 and 15% before; on 600 seeds Adventure 3 is 63%
+    against 65%, so every row is inside the noise).
     Brann (2 to 4% of the team's damage) and Orrin (3 to 5%) stay the
     weakest damage dealers in the bot's hands; per-hero balance is still
     untuned.
@@ -1868,7 +1869,10 @@ rules in `src/sim/expeditions.ts`, numbers in `BALANCE.expedition`.
   - The Runes tab is laid out as cards (round 5 mockup 09, ask A34). Top:
     the hand, with the capacity used and its bar, the level that adds the
     next point, Clear, then the equipped cards and one empty card per free
-    point. Below: the collection, filtered by school (each tab counts owned
+    point; past three free points one empty card gives the count ("10
+    capacity free"), and past five cards in all the hand shows small cards
+    (cost, icon, name; the rest in the tooltip) in two rows, so a level 24
+    hand of eleven fits 1024 by 640. Below: the collection, filtered by school (each tab counts owned
     of total), owned runes first, equipped ones left out. A card shows its
     cost top left (a pact's gift as "+N" in green), its school's icon in a
     disc, its name, each sentence of the bonus in green and of the drawback

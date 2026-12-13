@@ -478,6 +478,21 @@ describe('hero-side actions', () => {
     expect(sim.state.phase).toBe('prep');
     expect(hero.stats.damage).toBe(110);
   });
+
+  it('a kill trigger with `every` grows on every Nth kill only (Iron Oath, Swift Quiver)', () => {
+    const everyThirdKill: PassiveEffect = { kind: 'trigger', on: 'kill', every: 3, actions: [{ do: 'grow', stat: 'damage', add: 5, cap: 20 }] };
+    const { sim, hero } = setup([everyThirdKill]);
+    const grown = () => Object.values(hero.grown).reduce((sum, g) => sum + (g.add ?? 0), 0);
+    // Seven one-HP enemies on one spot (the wave ends with the last); the hero kills one a second.
+    for (let i = 0; i < 7; i++) spawnEnemy(sim, 'dummy', 12, 1);
+    const afterKill: number[] = [];
+    for (let i = 0; i < 400 && afterKill.length < 7; i++) {
+      step(sim);
+      for (const e of drainEvents(sim)) if (e.type === 'kill') afterKill.push(grown());
+    }
+    // Kills 1 to 7: +5 on the 3rd and the 6th, nothing in between.
+    expect(afterKill).toEqual([0, 0, 5, 5, 5, 10, 10]);
+  });
 });
 
 describe('auras', () => {

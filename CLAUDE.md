@@ -161,8 +161,8 @@ merge odds, levelling, random waves) and again after ask A27 (Portal slot
 levels and attunement, expeditions, rolled item stats): 94% on Adventure 1,
 74% on 2, 64% on 3, 41% on 5, 27% on 7, 13% on 10, with no runes; checked
 again after asks A34 and A48 (300 seeds: 95, 72, 63, 40, 27 and 15%, inside
-the noise, not retuned) and after the talent rework of ask A53 (94, 76, 58,
-45, 31 and 17%). `--runes`
+the noise, not retuned) and after the talent rework of ask A53 (94, 73, 59,
+42, 29 and 14%). `--runes`
 measures a rune set (DESIGN.md 3.7, "Runes").
 `--hits` prints hits to kill per wave. Per-hero balance was never tuned. Keep the crowd-control limits in
 `src/data/balance.ts` (`stunCap`, `stunGrace`, `knockbackGap`): they prevent a
@@ -182,9 +182,9 @@ its kind's pact variant: ivory and gold with a hot-magenta pact seal
 (`src/render/builder.ts`) that walks with a stride and sketches with one hand
 while it works; an unfinished hero is drawn pale like chalk, with a progress
 ring (`src/render/progress.ts`), and her finish bursts with "Ready". Three buildings (Tavern T, Armoury I, Portal P) stand on the
-reserved map edges as procedural models (`src/render/buildings.ts`); each
-opens its own HUD window and a button on the building bar at the bottom of
-the HUD; its nameplate stays above it and hides off screen. Combat is drawn by `src/render/combat.ts`: each
+reserved map edges as procedural models (`src/render/buildings.ts`); the
+Armoury and the Portal open their own HUD windows, the Tavern lights its
+row in the console; each nameplate stays above it and hides off screen. Combat is drawn by `src/render/combat.ts`: each
 ranged hero launches a pooled projectile (`projectiles.ts`) and the hit's
 feedback waits for it to land; a cast plays the hero's third clip, charges on
 her and releases in her own look: each hero has an effect kit
