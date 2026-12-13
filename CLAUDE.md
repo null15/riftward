@@ -173,7 +173,7 @@ sett road two cells wide with a low dark kerb, the same grass everywhere a
 hero may stand, sun shadows, void backdrop). Each hero stands on a pad that stays in
 its own cell: a tinted wash, a crisp rim line, and a spill of light only on
 open sides (DESIGN.md section 2, "Hero pads"). The camera opens on four fifths of the map
-(`src/render/camera.ts`). All nine heroes have Meshy models with cel shading: eight v2 models from GPT Image turnaround sheets, and Elowen, an owner-uploaded CC0 model re-weighted by `tools/meshy/reweight.py` (DESIGN.md section 5); Kaede is the owner's v3 (`?kaede=v2` shows the old one), who draws, cuts and sheathes a separate katana
+(`src/render/camera.ts`). All nine heroes have Meshy models with cel shading: eight v2 models from GPT Image turnaround sheets, and Elowen, an owner-uploaded CC0 model re-weighted by `tools/meshy/reweight.py` (DESIGN.md section 5); Kaede is the owner's v3 (`?kaede=v2` shows the old one; `?kaede=pbr` a high-detail PBR trial that only the dev server and the private preview carry, DESIGN.md section 5), who draws, cuts and sheathes a separate katana
 (`src/render/heroes.ts`) and 2D portraits (`src/ui/hud/art`, cut by
 `tools/portraits.py`); every enemy has a Meshy model too (`src/render/enemies.ts`;
 spheres only while a file loads), and an enemy a portal contract brought wears

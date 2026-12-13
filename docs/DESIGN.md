@@ -2368,10 +2368,18 @@ twice. Raw downloads go to `assets-src/` (git-ignored).
   gold shimmer at RTS zoom, and softens `normalScale` (`0.45`) /
   `aoMapIntensity` (`0.55`) on head materials.
   `?kaede=pbr` loads the 34,672-triangle, 5M-baked WebP Kaede
-  (`public/models/kaede-pbr.glb`, 3.40 MB, `Idle` and `Wave`); `?shading=pbr`
-  switches all heroes (including default Kaede v3) to the PBR shader. Default
-  rendering remains cel-shaded until the owner compares both live and decides
-  whether to replace section 2's cel-shading lock.
+  (`public/models/kaede-pbr.glb`, 4.46 MB) with separate PBR katana + scabbard
+  props (`Blade`, `BladeSteel`, `BladeHilt`, `Scabbard`) and 8 clips (`Idle`,
+  `Wave`, `Ready`, `Draw`, `Sheathe`, `Attack1`, `Attack2`, `Spell`;
+  alternating `Attack1`/`Attack2` on basic swings); `?shading=pbr` switches all
+  heroes (including default Kaede v3) to the PBR shader. Default rendering
+  remains cel-shaded until the owner compares both live and decides whether to
+  replace section 2's cel-shading lock. The file is test-only: `TEST_ONLY` in
+  `vite.config.ts` drops it from a build unless `RIFTWARD_TEST_MODELS=1`, which
+  `tools/nightveil/deploy.sh` sets, so the private preview has it and the jam
+  build stays at 46.8 MB (with it, 51.2 MB, over the 50 MB limit). The dev
+  server always serves it. Without the file `?kaede=pbr` logs a warning and
+  shows the capsule.
 
 ## 6. Schedule
 

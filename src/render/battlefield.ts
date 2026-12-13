@@ -320,7 +320,7 @@ export function createBattlefield(
   let hoverBuilding: BuildingId | null = null;
 
   // ---------- heroes ----------
-  const heroVisuals = createHeroVisuals();
+  const heroVisuals = createHeroVisuals(renderer);
   const heroViews = new Map<number, HeroVisual>();
   const seen = new Set<number>();
 

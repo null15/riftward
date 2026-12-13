@@ -2,7 +2,8 @@
 # Deploy the current build to the private preview at https://riftward.nightveil.dev.
 # Run as root on the machine that runs the tunnel. Dev-time tooling, never shipped.
 #
-#   tools/nightveil/deploy.sh             build, copy dist/ into a new release, switch to it
+#   tools/nightveil/deploy.sh             build (with the test-only models, such as ?kaede=pbr), copy dist/
+#                                         into a new release, switch to it
 #   tools/nightveil/deploy.sh --no-build  copy the dist/ that is already built
 #   tools/nightveil/deploy.sh --install   also install server.py and the systemd unit, then restart
 #
@@ -30,7 +31,8 @@ for arg in "$@"; do
 done
 
 cd "$ROOT"
-if [ "$build" = 1 ]; then node --run build; fi
+# The preview keeps the test-only models that the jam build drops (TEST_ONLY in vite.config.ts).
+if [ "$build" = 1 ]; then RIFTWARD_TEST_MODELS=1 node --run build; fi
 [ -f dist/index.html ] || { echo "dist/index.html is missing: build first" >&2; exit 1; }
 
 id -u "$USER_NAME" >/dev/null 2>&1 || useradd --system --no-create-home --home-dir /nonexistent --shell /usr/sbin/nologin "$USER_NAME"

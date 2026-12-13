@@ -16,11 +16,16 @@ import {
   MeshToonMaterial,
   NearestFilter,
   type Object3D,
+  PMREMGenerator,
   RedFormat,
   SkinnedMesh,
   SphereGeometry,
+  type Texture,
   Vector3,
+  type WebGLRenderer,
+  type WebGLRenderTarget,
 } from 'three';
+import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import { type GLTF, GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { clone as cloneSkinned } from 'three/examples/jsm/utils/SkeletonUtils.js';
 import { HERO_HEIGHT } from './layout';
@@ -40,8 +45,12 @@ interface ModelEntry {
   file: string;
   idle: string;
   attack: string;
+  /** Optional alternating second attack clip (e.g. heavy slash) to vary basic-attack rhythm. */
+  attack2?: string;
   cast: string;
   release: number;
+  /** Rendering mode: legacy cel shading + ink hull, or native PBR with hero-only PMREM + Fresnel rim. */
+  shading?: 'toon' | 'pbr';
   /**
    * A sword worn in a scabbard (Kaede v3, built by tools/meshy/kaede_v3.py). The file holds a `Blade` node (its steel
    * in `BladeSteel`) under a `BladeSheath` anchor on the hips, and a `BladeGrip` anchor in the right hand. Her first
@@ -63,9 +72,26 @@ const KAEDE_V3: ModelEntry = {
   release: 3.05,
   sword: { draw: 'Draw', drawSwap: 0.25, cut: 0.38, ready: 'Ready', sheathe: 'Sheathe', sheatheSwap: 0.55, rest: 2.5 },
 };
-function kaedeModel(): ModelEntry {
+// High-detail 35k PBR Kaede with 5M-baked normal maps, ORM, PBR katana + scabbard, and full combat clips (?kaede=pbr).
+const KAEDE_PBR: ModelEntry = {
+  file: 'models/kaede-pbr.glb',
+  idle: 'Idle',
+  attack: 'Attack1',
+  attack2: 'Attack2',
+  cast: 'Spell',
+  release: 3.05,
+  shading: 'pbr',
+  sword: { draw: 'Draw', drawSwap: 0.25, cut: 0.38, ready: 'Ready', sheathe: 'Sheathe', sheatheSwap: 0.55, rest: 2.5 },
+};
+function queryParam(key: string): string | null {
   const search = typeof location === 'undefined' ? '' : location.search;
-  return new URLSearchParams(search).get('kaede') === 'v2' ? KAEDE_V2 : KAEDE_V3;
+  return new URLSearchParams(search).get(key);
+}
+function kaedeModel(): ModelEntry {
+  const pick = queryParam('kaede');
+  if (pick === 'pbr') return KAEDE_PBR;
+  if (pick === 'v2') return KAEDE_V2;
+  return KAEDE_V3;
 }
 const MODELS: Record<string, ModelEntry> = {
   kaede: kaedeModel(),
@@ -121,12 +147,18 @@ export interface HeroVisuals {
   dispose(): void;
 }
 
+interface PreparedMaterial {
+  surface: Material;
+  outline: MeshBasicMaterial | null;
+  pbr: boolean;
+}
+
 interface LoadedModel {
   gltf: GLTF;
   /** Scale that makes the model HERO_HEIGHT tall, and the lift that puts its feet on y = 0. */
   scale: number;
   lift: number;
-  materials: Map<Material, { toon: MeshToonMaterial; outline: MeshBasicMaterial }>;
+  materials: Map<Material, PreparedMaterial>;
 }
 
 /** Whether a node is, or hangs under, a prop (a node with `extras.prop` in the file). */
@@ -155,27 +187,86 @@ function sketchable<T extends Material>(material: T, sketch: { value: number }):
   return material;
 }
 
-export function createHeroVisuals(): HeroVisuals {
+/**
+ * Enhances a PBR hero material for Riftward's RTS camera and bright world lighting (3.1 sun + 1.15 sky):
+ * enforces a 0.35 roughness floor (stopping gold shimmer at small screen sizes), scales diffuse/ambient
+ * exposure in linear space before ACES tonemapping so faces and colours stay rich instead of washed out
+ * while keeping metallic gold specular gleaming, adds a tight linear Fresnel silhouette rim, and preserves
+ * the unfinished chalk-sketch fade (`uSketch`).
+ */
+function heroPbrShader(material: MeshStandardMaterial, sketch: { value: number }): MeshStandardMaterial {
+  material.customProgramCacheKey = () => 'riftward-hero-pbr-v2';
+  material.onBeforeCompile = (shader) => {
+    shader.uniforms.uSketch = sketch;
+    shader.fragmentShader = shader.fragmentShader
+      .replace('void main() {', 'uniform float uSketch;\nvoid main() {')
+      .replace(
+        '#include <roughnessmap_fragment>',
+        `#include <roughnessmap_fragment>
+        roughnessFactor = max( roughnessFactor, 0.35 );`,
+      )
+      .replace(
+        '#include <opaque_fragment>',
+        `vec3 heroRimN = normalize( normal );
+        vec3 heroRimV = normalize( vViewPosition );
+        float heroRim = pow( 1.0 - clamp( abs( dot( heroRimN, heroRimV ) ), 0.0, 1.0 ), 4.5 );
+        outgoingLight = reflectedLight.directDiffuse * 0.62
+          + reflectedLight.indirectDiffuse * 0.48
+          + reflectedLight.directSpecular * 0.68
+          + reflectedLight.indirectSpecular * 0.85
+          + totalEmissiveRadiance
+          + vec3( 0.72, 0.84, 1.0 ) * ( heroRim * 0.14 * ( 1.0 - uSketch ) );
+        #include <opaque_fragment>`,
+      )
+      .replace(
+        '#include <dithering_fragment>',
+        `#include <dithering_fragment>
+        float sketchLum = dot( gl_FragColor.rgb, vec3( 0.299, 0.587, 0.114 ) );
+        vec3 chalk = vec3( 0.84, 0.88, 0.95 ) * ( 0.62 + 0.38 * sketchLum );
+        gl_FragColor.rgb = mix( gl_FragColor.rgb, chalk, uSketch );`,
+      );
+  };
+  return material;
+}
+
+export function createHeroVisuals(renderer?: WebGLRenderer): HeroVisuals {
   const loader = new GLTFLoader();
   const loading = new Map<string, Promise<LoadedModel | null>>();
-  const owned: { dispose(): void }[] = [];
+  const owned = new Set<{ dispose(): void }>();
   let disposed = false;
+  let heroEnvTarget: WebGLRenderTarget | null = null;
+
+  function getHeroEnvMap(): Texture | null {
+    if (!renderer) return null;
+    if (!heroEnvTarget) {
+      const pmrem = new PMREMGenerator(renderer);
+      const room = new RoomEnvironment();
+      heroEnvTarget = pmrem.fromScene(room, 0.04);
+      room.dispose();
+      pmrem.dispose();
+      owned.add(heroEnvTarget);
+    }
+    return heroEnvTarget.texture;
+  }
 
   // Two-tone light ramp for the cel shading: a shadow tone and a lit tone, with a brighter top step.
   const ramp = new DataTexture(new Uint8Array([132, 132, 232, 255]), 4, 1, RedFormat);
   ramp.minFilter = ramp.magFilter = NearestFilter;
   ramp.needsUpdate = true;
-  owned.push(ramp);
+  owned.add(ramp);
 
   // Shared placeholder parts.
   const capsule = { height: 1.7, radius: 0.25, length: 0.85, head: 0.18 };
   const bodyGeometry = new CapsuleGeometry(capsule.radius, capsule.length, 4, 14);
   const headGeometry = new SphereGeometry(capsule.head, 14, 10);
   const skinMaterial = new MeshStandardMaterial({ color: '#ffe3cf', roughness: 0.7 });
-  owned.push(bodyGeometry, headGeometry, skinMaterial);
+  owned.add(bodyGeometry);
+  owned.add(headGeometry);
+  owned.add(skinMaterial);
 
-  function load(file: string): Promise<LoadedModel | null> {
-    let pending = loading.get(file);
+  function load(file: string, usePbr: boolean): Promise<LoadedModel | null> {
+    const cacheKey = `${file}|${usePbr ? 'pbr' : 'toon'}`;
+    let pending = loading.get(cacheKey);
     if (!pending) {
       pending = loader
         .loadAsync(new URL(file, document.baseURI).href)
@@ -188,33 +279,58 @@ export function createHeroVisuals(): HeroVisuals {
           });
           const size = box.getSize(new Vector3());
           const scale = HERO_HEIGHT / size.y;
-          const materials = new Map<Material, { toon: MeshToonMaterial; outline: MeshBasicMaterial }>();
+          const materials = new Map<Material, PreparedMaterial>();
+          const heroEnv = usePbr ? getHeroEnvMap() : null;
           gltf.scene.traverse((node) => {
             const mesh = node as Mesh;
             if (!mesh.isMesh) return;
             const source = mesh.material as MeshStandardMaterial;
             if (materials.has(source)) return;
-            // The base colour doubles as a soft glow, which lifts the dark tones the way anime shading does.
-            const toon = new MeshToonMaterial({
-              map: source.map,
-              gradientMap: ramp,
-              emissive: '#ffffff',
-              emissiveMap: source.map,
-              emissiveIntensity: 0.3,
-              side: DoubleSide,
-            });
-            // A prop's geometry has its own units (scaled by its node), so its outline is set in those units.
-            const width = isProp(mesh) ? (OUTLINE * PROP_OUTLINE) / mesh.getWorldScale(new Vector3()).x : OUTLINE;
-            const outline = new MeshBasicMaterial({ color: '#150f1c', side: BackSide });
-            outline.onBeforeCompile = (shader) => {
-              shader.vertexShader = shader.vertexShader.replace(
-                '#include <begin_vertex>',
-                `#include <begin_vertex>\n\ttransformed += normalize( normal ) * ${width.toFixed(5)};`,
-              );
-            };
-            materials.set(source, { toon, outline });
-            owned.push(toon, outline, mesh.geometry, source);
-            if (source.map) owned.push(source.map);
+            owned.add(mesh.geometry);
+            owned.add(source);
+            if (usePbr) {
+              const surface = source.clone();
+              surface.side = DoubleSide;
+              if (heroEnv) {
+                surface.envMap = heroEnv;
+                surface.envMapIntensity = 0.35;
+              }
+              // Keep anime face shading soft & porcelain while body armor/gold/laces keep full 5M relief.
+              if (/head/i.test(surface.name)) {
+                surface.normalScale.set(0.45, 0.45);
+                surface.aoMapIntensity = 0.55;
+              } else {
+                surface.aoMapIntensity = 0.85;
+              }
+              materials.set(source, { surface, outline: null, pbr: true });
+              owned.add(surface);
+              for (const tex of [source.map, source.normalMap, source.roughnessMap, source.metalnessMap, source.aoMap]) {
+                if (tex) owned.add(tex);
+              }
+            } else {
+              // The base colour doubles as a soft glow, which lifts the dark tones the way anime shading does.
+              const toon = new MeshToonMaterial({
+                map: source.map,
+                gradientMap: ramp,
+                emissive: '#ffffff',
+                emissiveMap: source.map,
+                emissiveIntensity: 0.3,
+                side: DoubleSide,
+              });
+              // A prop's geometry has its own units (scaled by its node), so its outline is set in those units.
+              const width = isProp(mesh) ? (OUTLINE * PROP_OUTLINE) / mesh.getWorldScale(new Vector3()).x : OUTLINE;
+              const outline = new MeshBasicMaterial({ color: '#150f1c', side: BackSide });
+              outline.onBeforeCompile = (shader) => {
+                shader.vertexShader = shader.vertexShader.replace(
+                  '#include <begin_vertex>',
+                  `#include <begin_vertex>\n\ttransformed += normalize( normal ) * ${width.toFixed(5)};`,
+                );
+              };
+              materials.set(source, { surface: toon, outline, pbr: false });
+              owned.add(toon);
+              owned.add(outline);
+              if (source.map) owned.add(source.map);
+            }
           });
           return { gltf, scale, lift: -box.min.y * scale, materials };
         })
@@ -222,7 +338,7 @@ export function createHeroVisuals(): HeroVisuals {
           console.warn(`hero model ${file} failed to load; the capsule stays`, error);
           return null;
         });
-      loading.set(file, pending);
+      loading.set(cacheKey, pending);
     }
     return pending;
   }
@@ -250,6 +366,8 @@ export function createHeroVisuals(): HeroVisuals {
     let mixer: AnimationMixer | null = null;
     let idle: AnimationAction | null = null;
     let swing: AnimationAction | null = null;
+    let swing2: AnimationAction | null = null;
+    let nextSwingAlt = false;
     let spell: AnimationAction | null = null;
     /** The action in front: idle, swing or spell. */
     let current: AnimationAction | null = null;
@@ -274,7 +392,8 @@ export function createHeroVisuals(): HeroVisuals {
 
     const entry = MODELS[defId];
     if (entry) {
-      void load(entry.file).then((loaded) => {
+      const usePbr = entry.shading === 'pbr' || queryParam('shading') === 'pbr';
+      void load(entry.file, usePbr).then((loaded) => {
         if (!loaded || gone || disposed) return;
         const instance = cloneSkinned(loaded.gltf.scene);
         instance.scale.setScalar(loaded.scale);
@@ -287,27 +406,31 @@ export function createHeroVisuals(): HeroVisuals {
           if (!mesh.isMesh) return;
           const pair = loaded.materials.get(mesh.material as Material);
           if (!pair) return;
-          let own = copies.get(pair.toon);
+          let own = copies.get(pair.surface);
           if (!own) {
-            own = sketchable(pair.toon.clone(), sketch);
-            copies.set(pair.toon, own);
+            own = pair.pbr
+              ? heroPbrShader(pair.surface.clone() as MeshStandardMaterial, sketch)
+              : sketchable(pair.surface.clone(), sketch);
+            copies.set(pair.surface, own);
             ownMaterials.push(own);
           }
           mesh.material = own;
           mesh.castShadow = true;
           mesh.frustumCulled = false; // the bounding box is the bind pose; an animated limb can leave it
-          if (mesh.isSkinnedMesh) {
-            // Ink outline: the same mesh again, pushed out along its normals and drawn inside out.
-            const hull = new SkinnedMesh(mesh.geometry, pair.outline);
-            hull.bind(mesh.skeleton, mesh.bindMatrix);
-            hull.frustumCulled = false;
-            outlines.push(hull);
-            mesh.parent!.add(hull);
-            hull.position.copy(mesh.position);
-            hull.quaternion.copy(mesh.quaternion);
-            hull.scale.copy(mesh.scale);
-          } else {
-            propHulls.push([mesh, new Mesh(mesh.geometry, pair.outline)]);
+          if (pair.outline) {
+            if (mesh.isSkinnedMesh) {
+              // Ink outline: the same mesh again, pushed out along its normals and drawn inside out.
+              const hull = new SkinnedMesh(mesh.geometry, pair.outline);
+              hull.bind(mesh.skeleton, mesh.bindMatrix);
+              hull.frustumCulled = false;
+              outlines.push(hull);
+              mesh.parent!.add(hull);
+              hull.position.copy(mesh.position);
+              hull.quaternion.copy(mesh.quaternion);
+              hull.scale.copy(mesh.scale);
+            } else {
+              propHulls.push([mesh, new Mesh(mesh.geometry, pair.outline)]);
+            }
           }
         });
         for (const [mesh, hull] of propHulls) mesh.add(hull);
@@ -318,6 +441,7 @@ export function createHeroVisuals(): HeroVisuals {
         const clip = (name: string): AnimationClip | undefined => loaded.gltf.animations.find((a) => a.name === name);
         const idleClip = clip(entry.idle);
         const attackClip = clip(entry.attack);
+        const attack2Clip = entry.attack2 ? clip(entry.attack2) : undefined;
         const castClip = clip(entry.cast);
         if (idleClip) {
           idle = mixer.clipAction(idleClip);
@@ -328,6 +452,7 @@ export function createHeroVisuals(): HeroVisuals {
         }
         for (const [name, source] of [
           ['swing', attackClip],
+          ['swing2', attack2Clip],
           ['spell', castClip],
         ] as const) {
           if (!source) continue;
@@ -335,6 +460,7 @@ export function createHeroVisuals(): HeroVisuals {
           action.setLoop(LoopOnce, 1);
           action.clampWhenFinished = true; // hold the last pose while it blends back to idle
           if (name === 'swing') swing = action;
+          else if (name === 'swing2') swing2 = action;
           else spell = action;
         }
         if (entry.sword) {
@@ -426,8 +552,11 @@ export function createHeroVisuals(): HeroVisuals {
           }
         }
         // A swing that is still in its first half is left alone, so fast attackers do not stutter.
-        if (current === swing && swing.isRunning() && swing.time < swing.getClip().duration * 0.6) return;
-        fadeTo(swing, 0.08, swing.getClip().duration * ATTACK_START, ATTACK_SPEED);
+        const activeSwing = current === swing || (swing2 !== null && current === swing2) ? current : null;
+        if (activeSwing && activeSwing.isRunning() && activeSwing.time < activeSwing.getClip().duration * 0.6) return;
+        const nextSwing = swing2 && nextSwingAlt ? swing2 : swing;
+        if (swing2) nextSwingAlt = !nextSwingAlt;
+        fadeTo(nextSwing, 0.08, nextSwing.getClip().duration * ATTACK_START, ATTACK_SPEED);
       },
 
       cast(targetX, targetZ, lead) {
