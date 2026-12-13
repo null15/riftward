@@ -287,8 +287,9 @@ view with `select` and `setPlacing`; that bends rule 7 and is accepted for now.
 1. Deploy must begin before 2026-12-18 23:59 PT. Solo entrant, Strategy track.
 2. Static build, `index.html` at the root, desktop browser, mouse and keyboard.
 3. No login wall, payments, ads, crypto, API keys in the build, or pre-jam game code.
-4. Fill every window from 1024x640 to 3440x1440. 45+ fps at 1080p, under 50 MB
-   and 10 s to first play, first frame without network.
+4. Fill every window from 1024x640 to 3440x1440. First frame within 30 s
+   without network (the only hard fail). Warnings: 45 fps at 1080p, 50 MiB
+   and 10 s to the first playable frame (`og.ready()`), 50 MiB unpacked build.
 5. It must be a complete, polished game. Review playtests judge depth and effort.
 
 ## Working agreements

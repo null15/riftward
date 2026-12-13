@@ -10,7 +10,11 @@ agent, change freely. **OPEN** = needs an owner decision.
 ## 1. Jam constraints
 
 Source: <https://opengame.io/jam>, <https://opengame.io/rules>,
-<https://docs.opengame.io/llms.txt> (read 2026-12-11).
+<https://docs.opengame.io/llms.txt> (read 2026-12-11). The performance rows
+were checked again on 2026-12-13 against
+<https://docs.opengame.io/reference/limits>,
+<https://docs.opengame.io/guides/packaging> and
+<https://docs.opengame.io/guides/assets>.
 
 | Constraint | Value |
 | --- | --- |
@@ -24,14 +28,30 @@ Source: <https://opengame.io/jam>, <https://opengame.io/rules>,
 | Forbidden | Login or email wall, payments, ads, crypto, API keys in the build, pre-jam game code |
 | Completeness | Must be a complete game. Review runs a bot playtest and an agent playtest of "depth and effort" |
 | Window sizes tested | 1920x1080 (primary), 1366x768, 2560x1440, 3440x1440, 1024x640. Fill, never letterbox |
-| Performance targets | 45+ fps median at 1080p, under 50 MB before first frame, under 10 s to playable, under 1.2 GB memory |
+| Performance targets | Warnings, not failures: 45+ fps median at 1080p; under 50 MiB downloaded before the first playable frame; under 10 s to playable; under 1.2 GiB peak memory. Separately, `size-warn` warns when the whole unpacked build is over 50 MiB, however lazily it loads. The rules page writes 50 MB and 1.2 GB, the limits page 50 MiB and 1.2 GiB: plan to the smaller |
 | Hard fail | No first frame within 30 s. Review sandbox has no internet, so the first frame must not need the network |
+| Time to playable | Measured from page load to `og.ready()`, including the time spent getting past the menus. Without `og.ready()` it is guessed from when the frame stops changing |
 | Quotas | 5 deploys per rolling 24 h, 5 reviews per UTC day, 10 playtest runs per 24 h |
 | Evidence | OpenGame may request development history. Commit small and often |
 
 Consequences:
 
 - All assets ship inside the build. No runtime calls to third-party hosts.
+- The game reports its first playable frame with `og.ready()` from
+  `@opengamehq/sdk` (`src/app/opengame.ts`): the first frame of a run drawn
+  with the title and the camp gone. The title's key art animates without
+  end, so the frame-stability guess would never settle. The SDK is bundled,
+  because OpenGame adds it to the page only for builds that use threads
+  (runtime contract `2027-04`). Nothing waits on it: `og.init()` is never
+  awaited, and outside OpenGame the SDK uses its local mock and fetches
+  nothing.
+- Download budget, measured 2026-12-13 on a production build (cold cache,
+  gzip): 11.2 MB to the title and 14.4 MB to the first playable frame of
+  Adventure 1. The JavaScript, every enemy model, the sound effects and the
+  title, prep and combat music load before play. Hero models (2.3 to 4.5 MB
+  each) load only when that hero first appears, and the boss music only when
+  it plays. The unpacked build is 42 MiB, under `size-warn`. Content that
+  would push it past 50 MiB earns that warning even if it streams in later.
 - Account progression is a local save (`localStorage`). The published game origin
   is stable across releases, so saves survive updates.
 - Generated art, models and audio are produced at dev time by scripts in

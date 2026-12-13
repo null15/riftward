@@ -14,6 +14,7 @@ import { GAME_NAME } from '@/ui/brand';
 import { mountHud } from '@/ui/mount';
 import { createHudStore, type HudActions, type SettingsView, type SummaryView } from '@/ui/store';
 import { rewardText } from './describe';
+import { reportPlayable, startPlatform } from './opengame';
 import { buildSnapshot, newViewState, type ViewState } from './snapshot';
 
 /** Longest frame time fed into the simulation, so a stall never causes a burst of steps. */
@@ -646,6 +647,7 @@ export function startGame(root: HTMLElement): void {
 
   // Every session opens on the title screen, over the highest Adventure the account may start.
   document.title = GAME_NAME;
+  startPlatform();
   let run = createRun(highestTier(account, CONTENT.adventure.maxTier), true);
   const store = createHudStore(buildSnapshot(run.sim, run.view, account, prefs()));
   syncView();
@@ -767,7 +769,11 @@ export function startGame(root: HTMLElement): void {
     // The title's key art covers the whole window, so the world is not drawn under it.
     // Dev only: `__holdRender = true` stops drawing the world, so a software-rendered preview can snapshot the HUD.
     const held = import.meta.env.DEV && (window as unknown as { __holdRender?: boolean }).__holdRender === true;
-    if (!view.titleOpen && !held) run.battlefield.render(sim.state.phase === 'combat' || sim.state.phase === 'prep' ? accumulator / DT : 1, dt);
+    if (!view.titleOpen && !held) {
+      run.battlefield.render(sim.state.phase === 'combat' || sim.state.phase === 'prep' ? accumulator / DT : 1, dt);
+      // The first run frame drawn with the title and the camp gone is the first one the player can act in.
+      if (!view.menuOpen) reportPlayable();
+    }
     requestAnimationFrame(frame);
   }
 
