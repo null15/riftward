@@ -340,6 +340,7 @@ function TavernRow() {
 }
 
 const RARITY_ORDER: Rarity[] = ['common', 'uncommon', 'rare', 'epic', 'legendary'];
+const STASH_PLACES = 8;
 
 /** The stash (drag an item onto a hero), Merge and the Armoury. */
 function ItemsCell() {
@@ -347,6 +348,7 @@ function ItemsCell() {
   const { send, openBuilding } = useActions();
   const [merging, setMerging] = useState(false);
   const [selling, setSelling] = useState<number | null>(null);
+  const [page, setPage] = useState(0);
   const merges = stash.merges;
   const mergeCount = merges.reduce((sum, m) => sum + Math.floor(stash.items.filter((i) => i.rarity === m.rarity).length / stash.mergeCount), 0);
   useEffect(() => {
@@ -387,13 +389,33 @@ function ItemsCell() {
     </button>
   );
   const sorted = [...stash.items].sort((a, b) => RARITY_ORDER.indexOf(b.rarity) - RARITY_ORDER.indexOf(a.rarity));
+  // Eight places (round 5 mockup 11): past eight, the last place is a "+N" badge that pages through the rest.
+  const overflow = sorted.length > STASH_PLACES;
+  const perPage = overflow ? STASH_PLACES - 1 : STASH_PLACES;
+  const pages = Math.max(1, Math.ceil(sorted.length / perPage));
+  const at = Math.min(page, pages - 1);
+  const shown = sorted.slice(at * perPage, at * perPage + perPage);
   return (
     <div className="cs-items">
       <div className="cs-stash" aria-label={`Stash, ${stash.items.length} items`}>
-        {sorted.map(item)}
-        {Array.from({ length: Math.max(0, 8 - sorted.length) }, (_, i) => (
+        {shown.map(item)}
+        {Array.from({ length: Math.max(0, perPage - shown.length) }, (_, i) => (
           <span key={`e${i}`} className="medal slot empty" />
         ))}
+        {overflow && (
+          <button
+            type="button"
+            className="medal slot cs-more"
+            aria-label={`${sorted.length - shown.length} more items`}
+            onClick={() => setPage((at + 1) % pages)}
+            {...tipProps({
+              title: `${sorted.length} items`,
+              lines: [`Page ${at + 1} of ${pages}.`, 'Click for the next page.', { hint: 'The Armoury shows them all.' }],
+            })}
+          >
+            <span className="num">+{sorted.length - shown.length}</span>
+          </button>
+        )}
       </div>
       <div className="cs-iact">
         <button

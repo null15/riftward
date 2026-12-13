@@ -210,9 +210,11 @@
 .hud .cs-tside .btn .gold { font-size: var(--fs-cap); }
 .hud .cs-lockall.on { color: var(--gold); }
 .hud .cs-items { position: relative; display: grid; grid-template-rows: minmax(0, 1fr) 34px; gap: 8px; padding: 8px; }
-.hud .cs-stash { display: grid; grid-template-columns: repeat(4, 36px); grid-auto-rows: 36px; gap: 5px; justify-content: center; align-content: start; overflow-y: auto; scrollbar-width: none; }
+.hud .cs-stash { display: grid; grid-template-columns: repeat(4, 36px); grid-auto-rows: 36px; gap: 5px; justify-content: center; align-content: start; overflow: hidden; }
 .hud .cs-stash .slot { width: 36px; height: 36px; }
 .hud .cs-stash .slot.empty { opacity: 0.45; }
+.hud .cs-stash .cs-more { display: grid; place-items: center; cursor: pointer; border-style: dashed; font: 700 var(--fs-body)/1 var(--f); color: var(--ink-hi); }
+.hud .cs-stash .cs-more:hover { border-color: var(--accent); color: #fff; }
 .hud .cs-stash button.slot { cursor: grab; }
 .hud .cs-stash .slot.selling { border-color: var(--bad); }
 .hud .cs-stash .sellx { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; gap: 2px; border-radius: 3px; background: rgba(40, 8, 6, 0.75);

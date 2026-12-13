@@ -212,7 +212,9 @@ Consequences:
   Tavern's three offers (art, first name, main attribute, attack type,
   price; a lock in the corner; her full tooltip on hover), Reroll (R) and
   Lock all. The items: the stash as a 4 by 2 grid, rarest first (drag an
-  item onto a hero chip to equip it; right-click twice to sell), Merge with
+  item onto a hero chip to equip it; right-click twice to sell); past
+  eight items the last place is a "+N" badge counting the rest, and a click
+  on it pages through them (round 5 mockup 11). Then Merge with
   the number of merges ready, and the Armoury (I). Merge opens the quick
   merge: the weakest three items of the lowest rarity that can merge, an
   arrow, a die for the rolled result, the result odds as one bar, and Merge
