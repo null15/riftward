@@ -1430,17 +1430,21 @@ rules in `src/sim/expeditions.ts`, numbers in `BALANCE.expedition`.
   for difficulty in the slot's colour, the contract's name, its enemy's
   icon with the count, the reward, and Sign (gilt "Signed" once signed). A
   resting slot is hatched with the wave it returns. Then the four
-  destinations as cards (sigil, name, a short line, and waves away,
-  recommended level, gold, XP and a chest in the likeliest rarity's
-  colour; the tooltip has the full odds). A locked card is faded with a
+  destinations as cards (sigil, name, the trait it favours as "+15%" in
+  green and the one it shuns as "-15%" in red, each with that attribute's
+  or attack type's icon in its colour, and waves away, recommended level,
+  gold, XP and a chest in the likeliest rarity's colour; the tooltip has
+  the short line, both traits by name, and the full odds). A locked card is faded with a
   lock and the count it needs; a card with a hero there shows her
   portrait, "Back W5", her chance and Recall while she can still be called
   back, at the same height as the others. A click on a free card opens
   the send panel (ask A48) beside the window on that card's side (inside
   it, over the other half of the destinations, below 1400 CSS px): every
   hero at home, best chance first, each a row with her portrait (dimmed on
-  the bench), her first name, a bar and her chance, green from 75%, gilt
-  from 60%, red below; a click sends her, Escape or the cross closes it.
+  the bench), her first name (with a green "+" and the trait's icon when
+  the destination favours her, a red "-" when it shuns her), a bar and her
+  chance, green from 75%, gilt from 60%, red below; a click sends her,
+  Escape or the cross closes it.
   An away hero stays at the foot of the hero column, faded under the
   Portal's sigil, with the waves left where the level usually is.
 - Balance bot: the sensible policy sends every hero Command keeps on the bench,

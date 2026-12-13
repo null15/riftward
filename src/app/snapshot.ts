@@ -158,8 +158,9 @@ const ATTRIBUTES: Attribute[] = ['str', 'agi', 'int'];
 const ownedHeroes = (sim: Sim): HeroState[] => [...sim.state.heroes, ...sim.state.bench];
 
 /** Icons in the HUD sheet for the traits a destination favours or shuns (ask A48). */
-const ATTRIBUTE_ICON: Record<Attribute, string> = { str: 'gloves', agi: 'bolt', int: 'mana' };
-const ATTACK_ICON: Record<AttackType, string> = { light: 'blade', heavy: 'sword', piercing: 'range', arcane: 'portal', celestial: 'star' };
+// The HUD's own attribute and attack-type icons, the ones the hero card and the Tavern use.
+const ATTRIBUTE_ICON: Record<Attribute, string> = { str: 'a-str', agi: 'a-agi', int: 'a-int' };
+const ATTACK_ICON: Record<AttackType, string> = { light: 'at-light', heavy: 'at-heavy', piercing: 'at-piercing', arcane: 'at-arcane', celestial: 'at-celestial' };
 
 function traitView(trait: HeroTrait): HeroTraitView {
   if ('attribute' in trait) return { kind: 'attribute', id: trait.attribute, label: ATTRIBUTE_LABEL[trait.attribute], icon: ATTRIBUTE_ICON[trait.attribute] };

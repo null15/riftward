@@ -1,7 +1,7 @@
 import { useEffect, useState, type CSSProperties } from 'react';
 import { BUILDINGS, type BuildingId } from '@/data/buildings';
 import { useActions, useSection } from '@/ui/context';
-import type { ExpeditionView, PortalSlotView, TipLine } from '@/ui/store';
+import type { ExpeditionAffinityView, ExpeditionView, HeroTraitView, PortalSlotView, TipLine } from '@/ui/store';
 import { Coin, EnemyIcon, Icon, ItemPic, Portrait, clearTip, itemTip, rarityClass, rarityFrame, rarityName, tipProps } from './kit';
 
 
@@ -253,9 +253,46 @@ function Track() {
   );
 }
 
+/** The tone class a trait's name and icon take: an attribute's colour or an attack type's. */
+function traitCls(t: HeroTraitView): string {
+  return t.kind === 'attribute' ? `tone-${t.id}` : `atk-${t.id}`;
+}
+
+/** A destination's favoured and shunned trait as tooltip rows (ask A48). */
+function affinityLines(e: ExpeditionView): TipLine[] {
+  const lines: TipLine[] = [];
+  if (e.favours) lines.push({ icon: e.favours.icon, label: `Favours ${e.favours.label}`, value: `+${pct(e.favouredBonus)}`, tone: 'good', labelCls: traitCls(e.favours) });
+  if (e.shuns) lines.push({ icon: e.shuns.icon, label: `Shuns ${e.shuns.label}`, value: `-${pct(e.shunnedPenalty)}`, tone: 'bad', labelCls: traitCls(e.shuns) });
+  return lines;
+}
+
+/** On the card (round 5 mockup `05-portal`): "+15%" and the favoured trait's icon, "-15%" and the shunned one's. */
+function Affinity({ e }: { e: ExpeditionView }) {
+  if (!e.favours && !e.shuns) return <div className="po-xtext ell">{e.text}</div>;
+  return (
+    <div className="po-xaff num">
+      {e.favours && (
+        <span className="good">
+          +{pct(e.favouredBonus)}
+          <Icon name={e.favours.icon} className={traitCls(e.favours)} />
+        </span>
+      )}
+      {e.shuns && (
+        <span className="bad">
+          -{pct(e.shunnedPenalty)}
+          <Icon name={e.shuns.icon} className={traitCls(e.shuns)} />
+        </span>
+      )}
+    </div>
+  );
+}
+
+const AFFINITY_WORD: Record<ExpeditionAffinityView, string | null> = { favoured: 'Favoured here', shunned: 'Shunned here', neutral: null };
+
 function expeditionTip(e: ExpeditionView) {
   const lines: TipLine[] = [
     e.text,
+    ...affinityLines(e),
     { icon: 'hourglass', label: 'Away', value: `${e.waves} ${e.waves === 1 ? 'wave' : 'waves'}` },
     { icon: 'up', label: 'Recommended level', value: `${e.level}` },
     { section: 'On success' },
@@ -314,7 +351,7 @@ function ExpeditionCard({ e, open, onPick }: { e: ExpeditionView; open: boolean;
     return (
       <div className="po-x locked" {...tipProps(expeditionTip(e))}>
         {head}
-        <div className="po-xtext ell">{e.text}</div>
+        <Affinity e={e} />
         {facts}
       </div>
     );
@@ -351,7 +388,7 @@ function ExpeditionCard({ e, open, onPick }: { e: ExpeditionView; open: boolean;
   return (
     <button type="button" className={`po-x ${open ? 'on' : ''}`} aria-expanded={open} onClick={onPick} {...tipProps(open ? null : { ...expeditionTip(e), lines: [...expeditionTip(e).lines, { hint: 'Click to pick a hero.' }] })}>
       {head}
-      <div className="po-xtext ell">{e.text}</div>
+      <Affinity e={e} />
       {facts}
     </button>
   );
@@ -405,13 +442,33 @@ function SendPanel({ e, half, onClose }: { e: ExpeditionView; half: 'first' | 'l
                   onClose();
                   send({ type: 'sendExpedition', heroUid: h.uid, expeditionId: e.id });
                 }}
-                {...tipProps({ title: h.name, sub: `Level ${h.level}${hero?.onField ? '' : ', on the bench'}`, lines: [{ label: 'Success', value: pct(h.chance), tone: h.chance >= 0.75 ? 'good' : h.chance < 0.6 ? 'bad' : 'gold' }, { hint: 'Click to send her.' }] })}
+                {...tipProps({
+                  title: h.name,
+                  sub: `Level ${h.level}${hero?.onField ? '' : ', on the bench'}`,
+                  lines: [
+                    { label: 'Success', value: pct(h.chance), tone: h.chance >= 0.75 ? 'good' : h.chance < 0.6 ? 'bad' : 'gold' },
+                    ...(h.affinity === 'favoured' && e.favours
+                      ? [{ icon: e.favours.icon, label: AFFINITY_WORD.favoured!, value: `+${pct(e.favouredBonus)}`, tone: 'good' as const, labelCls: traitCls(e.favours) }]
+                      : h.affinity === 'shunned' && e.shuns
+                        ? [{ icon: e.shuns.icon, label: AFFINITY_WORD.shunned!, value: `-${pct(e.shunnedPenalty)}`, tone: 'bad' as const, labelCls: traitCls(e.shuns) }]
+                        : []),
+                    { hint: 'Click to send her.' },
+                  ],
+                })}
               >
                 <Portrait heroId={hero?.heroId ?? ''} className={`chip ${hero?.onField ? '' : 'bench'}`}>
                   <span className="lv num">{h.level}</span>
                 </Portrait>
                 <span className="po-sbar">
-                  <span className="po-sname ell">{h.name.split(' ')[0]}</span>
+                  <span className="po-sname ell">
+                    {h.name.split(' ')[0]}
+                    {h.affinity !== 'neutral' && (
+                      <span className={`po-saff ${h.affinity === 'favoured' ? 'good' : 'bad'}`}>
+                        {h.affinity === 'favoured' ? '+' : '-'}
+                        <Icon name={(h.affinity === 'favoured' ? e.favours : e.shuns)?.icon ?? 'portal'} />
+                      </span>
+                    )}
+                  </span>
                   <span className="po-bar">
                     <i style={{ width: pct(h.chance) }} />
                   </span>

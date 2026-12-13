@@ -526,7 +526,8 @@
 .hud .tip .t-lead { font-weight: 700; color: var(--ink-hi); }
 .hud .tip .t-num { font-weight: 700; color: var(--gold); }
 .hud .tip .t-row { display: flex; justify-content: space-between; gap: 16px; }
-.hud .tip .t-row > span { display: flex; align-items: center; gap: 6px; min-width: 0; color: var(--ink-lo); }
+.hud .tip .t-row > span { display: flex; align-items: center; gap: 6px; min-width: 0; }
+.hud .tip .t-row > span:not([class]) { color: var(--ink-lo); }
 .hud .tip .t-row > span > .ico { width: 14px; height: 14px; flex: none; }
 .hud .tip .t-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 16px; }
 .hud .tip .t-grid .t-row { gap: 8px; }
@@ -1276,6 +1277,15 @@
 .hud .po-xlock { display: flex; align-items: center; gap: 3px; font: 700 var(--fs-cap)/1 var(--f); color: var(--ink-lo); }
 .hud .po-xlock .ico { width: 12px; height: 12px; }
 .hud .po-xtext { font: 500 var(--fs-cap)/1.3 var(--f); color: var(--ink-lo); }
+/* A destination's affinity (ask A48): the favoured trait in green, the shunned one in red, each with its icon. */
+.hud .po-xaff { display: flex; align-items: center; gap: 14px; height: 17px; font: 700 var(--fs-cap)/1 var(--f); }
+.hud .po-xaff > span { display: inline-flex; align-items: center; gap: 4px; }
+.hud .po-xaff .good { color: #7fe39a; } .hud .po-xaff .bad { color: var(--bad); }
+.hud .po-xaff .ico { width: 14px; height: 14px; fill: currentColor; }
+.hud .po-x.locked .po-xaff { opacity: 0.6; }
+.hud .po-saff { display: inline-flex; align-items: center; gap: 1px; margin-left: 6px; font: 700 var(--fs-cap)/1 var(--f); vertical-align: middle; }
+.hud .po-saff.good { color: #7fe39a; } .hud .po-saff.bad { color: var(--bad); }
+.hud .po-saff .ico { width: 12px; height: 12px; fill: currentColor; }
 .hud .po-xfacts { display: flex; align-items: center; gap: 10px; font: 700 var(--fs-cap)/1 var(--f); color: var(--ink); }
 .hud .po-xfacts > span { display: flex; align-items: center; gap: 3px; }
 .hud .po-xfacts .ico { width: 13px; height: 13px; color: #8d98a4; }
