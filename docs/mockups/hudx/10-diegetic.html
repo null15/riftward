@@ -1,0 +1,579 @@
+<!DOCTYPE html>
+<!--
+  Riftward, in-game HUD, round X, mockup 10: Diegetic.
+
+  The world holds the information and the screen edges stay almost empty.
+  - Gold and Command hang on an iron sign from the Tavern's bracket (key T).
+  - The Ward's lives are twenty pips set into the rim of its compass circle, 18 lit, with the
+    numerals lying on the dark compass face.
+  - The next wave rises from the rift as a banner of light: wave 5 of 25, the elite, the pack.
+  - The Armoury (I) and the Portal (P) carry small key plates set into the ground beside them,
+    with what waits there (a merge, contracts 2 / 5).
+  - The Builder wears a tiny tag (B, idle); each hero's level is a numeral on her pad.
+  Ground labels are projected with matrix3d onto the ground plane (vanishing point of the road
+  kerbs at about (980, -1950)), so they lie on the field rather than over it.
+  On the screen edge only: the hero column top left (head, level, mana hairline, talent mark,
+  F-key) and Start wave (Space) with speed, bottom right.
+
+  Hero state (#hero): the general labels fade out, except the Tavern sign (orders cost gold) and
+  the pad levels. Kaede's full figure rises on the left over a grained falloff; fine leader lines
+  run from her eyes, hand, bracer, hair, sash and sheathed blade to what they hold. One line runs
+  to her pad on the field. Her level track carries the talent slots; orders are keys under it.
+  Key H toggles the state.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Riftward HUD 10, diegetic</title>
+<style>
+@font-face { font-family: 'Barlow'; font-weight: 500; src: url(kit/fonts/barlow-latin-500-normal.woff2) format('woff2'); }
+@font-face { font-family: 'Barlow'; font-weight: 600; src: url(kit/fonts/barlow-latin-600-normal.woff2) format('woff2'); }
+@font-face { font-family: 'Barlow'; font-weight: 700; src: url(kit/fonts/barlow-latin-700-normal.woff2) format('woff2'); }
+@font-face { font-family: 'Barlow Condensed'; font-weight: 600; src: url(kit/fonts/barlow-condensed-latin-600-normal.woff2) format('woff2'); }
+
+html, body { margin: 0; height: 100%; background: #000; overflow: hidden; }
+#stage {
+  position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; overflow: hidden;
+  transform-origin: 0 0; background: #0b0d10 url(kit/bg/prep.webp) 0 0 / 1920px 1080px no-repeat;
+  font-family: 'Barlow', sans-serif; font-weight: 600; color: #f1ead9;
+  font-variant-numeric: tabular-nums; letter-spacing: 0; -webkit-font-smoothing: antialiased;
+}
+body.hero #stage { background-image: url(kit/bg/hero.webp); }
+
+/* type scale: 44 30 23 19 16 only */
+.t44 { font-size: 44px; line-height: 44px; }
+.t30 { font-size: 30px; line-height: 32px; }
+.t23 { font-size: 23px; line-height: 26px; }
+.t19 { font-size: 19px; line-height: 22px; }
+.t16 { font-size: 16px; line-height: 19px; }
+.cond { font-family: 'Barlow Condensed', sans-serif; font-weight: 600; }
+.b7 { font-weight: 700; }
+.b5 { font-weight: 500; }
+.dim { color: #b7ad99; }
+.ico { width: 1em; height: 1em; fill: currentColor; vertical-align: -0.14em; }
+
+.abs { position: absolute; left: 0; top: 0; }
+.ground { position: absolute; left: 0; top: 0; transform-origin: 0 0; }
+
+/* the general layer fades when a hero is selected */
+body.hero .gen { display: none; }
+.herolayer { display: none; }
+body.hero .herolayer { display: block; }
+
+/* -------- key caps: a small worn-glass key, shared by every control -------- */
+.key {
+  display: inline-block; min-width: 22px; height: 24px; padding: 0 6px; box-sizing: border-box;
+  font: 600 16px/24px 'Barlow Condensed', sans-serif; text-align: center; color: #f6efe0;
+  border-radius: 3px; vertical-align: middle;
+  background: linear-gradient(#2b2d31, #17181b);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.16), inset 0 -2px 0 rgba(0,0,0,.5), 0 0 0 1px rgba(0,0,0,.55), 0 2px 4px rgba(0,0,0,.5);
+}
+
+/* ======================= hero column (screen edge) ======================= */
+#roster { position: absolute; left: 14px; top: 14px; width: 128px; }
+#roster::before { /* soft dark falloff in the corner, no panel edge */
+  content: ''; position: absolute; left: -14px; top: -14px; width: 230px; height: 500px; pointer-events: none;
+  background: linear-gradient(90deg, rgba(5,7,9,.84), rgba(5,7,9,.7) 120px, rgba(5,7,9,0) 200px);
+  -webkit-mask: linear-gradient(180deg, #000 82%, rgba(0,0,0,0));
+}
+.hr { position: relative; height: 62px; margin-bottom: 8px; }
+.hr .face {
+  position: absolute; left: 0; top: 0; width: 74px; height: 56px; overflow: hidden;
+  clip-path: polygon(10px 0, 100% 0, calc(100% - 10px) 100%, 0 100%);
+  background: radial-gradient(90% 90% at 50% 30%, #2a3138, #0e1115);
+}
+.hr .face img { position: absolute; width: 132px; left: -26px; top: -40px; }
+.hr .face::after { /* rim light on the cut edge */
+  content: ''; position: absolute; inset: 0;
+  background: linear-gradient(180deg, rgba(255,255,255,.08), rgba(0,0,0,0) 30%, rgba(0,0,0,.35));
+}
+.hr .rim { position: absolute; left: 0; top: 0; width: 74px; height: 56px; pointer-events: none; }
+.hr .lv { position: absolute; left: 76px; top: 4px; width: 36px; text-align: left; }
+.hr .lv b { display: block; font: 700 23px/24px 'Barlow', sans-serif; }
+.hr .fk { position: absolute; left: 78px; top: 32px; font: 600 16px/19px 'Barlow Condensed', sans-serif; color: #cfc7b8; }
+.hr .mana { position: absolute; left: 2px; top: 59px; width: 64px; height: 2px; background: rgba(120,150,200,.18); }
+.hr .mana i { position: absolute; left: 0; top: 0; bottom: 0; background: #79b4ff; box-shadow: 0 0 6px rgba(121,180,255,.9); }
+.hr .tal { /* talent waiting: an amber spark on the cut edge */
+  position: absolute; left: 60px; top: -3px; width: 14px; height: 14px; border-radius: 50%;
+  background: radial-gradient(circle, #fff6d8 0 2px, #ffc455 3px, rgba(255,170,40,.0) 7px);
+  box-shadow: 0 0 10px 2px rgba(255,180,60,.55);
+}
+.hr.sel .lv b { text-shadow: 0 0 10px rgba(120,180,255,.6); }
+.tier-green { color: #8fe39a; }
+.tier-blue { color: #8cc3ff; }
+
+/* ======================= Tavern sign (hanging, upright) ======================= */
+#tavern { position: absolute; left: 1392px; top: 228px; width: 142px; height: 96px; }
+#tavern .arm { position: absolute; left: 14px; top: 4px; width: 126px; height: 4px; border-radius: 2px;
+  background: linear-gradient(#6b543a, #2a1e12); box-shadow: 0 2px 3px rgba(0,0,0,.7); }
+#tavern .arm::before { /* the bracket's diagonal strut back to the wall */
+  content: ''; position: absolute; right: 2px; top: 2px; width: 38px; height: 3px; border-radius: 2px; background: linear-gradient(#5a4632, #241a10);
+  transform-origin: 100% 50%; transform: rotate(-36deg); box-shadow: 0 2px 3px rgba(0,0,0,.6); }
+#tavern .arm::after { content: ''; position: absolute; left: -5px; top: -3px; width: 9px; height: 9px; border-radius: 50%;
+  box-shadow: inset 0 0 0 2px #5d4a33; }
+#tavern .chain { position: absolute; top: 7px; width: 3px; height: 16px; border-radius: 1px;
+  background: repeating-linear-gradient(#c2a676 0 3px, #3a2d1f 3px 5px); box-shadow: 0 0 3px rgba(0,0,0,.6); }
+#tavern .plank {
+  position: absolute; left: 4px; top: 22px; width: 132px; height: 66px; box-sizing: border-box;
+  border-radius: 4px; transform: rotate(-1.2deg);
+  background:
+    radial-gradient(80% 110% at 100% 20%, rgba(255,186,90,.26), rgba(0,0,0,0) 60%),
+    repeating-linear-gradient(1deg, rgba(255,230,200,.03) 0 1px, rgba(0,0,0,0) 1px 5px, rgba(0,0,0,.08) 5px 6px, rgba(0,0,0,0) 6px 11px),
+    linear-gradient(#33281e, #1a140f 70%, #120e0b);
+  box-shadow: inset 0 0 0 1px rgba(0,0,0,.6), inset 0 0 0 4px rgba(26,20,15,1), inset 0 0 0 5px rgba(214,170,96,.45),
+    inset 0 1px 0 rgba(255,220,160,.3), 0 10px 16px rgba(0,0,0,.6), 0 2px 3px rgba(0,0,0,.6);
+}
+#tavern .coin { position: absolute; left: 14px; top: 13px; width: 18px; height: 18px; border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #fff3c4, #f0b64a 45%, #9a6118 80%); box-shadow: 0 0 10px rgba(255,190,80,.6); }
+#tavern .gold { position: absolute; left: 38px; top: 6px; color: #ffe6ac; text-shadow: 0 0 14px rgba(255,180,70,.6); }
+#tavern .cmd { position: absolute; left: 14px; top: 40px; color: #dccfb6; white-space: nowrap; }
+#tavern .tk { position: absolute; left: 98px; top: 10px; }
+
+/* ======================= rift banner of light ======================= */
+#rift { position: absolute; left: 470px; top: 0; width: 280px; height: 200px; }
+#rift .bloom { position: absolute; left: 6px; top: -10px; width: 250px; height: 150px; border-radius: 40%;
+  background: radial-gradient(60% 60% at 30% 60%, rgba(255,100,80,.32), rgba(255,80,120,0) 70%); filter: blur(10px); }
+#rift .shaft { position: absolute; left: 16px; top: -4px; width: 2px; height: 176px;
+  background: linear-gradient(0deg, rgba(255,140,90,0), #ffb07a 14%, #ffe6cf 55%, rgba(255,170,210,.35));
+  box-shadow: 0 0 10px 2px rgba(255,120,90,.6), 0 0 28px 6px rgba(255,80,120,.22); }
+#rift .foot { position: absolute; left: 3px; top: 160px; width: 28px; height: 12px; border-radius: 50%;
+  background: radial-gradient(#ffe0c0, rgba(255,140,90,.5) 40%, rgba(255,120,80,0) 70%); }
+#rift .mote { position: absolute; width: 3px; height: 3px; border-radius: 50%; background: #ffd9bd; box-shadow: 0 0 6px 1px rgba(255,140,100,.9); }
+#rift .sheet {
+  position: absolute; left: 18px; top: 8px; width: 250px; height: 118px;
+  clip-path: polygon(0 0, 100% 0, 91% 50%, 100% 100%, 0 100%);
+  background:
+    linear-gradient(0deg, rgba(255,110,70,.30), rgba(255,110,70,0) 50%),
+    repeating-linear-gradient(0deg, rgba(255,180,150,.05) 0 1px, rgba(0,0,0,0) 1px 3px),
+    linear-gradient(90deg, rgba(255,150,110,.16), rgba(255,150,110,0) 22px),
+    linear-gradient(90deg, rgba(36,8,22,.93), rgba(28,7,20,.88) 70%, rgba(36,9,26,.84));
+}
+#rift .sheet::before { content: ''; position: absolute; left: 0; top: 0; width: 250px; height: 1px;
+  background: linear-gradient(90deg, #ffd0a8, rgba(255,120,160,0)); box-shadow: 0 0 6px rgba(255,150,110,.8); }
+#rift .sheet::after { content: ''; position: absolute; left: 0; bottom: 0; width: 250px; height: 2px;
+  background: linear-gradient(90deg, #ffb07a, rgba(255,120,160,0)); box-shadow: 0 0 10px rgba(255,120,90,.9); }
+#rift .wave { position: absolute; left: 32px; top: 13px; color: #fff3e8; text-shadow: 0 0 14px rgba(255,120,80,.6); white-space: nowrap; }
+#rift .wave .t19 { color: #f0c3aa; }
+#rift .elite { position: absolute; left: 32px; top: 64px; display: flex; align-items: center; gap: 8px; color: #ffd2ae; white-space: nowrap; }
+#rift .elite img { width: 28px; height: 28px; border-radius: 50%; object-fit: cover; object-position: 50% 20%;
+  box-shadow: 0 0 0 1px rgba(255,170,120,.7), 0 0 10px rgba(255,100,80,.6); background: #1a0b12; }
+#rift .pack { position: absolute; left: 32px; top: 98px; color: #f4e6de; white-space: nowrap; }
+
+/* ======================= Ward ring (projected) ======================= */
+#ward { width: 400px; height: 400px; }
+#wardnum { width: 150px; height: 62px; text-align: center; }
+#wardnum .n { color: #e9fdff; text-shadow: 0 0 10px rgba(110,230,255,.9), 0 0 24px rgba(70,200,255,.6); }
+#wardnum .d { color: #a7e9f5; }
+#wardlab { width: 104px; height: 22px; text-align: center; color: #a7e9f5; }
+
+/* ======================= Builder nameplate ======================= */
+#builder { position: absolute; left: 1508px; top: 488px; display: flex; align-items: center; gap: 7px; color: #f2ede2;
+  text-shadow: 0 0 3px #000, 0 0 8px rgba(0,0,0,.95), 0 0 16px rgba(0,0,0,.8); }
+#builder::before { content: ''; position: absolute; left: -34px; top: -16px; width: 196px; height: 58px; z-index: -1;
+  background: radial-gradient(50% 50% at 50% 50%, rgba(4,5,6,.78), rgba(4,5,6,.55) 60%, rgba(4,5,6,0)); }
+#builder::after { content: ''; position: absolute; left: 48px; top: 30px; width: 1px; height: 22px; background: linear-gradient(rgba(255,255,255,.7), rgba(255,255,255,0)); }
+#builder .key { min-width: 20px; height: 22px; line-height: 22px; text-shadow: none; }
+#builder .st { color: #b9f0c2; }
+
+/* ======================= key plaques: an extra course of each building's plinth ======================= */
+.plate {
+  display: flex; align-items: center; gap: 12px; padding: 9px 18px 9px 10px; box-sizing: border-box; white-space: nowrap;
+  background:
+    linear-gradient(rgba(255,255,255,.05), rgba(255,255,255,0) 30%),
+    repeating-linear-gradient(0deg, rgba(0,0,0,0) 0 21px, rgba(0,0,0,.45) 21px 22px),
+    repeating-linear-gradient(90deg, rgba(0,0,0,0) 0 43px, rgba(0,0,0,.4) 43px 44px),
+    linear-gradient(#333035, #222024);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.1), inset 0 0 0 1px rgba(0,0,0,.5), 10px -8px 14px rgba(0,0,0,.38);
+}
+.plate::after { /* front face of the course */
+  content: ''; position: absolute; left: 0; right: 0; top: 100%; height: 6px; background: linear-gradient(#141212, #0a0909); }
+.plate .glyph { width: 40px; height: 40px; text-align: center; font: 700 30px/40px 'Barlow', sans-serif;
+  background: linear-gradient(#0a0a0b, #141415); box-shadow: inset 0 2px 4px rgba(0,0,0,.85), 0 0 0 1px rgba(255,255,255,.05); }
+.plate .what { display: flex; flex-direction: column; }
+.plate .what .t19:first-child { color: #efe6d4; }
+.plate.forge .glyph { color: #ffd7ae; text-shadow: 0 0 10px rgba(255,140,60,.95), 0 0 2px #ff9a50; }
+.plate.forge .what .t19 + .t19 { color: #ffbf8f; text-shadow: 0 0 10px rgba(255,120,50,.45); }
+.plate.void .glyph { color: #f3dcff; text-shadow: 0 0 10px rgba(200,110,255,.95), 0 0 2px #c77dff; }
+.plate.void .what .t19 + .t19 { color: #e8c4ff; text-shadow: 0 0 10px rgba(180,90,255,.45); }
+.padlv { width: 40px; height: 40px; border-radius: 50%; text-align: center; font: 700 23px/40px 'Barlow', sans-serif;
+  background: radial-gradient(circle, rgba(8,12,10,.92) 55%, rgba(8,12,10,.6) 68%, rgba(8,12,10,0) 72%); }
+
+/* ======================= Start wave (screen edge) ======================= */
+#start { position: absolute; right: 30px; bottom: 26px; width: 360px; text-align: right; }
+#start::before { content: ''; position: absolute; right: -30px; bottom: -26px; width: 620px; height: 240px; z-index: -1; pointer-events: none;
+  background: radial-gradient(100% 100% at 100% 100%, rgba(5,6,8,.86), rgba(5,6,8,.72) 45%, rgba(5,6,8,0) 80%); }
+#start .go { position: relative; display: flex; justify-content: flex-end; align-items: center; gap: 14px; padding-bottom: 12px; }
+#start .go .lbl { color: #fff4e8; text-shadow: 0 0 18px rgba(255,130,80,.45), 0 1px 2px #000; }
+#start .go::after { content: ''; position: absolute; right: 0; bottom: 0; width: 300px; height: 2px;
+  background: linear-gradient(270deg, #ffc49c, #ff8a5a 40%, rgba(255,110,70,0)); box-shadow: 0 0 10px rgba(255,120,80,.9); }
+#start .row { display: flex; align-items: center; justify-content: flex-end; gap: 18px; margin-top: 10px; }
+#start .speed { display: flex; gap: 14px; align-items: baseline; }
+#start .speed span { font: 600 19px/22px 'Barlow Condensed', sans-serif; color: #bdb4a6; text-shadow: 0 0 4px #000, 0 0 8px rgba(0,0,0,.9); }
+#start .speed span.on { color: #fff4e8; box-shadow: 0 2px 0 -0px #ffb488; }
+#start .next { color: #ddd4c4; text-shadow: 0 0 4px #000, 0 0 10px rgba(0,0,0,.9); }
+#esc { position: absolute; right: 26px; top: 20px; color: #ddd4c4; display: flex; align-items: center; gap: 8px; text-shadow: 0 0 4px #000, 0 0 10px rgba(0,0,0,.9); }
+#esc::before { content: ''; position: absolute; right: -26px; top: -20px; width: 220px; height: 90px; z-index: -1; background: radial-gradient(100% 100% at 100% 0, rgba(5,6,8,.75), rgba(5,6,8,0) 70%); }
+#toggle { position: absolute; left: 50%; top: 6px; transform: translateX(-50%); font: 500 11px/14px 'Barlow', sans-serif; color: rgba(200,200,200,.55); }
+
+/* ======================= hero state ======================= */
+#scrim { position: absolute; inset: 0; pointer-events: none;
+  background:
+    linear-gradient(90deg, rgba(5,7,10,.94) 0, rgba(5,7,10,.88) 300px, rgba(5,7,10,.7) 560px, rgba(5,7,10,.25) 700px, rgba(5,7,10,0) 790px),
+    linear-gradient(0deg, rgba(5,7,10,.9) 0, rgba(5,7,10,0) 160px);
+}
+#grain { position: absolute; left: 0; top: 0; width: 820px; height: 1080px; opacity: .22; mix-blend-mode: overlay;
+  -webkit-mask: linear-gradient(90deg, #000 60%, rgba(0,0,0,0)); }
+#halo { position: absolute; left: 190px; top: 150px; width: 600px; height: 800px;
+  background: radial-gradient(50% 50% at 50% 45%, rgba(70,150,120,.22), rgba(70,150,120,0) 70%); }
+#kaede { position: absolute; left: 200px; top: 140px; width: 555px; -webkit-mask: linear-gradient(180deg, #000 86%, rgba(0,0,0,0) 99%); filter: drop-shadow(0 0 1px rgba(0,0,0,.8)) drop-shadow(0 20px 30px rgba(0,0,0,.5)); }
+#leaders { position: absolute; left: 0; top: 0; }
+#leaders path { fill: none; stroke: rgba(240,232,214,.72); stroke-width: 1; }
+#leaders .glow { stroke: rgba(140,200,255,.25); stroke-width: 4; filter: blur(2px); }
+#leaders .ring { fill: none; stroke: #f4ecd9; stroke-width: 1.2; }
+#leaders .dot { fill: #fff8ea; }
+
+.co { position: absolute; text-shadow: 0 1px 2px rgba(0,0,0,.9); }
+.co .lab { color: #aaa293; font: 500 16px/19px 'Barlow', sans-serif; }
+.co .val { color: #fbf4e6; }
+.co .sub { color: #c8bfae; font: 500 16px/19px 'Barlow', sans-serif; }
+.co .row { display: flex; align-items: baseline; gap: 8px; }
+.co .item { display: flex; align-items: center; gap: 8px; margin-top: 4px; }
+.co .item img { width: 34px; height: 34px; border-radius: 3px; box-shadow: 0 0 0 1px rgba(160,200,255,.35), 0 2px 6px rgba(0,0,0,.6); background: #111; }
+.co .slots { display: grid; grid-template-columns: repeat(3, 38px); gap: 6px; margin-top: 8px; }
+.co .slots img, .co .slots span { width: 38px; height: 38px; border-radius: 3px; display: block; }
+.co .slots img { box-shadow: 0 0 0 1px rgba(160,200,255,.4), 0 2px 6px rgba(0,0,0,.6); background: #111; }
+.co .slots span { box-shadow: inset 0 0 0 1px rgba(255,255,255,.22); background: rgba(255,255,255,.03); }
+.co .back { position: absolute; inset: -14px -22px -14px -20px; z-index: -1; border-radius: 30px; filter: blur(10px);
+  background: rgba(6,8,12,.74); }
+
+#name { position: absolute; left: 140px; top: 30px; }
+#name .nm { color: #a9cdff; text-shadow: 0 0 18px rgba(90,150,255,.45); }
+#name .ttl { color: #d8cfbd; margin-top: 6px; display: flex; gap: 10px; align-items: center; }
+#name .ttl .sep { width: 4px; height: 4px; border-radius: 50%; background: #6d675d; }
+
+#attrs { position: absolute; left: 140px; top: 150px; }
+#attrs .a { display: flex; align-items: center; gap: 8px; height: 30px; color: #cfc6b4; }
+#attrs .a b { font: 700 23px/26px 'Barlow', sans-serif; color: #f5eee0; width: 30px; }
+#attrs .a .ico { width: 20px; height: 20px; color: #8e877b; }
+#attrs .a.main .ico { color: #8fe39a; }
+#attrs .a.main b { color: #b8f5c0; }
+
+#track { position: absolute; left: 140px; top: 952px; width: 600px; }
+#track .line { position: absolute; left: 0; top: 36px; width: 600px; height: 2px; background: rgba(255,255,255,.14); }
+#track .fill { position: absolute; left: 0; top: 36px; height: 2px; background: linear-gradient(90deg, #5b95f0, #a9cdff); box-shadow: 0 0 8px rgba(120,170,255,.8); }
+#track .tick { position: absolute; top: 33px; width: 1px; height: 8px; background: rgba(255,255,255,.22); }
+#track .node { position: absolute; top: 30px; width: 14px; height: 14px; margin-left: -7px; border-radius: 50%; box-sizing: border-box; }
+#track .node.taken { background: #a9cdff; box-shadow: 0 0 10px rgba(120,170,255,.8); }
+#track .node.wait { background: #ffc455; box-shadow: 0 0 0 4px rgba(255,196,85,.22), 0 0 16px rgba(255,180,60,.95); }
+#track .node.lock { background: #15171a; border: 1px solid rgba(255,255,255,.34); }
+#track .nl { position: absolute; top: 50px; white-space: nowrap; margin-left: -7px; }
+#track .hd { position: absolute; left: 0; top: 0; white-space: nowrap; display: flex; align-items: baseline; gap: 8px; }
+#orders { position: absolute; left: 140px; top: 1036px; display: flex; gap: 22px; align-items: center; }
+#orders .o { display: flex; align-items: center; gap: 8px; color: #e9e1d1; text-shadow: 0 1px 2px #000; }
+#orders .o .c { color: #ffd98a; }
+#orders .o .ico { width: 18px; height: 18px; color: #aaa293; }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+<symbol id="i-a-str" viewBox="0 0 24 24"><path fill="currentColor" d="M7.600 7.400a1.900 1.900 0 0 1 3.600-.6 1.900 1.900 0 0 1 3.600 0 1.900 1.900 0 0 1 3.600.6V14c0 4.300-2.700 7.500-6.700 7.500h-.9c-3.400 0-5.900-2.300-6.300-5.700l-.9-4.100a1.800 1.800 0 0 1 3.400-1.100zM8.200 13.800c1.600-.5 3.300-.3 4.700.8l.9-1.200c-1.900-1.400-4.100-1.700-6.200-1z"/></symbol>
+<symbol id="i-a-agi" viewBox="0 0 24 24"><path fill="currentColor" d="M20.500 2.500C14 3 8.600 6.600 6.300 12.300l-1 2.600 1.800-.8L4 21.500l1.300.5 3.100-7.300 2.600-.3 1.200-1.800-1.900-.2 3.600-1.400 1.500-2.100-2.400.1 3.900-1.900c1.400-1.300 2.600-2.900 3.600-4.600z"/></symbol>
+<symbol id="i-a-int" viewBox="0 0 24 24"><path fill="currentColor" fill-rule="evenodd" d="M12 5c4.600 0 8.300 3.200 10 7-1.700 3.800-5.400 7-10 7s-8.300-3.200-10-7c1.700-3.800 5.400-7 10-7zm0 2.800a4.200 4.200 0 1 0 0 8.400 4.200 4.200 0 0 0 0-8.400zm0 2.200a2 2 0 1 1 0 4 2 2 0 0 1 0-4z"/></symbol>
+<symbol id="i-at-light" viewBox="0 0 24 24"><path fill="currentColor" d="M19.500 2.500l-1 5.500-8 8-2.500-2.500 8-8zM6.800 12.700l4.500 4.500-1.300 1.300-1.200-1.200-3.300 3.300-1.300-1.300 3.300-3.300-1.200-1.200z"/></symbol>
+<symbol id="i-ar-unarmored" viewBox="0 0 24 24"><path fill="currentColor" d="M8.500 3L4 5.500 2.500 10l3 1.300V21h13v-9.700l3-1.300L20 5.500 15.500 3c-.6 1.300-1.900 2.200-3.500 2.200S9.100 4.300 8.500 3z"/></symbol>
+<symbol id="i-ar-light" viewBox="0 0 24 24"><path fill="currentColor" fill-rule="evenodd" d="M8 2.500L4 5v6l2 1v9h12v-9l2-1V5l-4-2.500L12 8zM11.200 10.500v1.400h1.600v-1.400zm0 3.300v1.400h1.600v-1.400zm0 3.300v1.400h1.600v-1.400z"/></symbol>
+<symbol id="i-ar-heavy" viewBox="0 0 24 24"><path fill="currentColor" fill-rule="evenodd" d="M12 2c5 0 8 3.600 8 8.400V21h-5.500v-5.200h-5V21H4V10.400C4 5.600 7 2 12 2zM6.400 10v2.200h4.500V10zm6.700 0v2.200h4.500V10zM11.200 4.200v4.600h1.600V4.200z"/></symbol>
+<symbol id="i-ar-spirit" viewBox="0 0 24 24"><path fill="currentColor" fill-rule="evenodd" d="M12 2.500c4.100 0 7 3.200 7 7.400V21l-2.300-1.800-2.300 1.800-2.400-1.800-2.400 1.800-2.300-1.800L5 21V9.900c0-4.200 2.900-7.400 7-7.400zM9.300 9a1.400 1.800 0 1 0 0 3.600 1.400 1.800 0 0 0 0-3.600zm5.400 0a1.400 1.800 0 1 0 0 3.600 1.400 1.800 0 0 0 0-3.600z"/></symbol>
+<symbol id="i-ar-fortified" viewBox="0 0 24 24"><path fill="currentColor" fill-rule="evenodd" d="M4 3h3v2.500h2.500V3h5v2.500H17V3h3v6l-1.500 1.500V21h-13V10.500L4 9zm6 11.500V21h4v-6.500a2 2 0 0 0-4 0z"/></symbol>
+<symbol id="i-train" viewBox="0 0 24 24"><path fill="currentColor" d="M12 2l8 8h-5v3H9v-3H4zM9 15h6v2.500H9zM9 19.500h6V22H9z"/></symbol>
+<symbol id="i-sell" viewBox="0 0 24 24"><path fill="currentColor" fill-rule="evenodd" d="M12.600 2.500H21v8.400L11.400 20.500a2 2 0 0 1-2.800 0L3.500 15.400a2 2 0 0 1 0-2.800zM17 5.200a1.800 1.800 0 1 0 0 3.600 1.800 1.800 0 0 0 0-3.600z"/></symbol>
+<symbol id="i-focus" viewBox="0 0 24 24"><path fill="currentColor" fill-rule="evenodd" d="M12 3.500a8.500 8.500 0 1 1 0 17 8.500 8.500 0 0 1 0-17zm0 2a6.500 6.500 0 1 0 0 13 6.500 6.500 0 0 0 0-13zM11 1h2v6h-2zM11 17h2v6h-2zM1 11h6v2H1zM17 11h6v2h-6zM12 10a2 2 0 1 1 0 4 2 2 0 0 1 0-4z"/></symbol>
+<symbol id="i-elite" viewBox="0 0 24 24"><path fill="currentColor" d="M2 8l5 3.500L12 3l5 8.500L22 8l-2.500 11h-15zM5 20.500h14V22H5z"/></symbol>
+<symbol id="i-merge" viewBox="0 0 24 24"><g fill="currentColor"><path d="M2 3h5v5H2zM2 10h5v5H2zM2 17h5v5H2z" opacity=".7"/><path d="M8.500 5.200h2.300l4 5.600-4 5.600H8.500l3.400-4.800H8.500v-1.600h3.400z" opacity=".85"/><path d="M15.500 7.500h7v9h-7z"/></g></symbol>
+<symbol id="i-fast" viewBox="0 0 24 24"><path fill="currentColor" d="M2 5l9 7-9 7zM12 5l9 7-9 7z"/></symbol>
+<symbol id="i-arrow" viewBox="0 0 24 24"><path fill="currentColor" d="M3 10.800h13.200L11.400 6l1.700-1.700L20.800 12l-7.700 7.700-1.700-1.700 4.800-4.800H3z"/></symbol>
+<symbol id="i-builder" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round"><circle cx="12" cy="4.800" r="2.600" fill="currentColor" stroke="none"/><path d="M12 8.500v6.300M12 14.800l-3.400 6M12 14.800l3.400 6M12 10.200l-4.200 2.800M12 10.200l3.800-1.200 2.600-3"/></g><path fill="currentColor" d="M18.800 3.300l1.900-1.200.6.900-1.900 1.300z"/></symbol>
+<symbol id="i-hourglass" viewBox="0 0 24 24"><path fill="currentColor" d="M5 2h14v2h-1.500c0 3.700-2.200 6-4 8 1.800 2 4 4.300 4 8H19v2H5v-2h1.500c0-3.700 2.200-6 4-8-1.800-2-4-4.300-4-8H5zm3.600 18h6.800c-.4-2-1.900-3.700-3.400-5.300-1.500 1.600-3 3.300-3.400 5.300z"/></symbol>
+<symbol id="i-up" viewBox="0 0 24 24"><path fill="currentColor" d="M12 4l8 9h-5.200v7H9.200v-7H4z"/></symbol>
+<filter id="grainf"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="7"/><feColorMatrix values="0 0 0 0 .5  0 0 0 0 .5  0 0 0 0 .5  0 0 0 1.2 -.2"/></filter>
+</svg>
+<div id="stage">
+
+  <!-- ====================== GENERAL: in the world ====================== -->
+  <div class="gen" id="world">
+
+    <!-- rift banner of light -->
+    <div id="rift">
+      <div class="bloom"></div>
+      <div class="sheet"></div>
+      <div class="shaft"></div><div class="foot"></div>
+      <i class="mote" style="left:12px;top:140px;opacity:.8"></i><i class="mote" style="left:20px;top:112px;opacity:.6"></i><i class="mote" style="left:13px;top:74px;opacity:.5"></i><i class="mote" style="left:21px;top:36px;opacity:.35"></i>
+      <div class="wave"><span class="t19 b5">Wave</span> <span class="t44 b7">5</span><span class="t19 b5"> / 25</span></div>
+      <div class="elite"><img src="kit/enemies/rift-knight.webp" alt=""><span class="t19">Rift Knight, elite</span></div>
+      <div class="pack t16 b5">14 Rift slimes, 8 swarmlings</div>
+    </div>
+
+    <!-- Ward: pips on the compass rim and numerals on its face, projected onto the ground -->
+    <svg id="ward" class="ground" viewBox="0 0 400 400">
+      <defs>
+        <filter id="wglow" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="4" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+      </defs>
+      <circle cx="200" cy="200" r="191" fill="none" stroke="rgba(6,12,18,.82)" stroke-width="20"/>
+      <g id="pips" filter="url(#wglow)"></g>
+    </svg>
+    <div id="wardnum" class="ground"><span class="n t44 b7">18</span><span class="d t23 b5"> / 20</span></div>
+
+    <!-- Builder -->
+    <div id="builder"><span class="key">B</span><span class="t19">Builder</span><span class="t19 b5 st">idle</span></div>
+
+    <!-- key plates set into the ground -->
+    <div id="armoury" class="ground plate forge">
+      <span class="glyph">I</span>
+      <div class="what"><span class="t19">Armoury</span><span class="t19 b5">Merge ready, 4 stored</span></div>
+    </div>
+    <div id="portal" class="ground plate void">
+      <span class="glyph">P</span>
+      <div class="what"><span class="t19">Portal</span><span class="t19 b5">Contracts 2 / 5</span></div>
+    </div>
+  </div>
+
+  <!-- pad levels: stay in both states -->
+  <div id="pads"></div>
+
+  <!-- Tavern sign: stays in both states (orders cost gold) -->
+  <div id="tavern">
+    <div class="arm"></div>
+    <div class="chain" style="left:22px"></div>
+    <div class="chain" style="left:118px"></div>
+    <div class="plank">
+      <div class="coin"></div>
+      <div class="gold t30 b7">145</div>
+      <span class="key tk">T</span>
+      <div class="cmd t16 b5">Command 6 / 6</div>
+    </div>
+  </div>
+
+  <!-- ====================== GENERAL: screen edge ====================== -->
+  <div class="gen">
+    <div id="start">
+      <div class="go"><span class="key" style="min-width:58px">Space</span><span class="lbl t30 b7">Start wave 5</span></div>
+      <div class="row">
+        <div class="next t16 b5">Then 6, 7. Boss at 10</div>
+        <div class="speed"><svg class="ico" style="width:18px;height:18px;color:#9d958a;align-self:center"><use href="#i-fast"/></svg><span class="on">1x</span><span>2x</span><span>3x</span></div>
+      </div>
+    </div>
+    <div id="esc"><span class="key">Esc</span><span class="t16 b5">Menu</span></div>
+  </div>
+
+  <!-- ====================== HERO STATE ====================== -->
+  <div class="herolayer">
+    <div id="scrim"></div>
+    <svg id="grain" viewBox="0 0 820 1080" preserveAspectRatio="none"><rect width="820" height="1080" filter="url(#grainf)"/></svg>
+    <div id="halo"></div>
+    <img id="kaede" src="kit/heroes/kaede.webp" alt="">
+    <svg id="leaders" width="1920" height="1080" viewBox="0 0 1920 1080"></svg>
+    <div id="kbadge" class="ground padlv tier-blue">6</div>
+
+    <div id="name">
+      <div class="nm t44 b7">Kaede Ashwind</div>
+      <div class="ttl t19 b5"><span>Blade Dancer</span><span class="sep"></span><span><svg class="ico"><use href="#i-at-light"/></svg> Light attack</span></div>
+    </div>
+
+    <div id="attrs">
+      <div class="a"><svg class="ico"><use href="#i-a-str"/></svg><b>9</b><span class="t16 b5">Strength</span></div>
+      <div class="a main"><svg class="ico"><use href="#i-a-agi"/></svg><b>24</b><span class="t16 b5">Agility, main</span></div>
+      <div class="a"><svg class="ico"><use href="#i-a-int"/></svg><b>8</b><span class="t16 b5">Intelligence</span></div>
+    </div>
+
+    <!-- callouts (positions are the text blocks; leaders drawn in script) -->
+    <div class="co" id="co-eyes" style="left:642px;top:150px">
+      <div class="back"></div>
+      <div class="row"><span class="lab">Range</span><span class="val t23 b7">1.6</span></div>
+      <div class="row"><span class="lab">Crit</span><span class="val t23 b7">18%</span><span class="sub">x1.8</span></div>
+    </div>
+
+    <div class="co" id="co-wind" style="left:860px;top:128px">
+      <div class="back"></div>
+      <div class="row"><span class="val t19 b7" style="color:#bfe6ff">Wind Slash</span><span class="sub">active</span></div>
+      <div class="row"><span class="sub">5 s, 20 mana</span></div>
+      <div class="row"><span class="lab">Ability power</span><span class="val t19 b7">12</span></div>
+    </div>
+
+    <div class="co" id="co-mana" style="left:140px;top:330px">
+      <div class="row"><span class="lab">Mana</span><span class="val t23 b7" style="color:#bcd9ff">34</span><span class="sub">/ 60</span></div>
+      <div style="width:150px;height:2px;margin-top:5px;background:rgba(120,150,200,.2)"><div style="width:57%;height:2px;background:#79b4ff;box-shadow:0 0 6px #79b4ff"></div></div>
+      <div class="row" style="margin-top:4px"><span class="sub">1.4 a second</span></div>
+    </div>
+
+    <div class="co" id="co-gloves" style="left:140px;top:452px">
+      <div class="row"><span class="lab">Attacks / s</span><span class="val t23 b7">1.32</span></div>
+      <div class="item"><img src="kit/items/hunting-gloves.webp" alt=""><span class="t16 b5" style="color:#9fd0ff">Hunting Gloves</span></div>
+    </div>
+
+    <div class="co" id="co-items" style="left:140px;top:596px">
+      <div class="row"><span class="lab">Items</span><span class="val t19 b7">3 / 6</span></div>
+      <div class="slots">
+        <img src="kit/items/whetstone.webp" alt=""><img src="kit/items/whetstone.webp" alt=""><img src="kit/items/hunting-gloves.webp" alt="">
+        <span></span><span></span><span></span>
+      </div>
+    </div>
+
+    <div class="co" id="co-blade" style="left:720px;top:790px">
+      <div class="back"></div>
+      <div class="row"><span class="lab">Damage</span><span class="val t30 b7">41</span><span class="sub" style="color:#9fd0ff">+16 items</span></div>
+      <div class="item"><img src="kit/items/whetstone.webp" alt=""><img src="kit/items/whetstone.webp" alt=""><span class="t16 b5" style="color:#c8bfae">Whetstone x2</span></div>
+      <div class="row" style="margin-top:8px"><span class="lab">Against armour</span></div>
+      <div class="row" style="margin-top:3px;gap:12px" id="armour"></div>
+      <div class="row" style="margin-top:6px"><span class="lab">Stun power</span><span class="val t19 b7">4%</span><span class="lab" style="margin-left:8px">This wave</span><span class="val t19 b7" style="color:#ffd98a">1,240</span><span class="sub">top</span></div>
+    </div>
+
+    <div id="track">
+      <div class="hd"><span class="t23 b7" style="color:#a9cdff">Level 6</span><span class="t16 b5 dim">of 15</span><span class="t16 b5" style="color:#c8bfae;margin-left:10px">XP 380 / 600</span></div>
+      <div class="line"></div>
+      <div class="fill" id="xpfill"></div>
+      <div id="ticks"></div>
+    </div>
+
+    <div id="orders">
+      <div class="o"><span class="key">L</span><span class="t16">Train</span><span class="t16 c">40</span></div>
+      <div class="o"><span class="key">M</span><span class="t16">Move</span><span class="t16 c">10</span></div>
+      <div class="o"><svg class="ico"><use href="#i-focus"/></svg><span class="t16">Focus</span></div>
+      <div class="o"><span class="t16">Bench</span></div>
+      <div class="o"><svg class="ico"><use href="#i-sell"/></svg><span class="t16">Sell</span><span class="t16 c">+25</span></div>
+    </div>
+  </div>
+
+  <!-- ====================== screen edge: hero column (both states) ====================== -->
+  <div id="roster"></div>
+
+  <div id="toggle">H toggles state</div>
+</div>
+
+<script>
+// ---------- stage scaling ----------
+const stage = document.getElementById('stage');
+function fit() {
+  const s = Math.min(innerWidth / 1920, innerHeight / 1080);
+  stage.style.transform = `translate(${(innerWidth - 1920 * s) / 2}px, ${(innerHeight - 1080 * s) / 2}px) scale(${s})`;
+}
+addEventListener('resize', fit); fit();
+function applyHash() { document.body.classList.toggle('hero', location.hash === '#hero'); }
+addEventListener('hashchange', applyHash); applyHash();
+addEventListener('keydown', (e) => { if (e.key === 'h' || e.key === 'H') location.hash = location.hash === '#hero' ? '' : '#hero'; });
+
+// ---------- projection onto the ground plane ----------
+const VP = [980, -1950];
+function adj(m) { return [m[4]*m[8]-m[5]*m[7], m[2]*m[7]-m[1]*m[8], m[1]*m[5]-m[2]*m[4], m[5]*m[6]-m[3]*m[8], m[0]*m[8]-m[2]*m[6], m[2]*m[3]-m[0]*m[5], m[3]*m[7]-m[4]*m[6], m[1]*m[6]-m[0]*m[7], m[0]*m[4]-m[1]*m[3]]; }
+function mm(a, b) { const c = Array(9); for (let i = 0; i < 3; i++) for (let j = 0; j < 3; j++) { let s = 0; for (let k = 0; k < 3; k++) s += a[3*i+k]*b[3*k+j]; c[3*i+j] = s; } return c; }
+function mv(m, v) { return [m[0]*v[0]+m[1]*v[1]+m[2]*v[2], m[3]*v[0]+m[4]*v[1]+m[5]*v[2], m[6]*v[0]+m[7]*v[1]+m[8]*v[2]]; }
+function basis(p) { const m = [p[0][0], p[1][0], p[2][0], p[0][1], p[1][1], p[2][1], 1, 1, 1]; const v = mv(adj(m), [p[3][0], p[3][1], 1]); return mm(m, [v[0],0,0, 0,v[1],0, 0,0,v[2]]); }
+function quad(el, tl, tr, bl, br, w, h) {
+  w = w || el.offsetWidth; h = h || el.offsetHeight;
+  const s = basis([[0,0],[w,0],[0,h],[w,h]]), d = basis([tl, tr, bl, br]);
+  let t = mm(d, adj(s)); t = t.map((x) => x / t[8]);
+  el.style.transform = `matrix3d(${[t[0],t[3],0,t[6], t[1],t[4],0,t[7], 0,0,1,0, t[2],t[5],0,t[8]].join(',')})`;
+}
+// a rectangle lying on the ground, centred at (cx, cy) on screen, w wide there, h deep on screen
+function groundPts(cx, cy, w, h) {
+  const k = (y) => (y - VP[1]) / (cy - VP[1]);
+  const x = (x0, y) => VP[0] + (x0 - VP[0]) * k(y);
+  const yt = cy - h / 2, yb = cy + h / 2;
+  return [[x(cx - w/2, yt), yt], [x(cx + w/2, yt), yt], [x(cx - w/2, yb), yb], [x(cx + w/2, yb), yb]];
+}
+function lay(el, cx, cy, squash, ww, hh) {
+  const w = ww || el.offsetWidth, h = hh || el.offsetHeight;
+  const p = groundPts(cx, cy, w, h * squash);
+  quad(el, p[0], p[1], p[2], p[3], w, h);
+}
+
+// ---------- Ward ----------
+(function () {
+  const g = document.getElementById('pips'); const N = 20, lit = 18, r = 191; let html = '';
+  for (let i = 0; i < N; i++) {
+    const a0 = (-90 + i * 18 + 2.2) * Math.PI / 180, a1 = (-90 + (i + 1) * 18 - 2.2) * Math.PI / 180;
+    const p0 = [200 + r * Math.cos(a0), 200 + r * Math.sin(a0)], p1 = [200 + r * Math.cos(a1), 200 + r * Math.sin(a1)];
+    const on = i < lit;
+    html += `<path d="M${p0[0].toFixed(1)} ${p0[1].toFixed(1)} A${r} ${r} 0 0 1 ${p1[0].toFixed(1)} ${p1[1].toFixed(1)}" stroke="${on ? '#8ff0ff' : '#5a2a2a'}" stroke-width="${on ? 9 : 7}" fill="none" stroke-linecap="round" opacity="${on ? 1 : .9}"/>`;
+  }
+  g.innerHTML = html;
+  const w = document.getElementById('ward');
+  const p = groundPts(1515, 728, 196, 173);
+  quad(w, p[0], p[1], p[2], p[3], 400, 400);
+  lay(document.getElementById('wardnum'), 1515, 772, 0.8);
+})();
+
+// ---------- plates ----------
+{ const a = document.getElementById('armoury'); lay(a, 473 + a.offsetWidth / 2, 1006, 0.84); }
+{ const a = document.getElementById('portal'); lay(a, 1119 - a.offsetWidth / 2, 1006, 0.84); }
+
+// ---------- pads ----------
+const PADS = [ // [cx, cy] near the pad's front right corner, level, tier
+  [560, 336, 3, 'green'], [1152, 272, 3, 'green'], [1320, 326, 3, 'green'],
+  [890, 478, 6, 'blue'], [1182, 548, 4, 'green'], [802, 630, 3, 'green'],
+];
+const pads = document.getElementById('pads');
+for (const [x, y, lv, tier] of PADS) {
+  const d = document.createElement('div'); d.className = 'ground padlv tier-' + tier; d.textContent = lv; pads.appendChild(d);
+  lay(d, x, y, 0.82, 40, 40);
+}
+
+// ---------- hero column ----------
+const HEROES = [
+  ['kaede', 'F1', 6, 'blue', 34/60, true, -25, -58],
+  ['juno', 'F2', 3, 'green', 20/40, false, -13, -62],
+  ['lysa', 'F3', 3, 'green', 55/90, false, -31, -78],
+  ['brann', 'F4', 4, 'green', 10/30, false, -21, -54],
+  ['hilde', 'F5', 3, 'green', 18/35, false, -25, -50],
+  ['orrin', 'F6', 3, 'green', 70/80, false, -29, -66],
+];
+const roster = document.getElementById('roster');
+function drawRoster() { roster.innerHTML = ''; const sel = document.body.classList.contains('hero');
+for (const [id, fk, lv, tier, mana, tal, ox, oy] of HEROES) {
+  const row = document.createElement('div'); row.className = 'hr' + (sel && id === 'kaede' ? ' sel' : '');
+  const rimCol = tier === 'blue' ? 'rgba(140,195,255,.75)' : 'rgba(143,227,154,.55)';
+  row.innerHTML = `<div class="face"><img src="kit/heroes/${id}-head.webp" style="left:${ox}px;top:${oy}px" alt=""></div>
+    <svg class="rim" viewBox="0 0 74 56"><polygon points="10.5,.5 73.5,.5 63.5,55.5 .5,55.5" fill="none" stroke="${rimCol}" stroke-width="${sel && id==='kaede' ? 1.6 : 1}"/></svg>
+    <div class="lv"><b class="tier-${tier}">${lv}</b></div><div class="fk">${fk}</div>
+    <div class="mana"><i style="width:${(mana*100).toFixed(0)}%"></i></div>${tal ? '<div class="tal"></div>' : ''}`;
+  roster.appendChild(row);
+} }
+drawRoster(); addEventListener('hashchange', drawRoster);
+
+// ---------- hero state: track, armour, leaders ----------
+(function () {
+  const T = document.getElementById('ticks'); const W = 600; const X = (lv) => (lv - 1) / 14 * W;
+  let h = '';
+  for (let l = 1; l <= 15; l++) h += `<div class="tick" style="left:${X(l)}px"></div>`;
+  const nodes = [[1, 'taken', 'Bleeding Edge', '#a9cdff'], [4, 'wait', 'Pick 1 of 3', '#ffd27a'], [8, 'lock', 'Level 8', '#8f887c'], [12, 'lock', 'Level 12', '#8f887c']];
+  for (const [l, k, t, c] of nodes) {
+    h += `<div class="node ${k}" style="left:${X(l)}px"></div><div class="nl t16 b5" style="left:${X(l)}px;color:${c}">${t}</div>`;
+  }
+  T.innerHTML = h;
+  document.getElementById('xpfill').style.width = X(6 + 380 / 600) + 'px';
+
+  const A = [['unarmored', 'Unarmoured', '100', '#d8cfbd'], ['light', 'Light', '125', '#b8f5c0'], ['heavy', 'Heavy', '75', '#ffb39a'], ['spirit', 'Spirit', '100', '#d8cfbd'], ['fortified', 'Fortified', '50', '#ff9a8a']];
+  document.getElementById('armour').innerHTML = A.map(([i, n, v, c]) =>
+    `<span style="display:flex;align-items:center;gap:3px;color:${c}" title="${n}"><svg class="ico" style="width:18px;height:18px;color:#8e877b"><use href="#i-ar-${i}"/></svg><span class="t16 b7">${v}%</span></span>`).join('');
+
+  // leader lines: [anchor, ...elbows, end]
+  const L = [
+    [[520, 282], [606, 282], [638, 214]],          // eyes -> range, crit
+    [[740, 356], [846, 250], [846, 214]],          // hair in the wind -> Wind Slash
+    [[402, 383], [372, 362], [296, 362]],          // raised hand -> mana (joins the mana line)
+    [[317, 498], [298, 498]],                      // bracer -> attack speed, gloves
+    [[614, 824], [706, 824]],                      // sheathed blade -> damage
+    [[596, 410], [772, 410], [814, 452]],          // pauldron -> her pad on the field
+  ];
+  const svg = document.getElementById('leaders'); let s = '';
+  for (const pts of L) {
+    const d = 'M' + pts.map((p) => p.join(' ')).join(' L');
+    s += `<path class="glow" d="${d}"/><path d="${d}"/><circle class="ring" cx="${pts[0][0]}" cy="${pts[0][1]}" r="4.5"/><circle class="dot" cx="${pts[0][0]}" cy="${pts[0][1]}" r="1.6"/>`;
+  }
+  // pad marker on the field
+  s += `<ellipse cx="862" cy="452" rx="48" ry="40" fill="none" stroke="#a9cdff" stroke-width="1.4" opacity=".9"/>`;
+  svg.innerHTML = s;
+  lay(document.getElementById('kbadge'), 890, 478, 0.82, 40, 40);
+})();
+</script>
+</body>
+</html>

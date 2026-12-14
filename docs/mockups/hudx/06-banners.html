@@ -1,0 +1,643 @@
+<!DOCTYPE html>
+<!--
+  06 Silk banners (hudx round, 2026-12-14)
+
+  Idea: the HUD is cloth hung over the world. A thin dark rod runs along the top-left edge; each hero on the
+  field is a narrow pennant of dyed silk hanging from it, side by side (F1 to F6, a tiny tag on each sleeve).
+  - Her head sits in an embroidered roundel; the satin-stitch ring is her level tier colour (blue 6-8, green 3-5).
+  - Her level is stitched on a dark patch under it; her name runs down a darker woven centre stripe.
+  - The right-hand hem thread is her mana: bright stitches for what she has, dull thread for the rest.
+  - The swallowtail's length is her XP toward the next level; a faint dashed outline marks the full tail.
+  - A waiting talent: the pennant hangs askew and sways, its left hem and roundel are re-stitched in gold
+    thread, and a glint runs down the gold.
+  - Top right: a short cord with three hanging tags (gold, Ward, wave). Bottom centre: one woven ribbon as the
+    console, with Start wave as a gold brocade insert, the brightest thing on screen.
+  - #hero: Kaede's pennant unfurls down the left side into a long sheet: her figure printed into the silk,
+    then a darker woven band carries stats, armour, items, talents and orders in plain Barlow. The other five
+    pennants roll up short on the rod beside it. The console and the cord tags hide; her gold sits by the orders.
+  Cloth is SVG: dyed base, fold shading in the dye's own sheen colour, feTurbulence warp and weft, a faint
+  displacement so edges are not ruler-straight, and a soft cast shadow on the world.
+  Data note: the README gives XP only for Kaede (380 / 600); the other heroes' XP fractions are invented.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Riftward HUD 06 - Silk banners</title>
+<style>
+@font-face { font-family: 'Barlow'; font-weight: 500; src: url(kit/fonts/barlow-latin-500-normal.woff2) format('woff2'); }
+@font-face { font-family: 'Barlow'; font-weight: 600; src: url(kit/fonts/barlow-latin-600-normal.woff2) format('woff2'); }
+@font-face { font-family: 'Barlow'; font-weight: 700; src: url(kit/fonts/barlow-latin-700-normal.woff2) format('woff2'); }
+@font-face { font-family: 'Barlow Condensed'; font-weight: 600; src: url(kit/fonts/barlow-condensed-latin-600-normal.woff2) format('woff2'); }
+
+html, body { margin: 0; height: 100%; background: #000; overflow: hidden; }
+#stage {
+  position: absolute; left: 50%; top: 50%; width: 1920px; height: 1080px; margin: -540px 0 0 -960px;
+  background: #111 url(kit/bg/prep.webp) center / cover no-repeat; overflow: hidden;
+  font-family: 'Barlow', sans-serif; font-weight: 500; font-variant-numeric: tabular-nums; color: #efe6d2;
+  -webkit-font-smoothing: antialiased;
+}
+body.hero #stage { background-image: url(kit/bg/hero.webp); }
+svg { overflow: visible; }
+.abs { position: absolute; }
+
+/* a faint shade under the cloth so it sits on the world */
+#seat { left: 0; top: 0; width: 520px; height: 380px; pointer-events: none;
+  background: radial-gradient(ellipse 420px 300px at 120px 70px, rgba(4,8,6,.38), rgba(4,8,6,0) 75%); }
+body.hero #seat { width: 520px; height: 1080px;
+  background: linear-gradient(90deg, rgba(3,6,5,.42) 0, rgba(3,6,5,.22) 380px, rgba(3,6,5,0) 500px); }
+body.hero .tag, body.hero #cord { display: none; }
+
+/* ---------- rod and pennants ---------- */
+#rod { left: 0; top: 0; }
+.pennant { position: absolute; top: 0; width: 54px; height: 300px;
+  filter: drop-shadow(9px 13px 7px rgba(0,0,0,.55)) drop-shadow(1px 2px 1px rgba(0,0,0,.5)); }
+.pennant svg { display: block; }
+.sway { transform-box: view-box; transform-origin: 27px 12px; }
+.waiting .sway { animation: sway 3.4s ease-in-out infinite alternate; transform: rotate(2.6deg); }
+@keyframes sway { 0% { transform: rotate(2deg) skewX(0.6deg); } 100% { transform: rotate(3.4deg) skewX(-1deg); } }
+.glint { animation: glint 2.6s linear infinite; }
+@keyframes glint { 0% { stroke-dashoffset: 40; } 100% { stroke-dashoffset: -320; } }
+
+body.hero .pennant.k-kaede { display: none; }
+
+/* ---------- top-right cord and tags ---------- */
+#cord { left: 1440px; top: 0; }
+.tag { position: absolute; height: 44px; padding: 0 14px 0 12px; display: flex; align-items: center; gap: 8px;
+  transform-origin: 50% -10px; white-space: nowrap;
+  filter: drop-shadow(5px 8px 5px rgba(0,0,0,.5)); }
+.tag .cloth { position: absolute; left: 0; top: 0; width: 100%; height: 100%; z-index: -1; }
+.tag .num { font-family: 'Barlow'; font-weight: 700; font-size: 23px; line-height: 1; color: #f7efdc; }
+.tag .lab { font-size: 16px; font-weight: 600; color: #c9bfa6; line-height: 1; }
+.tag svg.ic { width: 20px; height: 20px; flex: none; }
+.coin { width: 16px; height: 16px; border-radius: 50%; flex: none;
+  background: radial-gradient(circle at 35% 30%, #fff0b8 0 12%, #e9bd57 30%, #a87622 75%, #6d4812 100%);
+  box-shadow: 0 0 0 1px rgba(30,20,4,.8), 0 0 6px rgba(240,190,80,.35); }
+
+/* ---------- console ribbon ---------- */
+#console { left: 488px; top: 1024px; width: 944px; height: 48px;
+  filter: drop-shadow(6px 9px 6px rgba(0,0,0,.55)); }
+#console .cloth { position: absolute; left: 0; top: 0; }
+#console .row { position: absolute; left: 30px; top: 0; height: 48px; display: flex; align-items: center; }
+.seg { display: flex; align-items: center; gap: 7px; padding: 0 11px; height: 48px; font-size: 19px; font-weight: 600;
+  color: #e8dfca; white-space: nowrap; position: relative; }
+.seg + .seg::before { content: ''; position: absolute; left: 0; top: 13px; bottom: 13px; width: 0;
+  border-left: 1px dashed rgba(220,200,160,.28); }
+.seg .sub { font-size: 16px; font-weight: 500; color: #a99f8a; }
+.seg .val { font-size: 19px; font-weight: 600; color: #f4ecd8; }
+.key { display: inline-flex; align-items: center; justify-content: center; min-width: 22px; height: 22px; padding: 0 4px;
+  box-sizing: border-box; font-family: 'Barlow Condensed'; font-weight: 600; font-size: 16px; line-height: 1;
+  color: #d9cfb8; border: 1px solid rgba(214,196,150,.42); border-radius: 3px; background: rgba(0,0,0,.35); }
+.seg .ic { width: 20px; height: 20px; color: #cdbf9f; flex: none; }
+.start { position: relative; z-index: 0; isolation: isolate; height: 58px; margin: 0 6px; padding: 0 22px; display: flex; align-items: center; gap: 10px;
+  color: #1d1406; font-size: 19px; font-weight: 700; white-space: nowrap; }
+.start .cloth { position: absolute; left: 0; top: 0; width: 100%; height: 100%; z-index: -1; }
+.start .key { color: #2a1c06; border-color: rgba(50,32,6,.55); background: rgba(255,236,180,.28); }
+.start .ic { width: 20px; height: 20px; color: #6a1d0c; }
+.start .then { font-size: 16px; font-weight: 600; color: #2a1a04; }
+body.hero #console { display: none; }
+
+/* ---------- hero sheet ---------- */
+#sheet { left: 10px; top: 0; width: 476px; height: 1068px; display: none;
+  filter: drop-shadow(10px 14px 9px rgba(0,0,0,.55)) drop-shadow(1px 2px 1px rgba(0,0,0,.5)); }
+body.hero #sheet { display: block; }
+#sheet > svg { position: absolute; left: 0; top: 0; }
+#sheet .ov { position: absolute; }
+.h-name { left: 26px; top: 44px; font-size: 30px; font-weight: 700; color: #a9c8ff; line-height: 1; }
+.h-title { left: 27px; top: 84px; font-size: 19px; font-weight: 600; color: #e6dcc4; line-height: 1; }
+.h-lv { left: 26px; top: 122px; display: flex; align-items: flex-end; gap: 8px; }
+.h-lv .n { font-family: 'Barlow Condensed'; font-weight: 600; font-size: 44px; line-height: .8; color: #f8f0dc; }
+.h-lv .t { font-size: 16px; font-weight: 600; color: #c3b89f; line-height: 1.1; }
+.thread { left: 26px; width: 170px; }
+.thread .lbl { display: flex; justify-content: space-between; font-size: 16px; font-weight: 600; color: #c3b89f; line-height: 1; }
+.thread .lbl b { font-weight: 600; color: #f4ecd8; }
+.thread svg { display: block; margin-top: 6px; }
+.attrs { left: 26px; top: 266px; display: grid; grid-template-columns: 22px auto 30px; column-gap: 8px; row-gap: 6px;
+  align-items: center; font-size: 16px; font-weight: 600; color: #c3b89f; }
+.attrs svg { width: 20px; height: 20px; color: #c9bc9c; }
+.attrs .v { font-size: 19px; color: #f4ecd8; text-align: right; }
+.attrs .main, .attrs .main + .v { color: #ffe3a0; }
+.attrs .mainic { color: #ffd77a; }
+.atk { left: 26px; top: 374px; display: flex; align-items: center; gap: 8px; font-size: 16px; font-weight: 600; color: #c3b89f; }
+.atk svg { width: 20px; height: 20px; color: #e8e8f0; }
+.atk b { color: #f4ecd8; font-weight: 600; }
+
+.band { left: 22px; width: 432px; }
+.cap { font-size: 16px; font-weight: 600; color: #9d9480; line-height: 1; margin-bottom: 8px; display: flex; justify-content: space-between; }
+.cap b { color: #c9bfa6; font-weight: 600; }
+.stats { top: 500px; display: grid; grid-template-columns: 1fr 1fr; column-gap: 30px; row-gap: 0; }
+.stat { display: flex; justify-content: space-between; align-items: baseline; height: 27px; border-bottom: 1px dashed rgba(210,195,160,.14);
+  font-size: 16px; font-weight: 600; color: #b3a990; }
+.stat b { font-size: 19px; font-weight: 600; color: #f6eedb; }
+.stat i { font-style: normal; font-size: 16px; color: #8fdc9c; margin-left: 5px; font-weight: 600; }
+.stat .top { color: #ffd77a; }
+.armour { top: 622px; }
+.armour .cells { display: flex; justify-content: space-between; padding: 0 4px; }
+.ac { display: flex; align-items: center; gap: 6px; height: 28px; font-size: 19px; font-weight: 600; color: #efe6d2; }
+.ac svg { width: 18px; height: 18px; color: #a39a86; }
+.ac.up { color: #9fe3a6; } .ac.dn { color: #f2a08a; } .ac.dn2 { color: #ff8a70; }
+.items { top: 688px; }
+.items .slots { display: grid; grid-template-columns: repeat(6, 64px); justify-content: space-between; }
+/* sewn pockets: a darker patch, shadowed under its lip, a running stitch inside the edge */
+.slot { width: 64px; height: 64px; position: relative; box-sizing: border-box;
+  background: linear-gradient(180deg, rgba(0,0,0,.5), rgba(0,0,0,.28) 30%, rgba(255,255,255,.03));
+  box-shadow: inset 0 5px 7px rgba(0,0,0,.65), inset 0 -1px 0 rgba(255,255,255,.07);
+  outline: 1px dashed rgba(214,196,150,.32); outline-offset: -3px; }
+.slot img { position: absolute; left: 7px; top: 8px; width: 50px; height: 50px; box-shadow: 0 2px 4px rgba(0,0,0,.6); }
+.slot.full { outline-color: rgba(226,212,178,.6); }
+.talents { top: 790px; }
+.talents .tl { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; position: relative; }
+.talents .tl::before { content: ''; position: absolute; left: -22px; right: -22px; top: 28px; border-top: 1.5px dashed rgba(201,168,92,.45); }
+/* embroidered patches sewn on one thread */
+.tc { height: 56px; box-sizing: border-box; padding: 7px 10px; position: relative;
+  background: linear-gradient(180deg, #1d2622, #141b18); box-shadow: 0 3px 5px rgba(0,0,0,.55), inset 0 1px 0 rgba(255,255,255,.06);
+  outline: 1px dashed rgba(214,196,150,.38); outline-offset: -4px; }
+.tc .lv { font-size: 16px; font-weight: 600; color: #a49a80; line-height: 1; }
+.tc .nm { font-family: 'Barlow Condensed'; font-weight: 600; font-size: 19px; color: #f1e8d4; line-height: 1; margin-top: 7px; white-space: nowrap; }
+.tc.gold { background: linear-gradient(180deg, #5a4214, #3a2a0c); outline: 1.5px dashed rgba(255,220,130,.95); outline-offset: -4px;
+  box-shadow: 0 3px 5px rgba(0,0,0,.55), 0 0 16px rgba(255,200,90,.32), inset 0 0 0 2px rgba(255,210,110,.35); }
+.tc.gold .lv { color: #ffd98a; } .tc.gold .nm { color: #fff0c8; }
+.tc.lock { background: linear-gradient(180deg, #151b18, #101512); }
+.tc.lock .lv, .tc.lock .nm { color: #7d7663; }
+.pick { margin-top: 8px; font-size: 16px; font-weight: 600; color: #d4b46a; height: 20px; line-height: 20px; white-space: nowrap; }
+.pick b { color: #ffe2a0; font-weight: 600; }
+.active { margin-top: 4px; display: flex; align-items: center; gap: 10px; font-size: 16px; font-weight: 600; color: #a99f88; height: 24px; }
+.active b { font-size: 19px; color: #f1e8d4; font-weight: 600; }
+.active .purse { margin-left: auto; display: flex; align-items: center; gap: 7px; }
+.active .purse b { font-weight: 700; }
+/* orders: woven tags hung on a thread along the band's foot */
+.orders { top: 914px; display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; }
+.orders::before { content: ''; position: absolute; left: -22px; right: -22px; top: 2px; height: 0; border-top: 2px solid #2a1f14;
+  box-shadow: 0 1px 0 rgba(201,168,92,.35); }
+.ord { height: 50px; margin-top: 10px; box-sizing: border-box; padding: 0 10px; white-space: nowrap; display: flex; flex-direction: column; justify-content: center; gap: 5px;
+  position: relative; z-index: 0; isolation: isolate; filter: drop-shadow(3px 5px 3px rgba(0,0,0,.6)); }
+.ord .cloth { position: absolute; left: 0; top: 0; width: 100%; height: 100%; z-index: -1; }
+.ord .top { display: flex; align-items: center; justify-content: space-between; font-size: 19px; font-weight: 600; color: #f4ecd8; line-height: 1; }
+.ord .bot { font-size: 16px; font-weight: 600; color: #c4b9a0; line-height: 1; }
+.ord .key { min-width: 20px; height: 20px; }
+.ord.train .bot { color: #b4f0bc; }
+.ord.sell .bot { color: #f0c49a; }
+
+#hint { position: absolute; left: 50%; top: 4px; transform: translateX(-50%); font: 500 11px 'Barlow', sans-serif; color: rgba(200,200,200,.55); }
+</style>
+</head>
+<body>
+<div id="stage">
+  <svg width="0" height="0" style="position:absolute">
+    <defs>
+      <!-- warp and weft: two stretched noises, the darker crossings become alpha -->
+      <filter id="weave" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
+        <feTurbulence type="fractalNoise" baseFrequency="0.9 0.035" numOctaves="2" seed="4" result="warp"/>
+        <feTurbulence type="fractalNoise" baseFrequency="0.035 0.75" numOctaves="2" seed="9" result="weft"/>
+        <feComposite in="warp" in2="weft" operator="arithmetic" k2="0.55" k3="0.55" k4="-0.05" result="mix"/>
+        <feColorMatrix in="mix" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  -2.2 0 0 0 1.25" result="a"/>
+        <feComposite in="a" in2="SourceAlpha" operator="in"/>
+      </filter>
+      <!-- light threads catching the sheen -->
+      <filter id="weaveLight" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
+        <feTurbulence type="fractalNoise" baseFrequency="1.1 0.05" numOctaves="1" seed="2" result="n"/>
+        <feColorMatrix in="n" type="matrix" values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  2.4 0 0 0 -1.35" result="a"/>
+        <feComposite in="a" in2="SourceAlpha" operator="in"/>
+      </filter>
+      <!-- cloth hangs a little out of true -->
+      <filter id="cloth" x="-10%" y="-2%" width="120%" height="104%">
+        <feTurbulence type="fractalNoise" baseFrequency="0.012 0.03" numOctaves="2" seed="7" result="d"/>
+        <feDisplacementMap in="SourceGraphic" in2="d" scale="3.2" xChannelSelector="R" yChannelSelector="G"/>
+      </filter>
+      <filter id="clothBig" x="-5%" y="-2%" width="110%" height="104%">
+        <feTurbulence type="fractalNoise" baseFrequency="0.006 0.012" numOctaves="2" seed="11" result="d"/>
+        <feDisplacementMap in="SourceGraphic" in2="d" scale="7" xChannelSelector="R" yChannelSelector="G"/>
+      </filter>
+      <filter id="glow" filterUnits="userSpaceOnUse" x="-40" y="-40" width="1100" height="1200">
+        <feGaussianBlur stdDeviation="1.6" result="b"/>
+        <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+      </filter>
+      <radialGradient id="spark"><stop offset="0" stop-color="#fffbe8"/><stop offset=".35" stop-color="#ffd76e" stop-opacity=".7"/><stop offset="1" stop-color="#ffb43c" stop-opacity="0"/></radialGradient>
+      <filter id="soft" filterUnits="userSpaceOnUse" x="-40" y="-40" width="1100" height="1200"><feGaussianBlur stdDeviation="1.2"/></filter>
+      <symbol id="i-fort" viewBox="0 0 24 24"><path fill="currentColor" d="M3 22V9h3v3h2.500V9h3v3h3V9h3v3H20V9h1v13h-7v-5a2 2 0 0 0-4 0v5z"/></symbol>
+      <symbol id="i-elite" viewBox="0 0 24 24"><path fill="currentColor" d="M2 8l5 3.500L12 3l5 8.500L22 8l-2.500 11h-15zM5 20.500h14V22H5z"/></symbol>
+      <symbol id="i-a-str" viewBox="0 0 24 24"><path fill="currentColor" d="M7.600 7.400a1.900 1.900 0 0 1 3.600-.6 1.900 1.900 0 0 1 3.600 0 1.900 1.900 0 0 1 3.600.6V14c0 4.300-2.700 7.500-6.700 7.500h-.9c-3.400 0-5.900-2.300-6.300-5.700l-.9-4.100a1.800 1.800 0 0 1 3.400-1.100zM8.200 13.800c1.600-.5 3.300-.3 4.700.8l.9-1.200c-1.900-1.400-4.100-1.700-6.200-1z"/></symbol>
+      <symbol id="i-a-agi" viewBox="0 0 24 24"><path fill="currentColor" d="M20.500 2.500C14 3 8.600 6.600 6.300 12.300l-1 2.600 1.800-.8L4 21.500l1.300.5 3.100-7.300 2.600-.3 1.200-1.800-1.900-.2 3.600-1.400 1.500-2.100-2.400.1 3.900-1.900c1.400-1.300 2.600-2.900 3.600-4.600z"/></symbol>
+      <symbol id="i-a-int" viewBox="0 0 24 24"><path fill="currentColor" fill-rule="evenodd" d="M12 5c4.600 0 8.300 3.200 10 7-1.700 3.800-5.400 7-10 7s-8.300-3.200-10-7c1.700-3.800 5.400-7 10-7zm0 2.800a4.200 4.200 0 1 0 0 8.400 4.200 4.200 0 0 0 0-8.400zm0 2.200a2 2 0 1 1 0 4 2 2 0 0 1 0-4z"/></symbol>
+      <symbol id="i-at-light" viewBox="0 0 24 24"><path fill="currentColor" d="M19.500 2.500l-1 5.500-8 8-2.500-2.500 8-8zM6.800 12.700l4.500 4.500-1.300 1.300-1.200-1.200-3.300 3.300-1.300-1.300 3.300-3.300-1.200-1.200z"/></symbol>
+      <symbol id="i-ar-unarmored" viewBox="0 0 24 24"><path fill="currentColor" d="M8.500 3L4 5.500 2.500 10l3 1.300V21h13v-9.700l3-1.300L20 5.500 15.500 3c-.6 1.300-1.900 2.200-3.500 2.200S9.100 4.300 8.500 3z"/></symbol>
+      <symbol id="i-ar-light" viewBox="0 0 24 24"><path fill="currentColor" fill-rule="evenodd" d="M8 2.500L4 5v6l2 1v9h12v-9l2-1V5l-4-2.500L12 8zM11.200 10.500v1.400h1.600v-1.400zm0 3.300v1.400h1.600v-1.400zm0 3.300v1.400h1.600v-1.400z"/></symbol>
+      <symbol id="i-ar-heavy" viewBox="0 0 24 24"><path fill="currentColor" fill-rule="evenodd" d="M12 2c5 0 8 3.600 8 8.400V21h-5.500v-5.200h-5V21H4V10.400C4 5.600 7 2 12 2zM6.400 10v2.200h4.500V10zm6.700 0v2.200h4.500V10zM11.200 4.200v4.600h1.600V4.200z"/></symbol>
+      <symbol id="i-ar-spirit" viewBox="0 0 24 24"><path fill="currentColor" fill-rule="evenodd" d="M12 2.500c4.100 0 7 3.200 7 7.400V21l-2.300-1.800-2.300 1.800-2.400-1.800-2.400 1.800-2.300-1.800L5 21V9.900c0-4.200 2.900-7.400 7-7.400zM9.300 9a1.400 1.800 0 1 0 0 3.600 1.400 1.800 0 0 0 0-3.600zm5.400 0a1.400 1.800 0 1 0 0 3.600 1.400 1.800 0 0 0 0-3.600z"/></symbol>
+      <symbol id="i-ar-fortified" viewBox="0 0 24 24"><path fill="currentColor" fill-rule="evenodd" d="M4 3h3v2.500h2.500V3h5v2.500H17V3h3v6l-1.500 1.500V21h-13V10.500L4 9zm6 11.500V21h4v-6.500a2 2 0 0 0-4 0z"/></symbol>
+      <symbol id="i-train" viewBox="0 0 24 24"><path fill="currentColor" d="M12 2l8 8h-5v3H9v-3H4zM9 15h6v2.500H9zM9 19.500h6V22H9z"/></symbol>
+      <symbol id="i-sell" viewBox="0 0 24 24"><path fill="currentColor" fill-rule="evenodd" d="M12.600 2.500H21v8.400L11.400 20.500a2 2 0 0 1-2.800 0L3.500 15.400a2 2 0 0 1 0-2.800zM17 5.200a1.800 1.800 0 1 0 0 3.600 1.800 1.800 0 0 0 0-3.600z"/></symbol>
+      <symbol id="i-focus" viewBox="0 0 24 24"><path fill="currentColor" fill-rule="evenodd" d="M12 3.500a8.500 8.500 0 1 1 0 17 8.500 8.500 0 0 1 0-17zm0 2a6.500 6.500 0 1 0 0 13 6.500 6.500 0 0 0 0-13zM11 1h2v6h-2zM11 17h2v6h-2zM1 11h6v2H1zM17 11h6v2h-6zM12 10a2 2 0 1 1 0 4 2 2 0 0 1 0-4z"/></symbol>
+      <symbol id="i-builder" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round"><circle cx="12" cy="4.800" r="2.600" fill="currentColor" stroke="none"/><path d="M12 8.500v6.300M12 14.800l-3.400 6M12 14.800l3.400 6M12 10.200l-4.200 2.800M12 10.200l3.800-1.200 2.600-3"/></g><path fill="currentColor" d="M18.800 3.300l1.900-1.200.6.900-1.900 1.300z"/></symbol>
+      <symbol id="i-merge" viewBox="0 0 24 24"><g fill="currentColor"><path d="M2 3h5v5H2zM2 10h5v5H2zM2 17h5v5H2z" opacity=".7"/><path d="M8.500 5.200h2.300l4 5.600-4 5.600H8.500l3.400-4.800H8.500v-1.600h3.400z" opacity=".85"/><path d="M15.500 7.500h7v9h-7z"/></g></symbol>
+      <symbol id="i-arrow" viewBox="0 0 24 24"><path fill="currentColor" d="M3 10.800h13.200L11.400 6l1.700-1.700L20.800 12l-7.700 7.700-1.700-1.700 4.800-4.800H3z"/></symbol>
+      <symbol id="i-fast" viewBox="0 0 24 24"><path fill="currentColor" d="M2 5l9 7-9 7zM12 5l9 7-9 7z"/></symbol>
+      <symbol id="i-hourglass" viewBox="0 0 24 24"><path fill="currentColor" d="M5 2h14v2h-1.500c0 3.700-2.200 6-4 8 1.800 2 4 4.300 4 8H19v2H5v-2h1.500c0-3.700 2.200-6 4-8-1.800-2-4-4.300-4-8H5zm3.600 18h6.800c-.4-2-1.900-3.700-3.400-5.300-1.500 1.600-3 3.300-3.400 5.300z"/></symbol>
+    </defs>
+  </svg>
+
+  <div id="seat" class="abs"></div>
+  <svg id="rod" class="abs" width="900" height="40"></svg>
+  <div id="pennants"></div>
+
+  <!-- hero sheet -->
+  <div id="sheet" class="abs">
+    <svg id="sheetCloth" width="476" height="1068"></svg>
+    <div class="ov h-name">Kaede Ashwind</div>
+    <div class="ov h-title">Blade Dancer</div>
+    <div class="ov h-lv"><span class="n">6</span><span class="t">Level<br>of 15</span></div>
+    <div class="ov thread" style="top:184px"><div class="lbl">XP <b>380 / 600</b></div><svg width="170" height="6" id="xpT"></svg></div>
+    <div class="ov thread" style="top:222px"><div class="lbl">Mana <b>34 / 60</b></div><svg width="170" height="6" id="mpT"></svg></div>
+    <div class="ov attrs">
+      <svg><use href="#i-a-str"/></svg><span>Strength</span><span class="v">9</span>
+      <svg class="mainic"><use href="#i-a-agi"/></svg><span class="main">Agility</span><span class="v">24</span>
+      <svg><use href="#i-a-int"/></svg><span>Intelligence</span><span class="v">8</span>
+    </div>
+    <div class="ov atk"><svg><use href="#i-at-light"/></svg><span><b>Light</b> attack, steel</span></div>
+
+    <div class="ov band stats">
+      <div class="stat">Damage <span><b>41</b><i>+16</i></span></div>
+      <div class="stat">Ability power <b>12</b></div>
+      <div class="stat">Attacks / s <b>1.32</b></div>
+      <div class="stat">Stun power <b>4%</b></div>
+      <div class="stat">Range <b>1.6</b></div>
+      <div class="stat">Mana / s <b>1.4</b></div>
+      <div class="stat">Crit <b>18% x1.8</b></div>
+      <div class="stat">Wave damage <span><b>1,240</b><i class="top">top</i></span></div>
+    </div>
+    <div class="ov band armour">
+      <div class="cap">Damage against armour</div>
+      <div class="cells">
+        <div class="ac"><svg><use href="#i-ar-unarmored"/></svg>100%</div>
+        <div class="ac up"><svg><use href="#i-ar-light"/></svg>125%</div>
+        <div class="ac dn"><svg><use href="#i-ar-heavy"/></svg>75%</div>
+        <div class="ac"><svg><use href="#i-ar-spirit"/></svg>100%</div>
+        <div class="ac dn2"><svg><use href="#i-ar-fortified"/></svg>50%</div>
+      </div>
+    </div>
+    <div class="ov band items">
+      <div class="cap">Items <b>3 of 6</b></div>
+      <div class="slots">
+        <div class="slot full common"><img src="kit/items/whetstone.webp" alt=""></div>
+        <div class="slot full common"><img src="kit/items/whetstone.webp" alt=""></div>
+        <div class="slot full common"><img src="kit/items/hunting-gloves.webp" alt=""></div>
+        <div class="slot"></div><div class="slot"></div><div class="slot"></div>
+      </div>
+    </div>
+    <div class="ov band talents">
+      <div class="tl">
+        <div class="tc"><div class="lv">Level 1</div><div class="nm">Bleeding Edge</div></div>
+        <div class="tc gold"><div class="lv">Level 4</div><div class="nm">Pick 1 of 3</div></div>
+        <div class="tc lock"><div class="lv">Level 8</div><div class="nm">Locked</div></div>
+        <div class="tc lock"><div class="lv">Level 12</div><div class="nm">Locked</div></div>
+      </div>
+      <div class="pick">Level 4 talent: <b>Flow State</b>, <b>Keen Edge</b> or <b>Afterimage</b></div>
+      <div class="active">Active <b>Wind Slash</b> 5 s, 20 mana <span class="purse"><span class="coin"></span><b>145</b> gold</span></div>
+    </div>
+    <div class="ov band orders">
+      <div class="ord train"><div class="top">Train <span class="key">L</span></div><div class="bot">40 gold</div></div>
+      <div class="ord"><div class="top">Move <span class="key">M</span></div><div class="bot">10 gold</div></div>
+      <div class="ord sell"><div class="top">Sell</div><div class="bot">+25 gold</div></div>
+      <div class="ord"><div class="top">Bench</div></div>
+      <div class="ord"><div class="top">Focus</div></div>
+    </div>
+  </div>
+
+  <!-- top right: a cord with three tags -->
+  <svg id="cord" class="abs" width="480" height="40"></svg>
+  <div class="tag" style="left:1500px; top:22px; transform:rotate(-2.2deg)" data-w="112">
+    <svg class="cloth"></svg><span class="coin"></span><span class="num">145</span><span class="lab">gold</span></div>
+  <div class="tag" style="left:1632px; top:28px; transform:rotate(1.6deg)">
+    <svg class="cloth"></svg><svg class="ic" style="color:#8fd6e8"><use href="#i-fort"/></svg><span class="num">18<span style="color:#c4b9a0">/20</span></span><span class="lab">Ward</span></div>
+  <div class="tag" style="left:1778px; top:22px; transform:rotate(-1.2deg)">
+    <svg class="cloth"></svg><svg class="ic" style="color:#ff9a5c"><use href="#i-elite"/></svg><span class="num">5<span style="color:#c4b9a0">/25</span></span><span class="lab">wave</span></div>
+
+  <!-- bottom: the console ribbon -->
+  <div id="console" class="abs">
+    <svg class="cloth" width="944" height="48"></svg>
+    <div class="row">
+      <div class="seg">Builder <span class="key">B</span></div>
+      <div class="seg">Tavern <span class="key">T</span></div>
+      <div class="seg">Armoury <span class="key">I</span></div>
+      <div class="start"><svg class="cloth"></svg><svg class="ic"><use href="#i-elite"/></svg>Start wave 5 <span class="key">Space</span> <span class="then">then 6, 7</span></div>
+      <div class="seg">Portal <span class="key">P</span> <span class="val">2/5</span></div>
+      <div class="seg">Command <span class="val">6/6</span></div>
+      <div class="seg"><span class="val">1x</span></div>
+      <div class="seg">Menu <span class="key">Esc</span></div>
+    </div>
+  </div>
+
+  <div id="hint">H toggles state</div>
+</div>
+
+<script>
+const HEROES = [
+  { id: 'kaede', name: 'Kaede', key: 'F1', lv: 6, tier: '#7fb2ff', mana: 34 / 60, xp: 380 / 600, wait: true,
+    silk: ['#17583f', '#5cc79a', '#06231a'], face: [140, 245] },
+  { id: 'juno', name: 'Juno', key: 'F2', lv: 3, tier: '#7fd98c', mana: 20 / 40, xp: 0.35,
+    silk: ['#8a5e17', '#e6b552', '#352206'], face: [160, 250] },
+  { id: 'lysa', name: 'Lysa', key: 'F3', lv: 3, tier: '#7fd98c', mana: 55 / 90, xp: 0.82,
+    silk: ['#283c8e', '#7590ea', '#0c1440'], face: [160, 262] },
+  { id: 'brann', name: 'Brann', key: 'F4', lv: 4, tier: '#7fd98c', mana: 10 / 30, xp: 0.2,
+    silk: ['#8f2f1d', '#ea7550', '#360f07'], face: [125, 210] },
+  { id: 'hilde', name: 'Hilde', key: 'F5', lv: 3, tier: '#7fd98c', mana: 18 / 35, xp: 0.52,
+    silk: ['#7c1e43', '#de6290', '#2e0818'], face: [160, 228] },
+  { id: 'orrin', name: 'Orrin', key: 'F6', lv: 3, tier: '#7fd98c', mana: 70 / 80, xp: 0.7,
+    silk: ['#4c3085', '#a383e4', '#1c1036'], face: [125, 235] },
+];
+const hero = location.hash === '#hero';
+document.body.classList.toggle('hero', hero);
+addEventListener('hashchange', () => location.reload());
+addEventListener('keydown', (e) => { if (e.key === 'h' || e.key === 'H') location.hash = hero ? '' : 'hero'; });
+function fit() { const s = Math.min(innerWidth / 1920, innerHeight / 1080); document.getElementById('stage').style.transform = `scale(${s})`; }
+addEventListener('resize', fit); fit();
+
+const hexA = (hex, a) => { const n = parseInt(hex.slice(1), 16); return `rgba(${n >> 16},${(n >> 8) & 255},${n & 255},${a})`; };
+
+/* the sharp anisotropic highlight silk gets along each fold crest */
+function specGrad(id, phase) {
+  const crests = phase ? [.24, .55, .86] : [.14, .47, .78];
+  const st = ['<stop offset="0" stop-color="#fff" stop-opacity="0"/>'];
+  crests.forEach((c, j) => { const a = j === 1 ? .34 : .2;
+    st.push(`<stop offset="${c - .045}" stop-color="#fff" stop-opacity="0"/><stop offset="${c}" stop-color="#fff" stop-opacity="${a}"/><stop offset="${c + .03}" stop-color="#fff" stop-opacity="0"/>`); });
+  st.push('<stop offset="1" stop-color="#fff" stop-opacity="0"/>');
+  return `<linearGradient id="${id}" x1="0" x2="1" y1="0" y2="0">${st.join('')}</linearGradient>`;
+}
+/* fold shading across the width, in the dye's own sheen colour */
+function foldGrad(id, hi, phase, x2 = 1) {
+  const folds = phase ? [[0, 0, .6], [.1, 0, .2], [.24, 1, .5], [.37, 0, .38], [.55, 1, .6], [.71, 0, .4], [.86, 1, .3], [1, 0, .65]]
+                      : [[0, 0, .6], [.14, 1, .36], [.3, 0, .42], [.47, 1, .6], [.63, 0, .3], [.78, 1, .44], [.91, 0, .3], [1, 0, .65]];
+  const stops = folds.map(([o, light, a]) => `<stop offset="${o}" stop-color="${light ? hi : '#000'}" stop-opacity="${a}"/>`).join('');
+  return `<linearGradient id="${id}" x1="0" x2="${x2}" y1="0" y2="0">${stops}</linearGradient>`;
+}
+
+function pennant(h, i, furled) {
+  const W = 54, cx = 27, apex = furled ? 0 : 226;
+  const tip = apex + 8 + h.xp * 58, full = apex + 66;
+  const [base, hi, dk] = h.silk;
+  const id = h.id + (furled ? 'f' : '');
+  const bodyD = furled ? `M0,4 H54 V112 H0 Z` : `M0,4 H54 V${tip} L${cx},${apex} L0,${tip} Z`;
+  const s = 0.27, fx = cx - h.face[0] * s, fy = 59 - h.face[1] * s;
+  const gold = '#f2c766';
+  const manaLen = 190, manaY = 30;
+  let out = `<svg width="54" height="${furled ? 140 : 300}" viewBox="0 0 54 ${furled ? 140 : 300}"><defs>
+    ${foldGrad('fg-' + id, hi, i % 2)}${specGrad('sp-' + id, i % 2)}
+    <linearGradient id="spv-${id}" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".2"/><stop offset=".35" stop-color="#fff"/><stop offset=".7" stop-color="#fff" stop-opacity=".5"/><stop offset="1" stop-color="#fff" stop-opacity=".1"/></linearGradient>
+    <mask id="spm-${id}"><rect width="54" height="300" fill="url(#spv-${id})"/></mask>
+    <linearGradient id="vs-${id}" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#000" stop-opacity=".55"/><stop offset=".12" stop-color="#000" stop-opacity=".05"/><stop offset=".75" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".38"/></linearGradient>
+    <linearGradient id="sl-${id}" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="${dk}"/><stop offset=".45" stop-color="${hi}" stop-opacity=".9"/><stop offset=".7" stop-color="${base}"/><stop offset="1" stop-color="${dk}"/></linearGradient>
+    <radialGradient id="rv-${id}"><stop offset=".6" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".55"/></radialGradient>
+    <clipPath id="rc-${id}"><circle cx="${cx}" cy="59" r="19.5"/></clipPath>
+    <linearGradient id="roll-${id}" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="${dk}"/><stop offset=".35" stop-color="${hi}"/><stop offset=".6" stop-color="${base}"/><stop offset="1" stop-color="#000"/></linearGradient>
+  </defs>
+  <g class="sway"><g filter="url(#cloth)">
+    <path d="${bodyD}" fill="${base}"/>
+    <path d="${bodyD}" fill="url(#fg-${id})"/>
+    <path d="${bodyD}" fill="#000" filter="url(#weave)" opacity=".42"/>
+    <path d="${bodyD}" fill="#fff" filter="url(#weaveLight)" opacity=".16"/>
+    <path d="${bodyD}" fill="url(#sp-${id})" mask="url(#spm-${id})" style="mix-blend-mode:screen"/>
+    <path d="${bodyD}" fill="url(#vs-${id})"/>
+    <path d="${bodyD}" fill="none" stroke="${dk}" stroke-width="1.4" opacity=".9"/>`;
+  // sleeve over the rod
+  out += `<rect x="-0.5" y="3" width="55" height="23" rx="2" fill="url(#sl-${id})"/>
+    <rect x="-0.5" y="3" width="55" height="23" rx="2" fill="#000" filter="url(#weave)" opacity=".35"/>
+    <path d="M0,26.5 H54" stroke="#000" stroke-opacity=".55" stroke-width="2" filter="url(#soft)"/>
+    <path d="M2,23.5 H52" stroke="${hi}" stroke-opacity=".55" stroke-width=".8" stroke-dasharray="2.2 1.6"/>`;
+  if (!furled) {
+    // left hem; gold when a talent waits
+    const hemD = `M3.6,30 V${tip - 5}`;
+    out += h.wait
+      ? `<path d="${hemD}" stroke="${gold}" stroke-width="2.2" stroke-dasharray="3.6 1.2" filter="url(#glow)"/>
+         <path d="M3,${tip - 4} L${cx},${apex + 3} L51,${tip - 4}" fill="none" stroke="${gold}" stroke-width="1.3" stroke-dasharray="3 1.6" opacity=".9"/>
+         <path class="glint" d="${hemD}" stroke="#fff8dc" stroke-width="2.4" stroke-dasharray="16 360" filter="url(#glow)"/>
+         <circle cx="3.6" cy="150" r="7" fill="url(#spark)"/><path d="M3.6,141 V159 M-5.4,150 H12.6" stroke="#fffbe8" stroke-width=".8" stroke-opacity=".9"/>`
+      : `<path d="${hemD}" stroke="${hi}" stroke-opacity=".55" stroke-width="1" stroke-dasharray="3 2"/>`;
+    // right hem = mana thread
+    out += `<path d="M50.4,${manaY} V${manaY + manaLen}" stroke="#000" stroke-opacity=".6" stroke-width="3.6"/>
+      <path d="M50.4,${manaY} V${manaY + manaLen}" stroke="#7d93ad" stroke-opacity=".35" stroke-width="1.1" stroke-dasharray="3 1.6"/>
+      <path d="M50.4,${manaY} V${manaY + manaLen * h.mana}" stroke="#bdeeff" stroke-width="2.4" stroke-dasharray="3.4 1" filter="url(#glow)"/>`;
+    // name stripe
+    out += `<rect x="15" y="120" width="24" height="98" rx="12" fill="#000" opacity=".5" filter="url(#soft)"/>
+      <path d="M13,122 V216 M41,122 V216" stroke="${hi}" stroke-opacity=".4" stroke-width=".8" stroke-dasharray="1.6 1.6"/>
+      <text x="${cx}" y="169" transform="rotate(90 ${cx} 169)" text-anchor="middle" dominant-baseline="central"
+        font-family="Barlow" font-weight="600" font-size="16" fill="#efe5cf">${h.name}</text>`;
+  } else {
+    // rolled cloth under the level; a short mana thread still runs down the right hem
+    out += `<path d="M50.4,30 V106" stroke="#000" stroke-opacity=".6" stroke-width="3.6"/>
+      <path d="M50.4,30 V106" stroke="#7d93ad" stroke-opacity=".35" stroke-width="1.1" stroke-dasharray="3 1.6"/>
+      <path d="M50.4,30 V${30 + 76 * h.mana}" stroke="#bdeeff" stroke-width="2.4" stroke-dasharray="3.4 1" filter="url(#glow)"/>`;
+    out += `<rect x="-1" y="108" width="56" height="15" rx="7" fill="url(#roll-${id})"/>
+      <rect x="-1" y="108" width="56" height="15" rx="7" fill="#000" filter="url(#weave)" opacity=".35"/>
+      <path d="M3,115 H51" stroke="${hi}" stroke-opacity=".35" stroke-width=".8" stroke-dasharray="2 2"/>`;
+  }
+  // roundel
+  out += `<circle cx="${cx}" cy="59" r="23.5" fill="#000" opacity=".35" filter="url(#soft)"/>
+    <circle cx="${cx}" cy="59" r="22" fill="#0c0b10"/>
+    <g clip-path="url(#rc-${id})"><rect x="0" y="36" width="54" height="46" fill="#1b1a22"/>
+      <image href="kit/heroes/${h.id}-head.webp" x="${fx}" y="${fy}" width="${320 * s}" height="${400 * s}"/>
+      <circle cx="${cx}" cy="59" r="20" fill="url(#rv-${id})"/></g>
+    <circle cx="${cx}" cy="59" r="21.2" fill="none" stroke="#000" stroke-width="4.4" opacity=".6"/>
+    <circle cx="${cx}" cy="59" r="21.2" fill="none" stroke="${h.wait ? gold : h.tier}" stroke-width="3" stroke-dasharray="1.05 .55"/>
+    <circle cx="${cx}" cy="59" r="21.9" fill="none" stroke="#fff" stroke-opacity=".28" stroke-width=".8" stroke-dasharray="1 .7" transform="rotate(-20 ${cx} 59)"/>`;
+  if (h.wait) out += `<circle cx="${cx}" cy="59" r="25.2" fill="none" stroke="${gold}" stroke-width="1.1" stroke-dasharray="1.2 1.8" filter="url(#glow)"/>`;
+  // a waiting talent: a satin band of gold thread across the pennant behind the level
+  if (h.wait) out += `<rect x="0.5" y="88" width="53" height="21" fill="#e9b94f"/>
+    <rect x="0.5" y="88" width="53" height="21" fill="url(#fg-${id})" opacity=".5"/>
+    <rect x="0.5" y="88" width="53" height="21" fill="#000" filter="url(#weave)" opacity=".3"/>
+    <path d="M0.5,88.5 H53.5 M0.5,108.5 H53.5" stroke="#7a5210" stroke-width="1"/>
+    <path d="M0.5,91 H53.5 M0.5,106 H53.5" stroke="#fff2c4" stroke-opacity=".7" stroke-width=".8" stroke-dasharray="2 1.4"/>`;
+  // level patch
+  out += `<rect x="13.5" y="86" width="27" height="25" rx="2.5" fill="#0b0a0e" opacity=".86"/>
+    <rect x="13.5" y="86" width="27" height="25" rx="2.5" fill="none" stroke="${h.wait ? gold : h.tier}" stroke-opacity=".75" stroke-width=".9" stroke-dasharray="2 1.3"/>
+    <text x="${cx}" y="106" text-anchor="middle" font-family="Barlow Condensed" font-weight="600" font-size="23" fill="#f8f0dc">${h.lv}</text>`;
+  out += `</g>`; // end cloth filter
+  // xp ghost: where the full tail would reach
+  if (!furled) out += `<path d="M0.6,${tip} V${full} L${cx},${apex} L53.4,${full} V${tip}" fill="none" stroke="#f6ecd2" stroke-opacity=".5" stroke-width="1" stroke-dasharray="2 2.6"/>`;
+  // hotkey tag on the rod
+  out += `<path d="M${cx},4 V9" stroke="#1a1410" stroke-width="1.2"/>
+    <rect x="13" y="8" width="28" height="19" rx="2" fill="#121014" stroke="#d6c496" stroke-opacity=".5" stroke-width=".8"/>
+    <text x="${cx}" y="23" text-anchor="middle" font-family="Barlow Condensed" font-weight="600" font-size="16" fill="#eadfc6">${h.key}</text>`;
+  out += `</g></svg>`;
+  return out;
+}
+
+// rod
+function rod(len) {
+  return `<defs><linearGradient id="rodg" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#6b5440"/><stop offset=".3" stop-color="#2d2119"/><stop offset=".75" stop-color="#140e0a"/><stop offset="1" stop-color="#050302"/></linearGradient></defs>
+  <rect x="-2" y="11" width="${len + 2}" height="9" rx="4.5" fill="#000" opacity=".45" transform="translate(5 7)" filter="url(#soft)"/>
+  <rect x="-2" y="11" width="${len + 2}" height="8" rx="4" fill="url(#rodg)"/>
+  <path d="M0,12.6 H${len - 4}" stroke="#c9a77c" stroke-opacity=".45" stroke-width=".9"/>
+  <rect x="${len - 11}" y="10" width="10" height="10" rx="3" fill="url(#rodg)" stroke="#000" stroke-opacity=".5" stroke-width=".6"/>`;
+}
+
+const pen = document.getElementById('pennants');
+const STEP = 58;
+HEROES.forEach((h, i) => {
+  const d = document.createElement('div');
+  d.className = `pennant k-${h.id}` + (h.wait ? ' waiting' : '');
+  let x = 9 + i * STEP;
+  if (hero) x = 500 + (i - 1) * STEP;
+  d.style.left = x + 'px';
+  d.innerHTML = pennant(h, i, hero && h.id !== 'kaede');
+  pen.appendChild(d);
+});
+document.getElementById('rod').innerHTML = rod(hero ? 790 : 360);
+
+document.fonts.ready.then(() => {
+// woven label shape for a tag
+function tagCloth(w, h) {
+  return `<defs>${foldGrad('tg' + w, '#c8b48a', w % 2, 1)}</defs>
+  <path d="M0,4 Q0,0 4,0 H${w - 4} Q${w},0 ${w},4 V${h} H0 Z" fill="#1b1a20"/>
+  <path d="M0,4 Q0,0 4,0 H${w - 4} Q${w},0 ${w},4 V${h} H0 Z" fill="url(#tg${w})" opacity=".35"/>
+  <path d="M0,4 Q0,0 4,0 H${w - 4} Q${w},0 ${w},4 V${h} H0 Z" fill="#000" filter="url(#weave)" opacity=".45"/>
+  <rect x="2.5" y="2.5" width="${w - 5}" height="${h - 5}" rx="2" fill="none" stroke="#cdb27a" stroke-opacity=".45" stroke-width=".9" stroke-dasharray="2.4 1.6"/>
+  <path d="M${w / 2},-16 V3" stroke="#3a2a1c" stroke-width="1.6"/>
+  <circle cx="${w / 2}" cy="6" r="2" fill="#0a0806" stroke="#a5865c" stroke-opacity=".6" stroke-width=".8"/>`;
+}
+// hang the tags right to left from the screen edge, then run the cord through their strings
+const tags = [...document.querySelectorAll('.tag')];
+const TOPS = [24, 30, 22];
+let right = 1906; const hang = [];
+for (let i = tags.length - 1; i >= 0; i--) {
+  const t = tags[i]; const w = Math.round(t.offsetWidth), h = Math.round(t.offsetHeight);
+  const x = right - w; t.style.left = x + 'px'; t.style.top = TOPS[i] + 'px'; right = x - 14;
+  hang.unshift([x + w / 2 - 1440, TOPS[i] - 14]);
+  const c = t.querySelector('.cloth'); c.setAttribute('width', w); c.setAttribute('height', h); c.innerHTML = tagCloth(w, h);
+}
+const pts = [[hang[0][0] - 70, -2], ...hang, [500, 4]];
+let cd = `M${pts[0][0]},${pts[0][1]}`;
+for (let i = 1; i < pts.length; i++) { const [x0, y0] = pts[i - 1], [x1, y1] = pts[i]; const mx = (x0 + x1) / 2; cd += ` Q${mx},${Math.max(y0, y1) + 7} ${x1},${y1}`; }
+document.getElementById('cord').innerHTML = `
+  <path d="${cd}" fill="none" stroke="#000" stroke-opacity=".4" stroke-width="3" transform="translate(4 6)" filter="url(#soft)"/>
+  <path d="${cd}" fill="none" stroke="#3a2a1c" stroke-width="2.4"/>
+  <path d="${cd}" fill="none" stroke="#a5865c" stroke-opacity=".55" stroke-width="1" stroke-dasharray="2.5 2"/>`;
+
+// console ribbon
+function ribbon(w, h) {
+  const D = `M0,0 H${w} L${w - 16},${h / 2} L${w},${h} H0 L16,${h / 2} Z`;
+  return `<defs>
+    <linearGradient id="rb-v" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#3a3644"/><stop offset=".18" stop-color="#22202a"/><stop offset=".6" stop-color="#17161c"/><stop offset="1" stop-color="#0b0a0e"/></linearGradient>
+    ${foldGrad('rb-f', '#9a8fb0', 1, 1)}</defs>
+  <path d="${D}" fill="url(#rb-v)"/>
+  <path d="${D}" fill="url(#rb-f)" opacity=".25"/>
+  <path d="${D}" fill="#000" filter="url(#weave)" opacity=".5"/>
+  <path d="${D}" fill="#fff" filter="url(#weaveLight)" opacity=".08"/>
+  <path d="M14,4.5 H${w - 14}" stroke="#cdb27a" stroke-opacity=".42" stroke-width=".9" stroke-dasharray="2.6 1.6"/>
+  <path d="M14,${h - 4.5} H${w - 14}" stroke="#cdb27a" stroke-opacity=".42" stroke-width=".9" stroke-dasharray="2.6 1.6"/>`;
+}
+const cons = document.getElementById('console');
+const RW = Math.ceil(cons.querySelector('.row').scrollWidth) + 60;
+const stEl = cons.querySelector('.start');
+cons.style.width = RW + 'px'; cons.style.left = Math.round(960 - 30 - stEl.offsetLeft - stEl.offsetWidth / 2) + 'px';
+const rc = cons.querySelector(':scope > .cloth'); rc.setAttribute('width', RW); rc.innerHTML = ribbon(RW, 48);
+
+// start wave: gold brocade insert
+function brocade(w, h) {
+  return `<defs>
+    <linearGradient id="bc-v" x1="0" x2="0" y1="0" y2="1">
+      <stop offset="0" stop-color="#5a3a0c"/><stop offset=".07" stop-color="#b98428"/><stop offset=".16" stop-color="#fff0be"/>
+      <stop offset=".3" stop-color="#f1c869"/><stop offset=".62" stop-color="#d8a240"/><stop offset=".86" stop-color="#a06c1c"/>
+      <stop offset=".94" stop-color="#6a4410"/><stop offset="1" stop-color="#3a2404"/></linearGradient>
+    <pattern id="damask" width="12" height="12" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><path d="M0,6 H12 M6,0 V12" stroke="#7a4f10" stroke-opacity=".18" stroke-width="1"/><circle cx="6" cy="6" r="1.4" fill="#fff6d6" fill-opacity=".25"/></pattern>
+    ${foldGrad('bc-f', '#fff3cf', 0, 1)}</defs>
+  <rect x="0" y="0" width="${w}" height="${h}" rx="2" fill="url(#bc-v)"/>
+  <rect x="0" y="5" width="${w}" height="${h - 10}" fill="url(#damask)"/>
+  <rect x="0" y="0" width="${w}" height="${h}" rx="2" fill="url(#bc-f)" opacity=".4"/>
+  <rect x="0" y="0" width="${w}" height="${h}" rx="2" fill="#000" filter="url(#weave)" opacity=".26"/>
+  <path d="M3,7.5 H${w - 3} M3,${h - 7.5} H${w - 3}" stroke="#5a3a08" stroke-opacity=".6" stroke-width="1" stroke-dasharray="2.6 1.6"/>
+  <path d="M0.6,1 V${h - 1} M${w - 0.6},1 V${h - 1}" stroke="#2a1a02" stroke-opacity=".7" stroke-width="1.2"/>`;
+}
+const st = cons.querySelector('.start');
+const sc = st.querySelector('.cloth'); const sw = st.offsetWidth, sh = st.offsetHeight;
+sc.setAttribute('width', sw); sc.setAttribute('height', sh); sc.innerHTML = brocade(sw, sh);
+});
+
+// threads in the hero sheet
+function thread(el, frac, col) {
+  el.innerHTML = `<path d="M0,3 H170" stroke="#000" stroke-opacity=".55" stroke-width="4"/>
+    <path d="M0,3 H170" stroke="#8d8672" stroke-opacity=".5" stroke-width="1.4" stroke-dasharray="3 1.6"/>
+    <path d="M0,3 H${170 * frac}" stroke="${col}" stroke-width="2.2" stroke-dasharray="3.4 1.2" filter="url(#glow)"/>`;
+}
+thread(document.getElementById('xpT'), 380 / 600, '#f0d48a');
+thread(document.getElementById('mpT'), 34 / 60, '#aee6ff');
+
+// the hero sheet itself
+function sheet() {
+  const W = 476, apex = 990, k = HEROES[0];
+  const tip = apex + 10 + k.xp * 56, full = apex + 66;
+  const [base, hi, dk] = k.silk; const gold = '#f2c766';
+  const D = `M0,4 H${W} V${tip} L${W / 2},${apex} L0,${tip} Z`;
+  return `<defs>
+    ${foldGrad('sh-f', hi, 0, 1)}
+    <linearGradient id="sh-v" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#000" stop-opacity=".5"/><stop offset=".05" stop-color="#000" stop-opacity="0"/><stop offset=".9" stop-color="#000" stop-opacity=".05"/><stop offset="1" stop-color="#000" stop-opacity=".4"/></linearGradient>
+    <linearGradient id="sh-sl" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="${dk}"/><stop offset=".45" stop-color="${hi}" stop-opacity=".85"/><stop offset=".7" stop-color="${base}"/><stop offset="1" stop-color="${dk}"/></linearGradient>
+    <linearGradient id="sh-wash" x1="0" x2="1" y1="0" y2="0"><stop offset="0" stop-color="#03120c" stop-opacity=".82"/><stop offset=".38" stop-color="#03120c" stop-opacity=".55"/><stop offset=".62" stop-color="#03120c" stop-opacity="0"/></linearGradient>
+    <linearGradient id="fig-fade" x1="0" x2="0" y1="0" y2="1"><stop offset=".78" stop-color="#fff"/><stop offset="1" stop-color="#000"/></linearGradient>
+    <mask id="fig-m"><rect x="0" y="0" width="${W}" height="480" fill="url(#fig-fade)"/></mask>
+    <linearGradient id="band-g" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#0d1814"/><stop offset="1" stop-color="#090f0d"/></linearGradient>
+    <clipPath id="sh-clip"><path d="${D}"/></clipPath>
+  </defs>
+  <g filter="url(#clothBig)">
+    <path d="${D}" fill="${base}"/>
+    <path d="${D}" fill="url(#sh-f)" opacity=".75"/>
+    <g clip-path="url(#sh-clip)">
+      <g mask="url(#fig-m)"><image href="kit/heroes/kaede.webp" x="176" y="30" width="${617 * 0.53}" height="${900 * 0.53}" opacity=".96"/></g>
+      <rect x="0" y="0" width="${W}" height="480" fill="url(#sh-wash)"/>
+      <rect x="0" y="0" width="${W}" height="480" fill="url(#sh-f)" opacity=".35" style="mix-blend-mode:overlay"/>
+    </g>
+    <path d="${D}" fill="#000" filter="url(#weave)" opacity=".34"/>
+    <path d="${D}" fill="#fff" filter="url(#weaveLight)" opacity=".12"/>
+    <!-- dark band woven in, selvedge to selvedge -->
+    <rect x="0" y="482" width="${W}" height="${apex - 482 - 6}" fill="url(#band-g)" opacity=".95"/>
+    <rect x="0" y="482" width="${W}" height="${apex - 482 - 6}" fill="#000" filter="url(#weave)" opacity=".4"/>
+    <rect x="0" y="482" width="${W}" height="${apex - 482 - 6}" fill="url(#sh-f)" opacity=".22"/>
+    <rect x="0" y="482" width="${W}" height="${apex - 482 - 6}" fill="#fff" filter="url(#weaveLight)" opacity=".05"/>
+    <path d="M0,478 H${W}" stroke="#000" stroke-opacity=".5" stroke-width="4" filter="url(#soft)"/>
+    <path d="M0,483.5 H${W} M0,${apex - 7.5} H${W}" stroke="#c9a85c" stroke-opacity=".75" stroke-width="2" stroke-dasharray="4 1.2"/>
+    <path d="M0,488.5 H${W} M0,${apex - 12.5} H${W}" stroke="${hi}" stroke-opacity=".45" stroke-width="1" stroke-dasharray="2 1.4"/>
+    <path d="M22,${612} H${W - 22} M22,${678} H${W - 22}" stroke="${hi}" stroke-opacity=".16" stroke-width=".8" stroke-dasharray="2 2"/>
+    <path d="${D}" fill="url(#sh-v)"/>
+    <path d="${D}" fill="none" stroke="${dk}" stroke-width="1.6"/>
+    <!-- hems: gold, a talent waits; right hem is her mana -->
+    <path d="M4,32 V${tip - 6}" stroke="${gold}" stroke-width="1.7" stroke-dasharray="3.4 1.4" filter="url(#glow)"/>
+    <path class="glint" d="M4,32 V${tip - 6}" stroke="#fff8dc" stroke-width="2.4" stroke-dasharray="22 900" filter="url(#glow)"/>
+    <path d="M3,${tip - 5} L${W / 2},${apex + 3} L${W - 3},${tip - 5}" fill="none" stroke="${gold}" stroke-width="1.3" stroke-dasharray="3 1.6" opacity=".85"/>
+    <path d="M${W - 4.5},32 V${apex - 10}" stroke="#000" stroke-opacity=".5" stroke-width="3.4"/>
+    <path d="M${W - 4.5},32 V${apex - 10}" stroke="#7d93ad" stroke-opacity=".45" stroke-width="1.3" stroke-dasharray="3 1.6"/>
+    <path d="M${W - 4.5},${apex - 10 - (apex - 42) * k.mana} V${apex - 10}" stroke="#aee6ff" stroke-width="2" stroke-dasharray="3.2 1.2" filter="url(#glow)"/>
+    <!-- sleeve -->
+    <rect x="-0.5" y="3" width="${W + 1}" height="24" rx="2" fill="url(#sh-sl)"/>
+    <rect x="-0.5" y="3" width="${W + 1}" height="24" rx="2" fill="#000" filter="url(#weave)" opacity=".35"/>
+    <path d="M0,27.5 H${W}" stroke="#000" stroke-opacity=".55" stroke-width="2.4" filter="url(#soft)"/>
+    <path d="M2,24.5 H${W - 2}" stroke="${hi}" stroke-opacity=".5" stroke-width=".8" stroke-dasharray="2.2 1.6"/>
+  </g>
+  <path d="M0.6,${tip} V${full} L${W / 2},${apex} L${W - 0.6},${full} V${tip}" fill="none" stroke="#f1e6c8" stroke-opacity=".42" stroke-width="1" stroke-dasharray="2 2.6"/>
+  <rect x="14" y="8" width="28" height="19" rx="2" fill="#121014" stroke="#d6c496" stroke-opacity=".5" stroke-width=".8"/>
+  <text x="28" y="23" text-anchor="middle" font-family="Barlow Condensed" font-weight="600" font-size="16" fill="#eadfc6">F1</text>
+  <rect x="${W - 46}" y="8" width="34" height="19" rx="2" fill="#121014" stroke="#d6c496" stroke-opacity=".5" stroke-width=".8"/>
+  <text x="${W - 29}" y="23" text-anchor="middle" font-family="Barlow Condensed" font-weight="600" font-size="16" fill="#eadfc6">Esc</text>`;
+}
+if (hero) document.getElementById('sheetCloth').innerHTML = sheet();
+
+// order tags in the sheet: woven, hung on the band's thread
+function ordCloth(w, h, base, hi, k) {
+  const D = `M0,2 Q0,0 2,0 H${w - 2} Q${w},0 ${w},2 V${h} H0 Z`;
+  return `<defs>${foldGrad('og' + k, hi, k % 2, 1)}</defs>
+  <path d="M${w / 2},-11 V3" stroke="#2a1f14" stroke-width="1.6"/>
+  <path d="${D}" fill="${base}"/><path d="${D}" fill="url(#og${k})" opacity=".5"/>
+  <path d="${D}" fill="#000" filter="url(#weave)" opacity=".4"/>
+  <path d="M0,${h - 1} H${w}" stroke="#000" stroke-opacity=".5" stroke-width="2"/>
+  <rect x="3" y="3" width="${w - 6}" height="${h - 6}" fill="none" stroke="${hi}" stroke-opacity=".55" stroke-width=".9" stroke-dasharray="2.4 1.6"/>
+  <circle cx="${w / 2}" cy="5" r="1.6" fill="#0a0806"/>`;
+}
+document.fonts.ready.then(() => {
+  document.querySelectorAll('.ord').forEach((o, k) => {
+    const w = o.offsetWidth, h = o.offsetHeight; const c = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    c.setAttribute('class', 'cloth'); c.setAttribute('width', w); c.setAttribute('height', h);
+    const train = o.classList.contains('train');
+    c.innerHTML = ordCloth(w, h, train ? '#1c5a40' : '#262c29', train ? '#7fd6a8' : '#bfae86', k);
+    o.prepend(c); o.style.transform = `rotate(${[-1.2, 0.9, -0.6, 1.1, -0.9][k]}deg)`; o.style.transformOrigin = '50% -10px';
+  });
+});
+</script>
+</body>
+</html>

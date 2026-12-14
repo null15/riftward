@@ -1,0 +1,537 @@
+<!DOCTYPE html>
+<!--
+  02 Sumi ink. No panels or boxes: every piece of text sits on a dark translucent brush stroke laid over the
+  world. Strokes are generated (seeded) as tapered paths with bristle tracks at the tail, roughened with
+  feTurbulence + feDisplacementMap and given a grain so the ink is never flat. Colours: ink, paper-white text,
+  one indigo (mana), one vermilion (act now: Start wave, a waiting talent, elite), hero tier colours as ticks.
+  General: six heroes as brush-cut vertical slivers top left over one horizontal stroke holding level, F-key,
+  Command; top right three short strokes (gold and Ward, wave, what comes); bottom centre one stroke console.
+  Hero (#hero): Kaede bleeds in from a wash on the right; her sheet on the wash, items as ink rings, talents on a
+  brush line with marks at levels 1, 4, 8, 12, orders as stamped words. H toggles the state.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Riftward HUD 02 Sumi ink</title>
+<style>
+@font-face { font-family: Barlow; font-weight: 500; src: url(kit/fonts/barlow-latin-500-normal.woff2) format('woff2'); }
+@font-face { font-family: Barlow; font-weight: 600; src: url(kit/fonts/barlow-latin-600-normal.woff2) format('woff2'); }
+@font-face { font-family: Barlow; font-weight: 700; src: url(kit/fonts/barlow-latin-700-normal.woff2) format('woff2'); }
+@font-face { font-family: 'Barlow Condensed'; font-weight: 600; src: url(kit/fonts/barlow-condensed-latin-600-normal.woff2) format('woff2'); }
+
+:root {
+  --paper: #f3eee4;
+  --paper-2: #c9c3b8;
+  --paper-3: #aca69b;
+  --indigo: #7d86ff;
+  --verm: #e0482c;
+  --gold: #e2b65a;
+  --rare: #a9c6ff;
+}
+html, body { margin: 0; height: 100%; background: #000; overflow: hidden; }
+#stage {
+  position: absolute; left: 50%; top: 50%; width: 1920px; height: 1080px;
+  transform-origin: 0 0; overflow: hidden;
+  font-family: Barlow, sans-serif; font-weight: 600; color: var(--paper);
+  font-variant-numeric: tabular-nums; letter-spacing: 0;
+  -webkit-font-smoothing: antialiased;
+}
+.bg { position: absolute; inset: 0; width: 1920px; height: 1080px; }
+.bg.hero, body.hero .bg.prep { display: none; }
+body.hero .bg.hero { display: block; }
+svg#ink { position: absolute; left: 0; top: 0; }
+.gen-only, .hero-only { transition: none; }
+body.hero .gen-only { display: none !important; }
+body:not(.hero) .hero-only { display: none !important; }
+
+.t44 { font-size: 44px; line-height: 44px; }
+.t30 { font-size: 30px; line-height: 30px; }
+.t23 { font-size: 23px; line-height: 26px; }
+.t19 { font-size: 19px; line-height: 22px; }
+.t16 { font-size: 16px; line-height: 19px; }
+.w5 { font-weight: 500; } .w6 { font-weight: 600; } .w7 { font-weight: 700; }
+.cond { font-family: 'Barlow Condensed', sans-serif; font-weight: 600; }
+.dim { color: var(--paper-2); } .dimmer { color: var(--paper-3); }
+.abs { position: absolute; }
+.ico { width: 1em; height: 1em; fill: currentColor; vertical-align: -0.14em; }
+.txt { text-shadow: 0 0 6px rgba(8,9,14,.9), 0 0 2px rgba(8,9,14,.9); }
+
+#toggle { position: absolute; left: 50%; top: 4px; transform: translateX(-50%); font: 500 11px Barlow, sans-serif;
+  color: rgba(255,255,255,.38); letter-spacing: 0; pointer-events: none; }
+
+/* ---------- hero list ---------- */
+.lvl { position: absolute; top: 211px; width: 48px; display: flex; align-items: baseline; gap: 3px; }
+.lvl b { font: 700 30px/30px Barlow; }
+.lvl span { font: 600 16px/16px 'Barlow Condensed'; color: var(--paper-2); }
+.lvl.sel b { color: var(--paper); }
+body.hero .lvl:not(.sel) b { color: var(--paper-2); }
+#command { left: 28px; top: 256px; }
+
+/* ---------- top right ---------- */
+.tr { position: absolute; right: 26px; display: flex; align-items: baseline; justify-content: flex-end; gap: 10px; white-space: nowrap; }
+
+/* ---------- console ---------- */
+#console { left: 590px; top: 1026px; height: 32px; display: flex; align-items: center; gap: 22px; white-space: nowrap; }
+.key { display: inline-grid; place-items: center; width: 22px; height: 22px; margin-right: 6px; position: relative;
+  font: 600 16px/16px 'Barlow Condensed'; color: var(--paper-2); }
+.key::before { content: ''; position: absolute; inset: 0; border-radius: 50%; border: 1.4px solid rgba(243,238,228,.34);
+  transform: rotate(-12deg) scale(1, .94); }
+.cmd { display: inline-flex; align-items: center; }
+#start { position: absolute; left: 912px; top: 978px; display: flex; align-items: baseline; gap: 10px; white-space: nowrap; }
+#start b { font: 700 23px/26px Barlow; color: #fffaf1; }
+#start span { font: 600 16px/16px 'Barlow Condensed'; color: #ffd9cc; }
+
+/* ---------- hero sheet ---------- */
+.lab { font: 500 16px/19px Barlow; color: var(--paper-3); }
+.row { display: flex; align-items: baseline; gap: 8px; white-space: nowrap; }
+.grid { display: grid; grid-template-columns: 138px 138px; row-gap: 12px; }
+.grid div b { display: block; font: 600 23px/26px Barlow; color: var(--paper); }
+.armour { display: grid; grid-template-columns: repeat(5, 54px); }
+.armour div { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; }
+.armour svg { width: 20px; height: 20px; fill: var(--paper-3); }
+.armour b { font: 600 16px/16px Barlow; }
+.stamp { position: relative; display: inline-flex; align-items: center; gap: 6px; padding: 0 4px; white-space: nowrap; }
+.stamp .k { font: 600 16px/16px 'Barlow Condensed'; color: var(--paper-3); }
+.stamp b { font: 600 19px/22px Barlow; }
+.stamp .key { margin-right: 0; }
+.stamp .c { font: 600 16px/16px Barlow; color: var(--gold); }
+</style>
+</head>
+<body>
+<div id="stage">
+  <img class="bg prep" src="kit/bg/prep.webp" alt="">
+  <img class="bg hero" src="kit/bg/hero.webp" alt="">
+  <svg id="ink" width="1920" height="1080" viewBox="0 0 1920 1080" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <!-- rough brush edge -->
+      <filter id="rough" filterUnits="userSpaceOnUse" x="-50" y="-50" width="2020" height="1180" color-interpolation-filters="sRGB">
+        <feTurbulence type="fractalNoise" baseFrequency="0.045 0.09" numOctaves="3" seed="4" result="n"/>
+        <feDisplacementMap in="SourceGraphic" in2="n" scale="7" xChannelSelector="R" yChannelSelector="G" result="d"/>
+        <feTurbulence type="fractalNoise" baseFrequency="0.6" numOctaves="2" seed="9" result="g"/>
+        <feColorMatrix in="g" type="matrix" values="0 0 0 0 .5  0 0 0 0 .5  0 0 0 0 .5  0 0 0 0 0  0 0 0 1 0" result="ga"/>
+        <feColorMatrix in="g" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  1.4 0 0 0 0" result="gr"/>
+        <feComposite in="d" in2="gr" operator="arithmetic" k1="0.55" k2="0.62" k3="0" k4="0"/>
+      </filter>
+      <!-- big wash edge -->
+      <filter id="roughBig" filterUnits="userSpaceOnUse" x="-50" y="-50" width="2020" height="1180" color-interpolation-filters="sRGB">
+        <feTurbulence type="fractalNoise" baseFrequency="0.011 0.02" numOctaves="4" seed="12" result="n"/>
+        <feDisplacementMap in="SourceGraphic" in2="n" scale="46" xChannelSelector="R" yChannelSelector="G" result="d"/>
+        <feTurbulence type="fractalNoise" baseFrequency="0.004 0.012" numOctaves="3" seed="21" result="c"/>
+        <feColorMatrix in="c" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  1.1 0 0 0 0" result="ca"/>
+        <feComposite in="d" in2="ca" operator="arithmetic" k1="0.35" k2="0.78" k3="0" k4="0"/>
+      </filter>
+      <filter id="halo" filterUnits="userSpaceOnUse" x="-50" y="-50" width="2020" height="1180"><feGaussianBlur stdDeviation="16"/></filter>
+      <filter id="haloS" filterUnits="userSpaceOnUse" x="-50" y="-50" width="2020" height="1180"><feGaussianBlur stdDeviation="7"/></filter>
+      <filter id="fine" filterUnits="userSpaceOnUse" x="-50" y="-50" width="2020" height="1180">
+        <feTurbulence type="fractalNoise" baseFrequency="0.09" numOctaves="2" seed="3" result="n"/>
+        <feDisplacementMap in="SourceGraphic" in2="n" scale="3" xChannelSelector="R" yChannelSelector="G"/>
+      </filter>
+      <filter id="line" filterUnits="userSpaceOnUse" x="-50" y="-50" width="2020" height="1180">
+        <feTurbulence type="fractalNoise" baseFrequency="0.035 0.2" numOctaves="2" seed="5" result="n"/>
+        <feDisplacementMap in="SourceGraphic" in2="n" scale="2.2" xChannelSelector="R" yChannelSelector="G"/>
+      </filter>
+      <filter id="chop" filterUnits="userSpaceOnUse" x="-50" y="-50" width="2020" height="1180" color-interpolation-filters="sRGB">
+        <feTurbulence type="fractalNoise" baseFrequency="0.09" numOctaves="3" seed="14" result="n"/>
+        <feDisplacementMap in="SourceGraphic" in2="n" scale="5" xChannelSelector="R" yChannelSelector="G" result="d"/>
+        <feTurbulence type="fractalNoise" baseFrequency="0.22 0.5" numOctaves="2" seed="15" result="g"/>
+        <feColorMatrix in="g" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  2.4 0 0 0 -0.35" result="ga"/>
+        <feComposite in="d" in2="ga" operator="in"/>
+      </filter>
+      <!-- the figure: left and bottom edges bleed into the wash -->
+      <filter id="bleed" x="-5%" y="-5%" width="110%" height="110%">
+        <feTurbulence type="fractalNoise" baseFrequency="0.012 0.03" numOctaves="4" seed="31" result="n"/>
+        <feDisplacementMap in="SourceGraphic" in2="n" scale="70" xChannelSelector="R" yChannelSelector="G"/>
+      </filter>
+      <linearGradient id="figL" x1="1440" y1="0" x2="1640" y2="0" gradientUnits="userSpaceOnUse">
+        <stop offset="0" stop-color="#000"/><stop offset="1" stop-color="#fff"/>
+      </linearGradient>
+      <linearGradient id="figB" x1="0" y1="690" x2="0" y2="850" gradientUnits="userSpaceOnUse">
+        <stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#000"/>
+      </linearGradient>
+      <mask id="figMask" maskUnits="userSpaceOnUse" x="1100" y="0" width="820" height="1080">
+        <g filter="url(#bleed)">
+          <rect x="1300" y="60" width="700" height="1020" fill="url(#figL)"/>
+        </g>
+      </mask>
+      <mask id="figMaskB" maskUnits="userSpaceOnUse" x="1100" y="0" width="820" height="1080">
+        <g filter="url(#bleed)"><rect x="1300" y="40" width="700" height="1040" fill="url(#figB)"/></g>
+      </mask>
+      <clipPath id="ringClip"><circle cx="0" cy="0" r="22"/></clipPath>
+    </defs>
+    <g id="gen" class="gen-only"></g>
+    <g id="list"></g>
+    <g id="hero" class="hero-only"></g>
+  </svg>
+
+  <!-- hidden sprite: only the symbols used -->
+  <svg width="0" height="0" style="position:absolute">
+    <symbol id="i-a-agi" viewBox="0 0 24 24"><path d="M20.500 2.500C14 3 8.600 6.600 6.300 12.300l-1 2.600 1.800-.8L4 21.500l1.300.5 3.100-7.300 2.600-.3 1.200-1.800-1.900-.2 3.600-1.400 1.500-2.100-2.400.1 3.900-1.900c1.400-1.300 2.600-2.900 3.600-4.600z"/></symbol>
+    <symbol id="i-at-light" viewBox="0 0 24 24"><path d="M19.500 2.500l-1 5.500-8 8-2.500-2.500 8-8zM6.800 12.700l4.500 4.500-1.300 1.300-1.200-1.200-3.300 3.300-1.300-1.300 3.300-3.300-1.200-1.200z"/></symbol>
+    <symbol id="i-ar-unarmored" viewBox="0 0 24 24"><path d="M8.500 3L4 5.500 2.500 10l3 1.300V21h13v-9.700l3-1.300L20 5.500 15.500 3c-.6 1.300-1.900 2.200-3.500 2.200S9.100 4.300 8.500 3z"/></symbol>
+    <symbol id="i-ar-light" viewBox="0 0 24 24"><path fill-rule="evenodd" d="M8 2.500L4 5v6l2 1v9h12v-9l2-1V5l-4-2.500L12 8zM11.200 10.500v1.400h1.600v-1.400zm0 3.300v1.400h1.600v-1.400zm0 3.300v1.400h1.600v-1.400z"/></symbol>
+    <symbol id="i-ar-heavy" viewBox="0 0 24 24"><path fill-rule="evenodd" d="M12 2c5 0 8 3.600 8 8.400V21h-5.500v-5.200h-5V21H4V10.400C4 5.600 7 2 12 2zM6.400 10v2.200h4.500V10zm6.700 0v2.200h4.500V10zM11.200 4.200v4.600h1.600V4.200z"/></symbol>
+    <symbol id="i-ar-spirit" viewBox="0 0 24 24"><path fill-rule="evenodd" d="M12 2.500c4.100 0 7 3.200 7 7.400V21l-2.300-1.800-2.300 1.800-2.400-1.800-2.400 1.800-2.300-1.800L5 21V9.900c0-4.200 2.900-7.400 7-7.400zM9.300 9a1.400 1.800 0 1 0 0 3.600 1.400 1.800 0 0 0 0-3.600zm5.400 0a1.400 1.800 0 1 0 0 3.600 1.400 1.800 0 0 0 0-3.600z"/></symbol>
+    <symbol id="i-ar-fortified" viewBox="0 0 24 24"><path fill-rule="evenodd" d="M4 3h3v2.500h2.500V3h5v2.500H17V3h3v6l-1.500 1.500V21h-13V10.500L4 9zm6 11.500V21h4v-6.500a2 2 0 0 0-4 0z"/></symbol>
+    <symbol id="i-fort" viewBox="0 0 24 24"><path d="M3 22V9h3v3h2.500V9h3v3h3V9h3v3H20V9h1v13h-7v-5a2 2 0 0 0-4 0v5z"/></symbol>
+    <symbol id="i-up" viewBox="0 0 24 24"><path d="M12 4l8 9h-5.200v7H9.200v-7H4z"/></symbol>
+  </svg>
+
+  <!-- ================= hero list (both states) ================= -->
+  <div id="levels"></div>
+  <div id="command" class="abs t16 w5 dim gen-only txt">Command <span style="color:var(--paper)">6 / 6</span> <span class="dim">· next 20 gold</span></div>
+
+  <!-- ================= general: top right ================= -->
+  <div class="gen-only">
+    <div class="tr txt" style="top:24px">
+      <span class="t30 w7"><svg class="ico" viewBox="0 0 24 24" style="width:16px;height:16px;vertical-align:2px;margin-right:6px"><circle cx="12" cy="12" r="9" fill="var(--gold)"/><circle cx="12" cy="12" r="5.2" fill="none" stroke="#8a6420" stroke-width="1.6"/></svg>145</span>
+      <span style="width:14px"></span>
+      <span class="t30 w7"><svg class="ico" style="width:19px;height:19px;color:var(--paper-2);margin-right:6px;vertical-align:-1px"><use href="#i-fort"/></svg>18</span><span class="t19 w6 dim" style="margin-left:-6px">/ 20</span>
+    </div>
+    <div class="tr txt" style="top:82px">
+      <span class="t16 w5 dim">Wave</span><span class="t44 w7">5</span><span class="t19 w6 dim" style="margin-left:-4px">/ 25</span>
+    </div>
+    <div class="tr txt" style="top:143px; gap:8px">
+      <span class="t16 w7" style="color:var(--verm)">Elite</span><span class="t16 w6">Rift Knight</span>
+    </div>
+    <div class="tr txt t16 w5 dim" style="top:166px">14 slimes, 8 swarmlings</div>
+    <div class="tr txt t16 w5 dim" style="top:205px">Then 6, 7 · boss at 10</div>
+  </div>
+
+  <!-- ================= general: console ================= -->
+  <div id="console" class="abs gen-only txt">
+    <span class="cmd t16 w6"><span class="key">B</span>Builder <span class="dimmer w5" style="margin-left:6px">idle</span></span>
+    <span class="cmd t16 w6"><span class="key">T</span>Tavern</span>
+    <span class="cmd t16 w6"><span class="key">I</span>Armoury <span class="dim w5" style="margin-left:6px">4</span><span style="width:6px;height:6px;border-radius:50%;background:var(--verm);margin-left:5px;align-self:flex-start;margin-top:4px"></span></span>
+    <span class="cmd t16 w6"><span class="key">P</span>Portal <span class="dim w5" style="margin-left:6px">2 / 5</span></span>
+  </div>
+  <div id="start" class="gen-only"><b>Start wave</b><span>Space</span></div>
+  <div class="abs gen-only txt t16 w6" style="left:800px; top:986px">1x <span class="dim w5">speed</span></div>
+
+  <!-- ================= hero sheet ================= -->
+  <div class="hero-only txt">
+    <div class="abs t19 w5 dim" style="left:1214px; top:150px">Blade Dancer</div>
+    <div class="abs t44 w7" style="left:1212px; top:176px; color:var(--rare); white-space:nowrap">Kaede Ashwind</div>
+    <div class="abs row t16 w5 dim" style="left:1214px; top:232px">
+      <svg class="ico" style="width:18px;height:18px"><use href="#i-a-agi"/></svg>Agility
+      <span style="width:8px"></span>
+      <svg class="ico" style="width:18px;height:18px"><use href="#i-at-light"/></svg>Light attack
+    </div>
+
+    <div class="abs row" style="left:1214px; top:278px">
+      <span class="lab" style="align-self:center">Level</span><span class="t44 w7">6</span><span class="t19 w6 dim">/ 15</span>
+    </div>
+    <div class="abs t16 w5 dim" style="left:1360px; top:280px; width:140px; text-align:right">380 / 600 xp</div>
+    <div class="abs t16 w5" style="left:1360px; top:302px; width:140px; text-align:right; color:#b8bdff">34 / 60 mana</div>
+
+    <div class="abs" style="left:1214px; top:374px; display:flex; gap:34px">
+      <div><div class="t30 w6 dim">9</div><div class="lab">Strength</div></div>
+      <div><div class="t30 w7">24</div><div class="lab" style="color:var(--paper-2)">Agility</div></div>
+      <div><div class="t30 w6 dim">8</div><div class="lab">Intelligence</div></div>
+    </div>
+
+    <div class="abs" style="left:1214px; top:452px">
+      <div class="row"><span class="t44 w7">41</span><span class="t19 w6" style="color:var(--gold)">+16</span><span class="lab">from items</span></div>
+      <div class="lab" style="margin-top:2px">Damage · <span style="color:var(--paper-2)">1,240 this wave, top</span></div>
+    </div>
+    <div class="abs grid" style="left:1214px; top:530px">
+      <div><b>1.32</b><span class="lab">Attacks / s</span></div>
+      <div><b>1.6</b><span class="lab">Range</span></div>
+      <div><b>18% <span class="dim w5" style="font-size:16px">x1.8</span></b><span class="lab">Crit</span></div>
+      <div><b>12</b><span class="lab">Ability power</span></div>
+      <div><b>4%</b><span class="lab">Stun power</span></div>
+      <div><b>1.4</b><span class="lab">Mana / s</span></div>
+    </div>
+    <div class="abs" style="left:1214px; top:708px">
+      <div class="lab" style="margin-bottom:6px">Against armour</div>
+      <div class="armour">
+        <div><svg><use href="#i-ar-unarmored"/></svg><b class="dim">100%</b></div>
+        <div><svg style="fill:var(--paper-2)"><use href="#i-ar-light"/></svg><b>125%</b></div>
+        <div><svg><use href="#i-ar-heavy"/></svg><b class="dim">75%</b></div>
+        <div><svg><use href="#i-ar-spirit"/></svg><b class="dim">100%</b></div>
+        <div><svg><use href="#i-ar-fortified"/></svg><b class="dim">50%</b></div>
+      </div>
+    </div>
+
+    <!-- items, talent line and orders are positioned by the script next to their ink -->
+    <div id="heroText"></div>
+  </div>
+
+  <div id="toggle">H toggles state</div>
+</div>
+
+<script>
+const NS = 'http://www.w3.org/2000/svg';
+const INK = '#0b0c12';
+const el = (tag, attrs = {}, parent) => {
+  const e = document.createElementNS(NS, tag);
+  for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, v);
+  if (parent) parent.appendChild(e);
+  return e;
+};
+function rand(seed) { let s = (seed * 2654435761) >>> 0 || 1; return () => { s ^= s << 13; s >>>= 0; s ^= s >> 17; s ^= s << 5; s >>>= 0; return s / 4294967296; }; }
+function wave(r, n = 4) {
+  const parts = Array.from({ length: n }, () => ({ f: 0.6 + r() * 3.5, p: r() * 6.283, a: 0.3 + r() }));
+  const tot = parts.reduce((s, o) => s + o.a, 0);
+  return (t) => parts.reduce((s, o) => s + o.a * Math.sin(o.f * t * 6.283 + o.p), 0) / tot;
+}
+const f1 = (v) => v.toFixed(1);
+
+/**
+ * One brush stroke from (x0,y0) to (x1,y1), width w. The body is a pressed, tapered shape; the last part of the
+ * stroke breaks into bristle tracks (dry brush). Returns the elements appended to `g`.
+ */
+function brush(g, o) {
+  const { x0, y0, x1, y1, w, seed = 1, bow = 0, head = 0.07, tail = 0.32, tailW = 0.45, press = 0.08,
+    bristles = 16, bodyEnd = 0.84, color = INK, op = 0.86, filter = 'rough', flecks = 6, bop = 1, cut = 0 } = o;
+  const r = rand(seed);
+  const nP = wave(r), nC = wave(r), nT = wave(r, 3), nB = wave(r, 3);
+  const dx = x1 - x0, dy = y1 - y0, L = Math.hypot(dx, dy), ux = dx / L, uy = dy / L, nx = -uy, ny = ux;
+  const env = (t) => {
+    let e = 1;
+    if (t < head) e = 0.45 + 0.55 * Math.sqrt(Math.max(0, 1 - (1 - t / head) ** 2));
+    else if (t > 1 - tail) e = 1 - (1 - tailW) * Math.pow((t - (1 - tail)) / tail, 1.25);
+    return e * (1 + press * nP(t));
+  };
+  const C = (t) => {
+    const off = bow * Math.sin(Math.PI * t) + w * 0.035 * nC(t);
+    return [x0 + dx * t + nx * off, y0 + dy * t + ny * off];
+  };
+  const N = 64, top = [], bot = [];
+  // `cut` slants the entry: one side of the stroke starts later than the other (a brush laid in at an angle)
+  const cT = Math.abs(cut) / L;
+  for (let i = 0; i <= N; i++) {
+    const ta = (cut > 0 ? cT : 0) + (bodyEnd - (cut > 0 ? cT : 0)) * (i / N);
+    const tb = (cut < 0 ? cT : 0) + (bodyEnd - (cut < 0 ? cT : 0)) * (i / N);
+    const [ax, ay] = C(ta), [bx, by] = C(tb);
+    const a = (w / 2) * env(ta) * (1 + 0.05 * nT(ta)), b = (w / 2) * env(tb) * (1 + 0.05 * nB(tb));
+    top.push([ax + nx * a, ay + ny * a]); bot.push([bx - nx * b, by - ny * b]);
+  }
+  const pts = top.concat(bot.reverse());
+  const d = 'M' + pts.map((p) => f1(p[0]) + ' ' + f1(p[1])).join('L') + 'Z';
+  const grp = el('g', { filter: filter ? `url(#${filter})` : '', opacity: op }, g);
+  el('path', { d, fill: color }, grp);
+  // bristle tracks
+  for (let k = 0; k < bristles; k++) {
+    const s = (k / (bristles - 1) - 0.5) * 0.92 + (r() - 0.5) * 0.05;
+    const tS = bodyEnd - 0.22 - r() * 0.1, tE = Math.min(1.04, bodyEnd + 0.02 + r() * 0.2 * (1 - Math.abs(s)));
+    const seg = [];
+    for (let i = 0; i <= 14; i++) {
+      const t = tS + (tE - tS) * (i / 14);
+      const [cx, cy] = C(t), off = s * w * env(t);
+      seg.push([cx + nx * off, cy + ny * off]);
+    }
+    const bw = (w / bristles) * (0.6 + r() * 0.9);
+    el('path', { d: 'M' + seg.map((p) => f1(p[0]) + ' ' + f1(p[1])).join('L'), fill: 'none', stroke: color,
+      'stroke-width': f1(bw), 'stroke-linecap': 'round', opacity: f1((0.5 + r() * 0.5) * bop) }, grp);
+  }
+  // flecks near the tail and edges
+  for (let k = 0; k < flecks; k++) {
+    const t = 0.55 + r() * 0.5, [cx, cy] = C(Math.min(t, 1.05));
+    const side = (r() < 0.5 ? -1 : 1) * (w / 2) * (0.85 + r() * 0.6);
+    el('circle', { cx: f1(cx + nx * side + (r() - 0.5) * 8), cy: f1(cy + ny * side + (r() - 0.5) * 8),
+      r: f1(0.6 + r() * 1.8), fill: color, opacity: f1(0.4 + r() * 0.5) }, grp);
+  }
+  return grp;
+}
+/** A stroke with a soft halo under it: a wet edge that keeps text readable on bright ground. */
+function inkStroke(g, o) {
+  const h = el('g', { filter: `url(#${o.halo || 'halo'})`, opacity: o.haloOp ?? 0.5 }, g);
+  el('path', { d: brushPathOnly(o), fill: INK }, h);
+  return brush(g, o);
+}
+function brushPathOnly(o) {
+  const tmp = el('g');
+  brush(tmp, { ...o, bristles: 0, flecks: 0, filter: '' });
+  return tmp.querySelector('path').getAttribute('d');
+}
+
+/* ======================= hero list ======================= */
+const heroes = [
+  { id: 'kaede', f: 'F1', lvl: 6, mana: 34 / 60, fx: 314, fy: 140, w: 617, tier: '#6aa8ff', talent: true },
+  { id: 'juno', f: 'F2', lvl: 3, mana: 20 / 40, fx: 270, fy: 182, w: 540, tier: '#78c97e' },
+  { id: 'lysa', f: 'F3', lvl: 3, mana: 55 / 90, fx: 254, fy: 255, w: 511, tier: '#78c97e' },
+  { id: 'brann', f: 'F4', lvl: 4, mana: 10 / 30, fx: 286, fy: 140, w: 632, tier: '#78c97e' },
+  { id: 'hilde', f: 'F5', lvl: 3, mana: 18 / 35, fx: 306, fy: 150, w: 662, tier: '#78c97e' },
+  { id: 'orrin', f: 'F6', lvl: 3, mana: 70 / 80, fx: 314, fy: 140, w: 652, tier: '#78c97e' },
+];
+const isHero = () => location.hash === '#hero';
+const SX = 26, SW = 48, SG = 6, SH = 178, TOPS = [16, 24, 14, 22, 17, 26];
+
+function seal(g, x, y, size, rot) {
+  const sg = el('g', { transform: `translate(${x} ${y}) rotate(${rot})` }, g);
+  const body = el('g', { filter: 'url(#rough)' }, sg);
+  const h = size / 2;
+  el('rect', { x: -h, y: -h, width: size, height: size, rx: size * 0.1, fill: '#c23a20' }, body);
+  el('rect', { x: -h + 3, y: -h + 3, width: size - 6, height: size - 6, rx: size * 0.06, fill: 'none', stroke: '#ffe2d4', 'stroke-width': 1.2, opacity: 0.6 }, body);
+  el('use', { href: '#i-up', x: -size * 0.27, y: -size * 0.29, width: size * 0.54, height: size * 0.54, fill: '#fff6ee' }, sg);
+}
+
+function buildList() {
+  const g = document.getElementById('list');
+  g.innerHTML = '';
+  const defs = document.querySelector('#ink defs');
+  defs.querySelectorAll('mask.sl').forEach((m) => m.remove());
+  const wash = el('g', {}, g);
+  const hw = el('g', { filter: 'url(#halo)', opacity: 0.4 }, wash);
+  el('path', { d: 'M0 0H340C352 70 348 170 330 230C320 270 290 300 210 306C150 310 60 306 0 300Z', fill: INK }, hw);
+  // the stroke that holds the levels
+  inkStroke(wash, { x0: -10, y0: 238, x1: 352, y1: 245, w: 90, seed: 7, bow: -4, tail: 0.28, tailW: 0.5, op: 0.88, bristles: 20, bodyEnd: 0.86, haloOp: 0.4 });
+  heroes.forEach((h, i) => {
+    const x = SX + i * (SW + SG), cx = x + SW / 2, top = TOPS[i];
+    const sel = isHero() && i === 0;
+    // ink bed behind the sliver
+    brush(wash, { x0: cx + 6, y0: top - 8, x1: cx - 6, y1: top + SH + 10, w: SW + 10, seed: 40 + i, head: 0.05, cut: 14, tail: 0.3, tailW: 0.55, op: 0.82, bristles: 10, bodyEnd: 0.88, flecks: 3 });
+    // the sliver is itself a brush stroke used as a mask
+    const m = el('mask', { id: 'sl' + i, class: 'sl', maskUnits: 'userSpaceOnUse', x: x - 30, y: 0, width: SW + 60, height: 260 }, defs);
+    brush(m, { x0: cx + 5, y0: top, x1: cx - 5, y1: top + SH, w: SW, seed: 60 + i * 3, head: 0.05, cut: 15, tail: 0.36, tailW: 0.55, press: 0.06, op: 1, color: '#fff', bristles: 12, bodyEnd: 0.78, flecks: 0 });
+    const s = 0.5;
+    el('image', { href: `kit/heroes/${h.id}.webp`, x: f1(cx - h.fx * s), y: f1(top + 66 - h.fy * s), width: f1(h.w * s), height: f1(900 * s),
+      mask: `url(#sl${i})`, preserveAspectRatio: 'none', opacity: isHero() && !sel ? 0.6 : 1 }, g);
+    // mana: a thin indigo ink line
+    const my = 204;
+    el('path', { d: `M${x + 1} ${my}H${x + SW - 3}`, stroke: 'rgba(243,238,228,.17)', 'stroke-width': 2, 'stroke-linecap': 'round', filter: 'url(#line)' }, g);
+    el('path', { d: `M${x + 1} ${my}H${f1(x + 1 + (SW - 4) * h.mana)}`, stroke: '#7d86ff', 'stroke-width': 3.4, 'stroke-linecap': 'round', filter: 'url(#line)' }, g);
+    // tier tick (the pad colour of her level)
+    el('path', { d: `M${x + 2} 248h10`, stroke: h.tier, 'stroke-width': 2.6, 'stroke-linecap': 'round', opacity: 0.95 }, g);
+    if (sel) brush(g, { x0: x - 4, y0: 252, x1: x + SW + 2, y1: 250, w: 3.4, seed: 99, color: '#f3eee4', op: 0.9, bristles: 4, flecks: 0, filter: 'fine' });
+    if (h.talent) seal(g, x + SW - 4, top + 10, 24, -8);
+  });
+  const lv = document.getElementById('levels');
+  lv.innerHTML = heroes.map((h, i) => `<div class="lvl txt${isHero() && i === 0 ? ' sel' : ''}" style="left:${SX + i * (SW + SG) + 1}px"><b>${h.lvl}</b><span>${h.f}</span></div>`).join('');
+}
+
+/* ======================= general ======================= */
+function buildGeneral() {
+  const g = document.getElementById('gen');
+  g.innerHTML = '';
+  // top right: short strokes painted from off the edge, each holding one line of type
+  inkStroke(g, { x0: 1950, y0: 42, x1: 1654, y1: 39, w: 52, seed: 3, bow: 2, tail: 0.32, tailW: 0.45, bristles: 16, op: 0.9, haloOp: 0.35 });
+  inkStroke(g, { x0: 1950, y0: 108, x1: 1712, y1: 111, w: 54, seed: 5, bow: -2, tail: 0.3, bristles: 14, op: 0.9, haloOp: 0.35 });
+  inkStroke(g, { x0: 1950, y0: 167, x1: 1690, y1: 165, w: 52, seed: 11, bow: 2, tail: 0.3, tailW: 0.5, bristles: 16, op: 0.88, haloOp: 0.35 });
+  inkStroke(g, { x0: 1950, y0: 214, x1: 1716, y1: 216, w: 28, seed: 13, bow: -1, tail: 0.3, tailW: 0.5, bristles: 9, op: 0.86, haloOp: 0.3 });
+  // console: one horizontal stroke
+  inkStroke(g, { x0: 552, y0: 1042, x1: 1148, y1: 1038, w: 56, seed: 17, bow: -3, tail: 0.22, tailW: 0.5, bristles: 22, op: 0.9, bodyEnd: 0.88, haloOp: 0.4 });
+  // Start wave: the one bright vermilion swash, laid across above the stroke's tail
+  inkStroke(g, { x0: 788, y0: 996, x1: 884, y1: 995, w: 32, seed: 29, tail: 0.3, tailW: 0.5, bristles: 8, op: 0.9, bodyEnd: 0.84, flecks: 2, haloOp: 0.3 });
+  brush(g, { x0: 886, y0: 996, x1: 1096, y1: 990, w: 40, seed: 23, cut: 12, tail: 0.3, tailW: 0.5, bristles: 12, color: '#d63d1d', op: 1, bodyEnd: 0.84, flecks: 5 });
+}
+
+/* ======================= hero ======================= */
+function buildHero() {
+  const g = document.getElementById('hero');
+  g.innerHTML = '';
+  const hw = el('g', { filter: 'url(#halo)', opacity: 0.45 }, g);
+  el('path', { d: 'M1560 150C1420 150 1300 150 1210 170C1190 400 1190 800 1180 1080H1920V760C1700 760 1600 600 1560 150Z', fill: INK }, hw);
+  // the wash: broad strokes laid in from the left, each head pressed at a different place
+  const W = [
+    { y: 214, h: 1184, w: 140, s: 41, x1: 1700, d: -40, c: -24 }, { y: 344, h: 1160, w: 150, s: 43, x1: 1660, d: 30, c: 30 },
+    { y: 578, h: 1192, w: 292, s: 45, x1: 1690, d: -36, c: -30 }, { y: 800, h: 1176, w: 178, s: 47, x1: 1990, d: 40, c: 26 },
+    { y: 990, h: 1134, w: 196, s: 53, x1: 1990, d: -30, c: -34 },
+  ];
+  W.forEach((o, i) => inkStroke(g, { x0: o.h, y0: o.y, x1: o.x1, y1: o.y + o.d, w: o.w, seed: o.s, bow: (i % 2 ? 5 : -5), head: 0.04, cut: o.c,
+    tail: o.x1 > 1900 ? 0.16 : 0.26, tailW: 0.55, bristles: 26, op: 0.88, bodyEnd: o.x1 > 1900 ? 0.95 : 0.86, flecks: 8, haloOp: 0.3 }));
+  // a thin wash behind her: the world still reads around the figure
+  brush(g, { x0: 1730, y0: 140, x1: 1700, y1: 1090, w: 360, seed: 57, head: 0.06, tail: 0.15, tailW: 0.8, bristles: 0, op: 0.36, bodyEnd: 1, flecks: 0, filter: 'roughBig' });
+  // her figure, bleeding into the wash on the left and at the bottom
+  const fig = el('g', { mask: 'url(#figMask)' }, g);
+  const fig2 = el('g', { mask: 'url(#figMaskB)' }, fig);
+  el('image', { href: 'kit/heroes/kaede.webp', x: 1372, y: 100, width: 679, height: 990, preserveAspectRatio: 'none' }, fig2);
+
+  // XP and mana
+  el('path', { d: 'M1214 334H1500', stroke: 'rgba(243,238,228,.16)', 'stroke-width': 2, 'stroke-linecap': 'round', filter: 'url(#line)' }, g);
+  el('path', { d: `M1214 334H${1214 + 286 * 380 / 600}`, stroke: '#e9e3d6', 'stroke-width': 2.6, 'stroke-linecap': 'round', filter: 'url(#line)' }, g);
+  el('path', { d: 'M1214 350H1500', stroke: 'rgba(125,134,255,.24)', 'stroke-width': 2, 'stroke-linecap': 'round', filter: 'url(#line)' }, g);
+  el('path', { d: `M1214 350H${1214 + 286 * 34 / 60}`, stroke: '#7d86ff', 'stroke-width': 3.6, 'stroke-linecap': 'round', filter: 'url(#line)' }, g);
+
+  // items: six ink rings
+  const items = ['whetstone', 'whetstone', 'hunting-gloves', null, null, null];
+  const IY = 836;
+  items.forEach((it, i) => {
+    const cx = 1240 + i * 62;
+    const ring = el('g', { filter: 'url(#rough)' }, g);
+    el('circle', { cx, cy: IY, r: 26, fill: '#07080c', opacity: 0.9 }, ring);
+    el('circle', { cx, cy: IY, r: 25, fill: 'none', stroke: it ? 'rgba(243,238,228,.7)' : 'rgba(243,238,228,.5)', 'stroke-width': it ? 2.4 : 2,
+      'stroke-dasharray': it ? '' : '132 25', transform: `rotate(${i * 67 - 40} ${cx} ${IY})` }, ring);
+    if (it) {
+      const cp = el('clipPath', { id: 'ic' + i }, g);
+      el('circle', { cx, cy: IY, r: 21.5 }, cp);
+      el('image', { href: `kit/items/${it}.webp`, x: cx - 24, y: IY - 24, width: 48, height: 48, 'clip-path': `url(#ic${i})` }, g);
+    }
+  });
+
+  // talents: a pale brush line with marks at levels 1, 4, 8, 12
+  const TY = 948, TX = TALENT_X;
+  brush(g, { x0: 1220, y0: TY + 1, x1: 1900, y1: TY - 2, w: 5, seed: 61, color: '#e9e3d6', op: 0.48, bristles: 5, tail: 0.3, tailW: 0.5, flecks: 3, filter: 'fine' });
+  const t1 = el('g', { filter: 'url(#rough)' }, g);
+  el('circle', { cx: TX[0], cy: TY, r: 9, fill: '#efe9dd' }, t1);
+  seal(g, TX[1], TY, 30, -6);
+  [2, 3].forEach((k) => {
+    const lg = el('g', { filter: 'url(#rough)' }, g);
+    el('circle', { cx: TX[k], cy: TY, r: 8, fill: '#07080c', stroke: 'rgba(243,238,228,.45)', 'stroke-width': 1.8 }, lg);
+  });
+  // orders: separators between stamped words, a short dry tick each
+  ORDER_TICKS.forEach((r, i) => {
+    const cx = r.x + r.w / 2, cy = r.y + r.h / 2;
+    const cg = el('g', { transform: `rotate(${[-2.2, 1.4, -0.8, 2, -1.6][i]} ${cx} ${cy})` }, g);
+    const chop = el('g', { filter: 'url(#chop)' }, cg);
+    el('rect', { x: f1(r.x - 9), y: f1(r.y - 6), width: f1(r.w + 18), height: f1(r.h + 12), rx: 2, fill: '#2b2d38' }, chop);
+  });
+}
+const TALENT_X = [1236, 1404, 1648, 1808];
+const ORDER_TICKS = [];
+
+function heroText() {
+  const TY = 948, X = TALENT_X;
+  document.getElementById('heroText').innerHTML = `
+    <div class="abs lab" style="left:1214px; top:782px">Items</div>
+    <div class="abs" style="left:1620px; top:812px">
+      <div class="t19 w6">Wind Slash</div>
+      <div class="lab">Active · 5 s · 20 mana</div>
+    </div>
+    <div class="abs lab" style="left:1214px; top:886px">Talents</div>
+    <div class="abs t16 w6 dim" style="left:${X[0] - 4}px; top:${TY - 36}px">1</div>
+    <div class="abs t16 w7" style="left:${X[1] - 5}px; top:${TY - 40}px; color:#ff8f74">4 <span class="w6">· choose one</span></div>
+    <div class="abs t16 w5 dim" style="left:${X[2] - 4}px; top:${TY - 36}px">8</div>
+    <div class="abs t16 w5 dim" style="left:${X[3] - 8}px; top:${TY - 36}px">12</div>
+    <div class="abs t16 w6" style="left:${X[0] - 12}px; top:${TY + 16}px">Bleeding Edge</div>
+    <div class="abs t16 w5 dim" style="left:${X[1] - 12}px; top:${TY + 20}px">Flow State · Keen Edge · Afterimage</div>
+    <div id="orders" class="abs" style="left:1222px; top:1024px; display:flex; gap:30px; align-items:center">
+      <span class="stamp"><span class="key">L</span><b>Train</b><span class="c">40</span></span>
+      <span class="stamp"><span class="key">M</span><b>Move</b><span class="c">10</span></span>
+      <span class="stamp"><b>Bench</b></span>
+      <span class="stamp"><b>Sell</b><span class="c">+25</span></span>
+      <span class="stamp"><b>Focus</b></span>
+    </div>
+    <div class="abs t16 w5 dim" style="right:26px; top:1027px"><span class="w7" style="color:var(--gold)">145</span> gold</div>`;
+  // each order is stamped: a small ink chop measured from its word
+  ORDER_TICKS.length = 0;
+  const st = document.getElementById('stage').getBoundingClientRect(), k = st.width / 1920;
+  const sp = [...document.querySelectorAll('#orders .stamp')].map((e) => e.getBoundingClientRect());
+  sp.forEach((b) => ORDER_TICKS.push({ x: (b.left - st.left) / k, y: (b.top - st.top) / k, w: b.width / k, h: b.height / k }));
+}
+
+function fit() {
+  const s = Math.min(innerWidth / 1920, innerHeight / 1080);
+  const st = document.getElementById('stage');
+  st.style.transform = `scale(${s}) translate(-50%, -50%)`;
+  st.style.transformOrigin = '0 0';
+  st.style.left = '50%'; st.style.top = '50%';
+  st.style.transform = `translate(-50%, -50%) scale(${s})`;
+  st.style.transformOrigin = '50% 50%';
+}
+function render() {
+  document.body.classList.toggle('hero', isHero());
+  heroText();
+  buildList();
+  buildGeneral();
+  buildHero();
+}
+addEventListener('resize', fit);
+addEventListener('hashchange', render);
+addEventListener('keydown', (e) => { if (e.key === 'h' || e.key === 'H') location.hash = isHero() ? '' : 'hero'; });
+fit();
+document.fonts.ready.then(render);
+render();
+</script>
+</body>
+</html>

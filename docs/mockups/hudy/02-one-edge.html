@@ -1,0 +1,556 @@
+<!DOCTYPE html>
+<!--
+  Riftward in-game HUD, round Y, 02 "One edge".
+
+  Branch of hudx 01 "Rift light": the same hero list (rail of light, F-key caps, lit ticks, smoked strips that fade
+  right, tier numerals, mana hairlines, the breathing gold of a waiting talent). Everything else lives on the same
+  left edge, and the rest of the screen is world only.
+
+  General (prep before wave 5, nothing selected):
+  - Top: the six heroes, as in 01.
+  - A divider of light crosses the rail under F6 (a short horizontal beam with a bloom where it meets the rail), and
+    the rail continues down with a gap. Below it nothing is a hero: the caps are round nodes of light instead of
+    square keys, and the info sits in one continuous smoked column instead of separate strips.
+  - Wave 5 of 25 (elite, its three packs, the 25 waves as a track of light), then gold, Command (6 / 6, next 20 gold)
+    and the Ward (18 / 20 as pips), then the four building keys threaded on the rail as round etched sigils: T Tavern
+    (3 offers), I Armoury (1 merge, lit green), P Portal (2 / 5 contracts signed), B Builder (idle).
+  - The rail ends in Start wave, the one bright action, with speed and Esc under it.
+  Hero (#hero): the lower column folds away; Kaede's strip lights, stops fading and does not end: it runs on to the
+  right as the header band of a wide leaf of smoked glass (her name, class, attack, and her six item slots, all in
+  her row). The glass hangs from that band: her figure at left, level, XP, mana, attributes and the active, then
+  stats, damage against armour, and the talent path as a small vertical rail of its own (1 taken, 4 waiting with its
+  three picks, 8 and 12 locked). The leaf is stepped: a lower step under her figure holds the orders. It stops above
+  Kaede on the field and short of the Tavern.
+
+  Keys: H toggles the state (the hash). Transitions only run after the first toggle, so renders are never mid-fade.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Riftward HUD Y 02 One edge</title>
+<style>
+@font-face { font-family: 'Barlow'; font-weight: 500; src: url(../hudx/kit/fonts/barlow-latin-500-normal.woff2) format('woff2'); }
+@font-face { font-family: 'Barlow'; font-weight: 600; src: url(../hudx/kit/fonts/barlow-latin-600-normal.woff2) format('woff2'); }
+@font-face { font-family: 'Barlow'; font-weight: 700; src: url(../hudx/kit/fonts/barlow-latin-700-normal.woff2) format('woff2'); }
+@font-face { font-family: 'Barlow Condensed'; font-weight: 600; src: url(../hudx/kit/fonts/barlow-condensed-latin-600-normal.woff2) format('woff2'); }
+
+html, body { margin: 0; height: 100%; background: #000; overflow: hidden; }
+#stage {
+  position: absolute; left: 50%; top: 50%; width: 1920px; height: 1080px; transform-origin: 50% 50%; overflow: hidden;
+  --ink: #eeecf8; --ink-2: #b9bbd0; --ink-3: #8f92a8;
+  --acc: #a993ff; --acc-rgb: 169, 147, 255; --acc-hi: #e6deff;
+  --clr: #4fe0c8; --clr-rgb: 79, 224, 200;
+  --gold: #f6c95e; --gold-rgb: 246, 201, 94;
+  --mana: #78c3ff; --mana-rgb: 120, 195, 255;
+  --good: #8fe36f; --good-rgb: 143, 227, 111; --bad: #ff7468; --warn: #ffb24a; --warn-rgb: 255, 178, 74;
+  font: 500 19px/1.25 'Barlow', sans-serif; color: var(--ink);
+  font-variant-numeric: tabular-nums lining-nums; letter-spacing: 0;
+}
+.bg { position: absolute; inset: 0; background: url(../hudx/kit/bg/prep.webp) 0 0 / 1920px 1080px; }
+.is-hero .bg { background-image: url(../hudx/kit/bg/hero.webp); }
+.cond { font-family: 'Barlow Condensed', sans-serif; font-weight: 600; }
+.s44 { font-size: 44px; line-height: 1; } .s30 { font-size: 30px; line-height: 1.05; } .s23 { font-size: 23px; line-height: 1.15; }
+.s19 { font-size: 19px; line-height: 1.2; } .s16 { font-size: 16px; line-height: 1.2; }
+.w5 { font-weight: 500; } .w6 { font-weight: 600; } .w7 { font-weight: 700; }
+.dim { color: var(--ink-2); } .dim3 { color: var(--ink-3); }
+.ico { width: 1em; height: 1em; display: inline-block; vertical-align: -0.14em; fill: currentColor; flex: none; }
+.a { position: absolute; white-space: nowrap; }
+
+/* the two states: general parts fold away, the leaf slides out. Transitions only once .anim is set (after a toggle). */
+.gen { opacity: 1; visibility: visible; }
+.is-hero .gen { opacity: 0; visibility: hidden; transform: translateX(-24px); }
+.hero { opacity: 0; visibility: hidden; transform: translateX(-36px); }
+.is-hero .hero { opacity: 1; visibility: visible; transform: none; }
+.anim .gen, .anim .hero { transition: opacity .28s ease, transform .34s cubic-bezier(.2, .8, .2, 1), visibility 0s linear .34s; }
+.anim.is-hero .hero, .anim:not(.is-hero) .gen { transition: opacity .28s ease, transform .34s cubic-bezier(.2, .8, .2, 1), visibility 0s; }
+
+/* ------------------------------------------------------------------ material ----------------------------------- */
+.well { background: url(../hudx/kit/tex/camp-well.webp) 0 0 / 256px; border-radius: 2px;
+  box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.85), inset 0 0 0 1px rgba(0, 0, 0, 0.7), 0 1px 0 rgba(205, 205, 255, 0.09); }
+.hair { position: absolute; height: 1px; pointer-events: none;
+  background: linear-gradient(90deg, rgba(var(--acc-rgb), 0), rgba(214, 204, 255, 0.95) 18%, #fff 50%, rgba(214, 204, 255, 0.95) 82%, rgba(var(--acc-rgb), 0));
+  box-shadow: 0 0 4px 0.5px rgba(var(--acc-rgb), 0.85), 0 0 14px 2px rgba(var(--acc-rgb), 0.38); }
+.groove { position: absolute; width: 0; border-left: 1px solid rgba(0, 0, 0, 0.85); border-right: 1px solid rgba(200, 195, 255, 0.13); }
+.etch { position: absolute; height: 0; border-top: 1px solid rgba(0, 0, 0, 0.9); border-bottom: 1px solid rgba(200, 195, 255, 0.12); }
+.lit { color: #f7f4ff; text-shadow: 0 0 2px rgba(255, 255, 255, 0.55), 0 0 12px rgba(var(--acc-rgb), 0.8); }
+.key { display: inline-grid; place-items: center; min-width: 26px; height: 24px; padding: 0 5px; box-sizing: border-box; border-radius: 3px;
+  font: 600 16px/1 'Barlow', sans-serif; color: var(--ink-2); white-space: nowrap;
+  background: url(../hudx/kit/tex/camp-well.webp) 0 0 / 256px; box-shadow: inset 0 1px 2px #000, 0 0 0 1px rgba(160, 160, 225, 0.28), 0 1px 0 rgba(205, 205, 255, 0.07); }
+
+/* ------------------------------------------------------------------ the rail (whole left edge) ------------------ */
+.rail { position: absolute; left: 22px; width: 1px;
+  background: linear-gradient(180deg, rgba(220, 212, 255, 0.9), rgba(206, 196, 255, 0.72));
+  box-shadow: 0 0 5px 0.5px rgba(var(--acc-rgb), 0.8), 0 0 14px 2px rgba(var(--acc-rgb), 0.3); }
+.rail.top { top: 0; height: 436px; background: linear-gradient(180deg, rgba(220, 212, 255, 0.9), rgba(206, 196, 255, 0.7) 86%, rgba(var(--acc-rgb), 0)); }
+.rail.low { top: 452px; height: 506px; background: linear-gradient(180deg, rgba(var(--acc-rgb), 0), rgba(214, 206, 255, 0.82) 3%, rgba(214, 206, 255, 0.82) 90%, #fff); }
+.is-hero .rail.top { height: 440px; }
+
+/* ------------------------------------------------------------------ hero list (from hudx 01) --------------------- */
+.roster { position: absolute; left: 0; top: 0; width: 300px; height: 440px; }
+.hp { position: absolute; left: 9px; width: 258px; height: 62px; }
+.hp .fk { position: absolute; left: 0; top: 19px; width: 28px; z-index: 2; color: var(--ink-2); }
+.hp .tick { position: absolute; left: 28px; top: 30px; width: 12px; height: 1px; background: rgba(214, 206, 255, 0.75); box-shadow: 0 0 5px rgba(var(--acc-rgb), 0.9); }
+.hp .haze { position: absolute; left: 39px; right: 0; top: 0; bottom: 0; border-radius: 3px 0 0 3px;
+  backdrop-filter: blur(8px) brightness(0.48) saturate(0.6); -webkit-backdrop-filter: blur(8px) brightness(0.48) saturate(0.6);
+  background: linear-gradient(90deg, rgba(8, 7, 18, 0.5), rgba(8, 7, 18, 0.3));
+  box-shadow: inset 0 1px 0 rgba(230, 225, 255, 0.16), inset 1px 0 0 rgba(170, 160, 255, 0.2);
+  -webkit-mask-image: linear-gradient(90deg, #000 62%, rgba(0, 0, 0, 0) 100%); mask-image: linear-gradient(90deg, #000 62%, rgba(0, 0, 0, 0) 100%); }
+.hp .por { position: absolute; left: 42px; top: 3px; width: 50px; height: 56px; border-radius: 2px; overflow: hidden; background: #0b0a14;
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.9), 0 0 0 2px rgba(var(--tier-rgb), 0.45); }
+.hp .por img { position: absolute; left: -9px; top: -2px; width: 68px; height: 85px; }
+.hp .por::after { content: ''; position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(160deg, rgba(255, 255, 255, 0.16), rgba(255, 255, 255, 0) 38%), linear-gradient(180deg, rgba(20, 16, 40, 0) 55%, rgba(10, 8, 22, 0.5));
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.08); }
+.hp .lv { position: absolute; left: 100px; top: 8px; width: 26px; text-align: center; font: 600 30px/1 'Barlow Condensed', sans-serif;
+  color: var(--tier); text-shadow: 0 0 2px rgba(255, 255, 255, 0.4), 0 0 12px rgba(var(--tier-rgb), 0.8); }
+.hp .nm { position: absolute; left: 134px; top: 10px; font: 600 19px/1.2 'Barlow', sans-serif; color: var(--ink); text-shadow: 0 1px 2px rgba(0, 0, 0, 0.6); }
+.hp .mana { position: absolute; left: 102px; width: 136px; top: 44px; height: 3px; border-radius: 2px; background: rgba(0, 0, 0, 0.5);
+  box-shadow: 0 0 0 1px rgba(var(--mana-rgb), 0.1); }
+.hp .mana i { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 2px;
+  background: linear-gradient(90deg, rgba(var(--mana-rgb), 0.55), #d8eeff); box-shadow: 0 0 6px rgba(var(--mana-rgb), 0.95), 0 0 14px rgba(var(--mana-rgb), 0.45); }
+.hp.talent .por { animation: breathe 2.4s ease-in-out -1.2s infinite; box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.9), 0 0 0 2px rgba(var(--gold-rgb), 1), 0 0 22px 4px rgba(var(--gold-rgb), 0.7); }
+.hp.talent .tl { position: absolute; left: 134px; top: 31px; font: 600 16px/1 'Barlow', sans-serif; color: var(--gold); text-shadow: 0 0 10px rgba(var(--gold-rgb), 0.6); }
+.hp.talent .mana { top: 52px; }
+@keyframes breathe { 0%, 100% { box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.9), 0 0 0 2px rgba(var(--gold-rgb), 0.7), 0 0 10px 1px rgba(var(--gold-rgb), 0.35); }
+  50% { box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.9), 0 0 0 2px rgba(var(--gold-rgb), 1), 0 0 22px 4px rgba(var(--gold-rgb), 0.7); } }
+/* selected: her strip lights, stops fading, and its tick runs hot into the leaf */
+.is-hero .hp.k .haze { background: linear-gradient(90deg, rgba(88, 66, 196, 0.66), rgba(78, 58, 180, 0.6));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.95), 0 -1px 6px rgba(var(--acc-rgb), 0.55), inset 1px 0 0 rgba(230, 222, 255, 0.9), inset 0 -1px 0 rgba(var(--acc-rgb), 0.5);
+  -webkit-mask-image: none; mask-image: none; }
+.is-hero .hp.k .tick { height: 2px; top: 29px; background: #fff; box-shadow: 0 0 6px 1px rgba(var(--acc-rgb), 1), 0 0 14px 2px rgba(var(--acc-rgb), 0.6); }
+.is-hero .hp.k .fk { color: #fff; box-shadow: inset 0 1px 2px #000, 0 0 0 1px rgba(var(--acc-rgb), 0.9), 0 0 10px rgba(var(--acc-rgb), 0.7); }
+
+/* ------------------------------------------------------------------ the lower edge (general) --------------------- */
+/* the divider of light under the heroes: a short beam crossing the rail, a bloom where they meet */
+.divider { position: absolute; left: 0; top: 444px; width: 246px; height: 1px;
+  background: linear-gradient(90deg, rgba(var(--acc-rgb), 0.2), #fff 9%, rgba(226, 218, 255, 0.85) 30%, rgba(var(--acc-rgb), 0) 100%);
+  box-shadow: 0 0 5px 0.5px rgba(var(--acc-rgb), 0.85), 0 0 16px 2px rgba(var(--acc-rgb), 0.35); }
+.bloom { position: absolute; left: 6px; top: 428px; width: 33px; height: 33px; border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 255, 255, 0.95) 0 6%, rgba(206, 192, 255, 0.55) 16%, rgba(var(--acc-rgb), 0) 70%); }
+/* one continuous column of smoke, not strips: it says "not a hero" */
+.column { position: absolute; left: 30px; top: 445px; width: 206px; height: 500px; border-radius: 0 0 3px 0;
+  backdrop-filter: blur(9px) brightness(0.46) saturate(0.6); -webkit-backdrop-filter: blur(9px) brightness(0.46) saturate(0.6);
+  background:
+    radial-gradient(80% 22% at 0% 0%, rgba(var(--acc-rgb), 0.22), rgba(var(--acc-rgb), 0) 100%),
+    linear-gradient(90deg, rgba(8, 7, 18, 0.56), rgba(8, 7, 18, 0.34));
+  box-shadow: inset 0 1px 0 rgba(230, 225, 255, 0.14);
+  -webkit-mask-image: linear-gradient(90deg, #000 86%, rgba(0, 0, 0, 0) 100%); mask-image: linear-gradient(90deg, #000 86%, rgba(0, 0, 0, 0) 100%); }
+.column::before { content: ''; position: absolute; inset: 0; background: url(../hudx/kit/tex/camp-glass.webp) 0 0 / 512px; opacity: 0.3; mix-blend-mode: screen; }
+/* round nodes on the rail (the heroes have square keys) */
+.node { position: absolute; left: 16px; width: 13px; height: 13px; border-radius: 50%; box-sizing: border-box;
+  background: radial-gradient(circle, #fff 0 22%, rgba(18, 14, 36, 0.95) 32%);
+  box-shadow: 0 0 0 1.5px rgba(226, 218, 255, 0.95), 0 0 0 3px rgba(2, 2, 6, 0.8), 0 0 10px 2px rgba(var(--acc-rgb), 0.75); }
+.node.gold { background: radial-gradient(circle, #fff6dc 0 22%, rgba(24, 18, 6, 0.95) 32%); box-shadow: 0 0 0 1.5px rgba(var(--gold-rgb), 0.95), 0 0 0 3px rgba(2, 2, 6, 0.8), 0 0 10px 2px rgba(var(--gold-rgb), 0.6); }
+.node.teal { background: radial-gradient(circle, #e6fffa 0 22%, rgba(4, 20, 18, 0.95) 32%); box-shadow: 0 0 0 1.5px rgba(var(--clr-rgb), 0.95), 0 0 0 3px rgba(2, 2, 6, 0.8), 0 0 10px 2px rgba(var(--clr-rgb), 0.6); }
+.node.warn { background: radial-gradient(circle, #fff1dc 0 22%, rgba(24, 14, 4, 0.95) 32%); box-shadow: 0 0 0 1.5px rgba(var(--warn-rgb), 0.95), 0 0 0 3px rgba(2, 2, 6, 0.8), 0 0 12px 3px rgba(var(--warn-rgb), 0.6); }
+.ntick { position: absolute; left: 31px; width: 12px; height: 1px; background: rgba(214, 206, 255, 0.6); box-shadow: 0 0 4px rgba(var(--acc-rgb), 0.8); }
+.lab16 { font: 600 16px/1.2 'Barlow', sans-serif; color: var(--ink-2); }
+.track { position: absolute; height: 12px; }
+.track i { position: absolute; bottom: 0; width: 2px; height: 6px; margin-left: -1px; background: rgba(200, 196, 236, 0.4); }
+.track i.done { background: rgba(var(--clr-rgb), 0.95); box-shadow: 0 0 5px rgba(var(--clr-rgb), 0.9); }
+.track i.now { width: 4px; margin-left: -2px; height: 13px; background: #fff; box-shadow: 0 0 6px 1px rgba(var(--warn-rgb), 1), 0 0 16px 3px rgba(var(--warn-rgb), 0.55); }
+.track i.next { height: 9px; background: rgba(236, 232, 255, 0.85); box-shadow: 0 0 5px rgba(var(--acc-rgb), 0.8); }
+.track i.boss { height: 11px; width: 3px; background: #ff7468; box-shadow: 0 0 6px rgba(255, 116, 104, 0.9); }
+.track .base { position: absolute; left: 0; right: 0; bottom: 0; height: 1px; background: rgba(200, 196, 236, 0.28); }
+.track .base.done { right: auto; background: rgba(var(--clr-rgb), 0.85); box-shadow: 0 0 6px rgba(var(--clr-rgb), 0.7); }
+.pack { display: flex; gap: 9px; }
+.pack .en { display: flex; align-items: center; gap: 4px; }
+.pack .en img { width: 26px; height: 26px; border-radius: 50%; background: #0b0a14; box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.9), 0 0 0 2px rgba(150, 140, 220, 0.3); }
+.pack .en.el img { box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.9), 0 0 0 2px rgba(var(--warn-rgb), 0.85), 0 0 10px rgba(var(--warn-rgb), 0.5); }
+.lives { display: flex; gap: 3px; }
+.lives b { width: 4px; height: 8px; border-radius: 1px; background: rgba(var(--clr-rgb), 0.95); box-shadow: 0 0 5px rgba(var(--clr-rgb), 0.8); }
+.lives b.lost { background: rgba(255, 116, 104, 0.22); box-shadow: inset 0 0 0 1px rgba(255, 116, 104, 0.65); }
+.num { display: flex; align-items: baseline; gap: 7px; white-space: nowrap; }
+/* building keys: round etched sigils threaded on the rail */
+.bk { position: absolute; left: 0; width: 220px; height: 34px; }
+.bk .sg { position: absolute; left: 7px; top: 2px; width: 31px; height: 31px; border-radius: 50%; display: grid; place-items: center;
+  background: url(../hudx/kit/tex/camp-sigil.webp) 0 0 / 100%; box-shadow: 0 0 0 1px rgba(2, 2, 6, 0.9), 0 2px 6px rgba(0, 0, 0, 0.6); }
+.bk .sg b { font: 600 16px/1 'Barlow', sans-serif; color: var(--ink); text-shadow: 0 0 8px rgba(var(--acc-rgb), 0.8); }
+.bk .t { position: absolute; left: 50px; top: 5px; font: 600 19px/1.2 'Barlow', sans-serif; color: var(--ink); }
+.bk .st { position: absolute; left: 134px; top: 8px; font: 500 16px/1.2 'Barlow', sans-serif; color: var(--ink-2); white-space: nowrap; }
+.bk.hot .sg { box-shadow: 0 0 0 1px rgba(var(--good-rgb), 0.95), 0 0 14px 2px rgba(var(--good-rgb), 0.55), 0 2px 6px rgba(0, 0, 0, 0.6); }
+.bk.hot .sg b { color: #f0ffe9; text-shadow: 0 0 10px rgba(var(--good-rgb), 1); }
+/* Start wave: where the rail ends, the one bright thing */
+.start { position: absolute; left: 8px; top: 958px; width: 196px; height: 66px; border-radius: 3px; box-sizing: border-box;
+  display: flex; align-items: center; color: #170d34;
+  background: url(../hudx/kit/tex/camp-lit.webp) 0 0 / 256px, linear-gradient(180deg, #f6f2ff, #cbbcff 48%, #8f74f2); background-blend-mode: overlay;
+  box-shadow: 0 0 0 1px #000, inset 0 1px 0 rgba(255, 255, 255, 0.75), inset 0 -3px 0 rgba(60, 30, 150, 0.35),
+    0 0 26px rgba(var(--acc-rgb), 0.6), 0 0 4px rgba(240, 235, 255, 0.7); }
+/* the rail runs into a dark slot in the button and ends there in a bead of light */
+.start .slot-r { position: absolute; left: 4px; top: 0; width: 20px; height: 44px; border-radius: 0 0 10px 10px;
+  background: linear-gradient(180deg, #1a1236, #2a1d5c); box-shadow: inset 0 0 0 1px rgba(30, 14, 80, 0.8), inset 0 -2px 4px rgba(0, 0, 0, 0.5), 0 1px 0 rgba(255, 255, 255, 0.5); }
+.start .slot-r::before { content: ''; position: absolute; left: 9.5px; top: 0; width: 1px; height: 30px; background: #fff;
+  box-shadow: 0 0 4px 1px rgba(var(--acc-rgb), 1), 0 0 10px 2px rgba(var(--acc-rgb), 0.6); }
+.start .slot-r::after { content: ''; position: absolute; left: 5px; top: 27px; width: 10px; height: 10px; border-radius: 50%; background: #fff;
+  box-shadow: 0 0 6px 2px rgba(255, 255, 255, 0.9), 0 0 16px 5px rgba(var(--acc-rgb), 0.95); }
+.start .sw { position: absolute; left: 28px; right: 0; top: 0; bottom: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px; }
+.start .t { font: 600 30px/1 'Barlow Condensed', sans-serif; }
+.start .key { height: 22px; color: #2a1b5e; background: rgba(255, 255, 255, 0.42); box-shadow: inset 0 0 0 1px rgba(40, 20, 110, 0.35); }
+.seg { position: absolute; left: 8px; top: 1034px; width: 114px; height: 32px; display: flex; padding: 2px; gap: 2px; box-sizing: border-box; border-radius: 3px; }
+.seg span { flex: 1; display: grid; place-items: center; border-radius: 2px; font: 600 16px/1 'Barlow', sans-serif; color: var(--ink-2); }
+.seg span.on { color: #fff; background: rgba(var(--acc-rgb), 0.24); box-shadow: inset 0 0 0 1px rgba(var(--acc-rgb), 0.9), 0 0 12px rgba(var(--acc-rgb), 0.45); text-shadow: 0 0 8px rgba(var(--acc-rgb), 0.9); }
+.esc { position: absolute; left: 128px; top: 1034px; height: 32px; padding: 0 10px 0 3px; box-sizing: border-box; display: flex; align-items: center; gap: 7px; border-radius: 3px; }
+.esc .key { height: 26px; }
+.esc .lab16 { color: var(--ink); }
+
+/* ------------------------------------------------------------------ the leaf (hero) ----------------------------- */
+/* Her strip does not end: it runs on as the leaf's header band (y 12-74, her row), and the glass hangs from it. */
+.leaf { position: absolute; left: 267px; top: 12px; width: 1200px; height: 380px; }
+.leaf .glass { position: absolute; inset: 0; isolation: isolate;
+  clip-path: polygon(0 0, 100% 0, 100% 312px, 574px 312px, 544px 342px, 544px 100%, 0 100%);
+  backdrop-filter: blur(12px) brightness(0.4) saturate(0.55); -webkit-backdrop-filter: blur(12px) brightness(0.4) saturate(0.55);
+  background:
+    radial-gradient(30% 70% at 0% 0%, rgba(var(--acc-rgb), 0.2), rgba(var(--acc-rgb), 0) 70%),
+    linear-gradient(112deg, rgba(255, 255, 255, 0) 30%, rgba(225, 220, 255, 0.04) 44%, rgba(255, 255, 255, 0) 58%),
+    linear-gradient(180deg, rgba(14, 12, 28, 0.46), rgba(4, 4, 9, 0.62)); }
+.leaf .glass::before { content: ''; position: absolute; inset: 0; background: url(../hudx/kit/tex/camp-glass.webp) 0 0 / 512px; opacity: 0.3; mix-blend-mode: screen; }
+.leaf .glass::after { content: ''; position: absolute; inset: 0;
+  background: repeating-linear-gradient(180deg, rgba(200, 190, 255, 0.045) 0 1px, rgba(0, 0, 0, 0) 1px 4px); }
+/* the header band: her selected strip's violet, carried across the whole leaf, cooling to the right */
+.leaf .band { position: absolute; left: 0; top: 0; width: 100%; height: 62px;
+  background: linear-gradient(90deg, rgba(60, 44, 150, 0.6), rgba(62, 46, 156, 0.54) 18%, rgba(40, 30, 104, 0.42) 55%, rgba(24, 18, 64, 0.34));
+  box-shadow: inset 0 1px 0 rgba(240, 236, 255, 0.45), inset 0 -1px 0 rgba(var(--acc-rgb), 0.45); }
+.leaf .edge { position: absolute; left: -2px; top: -2px; overflow: visible; pointer-events: none; }
+.leaf .in { position: absolute; inset: 0; }
+.art { position: absolute; left: -4px; top: 0; width: 220px; height: 330px; overflow: hidden; pointer-events: none;
+  -webkit-mask-image: linear-gradient(180deg, #000 70%, rgba(0, 0, 0, 0) 97%), linear-gradient(90deg, #000 80%, rgba(0, 0, 0, 0)); -webkit-mask-composite: source-in;
+  mask-image: linear-gradient(180deg, #000 70%, rgba(0, 0, 0, 0) 97%), linear-gradient(90deg, #000 80%, rgba(0, 0, 0, 0)); mask-composite: intersect; }
+.art img { position: absolute; left: -26px; top: 2px; width: 262px; height: 382px; filter: drop-shadow(0 0 14px rgba(var(--acc-rgb), 0.35)); }
+.hdr-name { position: absolute; left: 206px; top: 9px; font: 600 44px/1 'Barlow Condensed', sans-serif; color: #b4d8ff; white-space: nowrap;
+  text-shadow: 0 0 14px rgba(110, 170, 255, 0.55), 0 1px 2px rgba(0, 0, 0, 0.8); }
+.hdr-sub { position: absolute; left: 462px; top: 9px; white-space: nowrap; }
+.meta { display: flex; gap: 14px; margin-top: 3px; color: var(--ink-2); }
+.meta span { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+.hdr-items { position: absolute; right: 14px; top: 7px; display: flex; gap: 6px; align-items: center; }
+.hdr-items .lab16 { margin-right: 6px; color: #cfd0e6; }
+.idn { position: absolute; left: 206px; top: 84px; width: 288px; }
+.lvrow { display: flex; align-items: center; gap: 12px; }
+.lvnum { width: 54px; height: 54px; border-radius: 50%; display: grid; place-items: center; flex: none;
+  font: 600 30px/1 'Barlow Condensed', sans-serif; color: #eaf6ff; text-shadow: 0 0 12px rgba(114, 196, 255, 0.9);
+  background: url(../hudx/kit/tex/camp-well.webp) 0 0 / 256px;
+  box-shadow: inset 0 0 0 2px rgba(114, 196, 255, 0.9), inset 0 0 14px rgba(114, 196, 255, 0.35), 0 0 0 3px rgba(2, 2, 4, 0.8), 0 0 18px rgba(114, 196, 255, 0.5); }
+.bar { position: relative; height: 4px; border-radius: 2px; background: rgba(0, 0, 0, 0.6); box-shadow: inset 0 1px 2px #000, 0 0 0 1px rgba(160, 160, 225, 0.14); }
+.bar i { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 2px; }
+.bar.xp i { background: linear-gradient(90deg, rgba(198, 162, 255, 0.6), #efe6ff); box-shadow: 0 0 8px rgba(198, 162, 255, 0.9); }
+.bar.mp i { background: linear-gradient(90deg, rgba(var(--mana-rgb), 0.6), #e0f1ff); box-shadow: 0 0 8px rgba(var(--mana-rgb), 0.9); }
+.barlab { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 4px; white-space: nowrap; }
+.attrs { display: flex; gap: 6px; margin-top: 18px; }
+.attr { flex: 1; height: 38px; display: flex; align-items: center; justify-content: center; gap: 6px; color: var(--ink-2); }
+.attr .ico { width: 18px; height: 18px; }
+.attr b { font: 700 19px/1 'Barlow', sans-serif; color: var(--ink); }
+.attr.main { box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.85), inset 0 0 0 1px rgba(var(--clr-rgb), 0.6), 0 0 12px rgba(var(--clr-rgb), 0.2); color: var(--clr); }
+.attr.main b { color: #e8fffb; text-shadow: 0 0 10px rgba(var(--clr-rgb), 0.7); }
+.active { margin-top: 14px; height: 38px; display: flex; align-items: center; gap: 7px; padding: 0 10px; border-radius: 3px; white-space: nowrap; }
+.active .ico { width: 20px; height: 20px; color: var(--acc-hi); filter: drop-shadow(0 0 6px rgba(var(--acc-rgb), 0.9)); }
+.col { position: absolute; top: 76px; }
+.col-h { font: 600 16px/1.2 'Barlow', sans-serif; color: var(--ink-2); white-space: nowrap; display: flex; justify-content: space-between; }
+.stats { display: grid; grid-template-columns: 1fr 1fr; row-gap: 6px; }
+.stat { height: 50px; padding: 0 0 0 12px; box-sizing: border-box; border-left: 1px solid rgba(0, 0, 0, 0.85); box-shadow: inset 1px 0 0 rgba(200, 195, 255, 0.12); }
+.stat:nth-child(2n+1) { border-left: 0; box-shadow: none; padding-left: 0; }
+.stat .v { font: 700 23px/1.1 'Barlow', sans-serif; color: var(--ink); white-space: nowrap; }
+.stat .v small { font: 600 16px/1 'Barlow', sans-serif; color: var(--good); margin-left: 5px; }
+.stat .v em { font: 600 16px/1 'Barlow', sans-serif; font-style: normal; color: var(--ink-2); margin-left: 4px; }
+.stat .l { font: 500 16px/1.2 'Barlow', sans-serif; color: var(--ink-2); margin-top: 2px; white-space: nowrap; }
+.stat.top .v { color: #ffe1a0; text-shadow: 0 0 10px rgba(var(--gold-rgb), 0.45); }
+.arm { margin-top: 8px; padding: 4px 10px; border-radius: 3px; }
+.arm div { height: 30px; display: flex; align-items: center; gap: 8px; font: 500 16px/1 'Barlow', sans-serif; color: var(--ink-2); }
+.arm div + div { border-top: 1px solid rgba(0, 0, 0, 0.7); box-shadow: inset 0 1px 0 rgba(200, 195, 255, 0.07); }
+.arm .ico { width: 17px; height: 17px; color: var(--ink-3); }
+.arm b { margin-left: auto; font: 700 19px/1 'Barlow', sans-serif; }
+.arm .hi b { color: var(--good); } .arm .lo b { color: var(--warn); } .arm .vlo b { color: var(--bad); } .arm .eq b { color: var(--ink); }
+.slot { position: relative; width: 48px; height: 48px; border-radius: 3px; display: grid; place-items: center; }
+.slot img { width: 42px; height: 42px; border-radius: 2px; box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.9), 0 0 0 2px rgba(150, 140, 220, 0.28); }
+.slot.empty { background: rgba(0, 0, 0, 0.34); box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.8), inset 0 0 0 1px rgba(170, 165, 235, 0.22), 0 1px 0 rgba(205, 205, 255, 0.08); }
+/* the talent path: a small rail of its own, running down */
+.tal { position: relative; height: 232px; }
+.tal .line { position: absolute; left: 15px; top: 16px; width: 1px; height: 190px; background: rgba(200, 196, 236, 0.28); }
+.tal .line.done { height: 38px; background: rgba(var(--clr-rgb), 0.85); box-shadow: 0 0 6px rgba(var(--clr-rgb), 0.8); }
+.tn { position: absolute; left: 0; display: flex; align-items: center; gap: 10px; white-space: nowrap; }
+.tn .o { width: 31px; height: 31px; border-radius: 50%; display: grid; place-items: center; font: 600 16px/1 'Barlow', sans-serif; background: url(../hudx/kit/tex/camp-well.webp) 0 0 / 256px; color: var(--ink-2);
+  box-shadow: inset 0 0 0 2px #4b4f66, 0 0 0 3px rgba(2, 2, 4, 0.75); flex: none; }
+.tn.taken .o { color: #e3fffa; box-shadow: inset 0 0 0 2px var(--clr), inset 0 0 10px rgba(var(--clr-rgb), 0.35), 0 0 0 3px rgba(2, 2, 4, 0.75), 0 0 14px rgba(var(--clr-rgb), 0.45); }
+.tn.wait .o { color: #fff6da; animation: tbreathe 2.4s ease-in-out -1.2s infinite;
+  box-shadow: inset 0 0 0 2px #ffe7a6, inset 0 0 16px rgba(var(--gold-rgb), 0.6), 0 0 0 3px rgba(2, 2, 4, 0.75), 0 0 26px 5px rgba(var(--gold-rgb), 0.7); }
+@keyframes tbreathe { 0%, 100% { box-shadow: inset 0 0 0 2px var(--gold), inset 0 0 12px rgba(var(--gold-rgb), 0.4), 0 0 0 3px rgba(2, 2, 4, 0.75), 0 0 14px 2px rgba(var(--gold-rgb), 0.5); }
+  50% { box-shadow: inset 0 0 0 2px #ffe7a6, inset 0 0 16px rgba(var(--gold-rgb), 0.6), 0 0 0 3px rgba(2, 2, 4, 0.75), 0 0 26px 5px rgba(var(--gold-rgb), 0.7); } }
+.tn .n { font: 600 16px/1.2 'Barlow', sans-serif; }
+.pick { position: absolute; left: 32px; width: 144px; height: 28px; display: flex; align-items: center; padding-left: 11px; box-sizing: border-box; border-radius: 3px;
+  font: 600 16px/1 'Barlow', sans-serif; color: #fff1cf;
+  box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.85), inset 0 0 0 1px rgba(var(--gold-rgb), 0.55), 0 0 10px rgba(var(--gold-rgb), 0.12); }
+.pick::before { content: ''; position: absolute; left: -16px; top: 13px; width: 15px; height: 1px; background: rgba(var(--gold-rgb), 0.55); box-shadow: 0 0 4px rgba(var(--gold-rgb), 0.6); }
+.orders { position: absolute; left: 20px; display: flex; gap: 6px; }
+.btn { position: relative; height: 48px; padding: 0 10px; display: flex; align-items: center; justify-content: center; gap: 6px; border-radius: 3px; box-sizing: border-box; white-space: nowrap;
+  background: url(../hudx/kit/tex/camp-face.webp) 0 0 / 256px; color: var(--ink); font: 600 19px/1 'Barlow', sans-serif;
+  border: 1px solid rgba(165, 160, 225, 0.3); box-shadow: 0 0 0 1px #020203, inset 0 1px 0 rgba(232, 228, 255, 0.16), inset 0 -2px 0 rgba(0, 0, 0, 0.4), 0 3px 8px rgba(0, 0, 0, 0.45); }
+.btn .ico { width: 18px; height: 18px; color: var(--ink-2); }
+.btn .c { font: 600 16px/1 'Barlow', sans-serif; color: var(--gold); }
+.btn .key { min-width: 22px; height: 22px; padding: 0 4px; }
+.btn.train { border-color: rgba(var(--gold-rgb), 0.65); box-shadow: 0 0 0 1px #020203, inset 0 1px 0 rgba(255, 240, 200, 0.22), inset 0 0 16px rgba(var(--gold-rgb), 0.14), 0 0 14px rgba(var(--gold-rgb), 0.22); }
+.toggle { position: absolute; left: 50%; bottom: 4px; transform: translateX(-50%); font: 500 11px/1 'Barlow', sans-serif; color: rgba(210, 210, 220, 0.6); z-index: 50; }
+</style>
+</head>
+<body>
+<svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" style="position:absolute">
+<symbol id="i-ar-unarmored" viewBox="0 0 24 24"><path fill="currentColor" d="M8.500 3L4 5.500 2.500 10l3 1.300V21h13v-9.700l3-1.300L20 5.500 15.500 3c-.6 1.300-1.900 2.200-3.500 2.200S9.100 4.300 8.500 3z"/></symbol>
+<symbol id="i-ar-light" viewBox="0 0 24 24"><path fill="currentColor" fill-rule="evenodd" d="M8 2.500L4 5v6l2 1v9h12v-9l2-1V5l-4-2.500L12 8zM11.200 10.500v1.400h1.600v-1.400zm0 3.300v1.400h1.600v-1.400zm0 3.300v1.400h1.600v-1.400z"/></symbol>
+<symbol id="i-ar-heavy" viewBox="0 0 24 24"><path fill="currentColor" fill-rule="evenodd" d="M12 2c5 0 8 3.600 8 8.400V21h-5.500v-5.200h-5V21H4V10.400C4 5.600 7 2 12 2zM6.400 10v2.200h4.500V10zm6.700 0v2.200h4.500V10zM11.200 4.200v4.600h1.600V4.200z"/></symbol>
+<symbol id="i-ar-spirit" viewBox="0 0 24 24"><path fill="currentColor" fill-rule="evenodd" d="M12 2.500c4.100 0 7 3.200 7 7.400V21l-2.300-1.800-2.300 1.800-2.400-1.800-2.400 1.800-2.300-1.800L5 21V9.900c0-4.200 2.900-7.400 7-7.400zM9.300 9a1.400 1.800 0 1 0 0 3.600 1.400 1.800 0 0 0 0-3.600zm5.400 0a1.400 1.800 0 1 0 0 3.600 1.400 1.800 0 0 0 0-3.600z"/></symbol>
+<symbol id="i-ar-flying" viewBox="0 0 24 24"><path fill="currentColor" d="M2 6c3.500.2 7 1.300 10 3.500C15 7.300 18.500 6.200 22 6c-.6 2.100-1.800 3.600-3.400 4.400 1.100.3 2 .9 2.700 1.700-1.600.6-3.200.7-4.700.3.6.8 1 1.700 1.100 2.800-1.900-.2-3.500-1-4.800-2.400l-.9 5.700-.9-5.700C9.800 14.200 8.200 15 6.300 15.200c.1-1.100.5-2 1.100-2.800-1.500.4-3.100.3-4.700-.3.700-.8 1.600-1.400 2.700-1.700C3.800 9.600 2.600 8.100 2 6z"/></symbol>
+<symbol id="i-ar-fortified" viewBox="0 0 24 24"><path fill="currentColor" fill-rule="evenodd" d="M4 3h3v2.500h2.500V3h5v2.500H17V3h3v6l-1.500 1.500V21h-13V10.500L4 9zm6 11.500V21h4v-6.500a2 2 0 0 0-4 0z"/></symbol>
+<symbol id="i-at-light" viewBox="0 0 24 24"><path fill="currentColor" d="M19.500 2.500l-1 5.500-8 8-2.500-2.500 8-8zM6.800 12.700l4.500 4.500-1.300 1.300-1.200-1.200-3.300 3.300-1.300-1.300 3.300-3.300-1.200-1.200z"/></symbol>
+<symbol id="i-at-heavy" viewBox="0 0 24 24"><path fill="currentColor" d="M13.500 2l8.500 8.500-3.600 3.600-2.300-2.300-9.300 9.300a1.600 1.600 0 0 1-2.300-2.300l9.300-9.300-2.300-2.300z"/></symbol>
+<symbol id="i-at-piercing" viewBox="0 0 24 24"><path fill="currentColor" d="M21.500 2.500L20 9l-2.300-2.300-9.900 9.900.9 2.500-2 2-1.100-2.500-2.500-1.100 2-2 2.500.9 9.900-9.900L15 2z"/></symbol>
+<symbol id="i-at-arcane" viewBox="0 0 24 24"><path fill="currentColor" d="M12 1.500l2.300 7.200 7.200 2.300-7.200 2.300-2.300 7.200-2.300-7.200L2.500 11l7.200-2.300zM19 16l.9 2.600 2.600.9-2.600.9-.9 2.600-.9-2.600-2.600-.9 2.600-.9z"/></symbol>
+<symbol id="i-at-celestial" viewBox="0 0 24 24"><g fill="currentColor"><circle cx="12" cy="12" r="4.600"/><path d="M11 1h2l-.3 4.500h-1.400zM11 23h2l-.3-4.500h-1.400zM1 11v2l4.500-.3v-1.400zM23 11v2l-4.500-.3v-1.400zM3.900 5.300l1.400-1.400 3 3.400-1 1zM20.100 18.700l-1.400 1.400-3-3.400 1-1zM18.700 3.900l1.400 1.400-3.400 3-1-1zM5.300 20.100l-1.400-1.400 3.400-3 1 1z"/></g></symbol>
+<symbol id="i-a-str" viewBox="0 0 24 24"><path fill="currentColor" d="M7.600 7.400a1.900 1.900 0 0 1 3.600-.6 1.900 1.900 0 0 1 3.600 0 1.900 1.900 0 0 1 3.600.6V14c0 4.300-2.700 7.500-6.700 7.500h-.9c-3.400 0-5.900-2.300-6.300-5.700l-.9-4.100a1.800 1.800 0 0 1 3.400-1.100zM8.200 13.800c1.600-.5 3.300-.3 4.700.8l.9-1.200c-1.900-1.400-4.100-1.700-6.200-1z"/></symbol>
+<symbol id="i-a-agi" viewBox="0 0 24 24"><path fill="currentColor" d="M20.500 2.500C14 3 8.600 6.600 6.300 12.300l-1 2.600 1.800-.8L4 21.500l1.300.5 3.100-7.300 2.600-.3 1.200-1.800-1.900-.2 3.600-1.400 1.500-2.100-2.400.1 3.900-1.900c1.400-1.300 2.600-2.900 3.600-4.600z"/></symbol>
+<symbol id="i-a-int" viewBox="0 0 24 24"><path fill="currentColor" fill-rule="evenodd" d="M12 5c4.600 0 8.300 3.200 10 7-1.700 3.800-5.400 7-10 7s-8.300-3.200-10-7c1.700-3.800 5.400-7 10-7zm0 2.800a4.200 4.200 0 1 0 0 8.400 4.200 4.200 0 0 0 0-8.400zm0 2.200a2 2 0 1 1 0 4 2 2 0 0 1 0-4z"/></symbol>
+<symbol id="i-builder" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round"><circle cx="12" cy="4.800" r="2.600" fill="currentColor" stroke="none"/><path d="M12 8.500v6.300M12 14.800l-3.400 6M12 14.800l3.400 6M12 10.200l-4.200 2.800M12 10.200l3.800-1.200 2.600-3"/></g><path fill="currentColor" d="M18.800 3.300l1.900-1.200.6.900-1.900 1.300z"/></symbol>
+<symbol id="i-focus" viewBox="0 0 24 24"><path fill="currentColor" fill-rule="evenodd" d="M12 3.500a8.500 8.500 0 1 1 0 17 8.500 8.500 0 0 1 0-17zm0 2a6.500 6.500 0 1 0 0 13 6.500 6.500 0 0 0 0-13zM11 1h2v6h-2zM11 17h2v6h-2zM1 11h6v2H1zM17 11h6v2h-6zM12 10a2 2 0 1 1 0 4 2 2 0 0 1 0-4z"/></symbol>
+<symbol id="i-clear" viewBox="0 0 24 24"><path fill="currentColor" d="M5.600 4.200L12 10.600l6.400-6.400 1.400 1.400-6.400 6.400 6.400 6.400-1.400 1.400-6.400-6.400-6.400 6.400-1.400-1.400 6.400-6.400-6.400-6.400z"/></symbol>
+<symbol id="i-merge" viewBox="0 0 24 24"><g fill="currentColor"><path d="M2 3h5v5H2zM2 10h5v5H2zM2 17h5v5H2z" opacity=".7"/><path d="M8.500 5.200h2.300l4 5.600-4 5.600H8.500l3.400-4.800H8.500v-1.600h3.400z" opacity=".85"/><path d="M15.500 7.500h7v9h-7z"/></g></symbol>
+<symbol id="i-train" viewBox="0 0 24 24"><path fill="currentColor" d="M12 2l8 8h-5v3H9v-3H4zM9 15h6v2.500H9zM9 19.500h6V22H9z"/></symbol>
+<symbol id="i-sell" viewBox="0 0 24 24"><path fill="currentColor" fill-rule="evenodd" d="M12.600 2.500H21v8.400L11.400 20.500a2 2 0 0 1-2.800 0L3.500 15.400a2 2 0 0 1 0-2.800zM17 5.200a1.800 1.800 0 1 0 0 3.600 1.800 1.800 0 0 0 0-3.600z"/></symbol>
+<symbol id="i-grip" viewBox="0 0 24 24"><path fill="currentColor" d="M5 7h14v2H5zM5 11h14v2H5zM5 15h14v2H5z"/></symbol>
+<symbol id="i-hourglass" viewBox="0 0 24 24"><path fill="currentColor" d="M5 2h14v2h-1.500c0 3.700-2.200 6-4 8 1.800 2 4 4.300 4 8H19v2H5v-2h1.500c0-3.700 2.200-6 4-8-1.800-2-4-4.300-4-8H5zm3.600 18h6.800c-.4-2-1.900-3.700-3.400-5.300-1.500 1.600-3 3.300-3.400 5.300z"/></symbol>
+<symbol id="i-pause" viewBox="0 0 24 24"><path fill="currentColor" d="M6 4h4v16H6zM14 4h4v16h-4z"/></symbol>
+<symbol id="i-fast" viewBox="0 0 24 24"><path fill="currentColor" d="M2 5l9 7-9 7zM12 5l9 7-9 7z"/></symbol>
+<symbol id="i-elite" viewBox="0 0 24 24"><path fill="currentColor" d="M2 8l5 3.500L12 3l5 8.500L22 8l-2.500 11h-15zM5 20.500h14V22H5z"/></symbol>
+<symbol id="i-arrow" viewBox="0 0 24 24"><path fill="currentColor" d="M3 10.800h13.200L11.400 6l1.700-1.700L20.800 12l-7.700 7.700-1.700-1.700 4.800-4.800H3z"/></symbol>
+<symbol id="i-up" viewBox="0 0 24 24"><path fill="currentColor" d="M12 4l8 9h-5.200v7H9.200v-7H4z"/></symbol>
+<symbol id="i-dice" viewBox="0 0 24 24"><path fill="currentColor" fill-rule="evenodd" d="M5 3h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zm3 3.200a1.800 1.800 0 1 0 0 3.600 1.800 1.800 0 0 0 0-3.600zm8 8a1.800 1.800 0 1 0 0 3.600 1.800 1.800 0 0 0 0-3.600zM12 10.200a1.800 1.800 0 1 0 0 3.600 1.800 1.800 0 0 0 0-3.600z"/></symbol>
+<symbol id="i-question" viewBox="0 0 24 24"><path fill="currentColor" d="M12 2.500c3.600 0 6.300 2.300 6.300 5.500 0 2.600-1.600 3.900-3.100 5-1.100.8-1.700 1.400-1.700 2.600v.9h-3.200v-1.200c0-2.200 1.100-3.300 2.500-4.300 1.200-.9 2.200-1.600 2.200-3 0-1.500-1.200-2.600-3-2.600s-3.100 1.100-3.200 2.900H5.600C5.800 5 8.400 2.500 12 2.500zM10.300 18.500h3.400V22h-3.400z"/></symbol>
+<symbol id="i-d-outskirts" viewBox="0 0 24 24"><path fill="currentColor" d="M3 21V10l4-4 2 2V5h3v5l2-3 3 3v3l2-1 2 2v7h-5v-5h-3v5H9v-6H6v6z"/></symbol>
+<symbol id="i-d-archive" viewBox="0 0 24 24"><path fill="currentColor" d="M2.500 4.500C5 4 8.500 4.300 11.200 6v12.500C8.500 17 5 16.700 2.500 17.200zM21.500 4.500C19 4 15.500 4.300 12.800 6v12.500c2.700-1.500 6.200-1.800 8.700-1.300zM2 19.300c2.300-1.100 4.300-1.100 6.300 0s4 1.100 5.800 0 3.800-1.100 5.800 0 2.700.6 2.100.5v1.700c-1.400.4-2.700.1-4.100-.6-1.500-.8-2.800-.8-4.200 0-2.300 1.300-4.700 1.300-7 0-1.400-.8-2.600-.8-4.700.2z"/></symbol>
+<symbol id="i-d-wastes" viewBox="0 0 24 24"><path fill="currentColor" d="M12 1.500c1 3.300 4.900 5.700 4.900 10.500 0 .9-.2 1.700-.5 2.500 1.100-.6 1.900-1.700 2.200-3 1.400 1.600 2.400 3.500 2.400 5.600 0 3.900-3.900 5.400-9 5.400s-9-1.500-9-5.400c0-3.500 2.700-5.300 3.700-8.100.6 1.500.7 3 .4 4.200 1.100-.8 1.700-2 1.700-3.600 0-3.400 2.200-5.400 3.200-8.100z"/></symbol>
+<symbol id="i-d-heart" viewBox="0 0 24 24"><path fill="currentColor" fill-rule="evenodd" d="M12 21.500L3 12.500C.8 10.300.8 6.800 3 4.700s5.700-2.100 7.900 0L12 5.800l1.100-1.100c2.200-2.100 5.700-2.100 7.900 0s2.200 5.600 0 7.800zM12 8.500l-3 3.500 3 4.500 3-4.500z"/></symbol>
+<symbol id="i-spoils" viewBox="0 0 24 24"><path fill="currentColor" d="M3 9.500C3 6.500 5 5 8 5h8c3 0 5 1.500 5 4.500V11H3zM3 12.500h7.500v2h3v-2H21V20H3z"/></symbol>
+<symbol id="i-rune" viewBox="0 0 24 24"><path fill="currentColor" fill-rule="evenodd" d="M12 1.500l7.500 10.500L12 22.500 4.500 12zm0 4.300L7.600 12 12 18.200 16.400 12z"/><path fill="currentColor" d="M11 8h2v8h-2zM9.200 10.600l1.300-1.400 4.300 4.200-1.300 1.400z"/></symbol>
+<symbol id="i-tome" viewBox="0 0 24 24"><path fill="currentColor" fill-rule="evenodd" d="M4 3h12.500L20 6.500V21H4zm2 2v14h12V7.300L15.700 5z"/><path fill="currentColor" d="M8 9h8v1.800H8zM8 12.500h8v1.800H8zM8 16h5v1.800H8z"/></symbol>
+<symbol id="i-fort" viewBox="0 0 24 24"><path fill="currentColor" d="M3 22V9h3v3h2.500V9h3v3h3V9h3v3H20V9h1v13h-7v-5a2 2 0 0 0-4 0v5z"/></symbol>
+<symbol id="i-ascend" viewBox="0 0 24 24"><path fill="currentColor" d="M12 2l5 6h-3.200v5h-3.600V8H7zM5 15h14v2H5zM7 19h10v2H7z"/></symbol>
+</svg>
+<div id="stage">
+  <div class="bg"></div>
+
+  <!-- ============================== the rail, top: the hero list (hudx 01) ============================== -->
+  <div class="rail top"></div>
+  <div class="roster">
+    <div class="hp talent k" style="top:12px; --tier:#72c4ff; --tier-rgb:114,196,255">
+      <div class="haze"></div><span class="fk key">F1</span><i class="tick"></i>
+      <div class="por"><img src="../hudx/kit/heroes/kaede-head.webp" alt=""></div>
+      <div class="lv">6</div><div class="nm">Kaede</div><div class="tl">Talent ready</div>
+      <div class="mana"><i style="width:57%"></i></div>
+    </div>
+    <div class="hp" style="top:82px; --tier:#8ee58a; --tier-rgb:142,229,138">
+      <div class="haze"></div><span class="fk key">F2</span><i class="tick"></i>
+      <div class="por"><img src="../hudx/kit/heroes/juno-head.webp" alt=""></div>
+      <div class="lv">3</div><div class="nm">Juno</div>
+      <div class="mana"><i style="width:50%"></i></div>
+    </div>
+    <div class="hp" style="top:152px; --tier:#8ee58a; --tier-rgb:142,229,138">
+      <div class="haze"></div><span class="fk key">F3</span><i class="tick"></i>
+      <div class="por"><img src="../hudx/kit/heroes/lysa-head.webp" alt=""></div>
+      <div class="lv">3</div><div class="nm">Lysa</div>
+      <div class="mana"><i style="width:61%"></i></div>
+    </div>
+    <div class="hp" style="top:222px; --tier:#8ee58a; --tier-rgb:142,229,138">
+      <div class="haze"></div><span class="fk key">F4</span><i class="tick"></i>
+      <div class="por"><img src="../hudx/kit/heroes/brann-head.webp" alt=""></div>
+      <div class="lv">4</div><div class="nm">Brann</div>
+      <div class="mana"><i style="width:33%"></i></div>
+    </div>
+    <div class="hp" style="top:292px; --tier:#8ee58a; --tier-rgb:142,229,138">
+      <div class="haze"></div><span class="fk key">F5</span><i class="tick"></i>
+      <div class="por"><img src="../hudx/kit/heroes/hilde-head.webp" alt=""></div>
+      <div class="lv">3</div><div class="nm">Hilde</div>
+      <div class="mana"><i style="width:51%"></i></div>
+    </div>
+    <div class="hp" style="top:362px; --tier:#8ee58a; --tier-rgb:142,229,138">
+      <div class="haze"></div><span class="fk key">F6</span><i class="tick"></i>
+      <div class="por"><img src="../hudx/kit/heroes/orrin-head.webp" alt=""></div>
+      <div class="lv">3</div><div class="nm">Orrin</div>
+      <div class="mana"><i style="width:87.5%"></i></div>
+    </div>
+  </div>
+
+  <!-- ============================== the rail, low: everything else (general) ============================== -->
+  <div class="gen">
+    <div class="column"></div>
+    <div class="divider"></div><div class="bloom"></div>
+    <div class="rail low"></div>
+
+    <!-- wave -->
+    <i class="node warn" style="top:476px"></i><i class="ntick" style="top:482px"></i>
+    <div class="a lab16" style="left:50px; top:472px">Wave</div>
+    <div class="a num" style="left:50px; top:494px"><span class="s44 cond lit">5</span><span class="s19 w6 dim">of 25</span></div>
+    <div class="a s16 w6" style="left:118px; top:500px; color:var(--warn); display:flex; align-items:center; gap:5px; text-shadow:0 0 10px rgba(255,178,74,.45)"><svg class="ico" style="width:18px;height:18px"><use href="#i-elite"/></svg>Elite</div>
+    <div class="a track" id="track" style="left:50px; width:160px; top:546px"><div class="base"></div><div class="base done" style="width:12.5%"></div></div>
+    <div class="a pack" style="left:50px; top:570px">
+      <span class="en el"><img src="../hudx/kit/enemies/rift-knight.webp" alt=""><span class="s16 w6">1</span></span>
+      <span class="en"><img src="../hudx/kit/enemies/rift-slime.webp" alt=""><span class="s16 w6">14</span></span>
+      <span class="en"><img src="../hudx/kit/enemies/swarmling.webp" alt=""><span class="s16 w6">8</span></span>
+    </div>
+    <div class="etch" style="left:42px; width:170px; top:614px"></div>
+
+    <!-- gold and Command -->
+    <i class="node gold" style="top:636px"></i><i class="ntick" style="top:642px"></i>
+    <div class="a num" style="left:50px; top:626px"><span class="s30 cond" style="color:#ffe3a0; text-shadow:0 0 12px rgba(246,201,94,.6)">145</span><span class="lab16">Gold</span></div>
+    <i class="node" style="top:681px"></i><i class="ntick" style="top:687px"></i>
+    <div class="a num" style="left:50px; top:674px"><span class="s19 w7 lit" style="text-shadow:0 0 8px rgba(169,147,255,.6)">6 / 6</span><span class="lab16">Command</span></div>
+    <div class="a s16 w6" style="left:50px; top:698px"><span class="dim">Next</span> <span style="color:var(--gold)">20 gold</span></div>
+
+    <!-- Ward -->
+    <i class="node teal" style="top:740px"></i><i class="ntick" style="top:746px"></i>
+    <div class="a num" style="left:50px; top:730px"><span class="s30 cond" style="color:#e4fffa; text-shadow:0 0 12px rgba(79,224,200,.6)">18</span><span class="s19 w6 dim">/ 20</span><span class="lab16">Ward</span></div>
+    <div class="a lives" style="left:51px; top:768px"><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b class="lost"></b><b class="lost"></b></div>
+    <div class="etch" style="left:42px; width:170px; top:792px"></div>
+
+    <!-- the four buildings, threaded on the rail -->
+    <div class="bk" style="top:804px"><div class="sg"><b>T</b></div><span class="t">Tavern</span><span class="st">3 offers</span></div>
+    <div class="bk hot" style="top:840px"><div class="sg"><b>I</b></div><span class="t">Armoury</span><span class="st" style="color:var(--good)">1 merge</span></div>
+    <div class="bk" style="top:876px"><div class="sg"><b>P</b></div><span class="t">Portal</span><span class="st">2 / 5 signed</span></div>
+    <div class="bk" style="top:912px"><div class="sg"><b>B</b></div><span class="t">Builder</span><span class="st">Idle</span></div>
+
+    <!-- the end of the rail -->
+    <div class="start"><i class="slot-r"></i><div class="sw"><span class="t">Start wave</span><span class="key">Space</span></div></div>
+    <div class="seg well"><span class="on">1×</span><span>2×</span><span>3×</span></div>
+    <div class="esc well"><span class="key">Esc</span><span class="lab16">Menu</span></div>
+  </div>
+
+  <!-- ============================== the leaf: Kaede's card (hero) ============================== -->
+  <div class="leaf hero">
+    <div class="glass"></div>
+    <div class="band"></div>
+    <svg class="edge" width="1204" height="384" viewBox="-2 -2 1204 384">
+      <defs>
+        <linearGradient id="et" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="1200" y2="0"><stop offset="0" stop-color="#fff"/><stop offset=".3" stop-color="#ddd4ff"/><stop offset=".85" stop-color="#ddd4ff" stop-opacity=".55"/><stop offset="1" stop-color="#a993ff" stop-opacity="0"/></linearGradient>
+        <linearGradient id="el" gradientUnits="userSpaceOnUse" x1="0" y1="62" x2="0" y2="380"><stop offset="0" stop-color="#e8e0ff"/><stop offset="1" stop-color="#a993ff" stop-opacity=".1"/></linearGradient>
+        <filter id="eg" x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur stdDeviation="3"/></filter>
+      </defs>
+      <!-- etched outline of the stepped leaf (the left edge under the band is its own lit line) -->
+      <path d="M0.5 62 V379.5 H543.5 V341.5 L573.5 311.5 H1199.5 V0.5 H0" fill="none" stroke="rgba(2,2,6,.9)" stroke-width="2"/>
+      <path d="M1.5 62 V378.5 H542.5 V341 L573 310.5 H1198.5 V1.5" fill="none" stroke="rgba(180,170,255,.2)" stroke-width="1"/>
+      <!-- the strip's top light runs on along the leaf -->
+      <path d="M0 0.5 H1170" stroke="url(#et)" stroke-width="4" filter="url(#eg)" opacity=".75"/>
+      <path d="M0 0.5 H1170" stroke="url(#et)" stroke-width="1"/>
+      <path d="M0.5 62 V360" stroke="url(#el)" stroke-width="4" filter="url(#eg)" opacity=".7"/>
+      <path d="M0.5 62 V360" stroke="url(#el)" stroke-width="1"/>
+    </svg>
+    <div class="in">
+      <div class="art"><img src="../hudx/kit/heroes/kaede.webp" alt=""></div>
+
+      <!-- header band: her row, carried on -->
+      <div class="hdr-name">Kaede Ashwind</div>
+      <div class="hdr-sub">
+        <div class="s19 w6" style="color:#dcdcf0">Blade Dancer</div>
+        <div class="meta s16 w6">
+          <span><svg class="ico" style="width:18px;height:18px;color:var(--clr)"><use href="#i-a-agi"/></svg>Agility</span>
+          <span><svg class="ico" style="width:18px;height:18px;color:#cfd8e0"><use href="#i-at-light"/></svg>Light, steel</span>
+        </div>
+      </div>
+      <div class="hdr-items">
+        <span class="lab16">Items</span>
+        <div class="slot well"><img src="../hudx/kit/items/whetstone.webp" alt=""></div>
+        <div class="slot well"><img src="../hudx/kit/items/whetstone.webp" alt=""></div>
+        <div class="slot well"><img src="../hudx/kit/items/hunting-gloves.webp" alt=""></div>
+        <div class="slot empty"></div><div class="slot empty"></div><div class="slot empty"></div>
+      </div>
+
+      <!-- level, mana, attributes, the active -->
+      <div class="idn">
+        <div class="lvrow">
+          <div class="lvnum">6</div>
+          <div style="flex:1; min-width:0">
+            <div class="barlab"><span class="s16 w6">Level 6 <span class="dim w5">of 15</span></span><span class="s16 w6 dim">380 / 600 XP</span></div>
+            <div class="bar xp"><i style="width:63.3%"></i></div>
+            <div class="barlab" style="margin-top:8px"><span class="s16 w6" style="color:var(--mana)">Mana 34 / 60</span><span class="s16 w6 dim">1.4 / s</span></div>
+            <div class="bar mp"><i style="width:56.7%"></i></div>
+          </div>
+        </div>
+        <div class="attrs">
+          <div class="attr well"><svg class="ico"><use href="#i-a-str"/></svg><span class="s16 w6">Str</span><b>9</b></div>
+          <div class="attr well main"><svg class="ico"><use href="#i-a-agi"/></svg><span class="s16 w6">Agi</span><b>24</b></div>
+          <div class="attr well"><svg class="ico"><use href="#i-a-int"/></svg><span class="s16 w6">Int</span><b>8</b></div>
+        </div>
+        <div class="active well"><svg class="ico"><use href="#i-at-light"/></svg><span class="s19 w7" style="color:#ece6ff">Wind Slash</span><span class="s16 w6 dim">Active</span>
+          <span class="s16 w6 dim" style="margin-left:auto">5 s</span><span class="s16 w6" style="color:var(--mana)">20 mana</span></div>
+      </div>
+
+      <div class="groove" style="left:512px; top:80px; height:210px"></div>
+      <!-- stats -->
+      <div class="col" style="left:528px; width:218px">
+        <div class="stats">
+          <div class="stat"><div class="v">41<small>+16</small></div><div class="l">Damage</div></div>
+          <div class="stat"><div class="v">1.32</div><div class="l">Attacks / s</div></div>
+          <div class="stat"><div class="v">1.6</div><div class="l">Range</div></div>
+          <div class="stat"><div class="v">18%<em>×1.8</em></div><div class="l">Crit</div></div>
+          <div class="stat"><div class="v">12</div><div class="l">Ability power</div></div>
+          <div class="stat"><div class="v">4%</div><div class="l">Stun power</div></div>
+          <div class="stat"><div class="v">1.4</div><div class="l">Mana / s</div></div>
+          <div class="stat top"><div class="v">1,240<em style="color:var(--gold)">top</em></div><div class="l">Wave damage</div></div>
+        </div>
+      </div>
+
+      <div class="groove" style="left:760px; top:80px; height:210px"></div>
+      <!-- damage against armour -->
+      <div class="col" style="left:776px; width:188px">
+        <div class="col-h"><span>Against armour</span></div>
+        <div class="arm well">
+          <div class="eq"><svg class="ico"><use href="#i-ar-unarmored"/></svg>Unarmoured<b>100%</b></div>
+          <div class="hi"><svg class="ico"><use href="#i-ar-light"/></svg>Light<b>125%</b></div>
+          <div class="lo"><svg class="ico"><use href="#i-ar-heavy"/></svg>Heavy<b>75%</b></div>
+          <div class="eq"><svg class="ico"><use href="#i-ar-spirit"/></svg>Spirit<b>100%</b></div>
+          <div class="vlo"><svg class="ico"><use href="#i-ar-fortified"/></svg>Fortified<b>50%</b></div>
+        </div>
+      </div>
+
+      <div class="groove" style="left:978px; top:80px; height:210px"></div>
+      <!-- talents: a small rail of their own -->
+      <div class="col" style="left:994px; top:70px; width:186px">
+        <div class="tal">
+          <div class="line"></div><div class="line done"></div>
+          <div class="tn taken" style="top:0"><div class="o">1</div><span class="n" style="color:var(--clr)">Bleeding Edge</span></div>
+          <div class="tn wait" style="top:38px"><div class="o">4</div><span class="n" style="color:var(--gold)">Choose one</span></div>
+          <span class="pick well" style="top:72px">Flow State</span>
+          <span class="pick well" style="top:102px">Keen Edge</span>
+          <span class="pick well" style="top:132px">Afterimage</span>
+          <div class="tn" style="top:166px"><div class="o">8</div><span class="n dim">Level 8</span></div>
+          <div class="tn" style="top:200px"><div class="o">12</div><span class="n dim">Level 12</span></div>
+        </div>
+      </div>
+
+      <!-- the step: orders -->
+      <div class="etch" style="left:20px; width:504px; top:284px"></div>
+      <div class="a col-h" style="left:20px; top:290px; width:504px"><span>Orders</span><span><span style="color:#ffe3a0">145</span> gold</span></div>
+      <div class="orders" style="top:316px">
+        <div class="btn train"><span class="key">L</span>Train<span class="c">40</span></div>
+        <div class="btn"><span class="key">M</span>Move<span class="c">10</span></div>
+        <div class="btn">Bench</div>
+        <div class="btn">Sell<span class="c" style="color:var(--good)">+25</span></div>
+        <div class="btn"><svg class="ico"><use href="#i-focus"/></svg>Focus</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="toggle">H toggles state</div>
+</div>
+<script>
+  const stage = document.getElementById('stage');
+  function fit() { const s = Math.min(innerWidth / 1920, innerHeight / 1080); stage.style.transform = `translate(-50%, -50%) scale(${s})`; }
+  function state() { stage.classList.toggle('is-hero', location.hash === '#hero'); }
+  addEventListener('resize', fit);
+  addEventListener('hashchange', () => { stage.classList.add('anim'); state(); });
+  addEventListener('keydown', (e) => { if (e.key === 'h' || e.key === 'H') location.hash = location.hash === '#hero' ? '' : '#hero'; });
+  // the 25 waves as a track of light: done, now (elite), the next two, boss at 10
+  const tr = document.getElementById('track');
+  for (let w = 1; w <= 25; w++) {
+    const i = document.createElement('i');
+    i.style.left = ((w - 1) / 24 * 100) + '%';
+    if (w < 5) i.className = 'done'; else if (w === 5) i.className = 'now'; else if (w === 6 || w === 7) i.className = 'next'; else if (w === 10) i.className = 'boss';
+    tr.appendChild(i);
+  }
+  fit(); state();
+</script>
+</body>
+</html>

@@ -1,0 +1,529 @@
+<!DOCTYPE html>
+<!--
+  Riftward in-game HUD, round Y, 08 "Portraits". A branch of hudx 01 "Rift light" (its hero list kept).
+
+  The idea: the heroes are people, not icons. Each row of the list holds her head and shoulders, cut out, standing in
+  the strip of smoked glass and breaking out of its top edge into the world, rim-lit in her level tier's colour. The
+  selected hero's card is the same move at full size: Kaede's whole figure stands in a glass slab at the lower left
+  and rises out of it, with her numbers in a narrow column beside her.
+
+  General (prep before wave 5, nothing selected), about 10% of the screen:
+  - Top left, over the forest and clear of the rift (x < 345): the list. The rail of light threads six key caps (F1 to
+    F6); from each cap a lit tick leads to a strip of smoke that fades out to the right. In the strip her bust stands
+    on a thin sill of tier light and breaks out of the strip's top; a soft tier glow lights her from behind; then her
+    level as a lit tier numeral, her name and her mana as a glowing hairline. Kaede's waiting talent is a gold light
+    breathing round her silhouette, "Talent ready" under her name.
+  - Top centre: one line of text and numerals on a thin smoke band with a lit lower hairline: gold, Command (next
+    costs 20), wave 5 of 25 (elite, its packs), the Ward 18 / 20. Esc alone in the top-right corner.
+  - Bottom centre-left, between the Armoury and the Portal (x 544-1100): a small sill. Its building keys (T I P B)
+    hang as key caps on a lit thread, as the list's caps hang on its rail, each with its name and state; then Start
+    wave, the one bright action, and speed.
+  Hero (#hero): the line and the sill fold away; the list stays with Kaede's strip lit and her tick hot. Her card is a
+  smoked glass slab along the lower left (about 22% of the screen): her full figure stands in its left bay, backlit,
+  head and shoulders rising above the slab's lit top edge. Beside her a narrow column: name, title, attributes and
+  her eight stats as a ledger. Further right: damage against armour, six item slots, the talent path (1 taken, 4
+  waiting with its three picks, 8 and 12 locked). Under her feet the active (Wind Slash); along the bottom the orders.
+  A thread of light ties her pad in the world to the slab.
+
+  Keys: H toggles the state (the hash). No transitions, so a state applies at once on load.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Riftward HUD 08 Portraits</title>
+<style>
+@font-face { font-family: 'Barlow'; font-weight: 500; src: url(../hudx/kit/fonts/barlow-latin-500-normal.woff2) format('woff2'); }
+@font-face { font-family: 'Barlow'; font-weight: 600; src: url(../hudx/kit/fonts/barlow-latin-600-normal.woff2) format('woff2'); }
+@font-face { font-family: 'Barlow'; font-weight: 700; src: url(../hudx/kit/fonts/barlow-latin-700-normal.woff2) format('woff2'); }
+@font-face { font-family: 'Barlow Condensed'; font-weight: 600; src: url(../hudx/kit/fonts/barlow-condensed-latin-600-normal.woff2) format('woff2'); }
+
+html, body { margin: 0; height: 100%; background: #000; overflow: hidden; }
+#stage {
+  position: absolute; left: 50%; top: 50%; width: 1920px; height: 1080px; transform-origin: 50% 50%; overflow: hidden;
+  --ink: #eeecf8; --ink-2: #b9bbd0; --ink-3: #8f92a8;
+  --acc: #a993ff; --acc-rgb: 169, 147, 255; --acc-hi: #e6deff;
+  --clr: #4fe0c8; --clr-rgb: 79, 224, 200;
+  --gold: #f6c95e; --gold-rgb: 246, 201, 94;
+  --mana: #78c3ff; --mana-rgb: 120, 195, 255;
+  --blue: #72c4ff; --blue-rgb: 114, 196, 255;
+  --good: #8fe36f; --bad: #ff7468; --warn: #ffb24a;
+  font: 500 19px/1.25 'Barlow', sans-serif; color: var(--ink);
+  font-variant-numeric: tabular-nums lining-nums; letter-spacing: 0;
+}
+* { transition: none !important; }
+.bg { position: absolute; inset: 0; background: url(../hudx/kit/bg/prep.webp) 0 0 / 1920px 1080px; }
+.is-hero .bg { background-image: url(../hudx/kit/bg/hero.webp); }
+.cond { font-family: 'Barlow Condensed', sans-serif; font-weight: 600; }
+.s44 { font-size: 44px; line-height: 1; } .s30 { font-size: 30px; line-height: 1.05; } .s23 { font-size: 23px; line-height: 1.15; }
+.s19 { font-size: 19px; line-height: 1.2; } .s16 { font-size: 16px; line-height: 1.2; }
+.w5 { font-weight: 500; } .w6 { font-weight: 600; } .w7 { font-weight: 700; }
+.dim { color: var(--ink-2); }
+.ico { width: 1em; height: 1em; display: inline-block; vertical-align: -0.14em; fill: currentColor; flex: none; }
+.hero-only { display: none !important; } .is-hero .hero-only { display: block !important; } .is-hero .gen-only { display: none !important; }
+
+/* ------------------------------------------------------------------ material (from 01) ---------------------------- */
+.smoke { position: absolute; isolation: isolate;
+  backdrop-filter: blur(10px) brightness(0.58) saturate(0.7); -webkit-backdrop-filter: blur(10px) brightness(0.58) saturate(0.7);
+  background:
+    linear-gradient(112deg, rgba(255, 255, 255, 0) 30%, rgba(225, 220, 255, 0.05) 44%, rgba(255, 255, 255, 0) 58%),
+    radial-gradient(120% 70% at 50% 0%, rgba(var(--acc-rgb), 0.09), rgba(var(--acc-rgb), 0) 70%),
+    linear-gradient(180deg, rgba(12, 10, 24, 0.16), rgba(4, 4, 9, 0.34));
+  box-shadow: 0 0 0 1px rgba(2, 2, 6, 0.9), inset 0 0 0 1px rgba(170, 160, 255, 0.14), inset 0 1px 0 rgba(236, 232, 255, 0.2),
+    0 14px 34px rgba(0, 0, 0, 0.42), 0 0 30px rgba(110, 90, 255, 0.1); }
+.smoke::before { content: ''; position: absolute; inset: 0; z-index: -1; border-radius: inherit; pointer-events: none;
+  background: url(../hudx/kit/tex/camp-glass.webp) 0 0 / 512px; opacity: 0.34; mix-blend-mode: screen; }
+.well { background: url(../hudx/kit/tex/camp-well.webp) 0 0 / 256px; border-radius: 2px;
+  box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.85), inset 0 0 0 1px rgba(0, 0, 0, 0.7), 0 1px 0 rgba(205, 205, 255, 0.09); }
+.hair { position: absolute; height: 1px; pointer-events: none;
+  background: linear-gradient(90deg, rgba(var(--acc-rgb), 0), rgba(214, 204, 255, 0.95) 18%, #fff 50%, rgba(214, 204, 255, 0.95) 82%, rgba(var(--acc-rgb), 0));
+  box-shadow: 0 0 4px 0.5px rgba(var(--acc-rgb), 0.85), 0 0 14px 2px rgba(var(--acc-rgb), 0.38); }
+.groove { position: absolute; width: 0; border-left: 1px solid rgba(0, 0, 0, 0.85); border-right: 1px solid rgba(200, 195, 255, 0.13); }
+.lit { color: #f7f4ff; text-shadow: 0 0 2px rgba(255, 255, 255, 0.55), 0 0 12px rgba(var(--acc-rgb), 0.8); }
+.key { display: inline-grid; place-items: center; min-width: 26px; height: 24px; padding: 0 5px; box-sizing: border-box; border-radius: 3px;
+  font: 600 16px/1 'Barlow', sans-serif; color: var(--ink-2); white-space: nowrap;
+  background: url(../hudx/kit/tex/camp-well.webp) 0 0 / 256px; box-shadow: inset 0 1px 2px #000, 0 0 0 1px rgba(160, 160, 225, 0.28), 0 1px 0 rgba(205, 205, 255, 0.07); }
+
+/* ------------------------------------------------------------------ hero list (top left) ------------------------ */
+/* 01's list: rail, caps, ticks, fading strips, tier numerals, mana hairlines. The rows are taller (60 px strip on an
+   82 px pitch) and the head is no longer in a well: her bust stands in the strip and breaks out of its top edge. */
+.roster { position: absolute; left: 0; top: 0; width: 345px; height: 500px; }
+.roster .rail { position: absolute; left: 22px; top: 0; width: 1px; height: 496px;
+  background: linear-gradient(180deg, rgba(220, 212, 255, 0.9), rgba(206, 196, 255, 0.7) 80%, rgba(var(--acc-rgb), 0));
+  box-shadow: 0 0 5px 0.5px rgba(var(--acc-rgb), 0.8), 0 0 14px 2px rgba(var(--acc-rgb), 0.3); }
+.hp { position: absolute; left: 9px; width: 326px; height: 60px; }
+.hp .fk { position: absolute; left: 0; top: 18px; width: 28px; z-index: 3; color: var(--ink-2); }
+.hp .tick { position: absolute; left: 28px; top: 29px; width: 12px; height: 1px; background: rgba(214, 206, 255, 0.75); box-shadow: 0 0 5px rgba(var(--acc-rgb), 0.9); }
+.hp .haze { position: absolute; left: 39px; right: 0; top: 0; bottom: 0; border-radius: 3px 0 0 3px;
+  backdrop-filter: blur(8px) brightness(0.48) saturate(0.6); -webkit-backdrop-filter: blur(8px) brightness(0.48) saturate(0.6);
+  background:
+    radial-gradient(46px 40px at 78px 100%, rgba(var(--tier-rgb), 0.3), rgba(var(--tier-rgb), 0) 100%),
+    linear-gradient(90deg, rgba(8, 7, 18, 0.52), rgba(8, 7, 18, 0.3));
+  box-shadow: inset 0 1px 0 rgba(230, 225, 255, 0.18), inset 1px 0 0 rgba(170, 160, 255, 0.2);
+  -webkit-mask-image: linear-gradient(90deg, #000 60%, rgba(0, 0, 0, 0) 100%); mask-image: linear-gradient(90deg, #000 60%, rgba(0, 0, 0, 0) 100%); }
+/* the bust: bottom flush with the strip's floor, top 18 px into the world above */
+.hp .bust { position: absolute; left: 45px; top: -18px; width: 84px; height: 78px; overflow: hidden; z-index: 2; pointer-events: none; }
+.hp .bust img { position: absolute; left: 0; top: 0; width: 84px; height: 105px;
+  -webkit-mask-image: linear-gradient(180deg, rgba(0, 0, 0, 0) 0, #000 15%), linear-gradient(90deg, rgba(0, 0, 0, 0) 0, #000 14%, #000 86%, rgba(0, 0, 0, 0) 100%);
+  -webkit-mask-composite: source-in; mask-image: linear-gradient(180deg, rgba(0, 0, 0, 0) 0, #000 15%), linear-gradient(90deg, rgba(0, 0, 0, 0) 0, #000 14%, #000 86%, rgba(0, 0, 0, 0) 100%);
+  mask-composite: intersect;
+  filter: drop-shadow(0 0 0.8px rgba(var(--tier-rgb), 1)) drop-shadow(0 0 5px rgba(var(--tier-rgb), 0.45)) drop-shadow(0 3px 4px rgba(0, 0, 0, 0.55)); }
+/* the floor she stands on: a short sill of tier light */
+.hp .sill { position: absolute; left: 47px; width: 80px; bottom: 0; height: 2px; z-index: 3;
+  background: linear-gradient(90deg, rgba(var(--tier-rgb), 0), rgba(var(--tier-rgb), 1) 25%, #fff 50%, rgba(var(--tier-rgb), 1) 75%, rgba(var(--tier-rgb), 0));
+  box-shadow: 0 0 6px 1px rgba(var(--tier-rgb), 0.7); }
+.hp .lv { position: absolute; left: 136px; top: 8px; width: 28px; text-align: center; font: 600 30px/1 'Barlow Condensed', sans-serif;
+  color: var(--tier); text-shadow: 0 0 2px rgba(255, 255, 255, 0.4), 0 0 12px rgba(var(--tier-rgb), 0.8); }
+.hp .nm { position: absolute; left: 172px; top: 10px; font: 600 19px/1.2 'Barlow', sans-serif; color: var(--ink); text-shadow: 0 1px 2px rgba(0, 0, 0, 0.6); }
+.hp .mana { position: absolute; left: 138px; width: 150px; top: 45px; height: 3px; border-radius: 2px; background: rgba(0, 0, 0, 0.5);
+  box-shadow: 0 0 0 1px rgba(var(--mana-rgb), 0.1); }
+.hp .mana i { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 2px;
+  background: linear-gradient(90deg, rgba(var(--mana-rgb), 0.55), #d8eeff); box-shadow: 0 0 6px rgba(var(--mana-rgb), 0.95), 0 0 14px rgba(var(--mana-rgb), 0.45); }
+/* the talent that waits: gold light breathing round her silhouette */
+.hp.talent .bust img { animation: breathe 2.4s ease-in-out -1.2s infinite;
+  filter: drop-shadow(0 0 1px rgba(255, 236, 180, 1)) drop-shadow(0 0 7px rgba(var(--gold-rgb), 0.95)) drop-shadow(0 0 16px rgba(var(--gold-rgb), 0.55)); }
+.hp.talent .tl { position: absolute; left: 172px; top: 31px; font: 600 16px/1 'Barlow', sans-serif; color: var(--gold); text-shadow: 0 0 10px rgba(var(--gold-rgb), 0.6); }
+.hp.talent .mana { top: 51px; }
+@keyframes breathe {
+  0%, 100% { filter: drop-shadow(0 0 1px rgba(255, 236, 180, 0.8)) drop-shadow(0 0 4px rgba(var(--gold-rgb), 0.6)) drop-shadow(0 0 10px rgba(var(--gold-rgb), 0.25)); }
+  50% { filter: drop-shadow(0 0 1px rgba(255, 236, 180, 1)) drop-shadow(0 0 7px rgba(var(--gold-rgb), 0.95)) drop-shadow(0 0 16px rgba(var(--gold-rgb), 0.55)); } }
+.hp.talent .haze { background:
+    radial-gradient(52px 44px at 78px 100%, rgba(var(--gold-rgb), 0.3), rgba(var(--gold-rgb), 0) 100%),
+    linear-gradient(90deg, rgba(8, 7, 18, 0.52), rgba(8, 7, 18, 0.3)); }
+/* selected (hero state): her strip lights violet and her tick runs hot */
+.is-hero .hp.k .haze { background:
+    radial-gradient(52px 44px at 78px 100%, rgba(var(--gold-rgb), 0.3), rgba(var(--gold-rgb), 0) 100%),
+    linear-gradient(90deg, rgba(88, 66, 196, 0.62), rgba(40, 28, 100, 0.4));
+  box-shadow: inset 0 1px 0 rgba(240, 236, 255, 0.5), inset 1px 0 0 rgba(230, 222, 255, 0.9), inset 0 -1px 0 rgba(var(--acc-rgb), 0.5); }
+.is-hero .hp.k .tick { height: 2px; top: 28px; background: #fff; box-shadow: 0 0 6px 1px rgba(var(--acc-rgb), 1), 0 0 14px 2px rgba(var(--acc-rgb), 0.6); }
+.is-hero .hp.k .fk { color: #fff; box-shadow: inset 0 1px 2px #000, 0 0 0 1px rgba(var(--acc-rgb), 0.9), 0 0 10px rgba(var(--acc-rgb), 0.7); }
+
+/* ------------------------------------------------------------------ top line (general) ------------------------- */
+.line { position: absolute; left: 520px; top: 0; width: 880px; height: 58px;
+  backdrop-filter: blur(8px) brightness(0.5) saturate(0.65); -webkit-backdrop-filter: blur(8px) brightness(0.5) saturate(0.65);
+  background: linear-gradient(180deg, rgba(8, 7, 18, 0.5), rgba(8, 7, 18, 0.32));
+  -webkit-mask-image: linear-gradient(90deg, rgba(0, 0, 0, 0), #000 5%, #000 95%, rgba(0, 0, 0, 0));
+  mask-image: linear-gradient(90deg, rgba(0, 0, 0, 0), #000 5%, #000 95%, rgba(0, 0, 0, 0)); }
+.line-hair { left: 580px; width: 760px; top: 58px; }
+.readout { position: absolute; left: 520px; width: 880px; top: 0; height: 58px; display: flex; align-items: center; justify-content: center; gap: 18px; white-space: nowrap; }
+.readout .g { display: flex; align-items: baseline; gap: 7px; }
+.readout .sep { width: 0; height: 26px; align-self: center; border-left: 1px solid rgba(0, 0, 0, 0.85); border-right: 1px solid rgba(200, 195, 255, 0.16); }
+.readout .l { font: 600 16px/1 'Barlow', sans-serif; color: var(--ink-2); }
+.readout .n { font: 600 30px/1 'Barlow Condensed', sans-serif; }
+.pack { display: flex; gap: 10px; align-self: center; }
+.pack .en { display: flex; align-items: center; gap: 4px; font: 600 16px/1 'Barlow', sans-serif; color: var(--ink); }
+.pack .en img { width: 26px; height: 26px; border-radius: 50%; background: #0b0a14; box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.9), 0 0 0 2px rgba(150, 140, 220, 0.3); }
+.pack .en.el img { box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.9), 0 0 0 2px rgba(255, 178, 74, 0.85), 0 0 10px rgba(255, 178, 74, 0.5); }
+.menu { position: absolute; right: 14px; top: 12px; height: 36px; padding: 0 12px 0 6px; display: flex; align-items: center; gap: 8px; border-radius: 3px;
+  backdrop-filter: blur(8px) brightness(0.5) saturate(0.6); -webkit-backdrop-filter: blur(8px) brightness(0.5) saturate(0.6); background: rgba(8, 7, 18, 0.4);
+  box-shadow: 0 0 0 1px rgba(2, 2, 6, 0.9), inset 0 0 0 1px rgba(170, 160, 255, 0.16), inset 0 1px 0 rgba(236, 232, 255, 0.18); color: var(--ink-2); }
+
+/* ------------------------------------------------------------------ sill (bottom centre-left, general) ---------- */
+.dock { position: absolute; left: 544px; top: 964px; width: 556px; height: 116px; clip-path: polygon(20px 0, calc(100% - 20px) 0, 100% 100%, 0 100%); }
+.dock-edge { position: absolute; left: 544px; top: 962px; width: 556px; height: 118px; pointer-events: none; overflow: visible; }
+.dock::after { content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  background: radial-gradient(60% 80% at 80% 0%, rgba(var(--acc-rgb), 0.16), rgba(var(--acc-rgb), 0) 70%); }
+.bkeys { position: absolute; left: 24px; top: 0; width: 364px; height: 116px; }
+/* the building keys hang on a lit thread, as the list's caps do on its rail */
+.bkeys .thread-h { position: absolute; left: 6px; right: 0; top: 32px; height: 1px;
+  background: linear-gradient(90deg, rgba(var(--acc-rgb), 0), rgba(214, 206, 255, 0.85) 12%, rgba(214, 206, 255, 0.85) 88%, rgba(var(--acc-rgb), 0));
+  box-shadow: 0 0 5px 0.5px rgba(var(--acc-rgb), 0.8), 0 0 12px 2px rgba(var(--acc-rgb), 0.25); }
+.bk { position: absolute; top: 17px; width: 91px; display: flex; flex-direction: column; align-items: center; }
+.bk .key { min-width: 30px; height: 30px; font-size: 16px; color: var(--ink); }
+.bk b { margin-top: 8px; font: 600 16px/1.15 'Barlow', sans-serif; color: var(--ink); }
+.bk span.st { font: 500 16px/1.15 'Barlow', sans-serif; color: var(--ink-2); white-space: nowrap; }
+.bk.hot .key { color: #f0ffe9; box-shadow: inset 0 1px 2px #000, 0 0 0 1px rgba(143, 227, 111, 0.9), 0 0 12px rgba(143, 227, 111, 0.55); }
+.bk.hot span.st { color: var(--good); }
+.start { position: absolute; left: 404px; top: 14px; width: 130px; height: 56px; border-radius: 3px; box-sizing: border-box;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; color: #170d34;
+  background: url(../hudx/kit/tex/camp-lit.webp) 0 0 / 256px, linear-gradient(180deg, #f6f2ff, #cbbcff 48%, #8f74f2); background-blend-mode: overlay;
+  box-shadow: 0 0 0 1px #000, inset 0 1px 0 rgba(255, 255, 255, 0.75), inset 0 -3px 0 rgba(60, 30, 150, 0.35),
+    0 0 22px rgba(var(--acc-rgb), 0.55), 0 0 4px rgba(240, 235, 255, 0.7); }
+.start .t { font: 600 23px/1 'Barlow Condensed', sans-serif; }
+.start .key { height: 20px; min-width: 0; padding: 0 6px; color: #2a1b5e; background: rgba(255, 255, 255, 0.4); box-shadow: inset 0 0 0 1px rgba(40, 20, 110, 0.35); }
+.seg { position: absolute; left: 404px; top: 78px; width: 130px; height: 28px; display: flex; padding: 2px; gap: 2px; box-sizing: border-box; border-radius: 3px; }
+.seg span { flex: 1; display: grid; place-items: center; border-radius: 2px; font: 600 16px/1 'Barlow', sans-serif; color: var(--ink-2); }
+.seg span.on { color: #fff; background: rgba(var(--acc-rgb), 0.24); box-shadow: inset 0 0 0 1px rgba(var(--acc-rgb), 0.9), 0 0 12px rgba(var(--acc-rgb), 0.45); text-shadow: 0 0 8px rgba(var(--acc-rgb), 0.9); }
+
+/* ------------------------------------------------------------------ hero card ----------------------------------- */
+.card { position: absolute; left: 16px; top: 640px; width: 1004px; height: 424px; border-radius: 4px; }
+.card.smoke { backdrop-filter: blur(12px) brightness(0.42) saturate(0.55); -webkit-backdrop-filter: blur(12px) brightness(0.42) saturate(0.55);
+  background: linear-gradient(112deg, rgba(255, 255, 255, 0) 40%, rgba(225, 220, 255, 0.04) 52%, rgba(255, 255, 255, 0) 64%),
+    linear-gradient(180deg, rgba(12, 10, 24, 0.42), rgba(4, 4, 9, 0.6)); }
+/* the bay she stands in: backlit in her tier's blue, a groove on its right */
+.card .bay { position: absolute; left: 0; top: 0; bottom: 0; width: 392px; border-radius: 4px 0 0 4px; pointer-events: none;
+  background:
+    radial-gradient(52% 62% at 52% 100%, rgba(var(--blue-rgb), 0.3), rgba(var(--blue-rgb), 0) 100%),
+    radial-gradient(40% 90% at 52% 0%, rgba(var(--acc-rgb), 0.2), rgba(var(--acc-rgb), 0) 100%),
+    linear-gradient(90deg, rgba(var(--blue-rgb), 0.05), rgba(var(--blue-rgb), 0)); }
+.card .topline { left: 18px; right: 18px; top: -1px; }
+.card .body { position: absolute; inset: 0; z-index: 4; }
+.fig { position: absolute; left: 0; top: 0; width: 1920px; height: 1064px; overflow: hidden; pointer-events: none; z-index: 3; }
+.fig img { position: absolute; left: -20px; top: 512px; width: 400px; height: 584px;
+  -webkit-mask-image: linear-gradient(180deg, #000 82%, rgba(0, 0, 0, 0.25) 89%, rgba(0, 0, 0, 0) 93%);
+  mask-image: linear-gradient(180deg, #000 82%, rgba(0, 0, 0, 0.25) 89%, rgba(0, 0, 0, 0) 93%);
+  filter: drop-shadow(0 0 1.2px rgba(var(--blue-rgb), 1)) drop-shadow(0 0 16px rgba(var(--acc-rgb), 0.45)) drop-shadow(0 10px 14px rgba(0, 0, 0, 0.5)); }
+.thread { position: absolute; inset: 0; pointer-events: none; }
+
+.hd { position: absolute; left: 404px; top: 16px; }
+.nm-rare { font: 600 44px/1 'Barlow Condensed', sans-serif; color: #a6d0ff; text-shadow: 0 0 14px rgba(110, 170, 255, 0.5), 0 1px 2px rgba(0, 0, 0, 0.7); white-space: nowrap; }
+.meta { display: flex; gap: 12px; margin-top: 8px; color: var(--ink-2); white-space: nowrap; }
+.meta span { display: inline-flex; align-items: center; gap: 6px; }
+.lvblk { position: absolute; left: 716px; right: 22px; top: 20px; display: flex; align-items: center; gap: 14px; }
+.lvnum { width: 52px; height: 52px; border-radius: 50%; display: grid; place-items: center; flex: none;
+  font: 600 30px/1 'Barlow Condensed', sans-serif; color: #eaf6ff; text-shadow: 0 0 12px rgba(var(--blue-rgb), 0.9);
+  background: url(../hudx/kit/tex/camp-well.webp) 0 0 / 256px;
+  box-shadow: inset 0 0 0 2px rgba(var(--blue-rgb), 0.9), inset 0 0 14px rgba(var(--blue-rgb), 0.35), 0 0 0 3px rgba(2, 2, 4, 0.8), 0 0 18px rgba(var(--blue-rgb), 0.5); }
+.bar { position: relative; height: 4px; border-radius: 3px; background: rgba(0, 0, 0, 0.6); box-shadow: inset 0 1px 2px #000, 0 0 0 1px rgba(160, 160, 225, 0.14); }
+.bar i { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 3px; }
+.bar.xp i { background: linear-gradient(90deg, rgba(198, 162, 255, 0.6), #efe6ff); box-shadow: 0 0 8px rgba(198, 162, 255, 0.9); }
+.bar.mp i { background: linear-gradient(90deg, rgba(var(--mana-rgb), 0.6), #e0f1ff); box-shadow: 0 0 8px rgba(var(--mana-rgb), 0.9); }
+.barlab { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 4px; white-space: nowrap; }
+.etch { position: absolute; height: 0; border-top: 1px solid rgba(0, 0, 0, 0.9); border-bottom: 1px solid rgba(200, 195, 255, 0.12); }
+
+/* the narrow column: attributes, then the ledger */
+.col { position: absolute; left: 404px; width: 226px; top: 116px; }
+.attrs { display: flex; gap: 6px; }
+.attr { flex: 1; height: 36px; display: flex; align-items: center; justify-content: center; gap: 5px; color: var(--ink-2); }
+.attr .ico { width: 18px; height: 18px; }
+.attr b { font: 700 19px/1 'Barlow', sans-serif; color: var(--ink); }
+.attr.main { box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.85), inset 0 0 0 1px rgba(var(--clr-rgb), 0.6), 0 0 12px rgba(var(--clr-rgb), 0.2); color: var(--clr); }
+.attr.main b { color: #e8fffb; text-shadow: 0 0 10px rgba(var(--clr-rgb), 0.7); }
+.ledger { margin-top: 6px; }
+.ledger div { display: flex; align-items: baseline; justify-content: space-between; height: 22px; border-bottom: 1px solid rgba(0, 0, 0, 0.55); box-shadow: 0 1px 0 rgba(200, 195, 255, 0.06); }
+.ledger div:last-child { border-bottom: 0; box-shadow: none; }
+.ledger span { font: 500 16px/22px 'Barlow', sans-serif; color: var(--ink-2); white-space: nowrap; }
+.ledger b { font: 700 19px/22px 'Barlow', sans-serif; color: var(--ink); white-space: nowrap; }
+.ledger b small { font: 600 16px/1 'Barlow', sans-serif; color: var(--good); margin-left: 5px; }
+.ledger b em { font: 600 16px/1 'Barlow', sans-serif; font-style: normal; color: var(--ink-2); margin-left: 4px; }
+.ledger .top b { color: #ffe1a0; text-shadow: 0 0 10px rgba(var(--gold-rgb), 0.45); }
+.ledger .top b em { color: var(--gold); }
+
+/* the gear column: armour, items, talents */
+.gear { position: absolute; left: 654px; width: 328px; top: 116px; }
+.sec-h { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 5px; color: var(--ink-2); font: 600 16px/1.2 'Barlow', sans-serif; white-space: nowrap; }
+.arm { display: grid; grid-template-columns: repeat(5, 1fr); height: 38px; border-radius: 3px; }
+.arm div + div { border-left: 1px solid rgba(0, 0, 0, 0.8); box-shadow: inset 1px 0 0 rgba(200, 195, 255, 0.1); }
+.arm div { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; font: 700 16px/1 'Barlow', sans-serif; }
+.arm .ico { width: 15px; height: 15px; color: var(--ink-2); }
+.arm .hi { color: var(--good); } .arm .lo { color: var(--warn); } .arm .vlo { color: var(--bad); } .arm .eq { color: var(--ink); }
+.items { display: flex; gap: 6px; margin-top: 8px; }
+.slot { flex: 1; height: 46px; border-radius: 3px; display: grid; place-items: center; }
+.slot img { width: 40px; height: 40px; border-radius: 2px; box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.9), 0 0 0 2px rgba(150, 140, 220, 0.28); }
+.slot.empty { background: rgba(0, 0, 0, 0.3); box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.8), inset 0 0 0 1px rgba(170, 165, 235, 0.2), 0 1px 0 rgba(205, 205, 255, 0.08); }
+.talents { position: relative; height: 98px; margin-top: 10px; }
+.tpath { position: absolute; left: 18px; width: 290px; top: 17px; height: 1px; background: rgba(200, 196, 236, 0.28); }
+.tpath.done { width: 146px; background: rgba(var(--clr-rgb), 0.85); box-shadow: 0 0 6px rgba(var(--clr-rgb), 0.8); }
+.tn { position: absolute; top: 0; width: 36px; height: 36px; margin-left: -18px; border-radius: 50%; display: grid; place-items: center;
+  font: 600 19px/1 'Barlow', sans-serif; background: url(../hudx/kit/tex/camp-well.webp) 0 0 / 256px; color: var(--ink-2);
+  box-shadow: inset 0 0 0 2px #4b4f66, 0 0 0 3px rgba(2, 2, 4, 0.75); }
+.tn.taken { color: #e3fffa; box-shadow: inset 0 0 0 2px var(--clr), inset 0 0 12px rgba(var(--clr-rgb), 0.35), 0 0 0 3px rgba(2, 2, 4, 0.75), 0 0 16px rgba(var(--clr-rgb), 0.45); }
+.tn.wait { color: #fff6da; animation: tbreathe 2.4s ease-in-out -1.2s infinite;
+  box-shadow: inset 0 0 0 2px #ffe7a6, inset 0 0 20px rgba(var(--gold-rgb), 0.6), 0 0 0 3px rgba(2, 2, 4, 0.75), 0 0 26px 5px rgba(var(--gold-rgb), 0.7); }
+@keyframes tbreathe { 0%, 100% { box-shadow: inset 0 0 0 2px var(--gold), inset 0 0 14px rgba(var(--gold-rgb), 0.4), 0 0 0 3px rgba(2, 2, 4, 0.75), 0 0 14px 2px rgba(var(--gold-rgb), 0.45); }
+  50% { box-shadow: inset 0 0 0 2px #ffe7a6, inset 0 0 20px rgba(var(--gold-rgb), 0.6), 0 0 0 3px rgba(2, 2, 4, 0.75), 0 0 26px 5px rgba(var(--gold-rgb), 0.7); } }
+.tlab { position: absolute; top: 40px; font: 600 16px/1.2 'Barlow', sans-serif; white-space: nowrap; }
+.picks { position: absolute; left: 0; right: 0; top: 64px; display: flex; gap: 6px; }
+.pick { flex: 1; height: 34px; display: flex; align-items: center; justify-content: center; border-radius: 3px; font: 600 16px/1 'Barlow', sans-serif; color: #fff1cf;
+  box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.85), inset 0 0 0 1px rgba(var(--gold-rgb), 0.6), 0 0 10px rgba(var(--gold-rgb), 0.15); }
+
+/* under her feet: the active; along the bottom: the orders */
+.active { position: absolute; left: 32px; width: 360px; top: 1010px; z-index: 5; height: 46px; display: flex; align-items: center; gap: 9px; padding: 0 12px; box-sizing: border-box; border-radius: 3px; white-space: nowrap; }
+.active .ico { width: 22px; height: 22px; color: var(--acc-hi); filter: drop-shadow(0 0 6px rgba(var(--acc-rgb), 0.9)); }
+.orders { position: absolute; left: 404px; right: 22px; top: 354px; display: flex; gap: 6px; }
+.btn { position: relative; height: 48px; padding: 0 6px; display: flex; align-items: center; justify-content: center; gap: 6px; border-radius: 3px; box-sizing: border-box; white-space: nowrap; flex: 1 1 auto;
+  background: url(../hudx/kit/tex/camp-face.webp) 0 0 / 256px; color: var(--ink); font: 600 19px/1 'Barlow', sans-serif;
+  border: 1px solid rgba(165, 160, 225, 0.3); box-shadow: 0 0 0 1px #020203, inset 0 1px 0 rgba(232, 228, 255, 0.16), inset 0 -2px 0 rgba(0, 0, 0, 0.4), 0 3px 8px rgba(0, 0, 0, 0.45); }
+.btn .ico { width: 19px; height: 19px; color: var(--ink-2); }
+.btn .c { font: 600 16px/1 'Barlow', sans-serif; color: var(--gold); }
+.btn .key { min-width: 22px; height: 22px; padding: 0 4px; }
+.btn.train { border-color: rgba(var(--gold-rgb), 0.65); box-shadow: 0 0 0 1px #020203, inset 0 1px 0 rgba(255, 240, 200, 0.22), inset 0 0 16px rgba(var(--gold-rgb), 0.14), 0 0 14px rgba(var(--gold-rgb), 0.22); }
+.purse { display: flex; flex-direction: column; justify-content: center; padding: 0 6px 0 2px; white-space: nowrap; }
+.toggle { position: absolute; right: 14px; bottom: 4px; font: 500 11px/1 'Barlow', sans-serif; color: rgba(210, 210, 220, 0.6); z-index: 50; }
+.is-hero .active.hero-only { display: flex !important; }
+</style>
+</head>
+<body>
+<svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" style="position:absolute">
+<!-- Round 5 icons (docs/mockups/hud5/icons.svg, drawn for Riftward): attributes, attack and armour types,
+     console actions, expedition destinations. Ids carry the HUD's i- prefix; each paints with currentColor. -->
+<symbol id="i-ar-unarmored" viewBox="0 0 24 24"><path fill="currentColor" d="M8.500 3L4 5.500 2.500 10l3 1.300V21h13v-9.700l3-1.300L20 5.500 15.500 3c-.6 1.300-1.900 2.200-3.500 2.200S9.100 4.300 8.500 3z"/></symbol>
+<symbol id="i-ar-light" viewBox="0 0 24 24"><path fill="currentColor" fill-rule="evenodd" d="M8 2.500L4 5v6l2 1v9h12v-9l2-1V5l-4-2.500L12 8zM11.200 10.500v1.400h1.600v-1.400zm0 3.300v1.400h1.600v-1.400zm0 3.300v1.400h1.600v-1.400z"/></symbol>
+<symbol id="i-ar-heavy" viewBox="0 0 24 24"><path fill="currentColor" fill-rule="evenodd" d="M12 2c5 0 8 3.600 8 8.400V21h-5.500v-5.200h-5V21H4V10.400C4 5.600 7 2 12 2zM6.400 10v2.200h4.500V10zm6.700 0v2.200h4.500V10zM11.200 4.200v4.600h1.600V4.200z"/></symbol>
+<symbol id="i-ar-spirit" viewBox="0 0 24 24"><path fill="currentColor" fill-rule="evenodd" d="M12 2.500c4.100 0 7 3.200 7 7.400V21l-2.300-1.800-2.300 1.800-2.400-1.800-2.400 1.800-2.300-1.800L5 21V9.900c0-4.200 2.900-7.400 7-7.400zM9.300 9a1.400 1.800 0 1 0 0 3.600 1.400 1.800 0 0 0 0-3.600zm5.400 0a1.400 1.800 0 1 0 0 3.600 1.400 1.800 0 0 0 0-3.600z"/></symbol>
+<symbol id="i-ar-flying" viewBox="0 0 24 24"><path fill="currentColor" d="M2 6c3.500.2 7 1.300 10 3.500C15 7.300 18.500 6.200 22 6c-.6 2.100-1.800 3.600-3.400 4.400 1.100.3 2 .9 2.700 1.700-1.600.6-3.200.7-4.700.3.6.8 1 1.700 1.100 2.800-1.900-.2-3.500-1-4.800-2.400l-.9 5.700-.9-5.700C9.800 14.200 8.200 15 6.300 15.200c.1-1.100.5-2 1.100-2.800-1.500.4-3.100.3-4.700-.3.700-.8 1.600-1.400 2.700-1.700C3.800 9.600 2.600 8.100 2 6z"/></symbol>
+<symbol id="i-ar-fortified" viewBox="0 0 24 24"><path fill="currentColor" fill-rule="evenodd" d="M4 3h3v2.500h2.500V3h5v2.500H17V3h3v6l-1.500 1.500V21h-13V10.500L4 9zm6 11.500V21h4v-6.500a2 2 0 0 0-4 0z"/></symbol>
+<symbol id="i-at-light" viewBox="0 0 24 24"><path fill="currentColor" d="M19.500 2.500l-1 5.500-8 8-2.500-2.500 8-8zM6.800 12.700l4.500 4.500-1.300 1.300-1.200-1.200-3.300 3.300-1.300-1.300 3.300-3.300-1.200-1.200z"/></symbol>
+<symbol id="i-at-heavy" viewBox="0 0 24 24"><path fill="currentColor" d="M13.500 2l8.500 8.500-3.600 3.600-2.300-2.300-9.300 9.300a1.600 1.600 0 0 1-2.300-2.300l9.300-9.300-2.300-2.300z"/></symbol>
+<symbol id="i-at-piercing" viewBox="0 0 24 24"><path fill="currentColor" d="M21.500 2.500L20 9l-2.300-2.300-9.900 9.900.9 2.500-2 2-1.100-2.500-2.500-1.100 2-2 2.500.9 9.900-9.900L15 2z"/></symbol>
+<symbol id="i-at-arcane" viewBox="0 0 24 24"><path fill="currentColor" d="M12 1.500l2.300 7.200 7.200 2.300-7.200 2.300-2.300 7.200-2.300-7.200L2.500 11l7.200-2.300zM19 16l.9 2.600 2.600.9-2.600.9-.9 2.600-.9-2.600-2.600-.9 2.600-.9z"/></symbol>
+<symbol id="i-at-celestial" viewBox="0 0 24 24"><g fill="currentColor"><circle cx="12" cy="12" r="4.600"/><path d="M11 1h2l-.3 4.500h-1.400zM11 23h2l-.3-4.500h-1.400zM1 11v2l4.500-.3v-1.400zM23 11v2l-4.500-.3v-1.400zM3.900 5.300l1.400-1.400 3 3.400-1 1zM20.100 18.700l-1.400 1.400-3-3.400 1-1zM18.700 3.900l1.400 1.400-3.400 3-1-1zM5.300 20.100l-1.400-1.400 3.400-3 1 1z"/></g></symbol>
+<symbol id="i-a-str" viewBox="0 0 24 24"><path fill="currentColor" d="M7.600 7.400a1.900 1.900 0 0 1 3.600-.6 1.900 1.900 0 0 1 3.600 0 1.900 1.900 0 0 1 3.600.6V14c0 4.300-2.700 7.500-6.700 7.500h-.9c-3.400 0-5.900-2.300-6.300-5.700l-.9-4.100a1.800 1.800 0 0 1 3.400-1.100zM8.200 13.800c1.600-.5 3.300-.3 4.700.8l.9-1.200c-1.900-1.400-4.100-1.700-6.200-1z"/></symbol>
+<symbol id="i-a-agi" viewBox="0 0 24 24"><path fill="currentColor" d="M20.500 2.500C14 3 8.600 6.600 6.300 12.300l-1 2.600 1.800-.8L4 21.500l1.300.5 3.100-7.300 2.600-.3 1.200-1.800-1.900-.2 3.600-1.400 1.500-2.100-2.400.1 3.900-1.900c1.400-1.300 2.600-2.900 3.600-4.600z"/></symbol>
+<symbol id="i-a-int" viewBox="0 0 24 24"><path fill="currentColor" fill-rule="evenodd" d="M12 5c4.600 0 8.300 3.200 10 7-1.700 3.800-5.400 7-10 7s-8.300-3.200-10-7c1.700-3.800 5.400-7 10-7zm0 2.800a4.200 4.200 0 1 0 0 8.400 4.200 4.200 0 0 0 0-8.400zm0 2.200a2 2 0 1 1 0 4 2 2 0 0 1 0-4z"/></symbol>
+<symbol id="i-builder" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round"><circle cx="12" cy="4.800" r="2.600" fill="currentColor" stroke="none"/><path d="M12 8.500v6.300M12 14.800l-3.400 6M12 14.800l3.400 6M12 10.200l-4.200 2.800M12 10.200l3.800-1.200 2.600-3"/></g><path fill="currentColor" d="M18.800 3.300l1.900-1.200.6.900-1.900 1.300z"/></symbol>
+<symbol id="i-focus" viewBox="0 0 24 24"><path fill="currentColor" fill-rule="evenodd" d="M12 3.500a8.500 8.500 0 1 1 0 17 8.500 8.500 0 0 1 0-17zm0 2a6.500 6.500 0 1 0 0 13 6.500 6.500 0 0 0 0-13zM11 1h2v6h-2zM11 17h2v6h-2zM1 11h6v2H1zM17 11h6v2h-6zM12 10a2 2 0 1 1 0 4 2 2 0 0 1 0-4z"/></symbol>
+<symbol id="i-clear" viewBox="0 0 24 24"><path fill="currentColor" d="M5.600 4.200L12 10.600l6.400-6.400 1.400 1.400-6.400 6.400 6.400 6.400-1.400 1.400-6.400-6.400-6.400 6.400-1.400-1.400 6.400-6.400-6.400-6.400z"/></symbol>
+<symbol id="i-merge" viewBox="0 0 24 24"><g fill="currentColor"><path d="M2 3h5v5H2zM2 10h5v5H2zM2 17h5v5H2z" opacity=".7"/><path d="M8.500 5.200h2.300l4 5.600-4 5.600H8.500l3.400-4.800H8.500v-1.600h3.400z" opacity=".85"/><path d="M15.500 7.500h7v9h-7z"/></g></symbol>
+<symbol id="i-train" viewBox="0 0 24 24"><path fill="currentColor" d="M12 2l8 8h-5v3H9v-3H4zM9 15h6v2.500H9zM9 19.500h6V22H9z"/></symbol>
+<symbol id="i-sell" viewBox="0 0 24 24"><path fill="currentColor" fill-rule="evenodd" d="M12.600 2.500H21v8.400L11.400 20.500a2 2 0 0 1-2.800 0L3.500 15.400a2 2 0 0 1 0-2.800zM17 5.200a1.800 1.800 0 1 0 0 3.600 1.800 1.800 0 0 0 0-3.600z"/></symbol>
+<symbol id="i-grip" viewBox="0 0 24 24"><path fill="currentColor" d="M5 7h14v2H5zM5 11h14v2H5zM5 15h14v2H5z"/></symbol>
+<symbol id="i-hourglass" viewBox="0 0 24 24"><path fill="currentColor" d="M5 2h14v2h-1.500c0 3.700-2.200 6-4 8 1.800 2 4 4.300 4 8H19v2H5v-2h1.500c0-3.700 2.200-6 4-8-1.800-2-4-4.300-4-8H5zm3.600 18h6.800c-.4-2-1.900-3.700-3.400-5.300-1.500 1.600-3 3.300-3.400 5.300z"/></symbol>
+<symbol id="i-pause" viewBox="0 0 24 24"><path fill="currentColor" d="M6 4h4v16H6zM14 4h4v16h-4z"/></symbol>
+<symbol id="i-fast" viewBox="0 0 24 24"><path fill="currentColor" d="M2 5l9 7-9 7zM12 5l9 7-9 7z"/></symbol>
+<symbol id="i-elite" viewBox="0 0 24 24"><path fill="currentColor" d="M2 8l5 3.500L12 3l5 8.500L22 8l-2.500 11h-15zM5 20.500h14V22H5z"/></symbol>
+<symbol id="i-arrow" viewBox="0 0 24 24"><path fill="currentColor" d="M3 10.800h13.200L11.400 6l1.700-1.700L20.800 12l-7.700 7.700-1.700-1.700 4.800-4.800H3z"/></symbol>
+<symbol id="i-up" viewBox="0 0 24 24"><path fill="currentColor" d="M12 4l8 9h-5.200v7H9.200v-7H4z"/></symbol>
+<symbol id="i-dice" viewBox="0 0 24 24"><path fill="currentColor" fill-rule="evenodd" d="M5 3h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zm3 3.200a1.800 1.800 0 1 0 0 3.600 1.800 1.800 0 0 0 0-3.600zm8 8a1.800 1.800 0 1 0 0 3.600 1.800 1.800 0 0 0 0-3.600zM12 10.200a1.800 1.800 0 1 0 0 3.600 1.800 1.800 0 0 0 0-3.600z"/></symbol>
+<symbol id="i-question" viewBox="0 0 24 24"><path fill="currentColor" d="M12 2.500c3.600 0 6.300 2.300 6.300 5.500 0 2.600-1.600 3.900-3.100 5-1.100.8-1.700 1.400-1.700 2.600v.9h-3.200v-1.200c0-2.200 1.100-3.300 2.500-4.300 1.200-.9 2.200-1.600 2.200-3 0-1.500-1.200-2.600-3-2.600s-3.100 1.100-3.200 2.900H5.600C5.800 5 8.400 2.500 12 2.500zM10.300 18.500h3.400V22h-3.400z"/></symbol>
+<symbol id="i-d-outskirts" viewBox="0 0 24 24"><path fill="currentColor" d="M3 21V10l4-4 2 2V5h3v5l2-3 3 3v3l2-1 2 2v7h-5v-5h-3v5H9v-6H6v6z"/></symbol>
+<symbol id="i-d-archive" viewBox="0 0 24 24"><path fill="currentColor" d="M2.500 4.500C5 4 8.500 4.300 11.200 6v12.500C8.500 17 5 16.700 2.500 17.200zM21.500 4.500C19 4 15.500 4.300 12.800 6v12.500c2.700-1.500 6.200-1.800 8.700-1.300zM2 19.300c2.300-1.100 4.300-1.100 6.300 0s4 1.100 5.800 0 3.800-1.100 5.800 0 2.700.6 2.100.5v1.700c-1.400.4-2.700.1-4.100-.6-1.500-.8-2.800-.8-4.200 0-2.300 1.300-4.700 1.300-7 0-1.400-.8-2.600-.8-4.700.2z"/></symbol>
+<symbol id="i-d-wastes" viewBox="0 0 24 24"><path fill="currentColor" d="M12 1.500c1 3.300 4.900 5.700 4.900 10.500 0 .9-.2 1.700-.5 2.500 1.100-.6 1.900-1.700 2.200-3 1.400 1.600 2.400 3.500 2.400 5.600 0 3.900-3.900 5.400-9 5.400s-9-1.500-9-5.400c0-3.500 2.700-5.300 3.700-8.100.6 1.500.7 3 .4 4.200 1.100-.8 1.700-2 1.700-3.600 0-3.400 2.200-5.400 3.200-8.100z"/></symbol>
+<symbol id="i-d-heart" viewBox="0 0 24 24"><path fill="currentColor" fill-rule="evenodd" d="M12 21.500L3 12.500C.8 10.300.8 6.800 3 4.700s5.700-2.100 7.900 0L12 5.800l1.100-1.100c2.200-2.100 5.700-2.100 7.900 0s2.200 5.600 0 7.800zM12 8.500l-3 3.500 3 4.500 3-4.500z"/></symbol>
+<symbol id="i-spoils" viewBox="0 0 24 24"><path fill="currentColor" d="M3 9.500C3 6.500 5 5 8 5h8c3 0 5 1.500 5 4.500V11H3zM3 12.500h7.500v2h3v-2H21V20H3z"/></symbol>
+<!-- The camp (ask A56, round 7 mockup v10): the Runes, Records and Progress sigils and the Ward's fort. -->
+<symbol id="i-rune" viewBox="0 0 24 24"><path fill="currentColor" fill-rule="evenodd" d="M12 1.500l7.500 10.500L12 22.500 4.500 12zm0 4.300L7.600 12 12 18.200 16.400 12z"/><path fill="currentColor" d="M11 8h2v8h-2zM9.200 10.600l1.300-1.400 4.300 4.200-1.300 1.400z"/></symbol>
+<symbol id="i-tome" viewBox="0 0 24 24"><path fill="currentColor" fill-rule="evenodd" d="M4 3h12.500L20 6.500V21H4zm2 2v14h12V7.300L15.700 5z"/><path fill="currentColor" d="M8 9h8v1.800H8zM8 12.500h8v1.800H8zM8 16h5v1.800H8z"/></symbol>
+<symbol id="i-fort" viewBox="0 0 24 24"><path fill="currentColor" d="M3 22V9h3v3h2.500V9h3v3h3V9h3v3H20V9h1v13h-7v-5a2 2 0 0 0-4 0v5z"/></symbol>
+<symbol id="i-ascend" viewBox="0 0 24 24"><path fill="currentColor" d="M12 2l5 6h-3.200v5h-3.600V8H7zM5 15h14v2H5zM7 19h10v2H7z"/></symbol>
+</svg>
+<div id="stage">
+  <div class="bg"></div>
+
+  <!-- ============================== thread of light from her pad to the card (hero) ============================== -->
+  <svg class="thread hero-only" viewBox="0 0 1920 1080" width="1920" height="1080">
+    <defs>
+      <filter id="glow" filterUnits="userSpaceOnUse" x="600" y="380" width="400" height="300"><feGaussianBlur stdDeviation="3"/></filter>
+      <linearGradient id="tl" gradientUnits="userSpaceOnUse" x1="866" y1="440" x2="874" y2="640">
+        <stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#cfc4ff" stop-opacity="0.75"/></linearGradient>
+    </defs>
+    <path d="M866 446 C 868 520, 872 580, 874 640" fill="none" stroke="#c9bcff" stroke-width="4" filter="url(#glow)" opacity="0.75"/>
+    <path d="M866 446 C 868 520, 872 580, 874 640" fill="none" stroke="url(#tl)" stroke-width="1.3"/>
+    <ellipse cx="864" cy="436" rx="46" ry="17" fill="none" stroke="#e8e2ff" stroke-width="3" filter="url(#glow)" opacity="0.9"/>
+    <ellipse cx="864" cy="436" rx="46" ry="17" fill="none" stroke="#fff" stroke-width="1.2"/>
+    <circle cx="874" cy="640" r="6" fill="#fff" filter="url(#glow)"/><circle cx="874" cy="640" r="2.2" fill="#fff"/>
+  </svg>
+
+  <!-- ============================== hero list ============================== -->
+  <div class="roster">
+    <div class="rail"></div>
+    <div class="hp talent k" style="top:28px; --tier:#72c4ff; --tier-rgb:114,196,255">
+      <div class="haze"></div><span class="fk key">F1</span><i class="tick"></i>
+      <div class="bust"><img src="../hudx/kit/heroes/kaede-head.webp" alt=""></div><i class="sill"></i>
+      <div class="lv">6</div><div class="nm">Kaede</div><div class="tl">Talent ready</div>
+      <div class="mana"><i style="width:57%"></i></div>
+    </div>
+    <div class="hp" style="top:110px; --tier:#8ee58a; --tier-rgb:142,229,138">
+      <div class="haze"></div><span class="fk key">F2</span><i class="tick"></i>
+      <div class="bust"><img src="../hudx/kit/heroes/juno-head.webp" alt=""></div><i class="sill"></i>
+      <div class="lv">3</div><div class="nm">Juno</div>
+      <div class="mana"><i style="width:50%"></i></div>
+    </div>
+    <div class="hp" style="top:192px; --tier:#8ee58a; --tier-rgb:142,229,138">
+      <div class="haze"></div><span class="fk key">F3</span><i class="tick"></i>
+      <div class="bust"><img src="../hudx/kit/heroes/lysa-head.webp" alt=""></div><i class="sill"></i>
+      <div class="lv">3</div><div class="nm">Lysa</div>
+      <div class="mana"><i style="width:61%"></i></div>
+    </div>
+    <div class="hp" style="top:274px; --tier:#8ee58a; --tier-rgb:142,229,138">
+      <div class="haze"></div><span class="fk key">F4</span><i class="tick"></i>
+      <div class="bust"><img src="../hudx/kit/heroes/brann-head.webp" alt=""></div><i class="sill"></i>
+      <div class="lv">4</div><div class="nm">Brann</div>
+      <div class="mana"><i style="width:33%"></i></div>
+    </div>
+    <div class="hp" style="top:356px; --tier:#8ee58a; --tier-rgb:142,229,138">
+      <div class="haze"></div><span class="fk key">F5</span><i class="tick"></i>
+      <div class="bust"><img src="../hudx/kit/heroes/hilde-head.webp" alt=""></div><i class="sill"></i>
+      <div class="lv">3</div><div class="nm">Hilde</div>
+      <div class="mana"><i style="width:51%"></i></div>
+    </div>
+    <div class="hp" style="top:438px; --tier:#8ee58a; --tier-rgb:142,229,138">
+      <div class="haze"></div><span class="fk key">F6</span><i class="tick"></i>
+      <div class="bust"><img src="../hudx/kit/heroes/orrin-head.webp" alt=""></div><i class="sill"></i>
+      <div class="lv">3</div><div class="nm">Orrin</div>
+      <div class="mana"><i style="width:87.5%"></i></div>
+    </div>
+  </div>
+
+  <!-- ============================== top line: gold, Command, wave, Ward (general) ============================== -->
+  <div class="gen-only">
+    <div class="line"></div>
+    <div class="hair line-hair"></div>
+    <div class="readout">
+      <div class="g"><span class="n" style="color:#ffe3a0; text-shadow:0 0 12px rgba(246,201,94,.55)">145</span><span class="l">Gold</span></div>
+      <i class="sep"></i>
+      <div class="g"><span class="n lit" style="text-shadow:0 0 10px rgba(169,147,255,.6)">6 / 6</span><span class="l">Command</span><span class="l">next <span style="color:var(--gold)">20</span></span></div>
+      <i class="sep"></i>
+      <div class="g"><span class="l">Wave</span><span class="n lit">5</span><span class="l">of 25</span></div>
+      <div class="g" style="align-self:center; align-items:center; gap:6px"><svg class="ico" style="width:19px;height:19px;color:var(--warn)"><use href="#i-elite"/></svg><span class="l" style="color:var(--warn)">Elite</span></div>
+      <div class="pack">
+        <span class="en el"><img src="../hudx/kit/enemies/rift-knight.webp" alt="">1</span>
+        <span class="en"><img src="../hudx/kit/enemies/rift-slime.webp" alt="">14</span>
+        <span class="en"><img src="../hudx/kit/enemies/swarmling.webp" alt="">8</span>
+      </div>
+      <i class="sep"></i>
+      <div class="g"><span class="l">Ward</span><span class="n" style="color:#e4fffa; text-shadow:0 0 12px rgba(79,224,200,.55)">18</span><span class="l">/ 20</span></div>
+    </div>
+    <div class="menu"><span class="key">Esc</span><span class="s16 w6">Menu</span></div>
+
+    <!-- ============================== sill: building keys, speed, Start wave (general) ============================== -->
+    <div class="dock smoke">
+      <div class="bkeys">
+        <i class="thread-h"></i>
+        <div class="bk" style="left:0"><span class="key">T</span><b>Tavern</b><span class="st">3 offers</span></div>
+        <div class="bk hot" style="left:91px"><span class="key">I</span><b>Armoury</b><span class="st">1 merge</span></div>
+        <div class="bk" style="left:182px"><span class="key">P</span><b>Portal</b><span class="st">2 / 5 signed</span></div>
+        <div class="bk" style="left:273px"><span class="key">B</span><b>Builder</b><span class="st">Idle</span></div>
+      </div>
+      <div class="groove" style="left:392px; top:18px; height:84px"></div>
+      <div class="start"><span class="t">Start wave</span><span class="key">Space</span></div>
+      <div class="seg well"><span class="on">1×</span><span>2×</span><span>3×</span></div>
+    </div>
+    <svg class="dock-edge" viewBox="0 0 556 118" width="556" height="118">
+      <defs><filter id="dg" filterUnits="userSpaceOnUse" x="0" y="-20" width="556" height="40"><feGaussianBlur stdDeviation="2.5"/></filter>
+        <linearGradient id="dh" gradientUnits="userSpaceOnUse" x1="20" y1="0" x2="536" y2="0"><stop offset="0" stop-color="#a993ff" stop-opacity="0"/><stop offset=".25" stop-color="#ddd4ff"/><stop offset=".7" stop-color="#fff"/><stop offset="1" stop-color="#a993ff" stop-opacity="0"/></linearGradient></defs>
+      <path d="M0.6 118 L20.6 2.5 L535.4 2.5 L555.4 118" fill="none" stroke="rgba(2,2,6,.85)" stroke-width="2"/>
+      <path d="M2.2 118 L21.8 4 L534.2 4 L553.8 118" fill="none" stroke="rgba(180,170,255,.24)" stroke-width="1"/>
+      <path d="M36 2.5 H520" stroke="url(#dh)" stroke-width="3" filter="url(#dg)" opacity=".95"/>
+      <path d="M50 2.5 H506" stroke="url(#dh)" stroke-width="1"/>
+    </svg>
+  </div>
+
+  <!-- ============================== hero card (hero) ============================== -->
+  <div class="card smoke hero-only">
+    <div class="bay"></div>
+    <div class="hair topline"></div>
+    <div class="groove" style="left:392px; top:18px; bottom:18px"></div>
+    <div class="body">
+      <div class="hd">
+        <div class="nm-rare">Kaede Ashwind</div>
+        <div class="meta s16 w6">
+          <span>Blade Dancer</span>
+          <span><svg class="ico" style="width:18px;height:18px;color:var(--clr)"><use href="#i-a-agi"/></svg>Agility</span>
+          <span><svg class="ico" style="width:18px;height:18px;color:#cfd8e0"><use href="#i-at-light"/></svg>Light, steel</span>
+        </div>
+      </div>
+      <div class="lvblk">
+        <div class="lvnum">6</div>
+        <div style="flex:1; min-width:0">
+          <div class="barlab"><span class="s16 w6">Level 6 <span class="dim w5">of 15</span></span><span class="s16 w6">380 / 600 XP</span></div>
+          <div class="bar xp"><i style="width:63.3%"></i></div>
+          <div class="barlab" style="margin-top:7px"><span class="s16 w6" style="color:var(--mana)">Mana 34 / 60</span><span class="s16 w6 dim">1.4 / s</span></div>
+          <div class="bar mp"><i style="width:56.7%"></i></div>
+        </div>
+      </div>
+      <div class="etch" style="left:404px; right:22px; top:104px"></div>
+
+      <div class="col">
+        <div class="attrs">
+          <div class="attr well"><svg class="ico"><use href="#i-a-str"/></svg><span class="s16 w6">Str</span><b>9</b></div>
+          <div class="attr well main"><svg class="ico"><use href="#i-a-agi"/></svg><span class="s16 w6">Agi</span><b>24</b></div>
+          <div class="attr well"><svg class="ico"><use href="#i-a-int"/></svg><span class="s16 w6">Int</span><b>8</b></div>
+        </div>
+        <div class="ledger">
+          <div><span>Damage</span><b>41<small>+16</small></b></div>
+          <div><span>Attacks / s</span><b>1.32</b></div>
+          <div><span>Range</span><b>1.6</b></div>
+          <div><span>Crit</span><b>18%<em>×1.8</em></b></div>
+          <div><span>Ability power</span><b>12</b></div>
+          <div><span>Stun power</span><b>4%</b></div>
+          <div><span>Mana / s</span><b>1.4</b></div>
+          <div class="top"><span>Wave damage</span><b>1,240<em>top</em></b></div>
+        </div>
+      </div>
+      <div class="groove" style="left:642px; top:118px; height:218px"></div>
+
+      <div class="gear">
+        <div class="sec-h"><span>Damage against armour</span></div>
+        <div class="arm well">
+          <div class="eq"><svg class="ico"><use href="#i-ar-unarmored"/></svg>100%</div>
+          <div class="hi"><svg class="ico"><use href="#i-ar-light"/></svg>125%</div>
+          <div class="lo"><svg class="ico"><use href="#i-ar-heavy"/></svg>75%</div>
+          <div class="eq"><svg class="ico"><use href="#i-ar-spirit"/></svg>100%</div>
+          <div class="vlo"><svg class="ico"><use href="#i-ar-fortified"/></svg>50%</div>
+        </div>
+        <div class="items">
+          <div class="slot well"><img src="../hudx/kit/items/whetstone.webp" alt=""></div>
+          <div class="slot well"><img src="../hudx/kit/items/whetstone.webp" alt=""></div>
+          <div class="slot well"><img src="../hudx/kit/items/hunting-gloves.webp" alt=""></div>
+          <div class="slot empty"></div><div class="slot empty"></div><div class="slot empty"></div>
+        </div>
+        <div class="talents">
+          <div class="tpath"></div><div class="tpath done"></div>
+          <div class="tn taken" style="left:18px">1</div>
+          <div class="tn wait" style="left:164px">4</div>
+          <div class="tn" style="left:244px">8</div>
+          <div class="tn" style="left:308px">12</div>
+          <div class="tlab" style="left:0; color:var(--clr)">Bleeding Edge</div>
+          <div class="tlab" style="left:164px; transform:translateX(-50%); color:var(--gold)">Choose one</div>
+          <div class="tlab dim" style="left:276px; transform:translateX(-50%)">Locked</div>
+          <div class="picks"><span class="pick well">Flow State</span><span class="pick well">Keen Edge</span><span class="pick well">Afterimage</span></div>
+        </div>
+      </div>
+
+
+            <div class="orders">
+        <div class="purse"><span class="s19 w7" style="color:#ffe3a0">145</span><span class="s16 w6 dim">gold</span></div>
+        <div class="btn train"><span class="key">L</span>Train<span class="c">40</span></div>
+        <div class="btn"><span class="key">M</span>Move<span class="c">10</span></div>
+        <div class="btn">Bench</div>
+        <div class="btn">Sell<span class="c" style="color:var(--good)">+25</span></div>
+        <div class="btn"><svg class="ico"><use href="#i-focus"/></svg>Focus</div>
+      </div>
+    </div>
+  </div>
+  <div class="fig hero-only"><img src="../hudx/kit/heroes/kaede.webp" alt=""></div>
+  <div class="active well hero-only"><svg class="ico"><use href="#i-at-light"/></svg><span class="s19 w7" style="color:#ece6ff">Wind Slash</span><span class="s16 w6 dim">Active</span>
+        <span class="s16 w6 dim" style="margin-left:auto">5 s</span><span class="s16 w6" style="color:var(--mana)">20 mana</span></div>
+
+  <div class="toggle">H toggles state</div>
+</div>
+<script>
+  const stage = document.getElementById('stage');
+  function fit() { const s = Math.min(innerWidth / 1920, innerHeight / 1080); stage.style.transform = `translate(-50%, -50%) scale(${s})`; }
+  function state() { stage.classList.toggle('is-hero', location.hash === '#hero'); }
+  addEventListener('resize', fit); addEventListener('hashchange', state);
+  addEventListener('keydown', (e) => { if (e.key === 'h' || e.key === 'H') location.hash = location.hash === '#hero' ? '' : '#hero'; });
+  fit(); state();
+</script>
+</body>
+</html>

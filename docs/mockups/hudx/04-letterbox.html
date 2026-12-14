@@ -1,0 +1,445 @@
+<!DOCTYPE html>
+<!--
+  04 Letterbox (round X, 2026-12-14)
+
+  Idea: the screen framed like a film. Two bars of smoky dark glass with grain and one hairline edge
+  (top 56 px, bottom 72 px) hold everything as fine type, no boxes, no buttons drawn as pills:
+  top = place, wave title (the elite named), gold, Ward, Command, contracts; bottom = building keys
+  set as type, Start wave as the one lit action, speed, the next three waves as a little cast list.
+  The heroes run down from the top bar's left end as a vertical film strip with sprocket holes:
+  each hero a graded frame of her head art, hotkey, level in her tier colour, a hairline of mana;
+  the frame whose talent waits is lit warm.
+  Hero state (#hero): the bottom bar grows into a 252 px lower third (with the top bar and strip, about a third of the screen). Kaede's art is cropped huge on the left
+  and breaks above the band; her name is set like a title card; stats, armour, talents, items and
+  orders read across the band as credits (dim label to a gutter, bright value), divided by hairlines.
+  The top bar keeps only the scene and gold. H toggles the state.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Riftward HUD 04, Letterbox</title>
+<style>
+@font-face { font-family: Barlow; font-weight: 500; src: url(kit/fonts/barlow-latin-500-normal.woff2) format('woff2'); }
+@font-face { font-family: Barlow; font-weight: 600; src: url(kit/fonts/barlow-latin-600-normal.woff2) format('woff2'); }
+@font-face { font-family: Barlow; font-weight: 700; src: url(kit/fonts/barlow-latin-700-normal.woff2) format('woff2'); }
+@font-face { font-family: 'Barlow Condensed'; font-weight: 600; src: url(kit/fonts/barlow-condensed-latin-600-normal.woff2) format('woff2'); }
+
+:root {
+  --ink: #f2eee6;        /* numbers and names */
+  --ink2: #c9c3b8;       /* secondary text */
+  --dim: #9b958a;        /* labels (words only) */
+  --num2: #cac3b7;       /* secondary digits, kept above 7:1 */
+  --faint: #5e5952;
+  --warm: #f1b862;       /* the one lit action, the waiting talent */
+  --gold: #f0cf7c;
+  --mana: #63a8ff;
+  --tier-green: #86d993;
+  --tier-blue: #78b0ff;
+  --rare: #9fc6ff;
+  --good: #9ad7a0;
+  --bad: #e58f7a;
+  --grain: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='240' height='240'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1  0 0 0 0 .96  0 0 0 0 .9  0 0 0 1.6 -.62'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { width: 100%; height: 100%; background: #000; overflow: hidden; }
+body { font-family: Barlow, sans-serif; font-weight: 500; color: var(--ink); font-variant-numeric: tabular-nums; -webkit-font-smoothing: antialiased; }
+svg.i { width: 1em; height: 1em; fill: currentColor; flex: none; }
+
+#stage { position: absolute; left: 50%; top: 50%; width: 1920px; height: 1080px; transform-origin: 0 0; overflow: hidden; }
+#world { position: absolute; inset: 0; background: url(kit/bg/prep.webp) center / cover; }
+body.hero #world { background-image: url(kit/bg/hero.webp); }
+/* the lens: a soft vignette and a faint grade over the world, as a film would see it */
+#lens { position: absolute; inset: 0; pointer-events: none;
+  background: radial-gradient(130% 95% at 50% 48%, transparent 58%, rgba(6,8,10,.42) 100%); }
+
+/* ---------- glass bars ---------- */
+.bar { position: absolute; left: 0; right: 0; overflow: hidden; }
+.bar::before { /* smoked glass: the world blurred and darkened behind */
+  content: ''; position: absolute; inset: 0;
+  backdrop-filter: blur(26px) brightness(.5) saturate(.95);
+  background: linear-gradient(180deg, rgba(20,18,15,.44), rgba(10,10,11,.54));
+  box-shadow: inset 0 1px 0 rgba(255,240,220,.05); }
+.bar::after { /* film grain */
+  content: ''; position: absolute; inset: 0; background-image: var(--grain); opacity: .13; pointer-events: none; }
+.bar > * { position: relative; z-index: 1; }
+.glint { position: absolute; z-index: 2; height: 9px; width: 520px; margin-left: -260px; pointer-events: none;
+  background: radial-gradient(50% 50% at 50% 50%, rgba(255,226,180,.45), rgba(255,226,180,.08) 45%, transparent 72%); }
+.hair { position: absolute; left: 0; right: 0; height: 1px; z-index: 2;
+  background: linear-gradient(90deg, rgba(255,232,200,.04), rgba(255,232,200,.30) 30%, rgba(255,240,215,.42) 50%, rgba(255,232,200,.30) 70%, rgba(255,232,200,.04)); }
+
+#top { top: 0; height: 56px; }
+#top .hair { bottom: 0; }
+#topShade { position: absolute; left: 0; right: 0; top: 56px; height: 30px; pointer-events: none;
+  background: linear-gradient(180deg, rgba(5,6,8,.34), transparent); }
+#bottom { bottom: 0; height: 72px; }
+#bottom .hair { top: 0; }
+#bottomShade { position: absolute; left: 0; right: 0; bottom: 72px; height: 36px; pointer-events: none;
+  background: linear-gradient(0deg, rgba(5,6,8,.34), transparent); }
+
+/* ---------- top bar ---------- */
+.row { display: flex; align-items: baseline; }
+#top .scene { position: absolute; left: 24px; top: 0; height: 56px; display: flex; align-items: center; gap: 12px; }
+.scene b { font-weight: 600; font-size: 19px; color: var(--ink); }
+.scene span { font-size: 16px; color: var(--dim); }
+.tick { width: 1px; height: 18px; background: rgba(255,236,210,.16); align-self: center; }
+
+#top .title { position: absolute; left: 0; right: 0; top: 0; height: 56px; display: flex; justify-content: center; align-items: center; gap: 16px; }
+.title .wave { font-size: 30px; font-weight: 700; color: var(--ink); line-height: 1; }
+.title .rule { width: 72px; height: 1px; align-self: center; }
+.title .rule.l { background: linear-gradient(90deg, transparent, rgba(255,232,200,.34)); margin-right: 6px; }
+.title .rule.r { background: linear-gradient(90deg, rgba(255,232,200,.34), transparent); margin-left: 6px; }
+.title .wave em { font-style: normal; font-weight: 500; font-size: 16px; color: var(--num2); }
+.title .elite { display: flex; align-items: center; gap: 8px; font-size: 16px; color: var(--warm); font-weight: 600; }
+.title .elite .i { font-size: 19px; }
+.title .elite span { color: var(--ink2); font-weight: 500; }
+
+#top .res { position: absolute; right: 32px; top: 0; height: 56px; display: flex; align-items: center; gap: 22px; }
+.res .r { display: flex; align-items: baseline; gap: 8px; }
+.res .r span { font-size: 16px; color: var(--dim); }
+.res .r b { font-size: 23px; font-weight: 600; color: var(--ink); }
+.res .r b small { font-size: 16px; color: var(--num2); font-weight: 500; }
+.res .r.gold b { color: var(--gold); }
+.res .r.esc { margin-right: 8px; display: none; }
+.res .r.esc kbd { font-family: 'Barlow Condensed'; font-weight: 600; font-size: 16px; color: var(--warm); }
+body.hero .res .r.esc { display: flex; }
+
+/* ---------- film strip ---------- */
+#strip { position: absolute; left: 0; top: 56px; width: 194px; padding: 12px 0 26px; z-index: 3;
+  -webkit-mask-image: linear-gradient(180deg, #000 calc(100% - 34px), transparent);
+  filter: drop-shadow(6px 0 14px rgba(0,0,0,.35)); }
+#strip .base { position: absolute; left: 18px; right: 0; top: 0; bottom: 0; backdrop-filter: blur(18px) brightness(.5) saturate(.9);
+  background: linear-gradient(90deg, rgba(16,13,10,.8), rgba(13,11,9,.7)); }
+#strip .sp { position: absolute; left: 0; top: 0; bottom: 0; width: 18px;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='18' height='20'><path fill-rule='evenodd' fill='rgba(16,13,10,.9)' d='M0 0h18v20H0z M5 6.6a1.6 1.6 0 0 1 1.6-1.6h4.8a1.6 1.6 0 0 1 1.6 1.6v6.8a1.6 1.6 0 0 1-1.6 1.6H6.6A1.6 1.6 0 0 1 5 13.4z'/><path fill='rgba(0,0,0,.42)' stroke='rgba(255,236,210,.16)' stroke-width='.8' d='M5 6.6a1.6 1.6 0 0 1 1.6-1.6h4.8a1.6 1.6 0 0 1 1.6 1.6v6.8a1.6 1.6 0 0 1-1.6 1.6H6.6A1.6 1.6 0 0 1 5 13.4z'/></svg>"); }
+#strip .grainS { position: absolute; inset: 0; background-image: var(--grain); opacity: .12; pointer-events: none; }
+#strip .edge { position: absolute; right: 0; top: 0; bottom: 0; width: 1px;
+  background: linear-gradient(180deg, rgba(255,232,200,.40), rgba(255,232,200,.16) 75%, rgba(255,232,200,0)); }
+.fr { position: relative; z-index: 1; display: flex; margin: 0 0 8px 20px; }
+.fr .key { width: 34px; padding-top: 4px; text-align: center; font-family: 'Barlow Condensed'; font-weight: 600; font-size: 16px; color: var(--num2); }
+.frame { position: relative; width: 136px; height: 84px; overflow: hidden; border-radius: 2px;
+  background: #15130f; box-shadow: inset 0 0 0 1px rgba(255,236,210,.12); }
+.frame img { position: absolute; width: 198px; height: 248px;
+  filter: saturate(.8) contrast(1.08) brightness(.92) sepia(.1); }
+.frame::before { content: ''; position: absolute; inset: 0; z-index: 1;
+  background: linear-gradient(180deg, transparent 0, transparent 42%, rgba(8,8,9,.88) 92%),
+              radial-gradient(130% 100% at 55% 35%, transparent 52%, rgba(10,8,6,.55)); }
+.frame .lv { position: absolute; left: 8px; bottom: 5px; z-index: 2; display: flex; align-items: baseline; gap: 7px; }
+.frame .lv b { font-size: 19px; font-weight: 700; }
+.frame .lv span { font-size: 16px; font-weight: 600; color: var(--ink); }
+.frame .mana { position: absolute; left: 0; right: 0; bottom: 0; height: 2px; z-index: 3; background: rgba(99,168,255,.18); }
+.frame .mana i { display: block; height: 100%; background: var(--mana); box-shadow: 0 0 6px rgba(99,168,255,.8); }
+.t-green { color: var(--tier-green); }
+.t-blue { color: var(--tier-blue); }
+/* the waiting talent: the frame lit warm */
+.frame.wait { box-shadow: inset 0 0 0 1px rgba(241,184,98,.9), 0 0 16px rgba(241,184,98,.4); }
+.frame.wait::after { content: ''; position: absolute; inset: 0; z-index: 1; pointer-events: none;
+  background: linear-gradient(200deg, rgba(241,184,98,.42), transparent 38%); }
+.fr.wait .key { color: var(--warm); }
+.frame .tal { position: absolute; right: 7px; top: 3px; z-index: 2; font-size: 16px; font-weight: 600; color: #ffe2b0; text-shadow: 0 1px 3px rgba(0,0,0,.9), 0 0 8px rgba(0,0,0,.6); }
+body.hero .fr:not(.sel) img { opacity: .5; }
+body.hero .fr.sel .key { color: var(--rare); }
+
+/* ---------- bottom bar ---------- */
+#bottom .keys { position: absolute; left: 32px; top: 0; height: 72px; display: flex; align-items: center; gap: 30px; }
+.k { display: flex; align-items: baseline; gap: 8px; font-size: 19px; color: var(--ink); font-weight: 600; }
+.k kbd { font-family: 'Barlow Condensed'; font-weight: 600; font-size: 19px; color: var(--warm); opacity: .8; }
+.k span { font-size: 16px; color: var(--dim); font-weight: 500; }
+.k span b { color: var(--ink2); font-weight: 600; }
+
+#bottom .go { position: absolute; left: 0; right: 0; top: 0; height: 72px; display: flex; justify-content: center; align-items: center; gap: 28px; pointer-events: none; }
+.start { position: relative; display: flex; align-items: baseline; gap: 12px; padding: 0 10px; pointer-events: auto; }
+.start::before { /* a light leak behind the one action */
+  content: ''; position: absolute; left: -70px; right: -70px; top: -20px; bottom: -22px; z-index: -1;
+  background: radial-gradient(50% 60% at 50% 60%, rgba(241,184,98,.22), transparent 70%); }
+.start b { font-size: 23px; font-weight: 700; color: #fff4e2; text-shadow: 0 0 18px rgba(241,184,98,.55); }
+.start kbd { font-family: 'Barlow Condensed'; font-weight: 600; font-size: 16px; color: var(--warm); }
+.start::after { content: ''; position: absolute; left: 10px; right: 10px; bottom: -9px; height: 1px;
+  background: linear-gradient(90deg, transparent, var(--warm) 20%, var(--warm) 80%, transparent); box-shadow: 0 0 8px rgba(241,184,98,.9); }
+.speed { display: flex; align-items: baseline; gap: 14px; font-size: 16px; color: var(--num2); font-weight: 500; pointer-events: auto; }
+.speed .on { color: var(--ink); font-weight: 700; position: relative; }
+.speed .on::after { content: ''; position: absolute; left: 0; right: 0; bottom: -5px; height: 1px; background: var(--ink2); }
+
+#bottom .next { position: absolute; right: 32px; top: 0; height: 72px; display: flex; align-items: center; gap: 26px; }
+.next > span { font-size: 16px; color: var(--dim); }
+.w { display: flex; align-items: center; gap: 8px; }
+.w b { font-size: 19px; font-weight: 700; color: var(--ink); margin-right: 2px; }
+.w.el b { color: var(--warm); }
+.w img { width: 34px; height: 34px; object-fit: contain; filter: drop-shadow(0 1px 2px rgba(0,0,0,.6)); }
+.w .n { font-size: 16px; color: var(--ink2); margin-left: -4px; }
+.w.el img.boss { filter: drop-shadow(0 0 2px rgba(255,220,170,.9)) drop-shadow(0 0 7px rgba(241,184,98,.75)) brightness(1.35); }
+
+/* ---------- hero state ---------- */
+.heroOnly { display: none; }
+body.hero .heroOnly { display: block; }
+body.hero .genOnly { display: none !important; }
+
+#third { position: absolute; left: 0; right: 0; bottom: 0; height: 252px; }
+#third .hair { top: 0; }
+#third.bar::before { background: linear-gradient(180deg, rgba(20,18,15,.56), rgba(9,9,10,.7) 60%); }
+#thirdShade { position: absolute; left: 0; right: 0; bottom: 252px; height: 44px; pointer-events: none;
+  background: linear-gradient(0deg, rgba(5,6,8,.4), transparent); }
+
+/* her art, cropped big, breaking above the band */
+#art { position: absolute; left: 0; bottom: 0; width: 520px; height: 420px; z-index: 4; pointer-events: none;
+  -webkit-mask-image: linear-gradient(180deg, #000 168px, transparent 169px), linear-gradient(90deg, #000 58%, transparent 94%); }
+#art img { position: absolute; left: -46px; top: -14px; width: 617px; height: 900px;
+  filter: saturate(.86) contrast(1.08) brightness(.96); }
+#art .grade { position: absolute; left: -46px; top: -14px; width: 617px; height: 900px; mix-blend-mode: soft-light;
+  background: linear-gradient(160deg, rgba(255,190,120,.6), rgba(40,90,110,.65) 60%);
+  -webkit-mask: url(kit/heroes/kaede.webp) 0 0 / 100% 100% no-repeat; }
+#art .shade { position: absolute; left: 0; right: 0; bottom: 0; height: 252px;
+  background: linear-gradient(0deg, rgba(8,8,9,.55), transparent 35%); }
+#leak { position: absolute; left: 0; bottom: 0; right: 0; height: 252px; z-index: 0; pointer-events: none;
+  background: radial-gradient(34% 80% at 22% 30%, rgba(241,184,98,.13), transparent 70%),
+              linear-gradient(90deg, transparent 50%, rgba(60,90,130,.07)),
+              linear-gradient(180deg, transparent 55%, rgba(0,0,0,.25)); }
+
+.cols { position: absolute; left: 0; right: 0; top: 0; bottom: 0; z-index: 5; }
+.col { position: absolute; top: 28px; bottom: 14px; line-height: 23px; }
+.col + .col::before { content: ''; position: absolute; left: -15px; top: 4px; bottom: 0; width: 1px;
+  background: linear-gradient(180deg, rgba(255,236,210,.13), rgba(255,236,210,0) 85%); }
+.lab { font-size: 16px; color: var(--dim); }
+.head { font-size: 16px; color: var(--dim); margin-bottom: 6px; }
+
+/* title card */
+#cA { left: 500px; width: 340px; }
+#cA .role { font-size: 19px; color: var(--ink2); display: flex; align-items: center; gap: 10px; }
+#cA .role .i { color: var(--dim); font-size: 19px; }
+#cA .name { font-size: 44px; font-weight: 600; color: var(--rare); line-height: 46px; margin: 0 0 8px; text-shadow: 0 2px 18px rgba(80,140,255,.25); }
+.meter { display: grid; grid-template-columns: 100px 1fr auto; align-items: baseline; column-gap: 12px; margin-bottom: 4px; }
+.meter .lab { text-align: right; }
+.meter .bar2 { position: relative; height: 2px; background: rgba(255,236,210,.12); align-self: center; }
+.meter .bar2 i { position: absolute; left: 0; top: 0; bottom: 0; }
+.meter b { font-size: 19px; font-weight: 600; color: var(--ink); }
+.meter b small { font-size: 16px; color: var(--num2); font-weight: 500; }
+.attrs { display: flex; gap: 22px; margin: 8px 0 0 112px; }
+.attrs .a { display: flex; align-items: center; gap: 8px; color: var(--ink2); }
+.attrs .a .i { font-size: 19px; color: var(--dim); }
+.attrs .a b { font-size: 19px; font-weight: 600; color: var(--ink); }
+.attrs .a.main .i, .attrs .a.main b { color: var(--warm); }
+.dmg { margin: 4px 0 0 112px; font-size: 16px; color: var(--dim); }
+.dmg b { font-size: 19px; color: var(--ink); font-weight: 600; margin-right: 4px; }
+
+/* credits: label to a gutter, value from it */
+.cred { display: grid; grid-template-columns: 1fr auto; column-gap: 14px; row-gap: 3px; align-items: baseline; }
+.cred .lab { text-align: right; }
+.cred b { font-size: 19px; font-weight: 600; color: var(--ink); }
+.cred b small { font-size: 16px; font-weight: 500; color: var(--good); margin-left: 6px; }
+.cred b em { font-style: normal; font-size: 16px; font-weight: 500; color: var(--num2); margin-left: 6px; }
+#cB { left: 870px; width: 214px; }
+#cB .cred { grid-template-columns: 112px auto; }
+
+#cC { left: 1114px; width: 168px; }
+.arm { display: grid; grid-template-columns: 22px 1fr auto; column-gap: 10px; row-gap: 3px; align-items: center; }
+.arm .i { font-size: 19px; color: var(--dim); }
+.arm span { font-size: 16px; color: var(--ink2); }
+.arm b { font-size: 19px; font-weight: 600; color: var(--ink); text-align: right; }
+.arm b.up { color: var(--good); }
+.arm b.dn { color: var(--bad); }
+
+#cD { left: 1312px; width: 280px; }
+.tl { position: relative; }
+.t { display: grid; grid-template-columns: 22px 1fr; column-gap: 10px; align-items: baseline; margin-bottom: 3px; }
+.t .lv { font-family: 'Barlow Condensed'; font-weight: 600; font-size: 19px; color: var(--num2); text-align: right; }
+.t b { font-size: 19px; font-weight: 600; color: var(--ink); }
+.t.lock b { color: var(--dim); font-weight: 500; font-size: 16px; }
+.t.lock .lv { color: var(--num2); font-size: 16px; }
+.t.wait .lv, .t.wait b { color: var(--warm); }
+.t.wait b { text-shadow: 0 0 14px rgba(241,184,98,.5); }
+.t .opts { grid-column: 2; font-size: 16px; color: var(--ink2); line-height: 21px; }
+.t .opts i { font-style: normal; color: var(--dim); }
+.active { margin-top: 6px; padding-top: 6px; border-top: 1px solid rgba(255,236,210,.10); display: grid; grid-template-columns: auto 1fr; column-gap: 10px; align-items: baseline; }
+.active .lab { text-align: right; }
+.active b { font-size: 19px; font-weight: 600; color: var(--ink); }
+.active b em { font-style: normal; font-size: 16px; font-weight: 500; color: var(--num2); margin-left: 8px; }
+
+#cE { left: 1622px; width: 270px; }
+.items { display: grid; grid-template-columns: repeat(6, 40px); gap: 6px; }
+.slot { width: 40px; height: 40px; border-radius: 2px; position: relative; overflow: hidden;
+  box-shadow: inset 0 0 0 1px rgba(255,236,210,.10); background: rgba(255,236,210,.03); }
+.slot img { width: 100%; height: 100%; display: block; filter: saturate(.9) contrast(1.04); }
+.slot.has { box-shadow: 0 0 0 1px rgba(255,236,210,.16), 0 4px 10px rgba(0,0,0,.4); }
+.slot.empty::after { content: ''; position: absolute; left: 50%; top: 50%; width: 10px; height: 1px; margin-left: -5px; background: rgba(255,236,210,.14); }
+.orders { margin-top: 14px; width: 210px; display: grid; grid-template-columns: 14px auto 1fr; column-gap: 10px; row-gap: 1px; align-items: baseline; }
+.orders .pair { grid-column: 2 / -1; display: flex; gap: 20px; }
+.orders kbd { font-family: 'Barlow Condensed'; font-weight: 600; font-size: 19px; color: var(--warm); opacity: .85; text-align: right; }
+.orders b { font-size: 19px; font-weight: 600; color: var(--ink); }
+.orders span { font-size: 16px; color: var(--num2); text-align: right; }
+.orders span.g { color: var(--gold); }
+
+#toggle { position: absolute; right: 16px; top: 62px; z-index: 9; font: 500 11px Barlow, sans-serif; color: rgba(255,255,255,.4); }
+</style>
+</head>
+<body>
+<svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" style="position:absolute" id="sprite">
+<symbol id="i-a-agi" viewBox="0 0 24 24"><path fill="currentColor" d="M20.500 2.500C14 3 8.600 6.600 6.300 12.300l-1 2.600 1.800-.8L4 21.500l1.300.5 3.100-7.300 2.600-.3 1.200-1.800-1.900-.2 3.600-1.400 1.500-2.100-2.400.1 3.900-1.900c1.400-1.300 2.600-2.900 3.600-4.600z"/></symbol>
+<symbol id="i-a-int" viewBox="0 0 24 24"><path fill="currentColor" fill-rule="evenodd" d="M12 5c4.600 0 8.300 3.200 10 7-1.700 3.800-5.400 7-10 7s-8.300-3.200-10-7c1.700-3.800 5.400-7 10-7zm0 2.800a4.200 4.200 0 1 0 0 8.400 4.200 4.200 0 0 0 0-8.400zm0 2.200a2 2 0 1 1 0 4 2 2 0 0 1 0-4z"/></symbol>
+<symbol id="i-a-str" viewBox="0 0 24 24"><path fill="currentColor" d="M7.600 7.400a1.900 1.900 0 0 1 3.600-.6 1.900 1.900 0 0 1 3.600 0 1.900 1.900 0 0 1 3.600.6V14c0 4.300-2.700 7.500-6.700 7.500h-.9c-3.400 0-5.900-2.300-6.300-5.700l-.9-4.100a1.800 1.800 0 0 1 3.400-1.100zM8.200 13.800c1.600-.5 3.300-.3 4.700.8l.9-1.200c-1.900-1.400-4.100-1.700-6.200-1z"/></symbol>
+<symbol id="i-ar-fortified" viewBox="0 0 24 24"><path fill="currentColor" fill-rule="evenodd" d="M4 3h3v2.500h2.500V3h5v2.500H17V3h3v6l-1.500 1.500V21h-13V10.500L4 9zm6 11.500V21h4v-6.500a2 2 0 0 0-4 0z"/></symbol>
+<symbol id="i-ar-heavy" viewBox="0 0 24 24"><path fill="currentColor" fill-rule="evenodd" d="M12 2c5 0 8 3.600 8 8.400V21h-5.500v-5.200h-5V21H4V10.400C4 5.600 7 2 12 2zM6.400 10v2.200h4.500V10zm6.700 0v2.200h4.500V10zM11.200 4.200v4.600h1.600V4.200z"/></symbol>
+<symbol id="i-ar-light" viewBox="0 0 24 24"><path fill="currentColor" fill-rule="evenodd" d="M8 2.500L4 5v6l2 1v9h12v-9l2-1V5l-4-2.500L12 8zM11.200 10.500v1.400h1.600v-1.400zm0 3.300v1.400h1.600v-1.400zm0 3.300v1.400h1.600v-1.400z"/></symbol>
+<symbol id="i-ar-spirit" viewBox="0 0 24 24"><path fill="currentColor" fill-rule="evenodd" d="M12 2.500c4.100 0 7 3.200 7 7.400V21l-2.300-1.800-2.300 1.800-2.400-1.800-2.400 1.800-2.300-1.800L5 21V9.900c0-4.200 2.900-7.400 7-7.400zM9.300 9a1.400 1.800 0 1 0 0 3.600 1.400 1.800 0 0 0 0-3.600zm5.400 0a1.400 1.800 0 1 0 0 3.600 1.400 1.800 0 0 0 0-3.600z"/></symbol>
+<symbol id="i-ar-unarmored" viewBox="0 0 24 24"><path fill="currentColor" d="M8.500 3L4 5.500 2.500 10l3 1.300V21h13v-9.700l3-1.300L20 5.500 15.500 3c-.6 1.300-1.900 2.200-3.500 2.200S9.100 4.300 8.500 3z"/></symbol>
+<symbol id="i-at-light" viewBox="0 0 24 24"><path fill="currentColor" d="M19.500 2.500l-1 5.500-8 8-2.500-2.500 8-8zM6.800 12.700l4.500 4.500-1.300 1.300-1.200-1.200-3.300 3.300-1.300-1.300 3.300-3.300-1.200-1.200z"/></symbol>
+<symbol id="i-elite" viewBox="0 0 24 24"><path fill="currentColor" d="M2 8l5 3.500L12 3l5 8.500L22 8l-2.500 11h-15zM5 20.500h14V22H5z"/></symbol>
+</svg>
+<div id="stage">
+  <div id="world"></div>
+  <div id="lens"></div>
+
+  <!-- top bar -->
+  <div id="topShade"></div>
+  <div id="top" class="bar">
+    <div class="scene"><b>The Crossroads</b><span>Adventure 3</span></div>
+    <div class="title genOnly">
+      <div class="rule l"></div>
+      <div class="wave">Wave 5 <em>of 25</em></div>
+      <div class="tick"></div>
+      <div class="elite"><svg class="i"><use href="#i-elite"/></svg>Elite<span>Rift Knight</span></div>
+      <div class="rule r"></div>
+    </div>
+    <div class="title heroOnly" style="display:none"></div>
+    <div class="res">
+      <div class="r heroOnly esc"><span><kbd>Esc</kbd> Back</span></div>
+      <div class="r gold"><span>Gold</span><b>145</b></div>
+      <div class="tick genOnly"></div>
+      <div class="r genOnly"><span>Ward</span><b>18<small> / 20</small></b></div>
+      <div class="tick genOnly"></div>
+      <div class="r genOnly"><span>Command</span><b>6<small> / 6, next 20 gold</small></b></div>
+      <div class="tick genOnly"></div>
+      <div class="r genOnly"><span>Contracts</span><b>2<small> / 5</small></b></div>
+    </div>
+    <div class="hair"></div>
+  </div>
+
+  <!-- hero film strip -->
+  <div id="strip">
+    <div class="base"></div><div class="sp"></div><div class="grainS"></div><div class="edge"></div>
+    <div class="fr wait sel"><div class="frame wait"><img src="kit/heroes/kaede-head.webp" alt="" style="left:-6px;top:-98px"><div class="tal">Talent</div>
+      <div class="lv"><b class="t-blue">6</b><span>Kaede</span></div><div class="mana"><i style="width:57%"></i></div></div><div class="key">F1</div></div>
+    <div class="fr"><div class="frame"><img src="kit/heroes/juno-head.webp" alt="" style="left:10px;top:-93px">
+      <div class="lv"><b class="t-green">3</b><span>Juno</span></div><div class="mana"><i style="width:50%"></i></div></div><div class="key">F2</div></div>
+    <div class="fr"><div class="frame"><img src="kit/heroes/lysa-head.webp" alt="" style="left:-28px;top:-140px">
+      <div class="lv"><b class="t-green">3</b><span>Lysa</span></div><div class="mana"><i style="width:61%"></i></div></div><div class="key">F3</div></div>
+    <div class="fr"><div class="frame"><img src="kit/heroes/brann-head.webp" alt="" style="left:-16px;top:-62px">
+      <div class="lv"><b class="t-green">4</b><span>Brann</span></div><div class="mana"><i style="width:33%"></i></div></div><div class="key">F4</div></div>
+    <div class="fr"><div class="frame"><img src="kit/heroes/hilde-head.webp" alt="" style="left:-24px;top:-86px">
+      <div class="lv"><b class="t-green">3</b><span>Hilde</span></div><div class="mana"><i style="width:51%"></i></div></div><div class="key">F5</div></div>
+    <div class="fr"><div class="frame"><img src="kit/heroes/orrin-head.webp" alt="" style="left:-7px;top:-101px">
+      <div class="lv"><b class="t-green">3</b><span>Orrin</span></div><div class="mana"><i style="width:88%"></i></div></div><div class="key">F6</div></div>
+  </div>
+
+  <!-- bottom bar (general) -->
+  <div id="bottomShade" class="genOnly"></div>
+  <div id="bottom" class="bar genOnly">
+    <div class="hair"></div>
+    <div class="keys">
+      <div class="k"><kbd>T</kbd>Tavern<span>3 offers</span></div>
+      <div class="k"><kbd>I</kbd>Armoury<span>4 in stash, <b>1 merge</b></span></div>
+      <div class="k"><kbd>P</kbd>Portal</div>
+      <div class="k"><kbd>B</kbd>Builder<span>idle</span></div>
+      <div class="k"><kbd>Esc</kbd>Menu</div>
+    </div>
+    <div class="go">
+      <div class="start"><b>Start wave 5</b><kbd>Space</kbd></div>
+      <div class="speed"><span class="on">1x</span><span>2x</span><span>3x</span></div>
+    </div>
+    <div class="next">
+      <span>Next</span>
+      <div class="w el"><b>5</b><img class="boss" src="kit/enemies/rift-knight.webp" alt=""><img src="kit/enemies/rift-slime.webp" alt=""><span class="n">14</span><img src="kit/enemies/swarmling.webp" alt=""><span class="n">8</span></div>
+      <div class="w"><b>6</b><img src="kit/enemies/rift-slime.webp" alt=""><img src="kit/enemies/wisp.webp" alt=""></div>
+      <div class="w"><b>7</b><img src="kit/enemies/rift-slime.webp" alt=""><img src="kit/enemies/wisp.webp" alt=""></div>
+    </div>
+  </div>
+
+  <!-- lower third (hero) -->
+  <div id="thirdShade" class="heroOnly"></div>
+  <div id="third" class="bar heroOnly">
+    <div class="hair"></div>
+    <div id="leak"></div>
+    <div class="cols">
+      <div class="col" id="cA">
+        <div class="role">Blade Dancer<svg class="i"><use href="#i-at-light"/></svg>Light attack</div>
+        <div class="name">Kaede Ashwind</div>
+        <div class="meter"><span class="lab">Level 6 of 15</span><div class="bar2"><i style="width:63%;background:var(--tier-blue);box-shadow:0 0 6px rgba(120,176,255,.7)"></i></div><b>380<small> / 600 XP</small></b></div>
+        <div class="meter"><span class="lab">Mana</span><div class="bar2"><i style="width:57%;background:var(--mana);box-shadow:0 0 6px rgba(99,168,255,.8)"></i></div><b>34<small> / 60</small></b></div>
+        <div class="attrs">
+          <div class="a"><svg class="i"><use href="#i-a-str"/></svg><b>9</b></div>
+          <div class="a main"><svg class="i"><use href="#i-a-agi"/></svg><b>24</b></div>
+          <div class="a"><svg class="i"><use href="#i-a-int"/></svg><b>8</b></div>
+        </div>
+        <div class="dmg"><b>1,240</b>damage this wave, top</div>
+      </div>
+
+      <div class="col" id="cB">
+        <div class="cred">
+          <span class="lab">Damage</span><b>41<small>+16</small></b>
+          <span class="lab">Attacks / s</span><b>1.32</b>
+          <span class="lab">Range</span><b>1.6</b>
+          <span class="lab">Crit</span><b>18%<em>x1.8</em></b>
+          <span class="lab">Ability power</span><b>12</b>
+          <span class="lab">Stun power</span><b>4%</b>
+          <span class="lab">Mana / s</span><b>1.4</b>
+        </div>
+      </div>
+
+      <div class="col" id="cC">
+        <div class="head">Against armour</div>
+        <div class="arm">
+          <svg class="i"><use href="#i-ar-unarmored"/></svg><span>Unarmoured</span><b>100%</b>
+          <svg class="i"><use href="#i-ar-light"/></svg><span>Light</span><b class="up">125%</b>
+          <svg class="i"><use href="#i-ar-heavy"/></svg><span>Heavy</span><b class="dn">75%</b>
+          <svg class="i"><use href="#i-ar-spirit"/></svg><span>Spirit</span><b>100%</b>
+          <svg class="i"><use href="#i-ar-fortified"/></svg><span>Fortified</span><b class="dn">50%</b>
+        </div>
+      </div>
+
+      <div class="col" id="cD">
+        <div class="head">Talents</div>
+        <div class="tl">
+          <div class="t"><span class="lv">1</span><b>Bleeding Edge</b></div>
+          <div class="t wait"><span class="lv">4</span><b>Choose a talent</b>
+            <div class="opts">Flow State<i>, </i>Keen Edge<i>, </i>Afterimage</div></div>
+          <div class="t lock"><span class="lv">8</span><b>At level 8</b></div>
+          <div class="t lock"><span class="lv">12</span><b>At level 12</b></div>
+        </div>
+        <div class="active"><span class="lab">Active</span><b>Wind Slash<em>5 s, 20 mana</em></b></div>
+      </div>
+
+      <div class="col" id="cE">
+        <div class="items">
+          <div class="slot has"><img src="kit/items/whetstone.webp" alt=""></div>
+          <div class="slot has"><img src="kit/items/whetstone.webp" alt=""></div>
+          <div class="slot has"><img src="kit/items/hunting-gloves.webp" alt=""></div>
+          <div class="slot empty"></div><div class="slot empty"></div><div class="slot empty"></div>
+        </div>
+        <div class="orders">
+          <kbd>L</kbd><b>Train</b><span class="g">40 gold</span>
+          <kbd>M</kbd><b>Move</b><span class="g">10 gold</span>
+          <kbd></kbd><b>Sell</b><span>+25 gold</span>
+          <kbd></kbd><div class="pair"><b>Bench</b><b>Focus</b></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div id="art" class="heroOnly"><img src="kit/heroes/kaede.webp" alt=""><div class="grade"></div><div class="shade"></div></div>
+
+  <div class="glint" style="left:960px;top:51px"></div>
+  <div class="glint genOnly" style="left:960px;top:1003px"></div>
+  <div class="glint heroOnly" style="left:960px;top:823px"></div>
+  <div id="toggle">H toggles state</div>
+</div>
+<script>
+const stage = document.getElementById('stage');
+function fit() {
+  const s = Math.min(innerWidth / 1920, innerHeight / 1080);
+  stage.style.transform = `translate(${-960 * s}px, ${-540 * s}px) scale(${s})`;
+}
+function sync() { document.body.classList.toggle('hero', location.hash === '#hero'); }
+addEventListener('resize', fit);
+addEventListener('hashchange', sync);
+addEventListener('keydown', (e) => { if (e.key === 'h' || e.key === 'H') location.hash = location.hash === '#hero' ? '' : '#hero'; });
+fit(); sync();
+</script>
+</body>
+</html>

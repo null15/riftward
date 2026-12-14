@@ -1,0 +1,480 @@
+<!DOCTYPE html>
+<!--
+  Riftward in-game HUD, round Y, 07 "Rich rows".
+
+  Branch of hudx 01 (Rift light). The hero list keeps 01's anatomy: a vertical hairline of light threads six key caps
+  (F1 to F6); from each cap a lit tick leads to a strip of smoked glass that fades to the right, with her head in an
+  etched well ringed in her tier colour, her level as a lit numeral, her name and her mana as a glowing hairline.
+  Each row now carries more at a glance, on one quiet second line in fixed columns so the six rows read as a table:
+  - her attack type as its icon in the game's attack colour (light, piercing, arcane, heavy);
+  - four talent dots (levels 1, 4, 8, 12): filled teal = taken, filled gold with a breathing halo = waiting,
+    hollow = locked;
+  - six item pips: a lit bar for each item she holds, an etched empty socket for each free slot.
+  Kaede's waiting talent keeps 01's mark: the gold light breathing round her portrait and "Talent ready".
+
+  General (prep before wave 5, nothing selected): besides the list, one readout band top right (wave 5 of 25 elite
+  with its three packs, gold, Ward, Command, Esc), the same smoke fading to the left with a hairline along its foot;
+  and a small block bottom right under the Ward: the building keys T I P B (Armoury lit green for its ready merge,
+  Portal with its signed contracts), speed and Start wave, the one bright control.
+
+  Hero (#hero): an accordion. Kaede's row opens in place into her card and the five rows below slide down to make
+  room; nothing else opens and the readout and the keys fold away. The card's body is the row's marks unfolded, in
+  the row's own order: the level numeral and mana hairline become level, XP and mana bars and her attributes; the
+  stats; the attack icon becomes her attack's damage against each armour; the six pips become the six item slots;
+  the four dots become the talent path with the three picks; then her active and her orders. The rail runs on down
+  past the card to the caps below. The column never grows wider than the list (it stays off the rift).
+
+  Keys: H toggles the state (the hash). The state applies without transition on load; H animates the accordion.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Riftward HUD 07 Rich rows</title>
+<style>
+@font-face { font-family: 'Barlow'; font-weight: 500; src: url(../hudx/kit/fonts/barlow-latin-500-normal.woff2) format('woff2'); }
+@font-face { font-family: 'Barlow'; font-weight: 600; src: url(../hudx/kit/fonts/barlow-latin-600-normal.woff2) format('woff2'); }
+@font-face { font-family: 'Barlow'; font-weight: 700; src: url(../hudx/kit/fonts/barlow-latin-700-normal.woff2) format('woff2'); }
+@font-face { font-family: 'Barlow Condensed'; font-weight: 600; src: url(../hudx/kit/fonts/barlow-condensed-latin-600-normal.woff2) format('woff2'); }
+
+html, body { margin: 0; height: 100%; background: #000; overflow: hidden; }
+#stage {
+  position: absolute; left: 50%; top: 50%; width: 1920px; height: 1080px; transform-origin: 50% 50%; overflow: hidden;
+  --ink: #eeecf8; --ink-2: #b9bbd0; --ink-3: #8f92a8;
+  --acc: #a993ff; --acc-rgb: 169, 147, 255; --acc-hi: #e6deff;
+  --clr: #4fe0c8; --clr-rgb: 79, 224, 200;
+  --gold: #f6c95e; --gold-rgb: 246, 201, 94;
+  --mana: #78c3ff; --mana-rgb: 120, 195, 255;
+  --good: #8fe36f; --bad: #ff7468; --warn: #ffb24a;
+  --at-light: #9fe3ff; --at-heavy: #ffa36b; --at-piercing: #b4e67a; --at-arcane: #c79bff;
+  --open-h: 700px; --pitch: 68px;
+  font: 500 19px/1.25 'Barlow', sans-serif; color: var(--ink);
+  font-variant-numeric: tabular-nums lining-nums; letter-spacing: 0;
+}
+.bg { position: absolute; inset: 0; background: url(../hudx/kit/bg/prep.webp) 0 0 / 1920px 1080px; }
+.is-hero .bg { background-image: url(../hudx/kit/bg/hero.webp); }
+.cond { font-family: 'Barlow Condensed', sans-serif; font-weight: 600; }
+.s44 { font-size: 44px; line-height: 1; } .s30 { font-size: 30px; line-height: 1.05; } .s23 { font-size: 23px; line-height: 1.15; }
+.s19 { font-size: 19px; line-height: 1.2; } .s16 { font-size: 16px; line-height: 1.2; }
+.w5 { font-weight: 500; } .w6 { font-weight: 600; } .w7 { font-weight: 700; }
+.dim { color: var(--ink-2); } .dim3 { color: var(--ink-3); }
+.ico { width: 1em; height: 1em; display: inline-block; vertical-align: -0.14em; fill: currentColor; flex: none; }
+.is-hero .gen-only { display: none !important; }
+
+/* ------------------------------------------------------------------ material (01) ------------------------------ */
+.smoke { position: absolute; isolation: isolate;
+  backdrop-filter: blur(10px) brightness(0.52) saturate(0.65); -webkit-backdrop-filter: blur(10px) brightness(0.52) saturate(0.65);
+  background:
+    linear-gradient(112deg, rgba(255, 255, 255, 0) 30%, rgba(225, 220, 255, 0.05) 44%, rgba(255, 255, 255, 0) 58%),
+    radial-gradient(120% 70% at 50% 0%, rgba(var(--acc-rgb), 0.08), rgba(var(--acc-rgb), 0) 70%),
+    linear-gradient(180deg, rgba(12, 10, 24, 0.22), rgba(4, 4, 9, 0.4)); }
+.smoke::before { content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  background: url(../hudx/kit/tex/camp-glass.webp) 0 0 / 512px; opacity: 0.3; mix-blend-mode: screen; }
+.well { background: url(../hudx/kit/tex/camp-well.webp) 0 0 / 256px; border-radius: 2px;
+  box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.85), inset 0 0 0 1px rgba(0, 0, 0, 0.7), 0 1px 0 rgba(205, 205, 255, 0.09); }
+.lit { color: #f7f4ff; text-shadow: 0 0 2px rgba(255, 255, 255, 0.55), 0 0 12px rgba(var(--acc-rgb), 0.8); }
+.key { display: inline-grid; place-items: center; min-width: 26px; height: 24px; padding: 0 5px; box-sizing: border-box; border-radius: 3px;
+  font: 600 16px/1 'Barlow', sans-serif; color: var(--ink-2); white-space: nowrap;
+  background: url(../hudx/kit/tex/camp-well.webp) 0 0 / 256px; box-shadow: inset 0 1px 2px #000, 0 0 0 1px rgba(160, 160, 225, 0.28), 0 1px 0 rgba(205, 205, 255, 0.07); }
+.groove { position: absolute; width: 0; border-left: 1px solid rgba(0, 0, 0, 0.85); border-right: 1px solid rgba(200, 195, 255, 0.13); }
+.etch { height: 0; border-top: 1px solid rgba(0, 0, 0, 0.9); border-bottom: 1px solid rgba(200, 195, 255, 0.12); }
+
+/* ------------------------------------------------------------------ hero list (01's construction) --------------- */
+.roster { position: absolute; left: 0; top: 0; width: 360px; height: 1080px; pointer-events: none; }
+.roster > * { pointer-events: auto; }
+.roster .rail { position: absolute; left: 22px; top: 0; width: 1px; height: 430px;
+  background: linear-gradient(180deg, rgba(220, 212, 255, 0.9), rgba(206, 196, 255, 0.7) 82%, rgba(var(--acc-rgb), 0));
+  box-shadow: 0 0 5px 0.5px rgba(var(--acc-rgb), 0.8), 0 0 14px 2px rgba(var(--acc-rgb), 0.3); }
+.is-hero .roster .rail { height: 1076px; }
+
+.hp { position: absolute; left: 9px; width: 340px; height: 62px; top: calc(12px + var(--i) * var(--pitch)); }
+.is-hero .hp:not(.k) { top: calc(12px + var(--open-h) + 8px + (var(--i) - 1) * var(--pitch)); }
+.is-hero .hp.k { height: var(--open-h); }
+.anim .hp { transition: top 0.42s cubic-bezier(0.2, 0.8, 0.2, 1), height 0.42s cubic-bezier(0.2, 0.8, 0.2, 1); }
+.anim .roster .rail { transition: height 0.42s cubic-bezier(0.2, 0.8, 0.2, 1); }
+
+.hp .fk { position: absolute; left: 0; top: 19px; width: 28px; z-index: 2; color: var(--ink-2); }
+.hp .tick { position: absolute; left: 28px; top: 30px; width: 12px; height: 1px; background: rgba(214, 206, 255, 0.75); box-shadow: 0 0 5px rgba(var(--acc-rgb), 0.9); }
+.hp .haze { position: absolute; left: 39px; right: 0; top: 0; bottom: 0; border-radius: 3px 0 0 3px;
+  backdrop-filter: blur(8px) brightness(0.46) saturate(0.6); -webkit-backdrop-filter: blur(8px) brightness(0.46) saturate(0.6);
+  background: linear-gradient(90deg, rgba(8, 7, 18, 0.52), rgba(8, 7, 18, 0.34));
+  box-shadow: inset 0 1px 0 rgba(230, 225, 255, 0.16), inset 1px 0 0 rgba(170, 160, 255, 0.2);
+  -webkit-mask-image: linear-gradient(90deg, #000 80%, rgba(0, 0, 0, 0) 100%); mask-image: linear-gradient(90deg, #000 80%, rgba(0, 0, 0, 0) 100%); }
+.hp .por { position: absolute; left: 42px; top: 3px; width: 50px; height: 56px; border-radius: 2px; overflow: hidden; background: #0b0a14;
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.9), 0 0 0 2px rgba(var(--tier-rgb), 0.45); }
+.hp .por img { position: absolute; left: -9px; top: -2px; width: 68px; height: 85px; }
+.hp .por::after { content: ''; position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(160deg, rgba(255, 255, 255, 0.16), rgba(255, 255, 255, 0) 38%), linear-gradient(180deg, rgba(20, 16, 40, 0) 55%, rgba(10, 8, 22, 0.5));
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.08); }
+.hp .lv { position: absolute; left: 100px; top: 6px; width: 26px; text-align: center; font: 600 30px/1 'Barlow Condensed', sans-serif;
+  color: var(--tier); text-shadow: 0 0 2px rgba(255, 255, 255, 0.4), 0 0 12px rgba(var(--tier-rgb), 0.8); }
+.hp .nm { position: absolute; left: 134px; top: 5px; font: 600 19px/1.2 'Barlow', sans-serif; color: var(--ink); text-shadow: 0 1px 2px rgba(0, 0, 0, 0.6); white-space: nowrap; }
+.hp .mana { position: absolute; left: 102px; width: 178px; top: 53px; height: 3px; border-radius: 2px; background: rgba(0, 0, 0, 0.5);
+  box-shadow: 0 0 0 1px rgba(var(--mana-rgb), 0.1); }
+.hp .mana i { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 2px;
+  background: linear-gradient(90deg, rgba(var(--mana-rgb), 0.55), #d8eeff); box-shadow: 0 0 6px rgba(var(--mana-rgb), 0.95), 0 0 14px rgba(var(--mana-rgb), 0.45); }
+
+/* the rich line: attack icon, talent dots, item pips, in fixed columns */
+.hp .marks { position: absolute; left: 134px; top: 31px; height: 14px; display: flex; align-items: center; }
+.hp .marks .at { width: 18px; height: 18px; margin-right: 8px; filter: drop-shadow(0 0 4px currentColor); }
+.dots { display: flex; gap: 4px; align-items: center; }
+.dots b { width: 8px; height: 8px; border-radius: 50%; box-sizing: border-box; }
+.dots b.tk { background: #bff8ee; box-shadow: 0 0 0 1px rgba(var(--clr-rgb), 0.9), 0 0 6px rgba(var(--clr-rgb), 0.9); }
+.dots b.wt { background: #fff3cf; box-shadow: 0 0 0 1px rgba(var(--gold-rgb), 1), 0 0 0 3px rgba(var(--gold-rgb), 0.28), 0 0 9px 1px rgba(var(--gold-rgb), 0.9); animation: dotbreathe 2.4s ease-in-out -1.2s infinite; }
+.dots b.lk { border: 1px solid rgba(190, 188, 220, 0.45); background: rgba(0, 0, 0, 0.35); }
+@keyframes dotbreathe { 0%, 100% { box-shadow: 0 0 0 1px rgba(var(--gold-rgb), 0.9), 0 0 0 3px rgba(var(--gold-rgb), 0.12), 0 0 5px rgba(var(--gold-rgb), 0.6); }
+  50% { box-shadow: 0 0 0 1px rgba(var(--gold-rgb), 1), 0 0 0 3px rgba(var(--gold-rgb), 0.28), 0 0 9px 1px rgba(var(--gold-rgb), 0.9); } }
+.hp .marks .sep { width: 1px; height: 12px; margin: 0 9px; background: rgba(0, 0, 0, 0.8); box-shadow: 1px 0 0 rgba(200, 195, 255, 0.14); }
+.pips { display: flex; gap: 3px; align-items: center; }
+.pips b { width: 9px; height: 7px; border-radius: 1px; box-sizing: border-box; }
+.pips b.on { background: linear-gradient(180deg, #fbf8ff, #d6cdfa); box-shadow: 0 0 0 1px rgba(10, 8, 20, 0.8), 0 0 5px rgba(var(--acc-rgb), 0.75); }
+.pips b.off { background: rgba(0, 0, 0, 0.5); box-shadow: inset 0 1px 1px rgba(0, 0, 0, 0.9), 0 0 0 1px rgba(170, 165, 235, 0.3); }
+
+/* the talent that waits: a soft gold light that breathes (01) */
+.hp.talent .por { animation: breathe 2.4s ease-in-out -1.2s infinite; box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.9), 0 0 0 2px rgba(var(--gold-rgb), 1), 0 0 22px 4px rgba(var(--gold-rgb), 0.7); }
+.hp.talent .tl { position: absolute; left: 198px; top: 8px; font: 600 16px/1.2 'Barlow', sans-serif; color: var(--gold); text-shadow: 0 0 10px rgba(var(--gold-rgb), 0.6); white-space: nowrap; }
+@keyframes breathe { 0%, 100% { box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.9), 0 0 0 2px rgba(var(--gold-rgb), 0.7), 0 0 10px 1px rgba(var(--gold-rgb), 0.35); }
+  50% { box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.9), 0 0 0 2px rgba(var(--gold-rgb), 1), 0 0 22px 4px rgba(var(--gold-rgb), 0.7); } }
+
+/* ------------------------------------------------------------------ the open row: her card ---------------------- */
+.hp .open-only { display: none; }
+.is-hero .hp.k .open-only { display: block; }
+.is-hero .hp.k .shut-only { display: none; }
+.is-hero .hp.k .haze { right: -18px; border-radius: 3px 0 0 3px;
+  backdrop-filter: blur(12px) brightness(0.36) saturate(0.55); -webkit-backdrop-filter: blur(12px) brightness(0.36) saturate(0.55);
+  background:
+    linear-gradient(180deg, rgba(88, 66, 196, 0.55) 0, rgba(40, 28, 100, 0.38) 62px, rgba(14, 11, 30, 0.6) 63px, rgba(8, 7, 16, 0.66) 100%);
+  box-shadow: inset 0 1px 0 rgba(240, 236, 255, 0.5), inset 1px 0 0 rgba(230, 222, 255, 0.9);
+  -webkit-mask-image: linear-gradient(90deg, #000 90%, rgba(0, 0, 0, 0) 100%); mask-image: linear-gradient(90deg, #000 90%, rgba(0, 0, 0, 0) 100%); }
+.is-hero .hp.k .haze::before { content: ''; position: absolute; inset: 0; pointer-events: none;
+  background: url(../hudx/kit/tex/camp-glass.webp) 0 0 / 512px; opacity: 0.22; mix-blend-mode: screen; }
+.is-hero .hp.k .tick { height: 2px; top: 29px; background: #fff; box-shadow: 0 0 6px 1px rgba(var(--acc-rgb), 1), 0 0 14px 2px rgba(var(--acc-rgb), 0.6); }
+.is-hero .hp.k .fk { color: #fff; box-shadow: inset 0 1px 2px #000, 0 0 0 1px rgba(var(--acc-rgb), 0.9), 0 0 10px rgba(var(--acc-rgb), 0.7); }
+/* her lit left edge runs the card's height */
+.hp .edge { position: absolute; left: 39px; top: 62px; bottom: 24px; width: 1px;
+  background: linear-gradient(180deg, rgba(226, 218, 255, 0.9), rgba(226, 218, 255, 0.5) 70%, rgba(var(--acc-rgb), 0));
+  box-shadow: 0 0 5px 1px rgba(var(--acc-rgb), 0.6); }
+.hp .seam { position: absolute; left: 40px; right: -18px; top: 62px; height: 1px;
+  background: linear-gradient(90deg, rgba(255, 255, 255, 0.95), rgba(214, 204, 255, 0.85) 50%, rgba(var(--acc-rgb), 0));
+  box-shadow: 0 0 5px rgba(var(--acc-rgb), 0.9), 0 0 14px 2px rgba(var(--acc-rgb), 0.35); }
+.hp .foot { position: absolute; left: 40px; right: 30px; bottom: 0; height: 1px;
+  background: linear-gradient(90deg, rgba(226, 218, 255, 0.55), rgba(var(--acc-rgb), 0.35) 50%, rgba(var(--acc-rgb), 0));
+  box-shadow: 0 0 6px rgba(var(--acc-rgb), 0.5); }
+.anim.is-hero .hp.k .body { animation: unfold 0.5s ease-out 0.12s both; }
+@keyframes unfold { from { opacity: 0; transform: translateY(-8px); } to { opacity: 1; transform: none; } }
+.hp.k .nm-full { position: absolute; left: 134px; top: 5px; font: 600 19px/1.2 'Barlow', sans-serif; color: #a6d0ff; white-space: nowrap;
+  text-shadow: 0 0 12px rgba(110, 170, 255, 0.55), 0 1px 2px rgba(0, 0, 0, 0.7); }
+.hp.k .sub { position: absolute; left: 134px; top: 31px; display: flex; align-items: center; gap: 8px; white-space: nowrap; font: 500 16px/1 'Barlow', sans-serif; color: var(--ink-2); }
+.hp.k .sub .ico { width: 16px; height: 16px; margin-right: -2px; }
+.hp.k .sub .dotsep { width: 3px; height: 3px; border-radius: 50%; background: var(--ink-3); }
+
+.body { position: absolute; left: 44px; width: 286px; top: 74px; }
+.body > * + * { margin-top: 9px; }
+.barlab { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 4px; white-space: nowrap; }
+.bar { position: relative; height: 5px; border-radius: 3px; background: rgba(0, 0, 0, 0.6); box-shadow: inset 0 1px 2px #000, 0 0 0 1px rgba(160, 160, 225, 0.14); }
+.bar i { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 3px; }
+.bar.xp i { background: linear-gradient(90deg, rgba(198, 162, 255, 0.6), #efe6ff); box-shadow: 0 0 8px rgba(198, 162, 255, 0.9); }
+.bar.mp i { background: linear-gradient(90deg, rgba(var(--mana-rgb), 0.6), #e0f1ff); box-shadow: 0 0 8px rgba(var(--mana-rgb), 0.9); }
+.attrs { display: flex; gap: 6px; }
+.attr { flex: 1; height: 36px; display: flex; align-items: center; justify-content: center; gap: 6px; color: var(--ink-2); }
+.attr .ico { width: 18px; height: 18px; }
+.attr b { font: 700 19px/1 'Barlow', sans-serif; color: var(--ink); }
+.attr.main { box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.85), inset 0 0 0 1px rgba(var(--clr-rgb), 0.6), 0 0 12px rgba(var(--clr-rgb), 0.2); color: var(--clr); }
+.attr.main b { color: #e8fffb; text-shadow: 0 0 10px rgba(var(--clr-rgb), 0.7); }
+.sheet { display: grid; grid-template-columns: 138px 1fr; column-gap: 0; }
+.sheet div { height: 28px; display: flex; align-items: baseline; justify-content: space-between; padding: 0 6px 0 0; white-space: nowrap; }
+.sheet div:nth-child(2n) { padding: 0 0 0 10px; border-left: 1px solid rgba(0, 0, 0, 0.85); box-shadow: inset 1px 0 0 rgba(200, 195, 255, 0.12); }
+.sheet span { font: 500 16px/28px 'Barlow', sans-serif; color: var(--ink-2); }
+.sheet b { font: 700 19px/28px 'Barlow', sans-serif; color: var(--ink); }
+.sheet b small { font: 600 16px/1 'Barlow', sans-serif; color: var(--good); margin-left: 3px; }
+.sheet b em { font: 600 16px/1 'Barlow', sans-serif; font-style: normal; color: var(--ink-2); margin-left: 3px; }
+.sheet div.top { grid-column: span 2; margin-top: 4px; padding: 0; border-left: 0; box-shadow: none; border-top: 1px solid rgba(0, 0, 0, 0.85); box-shadow: inset 0 1px 0 rgba(200, 195, 255, 0.12); }
+.sheet .top b em { color: var(--gold); text-shadow: none; }
+.sheet .top b { color: #ffe1a0; text-shadow: 0 0 10px rgba(var(--gold-rgb), 0.45); }
+.sec-h { display: flex; align-items: center; justify-content: space-between; gap: 6px; font: 600 16px/1.2 'Barlow', sans-serif; color: var(--ink-2); white-space: nowrap; }
+.sec-h .ico { width: 16px; height: 16px; }
+.arm { display: grid; grid-template-columns: repeat(5, 1fr); height: 46px; margin-top: 5px; }
+.arm div + div { border-left: 1px solid rgba(0, 0, 0, 0.8); box-shadow: inset 1px 0 0 rgba(200, 195, 255, 0.1); }
+.arm div { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; font: 700 16px/1 'Barlow', sans-serif; }
+.arm .ico { width: 16px; height: 16px; color: var(--ink-3); }
+.arm .hi { color: var(--good); } .arm .lo { color: var(--warn); } .arm .vlo { color: var(--bad); } .arm .eq { color: var(--ink); }
+.items { display: flex; justify-content: space-between; }
+.slot { position: relative; width: 42px; height: 42px; flex: none; border-radius: 3px; display: grid; place-items: center; }
+.slot img { width: 38px; height: 38px; border-radius: 2px; box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.9), 0 0 0 2px rgba(150, 140, 220, 0.3); }
+.slot.empty { background: rgba(0, 0, 0, 0.32); box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.8), inset 0 0 0 1px rgba(170, 165, 235, 0.22), 0 1px 0 rgba(205, 205, 255, 0.08); }
+.talents { position: relative; height: 80px; }
+.tpath { position: absolute; left: 16px; right: 16px; top: 16px; height: 1px; background: rgba(200, 196, 236, 0.26); }
+.tpath.done { right: auto; width: 152px; background: rgba(var(--clr-rgb), 0.85); box-shadow: 0 0 6px rgba(var(--clr-rgb), 0.8); }
+.tpill { position: absolute; left: 0; top: 0; height: 32px; padding: 0 10px 0 0; display: flex; align-items: center; gap: 7px; border-radius: 16px;
+  font: 600 16px/1 'Barlow', sans-serif; color: #c9fff5; white-space: nowrap; background: url(../hudx/kit/tex/camp-well.webp) 0 0 / 256px;
+  box-shadow: inset 0 0 0 1px rgba(var(--clr-rgb), 0.55), 0 0 0 3px rgba(2, 2, 4, 0.7); }
+.tn { position: absolute; top: 0; width: 32px; height: 32px; margin-left: -16px; border-radius: 50%; display: grid; place-items: center;
+  font: 600 16px/1 'Barlow', sans-serif; color: var(--ink-3); background: url(../hudx/kit/tex/camp-well.webp) 0 0 / 256px;
+  box-shadow: inset 0 0 0 1px #4b4f66, 0 0 0 3px rgba(2, 2, 4, 0.75); }
+.tpill .tn { position: static; margin: 0; color: #e3fffa; box-shadow: inset 0 0 0 2px var(--clr), inset 0 0 10px rgba(var(--clr-rgb), 0.35), 0 0 12px rgba(var(--clr-rgb), 0.4); }
+.tn.wait { color: #fff6da; animation: tbreathe 2.4s ease-in-out -1.2s infinite;
+  box-shadow: inset 0 0 0 2px #ffe7a6, inset 0 0 14px rgba(var(--gold-rgb), 0.6), 0 0 0 3px rgba(2, 2, 4, 0.75), 0 0 24px 4px rgba(var(--gold-rgb), 0.7); }
+@keyframes tbreathe { 0%, 100% { box-shadow: inset 0 0 0 2px var(--gold), inset 0 0 10px rgba(var(--gold-rgb), 0.4), 0 0 0 3px rgba(2, 2, 4, 0.75), 0 0 12px 2px rgba(var(--gold-rgb), 0.45); }
+  50% { box-shadow: inset 0 0 0 2px #ffe7a6, inset 0 0 14px rgba(var(--gold-rgb), 0.6), 0 0 0 3px rgba(2, 2, 4, 0.75), 0 0 24px 4px rgba(var(--gold-rgb), 0.7); } }
+.picks { position: absolute; left: 0; right: 0; top: 44px; display: flex; gap: 5px; }
+.pick { flex: 1; height: 36px; display: flex; align-items: center; justify-content: center; border-radius: 3px; font: 600 16px/1 'Barlow', sans-serif; color: #fff1cf; white-space: nowrap;
+  box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.85), inset 0 0 0 1px rgba(var(--gold-rgb), 0.6), 0 0 10px rgba(var(--gold-rgb), 0.15); }
+.stem { position: absolute; top: 34px; width: 1px; height: 10px; background: rgba(var(--gold-rgb), 0.8); box-shadow: 0 0 5px rgba(var(--gold-rgb), 0.8); }
+.active { height: 36px; display: flex; align-items: center; gap: 6px; padding: 0 8px 0 10px; box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.85), inset 2px 0 0 rgba(159, 227, 255, 0.7), 0 1px 0 rgba(205, 205, 255, 0.09); border-radius: 3px; white-space: nowrap; }
+.active .ico { width: 18px; height: 18px; color: var(--at-light); filter: drop-shadow(0 0 5px rgba(159, 227, 255, 0.8)); }
+.orders { display: grid; grid-template-columns: repeat(6, 1fr); gap: 5px; }
+.btn { position: relative; height: 40px; padding: 0 6px; display: flex; align-items: center; justify-content: center; gap: 6px; border-radius: 3px; box-sizing: border-box; white-space: nowrap;
+  background: url(../hudx/kit/tex/camp-face.webp) 0 0 / 256px; color: var(--ink); font: 600 16px/1 'Barlow', sans-serif;
+  border: 1px solid rgba(165, 160, 225, 0.3); box-shadow: 0 0 0 1px #020203, inset 0 1px 0 rgba(232, 228, 255, 0.16), inset 0 -2px 0 rgba(0, 0, 0, 0.4), 0 3px 8px rgba(0, 0, 0, 0.45); }
+.btn.c3 { grid-column: span 3; } .btn.c2 { grid-column: span 2; }
+.btn .key { min-width: 22px; height: 20px; padding: 0 4px; }
+.btn .ico { width: 16px; height: 16px; color: var(--ink-2); }
+.btn .c { font: 600 16px/1 'Barlow', sans-serif; color: var(--gold); }
+.btn.train { border-color: rgba(var(--gold-rgb), 0.65); box-shadow: 0 0 0 1px #020203, inset 0 1px 0 rgba(255, 240, 200, 0.22), inset 0 0 16px rgba(var(--gold-rgb), 0.14), 0 0 14px rgba(var(--gold-rgb), 0.22); }
+
+/* ------------------------------------------------------------------ top-right readout --------------------------- */
+.readout { position: absolute; right: 0; top: 0; height: 58px; width: 760px; }
+.readout .glass { position: absolute; inset: 0;
+  -webkit-mask-image: linear-gradient(270deg, #000 78%, rgba(0, 0, 0, 0) 100%); mask-image: linear-gradient(270deg, #000 78%, rgba(0, 0, 0, 0) 100%);
+  box-shadow: inset 0 -1px 0 rgba(170, 160, 255, 0.2); }
+.readout .foot { position: absolute; left: 60px; right: 0; bottom: 0; height: 1px;
+  background: linear-gradient(90deg, rgba(var(--acc-rgb), 0), rgba(214, 204, 255, 0.85) 30%, rgba(232, 226, 255, 0.95));
+  box-shadow: 0 0 5px 0.5px rgba(var(--acc-rgb), 0.8), 0 0 14px 2px rgba(var(--acc-rgb), 0.3); }
+.readout .row { position: absolute; right: 14px; top: 0; height: 57px; display: flex; align-items: center; gap: 0; white-space: nowrap; }
+.readout .grp { display: flex; align-items: center; gap: 8px; padding: 0 16px; position: relative; }
+.readout .grp + .grp::before { content: ''; position: absolute; left: 0; top: 4px; height: 26px; border-left: 1px solid rgba(0, 0, 0, 0.85); border-right: 1px solid rgba(200, 195, 255, 0.13); }
+.readout .grp:last-child { padding-right: 0; }
+.pack { display: flex; gap: 8px; }
+.pack .en { display: flex; align-items: center; gap: 4px; }
+.pack .en img { width: 26px; height: 26px; border-radius: 50%; background: #0b0a14; box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.9), 0 0 0 2px rgba(150, 140, 220, 0.3); }
+.pack .en.el img { box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.9), 0 0 0 2px rgba(255, 178, 74, 0.85), 0 0 10px rgba(255, 178, 74, 0.5); }
+.lives { display: flex; gap: 2px; }
+.lives b { width: 3px; height: 8px; border-radius: 1px; background: rgba(var(--clr-rgb), 0.95); box-shadow: 0 0 4px rgba(var(--clr-rgb), 0.8); }
+.lives b.lost { background: rgba(255, 116, 104, 0.22); box-shadow: inset 0 0 0 1px rgba(255, 116, 104, 0.65); }
+
+/* ------------------------------------------------------------------ bottom right: keys, speed, Start wave -------- */
+.dock { position: absolute; right: 0; bottom: 0; width: 540px; height: 112px; }
+.dock .glass { position: absolute; inset: 0;
+  -webkit-mask-image: linear-gradient(270deg, #000 80%, rgba(0, 0, 0, 0) 100%); mask-image: linear-gradient(270deg, #000 80%, rgba(0, 0, 0, 0) 100%); }
+.dock .crown { position: absolute; left: 60px; right: 0; top: 0; height: 1px;
+  background: linear-gradient(90deg, rgba(var(--acc-rgb), 0), rgba(214, 204, 255, 0.85) 30%, rgba(232, 226, 255, 0.95));
+  box-shadow: 0 0 5px 0.5px rgba(var(--acc-rgb), 0.8), 0 0 14px 2px rgba(var(--acc-rgb), 0.3); }
+.bk { position: absolute; display: flex; align-items: center; gap: 8px; white-space: nowrap; font: 600 16px/1 'Barlow', sans-serif; color: var(--ink); }
+.bk .key { min-width: 28px; height: 28px; font-size: 16px; color: var(--ink); }
+.bk .st { color: var(--ink-2); font-weight: 500; }
+.bk.hot .key { color: #f0ffe9; box-shadow: inset 0 1px 2px #000, 0 0 0 1px rgba(143, 227, 111, 0.9), 0 0 12px rgba(143, 227, 111, 0.55); text-shadow: 0 0 8px rgba(143, 227, 111, 1); }
+.start { position: absolute; right: 14px; top: 16px; width: 168px; height: 50px; border-radius: 3px; box-sizing: border-box;
+  display: flex; align-items: center; justify-content: center; gap: 10px; color: #170d34;
+  background: url(../hudx/kit/tex/camp-lit.webp) 0 0 / 256px, linear-gradient(180deg, #f6f2ff, #cbbcff 48%, #8f74f2); background-blend-mode: overlay;
+  box-shadow: 0 0 0 1px #000, inset 0 1px 0 rgba(255, 255, 255, 0.75), inset 0 -3px 0 rgba(60, 30, 150, 0.35),
+    0 0 22px rgba(var(--acc-rgb), 0.55), 0 0 4px rgba(240, 235, 255, 0.7); }
+.start .t { font: 600 23px/1 'Barlow Condensed', sans-serif; }
+.start .key { height: 20px; color: #2a1b5e; background: rgba(255, 255, 255, 0.4); box-shadow: inset 0 0 0 1px rgba(40, 20, 110, 0.35); }
+.seg { position: absolute; right: 14px; top: 72px; width: 168px; height: 28px; display: flex; padding: 2px; gap: 2px; box-sizing: border-box; border-radius: 3px; }
+.seg span { flex: 1; display: grid; place-items: center; border-radius: 2px; font: 600 16px/1 'Barlow', sans-serif; color: var(--ink-2); }
+.seg span.on { color: #fff; background: rgba(var(--acc-rgb), 0.24); box-shadow: inset 0 0 0 1px rgba(var(--acc-rgb), 0.9), 0 0 12px rgba(var(--acc-rgb), 0.45); text-shadow: 0 0 8px rgba(var(--acc-rgb), 0.9); }
+
+.toggle { position: absolute; left: 50%; bottom: 4px; transform: translateX(-50%); font: 500 11px/1 'Barlow', sans-serif; color: rgba(210, 210, 220, 0.6); z-index: 50; }
+</style>
+</head>
+<body>
+<svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" style="position:absolute">
+<symbol id="i-ar-unarmored" viewBox="0 0 24 24"><path fill="currentColor" d="M8.500 3L4 5.500 2.500 10l3 1.300V21h13v-9.700l3-1.300L20 5.500 15.500 3c-.6 1.300-1.900 2.200-3.500 2.200S9.100 4.300 8.500 3z"/></symbol>
+<symbol id="i-ar-light" viewBox="0 0 24 24"><path fill="currentColor" fill-rule="evenodd" d="M8 2.500L4 5v6l2 1v9h12v-9l2-1V5l-4-2.500L12 8zM11.200 10.500v1.400h1.600v-1.400zm0 3.300v1.400h1.600v-1.400zm0 3.300v1.400h1.600v-1.400z"/></symbol>
+<symbol id="i-ar-heavy" viewBox="0 0 24 24"><path fill="currentColor" fill-rule="evenodd" d="M12 2c5 0 8 3.600 8 8.400V21h-5.500v-5.200h-5V21H4V10.400C4 5.600 7 2 12 2zM6.400 10v2.200h4.500V10zm6.700 0v2.200h4.500V10zM11.200 4.200v4.600h1.600V4.200z"/></symbol>
+<symbol id="i-ar-spirit" viewBox="0 0 24 24"><path fill="currentColor" fill-rule="evenodd" d="M12 2.500c4.100 0 7 3.200 7 7.400V21l-2.300-1.800-2.300 1.800-2.400-1.800-2.400 1.800-2.300-1.800L5 21V9.900c0-4.200 2.900-7.400 7-7.400zM9.300 9a1.400 1.800 0 1 0 0 3.600 1.400 1.800 0 0 0 0-3.600zm5.400 0a1.400 1.800 0 1 0 0 3.600 1.400 1.800 0 0 0 0-3.600z"/></symbol>
+<symbol id="i-ar-fortified" viewBox="0 0 24 24"><path fill="currentColor" fill-rule="evenodd" d="M4 3h3v2.500h2.500V3h5v2.500H17V3h3v6l-1.500 1.500V21h-13V10.500L4 9zm6 11.500V21h4v-6.500a2 2 0 0 0-4 0z"/></symbol>
+<symbol id="i-at-light" viewBox="0 0 24 24"><path fill="currentColor" d="M19.500 2.500l-1 5.500-8 8-2.500-2.500 8-8zM6.800 12.700l4.500 4.500-1.300 1.300-1.200-1.200-3.300 3.300-1.300-1.300 3.300-3.300-1.200-1.200z"/></symbol>
+<symbol id="i-at-heavy" viewBox="0 0 24 24"><path fill="currentColor" d="M13.500 2l8.500 8.500-3.600 3.600-2.300-2.300-9.300 9.300a1.600 1.600 0 0 1-2.300-2.300l9.300-9.300-2.300-2.300z"/></symbol>
+<symbol id="i-at-piercing" viewBox="0 0 24 24"><path fill="currentColor" d="M21.500 2.500L20 9l-2.300-2.300-9.900 9.900.9 2.500-2 2-1.100-2.500-2.500-1.100 2-2 2.500.9 9.900-9.900L15 2z"/></symbol>
+<symbol id="i-at-arcane" viewBox="0 0 24 24"><path fill="currentColor" d="M12 1.500l2.300 7.200 7.200 2.300-7.200 2.300-2.300 7.200-2.300-7.200L2.500 11l7.200-2.300zM19 16l.9 2.600 2.600.9-2.600.9-.9 2.600-.9-2.600-2.600-.9 2.600-.9z"/></symbol>
+<symbol id="i-a-str" viewBox="0 0 24 24"><path fill="currentColor" d="M7.600 7.400a1.900 1.900 0 0 1 3.600-.6 1.900 1.900 0 0 1 3.600 0 1.900 1.900 0 0 1 3.600.6V14c0 4.300-2.700 7.500-6.700 7.500h-.9c-3.400 0-5.900-2.300-6.300-5.700l-.9-4.100a1.800 1.800 0 0 1 3.400-1.100zM8.200 13.800c1.600-.5 3.300-.3 4.700.8l.9-1.200c-1.900-1.400-4.100-1.700-6.200-1z"/></symbol>
+<symbol id="i-a-agi" viewBox="0 0 24 24"><path fill="currentColor" d="M20.500 2.500C14 3 8.600 6.600 6.300 12.300l-1 2.600 1.800-.8L4 21.500l1.300.5 3.100-7.300 2.600-.3 1.200-1.800-1.900-.2 3.600-1.400 1.500-2.100-2.400.1 3.900-1.900c1.400-1.300 2.600-2.900 3.600-4.600z"/></symbol>
+<symbol id="i-a-int" viewBox="0 0 24 24"><path fill="currentColor" fill-rule="evenodd" d="M12 5c4.600 0 8.300 3.200 10 7-1.700 3.800-5.400 7-10 7s-8.300-3.200-10-7c1.700-3.800 5.400-7 10-7zm0 2.800a4.200 4.200 0 1 0 0 8.400 4.200 4.200 0 0 0 0-8.400zm0 2.200a2 2 0 1 1 0 4 2 2 0 0 1 0-4z"/></symbol>
+<symbol id="i-builder" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round"><circle cx="12" cy="4.800" r="2.600" fill="currentColor" stroke="none"/><path d="M12 8.500v6.300M12 14.800l-3.400 6M12 14.800l3.400 6M12 10.200l-4.200 2.800M12 10.200l3.800-1.200 2.600-3"/></g><path fill="currentColor" d="M18.800 3.300l1.900-1.200.6.900-1.900 1.300z"/></symbol>
+<symbol id="i-focus" viewBox="0 0 24 24"><path fill="currentColor" fill-rule="evenodd" d="M12 3.500a8.500 8.500 0 1 1 0 17 8.500 8.500 0 0 1 0-17zm0 2a6.500 6.500 0 1 0 0 13 6.500 6.500 0 0 0 0-13zM11 1h2v6h-2zM11 17h2v6h-2zM1 11h6v2H1zM17 11h6v2h-6zM12 10a2 2 0 1 1 0 4 2 2 0 0 1 0-4z"/></symbol>
+<symbol id="i-train" viewBox="0 0 24 24"><path fill="currentColor" d="M12 2l8 8h-5v3H9v-3H4zM9 15h6v2.500H9zM9 19.500h6V22H9z"/></symbol>
+<symbol id="i-sell" viewBox="0 0 24 24"><path fill="currentColor" fill-rule="evenodd" d="M12.600 2.500H21v8.400L11.400 20.500a2 2 0 0 1-2.800 0L3.500 15.400a2 2 0 0 1 0-2.800zM17 5.200a1.800 1.800 0 1 0 0 3.600 1.800 1.800 0 0 0 0-3.600z"/></symbol>
+<symbol id="i-elite" viewBox="0 0 24 24"><path fill="currentColor" d="M2 8l5 3.500L12 3l5 8.500L22 8l-2.500 11h-15zM5 20.500h14V22H5z"/></symbol>
+<symbol id="i-fort" viewBox="0 0 24 24"><path fill="currentColor" d="M3 22V9h3v3h2.500V9h3v3h3V9h3v3H20V9h1v13h-7v-5a2 2 0 0 0-4 0v5z"/></symbol>
+</svg>
+<div id="stage">
+  <div class="bg"></div>
+
+  <!-- ============================== hero list: rich rows; Kaede's opens into her card ============================== -->
+  <div class="roster">
+    <div class="rail"></div>
+
+    <!-- F1 Kaede: level 6 (blue), light attack, talents taken / waiting / locked / locked, 3 items -->
+    <div class="hp talent k" style="--i:0; --tier:#72c4ff; --tier-rgb:114,196,255">
+      <div class="haze"></div><span class="fk key">F1</span><i class="tick"></i>
+      <div class="por"><img src="../hudx/kit/heroes/kaede-head.webp" alt=""></div>
+      <div class="lv">6</div>
+      <div class="nm shut-only">Kaede</div><div class="tl shut-only">Talent ready</div>
+      <div class="marks shut-only">
+        <svg class="ico at" style="color:var(--at-light)"><use href="#i-at-light"/></svg>
+        <span class="dots"><b class="tk"></b><b class="wt"></b><b class="lk"></b><b class="lk"></b></span><i class="sep"></i>
+        <span class="pips"><b class="on"></b><b class="on"></b><b class="on"></b><b class="off"></b><b class="off"></b><b class="off"></b></span>
+      </div>
+      <div class="mana shut-only"><i style="width:56.7%"></i></div>
+
+      <!-- open: the card -->
+      <div class="nm-full open-only">Kaede Ashwind</div>
+      <div class="open-only"><div class="sub">Blade Dancer
+        <i class="dotsep"></i><svg class="ico" style="color:var(--clr)"><use href="#i-a-agi"/></svg><span>Agility</span></div></div>
+      <i class="seam open-only"></i><i class="edge open-only"></i><i class="foot open-only"></i>
+      <div class="body open-only">
+        <div>
+          <div class="barlab"><span class="s16 w6">Level 6 <span class="dim w5">of 15</span></span><span class="s16 w6">380 / 600 <span class="dim w5">XP</span></span></div>
+          <div class="bar xp"><i style="width:63.3%"></i></div>
+          <div class="barlab" style="margin-top:8px"><span class="s16 w6" style="color:var(--mana)">Mana 34 / 60</span><span class="s16 w6">1.4 <span class="dim w5">/ s</span></span></div>
+          <div class="bar mp"><i style="width:56.7%"></i></div>
+        </div>
+        <div class="attrs">
+          <div class="attr well"><svg class="ico"><use href="#i-a-str"/></svg><span class="s16 w6">Str</span><b>9</b></div>
+          <div class="attr well main"><svg class="ico"><use href="#i-a-agi"/></svg><span class="s16 w6">Agi</span><b>24</b></div>
+          <div class="attr well"><svg class="ico"><use href="#i-a-int"/></svg><span class="s16 w6">Int</span><b>8</b></div>
+        </div>
+        <div class="sheet">
+          <div><span>Attacks / s</span><b>1.32</b></div>
+          <div><span>Damage</span><b>41<small>+16</small></b></div>
+          <div><span>Range</span><b>1.6</b></div>
+          <div><span>Ability power</span><b>12</b></div>
+          <div><span>Crit</span><b>18%<em>×1.8</em></b></div>
+          <div><span>Stun power</span><b>4%</b></div>
+          <div class="top"><span>Wave damage</span><b>1,240<em>top of 6</em></b></div>
+        </div>
+        <div>
+          <div class="sec-h"><span style="display:flex; align-items:center; gap:6px"><svg class="ico" style="color:var(--at-light)"><use href="#i-at-light"/></svg><span style="color:var(--at-light)">Light attack</span><span>against armour</span></span></div>
+          <div class="arm well">
+            <div class="eq"><svg class="ico"><use href="#i-ar-unarmored"/></svg>100%</div>
+            <div class="hi"><svg class="ico"><use href="#i-ar-light"/></svg>125%</div>
+            <div class="lo"><svg class="ico"><use href="#i-ar-heavy"/></svg>75%</div>
+            <div class="eq"><svg class="ico"><use href="#i-ar-spirit"/></svg>100%</div>
+            <div class="vlo"><svg class="ico"><use href="#i-ar-fortified"/></svg>50%</div>
+          </div>
+        </div>
+        <div class="items">
+          <div class="slot well"><img src="../hudx/kit/items/whetstone.webp" alt=""></div>
+          <div class="slot well"><img src="../hudx/kit/items/whetstone.webp" alt=""></div>
+          <div class="slot well"><img src="../hudx/kit/items/hunting-gloves.webp" alt=""></div>
+          <div class="slot empty"></div><div class="slot empty"></div><div class="slot empty"></div>
+        </div>
+        <div class="talents">
+          <div class="tpath"></div><div class="tpath done"></div>
+          <div class="tpill"><span class="tn">1</span>Bleeding Edge</div>
+          <div class="tn wait" style="left:168px">4</div>
+          <div class="tn" style="left:216px">8</div>
+          <div class="tn" style="left:262px">12</div>
+          <i class="stem" style="left:168px"></i>
+          <div class="picks"><span class="pick well">Flow State</span><span class="pick well">Keen Edge</span><span class="pick well">Afterimage</span></div>
+        </div>
+        <div class="active well"><span class="s16 w7" style="color:#ece6ff">Wind Slash</span><span class="s16 w5 dim">Active</span>
+          <span class="s16 w6 dim" style="margin-left:auto">5 s</span><span class="s16 w6" style="color:var(--mana)">20 mana</span></div>
+        <div class="orders">
+          <div class="btn train c3"><span class="key">L</span>Train<span class="c">40</span></div>
+          <div class="btn c3"><span class="key">M</span>Move<span class="c">10</span></div>
+          <div class="btn c2"><svg class="ico"><use href="#i-focus"/></svg>Focus</div>
+          <div class="btn c2">Bench</div>
+          <div class="btn c2">Sell<span class="c" style="color:var(--good)">+25</span></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="hp" style="--i:1; --tier:#8ee58a; --tier-rgb:142,229,138">
+      <div class="haze"></div><span class="fk key">F2</span><i class="tick"></i>
+      <div class="por"><img src="../hudx/kit/heroes/juno-head.webp" alt=""></div>
+      <div class="lv">3</div><div class="nm">Juno</div>
+      <div class="marks"><svg class="ico at" style="color:var(--at-piercing)"><use href="#i-at-piercing"/></svg>
+        <span class="dots"><b class="tk"></b><b class="lk"></b><b class="lk"></b><b class="lk"></b></span><i class="sep"></i>
+        <span class="pips"><b class="on"></b><b class="on"></b><b class="off"></b><b class="off"></b><b class="off"></b><b class="off"></b></span></div>
+      <div class="mana"><i style="width:50%"></i></div>
+    </div>
+    <div class="hp" style="--i:2; --tier:#8ee58a; --tier-rgb:142,229,138">
+      <div class="haze"></div><span class="fk key">F3</span><i class="tick"></i>
+      <div class="por"><img src="../hudx/kit/heroes/lysa-head.webp" alt=""></div>
+      <div class="lv">3</div><div class="nm">Lysa</div>
+      <div class="marks"><svg class="ico at" style="color:var(--at-arcane)"><use href="#i-at-arcane"/></svg>
+        <span class="dots"><b class="tk"></b><b class="lk"></b><b class="lk"></b><b class="lk"></b></span><i class="sep"></i>
+        <span class="pips"><b class="on"></b><b class="off"></b><b class="off"></b><b class="off"></b><b class="off"></b><b class="off"></b></span></div>
+      <div class="mana"><i style="width:61%"></i></div>
+    </div>
+    <div class="hp" style="--i:3; --tier:#8ee58a; --tier-rgb:142,229,138">
+      <div class="haze"></div><span class="fk key">F4</span><i class="tick"></i>
+      <div class="por"><img src="../hudx/kit/heroes/brann-head.webp" alt=""></div>
+      <div class="lv">4</div><div class="nm">Brann</div>
+      <div class="marks"><svg class="ico at" style="color:var(--at-heavy)"><use href="#i-at-heavy"/></svg>
+        <span class="dots"><b class="tk"></b><b class="tk"></b><b class="lk"></b><b class="lk"></b></span><i class="sep"></i>
+        <span class="pips"><b class="on"></b><b class="on"></b><b class="off"></b><b class="off"></b><b class="off"></b><b class="off"></b></span></div>
+      <div class="mana"><i style="width:33%"></i></div>
+    </div>
+    <div class="hp" style="--i:4; --tier:#8ee58a; --tier-rgb:142,229,138">
+      <div class="haze"></div><span class="fk key">F5</span><i class="tick"></i>
+      <div class="por"><img src="../hudx/kit/heroes/hilde-head.webp" alt=""></div>
+      <div class="lv">3</div><div class="nm">Hilde</div>
+      <div class="marks"><svg class="ico at" style="color:var(--at-heavy)"><use href="#i-at-heavy"/></svg>
+        <span class="dots"><b class="tk"></b><b class="lk"></b><b class="lk"></b><b class="lk"></b></span><i class="sep"></i>
+        <span class="pips"><b class="on"></b><b class="off"></b><b class="off"></b><b class="off"></b><b class="off"></b><b class="off"></b></span></div>
+      <div class="mana"><i style="width:51%"></i></div>
+    </div>
+    <div class="hp" style="--i:5; --tier:#8ee58a; --tier-rgb:142,229,138">
+      <div class="haze"></div><span class="fk key">F6</span><i class="tick"></i>
+      <div class="por"><img src="../hudx/kit/heroes/orrin-head.webp" alt=""></div>
+      <div class="lv">3</div><div class="nm">Orrin</div>
+      <div class="marks"><svg class="ico at" style="color:var(--at-arcane)"><use href="#i-at-arcane"/></svg>
+        <span class="dots"><b class="tk"></b><b class="lk"></b><b class="lk"></b><b class="lk"></b></span><i class="sep"></i>
+        <span class="pips"><b class="on"></b><b class="off"></b><b class="off"></b><b class="off"></b><b class="off"></b><b class="off"></b></span></div>
+      <div class="mana"><i style="width:87.5%"></i></div>
+    </div>
+  </div>
+
+  <!-- ============================== top-right readout (general) ============================== -->
+  <div class="readout gen-only">
+    <div class="glass smoke"></div><i class="foot"></i>
+    <div class="row">
+      <div class="grp">
+        <svg class="ico" style="width:20px;height:20px;color:var(--warn)"><use href="#i-elite"/></svg>
+        <span class="s16 w6 dim">Wave</span><span class="s30 cond lit">5</span><span class="s16 w6 dim">of 25</span>
+        <span class="pack" style="margin-left:8px">
+          <span class="en el"><img src="../hudx/kit/enemies/rift-knight.webp" alt=""><span class="s16 w6">1</span></span>
+          <span class="en"><img src="../hudx/kit/enemies/rift-slime.webp" alt=""><span class="s16 w6">14</span></span>
+          <span class="en"><img src="../hudx/kit/enemies/swarmling.webp" alt=""><span class="s16 w6">8</span></span>
+        </span>
+      </div>
+      <div class="grp"><span class="s30 cond" style="color:#ffe3a0; text-shadow:0 0 12px rgba(246,201,94,.6)">145</span><span class="s16 w6 dim">Gold</span></div>
+      <div class="grp" style="flex-direction:column; align-items:flex-start; gap:3px">
+        <span style="display:flex; align-items:baseline; gap:6px"><span class="s16 w6 dim">Ward</span><span class="s23 w7" style="color:#e4fffa; text-shadow:0 0 12px rgba(79,224,200,.6)">18</span><span class="s16 w6 dim">/ 20</span></span>
+        <span class="lives"><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b class="lost"></b><b class="lost"></b></span>
+      </div>
+      <div class="grp"><span class="s23 w7 lit" style="text-shadow:0 0 8px rgba(169,147,255,.6)">6 / 6</span><span class="s16 w6 dim">Command</span></div>
+      <div class="grp"><span class="key">Esc</span></div>
+    </div>
+  </div>
+
+  <!-- ============================== bottom right: building keys, speed, Start wave (general) ============================== -->
+  <div class="dock gen-only">
+    <div class="glass smoke"></div><i class="crown"></i>
+    <div class="bk" style="left:84px; top:22px"><span class="key">T</span>Tavern</div>
+    <div class="bk hot" style="left:214px; top:22px"><span class="key">I</span><span style="color:#c9f5b5">Armoury</span></div>
+    <div class="bk" style="left:84px; top:68px"><span class="key">P</span>Portal <span class="st">2 / 5</span></div>
+    <div class="bk" style="left:214px; top:68px"><span class="key">B</span>Builder <span class="st">idle</span></div>
+    <div class="start"><span class="t">Start wave</span><span class="key">Space</span></div>
+    <div class="seg well"><span class="on">1×</span><span>2×</span><span>3×</span></div>
+  </div>
+
+  <div class="toggle">H toggles state</div>
+</div>
+<script>
+  const stage = document.getElementById('stage');
+  function fit() { const s = Math.min(innerWidth / 1920, innerHeight / 1080); stage.style.transform = `translate(-50%, -50%) scale(${s})`; }
+  function state() { stage.classList.toggle('is-hero', location.hash === '#hero'); }
+  addEventListener('resize', fit);
+  addEventListener('hashchange', () => { stage.classList.add('anim'); state(); });
+  addEventListener('keydown', (e) => { if (e.key === 'h' || e.key === 'H') location.hash = location.hash === '#hero' ? '' : '#hero'; });
+  // the open card's height is measured once, so the rows below slide exactly clear of it
+  stage.classList.add('is-hero');
+  const body = document.querySelector('.hp.k .body');
+  stage.style.setProperty('--open-h', Math.ceil(body.offsetTop + body.offsetHeight + 14) + 'px');
+  fit(); state();
+</script>
+</body>
+</html>

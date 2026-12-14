@@ -1,0 +1,551 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Riftward HUD, round X, 05: Manga page</title>
+<!--
+  05 Manga page.
+  The HUD is a printed manga page laid over the world, never a widget. Ink black, warm paper with print grain,
+  and one accent colour per hero (her spot colour in the screentone and her mana strip), nothing else in colour.
+  General: the top-left corner of a page holds the six heroes as angled panels cut by white gutters, inked with
+  heavier strokes on the shadow sides; each panel crops her head, sets her level as hand-lettered numerals and her
+  mana as an inked strip; Kaede's panel bursts with focus lines and a shout balloon because a talent waits.
+  The rift shouts the next wave in a jagged balloon with a black Start wave panel; buildings carry small caption
+  boxes (their key and what waits there), the Builder thinks in a cloud, and a torn page corner bottom right
+  carries gold, Ward, Command and speed.
+  Hero (#hero): a three-panel page bleeds in from the bottom-left: a tall panel of her full figure breaking
+  out over its top frame, a wide close-up of her eyes with speed lines and a slash, and a panel of her numbers,
+  talents (slot 2 bursting), items and orders (inverse black panels).
+  Everything is drawn in one SVG from code below; art comes from kit/.
+-->
+<style>
+@font-face{font-family:Barlow;font-weight:500;src:url(kit/fonts/barlow-latin-500-normal.woff2) format('woff2')}
+@font-face{font-family:Barlow;font-weight:600;src:url(kit/fonts/barlow-latin-600-normal.woff2) format('woff2')}
+@font-face{font-family:Barlow;font-weight:700;src:url(kit/fonts/barlow-latin-700-normal.woff2) format('woff2')}
+@font-face{font-family:'Barlow Condensed';font-weight:600;src:url(kit/fonts/barlow-condensed-latin-600-normal.woff2) format('woff2')}
+html,body{margin:0;height:100%;background:#000;overflow:hidden}
+#stage{position:absolute;left:0;top:0;width:1920px;height:1080px;transform-origin:0 0;overflow:hidden;
+  background:url(kit/bg/prep.webp) center/cover no-repeat}
+body.hero #stage{background-image:url(kit/bg/hero.webp)}
+#ink{position:absolute;inset:0;width:1920px;height:1080px}
+.gen{display:inline} .her{display:none}
+body.hero .gen{display:none} body.hero .her{display:inline}
+text{font-family:Barlow;font-variant-numeric:tabular-nums;fill:#14110e}
+.r16{font-weight:500;font-size:16px}
+.c16{font-family:'Barlow Condensed';font-weight:600;font-size:16px}
+.m16{font-weight:600;font-size:16px}
+.b16{font-weight:700;font-size:16px}
+.m19{font-weight:600;font-size:19px}
+.r19{font-weight:500;font-size:19px}
+.b23{font-weight:700;font-size:23px}
+.b30{font-weight:700;font-size:30px}
+.b44{font-weight:700;font-size:44px}
+.w{fill:#f6f1e6}
+.g{fill:#4d463d}
+.lv{paint-order:stroke;stroke:#f6f1e6;stroke-width:6px;stroke-linejoin:round}
+.lvk{paint-order:stroke;stroke:#14110e;stroke-width:5px;stroke-linejoin:round}
+#toggle{position:absolute;right:10px;top:6px;font:500 11px Barlow;color:#8a8a8a;opacity:.75}
+</style>
+</head>
+<body>
+<div id="stage">
+  <svg id="ink" viewBox="0 0 1920 1080" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"></svg>
+  <div id="toggle">H toggles state</div>
+</div>
+<svg width="0" height="0" style="position:absolute">
+<symbol id="i-a-agi" viewBox="0 0 24 24"><path fill="currentColor" d="M20.500 2.500C14 3 8.600 6.600 6.300 12.300l-1 2.600 1.800-.8L4 21.500l1.300.5 3.100-7.300 2.600-.3 1.200-1.800-1.900-.2 3.600-1.400 1.500-2.100-2.400.1 3.900-1.900c1.400-1.300 2.600-2.900 3.600-4.600z"/></symbol>
+<symbol id="i-a-int" viewBox="0 0 24 24"><path fill="currentColor" fill-rule="evenodd" d="M12 5c4.600 0 8.300 3.200 10 7-1.700 3.800-5.400 7-10 7s-8.300-3.200-10-7c1.700-3.800 5.400-7 10-7zm0 2.800a4.200 4.200 0 1 0 0 8.400 4.200 4.200 0 0 0 0-8.400zm0 2.200a2 2 0 1 1 0 4 2 2 0 0 1 0-4z"/></symbol>
+<symbol id="i-a-str" viewBox="0 0 24 24"><path fill="currentColor" d="M7.600 7.400a1.900 1.900 0 0 1 3.600-.6 1.900 1.900 0 0 1 3.600 0 1.900 1.900 0 0 1 3.600.6V14c0 4.300-2.700 7.500-6.700 7.500h-.9c-3.400 0-5.900-2.300-6.300-5.700l-.9-4.100a1.800 1.800 0 0 1 3.400-1.100zM8.200 13.800c1.600-.5 3.300-.3 4.700.8l.9-1.200c-1.900-1.400-4.100-1.700-6.200-1z"/></symbol>
+<symbol id="i-ar-fortified" viewBox="0 0 24 24"><path fill="currentColor" fill-rule="evenodd" d="M4 3h3v2.500h2.500V3h5v2.500H17V3h3v6l-1.500 1.500V21h-13V10.500L4 9zm6 11.500V21h4v-6.500a2 2 0 0 0-4 0z"/></symbol>
+<symbol id="i-ar-heavy" viewBox="0 0 24 24"><path fill="currentColor" fill-rule="evenodd" d="M12 2c5 0 8 3.600 8 8.400V21h-5.500v-5.200h-5V21H4V10.400C4 5.600 7 2 12 2zM6.400 10v2.200h4.500V10zm6.700 0v2.200h4.500V10zM11.200 4.200v4.600h1.600V4.200z"/></symbol>
+<symbol id="i-ar-light" viewBox="0 0 24 24"><path fill="currentColor" fill-rule="evenodd" d="M8 2.500L4 5v6l2 1v9h12v-9l2-1V5l-4-2.500L12 8zM11.200 10.500v1.400h1.600v-1.400zm0 3.300v1.400h1.600v-1.400zm0 3.300v1.400h1.600v-1.400z"/></symbol>
+<symbol id="i-ar-spirit" viewBox="0 0 24 24"><path fill="currentColor" fill-rule="evenodd" d="M12 2.500c4.100 0 7 3.200 7 7.400V21l-2.300-1.800-2.300 1.800-2.400-1.800-2.400 1.800-2.300-1.800L5 21V9.900c0-4.200 2.900-7.400 7-7.400zM9.300 9a1.400 1.800 0 1 0 0 3.600 1.400 1.800 0 0 0 0-3.600zm5.400 0a1.400 1.800 0 1 0 0 3.600 1.400 1.800 0 0 0 0-3.600z"/></symbol>
+<symbol id="i-ar-unarmored" viewBox="0 0 24 24"><path fill="currentColor" d="M8.500 3L4 5.500 2.500 10l3 1.300V21h13v-9.700l3-1.300L20 5.500 15.500 3c-.6 1.300-1.900 2.200-3.500 2.200S9.100 4.300 8.500 3z"/></symbol>
+<symbol id="i-at-light" viewBox="0 0 24 24"><path fill="currentColor" d="M19.500 2.500l-1 5.500-8 8-2.500-2.500 8-8zM6.800 12.700l4.500 4.500-1.300 1.300-1.200-1.200-3.300 3.300-1.300-1.300 3.300-3.300-1.200-1.200z"/></symbol>
+<symbol id="i-elite" viewBox="0 0 24 24"><path fill="currentColor" d="M2 8l5 3.500L12 3l5 8.500L22 8l-2.500 11h-15zM5 20.500h14V22H5z"/></symbol>
+</svg>
+<script>
+'use strict';
+const INK = '#14110e', PAPER = '#f4eee2', PAPER2 = '#ebe3d3';
+const HEROES = [
+  { id: 'kaede', f: 'F1', lvl: 6, mana: 34, max: 60, acc: '#16a37a', fx: 150, fy: 206, s: .6, dx: 8, talent: true },
+  { id: 'juno',  f: 'F2', lvl: 3, mana: 20, max: 40, acc: '#e39a12', fx: 128, fy: 196, s: .56, dx: 2 },
+  { id: 'lysa',  f: 'F3', lvl: 3, mana: 55, max: 90, acc: '#3b62e6', fx: 132, fy: 250, s: .54, dx: 6 },
+  { id: 'brann', f: 'F4', lvl: 4, mana: 10, max: 30, acc: '#e5532a', fx: 128, fy: 172, s: .58, dx: 10 },
+  { id: 'hilde', f: 'F5', lvl: 3, mana: 18, max: 35, acc: '#d12f5c', fx: 108, fy: 190, s: .56, dx: 8 },
+  { id: 'orrin', f: 'F6', lvl: 3, mana: 70, max: 80, acc: '#8b52e0', fx: 132, fy: 190, s: .56, dx: 10 },
+];
+
+/* ---------- small geometry and drawing helpers ---------- */
+let seed = 7;
+const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+const P = (pts) => pts.map((p) => p[0].toFixed(1) + ',' + p[1].toFixed(1)).join(' ');
+const cen = (pts) => [pts.reduce((a, p) => a + p[0], 0) / pts.length, pts.reduce((a, p) => a + p[1], 0) / pts.length];
+const lerp = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
+let uid = 0;
+const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;');
+const T = (x, y, s, cls, more = '') => `<text x="${x}" y="${y}" class="${cls}" ${more}>${esc(s)}</text>`;
+const icon = (id, x, y, size, color = INK) => `<use href="#${id}" x="${x}" y="${y}" width="${size}" height="${size}" style="color:${color}"/>`;
+
+/* Ink outline: a thin even line all round plus tapered brush bands on the chosen (shadow) edges. */
+function ink(pts, base, heavy = {}) {
+  const c = cen(pts);
+  let s = `<g filter="url(#wob)"><polygon points="${P(pts)}" fill="none" stroke="${INK}" stroke-width="${base}" stroke-linejoin="miter"/>`;
+  for (const k in heavy) {
+    const i = +k, a = pts[i], b = pts[(i + 1) % pts.length], t = heavy[k];
+    const d = [b[0] - a[0], b[1] - a[1]], L = Math.hypot(d[0], d[1]);
+    let n = [-d[1] / L, d[0] / L];
+    const m = lerp(a, b, .5);
+    if ((c[0] - m[0]) * n[0] + (c[1] - m[1]) * n[1] < 0) n = [-n[0], -n[1]];
+    const off = (p, w) => [p[0] + n[0] * w, p[1] + n[1] * w];
+    s += `<polygon points="${P([off(a, -base / 2), off(b, -base / 2), off(b, t * .35), off(lerp(a, b, .5), t), off(a, t * .8)])}" fill="${INK}"/>`;
+  }
+  return s + '</g>';
+}
+/* Clip group for a polygon */
+function clip(pts) { const id = 'k' + (uid++); return [`<clipPath id="${id}"><polygon points="${P(pts)}"/></clipPath>`, `clip-path="url(#${id})"`]; }
+/* Focus lines: thin black wedges converging on a point, starting at radius r0. */
+function focus(cx, cy, r0, r1, n, wmin, wmax, color = INK) {
+  let s = '';
+  for (let i = 0; i < n; i++) {
+    const a = (i / n) * Math.PI * 2 + rnd() * .12;
+    const ri = r0 * (0.85 + rnd() * .6), w = wmin + rnd() * (wmax - wmin);
+    const ca = Math.cos(a), sa = Math.sin(a), px = -sa, py = ca;
+    const tip = [cx + ca * ri, cy + sa * ri];
+    const o = [cx + ca * r1, cy + sa * r1];
+    s += `<polygon points="${P([tip, [o[0] + px * w, o[1] + py * w], [o[0] - px * w, o[1] - py * w]])}" fill="${color}"/>`;
+  }
+  return s;
+}
+/* Horizontal speed lines tapering to the right. */
+function speed(x0, x1, y0, y1, n, color = INK) {
+  let s = '';
+  for (let i = 0; i < n; i++) {
+    const y = y0 + rnd() * (y1 - y0), w = .6 + rnd() * 2.2, xs = x0 - 20 + rnd() * 30, xe = x0 + (x1 - x0) * (.35 + rnd() * .65);
+    s += `<polygon points="${P([[xs, y - w], [xe, y], [xs, y + w]])}" fill="${color}"/>`;
+  }
+  return s;
+}
+/* Jagged shout balloon outline around an ellipse, with a tail spike to (tx, ty). */
+function shout(cx, cy, rx, ry, n, amp, tail) {
+  const pts = [];
+  const ta = tail ? Math.atan2((tail[1] - cy) / ry, (tail[0] - cx) / rx) : 99;
+  for (let i = 0; i < n; i++) {
+    const a = (i / n) * Math.PI * 2;
+    const r = i % 2 ? 1 : 1 + amp * (0.6 + rnd() * .55);
+    pts.push([cx + Math.cos(a) * rx * r, cy + Math.sin(a) * ry * r, a]);
+  }
+  if (tail) {
+    let best = 0, bd = 9;
+    pts.forEach((p, i) => { if (i % 2 === 0) { let d = Math.abs(Math.atan2(Math.sin(p[2] - ta), Math.cos(p[2] - ta))); if (d < bd) { bd = d; best = i; } } });
+    pts[best] = [tail[0], tail[1]];
+  }
+  return pts.map((p) => [p[0], p[1]]);
+}
+/* Smooth speech balloon: rounded rect path with a tail toward (tx, ty) from its top or bottom edge at x = bx. */
+function balloon(x, y, w, h, r, tx, ty, bx) {
+  const top = ty < y;
+  const bw = 10;
+  let d = `M${x + r},${y}`;
+  if (top) d += `H${bx - bw}L${tx},${ty}L${bx + bw},${y}`;
+  d += `H${x + w - r}Q${x + w},${y} ${x + w},${y + r}V${y + h - r}Q${x + w},${y + h} ${x + w - r},${y + h}`;
+  if (!top) d += `H${bx + bw}L${tx},${ty}L${bx - bw},${y + h}`;
+  d += `H${x + r}Q${x},${y + h} ${x},${y + h - r}V${y + r}Q${x},${y} ${x + r},${y}Z`;
+  return d;
+}
+/* A strip polygon running parallel to segment a-b, offset inward by `inset`, thickness h, from t0 to t1 along it. */
+function strip(a, b, n, inset, h, t0, t1) {
+  const p0 = lerp(a, b, t0), p1 = lerp(a, b, t1);
+  const o = (p, w) => [p[0] + n[0] * w, p[1] + n[1] * w];
+  return [o(p0, inset), o(p1, inset), o(p1, inset + h), o(p0, inset + h)];
+}
+
+/* ---------- defs: paper, grain, tones ---------- */
+let defs = `
+<filter id="grain" x="0" y="0" width="100%" height="100%">
+  <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="4" result="n"/>
+  <feColorMatrix in="n" type="matrix" values="0 0 0 0 .35  0 0 0 0 .3  0 0 0 0 .24  1.1 0 0 0 -.42"/>
+</filter>
+<filter id="mottle" x="0" y="0" width="100%" height="100%">
+  <feTurbulence type="fractalNoise" baseFrequency="0.012 0.03" numOctaves="3" seed="11" result="n"/>
+  <feColorMatrix in="n" type="matrix" values="0 0 0 0 .5  0 0 0 0 .42  0 0 0 0 .3  .9 0 0 0 -.33"/>
+</filter>
+<filter id="wob" x="-5%" y="-5%" width="110%" height="110%">
+  <feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="2" result="n"/>
+  <feDisplacementMap in="SourceGraphic" in2="n" scale="2.2" xChannelSelector="R" yChannelSelector="G"/>
+</filter>
+<filter id="lift" x="-10%" y="-10%" width="130%" height="130%">
+  <feDropShadow dx="3" dy="7" stdDeviation="7" flood-color="#000" flood-opacity=".55"/>
+</filter>
+<filter id="liftS" x="-20%" y="-30%" width="140%" height="170%">
+  <feDropShadow dx="2" dy="4" stdDeviation="4" flood-color="#000" flood-opacity=".5"/>
+</filter>
+<pattern id="dk" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><circle cx="2.5" cy="2.5" r="1.05" fill="${INK}"/></pattern>
+<pattern id="dk2" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><circle cx="3" cy="3" r="1.7" fill="${INK}"/></pattern>
+<pattern id="dw" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><circle cx="2.5" cy="2.5" r="0.9" fill="#3a342c"/></pattern>
+<pattern id="ht" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(-38)"><rect width="1.1" height="5" fill="${INK}"/></pattern>
+<pattern id="xh" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(30)"><rect width="1" height="6" fill="${INK}"/><rect width="6" height="1" fill="${INK}"/></pattern>
+<linearGradient id="gUp" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#fff"/><stop offset=".75" stop-color="#000"/></linearGradient>
+<linearGradient id="gDiag" x1="1" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#fff"/><stop offset=".8" stop-color="#000"/></linearGradient>
+<linearGradient id="gDown" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#000"/></linearGradient>
+<linearGradient id="gLeft" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff"/><stop offset=".55" stop-color="#000"/></linearGradient>
+<mask id="mUp" maskContentUnits="objectBoundingBox"><rect width="1" height="1" fill="url(#gUp)"/></mask>
+<mask id="mDiag" maskContentUnits="objectBoundingBox"><rect width="1" height="1" fill="url(#gDiag)"/></mask>
+<mask id="mDown" maskContentUnits="objectBoundingBox"><rect width="1" height="1" fill="url(#gDown)"/></mask>
+<mask id="mLeft" maskContentUnits="objectBoundingBox"><rect width="1" height="1" fill="url(#gLeft)"/></mask>
+`;
+for (const h of HEROES) {
+  defs += `<pattern id="a-${h.id}" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(15)"><circle cx="3" cy="3" r="2" fill="${h.acc}"/></pattern>`;
+}
+
+/* Paper sheet: fill, mottling and grain, clipped to its outline, lifted off the world by a shadow. */
+function paper(pts) {
+  const [cp, ref] = clip(pts);
+  const xs = pts.map((p) => p[0]), ys = pts.map((p) => p[1]);
+  const x = Math.min(...xs), y = Math.min(...ys), w = Math.max(...xs) - x, h = Math.max(...ys) - y;
+  return { defs: cp, body:
+    `<polygon points="${P(pts)}" fill="${PAPER}" filter="url(#lift)"/>` +
+    `<g ${ref}><rect x="${x}" y="${y}" width="${w}" height="${h}" filter="url(#mottle)"/>` +
+    `<rect x="${x}" y="${y}" width="${w}" height="${h}" filter="url(#grain)"/></g>` };
+}
+/* Head art placed so her face point (fx, fy) lands on (tx, ty). */
+function head(h, tx, ty, s, file = `-head`) {
+  const w = 320 * s, hh = 400 * s;
+  return `<image href="kit/heroes/${h.id}${file}.webp" x="${(tx - h.fx * s).toFixed(1)}" y="${(ty - h.fy * s).toFixed(1)}" width="${w}" height="${hh}" preserveAspectRatio="none"/>`;
+}
+
+let svgDefs = defs, G = '', HG = '';
+
+/* =========================================================
+   HERO LIST: top-left page corner, six panels in three tiers
+   ========================================================= */
+const QUADS = {
+  kaede: [[20, 20], [206, 20], [190, 150], [20, 158]],
+  juno:  [[214, 20], [334, 20], [334, 143], [198, 150]],
+  lysa:  [[20, 166], [146, 159], [166, 280], [20, 274]],
+  brann: [[154, 158], [334, 151], [334, 287], [174, 281]],
+  hilde: [[20, 282], [184, 288], [168, 394], [20, 398]],
+  orrin: [[192, 288], [334, 295], [334, 389], [176, 393]],
+};
+const pg = paper([[0, 0], [348, 0], [347, 160], [345, 405], [200, 409], [0, 414]]);
+svgDefs += pg.defs;
+let LIST = pg.body;
+let LIST_TOP = '';
+for (const h of HEROES) {
+  const q = QUADS[h.id];
+  const [cp, ref] = clip(q);
+  svgDefs += cp;
+  const c = cen(q);
+  const xs = q.map((p) => p[0]), ys = q.map((p) => p[1]);
+  const bx = Math.min(...xs), by = Math.min(...ys), bw = Math.max(...xs) - bx, bh = Math.max(...ys) - by;
+  let inner = `<polygon points="${P(q)}" fill="${PAPER}"/>`;
+  if (h.talent) {
+    inner += focus(c[0] + 6, by + bh * .42, 46, 260, 64, .8, 3.4);
+  } else {
+    inner += `<rect x="${bx}" y="${by}" width="${bw}" height="${bh}" fill="url(#dk)" mask="url(#mUp)" opacity=".55"/>`;
+  }
+  inner += `<rect x="${bx}" y="${by}" width="${bw}" height="${bh}" fill="url(#a-${h.id})" mask="url(#mDiag)" opacity=".9"/>`;
+  inner += head(h, c[0] + h.dx, by + bh * (h.talent ? .47 : .45), h.s);
+  // bottom edge, inward normal, for the mana strip
+  const a = q[3], b = q[2];
+  const d = [b[0] - a[0], b[1] - a[1]], L = Math.hypot(...d); const n = [d[1] / L, -d[0] / L];
+  const st = strip(a, b, n, 7, 9, .40, .94);
+  const frac = h.mana / h.max;
+  const fill = [st[0], lerp(st[0], st[1], frac), lerp(st[3], st[2], frac), st[3]];
+  inner += `<polygon points="${P(st)}" fill="${PAPER}"/><polygon points="${P(st)}" fill="url(#ht)" opacity=".7"/>`;
+  inner += `<polygon points="${P(fill)}" fill="${h.acc}"/>`;
+  inner += `<polygon points="${P(st)}" fill="none" stroke="${INK}" stroke-width="2"/>`;
+  // hotkey tab, top-left
+  const k = q[0];
+  inner += `<polygon points="${P([[k[0], k[1]], [k[0] + 36, k[1]], [k[0] + 30, k[1] + 22], [k[0], k[1] + 22]])}" fill="${INK}"/>`;
+  inner += T(k[0] + 5, k[1] + 17, h.f, 'c16 w');
+  // level numeral, hand-lettered: skewed, stroked
+  const lx = a[0] + 8 + (b[0] - a[0]) * .02, ly = a[1] + (b[1] - a[1]) * .05 - 9;
+  inner += `<g transform="translate(${lx.toFixed(1)},${ly.toFixed(1)}) skewX(-12) rotate(-4)"><text x="0" y="0" class="b30 lv">${h.lvl}</text></g>`;
+  LIST += `<g ${ref}>${inner}</g>`;
+  const heavy = h.talent ? { 1: 5.5, 2: 6 } : { 1: 3.5, 2: 4.5 };
+  LIST += `<g class="sel-${h.id}">${ink(q, h.talent ? 2.6 : 2.2, heavy)}</g>`;
+}
+// talent shout from Kaede's panel, breaking out over the gutter
+{
+  const pts = shout(146, 30, 50, 17, 22, .34, [128, 62]);
+  LIST_TOP += `<g filter="url(#liftS)"><polygon points="${P(pts)}" fill="${PAPER}" stroke="${INK}" stroke-width="2.4" stroke-linejoin="miter"/></g>`;
+  LIST_TOP += T(146, 36, 'Talent', 'b16', 'text-anchor="middle"');
+}
+
+/* =========================================================
+   GENERAL: the rift shouts the next wave
+   ========================================================= */
+let GEN = '';
+{
+  const pts = shout(832, 64, 232, 50, 46, .2, [566, 120]);
+  GEN += `<g filter="url(#lift)"><polygon points="${P(pts)}" fill="${PAPER}"/></g>`;
+  const [cp, ref] = clip(pts); svgDefs += cp;
+  GEN += `<g ${ref}><rect x="560" y="0" width="560" height="140" filter="url(#mottle)"/><rect x="560" y="0" width="560" height="140" filter="url(#grain)"/>`;
+  GEN += `<rect x="560" y="0" width="560" height="140" fill="url(#dk)" mask="url(#mDown)" opacity=".22"/></g>`;
+  GEN += `<polygon points="${P(pts)}" fill="none" stroke="${INK}" stroke-width="2.6" stroke-linejoin="miter"/>`;
+  // knight inset panel, breaking the balloon's edge
+  const kq = [[628, 30], [704, 26], [710, 104], [622, 108]];
+  const [kc, kr] = clip(kq); svgDefs += kc;
+  GEN += `<g ${kr}><polygon points="${P(kq)}" fill="${PAPER2}"/>${focus(666, 66, 26, 120, 40, .6, 2.2)}`;
+  GEN += `<image href="kit/enemies/rift-knight.webp" x="626" y="30" width="80" height="80"/></g>`;
+  GEN += ink(kq, 2.4, { 1: 4, 2: 5 });
+  GEN += T(724, 56, 'Wave 5: a Rift Knight comes', 'b23');
+  GEN += T(725, 80, 'with 14 Rift slimes and 8 swarmlings', 'r16');
+  GEN += icon('i-elite', 725, 88, 16) + T(745, 102, 'Elite wave', 'm16');
+  GEN += T(838, 102, 'then 6, 7 · boss on 10', 'r16 g');
+  // Start wave: an inverse black panel
+  const sq = [[1086, 24], [1248, 18], [1240, 98], [1078, 104]];
+  const [sc, sr] = clip(sq); svgDefs += sc;
+  GEN += `<g filter="url(#lift)"><polygon points="${P(sq)}" fill="#1d1915"/></g>`;
+  GEN += `<g ${sr}>${speed(1078, 1250, 26, 104, 26, '#2c2620')}</g>`;
+  GEN += ink(sq, 2.6, { 2: 4 });
+  GEN += T(1100, 60, 'Start wave', 'b23 w');
+  GEN += `<rect x="1100" y="72" width="62" height="22" rx="3" fill="none" stroke="#f6f1e6" stroke-width="1.6"/>` + T(1111, 89, 'Space', 'c16 w');
+}
+
+/* Caption box: a small inked rectangle with text pieces [[text, cls, dx]] and optional key cap. */
+function caption(x, y, w, h, parts, rot = 0, keycap) {
+  let s = `<g transform="rotate(${rot} ${x} ${y})"><g filter="url(#liftS)"><rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${PAPER}"/></g>`;
+  s += `<rect x="${x}" y="${y}" width="${w}" height="${h}" filter="url(#grain)"/>`;
+  s += `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="none" stroke="${INK}" stroke-width="2"/>`;
+  s += `<rect x="${x + 2}" y="${y + h - 3}" width="${w - 2}" height="3" fill="${INK}"/><rect x="${x + w - 3}" y="${y + 2}" width="3" height="${h - 2}" fill="${INK}"/>`;
+  let cx = x + 10;
+  if (keycap) {
+    s += `<rect x="${cx}" y="${y + 6}" width="22" height="${h - 13}" rx="2" fill="${INK}"/>` + T(cx + 11, y + h - 11, keycap, 'c16 w', 'text-anchor="middle"');
+    cx += 30;
+  }
+  for (const [t, cls, dx] of parts) { s += T(cx + (dx || 0), y + h - 11, t, cls); }
+  return s + '</g>';
+}
+GEN += caption(1566, 356, 164, 34, [['Tavern', 'm16'], ['3 for hire', 'r16 g', 56]], -1.5, 'T');
+GEN += caption(196, 726, 270, 34, [['Armoury', 'm16'], ['4 in stash · 1 merge', 'r16 g', 70]], 1.2, 'I');
+GEN += caption(1122, 1040, 232, 34, [['Portal', 'm16'], ['2 / 5 contracts', 'r16 g', 52]], -1, 'P');
+// Builder thinks
+{
+  GEN += `<g filter="url(#liftS)">`;
+  GEN += `<circle cx="1578" cy="556" r="4" fill="${PAPER}" stroke="${INK}" stroke-width="1.8"/>`;
+  GEN += `<circle cx="1591" cy="543" r="6" fill="${PAPER}" stroke="${INK}" stroke-width="1.8"/>`;
+  let d = '';
+  const cx = 1660, cy = 512, rx = 66, ry = 22, n = 9;
+  for (let i = 0; i <= n; i++) {
+    const a = (i / n) * Math.PI * 2;
+    const x = cx + Math.cos(a) * rx, y = cy + Math.sin(a) * ry;
+    if (i === 0) d += `M${x},${y}`;
+    else { const am = ((i - .5) / n) * Math.PI * 2; d += `Q${cx + Math.cos(am) * rx * 1.32},${cy + Math.sin(am) * ry * 1.5} ${x},${y}`; }
+  }
+  GEN += `<path d="${d}Z" fill="${PAPER}" stroke="${INK}" stroke-width="2"/></g>`;
+  GEN += `<rect x="1614" y="500" width="22" height="24" rx="2" fill="${INK}"/>` + T(1625, 518, 'B', 'c16 w', 'text-anchor="middle"');
+  GEN += T(1644, 518, 'Builder idle', 'm16');
+}
+
+/* Bottom-right page corner: a running header, gold as lettering, Ward and Command, speed tabs */
+{
+  const pp = paper([[1478, 1080], [1484, 960], [1492, 880], [1920, 870], [1920, 1080]]);
+  svgDefs += pp.defs; GEN += pp.body;
+  // running header like a printed page: chapter on the left, folio on the right
+  GEN += T(1508, 902, 'The Crossroads · Adventure 3', 'r16 g');
+  GEN += T(1904, 900, 'Wave 5 / 25', 'm16', 'text-anchor="end"');
+  GEN += `<line x1="1508" y1="910" x2="1904" y2="906" stroke="${INK}" stroke-width="1.2"/>`;
+  const gq = [[1508, 918], [1648, 916], [1630, 1064], [1504, 1066]];
+  const rq = [[1657, 916], [1906, 912], [1906, 1004], [1646, 1008]];
+  {
+    const [c2, r2] = clip(gq); svgDefs += c2;
+    GEN += `<g ${r2}><polygon points="${P(gq)}" fill="${PAPER}"/>${focus(1572, 1000, 58, 200, 64, .5, 2.4)}</g>`;
+    GEN += ink(gq, 2.4, { 1: 4.5, 2: 5 });
+    GEN += `<g transform="translate(1572,1018) skewX(-12) rotate(-4)"><text class="b44 lv" x="0" y="0" text-anchor="middle">145</text></g>`;
+    GEN += `<rect x="1508" y="918" width="54" height="22" fill="${INK}"/>` + T(1516, 935, 'Gold', 'c16 w');
+  }
+  {
+    const [c2, r2] = clip(rq); svgDefs += c2;
+    GEN += `<g ${r2}><polygon points="${P(rq)}" fill="${PAPER}"/><rect x="1640" y="912" width="270" height="100" fill="url(#dk)" mask="url(#mUp)" opacity=".3"/></g>`;
+    GEN += ink(rq, 2.2, { 1: 3.5, 2: 4.5 });
+    GEN += T(1670, 944, 'Ward', 'm16') + T(1890, 945, '18 / 20', 'b23', 'text-anchor="end"');
+    GEN += `<line x1="1670" y1="954" x2="1890" y2="952" stroke="${INK}" stroke-width=".8" stroke-dasharray="1.5 3" opacity=".5"/>`;
+    GEN += T(1668, 976, 'Command', 'm16') + T(1890, 977, '6 / 6', 'b23', 'text-anchor="end"');
+    GEN += T(1668, 998, 'One more for 20 gold', 'r16 g');
+  }
+  // speed and menu as page tabs on the paper
+  GEN += T(1652, 1046, 'Speed', 'm16');
+  [['1x', true], ['2x', false], ['3x', false]].forEach(([t, on], i) => {
+    const x = 1704 + i * 39, y = 1024;
+    GEN += `<polygon points="${P([[x + 4, y], [x + 36, y], [x + 32, y + 30], [x, y + 30]])}" fill="${on ? INK : PAPER}" stroke="${INK}" stroke-width="2"/>`;
+    GEN += T(x + 18, y + 21, t, on ? 'b16 w' : 'b16', 'text-anchor="middle"');
+  });
+  GEN += T(1828, 1045, 'Menu', 'r16 g');
+  GEN += `<rect x="1870" y="1026" width="34" height="26" rx="3" fill="${INK}"/>` + T(1887, 1045, 'Esc', 'c16 w', 'text-anchor="middle"');
+}
+
+/* =========================================================
+   HERO STATE: three-panel page spread, bottom-left
+   ========================================================= */
+let HER = '';
+{
+  const K = HEROES[0];
+  const pp = paper([[0, 456], [332, 456], [338, 482], [1104, 474], [1110, 1080], [0, 1080]]);
+  svgDefs += pp.defs; HER += pp.body;
+  const A = [[14, 470], [318, 470], [302, 1066], [14, 1066]];
+  const B = [[328, 496], [1092, 486], [1092, 636], [324, 650]];
+  const C = [[322, 660], [1092, 646], [1092, 1066], [312, 1066]];
+  // --- panel A: full figure, breaking out over the top frame
+  {
+    const [c1, r1] = clip(A); svgDefs += c1;
+    const [c2, r2] = clip([[14, 380], [318, 380], [318, 472], [14, 472]]); svgDefs += c2;
+    HER += `<g ${r1}><polygon points="${P(A)}" fill="${PAPER}"/>`;
+    HER += focus(170, 620, 90, 640, 90, .7, 3.2);
+    HER += `<rect x="14" y="470" width="304" height="600" fill="url(#a-kaede)" mask="url(#mUp)" opacity=".85"/>`;
+    HER += `<image href="kit/heroes/kaede.webp" x="-84" y="424" width="487" height="710"/></g>`;
+    HER += ink(A, 2.6, { 1: 6, 2: 5 });
+    HER += `<g ${r2}><image href="kit/heroes/kaede.webp" x="-84" y="424" width="487" height="710"/></g>`;
+    // name caption, inverse black
+    const nq = [[26, 948], [292, 942], [290, 1054], [24, 1056]];
+    HER += `<g filter="url(#liftS)"><polygon points="${P(nq)}" fill="#1d1915"/></g>`;
+    HER += `<polygon points="${P(nq)}" fill="url(#dw)" opacity=".5"/>`;
+    HER += ink(nq, 2.2, {});
+    HER += T(40, 980, 'Kaede Ashwind', 'b23', 'style="fill:#8fbaff"');
+    HER += T(40, 1002, 'Blade Dancer', 'r16 w');
+    HER += `<g transform="translate(236,1004) skewX(-10)"><text class="b44 lvk" x="0" y="0" style="fill:#f6f1e6">6</text></g>`;
+    HER += T(196, 1002, 'Level', 'r16 w', 'text-anchor="end"');
+    const xq = [[40, 1018], [278, 1016], [278, 1026], [40, 1028]];
+    HER += `<polygon points="${P(xq)}" fill="#3a332b"/>`;
+    HER += `<polygon points="${P([[40, 1018], [40 + 238 * 380 / 600, 1017], [40 + 238 * 380 / 600, 1027], [40, 1028]])}" fill="#f6f1e6"/>`;
+    HER += T(40, 1047, 'XP 380 / 600', 'r16 w');
+    HER += T(278, 1047, 'to level 7', 'r16', 'text-anchor="end" style="fill:#b9ae9c"');
+  }
+  // --- panel B: close-up of her eyes, speed lines, a slash
+  {
+    const [c1, r1] = clip(B); svgDefs += c1;
+    HER += `<g ${r1}><polygon points="${P(B)}" fill="${PAPER}"/>`;
+    HER += `<rect x="320" y="480" width="780" height="180" fill="url(#a-kaede)" mask="url(#mLeft)" opacity=".0"/>`;
+    HER += speed(330, 1000, 490, 652, 80);
+    HER += `<rect x="560" y="480" width="540" height="180" fill="${PAPER}" mask="url(#mLeft)" opacity="0"/>`;
+    HER += head(K, 820, 578, 2.5);
+    // slash: a white streak with inked edges across the lower panel
+    HER += `<polygon points="${P([[600, 650], [1092, 560], [1092, 572], [640, 652]])}" fill="#fbf8f1" stroke="${INK}" stroke-width="1.6"/>`;
+    HER += '</g>';
+    HER += ink(B, 2.4, { 1: 4.5, 2: 5 });
+    // talent caption, top-left
+    HER += caption(344, 512, 282, 96, [], -1);
+    HER += `<g transform="rotate(-1 344 512)">`;
+    HER += T(358, 542, 'Wind Slash', 'b23') + T(610, 542, 'active · 5 s', 'r16 g', 'text-anchor="end"');
+    HER += T(358, 568, 'Mana 34 / 60', 'm16') + T(610, 568, 'costs 20', 'r16 g', 'text-anchor="end"');
+    const mq = [[358, 580], [610, 580], [610, 592], [358, 592]];
+    HER += `<polygon points="${P(mq)}" fill="url(#ht)" opacity=".6"/>`;
+    HER += `<polygon points="${P([[358, 580], [358 + 252 * 34 / 60, 580], [358 + 252 * 34 / 60, 592], [358, 592]])}" fill="${K.acc}"/>`;
+    HER += `<polygon points="${P(mq)}" fill="none" stroke="${INK}" stroke-width="2"/>`;
+    HER += '</g>';
+    HER += caption(874, 600, 208, 32, [['Wave damage', 'r16'], ['1,240', 'b16', 100], ['· top', 'r16 g', 146]], -1);
+  }
+  // --- panel C: numbers, talents, items, orders
+  {
+    const [c1, r1] = clip(C); svgDefs += c1;
+    HER += `<g ${r1}><polygon points="${P(C)}" fill="${PAPER}"/>`;
+    HER += `<rect x="312" y="646" width="780" height="420" fill="url(#dk)" mask="url(#mUp)" opacity=".18"/></g>`;
+    // attributes
+    const at = [['i-a-str', 'Strength', 9, false], ['i-a-agi', 'Agility', 24, true], ['i-a-int', 'Intelligence', 8, false]];
+    at.forEach(([ic, name, v, main], i) => {
+      const x = 340 + i * 104, y = 682;
+      if (main) HER += `<polygon points="${P([[x - 6, y - 4], [x + 96, y - 6], [x + 94, y + 52], [x - 8, y + 54]])}" fill="#1d1915"/>`;
+      HER += icon(ic, x, y + 2, 22, main ? K.acc : INK);
+      HER += T(x + 28, y + 23, v, main ? 'b23 w' : 'b23');
+      HER += T(x, y + 44, name, main ? 'r16 w' : 'r16 g');
+    });
+    // stats
+    const stats = [['Damage', '41', '+16'], ['Attacks / s', '1.32'], ['Range', '1.6'], ['Crit', '18% × 1.8'], ['Ability power', '12'], ['Stun power', '4%'], ['Mana / s', '1.4']];
+    stats.forEach(([l, v, x], i) => {
+      const y = 774 + i * 25;
+      HER += T(340, y, l, 'r16');
+      HER += T(636, y, v, 'm19', 'text-anchor="end"');
+      if (x) HER += T(578, y, x + ' items', 'r16 g', 'text-anchor="end"');
+      if (i < stats.length - 1) HER += `<line x1="340" x2="636" y1="${y + 8}" y2="${y + 8}" stroke="${INK}" stroke-width=".8" stroke-dasharray="1.5 3" opacity=".45"/>`;
+    });
+    // damage against armour
+    HER += icon('i-at-light', 338, 944, 20, INK) + T(362, 960, 'Light attack against armour', 'm16');
+    const ar = [['i-ar-unarmored', '100%'], ['i-ar-light', '125%'], ['i-ar-heavy', '75%'], ['i-ar-spirit', '100%'], ['i-ar-fortified', '50%']];
+    ar.forEach(([ic, v], i) => {
+      const x = 340 + i * 62;
+      HER += icon(ic, x, 969, 18, INK) + T(x + 21, 984, v, 'c16');
+    });
+    // column rule (inked, slightly slanted)
+    HER += `<line x1="656" y1="676" x2="652" y2="990" stroke="${INK}" stroke-width="1.6"/>`;
+    // talents: four slots, the second bursts
+    HER += T(674, 690, 'Talents', 'm16');
+    const ts = [
+      { x: 674, lab: 'Level 1', state: 'taken', t1: 'Bleeding', t2: 'Edge' },
+      { x: 776, lab: 'Level 4', state: 'wait' },
+      { x: 878, lab: 'Level 8', state: 'lock', n: '8' },
+      { x: 980, lab: 'Level 12', state: 'lock', n: '12' },
+    ];
+    for (const t of ts) {
+      const q = [[t.x + 4, 700], [t.x + 96, 698], [t.x + 92, 786], [t.x, 788]];
+      const [cc, rr] = clip(q); svgDefs += cc;
+      HER += `<g ${rr}><polygon points="${P(q)}" fill="${t.state === 'wait' ? '#1d1915' : PAPER}"/>`;
+      if (t.state === 'wait') HER += focus(t.x + 48, 742, 22, 120, 44, .8, 3, K.acc);
+      if (t.state === 'lock') HER += `<polygon points="${P(q)}" fill="url(#ht)" opacity=".16"/>`;
+      if (t.state === 'taken') HER += `<rect x="${t.x}" y="698" width="96" height="90" fill="url(#dk)" mask="url(#mUp)" opacity=".5"/>`;
+      HER += '</g>';
+      HER += ink(q, t.state === 'wait' ? 2.6 : 2, { 1: 3, 2: 3.5 });
+      if (t.state === 'taken') { HER += T(t.x + 11, 722, t.lab, 'r16 g') + T(t.x + 10, 752, t.t1, 'm16') + T(t.x + 10, 772, t.t2, 'm16'); }
+      if (t.state === 'wait') { HER += T(t.x + 11, 722, t.lab, 'm16 w') + `<g transform="translate(${t.x + 48},768) skewX(-10)"><text class="b23 lvk" x="0" y="0" text-anchor="middle" style="fill:#f6f1e6">Pick</text></g>`; }
+      if (t.state === 'lock') { HER += T(t.x + 11, 722, t.lab, 'm16') + T(t.x + 11, 772, 'Locked', 'r16 g'); }
+    }
+    // the three choices in a balloon pointing at slot 2
+    HER += `<g filter="url(#liftS)"><path d="${balloon(690, 806, 386, 38, 18, 824, 790, 816)}" fill="${PAPER}" stroke="${INK}" stroke-width="2.2"/></g>`;
+    HER += T(708, 831, 'Flow State', 'm16') + T(800, 831, '·', 'm16 g') + T(814, 831, 'Keen Edge', 'm16') + T(902, 831, '·', 'm16 g') + T(916, 831, 'Afterimage', 'm16') + T(1006, 831, 'or later', 'r16 g');
+    // items
+    HER += T(674, 874, 'Items', 'm16');
+    const items = ['whetstone', 'whetstone', 'hunting-gloves', null, null, null];
+    items.forEach((it, i) => {
+      const x = 674 + i * 68, y = 884;
+      const q = [[x + 2, y], [x + 62, y - 1], [x + 60, y + 60], [x, y + 61]];
+      const [cc, rr] = clip(q); svgDefs += cc;
+      HER += `<g ${rr}>`;
+      if (it) HER += `<image href="kit/items/${it}.webp" x="${x - 2}" y="${y - 3}" width="66" height="66"/>`;
+      else HER += `<polygon points="${P(q)}" fill="${PAPER2}"/><polygon points="${P(q)}" fill="url(#dk)" opacity=".22"/>`;
+      HER += '</g>' + ink(q, it ? 2.2 : 1.6, it ? { 2: 3 } : {});
+    });
+    HER += T(674, 970, 'Whetstone, Whetstone, Hunting Gloves', 'r16 g');
+    // orders: inverse black panels along the foot
+    const ord = [['Train', 'L', '40 gold'], ['Move', 'M', '10 gold'], ['Bench', '', ''], ['Sell', '', 'refund 25'], ['Focus', '', '']];
+    const ow = [170, 176, 102, 150, 108];
+    let ox = 330;
+    ord.forEach(([t, k, sub], i) => {
+      const w = ow[i];
+      const q = [[ox + 6, 1000], [ox + w, 999], [ox + w - 6, 1054], [ox, 1055]];
+      HER += `<polygon points="${P(q)}" fill="#1d1915"/><polygon points="${P(q)}" fill="url(#dw)" opacity=".45"/>`;
+      HER += ink(q, 2, {});
+      let tx = ox + 16;
+      if (k) { HER += `<rect x="${tx}" y="1015" width="22" height="24" rx="2" fill="none" stroke="#f6f1e6" stroke-width="1.6"/>` + T(tx + 11, 1033, k, 'c16 w', 'text-anchor="middle"'); tx += 30; }
+      HER += T(tx, 1034, t, 'm19 w');
+      if (sub) HER += T(ox + w - 14, 1034, sub, 'r16', 'text-anchor="end" style="fill:#c9bfae"');
+      ox += w + 8;
+    });
+  }
+}
+
+/* Kaede's list panel when selected: a heavier frame in her accent */
+const KQ = QUADS.kaede;
+const KC = cen(KQ);
+const KX = KQ.map((p) => [p[0] + (p[0] - KC[0]) * .045, p[1] + (p[1] - KC[1]) * .06]);
+const SEL = ink(KQ, 4, { 1: 6, 2: 7 }) + `<polygon points="${P(KX)}" fill="none" stroke="#16a37a" stroke-width="3.5"/>`;
+
+document.getElementById('ink').innerHTML = `<defs>${svgDefs}</defs>` +
+  `<g>${LIST}</g>` +
+  `<g class="her">${SEL}</g>${LIST_TOP}` +
+  `<g class="gen">${GEN}</g>` +
+  `<g class="her">${HER}</g>`;
+
+/* ---------- state and scaling ---------- */
+function state() { document.body.classList.toggle('hero', location.hash === '#hero'); }
+function fit() {
+  const s = Math.min(innerWidth / 1920, innerHeight / 1080);
+  const st = document.getElementById('stage');
+  st.style.transform = `translate(${(innerWidth - 1920 * s) / 2}px,${(innerHeight - 1080 * s) / 2}px) scale(${s})`;
+}
+addEventListener('hashchange', state);
+addEventListener('resize', fit);
+addEventListener('keydown', (e) => { if (e.key === 'h' || e.key === 'H') location.hash = location.hash === '#hero' ? '' : '#hero'; });
+state(); fit();
+</script>
+</body>
+</html>

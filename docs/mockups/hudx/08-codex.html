@@ -1,0 +1,538 @@
+<!DOCTYPE html>
+<!--
+  08 Codex. The HUD is a book.
+  General: a short bound spine of dark tooled leather (raised bands, gilt double rules, a silk headband)
+  stands at the top-left. Each hero hangs from it as a silk bookmark ribbon in her colour that runs under a
+  small deckled paper tab: head portrait, level in her pad tier's ink, mana as a running stitch of blue
+  thread. A waiting talent is a gold-leaf corner on her tab. Hotkeys F1 to F6 are tooled in gilt on the spine.
+  Top right: three paper slips (gold, Ward, wave). Bottom centre: a paper bookmark rising from the screen
+  edge holds Start wave and the speed; beside it four thumb-index tabs (a leather half-moon with a gilt key
+  letter) reach the Tavern, Armoury, Portal and Builder.
+  Hero (#hero): the book opens. A paper leaf comes out of the spine, an illustrated entry: Kaede in ink and
+  wash (a luminance map to sepia ink, multiplied onto the paper, with a faint tint of her own colours), her
+  stats as a ledger with dotted leaders, damage against armour, six item plates (empty ones blind-embossed),
+  talents as margin notes at levels 1, 4, 8, 12 (the waiting one a gold-leaf roundel), and her orders as
+  index tabs under the leaf. The ribbons run on under the leaf and come out at its fore-edge as small tabs.
+  Textures (paper fibres, foxing, leather grain, gold leaf) are drawn at load on canvas; deckled edges are an
+  SVG displacement filter. H toggles the state.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Riftward HUD 08 Codex</title>
+<style>
+@font-face { font-family: 'Barlow'; font-weight: 500; src: url(kit/fonts/barlow-latin-500-normal.woff2) format('woff2'); }
+@font-face { font-family: 'Barlow'; font-weight: 600; src: url(kit/fonts/barlow-latin-600-normal.woff2) format('woff2'); }
+@font-face { font-family: 'Barlow'; font-weight: 700; src: url(kit/fonts/barlow-latin-700-normal.woff2) format('woff2'); }
+@font-face { font-family: 'Barlow Condensed'; font-weight: 600; src: url(kit/fonts/barlow-condensed-latin-600-normal.woff2) format('woff2'); }
+
+:root {
+  --ink: #22170e;
+  --ink2: #45352a;
+  --pencil: #36322e;
+  --blue-ink: #183270;
+  --green-ink: #10321b;
+  --red-ink: #661510;
+  --gilt: #dcbb70;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { width: 100%; height: 100%; background: #000; overflow: hidden; }
+body { font-family: 'Barlow', sans-serif; font-weight: 500; font-variant-numeric: tabular-nums; color: var(--ink); }
+#stage { position: absolute; left: 50%; top: 50%; width: 1920px; height: 1080px; overflow: hidden;
+  background: url(kit/bg/prep.webp) center / cover no-repeat; }
+body.hero #stage { background-image: url(kit/bg/hero.webp); }
+.toggle { position: absolute; top: 4px; left: 50%; transform: translateX(-50%); font: 500 11px Barlow, sans-serif; color: #a0a0a0; opacity: .7; z-index: 50; }
+
+.f44 { font-size: 44px; line-height: 1; }
+.f30 { font-size: 30px; line-height: 1; }
+.f23 { font-size: 23px; line-height: 1.1; }
+.f19 { font-size: 19px; line-height: 1.2; }
+.f16 { font-size: 16px; line-height: 1.25; }
+.cond { font-family: 'Barlow Condensed', sans-serif; font-weight: 600; }
+.w6 { font-weight: 600; } .w7 { font-weight: 700; }
+.ab { position: absolute; }
+svg.ic { width: 1em; height: 1em; fill: currentColor; vertical-align: -0.14em; }
+
+/* ---------- paper: .sheet carries the texture and the deckled edge, text sits beside it ---------- */
+.paper { position: absolute; }
+.sheet { position: absolute; inset: 0; filter: url(#deckle); }
+.sheet.soft { filter: url(#deckleSoft); }
+.sheet > .shape { position: absolute; inset: 0; background-color: #ecdcbb;
+  box-shadow: inset 0 0 16px rgba(150, 100, 40, .30), inset 0 0 2px rgba(110, 70, 30, .45); }
+.sheet > .shape::after { content: ''; position: absolute; inset: 0; border-radius: inherit;
+  background: linear-gradient(112deg, rgba(255,250,235,.16) 0%, rgba(255,250,235,0) 38%, rgba(120,80,30,0) 62%, rgba(120,80,30,.12) 100%); }
+.row .shape, .mini .shape, .slip .shape, .thumb .shape, #mark .shape { box-shadow: inset 0 0 8px rgba(150,100,40,.22), inset 0 0 2px rgba(110,70,30,.45); }
+.row .shape::after, .mini .shape::after, .slip .shape::after, .thumb .shape::after, #mark .shape::after {
+  background: linear-gradient(112deg, rgba(255,250,235,.18) 0%, rgba(255,250,235,0) 40%, rgba(120,80,30,0) 70%, rgba(120,80,30,.07) 100%); }
+
+/* ---------- spine ---------- */
+#spine { position: absolute; left: 14px; top: 12px; width: 56px; height: 568px; z-index: 6;
+  filter: drop-shadow(4px 6px 6px rgba(0,0,0,.55)) drop-shadow(0 0 1px rgba(0,0,0,.9)); }
+#spine .hide { position: absolute; inset: 0; border-radius: 10px 6px 6px 10px; background-color: #2a1a12; overflow: hidden; }
+#spine .round { position: absolute; inset: 0; border-radius: 10px 6px 6px 10px;
+  background: linear-gradient(90deg, rgba(0,0,0,.6) 0%, rgba(0,0,0,.12) 16%, rgba(255,215,170,.09) 40%, rgba(255,215,170,.05) 55%, rgba(0,0,0,.18) 80%, rgba(0,0,0,.65) 100%); }
+#spine .head { position: absolute; left: 4px; right: 4px; top: -3px; height: 6px; border-radius: 3px;
+  background: repeating-linear-gradient(90deg, #7d1a1c 0 3px, #d3b064 3px 5px), #7d1a1c;
+  box-shadow: inset 0 -2px 2px rgba(0,0,0,.5), inset 0 1px 0 rgba(255,255,255,.25); }
+#spine .head.tail { top: auto; bottom: -3px; }
+#spine .band { position: absolute; left: -2px; right: -2px; height: 9px; border-radius: 4px; background-color: #2c1b13;
+  box-shadow: 0 3px 3px rgba(0,0,0,.45), 0 -1px 1px rgba(0,0,0,.3); }
+#spine .band::after { content: ''; position: absolute; inset: 0; border-radius: inherit;
+  background: linear-gradient(180deg, rgba(255,220,180,.22) 0%, rgba(255,220,180,.06) 40%, rgba(0,0,0,.2) 70%, rgba(0,0,0,.55) 100%),
+              linear-gradient(90deg, rgba(0,0,0,.6), rgba(0,0,0,0) 20%, rgba(0,0,0,0) 80%, rgba(0,0,0,.6)); }
+#spine .gilt2 { position: absolute; left: 8px; right: 8px; height: 4px; border-top: 1px solid rgba(220,187,112,.75); border-bottom: 1px solid rgba(220,187,112,.45);
+  filter: drop-shadow(0 1px 0 rgba(0,0,0,.6)); }
+#spine .blind { position: absolute; top: 14px; bottom: 14px; width: 2px; border-left: 1px solid rgba(0,0,0,.45); border-right: 1px solid rgba(255,210,170,.07); }
+#spine .fk { position: absolute; left: 0; right: 0; text-align: center; color: var(--gilt);
+  text-shadow: 0 1px 0 rgba(0,0,0,.8), 0 -1px 0 rgba(255,235,190,.12), 0 0 5px rgba(240,200,120,.18); }
+
+/* ---------- ribbons + tabs ---------- */
+.row { position: absolute; left: 68px; height: 74px; z-index: 5; }
+.ribbon { position: absolute; left: 0; top: 26px; height: 22px; width: 202px;
+  background:
+    repeating-linear-gradient(90deg, rgba(255,255,255,.06) 0 1px, rgba(0,0,0,.06) 1px 2px),
+    linear-gradient(180deg, rgba(0,0,0,.55) 0%, rgba(255,255,255,.30) 20%, rgba(255,255,255,.06) 42%, rgba(0,0,0,.06) 66%, rgba(0,0,0,.6) 100%),
+    var(--c);
+  clip-path: polygon(0 0, 100% 0, calc(100% - 11px) 50%, 100% 100%, 0 100%);
+  filter: drop-shadow(0 2px 2px rgba(0,0,0,.55)); }
+.row .tab { position: absolute; left: 38px; top: 0; width: 140px; height: 74px; filter: drop-shadow(1px 3px 3px rgba(0,0,0,.5)); }
+.tab .por { position: absolute; left: 8px; top: 7px; width: 50px; height: 60px; overflow: hidden; border-radius: 1px; background: #2b2620;
+  box-shadow: 0 0 0 1px rgba(34,23,14,.85), 0 0 0 3px rgba(240,228,200,.55), 0 0 0 4px rgba(34,23,14,.30); }
+.tab .por img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 8%; display: block; transform: scale(1.12); transform-origin: 50% 20%; }
+.tab .nm { position: absolute; left: 68px; top: 8px; color: var(--ink2); }
+.tab .lv { position: absolute; left: 68px; top: 29px; }
+.tab .lv small { font: 600 16px Barlow; color: var(--ink2); margin-right: 4px; }
+.tab .stitch { position: absolute; left: 67px; top: 60px; width: 64px; height: 8px; }
+.gleaf { position: absolute; right: -2px; top: -2px; width: 30px; height: 30px; filter: url(#deckleSoft) drop-shadow(-1px 1px 1px rgba(80,50,10,.5)); }
+.gleaf i { position: absolute; inset: 0; background-size: cover; clip-path: polygon(0 0, 100% 0, 100% 100%); }
+
+/* ---------- top right slips ---------- */
+#slips { position: absolute; right: 18px; top: 14px; width: 420px; height: 130px; z-index: 5; }
+.slip { filter: drop-shadow(1px 4px 4px rgba(0,0,0,.5)); }
+.lab { color: var(--ink2); }
+
+/* ---------- bottom: bookmark and thumb-index tabs ---------- */
+#mark { position: absolute; left: 846px; top: 934px; width: 236px; height: 160px; z-index: 5;
+  filter: drop-shadow(0 -2px 6px rgba(0,0,0,.45)) drop-shadow(0 0 1px rgba(0,0,0,.5)); }
+#mark .shape { clip-path: polygon(0 18px, 50% 0, 100% 18px, 100% 100%, 0 100%); }
+.kcap { display: inline-block; min-width: 26px; padding: 1px 6px 0; text-align: center; border: 1.5px solid rgba(34,23,14,.7); border-radius: 4px;
+  color: var(--ink); background: rgba(255,250,235,.35); box-shadow: 0 1px 0 rgba(34,23,14,.3); }
+.thumb { position: absolute; top: 1006px; width: 76px; height: 90px; z-index: 5; filter: drop-shadow(0 -1px 4px rgba(0,0,0,.45)) drop-shadow(0 0 1px rgba(0,0,0,.5)); }
+.thumb .shape { border-radius: 9px 9px 0 0; }
+.thumb .moon { position: absolute; left: 50%; top: 0; width: 34px; height: 24px; margin-left: -17px; border-radius: 0 0 17px 17px; overflow: hidden;
+  background-color: #2a1a12; box-shadow: inset 0 3px 4px rgba(0,0,0,.7), 0 1px 0 rgba(255,250,235,.5); text-align: center; color: var(--gilt);
+  text-shadow: 0 1px 0 rgba(0,0,0,.8); line-height: 22px; }
+.thumb .tn { position: absolute; left: 0; right: 0; top: 30px; text-align: center; color: var(--ink); }
+.thumb .ts { position: absolute; left: 0; right: 0; top: 50px; text-align: center; color: var(--ink2); }
+
+/* ---------- hero leaf ---------- */
+#leaf { position: absolute; left: 134px; top: 14px; width: 600px; height: 790px; z-index: 4; display: none; }
+body.hero #leaf { display: block; }
+body.hero #slips, body.hero #mark, body.hero .thumb, body.hero .row { display: none; }
+#leaf .stack { position: absolute; }
+#leaf .stack .shape { background-color: #ddcda9; box-shadow: inset 0 0 6px rgba(110,70,30,.45); }
+#leaf .page { position: absolute; inset: 0; filter: drop-shadow(5px 9px 10px rgba(0,0,0,.55)) drop-shadow(0 0 1px rgba(40,25,10,.6)); }
+#leaf .content { position: absolute; inset: 0; isolation: isolate; overflow: hidden; }
+.gutter { position: absolute; left: 0; top: 0; bottom: 0; width: 80px;
+  background: linear-gradient(90deg, rgba(60,36,14,.45) 0%, rgba(90,58,26,.16) 28%, rgba(255,250,235,.0) 60%); mix-blend-mode: multiply; }
+.gutterhi { position: absolute; left: 30px; top: 0; bottom: 0; width: 26px; background: linear-gradient(90deg, rgba(255,250,235,0), rgba(255,250,235,.22), rgba(255,250,235,0)); }
+.curl { position: absolute; right: 0; bottom: 0; width: 240px; height: 170px;
+  background: radial-gradient(120% 120% at 100% 100%, rgba(90,58,24,.22) 0%, rgba(90,58,24,.06) 40%, rgba(0,0,0,0) 70%); mix-blend-mode: multiply; }
+.art { position: absolute; left: 280px; top: 8px; width: 352px; height: 514px;
+  -webkit-mask-image: linear-gradient(180deg, #000 60%, rgba(0,0,0,.55) 78%, transparent 97%), linear-gradient(90deg, transparent 4%, #000 30%);
+  -webkit-mask-composite: source-in; mask-composite: intersect; }
+.art img { position: absolute; left: 0; top: 0; width: 352px; height: 514px; }
+.art .ink { filter: url(#inkwash); mix-blend-mode: multiply; opacity: .93; }
+.art .tint { filter: saturate(.55) brightness(1.1); mix-blend-mode: multiply; opacity: .30; }
+.wash { position: absolute; left: 318px; top: 40px; width: 290px; height: 470px; border-radius: 48% 52% 44% 56% / 52% 40% 60% 48%;
+  background: radial-gradient(60% 55% at 55% 42%, rgba(60,115,88,.20), rgba(60,115,88,.08) 60%, rgba(0,0,0,0) 72%);
+  filter: url(#bleed); mix-blend-mode: multiply; }
+.ledger { position: absolute; left: 52px; width: 300px; }
+.ledger .ln { display: flex; align-items: baseline; height: 27px; }
+.ledger .ln .k { color: var(--ink2); white-space: nowrap; }
+.ledger .ln .dots { flex: 1; margin: 0 6px; border-bottom: 2px dotted rgba(70,53,40,.38); transform: translateY(-4px); }
+.ledger .ln .v { color: var(--ink); white-space: nowrap; }
+.ledger .ln .v em { font-style: normal; color: var(--green-ink); font-weight: 600; }
+.hline { position: absolute; height: 0; border-top: 1px solid rgba(60,40,22,.36); }
+.plate { position: absolute; width: 46px; height: 46px; border-radius: 3px; }
+.plate.full { box-shadow: 0 0 0 1px rgba(34,23,14,.85), 0 0 0 3px rgba(240,228,200,.7), 0 0 0 4px rgba(34,23,14,.3), 1px 2px 4px 4px rgba(90,60,25,.16); overflow: hidden; }
+.plate.full img { width: 100%; height: 100%; display: block; }
+.plate.empty { box-shadow: inset 1px 2px 3px rgba(90,60,28,.40), inset -1px -1px 1px rgba(255,252,240,.7); background: rgba(150,110,60,.06); }
+.note { position: absolute; left: 350px; width: 244px; }
+.note .lvn { position: absolute; left: 0; top: 0; width: 30px; height: 30px; border-radius: 50%; text-align: center; line-height: 28px;
+  border: 1.5px solid rgba(34,23,14,.7); color: var(--ink); background: #ecdfc2; }
+.note .lvn.gold { border-color: #7a5514; background-size: cover; box-shadow: 0 1px 2px rgba(80,50,10,.5), inset 0 0 0 1px rgba(255,240,190,.5); color: #2a1a06; }
+.note .tt { position: absolute; left: 42px; top: 3px; right: 0; }
+.note .ds { position: absolute; left: 42px; top: 28px; right: 0; color: var(--ink2); }
+.note.lock .lvn { border-style: dashed; color: var(--ink2); border-color: rgba(70,53,40,.55); }
+.note.lock .tt { color: var(--ink2); }
+#orders { position: absolute; left: 4px; top: 764px; width: 610px; height: 76px; }
+.ord { position: absolute; top: 0; height: 72px; filter: drop-shadow(1px 3px 4px rgba(0,0,0,.5)); }
+.ord .shape { background-color: #e2d2b0 !important; border-radius: 0 0 8px 8px; box-shadow: inset 0 26px 14px -10px rgba(60,38,14,.55), inset 0 0 8px rgba(120,80,30,.3) !important; }
+.ord .t { position: absolute; left: 0; right: 0; justify-content: center; top: 36px; display: flex; align-items: center; gap: 7px; color: var(--ink); white-space: nowrap; }
+.ord .k { position: absolute; left: 14px; top: 70px; color: var(--ink2); white-space: nowrap; }
+.mini { position: absolute; left: 66px; z-index: 5; width: 72px; height: 72px; display: none; }
+body.hero .mini { display: block; }
+.mini .ribbon { left: 0; width: 84px; top: 26px; height: 18px; }
+.mini .tab { position: absolute; left: 8px; top: 0; width: 58px; height: 74px; filter: drop-shadow(1px 3px 3px rgba(0,0,0,.5)); }
+.mini .por { left: 7px; top: 6px; width: 44px; height: 44px; }
+.mini .lvd { position: absolute; left: 7px; top: 51px; }
+.mini .stitch { position: absolute; left: 22px; top: 60px; width: 30px; height: 8px; }
+.mini.sel .tab { left: 16px; }
+.mini.sel .ribbon { width: 92px; }
+.mini.sel .por { box-shadow: 0 0 0 1.5px rgba(34,23,14,.95), 0 0 0 3px rgba(240,228,200,.7), 0 0 0 4.5px var(--c); }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <filter id="deckle" color-interpolation-filters="sRGB" x="-4%" y="-4%" width="108%" height="108%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.09" numOctaves="3" seed="7" result="n"/>
+      <feDisplacementMap in="SourceGraphic" in2="n" scale="6" xChannelSelector="R" yChannelSelector="G"/>
+    </filter>
+    <filter id="deckleSoft" color-interpolation-filters="sRGB" x="-6%" y="-6%" width="112%" height="112%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.14" numOctaves="2" seed="2" result="n"/>
+      <feDisplacementMap in="SourceGraphic" in2="n" scale="3.5" xChannelSelector="R" yChannelSelector="G"/>
+    </filter>
+    <filter id="bleed" color-interpolation-filters="sRGB" x="-20%" y="-20%" width="140%" height="140%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.025" numOctaves="4" seed="11" result="n"/>
+      <feDisplacementMap in="SourceGraphic" in2="n" scale="60" xChannelSelector="R" yChannelSelector="B"/>
+    </filter>
+    <!-- ink and wash: luminance mapped from sepia-black ink to paper white -->
+    <filter id="inkwash" color-interpolation-filters="sRGB">
+      <feColorMatrix type="matrix" values="0.30 0.59 0.11 0 0  0.30 0.59 0.11 0 0  0.30 0.59 0.11 0 0  0 0 0 1 0"/>
+      <feComponentTransfer>
+        <feFuncR type="table" tableValues="0.10 0.36 0.78 0.98 1"/>
+        <feFuncG type="table" tableValues="0.075 0.29 0.70 0.95 1"/>
+        <feFuncB type="table" tableValues="0.05 0.22 0.60 0.90 1"/>
+      </feComponentTransfer>
+    </filter>
+    <symbol id="i-a-str" viewBox="0 0 24 24"><path fill="currentColor" d="M7.600 7.400a1.900 1.900 0 0 1 3.600-.6 1.900 1.900 0 0 1 3.600 0 1.900 1.900 0 0 1 3.600.6V14c0 4.300-2.700 7.500-6.700 7.500h-.9c-3.400 0-5.900-2.300-6.300-5.700l-.9-4.100a1.800 1.800 0 0 1 3.400-1.100zM8.200 13.800c1.600-.5 3.300-.3 4.700.8l.9-1.200c-1.900-1.400-4.100-1.700-6.200-1z"/></symbol>
+    <symbol id="i-a-agi" viewBox="0 0 24 24"><path fill="currentColor" d="M20.500 2.500C14 3 8.600 6.600 6.300 12.300l-1 2.600 1.800-.8L4 21.500l1.300.5 3.100-7.300 2.600-.3 1.200-1.800-1.900-.2 3.600-1.400 1.500-2.100-2.400.1 3.900-1.900c1.400-1.300 2.600-2.900 3.600-4.600z"/></symbol>
+    <symbol id="i-a-int" viewBox="0 0 24 24"><path fill="currentColor" fill-rule="evenodd" d="M12 5c4.600 0 8.300 3.200 10 7-1.700 3.800-5.400 7-10 7s-8.300-3.200-10-7c1.700-3.800 5.400-7 10-7zm0 2.800a4.200 4.200 0 1 0 0 8.400 4.200 4.200 0 0 0 0-8.400zm0 2.200a2 2 0 1 1 0 4 2 2 0 0 1 0-4z"/></symbol>
+    <symbol id="i-at-light" viewBox="0 0 24 24"><path fill="currentColor" d="M19.500 2.500l-1 5.500-8 8-2.500-2.500 8-8zM6.800 12.700l4.500 4.500-1.300 1.300-1.200-1.200-3.300 3.300-1.300-1.300 3.300-3.300-1.200-1.200z"/></symbol>
+    <symbol id="i-ar-unarmored" viewBox="0 0 24 24"><path fill="currentColor" d="M8.500 3L4 5.500 2.500 10l3 1.300V21h13v-9.700l3-1.300L20 5.500 15.500 3c-.6 1.300-1.900 2.200-3.500 2.200S9.100 4.300 8.500 3z"/></symbol>
+    <symbol id="i-ar-light" viewBox="0 0 24 24"><path fill="currentColor" fill-rule="evenodd" d="M8 2.500L4 5v6l2 1v9h12v-9l2-1V5l-4-2.500L12 8zM11.200 10.500v1.400h1.600v-1.400zm0 3.300v1.400h1.600v-1.400zm0 3.300v1.400h1.600v-1.400z"/></symbol>
+    <symbol id="i-ar-heavy" viewBox="0 0 24 24"><path fill="currentColor" fill-rule="evenodd" d="M12 2c5 0 8 3.600 8 8.400V21h-5.500v-5.200h-5V21H4V10.400C4 5.600 7 2 12 2zM6.400 10v2.200h4.500V10zm6.700 0v2.200h4.500V10zM11.200 4.200v4.600h1.600V4.200z"/></symbol>
+    <symbol id="i-ar-spirit" viewBox="0 0 24 24"><path fill="currentColor" fill-rule="evenodd" d="M12 2.500c4.100 0 7 3.200 7 7.400V21l-2.300-1.800-2.300 1.800-2.400-1.800-2.400 1.800-2.300-1.800L5 21V9.900c0-4.200 2.900-7.400 7-7.400zM9.300 9a1.400 1.800 0 1 0 0 3.600 1.400 1.800 0 0 0 0-3.600zm5.400 0a1.400 1.800 0 1 0 0 3.600 1.400 1.800 0 0 0 0-3.600z"/></symbol>
+    <symbol id="i-ar-fortified" viewBox="0 0 24 24"><path fill="currentColor" fill-rule="evenodd" d="M4 3h3v2.500h2.500V3h5v2.500H17V3h3v6l-1.500 1.500V21h-13V10.500L4 9zm6 11.500V21h4v-6.500a2 2 0 0 0-4 0z"/></symbol>
+    <symbol id="i-elite" viewBox="0 0 24 24"><path fill="currentColor" d="M2 8l5 3.500L12 3l5 8.500L22 8l-2.500 11h-15zM5 20.500h14V22H5z"/></symbol>
+    <symbol id="i-train" viewBox="0 0 24 24"><path fill="currentColor" d="M12 2l8 8h-5v3H9v-3H4zM9 15h6v2.500H9zM9 19.500h6V22H9z"/></symbol>
+    <symbol id="i-focus" viewBox="0 0 24 24"><path fill="currentColor" fill-rule="evenodd" d="M12 3.500a8.500 8.500 0 1 1 0 17 8.500 8.500 0 0 1 0-17zm0 2a6.500 6.500 0 1 0 0 13 6.500 6.500 0 0 0 0-13zM11 1h2v6h-2zM11 17h2v6h-2zM1 11h6v2H1zM17 11h6v2h-6zM12 10a2 2 0 1 1 0 4 2 2 0 0 1 0-4z"/></symbol>
+    <symbol id="i-sell" viewBox="0 0 24 24"><path fill="currentColor" fill-rule="evenodd" d="M12.600 2.500H21v8.400L11.400 20.500a2 2 0 0 1-2.800 0L3.500 15.400a2 2 0 0 1 0-2.800zM17 5.200a1.800 1.800 0 1 0 0 3.600 1.800 1.800 0 0 0 0-3.600z"/></symbol>
+    <symbol id="i-arrow" viewBox="0 0 24 24"><path fill="currentColor" d="M3 10.800h13.200L11.400 6l1.700-1.700L20.800 12l-7.700 7.700-1.700-1.700 4.800-4.800H3z"/></symbol>
+    <symbol id="i-grip" viewBox="0 0 24 24"><path fill="currentColor" d="M5 7h14v2H5zM5 11h14v2H5zM5 15h14v2H5z"/></symbol>
+  </defs>
+</svg>
+
+<div id="stage">
+  <div class="toggle">H toggles state</div>
+
+  <!-- ===== the spine ===== -->
+  <div id="spine">
+    <div class="hide" id="leather"></div>
+    <div class="round"></div>
+    <div class="blind" style="left:7px"></div>
+    <div class="blind" style="right:7px"></div>
+    <div class="head"></div>
+    <div class="head tail"></div>
+    <div id="spineBands"></div>
+    <div class="fk f16 cond" style="top:532px">6/6</div>
+  </div>
+
+  <!-- rows (general) and fore-edge tabs (hero) are built in script -->
+  <div id="rows"></div>
+
+  <!-- ===== top right slips ===== -->
+  <div id="slips">
+    <div class="paper slip" style="left:0; top:4px; width:118px; height:66px; transform: rotate(-1.4deg);">
+      <div class="sheet"><div class="shape" data-tex="2"></div></div>
+      <div class="ab f16 lab" style="left:16px; top:9px;">Gold</div>
+      <div class="ab f30 cond" style="left:16px; top:30px;">145</div>
+    </div>
+    <div class="paper slip" style="left:112px; top:2px; width:130px; height:66px; transform: rotate(0.8deg);">
+      <div class="sheet"><div class="shape" data-tex="3"></div></div>
+      <div class="ab f16 lab" style="left:16px; top:9px;">Ward</div>
+      <div class="ab cond" style="left:16px; top:30px;"><span class="f30">18</span><span class="f19" style="color:var(--ink2)"> / 20</span></div>
+    </div>
+    <div class="paper slip" style="left:238px; top:0; width:182px; height:110px; transform: rotate(-0.6deg);">
+      <div class="sheet"><div class="shape" data-tex="4"></div></div>
+      <div class="ab f16 lab" style="left:18px; top:9px;">Wave</div>
+      <div class="ab cond" style="left:18px; top:30px;"><span class="f44">5</span><span class="f19" style="color:var(--ink2)"> / 25</span></div>
+      <div class="ab f16 w6" style="left:86px; top:31px; color:var(--red-ink);"><svg class="ic"><use href="#i-elite"/></svg> Elite</div>
+      <div class="ab f16" style="left:86px; top:51px; color:var(--ink2);">Rift Knight</div>
+      <div class="ab f16" style="left:18px; top:82px; color:var(--ink2);">Then 6, 7 · boss at 10</div>
+    </div>
+  </div>
+
+  <!-- ===== bottom: thumb-index tabs + bookmark ===== -->
+  <div id="thumbs"></div>
+  <div id="mark" class="paper">
+    <div class="sheet"><div class="shape" data-tex="5"></div></div>
+    <svg class="ab" style="left:0; top:0; width:236px; height:160px" viewBox="0 0 236 160">
+      <path d="M10 25 L118 9 L226 25 L226 170 M10 170 L10 25" fill="none" stroke="rgba(34,23,14,.5)" stroke-width="1"/>
+      <path d="M14 28.5 L118 13.2 L222 28.5" fill="none" stroke="rgba(34,23,14,.3)" stroke-width="1"/>
+    </svg>
+    <div class="ab f23 w7" style="left:0; right:0; top:34px; text-align:center;">Start wave 5</div>
+    <div class="ab f16" style="left:0; right:0; top:63px; text-align:center; color:var(--ink2);">1 elite, 22 regular</div>
+    <div class="ab" style="left:24px; top:98px;"><span class="kcap f16 w6">Space</span></div>
+    <div class="ab f19 cond" style="left:112px; top:99px; display:flex; gap:12px;">
+      <span style="position:relative; color:var(--ink);">1x<svg style="position:absolute; left:-8px; top:-5px; width:34px; height:32px; overflow:visible" viewBox="0 0 34 32"><path d="M17 2 C 29 1, 33 10, 31 18 C 29 28, 12 31, 5 25 C -1 19, 3 6, 15 3" fill="none" stroke="#22170e" stroke-width="1.6" stroke-linecap="round"/></svg></span>
+      <span style="color:var(--ink2)">2x</span>
+      <span style="color:var(--ink2)">3x</span>
+    </div>
+  </div>
+
+  <!-- ===== the leaf (hero state) ===== -->
+  <div id="leaf">
+    <div class="stack paper" style="left:8px; top:12px; right:-8px; bottom:-8px;"><div class="sheet"><div class="shape" data-tex="6"></div></div></div>
+    <div class="stack paper" style="left:4px; top:6px; right:-4px; bottom:-4px;"><div class="sheet soft"><div class="shape" data-tex="3"></div></div></div>
+    <div id="orders"></div>
+    <div class="page">
+      <div class="paper" style="inset:0"><div class="sheet"><div class="shape" data-tex="1"></div></div></div>
+      <div class="content">
+        <div class="wash"></div>
+        <div class="art"><img class="ink" src="kit/heroes/kaede.webp" alt=""><img class="tint" src="kit/heroes/kaede.webp" alt=""></div>
+        <div class="gutter"></div>
+        <div class="gutterhi"></div>
+        <div class="curl"></div>
+
+        <!-- header -->
+        <div class="ab f44 w7" style="left:52px; top:40px; color:var(--blue-ink);">Kaede Ashwind</div>
+        <div class="ab f19 w6" style="left:52px; top:94px; color:var(--ink2);">Blade Dancer</div>
+        <div class="ab f16" style="left:52px; top:120px; color:var(--ink2); display:flex; gap:14px;">
+          <span><svg class="ic"><use href="#i-a-agi"/></svg> Agility</span>
+          <span><svg class="ic"><use href="#i-at-light"/></svg> Light attack</span>
+          <span class="w6" style="color:var(--blue-ink)">Rare</span>
+        </div>
+        <div class="ab" style="left:52px; top:156px; display:flex; align-items:baseline; gap:6px;">
+          <span class="f16 lab">Level</span><span class="f30 cond" style="color:var(--blue-ink)">6</span><span class="f16 lab">of 15</span>
+        </div>
+        <svg class="ab" style="left:158px; top:170px; width:190px; height:12px" viewBox="0 0 190 12">
+          <path d="M1 7 L189 6.5" stroke="rgba(60,40,22,.35)" stroke-width="1"/>
+          <path d="M2 6.6 C 30 5.6, 70 7.4, 114 6.2" stroke="#22170e" stroke-width="3.4" stroke-linecap="round" fill="none" opacity=".85"/>
+          <path d="M114 1.5 v10" stroke="rgba(60,40,22,.5)" stroke-width="1"/>
+        </svg>
+        <div class="ab f16" style="left:158px; top:184px; color:var(--ink2);">380 / 600 XP</div>
+
+        <!-- attributes -->
+        <div class="hline" style="left:52px; top:212px; width:300px;"></div>
+        <div class="ab" style="left:52px; top:220px; width:300px; display:flex; justify-content:space-between;">
+          <div><div class="f16 lab"><svg class="ic"><use href="#i-a-str"/></svg> Strength</div><div class="f30 cond" style="margin-top:4px">9</div></div>
+          <div style="position:relative"><div class="f16 w6"><svg class="ic"><use href="#i-a-agi"/></svg> Agility</div><div class="f30 cond" style="margin-top:4px">24</div>
+            <svg class="ab" style="left:-4px; top:50px; width:70px; height:8px" viewBox="0 0 70 8"><path d="M2 5 C 20 2, 45 6, 68 3" stroke="#22170e" stroke-width="2.2" fill="none" stroke-linecap="round"/></svg></div>
+          <div><div class="f16 lab"><svg class="ic"><use href="#i-a-int"/></svg> Intelligence</div><div class="f30 cond" style="margin-top:4px">8</div></div>
+        </div>
+
+        <!-- ledger -->
+        <div class="ledger" style="top:292px;">
+          <div class="ln f19"><span class="k">Damage</span><span class="dots"></span><span class="v w6">41 <em class="f16">+16 items</em></span></div>
+          <div class="ln f19"><span class="k">Attacks / s</span><span class="dots"></span><span class="v w6">1.32</span></div>
+          <div class="ln f19"><span class="k">Range</span><span class="dots"></span><span class="v w6">1.6</span></div>
+          <div class="ln f19"><span class="k">Crit</span><span class="dots"></span><span class="v w6">18% x1.8</span></div>
+          <div class="ln f19"><span class="k">Ability power</span><span class="dots"></span><span class="v w6">12</span></div>
+          <div class="ln f19"><span class="k">Stun power</span><span class="dots"></span><span class="v w6">4%</span></div>
+          <div class="ln f19"><span class="k">Mana / s</span><span class="dots"></span><span class="v w6">1.4</span></div>
+        </div>
+        <div class="ab" style="left:52px; top:488px; display:flex; align-items:baseline; gap:8px;">
+          <span class="f16 lab">Mana</span><span class="f19 w6">34 / 60</span>
+        </div>
+        <svg id="manaStitch" class="ab" style="left:160px; top:494px; width:192px; height:8px"></svg>
+
+        <!-- against armour -->
+        <div class="hline" style="left:52px; top:526px; width:300px;"></div>
+        <div class="ab f16 lab" style="left:52px; top:534px;">Damage against armour</div>
+        <div id="armour" class="ab" style="left:52px; top:558px; width:300px; display:flex; justify-content:space-between;"></div>
+
+        <!-- items -->
+        <div class="hline" style="left:52px; top:618px; width:300px;"></div>
+        <div class="ab f16 lab" style="left:52px; top:626px;">Items</div>
+        <div id="plates" class="ab" style="left:52px; top:650px;"></div>
+
+        <!-- active -->
+        <div class="hline" style="left:52px; top:712px; width:300px;"></div>
+        <div class="ab f16 lab" style="left:52px; top:720px;">Active</div>
+        <div class="ab f19 w6" style="left:52px; top:742px;">Wind Slash</div>
+        <div class="ab f16" style="left:166px; top:744px; color:var(--ink2)">5 s cooldown, 20 mana</div>
+
+        <!-- margin notes: talents -->
+        <div class="ab" style="left:367px; top:532px; height:194px; border-left:1px solid rgba(60,40,22,.4)"></div>
+        <div class="note" style="top:516px;"><div class="lvn f16 w6">1</div><div class="tt f19 w6">Bleeding Edge</div><div class="ds f16">Crits make the target bleed</div></div>
+        <div class="note" style="top:584px;"><div class="lvn gold f16 w7" id="goldRound">4</div><div class="tt f19 w7">Choose a talent</div><div class="ds f16">Flow State, Keen Edge or Afterimage</div></div>
+        <div class="note lock" style="top:668px;"><div class="lvn f16 w6">8</div><div class="tt f19 w6">At level 8</div></div>
+        <div class="note lock" style="top:712px;"><div class="lvn f16 w6">12</div><div class="tt f19 w6">At level 12</div></div>
+
+        <!-- pencil margin note -->
+        <div class="ab f16 w6" style="left:372px; top:754px; color:var(--pencil); transform: rotate(-1.5deg); transform-origin: 0 0;">Top damage this wave: 1,240</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const HEROES = [
+  { id: 'kaede', name: 'Kaede', lv: 6, mana: [34, 60], c: '#3fbf7f', talent: true },
+  { id: 'juno',  name: 'Juno',  lv: 3, mana: [20, 40], c: '#e0a83a' },
+  { id: 'lysa',  name: 'Lysa',  lv: 3, mana: [55, 90], c: '#5f84e6' },
+  { id: 'brann', name: 'Brann', lv: 4, mana: [10, 30], c: '#e3633f' },
+  { id: 'hilde', name: 'Hilde', lv: 3, mana: [18, 35], c: '#c94677' },
+  { id: 'orrin', name: 'Orrin', lv: 3, mana: [70, 80], c: '#9670e0' },
+];
+const TOP = 26, PITCH = 84, SPINE_TOP = 12;
+const tierInk = (lv) => lv >= 6 ? 'var(--blue-ink)' : 'var(--green-ink)';
+
+function rng(seed) { return () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed);
+  t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+
+function paperTex(w, h, seed, fox, base = '#ecdcbb') {
+  const c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d'); const r = rng(seed);
+  g.fillStyle = base; g.fillRect(0, 0, w, h);
+  for (let i = 0; i < 80; i++) { // mottling, warm
+    const x = r() * w, y = r() * h, rad = 30 + r() * 220; const gr = g.createRadialGradient(x, y, 0, x, y, rad); const dark = r() < .5;
+    const col = dark ? '185,135,70' : '255,248,226';
+    gr.addColorStop(0, `rgba(${col},${dark ? 0.07 : 0.12})`); gr.addColorStop(1, `rgba(${col},0)`);
+    g.fillStyle = gr; g.fillRect(x - rad, y - rad, rad * 2, rad * 2);
+  }
+  for (let i = 0; i < w * h / 170; i++) { // fibres: mostly pale, a few dark
+    const x = r() * w, y = r() * h, len = 3 + r() * 16, a = r() * Math.PI * 2; const dark = r() < .18;
+    g.strokeStyle = dark ? `rgba(140,100,55,${0.04 + r() * 0.07})` : `rgba(255,249,230,${0.18 + r() * 0.3})`;
+    g.lineWidth = 0.3 + r() * 0.5; g.beginPath(); g.moveTo(x, y);
+    g.quadraticCurveTo(x + Math.cos(a + .5) * len * .5 + (r() - .5) * 4, y + Math.sin(a + .5) * len * .5 + (r() - .5) * 4, x + Math.cos(a) * len, y + Math.sin(a) * len); g.stroke();
+  }
+  const id = g.getImageData(0, 0, w, h); const d = id.data; // warm grain
+  for (let i = 0; i < d.length; i += 4) { const n = (r() - .5) * 13; d[i] += n; d[i + 1] += n * .94; d[i + 2] += n * .8; }
+  g.putImageData(id, 0, 0);
+  for (let i = 0; i < fox; i++) { // foxing
+    const x = r() * w, y = r() * h, rad = 1.5 + r() * 6; const gr = g.createRadialGradient(x, y, 0, x, y, rad);
+    gr.addColorStop(0, 'rgba(150,88,30,0.12)'); gr.addColorStop(.6, 'rgba(160,100,40,0.05)'); gr.addColorStop(1, 'rgba(160,100,40,0)');
+    g.fillStyle = gr; g.beginPath(); g.arc(x, y, rad, 0, 7); g.fill();
+  }
+  return c.toDataURL();
+}
+
+function leatherTex(w, h, seed) {
+  const c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d'); const r = rng(seed);
+  g.fillStyle = '#2e1c13'; g.fillRect(0, 0, w, h);
+  for (let i = 0; i < 40; i++) { const x = r() * w, y = r() * h, rad = 20 + r() * 80; const gr = g.createRadialGradient(x, y, 0, x, y, rad);
+    const lc = r() < .5 ? '95,52,30' : '10,5,3'; gr.addColorStop(0, `rgba(${lc},0.28)`); gr.addColorStop(1, `rgba(${lc},0)`); g.fillStyle = gr; g.fillRect(x - rad, y - rad, rad * 2, rad * 2); }
+  for (let i = 0; i < w * h / 8; i++) { // pebble grain
+    const x = r() * w, y = r() * h, rx = .8 + r() * 1.8, ry = .8 + r() * 1.8;
+    g.fillStyle = `rgba(0,0,0,${0.12 + r() * 0.18})`; g.beginPath(); g.ellipse(x, y + .7, rx, ry, r() * 3, 0, 7); g.fill();
+    g.fillStyle = `rgba(160,110,75,${0.05 + r() * 0.08})`; g.beginPath(); g.ellipse(x - .3, y - .4, rx * .55, ry * .55, 0, 0, 7); g.fill();
+  }
+  for (let i = 0; i < 22; i++) { // creases
+    const x = r() * w, y = r() * h; g.strokeStyle = 'rgba(0,0,0,0.3)'; g.lineWidth = .6; g.beginPath(); g.moveTo(x, y);
+    g.bezierCurveTo(x + (r() - .5) * 20, y + r() * 10, x + (r() - .5) * 30, y + r() * 20, x + (r() - .5) * 30, y + 10 + r() * 30); g.stroke(); }
+  return c.toDataURL();
+}
+
+function goldTex(w, h, seed) {
+  const c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d'); const r = rng(seed);
+  const lg = g.createLinearGradient(0, 0, w, h); lg.addColorStop(0, '#f8e09a'); lg.addColorStop(.35, '#c99a3c'); lg.addColorStop(.6, '#f3d27e'); lg.addColorStop(1, '#a87a26');
+  g.fillStyle = lg; g.fillRect(0, 0, w, h);
+  for (let i = 0; i < 110; i++) { // crinkled leaf facets
+    const x = r() * w, y = r() * h, s = 3 + r() * 9; g.fillStyle = r() < .5 ? `rgba(255,246,205,${.1 + r() * .3})` : `rgba(110,70,15,${.1 + r() * .22})`;
+    g.beginPath(); g.moveTo(x, y); g.lineTo(x + s, y + (r() - .5) * s); g.lineTo(x + (r() - .5) * s, y + s); g.fill(); }
+  g.strokeStyle = 'rgba(90,55,10,.35)'; g.lineWidth = .6;
+  for (let i = 0; i < 14; i++) { const x = r() * w, y = r() * h; g.beginPath(); g.moveTo(x, y); g.lineTo(x + (r() - .5) * 18, y + (r() - .5) * 18); g.lineTo(x + (r() - .5) * 26, y + (r() - .5) * 26); g.stroke(); }
+  return c.toDataURL();
+}
+
+function stitchSVG(svg, w, frac, color) {
+  // a running stitch: thread where mana is, empty needle holes for the rest
+  const step = 8, n = Math.floor(w / step); let s = '';
+  for (let i = 0; i < n; i++) {
+    const x = i * step + 1.5; const on = (i + .5) / n <= frac;
+    if (on) s += `<path d="M${x} 5 L${x + 5.2} 4.4" stroke="rgba(30,20,10,.35)" stroke-width="4.2" stroke-linecap="round"/>` +
+      `<path d="M${x} 4.1 L${x + 5.2} 3.5" stroke="${color}" stroke-width="3.4" stroke-linecap="round"/>` +
+      `<path d="M${x + .8} 3 L${x + 4} 2.7" stroke="rgba(255,255,255,.55)" stroke-width="1" stroke-linecap="round"/>`;
+    else s += `<circle cx="${x}" cy="4.3" r="1.1" fill="rgba(60,40,22,.55)"/><circle cx="${x + 5.2}" cy="3.8" r="1.1" fill="rgba(60,40,22,.55)"/>`;
+  }
+  svg.setAttribute('viewBox', `0 0 ${w} 8`); svg.innerHTML = s;
+}
+
+function build() {
+  const tex = {}; [1, 2, 3, 4, 5, 6].forEach((k) => { tex[k] = paperTex(k === 1 || k === 6 ? 680 : 420, k === 1 || k === 6 ? 900 : 260, 100 + k * 17, k === 1 ? 24 : 5, k === 1 || k === 6 ? '#ecdcbb' : '#e8d7b3'); });
+  const shapeTex = (el, k, i = 0) => { el.style.backgroundImage = `url(${tex[k]})`; if (i) el.style.backgroundPosition = `${-i * 37}px ${-i * 23}px`; };
+  const gold = goldTex(64, 64, 4);
+  const leather = leatherTex(60, 580, 9);
+  document.getElementById('leather').style.backgroundImage = `url(${leather})`;
+
+  // spine: raised bands between heroes, gilt double rules beside each band, hotkeys tooled in gilt
+  let sh = '';
+  for (let i = 0; i <= 6; i++) {
+    const y = TOP + i * PITCH - SPINE_TOP - 4;
+    sh += `<div class="band" style="top:${y - 4}px; background-image:url(${leather}); background-position:0 ${-y}px"></div>`;
+    if (i > 0) sh += `<div class="gilt2" style="top:${y - 12}px"></div>`;
+    if (i < 6) sh += `<div class="gilt2" style="top:${y + 9}px"></div>`;
+    if (i < 6) sh += `<div class="fk f16 cond" style="top:${y + 31}px">F${i + 1}</div>`;
+  }
+  document.getElementById('spineBands').innerHTML = sh;
+
+  // hero rows and their fore-edge twins
+  let h = '';
+  HEROES.forEach((hr, i) => {
+    const y = TOP + i * PITCH + 4;
+    const tabSheet = `<div class="sheet soft"><div class="shape" data-tex="${2 + (i % 4)}" data-i="${i + 1}"></div></div>`;
+    const tilt = [-1.1, .7, -.4, .9, -.8, .5][i];
+    h += `<div class="row" style="top:${y}px; --c:${hr.c}">
+      <div class="ribbon"></div>
+      <div class="tab paper" style="transform: rotate(${tilt}deg)">${tabSheet}
+        <div class="por"><img src="kit/heroes/${hr.id}-head.webp" alt=""></div>
+        <div class="nm f16 w6">${hr.name}</div>
+        <div class="lv"><small>Lv</small><span class="f30 cond" style="color:${tierInk(hr.lv)}">${hr.lv}</span></div>
+        <svg class="stitch" data-frac="${hr.mana[0] / hr.mana[1]}" data-w="64"></svg>
+        ${hr.talent ? `<div class="gleaf"><i style="background-image:url(${gold})"></i></div>` : ''}
+      </div></div>`;
+    h += `<div class="mini ${i === 0 ? 'sel' : ''}" style="top:${y + 4}px; --c:${hr.c}">
+      <div class="ribbon"></div>
+      <div class="tab paper">${tabSheet}
+        <div class="por"><img src="kit/heroes/${hr.id}-head.webp" alt=""></div>
+        <div class="lvd f19 cond" style="color:${tierInk(hr.lv)}">${hr.lv}</div>
+        <svg class="stitch" data-frac="${hr.mana[0] / hr.mana[1]}" data-w="30"></svg>
+        ${hr.talent ? `<div class="gleaf" style="width:22px;height:22px"><i style="background-image:url(${gold})"></i></div>` : ''}
+      </div></div>`;
+  });
+  document.getElementById('rows').innerHTML = h;
+
+  // thumb-index tabs
+  const keys = [['T', 'Tavern', '3 offers'], ['I', 'Armoury', '1 merge'], ['P', 'Portal', '2 / 5 signed'], ['B', 'Builder', 'idle']];
+  document.getElementById('thumbs').innerHTML = keys.map(([k, n, s], i) => `<div class="thumb paper" style="left:${502 + i * 84}px; width:${i === 2 ? 80 : 76}px">
+      <div class="sheet soft"><div class="shape" data-tex="${2 + i}" data-i="${i + 3}"></div></div>
+      <div class="moon f19 w7" style="background-image:url(${leather}); background-position:${-i * 9}px ${-i * 50}px">${k}</div>
+      <div class="tn f16 w6">${n}</div><div class="ts f16">${s}</div></div>`).join('');
+
+  // orders as index tabs under the leaf
+  const ords = [['', 'Train', 'L', '40 gold'], ['', 'Move', 'M', '10 gold'], ['', 'Bench', '', ''], ['', 'Sell', '', '+25'], ['', 'Focus', '', '']];
+  const widths = [156, 156, 88, 96, 86]; let ox = 0, oh = '';
+  ords.forEach(([ic, n, k, cost], i) => {
+    oh += `<div class="ord paper" style="left:${ox}px; width:${widths[i]}px"><div class="sheet soft"><div class="shape" data-tex="${3 + (i % 3)}" data-i="${i + 2}"></div></div>
+      <div class="t f19 w6">${n}${k ? `<span class="kcap f16 w6" style="min-width:22px; padding:0 4px">${k}</span>` : ''}${cost ? `<span class="f16" style="color:var(--ink2); font-weight:500">${cost}</span>` : ''}</div></div>`;
+    ox += widths[i] + 4;
+  });
+  document.getElementById('orders').innerHTML = oh;
+
+  document.querySelectorAll('.shape[data-tex]').forEach((el) => shapeTex(el, el.dataset.tex, +(el.dataset.i || 0)));
+  document.querySelectorAll('svg.stitch').forEach((s) => stitchSVG(s, +s.dataset.w, +s.dataset.frac, '#3567d0'));
+  stitchSVG(document.getElementById('manaStitch'), 192, 34 / 60, '#2f5fc4');
+  document.getElementById('goldRound').style.backgroundImage = `url(${gold})`;
+
+  const arm = [['unarmored', 'Unarmoured', 100], ['light', 'Light', 125], ['heavy', 'Heavy', 75], ['spirit', 'Spirit', 100], ['fortified', 'Fortified', 50]];
+  document.getElementById('armour').innerHTML = arm.map(([k, n, p]) => {
+    const col = p > 100 ? 'var(--green-ink)' : p < 100 ? 'var(--red-ink)' : 'var(--ink)';
+    return `<div style="text-align:center; width:56px" title="${n}"><svg class="ic" style="width:24px;height:24px;color:var(--ink2)"><use href="#i-ar-${k}"/></svg><div class="f19 w6" style="color:${col}; margin-top:2px">${p}%</div></div>`;
+  }).join('');
+
+  const items = ['whetstone', 'whetstone', 'hunting-gloves', null, null, null];
+  document.getElementById('plates').innerHTML = items.map((it, i) => `<div class="plate ${it ? 'full' : 'empty'}" style="left:${i * 51 + 2}px; top:0">${it ? `<img src="kit/items/${it}.webp" alt="">` : ''}</div>`).join('');
+}
+
+function fit() { const s = Math.min(innerWidth / 1920, innerHeight / 1080);
+  document.getElementById('stage').style.transform = `translate(-50%, -50%) scale(${s})`; }
+function state() { document.body.classList.toggle('hero', location.hash === '#hero'); }
+addEventListener('resize', fit); addEventListener('hashchange', state);
+addEventListener('keydown', (e) => { if (e.key === 'h' || e.key === 'H') location.hash = location.hash === '#hero' ? '' : 'hero'; });
+build(); state(); fit();
+</script>
+</body>
+</html>
