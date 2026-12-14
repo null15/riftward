@@ -1,6 +1,6 @@
 # Riftward
 
-An anime hero tower defense game for the desktop browser.
+A hero tower defense game for the desktop browser.
 
 Your towers are heroes. Hire them at the Tavern, have the Builder raise them
 on the field, then level them up, equip items and pick talents as the rift's
