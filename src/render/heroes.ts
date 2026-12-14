@@ -44,6 +44,13 @@ interface ModelEntry {
   cast: string;
   release: number;
   /**
+   * Optional combat-ready stance held between attacks (e.g. Juno aiming). After `rest` seconds
+   * with no attack or cast, the hero smoothly relaxes back to her calm `idle` clip. If `prop`
+   * names a weapon node in the file (e.g. `Revolver`), it is shown while drawn in combat and
+   * holstered back out of sight as her arm lowers to `idle`.
+   */
+  ready?: { clip: string; rest: number; prop?: string; muzzle?: string };
+  /**
    * A sword worn in a scabbard (Kaede). The file holds a `Blade` node (its steel
    * in `BladeSteel`) under a `BladeSheath` anchor on the hips, and a `BladeGrip` anchor in the right hand. Her first
    * attack draws it with the `draw` clip, a draw-cut whose cut lands `cut` seconds in; at `drawSwap` seconds the blade
@@ -64,13 +71,21 @@ const MODELS: Record<string, ModelEntry> = {
     release: 3.05,
     sword: { draw: 'Draw', drawSwap: 0.25, cut: 0.38, ready: 'Ready', sheathe: 'Sheathe', sheatheSwap: 0.55, rest: 2.5 },
   },
-  brann: { file: 'models/brann-v2.glb', idle: 'Idle', attack: 'Left_Slash', cast: 'Charged_Slash', release: 1.1 },
-  orrin: { file: 'models/orrin-v2.glb', idle: 'Idle', attack: 'mage_soell_cast', cast: 'Charged_Spell_Cast', release: 1.4 },
-  juno: { file: 'models/juno-v2.glb', idle: 'Idle', attack: 'Cowboy_Quick_Draw_Shooting', cast: 'Draw_and_Shoot_Left', release: 1.6 },
-  hilde: { file: 'models/hilde-v2.glb', idle: 'Idle', attack: 'Heavy_Hammer_Swing', cast: 'Axe_Spin_Attack', release: 1.2 },
-  lysa: { file: 'models/lysa-v2.glb', idle: 'Idle', attack: 'mage_soell_cast_1', cast: 'Charged_Spell_Cast', release: 1.4 },
-  ilyra: { file: 'models/ilyra-v2.glb', idle: 'Idle', attack: 'Thrust_Slash', cast: 'Charged_Spell_Cast_1', release: 2.2 },
-  aurel: { file: 'models/aurel-v2.glb', idle: 'Idle', attack: 'mage_soell_cast_2', cast: 'Charged_Upward_Slash', release: 1.6 },
+  brann: { file: 'models/brann-v2.glb', idle: 'Idle', attack: 'Attack1', attack2: 'Attack2', cast: 'Cast', release: 1.05 },
+  orrin: { file: 'models/orrin-v2.glb', idle: 'Idle', attack: 'Attack1', attack2: 'Attack2', cast: 'Cast', release: 1.25 },
+  juno: {
+    file: 'models/juno-v2.glb',
+    idle: 'Idle',
+    attack: 'Attack1',
+    attack2: 'Attack2',
+    cast: 'Cast',
+    release: 0.85,
+    ready: { clip: 'Ready', rest: 3, prop: 'Revolver', muzzle: 'RevolverMuzzle' },
+  },
+  hilde: { file: 'models/hilde-v2.glb', idle: 'Idle', attack: 'Attack1', attack2: 'Attack2', cast: 'Cast', release: 1.15 },
+  lysa: { file: 'models/lysa-v2.glb', idle: 'Idle', attack: 'Attack1', attack2: 'Attack2', cast: 'Cast', release: 1.45 },
+  ilyra: { file: 'models/ilyra-v2.glb', idle: 'Idle', attack: 'Attack1', attack2: 'Attack2', cast: 'Cast', release: 1.45 },
+  aurel: { file: 'models/aurel-v2.glb', idle: 'Idle', attack: 'Attack1', attack2: 'Attack2', cast: 'Cast', release: 1.2 },
 };
 
 /** The attack clip starts this far in (skipping the wind-up) and plays this fast, so the swing lands near the hit. */
@@ -102,11 +117,21 @@ export interface HeroVisual {
    * from now. Without a cast clip she swings instead.
    */
   cast(targetX: number, targetZ: number, lead: number): void;
+  /**
+   * World position of this hero's weapon muzzle aimed towards `(aimX, aimZ)`, if the model defines one
+   * (e.g. Juno's `RevolverMuzzle`). Returns `false` when none exists or while the model is still loading.
+   */
+  muzzle?(aimX: number, aimZ: number, out: Vector3): boolean;
   dispose(): void;
 }
 
 export interface HeroVisuals {
   create(defId: string, color: string, uid: number): HeroVisual;
+  /**
+   * World position of this hero's weapon muzzle aimed towards `(aimX, aimZ)`, if the model defines one
+   * (e.g. Juno's `RevolverMuzzle`). Returns `false` when none exists or while the model is still loading.
+   */
+  muzzle?(aimX: number, aimZ: number, out: Vector3): boolean;
   dispose(): void;
 }
 
@@ -309,7 +334,13 @@ export function createHeroVisuals(renderer: WebGLRenderer): HeroVisuals {
     let ready: AnimationAction | null = null;
     let sheathe: AnimationAction | null = null;
     let drawn = false;
-    /** Seconds since her last attack or cast: a drawn sword goes back after entry.sword.rest of them. */
+    /** Optional combat-only weapon prop shown while `alert` (e.g. Juno's revolver). */
+    let readyProp: Object3D | null = null;
+    /** Cached Ready-stance muzzle offset `(side, height, forward)` in world scale relative to `root.position`. */
+    let muzzleOffset: Vector3 | null = null;
+    /** True while an entry with `entry.ready` is in her combat stance; relaxes to `idle` after `entry.ready.rest` s. */
+    let alert = false;
+    /** Seconds since her last attack or cast: a drawn sword or ready stance relaxes after `rest` of them. */
     let quiet = 0;
     /** Facing as a rotation around Y. Zero faces the camera (+Z). */
     let yaw = 0.35;
@@ -367,6 +398,35 @@ export function createHeroVisuals(renderer: WebGLRenderer): HeroVisuals {
           else if (name === 'swing2') swing2 = action;
           else spell = action;
         }
+        if (entry.ready && !entry.sword) {
+          const readyClip = clip(entry.ready.clip);
+          if (readyClip) ready = mixer.clipAction(readyClip);
+          if (entry.ready.prop) {
+            readyProp = instance.getObjectByName(entry.ready.prop) ?? null;
+            if (readyProp) readyProp.visible = false;
+          }
+          if (entry.ready.muzzle && ready) {
+            const muzzleNode = instance.getObjectByName(entry.ready.muzzle);
+            if (muzzleNode) {
+              // Sample the exact barrel-tip offset in her Ready aim pose (model-space yaw = 0, facing +Z).
+              const prevTime = idle?.time ?? 0;
+              idle?.stop();
+              ready.reset().play();
+              mixer.update(0);
+              root.updateMatrixWorld(true);
+              const tip = new Vector3();
+              muzzleNode.getWorldPosition(tip);
+              muzzleOffset = root.worldToLocal(tip);
+              ready.stop();
+              if (idle) {
+                idle.reset().play();
+                idle.time = prevTime;
+                current = idle;
+                mixer.update(0);
+              }
+            }
+          }
+        }
         if (entry.sword) {
           blade = instance.getObjectByName('Blade') ?? null;
           steel = instance.getObjectByName('BladeSteel') ?? null;
@@ -403,9 +463,9 @@ export function createHeroVisuals(renderer: WebGLRenderer): HeroVisuals {
       if (previous && previous !== next) next.crossFadeFrom(previous, fade, false);
       current = next;
     }
-    /** Her rest pose: the idle, or with the sword drawn the low guard. */
+    /** Her rest pose: the idle, or with the sword drawn / combat alert the ready stance. */
     function toIdle(fade: number): void {
-      const rest = drawn && ready ? ready : idle;
+      const rest = (drawn || alert) && ready ? ready : idle;
       if (!rest) return;
       fadeTo(rest, fade, rest.time, 1);
     }
@@ -434,6 +494,18 @@ export function createHeroVisuals(renderer: WebGLRenderer): HeroVisuals {
           if (!drawn && draw && current === draw && draw.time >= sword.drawSwap) holdBlade(true);
           if (drawn && sheathe && current === sheathe && sheathe.time >= sword.sheatheSwap) holdBlade(false);
           if (drawn && sheathe && current === ready && quiet >= sword.rest) fadeTo(sheathe, 0.2, 0, 1);
+        } else if (entry?.ready && ready && idle) {
+          if (alert) {
+            quiet += dt;
+            if (current === ready && quiet >= entry.ready.rest) {
+              alert = false;
+              fadeTo(idle, 0.4, idle.time, 1);
+            }
+          } else if (readyProp?.visible) {
+            // Hide the drawn weapon right as her right hand lowers past her hip holster (~0.22s into the 0.4s blend).
+            quiet += dt;
+            if (quiet >= entry.ready.rest + 0.22) readyProp.visible = false;
+          }
         }
         let turn = goalYaw - yaw;
         turn = Math.atan2(Math.sin(turn), Math.cos(turn));
@@ -446,6 +518,10 @@ export function createHeroVisuals(renderer: WebGLRenderer): HeroVisuals {
         if (spell && current === spell) return;
         goalYaw = Math.atan2(targetX - root.position.x, targetZ - root.position.z);
         quiet = 0;
+        if (entry?.ready && ready) {
+          alert = true;
+          if (readyProp) readyProp.visible = true;
+        }
         if (!swing || !idle) return;
         if (draw) {
           // The draw-cut runs to its end; a sheathed sword is drawn with one.
@@ -468,6 +544,10 @@ export function createHeroVisuals(renderer: WebGLRenderer): HeroVisuals {
         const dz = targetZ - root.position.z;
         if (dx * dx + dz * dz > 0.01) goalYaw = Math.atan2(dx, dz);
         quiet = 0;
+        if (entry?.ready && ready) {
+          alert = true;
+          if (readyProp) readyProp.visible = true;
+        }
         if (draw && entry?.sword && !drawn) {
           // Sheathed, the cast is the draw-cut, timed like a cast clip so its cut meets the charge.
           const cut = entry.sword.cut;
@@ -485,6 +565,27 @@ export function createHeroVisuals(renderer: WebGLRenderer): HeroVisuals {
         const speed = Math.max(0.6, (release - start) / Math.max(0.05, lead));
         spellUntil = Math.min(spell.getClip().duration, release + CAST_TAIL);
         fadeTo(spell, 0.1, start, speed);
+      },
+
+      muzzle(aimX, aimZ, out) {
+        if (!muzzleOffset) return false;
+        let dx = aimX - root.position.x;
+        let dz = aimZ - root.position.z;
+        const len = Math.hypot(dx, dz);
+        if (len > 1e-3) {
+          dx /= len;
+          dz /= len;
+        } else {
+          dx = Math.sin(yaw);
+          dz = Math.cos(yaw);
+        }
+        // Rotate Ready-stance (side, height, forward) around Y to face (dx, dz): +Z -> (dx, dz), +X -> (dz, -dx).
+        out.set(
+          root.position.x + dx * muzzleOffset.z + dz * muzzleOffset.x,
+          root.position.y + muzzleOffset.y,
+          root.position.z + dz * muzzleOffset.z - dx * muzzleOffset.x,
+        );
+        return true;
       },
 
       dispose() {

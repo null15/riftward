@@ -285,8 +285,10 @@ export function createCombatView(ctx: CombatContext): CombatView {
     return color;
   };
   const fxOf = (defId: string): AttackFx => sim.heroDefs.get(defId)?.visual.fx ?? 'slash';
-  /** Her hands, at weapon height, reaching a little towards the aim. */
+  /** Her hands (or exact weapon muzzle, when the model has one), reaching towards the aim. */
   function handsOf(hero: HeroState, aimX: number, aimZ: number, out: Vector3): Vector3 {
+    const view = ctx.heroViews.get(hero.uid);
+    if (view?.muzzle?.(aimX, aimZ, out)) return out;
     const x = wx(hero.col + 0.5);
     const z = wz(hero.row + 0.5);
     let dx = aimX - x;
@@ -734,7 +736,11 @@ export function createCombatView(ctx: CombatContext): CombatView {
     d.age += dt;
     d.since = d.age - d.charge;
     if (!d.released) {
-      if (d.enemyId >= 0) aimAt(d.enemyId, d.aim);
+      if (d.enemyId >= 0) {
+        aimAt(d.enemyId, d.aim);
+        const hero = heroByUid(d.heroUid);
+        if (hero) handsOf(hero, d.aim.x, d.aim.z, d.hands);
+      }
       d.look.charge(effects, d, Math.min(1, d.age / d.charge), dt);
       if (d.age >= d.charge) releaseCast(d);
       return;
