@@ -14,3 +14,9 @@ docs/mockups/hud3/out/
 docs/mockups/hud4/out/
 .opengame/
 __pycache__/
+
+# Local asset work (raw downloads, bakes, scratch renders): too big for git.
+work/
+out/
+# Compiled from scripts/meshopt_simplify.cpp.
+scripts/meshopt_simplify
