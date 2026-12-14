@@ -266,9 +266,11 @@
 .hud .camp .cp-set .capl { height: 32px; flex: none; display: flex; align-items: center; gap: 10px; color: var(--ink-2); }
 .hud .camp .cp-set .box { padding: 6px 16px; flex: none; }
 .hud .camp .cp-set .box + .box { margin-top: 10px; }
-.hud .camp .cp-set .capl.ctl-h { margin-top: 12px; }
-.hud .camp .sl { height: 46px; display: grid; grid-template-columns: 110px 1fr 52px; align-items: center; gap: 18px; }
+.hud .camp .cp-set .capl.ctl-h { margin-top: 10px; }
+.hud .camp .sl { height: 41px; display: grid; grid-template-columns: 110px 1fr 58px; align-items: center; gap: 16px; }
 .hud .camp .sl .cbar { height: 8px; }
+.hud .camp .sl .cbar .tick { position: absolute; top: -3px; bottom: -3px; width: 2px; margin-left: -1px; border-radius: 1px; background: rgba(235, 228, 255, 0.38); pointer-events: none; }
+.hud .camp .sl .cbar .tick.legacy { background: rgba(235, 228, 255, 0.2); }
 .hud .camp .sl .thumb { position: absolute; top: 50%; width: 22px; height: 22px; margin: -11px 0 0 -11px; transform: rotate(45deg); border-radius: 3px; pointer-events: none;
   background: var(--face) 0 0 / 256px; box-shadow: 0 0 0 1px #000, inset 0 0 0 1px rgba(220, 215, 255, 0.45), inset 0 0 6px rgba(var(--accent-rgb), 0.5), 0 2px 5px rgba(0, 0, 0, 0.7); }
 .hud .camp .sl.drag .thumb, .hud .camp .sl:focus-within .thumb { box-shadow: 0 0 0 1px #000, inset 0 0 0 2px #f1ecff, 0 0 0 4px rgba(var(--accent-rgb), 0.5), 0 0 16px rgba(var(--accent-rgb), 0.8); }
@@ -277,7 +279,7 @@
 .hud .camp .sl.muted .cfill { --c: #6c6f88; }
 .hud .camp .sl.muted .v { color: var(--ink-3); }
 .hud .camp .vbub { position: absolute; top: -46px; transform: translateX(-50%); height: 32px; padding: 0 10px; display: grid; place-items: center; pointer-events: none; }
-.hud .camp .tg { width: 100%; height: 46px; display: flex; align-items: center; gap: 12px; text-align: left; }
+.hud .camp .tg { width: 100%; height: 42px; display: flex; align-items: center; gap: 12px; text-align: left; }
 .hud .camp .tg .st { margin-left: 12px; }
 .hud .camp .sw { position: relative; width: 58px; height: 28px; border-radius: 14px; margin-left: auto; }
 .hud .camp .sw .knob { position: absolute; left: 4px; top: 4px; width: 20px; height: 20px; border-radius: 50%; background: var(--face) 0 0 / 256px; transition: left 120ms ease-out;
@@ -286,7 +288,7 @@
 .hud .camp .tg[aria-checked='true'] .knob { left: 34px; background: var(--lit) 0 0 / 256px, var(--accent-hi); background-blend-mode: overlay; box-shadow: 0 0 0 1px #000, 0 0 10px rgba(var(--accent-rgb), 0.8); }
 .hud .camp .tg[aria-checked='true'] .st { color: var(--accent-hi); }
 .hud .camp .ctl { display: flex; flex-direction: column; gap: 1px; padding: 8px 16px; }
-.hud .camp .cr { height: 33px; display: grid; grid-template-columns: 262px 1fr; align-items: center; }
+.hud .camp .cr { height: 31px; display: grid; grid-template-columns: 262px 1fr; align-items: center; }
 .hud .camp .cr .keys { display: flex; align-items: center; gap: 5px; color: var(--ink-2); white-space: nowrap; }
 .hud .camp .cr .keys .ckey { min-width: 30px; }
 .hud .camp .cr .keys .ckey + span { margin-left: 4px; }

@@ -682,7 +682,7 @@ export interface ResultView {
 /** The front screens (ask A31): the title (Play, Settings), the camp behind Play, and Settings. */
 export type FrontPanel = 'title' | 'camp' | 'settings';
 
-/** The player's settings. Levels are 0 to 1. */
+/** The player's settings. Sound levels are 0 to 1; `uiScale` is 0.5 to 1.5 (1 is the default shrunk HUD, 1.3 restores legacy size). */
 export interface SettingsView {
   volume: number;
   muted: boolean;
@@ -691,6 +691,8 @@ export interface SettingsView {
   voice: number;
   /** The frame-rate readout is shown (F2). */
   fps: boolean;
+  /** In-game HUD scale multiplier (0.5..1.5, default 1.0). */
+  uiScale: number;
 }
 
 export interface MenuView {
@@ -890,9 +892,11 @@ export interface HudActions {
   /** Leaves the run for the camp. The run in progress, if any, is abandoned. */
   toCamp(): void;
   /** Changes sound levels or mute. Saved at once. */
-  setAudio(levels: Partial<Omit<SettingsView, 'fps'>>): void;
+  setAudio(levels: Partial<Omit<SettingsView, 'fps' | 'uiScale'>>): void;
   /** Shows or hides the frame-rate readout (F2). Saved at once. */
   toggleFps(): void;
+  /** Sets the in-game HUD scale (0.5..1.5, default 1.0). Saved at once. */
+  setUiScale(scale: number): void;
   /** Puts a rune on, or takes it off when it is on. Saved at once; applies from the next run. */
   toggleRune(runeId: string): void;
   /** Takes every rune off that may come off. */

@@ -1,12 +1,14 @@
 import { forwardRef, useEffect, useState, type ReactNode } from 'react';
+import { useSection } from '@/ui/context';
 import { stageSize } from './camp';
-import { hudZoom } from './scale';
+import { layerZoom } from './scale';
 import './camp.css';
 
 /**
  * The stage the camp and Settings are drawn on (ask A56): the mockup's frame in its own units, 1080 tall and at least
  * 1728 wide, zoomed to fill the window (`stageSize`). It sits in the HUD layer, which is already zoomed by
- * `hudZoom`, so it zooms by what is left. Measured on resize only, never per frame.
+ * `layerZoom`, so it zooms by what is left. Window dimensions are measured on resize only, never per frame; the zoom
+ * ratio updates synchronously with `settings.uiScale` so Settings never shifts while dragging the UI scale slider.
  */
 export interface Stage {
   /** Stage size in units, and CSS pixels per unit on screen. */
@@ -17,19 +19,16 @@ export interface Stage {
   zoom: number;
 }
 
-const measure = (): Stage => {
-  const { scale, w, h } = stageSize(window.innerWidth, window.innerHeight);
-  return { scale, w, h, zoom: scale / hudZoom(window.innerHeight) };
-};
-
 export function useStage(): Stage {
-  const [stage, setStage] = useState(measure);
+  const menu = useSection('menu');
+  const [win, setWin] = useState(() => ({ width: window.innerWidth, height: window.innerHeight }));
   useEffect(() => {
-    const onResize = () => setStage(measure());
+    const onResize = () => setWin({ width: window.innerWidth, height: window.innerHeight });
     window.addEventListener('resize', onResize);
     return () => window.removeEventListener('resize', onResize);
   }, []);
-  return stage;
+  const { scale, w, h } = stageSize(win.width, win.height);
+  return { scale, w, h, zoom: scale / layerZoom(win.height, menu.settings.uiScale, menu.title) };
 }
 
 /** The stage's box. Its class `camp` carries the skin (camp.css) and the five type steps at the mockup's sizes. */

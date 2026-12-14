@@ -1097,7 +1097,7 @@ function meterView(sim: Sim, view: ViewState): MeterView {
 
 /** Builds the whole HUD view model. Cheap enough to run a few times per second. */
 /** The player's settings, shown on the Settings screen. Not sim state and not view state: the app reads them from their own stores. */
-export const DEFAULT_PREFS: SettingsView = { volume: 0.8, muted: false, music: 1, effects: 1, voice: 1, fps: true };
+export const DEFAULT_PREFS: SettingsView = { volume: 0.8, muted: false, music: 1, effects: 1, voice: 1, fps: true, uiScale: 1 };
 
 export function buildSnapshot(sim: Sim, view: ViewState, account: Account, prefs: SettingsView = DEFAULT_PREFS): HudSnapshot {
   const phase = sim.state.phase;

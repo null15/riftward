@@ -3,6 +3,7 @@ import { useActions, useSection } from '@/ui/context';
 import type { SettingsView } from '@/ui/store';
 import { CampStage, useStage } from './CampStage';
 import { Icon } from './kit';
+import { HUD_LEGACY_SCALE, UI_SCALE_DEFAULT, UI_SCALE_MAX, UI_SCALE_MIN, UI_SCALE_STEP } from './scale';
 
 /**
  * Settings (ask A56, round 7 mockup v10 screen 02): an etched glass panel with the four sound levels as sliders with
@@ -36,7 +37,7 @@ export const SETTINGS_SIZE = { width: 600, height: 826 };
 
 export function SettingsPanel({ notch, onClose, style }: { notch: boolean; onClose: () => void; style?: CSSProperties }) {
   const menu = useSection('menu');
-  const { setAudio, toggleFps } = useActions();
+  const { setAudio, toggleFps, setUiScale } = useActions();
   const s: SettingsView = menu.settings;
   const first = useRef<HTMLInputElement>(null);
   // Focus starts on Master, so the arrows move it at once; it goes back where it was on close.
@@ -70,6 +71,7 @@ export function SettingsPanel({ notch, onClose, style }: { notch: boolean; onClo
         ))}
       </div>
       <div className="cwell box">
+        <ScaleSlider value={s.uiScale} onChange={setUiScale} />
         <Toggle label="Mute" keyHint="M" on={s.muted} onFlip={() => setAudio({ muted: !s.muted })} />
         <Toggle label="Frame rate" keyHint="F2" on={s.fps} onFlip={toggleFps} />
       </div>
@@ -133,6 +135,53 @@ function Slider({ label, value, muted, inputRef, onChange }: { label: string; va
         />
       </span>
       <span className="v num t-m">{v}</span>
+    </label>
+  );
+}
+
+/** In-game HUD scale from 0.5x to 1.5x in steps of 0.05 (1.0x default, 1.3x legacy size). */
+function ScaleSlider({ value, onChange }: { value: number; onChange: (v: number) => void }) {
+  const [drag, setDrag] = useState(false);
+  useEffect(() => {
+    if (!drag) return;
+    const up = () => setDrag(false);
+    window.addEventListener('pointerup', up);
+    window.addEventListener('pointercancel', up);
+    return () => {
+      window.removeEventListener('pointerup', up);
+      window.removeEventListener('pointercancel', up);
+    };
+  }, [drag]);
+  const pct = ((value - UI_SCALE_MIN) / (UI_SCALE_MAX - UI_SCALE_MIN)) * 100;
+  const defPct = ((UI_SCALE_DEFAULT - UI_SCALE_MIN) / (UI_SCALE_MAX - UI_SCALE_MIN)) * 100;
+  const legacyPct = ((HUD_LEGACY_SCALE - UI_SCALE_MIN) / (UI_SCALE_MAX - UI_SCALE_MIN)) * 100;
+  const text = `${value.toFixed(2).replace(/0$/, '')}×`;
+  return (
+    <label className={`sl ${drag ? 'drag' : ''}`} title="In-game HUD size (1.0× default, 1.3× previous size)">
+      <span className="b">UI scale</span>
+      <span className="cbar">
+        <span className="tick" style={{ left: `${defPct}%` }} aria-hidden="true" />
+        <span className="tick legacy" style={{ left: `${legacyPct}%` }} aria-hidden="true" />
+        <span className="cfill" style={{ width: `${pct}%` }} />
+        <span className="thumb" style={{ left: `${pct}%` }} />
+        {drag && (
+          <span className="cwell vbub" style={{ left: `${pct}%` }}>
+            <span className="num bb">{text}</span>
+          </span>
+        )}
+        <input
+          type="range"
+          min={Math.round(UI_SCALE_MIN * 100)}
+          max={Math.round(UI_SCALE_MAX * 100)}
+          step={Math.round(UI_SCALE_STEP * 100)}
+          value={Math.round(value * 100)}
+          aria-label="UI scale"
+          aria-valuetext={text}
+          onPointerDown={() => setDrag(true)}
+          onChange={(e) => onChange(Number(e.target.value) / 100)}
+        />
+      </span>
+      <span className="v num t-m">{text}</span>
     </label>
   );
 }

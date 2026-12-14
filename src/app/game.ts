@@ -13,6 +13,7 @@ import { DT, createSim, dispatch, drainEvents, findHero, movePrice, step, type C
 import { GAME_NAME } from '@/ui/brand';
 import { mountHud } from '@/ui/mount';
 import { createHudStore, type HudActions, type SettingsView, type SummaryView } from '@/ui/store';
+import { clampUiScale, UI_SCALE_DEFAULT } from '@/ui/hud/scale';
 import { rewardText } from './describe';
 import { reportPlayable, startPlatform } from './opengame';
 import { buildSnapshot, newViewState, type ViewState } from './snapshot';
@@ -100,6 +101,20 @@ export function startGame(root: HTMLElement): void {
       // storage blocked: the choice lasts for this visit
     }
   };
+  let uiScale = UI_SCALE_DEFAULT;
+  try {
+    const raw = localStorage.getItem('riftward.uiScale');
+    if (raw !== null) uiScale = clampUiScale(Number(raw));
+  } catch {
+    // no storage or a bad value: keep the default
+  }
+  const saveUiScale = (): void => {
+    try {
+      localStorage.setItem('riftward.uiScale', String(uiScale));
+    } catch {
+      // storage blocked: the choice lasts for this visit
+    }
+  };
   let account: Account = loadAccount(saves, PROGRESSION, RUNES);
   let noticeUntil = 0;
   // Sound loads after the first frame and starts on the first key or pointer press.
@@ -118,7 +133,7 @@ export function startGame(root: HTMLElement): void {
   /** The Settings screen's values, read from their own stores. */
   function prefs(): SettingsView {
     const { volume, muted, music, effects, voice } = audio.settings;
-    return { volume, muted, music, effects, voice, fps: fps.shown };
+    return { volume, muted, music, effects, voice, fps: fps.shown, uiScale };
   }
 
   function notify(text: string): void {
@@ -187,6 +202,7 @@ export function startGame(root: HTMLElement): void {
         return actions.send({ type: 'builderMove', col, row, x, y });
       },
     });
+    battlefield.setUiScale(uiScale);
     return { sim, battlefield, view: { ...newViewState(), titleOpen, meter: { ...meterPrefs } }, signed: new Map(), finished: false, runes: account.runes, named: new Set() };
   }
 
@@ -641,6 +657,12 @@ export function startGame(root: HTMLElement): void {
     },
     toggleFps() {
       fps.toggle();
+      refresh();
+    },
+    setUiScale(scale) {
+      uiScale = clampUiScale(scale);
+      saveUiScale();
+      run.battlefield.setUiScale(uiScale);
       refresh();
     },
   };
