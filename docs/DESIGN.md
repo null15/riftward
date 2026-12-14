@@ -858,8 +858,10 @@ round 7's ten materials for that camp (`docs/mockups/hud7`) the owner picked v10
   win, or the best wave, or No runs); the panel has the lifetime numbers, a record per hero and the recent
   runs; the pointer on a run rings its pillar.
 - **Settings** (`src/ui/hud/Settings.tsx`): an etched glass panel with Master, Music, Effects and Voices as
-  sliders with diamond thumbs (the value shows over the thumb while it is dragged), Mute (M) and the
-  frame-rate readout (F2) as switches, and the ten controls with their keys. In the camp it stands under the
+  sliders with diamond thumbs (the value shows over the thumb while it is dragged), an in-game UI scale slider
+  (`0.5×`–`1.5×`, step `0.05`, default `1.0×` shrunk by `/ 1.3` from the legacy HUD zoom so `1.3×` restores the
+  exact prior size; persisted in `riftward.uiScale`, scaling only the in-game HUD while keeping Title/Camp/Settings
+  fixed), Mute (M) and the frame-rate readout (F2) as switches, and the ten controls with their keys. In the camp it stands under the
   gear with a notch toward it and a small plate beside the chosen pillar keeps Begin; from the title it
   stands over the camp's bare projection; from the in-run menu it stands centred over the battlefield on a
   light scrim and returns to that menu.
@@ -2128,11 +2130,35 @@ twice. Raw downloads go to `assets-src/` (git-ignored).
   1 attack, 2 cast>&tf=<fraction>` freezes them all on one frame of a clip;
   a frozen view stops drawing after three frames, so screenshots work on
   the preview machine's software renderer.
-- **World art:** the terrain is procedural (`src/render/world.ts`, textures
-  baked at startup by `src/render/procedural.ts`). It ships no image files.
-  The spawn rift, the Ward and every projectile and spell are procedural too
-  (shaders, canvas textures baked at startup, the buildings' kit); they
-  cost no Meshy credits.
+- **World art (overhauled 2026-12-13):** procedural map-driven terrain geometry
+  (`src/render/world.ts`) upgraded asynchronously from startup procedural
+  fallbacks (`src/render/procedural.ts`) to bundled 1024 px CC0 Poly Haven
+  photogrammetry PBR WebP textures (`public/textures/env/{grass,road,kerb,cliff}_*.webp`,
+  2.28 MB, `docs/ENV_CREDITS.md`), with world-space dual-scale anti-tiling,
+  animated drifting cloud shadows on direct sunlight, damp cobblestone sheen,
+  Rift scorch & Ward flagstones, bevelled zero-overlap fortress stone kerbs,
+  grounded building stone plazas, 5-tier stratified basalt floating-island
+  cliffs with arcane underside veins, and 14 drifting satellite islets. Living
+  instanced 3D wind-swaying grass tufts & wildflowers (`src/render/foliage.ts`,
+  dynamically flattened beneath occupied hero tiles), 8 CC0 photogrammetry 3D
+  environment props (`public/models/env/{pine,oak,boulder,fern,ruin,lantern,fence,barrels}.glb`,
+  1.89 MB, built by `tools/env/build_cc0_props.py`, placed camera-safely in
+  `src/render/scenery.ts` so North/West/East woodland groves frame the map
+  while the South coast stays low-profile), and a 360° twilight-Rift sky dome
+  with parallax volumetric cloud decks & living particles (`src/render/atmosphere.ts`,
+  respecting `prefers-reduced-motion`). A full shaderpack-style dynamic realism
+  pass (`src/render/weather.ts`, `precipitation.ts`, `postfx.ts`) drives a
+  continuous 5-phase living weather & sun-arc cycle (Golden Sunbreak → Highland
+  Rain → Thunderstorm w/ multi-pulse sheet lightning → Highland Mist → Amber
+  Sunset; press `V` or use `?weather=storm|rain|fog|sunset|sun`), pairing MSAA
+  half-float HDR `UnrealBloomPass` + split-tone filmic color grading + screen-space
+  crepuscular sun scatter with 3,400 wind-slanted 3D rain streaks, ground splash
+  rings, volumetric diagonal 3D sun godrays, curling low woodland ground mist,
+  dynamic lantern `PointLight`s & volumetric cones, `FogExp2` aerial haze, and
+  mirror-wet cobblestone puddles with concentric expanding raindrop ripples and
+  analytical sky/sun/lantern/lightning Fresnel reflections. Total unpacked `dist/`
+  stays ~33 MB (well under the 50 MiB jam cap) at $0 spend. The spawn rift, the
+  Ward and every projectile and spell remain procedural (`rift.ts`, `ward.ts`, `buildings.ts`).
 - **2D art (2026-12-12, first pass; replaced the same day by the v2 art
   below):** each hero had a waist-up portrait made from her
   concept sheet with Meshy Image to Image (`pipeline.mjs portrait <id>`,
@@ -2426,6 +2452,32 @@ twice. Raw downloads go to `assets-src/` (git-ignored).
   Chrome, software renderer): all eight heroes at play zoom in prep and in
   combat; frame rate on a real GPU not measured. Without Elowen and the old
   Kaedes the jam build fell from 46.8 MB to 42.4 MB.
+- **Unique hero animations pass ($0, 2026-12-13):** the seven v2 Meshy heroes
+  previously shared the same 4.0 s Meshy `Idle`, had only one attack clip each
+  (including Juno's 7.3 s cowboy walk, Lysa's starfish cast, and Ilyra's 0.95 m
+  sideways drift), and clipped/drifted off tiles. `scripts/reanimate_v2_heroes.py`
+  retargets unique, grounded, strictly in-place 30 fps `Idle`, `Attack1`,
+  `Attack2`, and `Cast` clips from Quaternius's CC0 Universal Animation Library
+  (UAL1/UAL2), cleaned in-place optical mocap, and world-space posture layers
+  directly onto each hero's existing 28-bone `mixamorig` rig while preserving
+  100% of their 40k meshes and WebP textures (and shrinking all seven GLBs by
+  dropping dead old buffers and constant scale tracks): Brann (`Idle_Shield_Loop`
+  + sword/shield bash + `Charged_Slash`), Orrin (`Idle_Talking_Loop` + smooth
+  alternating R/L storm bolts via `Spell_Simple_Enter`/`Shoot` +
+  `Charged_Spell_Cast`), Juno (relaxed standing `Idle_Loop`, separate combat
+  `Ready` two-handed Weaver revolver stance via 2-bone left-arm IK that smoothly
+  relaxes to `Idle` after 3 s without attacking via `entry.ready` in
+  `src/render/heroes.ts`, plus a baked 5.5k PBR CC0 Victorian Revolver `Revolver`
+  + `RevolverMuzzle` barrel-tip anchor under `mixamorig:RightHand` with curled
+  gloves so muzzle flashes, casings, tracers, and Rift Rail spawn from the real
+  barrel tip and holster as her arm lowers to `Idle`), Hilde (`Sword_Idle` brawler guard +
+  `Heavy_Hammer_Swing`/`Melee_Hook` + in-place `Axe_Spin_Attack`), Lysa
+  (`Idle_Torch_Loop` + smooth alternating L/R dark bolts + two-stage Rift
+  Collapse), Ilyra (`Idle_Lantern_Loop` + twin mirrored celestial lance sweeps +
+  in-place `Charged_Spell_Cast_1`), and Aurel (dignified upright royal Sunforged
+  Templar poise, upright right-hand Solar Hammer hurl & left-hand Solar Flare,
+  and sky-calling Dawnbreak invocation). Verified visually via multi-frame
+  Cycles renders and `three@0.187.0` GLTFLoader.
 
 ## 6. Schedule
 

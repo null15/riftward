@@ -34,6 +34,7 @@ import { bodyKind, createEnemyBodies } from './enemies';
 import { createFloaters } from './floaters';
 import { createHeroVisuals, type HeroVisual } from './heroes';
 import { CELL, HERO_HEIGHT, TILE_HEIGHT } from './layout';
+import { createPostFx } from './postfx';
 import { ringGlowTexture } from './procedural';
 import { createRift } from './rift';
 import { createWard } from './ward';
@@ -71,6 +72,8 @@ export interface Battlefield {
   setOpenBuilding(id: string | null): void;
   /** Screen-edge camera panning; off while the title, a menu or the result covers the map. */
   setEdgePan(on: boolean): void;
+  /** Syncs the in-game HUD scale (0.5..1.5, default 1.0) so building nameplates clear the scaled top bar. */
+  setUiScale(scale: number): void;
   dispose(): void;
 }
 
@@ -218,6 +221,30 @@ export function createBattlefield(
     heroHeight: HERO_HEIGHT,
   });
   const camera = rts.camera;
+  const postfx = createPostFx(renderer, scene, camera, lowQuality ? 'low' : 'high');
+
+  // Optional zero-clutter keyboard weather switcher (`V` cycles Auto -> Golden -> Mist -> Rain -> Storm -> Sunset)
+  const weatherToast = document.createElement('div');
+  weatherToast.style.cssText =
+    'position:absolute;left:50%;top:68px;transform:translateX(-50%);pointer-events:none;z-index:4;' +
+    'padding:6px 14px;border-radius:999px;font:600 12px/1.2 system-ui,sans-serif;letter-spacing:.04em;' +
+    'color:#eef2ff;background:rgba(12,15,28,0.78);border:1px solid rgba(190,210,255,0.22);' +
+    'backdrop-filter:blur(6px);opacity:0;transition:opacity 240ms ease;';
+  container.appendChild(weatherToast);
+  let weatherToastTimer: ReturnType<typeof setTimeout> | null = null;
+  const onWeatherKey = (e: KeyboardEvent): void => {
+    if (e.code !== 'KeyV' || e.ctrlKey || e.metaKey || e.altKey || e.repeat) return;
+    const tag = (e.target as HTMLElement | null)?.tagName;
+    if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+    world.cycleWeather();
+    weatherToast.textContent = `Weather: ${world.weather.label}  (V to cycle)`;
+    weatherToast.style.opacity = '1';
+    if (weatherToastTimer) clearTimeout(weatherToastTimer);
+    weatherToastTimer = setTimeout(() => {
+      weatherToast.style.opacity = '0';
+    }, 2400);
+  };
+  window.addEventListener('keydown', onWeatherKey);
 
   // ---------- static world ----------
   const disposables: { dispose(): void }[] = [];
@@ -298,12 +325,13 @@ export function createBattlefield(
     tagAnchors.set(spec.id, buildings.anchor(spec.id).clone());
   }
   const tagPoint = new Vector3();
+  let uiScale = 1;
   function placeTags(): void {
     const width = container.clientWidth;
     const height = container.clientHeight;
-    // The HUD's top bar (about 60 CSS pixels, scaled like the HUD layer: height / 860, from 1 to 1.5): a nameplate
-    // that would sit under it hides rather than show through the gold and lives.
-    const topBar = 60 * Math.min(1.5, Math.max(1, height / 860));
+    // The HUD's top bar (about 60 CSS pixels, scaled like the in-game HUD layer: (height / 860, 1..1.5) / 1.3 * uiScale):
+    // a nameplate that would sit under it hides rather than show through the gold and lives.
+    const topBar = 60 * (Math.min(1.5, Math.max(1, height / 860)) / 1.3) * uiScale;
     for (const [id, tag] of tags) {
       tagPoint.copy(tagAnchors.get(id)!).project(camera);
       // Above the anchor, centred on it, in CSS pixels.
@@ -866,8 +894,10 @@ export function createBattlefield(
   function resize(): void {
     const width = Math.max(1, container.clientWidth);
     const height = Math.max(1, container.clientHeight);
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, maxPixelRatio));
+    const dpr = Math.min(window.devicePixelRatio || 1, maxPixelRatio);
+    renderer.setPixelRatio(dpr);
     renderer.setSize(width, height, false);
+    postfx.resize(width, height, dpr);
     rts.setViewport(width, height);
     aspect = width / height;
   }
@@ -894,7 +924,7 @@ export function createBattlefield(
         aim(pointer.x, pointer.y);
         hover = cellUnder();
       }
-      world.update(clock, { x: rts.view.x, z: rts.view.z, distance: rts.view.distance, aspect }, placing, occupied, hover);
+      world.update(clock, { x: rts.view.x, z: rts.view.z, distance: rts.view.distance, aspect }, placing, occupied, hover, dt);
       for (const [id, value] of flashes) {
         const next = value - dt * FLASH_FADE;
         if (next <= 0) flashes.delete(id);
@@ -906,7 +936,7 @@ export function createBattlefield(
       rift.update(dt, camera);
       ward.update(dt, camera, sim.state.baseHp, danger);
       buildings.update(dt);
-      renderer.render(scene, camera);
+      postfx.render(world.weather, clock);
       placeTags();
       floaters.update(dt, camera, container.clientWidth, container.clientHeight);
     },
@@ -1016,14 +1046,22 @@ export function createBattlefield(
       rts.setEdgePan(on);
     },
 
+    setUiScale(scale) {
+      uiScale = Number.isFinite(scale) ? Math.min(1.5, Math.max(0.5, scale)) : 1;
+    },
+
     dispose() {
       observer.disconnect();
+      window.removeEventListener('keydown', onWeatherKey);
+      if (weatherToastTimer) clearTimeout(weatherToastTimer);
+      weatherToast.remove();
       canvas.removeEventListener('pointerdown', onPointerDown);
       canvas.removeEventListener('pointerup', onPointerUp);
       canvas.removeEventListener('contextmenu', onContextMenu);
       canvas.removeEventListener('pointermove', onPointerMove);
       canvas.removeEventListener('pointerleave', onPointerLeave);
       rts.dispose();
+      postfx.dispose();
       world.dispose();
       buildings.dispose();
       combat.dispose();

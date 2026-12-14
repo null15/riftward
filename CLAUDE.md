@@ -168,9 +168,7 @@ measures a rune set (DESIGN.md 3.7, "Runes").
 `src/data/balance.ts` (`stunCap`, `stunGrace`, `knockbackGap`): they prevent a
 soft-lock.
 
-The world is procedural (`src/render/world.ts`: flat grass island, even grey
-sett road two cells wide with a low dark kerb, the same grass everywhere a
-hero may stand, sun shadows, void backdrop). Each hero stands on a pad that stays in
+The world is map-driven (`src/render/world.ts`, `weather.ts`, `postfx.ts`, `precipitation.ts`, `foliage.ts`, `scenery.ts`, `atmosphere.ts`): a sculpted floating highland island with bundled CC0 photogrammetry PBR textures (`public/textures/env/*.webp`, instant procedural fallback on frame 0), shaderpack-grade dynamic weather (Golden Sunbreak, Highland Rain, Thunderstorm with sheet lightning, Highland Mist, Amber Sunset; `V` cycles modes, `?weather=` overrides), MSAA HDR `UnrealBloomPass` + filmic split-tone post-processing (`postfx.ts`, bypassed on software renderers), 3,400 wind-slanted 3D rain streaks, ground splashes, volumetric diagonal sun godrays, curling woodland ground mist, `FogExp2` aerial haze, mirror-wet cobblestone puddles with animated concentric raindrop ripples and live sky/sun/lantern/lightning Fresnel reflections, bevelled zero-overlap fortress kerbs, grounded stone plazas under buildings, 5-tier basalt cliffs with arcane Rift veins, 14 drifting satellite islets, wind-coupled 3D grass tufts (automatically cleared under occupied hero tiles) and wildflowers, camera-safe CC0 photogrammetry woodland props (`public/models/env/*.glb`; `docs/ENV_CREDITS.md`) with dynamic warm lantern `PointLight`s and volumetric fog cones, and a weather-reactive Rayleigh-Mie sky dome with parallax volumetric cloud decks and ambient particles. Each hero stands on a pad that stays in
 its own cell: a tinted wash, a crisp rim line, and a spill of light only on
 open sides (DESIGN.md section 2, "Hero pads"). The camera opens on four fifths of the map
 (`src/render/camera.ts`). All eight heroes are drawn with PBR materials (ask A58: the owner dropped cel shading; DESIGN.md section 5, "Hero look: PBR"): seven Meshy v2 models from GPT Image turnaround sheets (base colour only), and Kaede, a high-detail PBR model (baked normal, ORM and AO maps) built from the owner's v3, who draws, cuts and sheathes a separate katana and alternates two attack clips
@@ -196,7 +194,7 @@ floating numbers are in `effects.ts` and `floaters.ts`. Enemies come out of a to
 (`rift.ts`) and march on the Ward (`ward.ts`), which shows lives and reacts
 to leaks. The big moments knock the camera (`shake` in `camera.ts`, ask
 A47: an ultimate, an elite or boss falling, a leak; off under reduced
-motion). No props or landmarks yet.
+motion). Perimeter forest groves, road lanterns, boulders, ferns, ruins and camp clutter frame every map procedurally.
 
 Audio (`src/audio`, DESIGN.md section 5) mixes free CC0 sounds (the first
 pass, measured, then heard and liked by the owner on 2026-12-12) with an
@@ -237,7 +235,7 @@ the road (`CampMap.tsx`; the projection, the cameras and the layout are in
 `camp.ts`, tested against the mockup), the chosen Adventure's dossier with
 Begin, and a sigil rail that opens Runes, Progress, Prestige and Records as
 glass panels while the camera moves the map aside (`CampPanels.tsx`).
-Settings (`Settings.tsx`: sound levels, mute, the FPS readout, the controls)
+Settings (`Settings.tsx`: sound levels, in-game UI scale `0.5x–1.5x` with default `1.0x` shrunk `/ 1.3` from the legacy base so `1.3x` restores legacy size, mute, the FPS readout, the controls)
 stands under the camp's gear (F10), over the bare projection from the
 title, and over the battlefield from the in-run menu. Runes
 (`src/data/runes.ts`, rules in `src/meta/runes.ts`; DESIGN.md 3.7) are
